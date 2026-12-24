@@ -436,5 +436,1741 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c07-0010",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fie `data Shape = Circle Float | Rectangle Float Float`. Vrei o funcție `area` care primește orice formă și dă aria ei. Care signatură este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`area :: Circle Float -> Float`",
+    "correct": false,
+    "explanation": "Așa arată un șablon sau o valoare, nu un tip: `Circle` nu poate apărea în signatură."
+   },
+   {
+    "id": "b",
+    "text": "`area :: Circle -> Float`",
+    "correct": false,
+    "explanation": "`Circle` este constructor de date, nu tip. Formele diferite se tratează prin ecuații, nu prin signatură."
+   },
+   {
+    "id": "c",
+    "text": "`area :: Shape -> Float`",
+    "correct": true,
+    "explanation": "Corect. În signaturi apare constructorul de tip, `Shape`, care acoperă ambele forme."
+   },
+   {
+    "id": "d",
+    "text": "`area :: Shape Float -> Float`",
+    "correct": false,
+    "explanation": "`Shape` nu are parametri de tip. `Float` este tipul câmpurilor, nu un argument al lui `Shape`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 4
+   },
+   {
+    "source": "C05",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0011",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Fie `data Shape = Circle Float | Rectangle Float Float`. Ce tip are `Rectangle`, scris singur, fără argumente?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Float, Float) -> Shape`",
+    "correct": false,
+    "explanation": "Câmpurile nu se dau ca un tuplu: scrii `Rectangle 3 4`, nu `Rectangle (3, 4)`."
+   },
+   {
+    "id": "b",
+    "text": "`Shape`",
+    "correct": false,
+    "explanation": "Tipul `Shape` îl are abia `Rectangle` aplicat pe ambele câmpuri."
+   },
+   {
+    "id": "c",
+    "text": "`Float -> Float -> Rectangle`",
+    "correct": false,
+    "explanation": "Rezultatul are tipul `Shape`. `Rectangle` nu este un tip."
+   },
+   {
+    "id": "d",
+    "text": "`Float -> Float -> Shape`",
+    "correct": true,
+    "explanation": "Corect. Constructorul de date este o funcție care primește pe rând cele două câmpuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 8
+   },
+   {
+    "source": "C05",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0012",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\ndata Shape = Circle Float | Rectangle Float Float deriving Show\n\nmap (Rectangle 3) [1,2]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Rectangle 1.0 3.0,Rectangle 2.0 3.0]`",
+    "correct": false,
+    "explanation": "Aplicarea parțială fixează primul câmp, nu pe al doilea."
+   },
+   {
+    "id": "b",
+    "text": "`[Rectangle 3.0 1.0,Rectangle 3.0 2.0]`",
+    "correct": true,
+    "explanation": "Corect. `Rectangle 3` este o funcție de tip `Float -> Shape`; fiecare element al listei devine al doilea câmp."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: lui `Rectangle` îi lipsește un argument",
+    "correct": false,
+    "explanation": "Constructorul este o funcție, deci poate fi aplicat parțial și dat ca argument lui `map`."
+   },
+   {
+    "id": "d",
+    "text": "`[Rectangle 3.0 1.0 2.0]`",
+    "correct": false,
+    "explanation": "`map` aplică funcția pe fiecare element, separat, iar `Rectangle` are doar două câmpuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 8
+   },
+   {
+    "source": "C05",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0013",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează definiția?\n\n```haskell\ndata Shape = Circle Float | Rectangle Float Float\n\narea :: Shape -> Float\narea Circle r      = pi * r * r\narea Rectangle l h = l * h\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Funcția trebuie scrisă separat pentru fiecare formă, cu alt nume",
+    "correct": false,
+    "explanation": "O funcție pe un tip sumă are câte o ecuație pentru fiecare constructor, toate cu același nume."
+   },
+   {
+    "id": "b",
+    "text": "`pi` este `Double`, deci rezultatul nu poate fi `Float`",
+    "correct": false,
+    "explanation": "`pi` este polimorfic pe tipurile cu virgulă, deci aici devine `Float`."
+   },
+   {
+    "id": "c",
+    "text": "Lipsesc parantezele: șabloanele trebuie scrise `(Circle r)` și `(Rectangle l h)`",
+    "correct": true,
+    "explanation": "Corect. Fără paranteze, `Circle` și `r` sunt citite ca două argumente separate ale lui `area`."
+   },
+   {
+    "id": "d",
+    "text": "Numele câmpurilor diferă: ambele ecuații trebuie să folosească aceeași variabilă `r`",
+    "correct": false,
+    "explanation": "Variabilele dintr-un șablon sunt locale ecuației; fiecare ecuație le numește cum vrea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0014",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Din definiție lipsește ecuația pentru `Winter`. Ce se întâmplă, cu setările obișnuite ale GHC?\n\n```haskell\ndata Season = Spring | Summer | Autumn | Winter\nshowSeason :: Season -> String\nshowSeason Spring = \"Primavara\"\nshowSeason Summer = \"Vara\"\nshowSeason Autumn = \"Toamna\"\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Compilează; `showSeason Winter` dă șirul vid",
+    "correct": false,
+    "explanation": "Haskell nu inventează o valoare implicită pentru cazurile lipsă."
+   },
+   {
+    "id": "b",
+    "text": "Compilează; doar apelul cu `Winter` produce eroare la rulare",
+    "correct": true,
+    "explanation": "Corect. Definiția nu este exhaustivă, iar problema apare când niciun șablon nu se potrivește."
+   },
+   {
+    "id": "c",
+    "text": "Nu compilează, fiindcă definiția nu este exhaustivă",
+    "correct": false,
+    "explanation": "GHC poate cel mult avertiza. Tipurile sunt corecte, deci codul compilează."
+   },
+   {
+    "id": "d",
+    "text": "Compilează, dar orice apel al funcției produce eroare la rulare",
+    "correct": false,
+    "explanation": "Ecuațiile existente funcționează: `showSeason Summer` dă `\"Vara\"`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 5
+   },
+   {
+    "source": "C05",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0015",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce tip are `pointFlip (Pt True 'c')`?\n\n```haskell\ndata Point a b = Pt a b\npointFlip :: Point a b -> Point b a\npointFlip (Pt x y) = Pt y x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Pt Char Bool`",
+    "correct": false,
+    "explanation": "`Pt` este constructorul de date. În tipuri apare constructorul de tip, `Point`."
+   },
+   {
+    "id": "b",
+    "text": "`Point b a`",
+    "correct": false,
+    "explanation": "Variabilele de tip sunt deja stabilite de argument: `a` este `Bool`, iar `b` este `Char`."
+   },
+   {
+    "id": "c",
+    "text": "`Point Char Bool`",
+    "correct": true,
+    "explanation": "Corect. `Pt True 'c'` are tipul `Point Bool Char`, iar `pointFlip` inversează parametrii de tip."
+   },
+   {
+    "id": "d",
+    "text": "`Point Bool Char`",
+    "correct": false,
+    "explanation": "Acesta este tipul argumentului. Rezultatul are parametrii inversați: `Point b a`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0016",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce ecuație completează funcția, astfel încât `aInt (Succ (Succ Zero))` să fie 2?\n\n```haskell\ndata Nat = Zero | Succ Nat\naInt :: Nat -> Int\naInt Zero = 0\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`aInt (Succ n) = 1 + n`",
+    "correct": false,
+    "explanation": "Eroare de tip: `n` este `Nat`, nu `Int`. Lipsește apelul recursiv."
+   },
+   {
+    "id": "b",
+    "text": "`aInt Succ n = 1 + aInt n`",
+    "correct": false,
+    "explanation": "Fără paranteze, `Succ` și `n` devin două argumente, iar `aInt` are unul singur."
+   },
+   {
+    "id": "c",
+    "text": "`aInt (Succ n) = aInt (n + 1)`",
+    "correct": false,
+    "explanation": "`n + 1` nu are sens: `Nat` nu este un tip numeric predefinit, iar adunarea trebuie făcută pe rezultat."
+   },
+   {
+    "id": "d",
+    "text": "`aInt (Succ n) = 1 + aInt n`",
+    "correct": true,
+    "explanation": "Corect. `n` este tot un `Nat`, deci se transformă recursiv, iar `Succ` adaugă 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0017",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fie `data List a = Nil | Cons a (List a)`. Cum scrii corect lista cu elementele `'x'` și `'y'`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Cons 'x' Cons 'y' Nil`",
+    "correct": false,
+    "explanation": "Fără paranteze, primul `Cons` primește patru argumente în loc de două."
+   },
+   {
+    "id": "b",
+    "text": "`Cons 'x' (Cons 'y' Nil)`",
+    "correct": true,
+    "explanation": "Corect. Al doilea câmp al lui `Cons` este o listă, iar lista se încheie cu `Nil`."
+   },
+   {
+    "id": "c",
+    "text": "`Cons 'x' (Cons 'y')`",
+    "correct": false,
+    "explanation": "`Cons 'y'` este aplicat parțial, deci este o funcție, nu o listă. Lipsește `Nil`."
+   },
+   {
+    "id": "d",
+    "text": "`Cons 'x' 'y'`",
+    "correct": false,
+    "explanation": "Al doilea câmp trebuie să fie de tip `List Char`, nu `Char`. E aceeași greșeală ca `'x' : 'y'`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0018",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează funcția care adună valorile din frunze?\n\n```haskell\ndata Tree a = Empty | Leaf a | Branch (Tree a) (Tree a)\n\nsumT :: Tree Int -> Int\nsumT Empty        = 0\nsumT (Leaf x)     = x\nsumT (Branch l r) = l + r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Branch` nu ține o valoare, deci nu are ce aduna",
+    "correct": false,
+    "explanation": "`Branch` nu ține direct un număr, dar subarborii lui pot conține frunze cu numere."
+   },
+   {
+    "id": "b",
+    "text": "Cazul `Empty` trebuie eliminat, fiindcă nu conține numere",
+    "correct": false,
+    "explanation": "`Empty` este un constructor al tipului, iar suma lui este 0. Fără el, definiția nu ar fi exhaustivă."
+   },
+   {
+    "id": "c",
+    "text": "`l` și `r` sunt arbori, deci trebuie `sumT l + sumT r`",
+    "correct": true,
+    "explanation": "Corect. Câmpurile recursive au tipul `Tree Int`; întâi le transformi în numere prin apel recursiv."
+   },
+   {
+    "id": "d",
+    "text": "Trebuie `sumT (l + r)`, ca să existe un apel recursiv",
+    "correct": false,
+    "explanation": "Doi arbori nu se pot aduna cu `+`; apelul se face pe fiecare subarbore."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0019",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce se poate spune despre `data Flux a = Pas a (Flux a)`, care nu are un constructor nerecursiv?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tipul este respins de compilator, fiindcă lipsește cazul de bază, ca la `Nil` pentru liste",
+    "correct": false,
+    "explanation": "Compilatorul nu cere un caz de bază într-o declarație `data`. Consecința este doar că valorile nu se termină."
+   },
+   {
+    "id": "b",
+    "text": "Tipul este corect, iar `Pas 1` este o valoare finită a lui, cu un singur element",
+    "correct": false,
+    "explanation": "`Pas 1` este o funcție, `Flux a -> Flux a`: încă așteaptă restul fluxului."
+   },
+   {
+    "id": "c",
+    "text": "Tipul este corect, dar `uni = Pas 1 uni` intră în buclă imediat ce este definită",
+    "correct": false,
+    "explanation": "O definiție nu se evaluează singură; se evaluează doar partea cerută."
+   },
+   {
+    "id": "d",
+    "text": "Tipul este corect, iar `uni = Pas 1 uni` definește o valoare infinită din care poți citi un prefix",
+    "correct": true,
+    "explanation": "Corect. Datorită evaluării leneșe, se construiesc doar pașii ceruți; o valoare finită nu există."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 11
+   },
+   {
+    "source": "C05",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0020",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Câte valori complet definite are tipul `T`?\n\n```haskell\ndata T = A Bool | B Bool Bool | C\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": false,
+    "explanation": "Ai înmulțit alternativele. O valoare se construiește cu un singur constructor, deci numerele se adună."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": true,
+    "explanation": "Corect. Alternativele se adună, câmpurile se înmulțesc: 2 + 2 × 2 + 1."
+   },
+   {
+    "id": "c",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ai adunat câmpurile lui `B`: 2 + 2 + 1. Două câmpuri `Bool` dau 2 × 2 combinații."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ai uitat constructorul fără câmpuri: `C` este și el o valoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 3
+   },
+   {
+    "source": "C05",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0021",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cum citește Haskell expresia `Not a :&: b :|: c`, unde `a`, `b`, `c` au tipul `Prop`?\n\n```haskell\ndata Prop = Var String | Not Prop | Prop :|: Prop | Prop :&: Prop\ninfixr 2 :|:\ninfixr 3 :&:\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Not (a :&: (b :|: c))`",
+    "correct": false,
+    "explanation": "`Not` ia doar argumentul imediat următor. Pentru negația întregii formule sunt necesare paranteze."
+   },
+   {
+    "id": "b",
+    "text": "`(Not a) :&: (b :|: c)`",
+    "correct": false,
+    "explanation": "Ar cere ca `:|:` să lege mai tare, dar are precedența mai mică: 2 față de 3."
+   },
+   {
+    "id": "c",
+    "text": "`(Not (a :&: b)) :|: c`",
+    "correct": false,
+    "explanation": "`Not a` este aplicare de funcție, care leagă mai tare decât orice operator."
+   },
+   {
+    "id": "d",
+    "text": "`((Not a) :&: b) :|: c`",
+    "correct": true,
+    "explanation": "Corect. Aplicarea constructorului `Not` leagă cel mai tare, apoi `:&:` (3), apoi `:|:` (2)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 1
+   },
+   {
+    "source": "C02",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0022",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`:+:` și `:*:` nu au declarație `infix`, deci au aceeași precedență și sunt asociativi la stânga. Ce valoare are `evalExp (Const 2 :+: Const 3 :*: Const 4)`?\n\n```haskell\ndata Expr = Const Int | Expr :+: Expr | Expr :*: Expr\n\nevalExp :: Expr -> Int\nevalExp (Const n) = n\nevalExp (a :+: b) = evalExp a + evalExp b\nevalExp (a :*: b) = evalExp a * evalExp b\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: lipsesc parantezele",
+    "correct": false,
+    "explanation": "Parantezele nu sunt obligatorii: la precedență egală, asociativitatea la stânga stabilește gruparea."
+   },
+   {
+    "id": "b",
+    "text": "24",
+    "correct": false,
+    "explanation": "Ai înmulțit toate constantele, dar `:+:` se evaluează cu `+`."
+   },
+   {
+    "id": "c",
+    "text": "20",
+    "correct": true,
+    "explanation": "Corect. Expresia se citește `(Const 2 :+: Const 3) :*: Const 4`, deci (2 + 3) × 4."
+   },
+   {
+    "id": "d",
+    "text": "14",
+    "correct": false,
+    "explanation": "Presupune că `:*:` leagă mai tare, ca `*`. Constructorii nu moștenesc precedența operatorilor cu care seamănă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 1
+   },
+   {
+    "source": "L7",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0023",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`p` și `q` sunt variabile propoziționale diferite. Care formulă este satisfiabilă, dar **nu** este validă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Not p :|: p`",
+    "correct": false,
+    "explanation": "Este adevărată pentru orice valoare a lui `p`, deci este validă."
+   },
+   {
+    "id": "b",
+    "text": "`(p :|: q) :&: (Not p :&: Not q)`",
+    "correct": false,
+    "explanation": "A doua parte cere ca ambele să fie false, ceea ce contrazice prima parte. Nu este satisfiabilă."
+   },
+   {
+    "id": "c",
+    "text": "`p :|: q`",
+    "correct": true,
+    "explanation": "Corect. Este adevărată când cel puțin una este adevărată, dar falsă când ambele sunt false."
+   },
+   {
+    "id": "d",
+    "text": "`Not p :&: p`",
+    "correct": false,
+    "explanation": "Este falsă pentru orice valoare a lui `p`, deci nu este satisfiabilă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 3
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0024",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Două formule sunt echivalente dacă au mereu aceeași valoare de adevăr. Ai deja `satisfiabila` și `valida`, ambele `:: Prop -> Bool`. Care expresie verifică echivalența lui `p` cu `q`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`satisfiabila ((p :&: q) :|: (Not p :&: Not q))`",
+    "correct": false,
+    "explanation": "Cere ca valorile să coincidă în cel puțin o atribuire, nu în toate. Pentru `Var \"P\"` și `Var \"Q\"` ar da `True`."
+   },
+   {
+    "id": "b",
+    "text": "`valida (p :&: q)`",
+    "correct": false,
+    "explanation": "Cere ca ambele formule să fie mereu adevărate. Pentru `p` și `q` egale cu `Var \"P\"` ar da `False`."
+   },
+   {
+    "id": "c",
+    "text": "`valida p == valida q`",
+    "correct": false,
+    "explanation": "`Var \"P\"` și `Var \"Q\"` sunt ambele nevalide, deci ar da `True`, dar nu sunt echivalente."
+   },
+   {
+    "id": "d",
+    "text": "`valida ((p :&: q) :|: (Not p :&: Not q))`",
+    "correct": true,
+    "explanation": "Corect. Formula spune „ambele adevărate sau ambele false”, iar asta trebuie să fie adevărat în orice atribuire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0025",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`satisfiabila` generează toate atribuirile pentru lista de variabile a formulei, iar `eval` caută variabilele cu `lookup`. Dacă funcția `variabile` uită să elimine duplicatele (`nub`), ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Răspunsul rămâne corect, dar se testează mai multe atribuiri decât e nevoie",
+    "correct": true,
+    "explanation": "Corect. `lookup` ia prima apariție a numelui, deci valorile rămân consecvente și toate cazurile sunt acoperite, unele repetat."
+   },
+   {
+    "id": "b",
+    "text": "`P ∧ ¬P` poate ieși satisfiabilă, fiindcă `P` primește două valori diferite",
+    "correct": false,
+    "explanation": "Lista poate avea perechi contradictorii, dar `lookup` întoarce mereu prima pereche, deci ambele apariții ale lui `P` au aceeași valoare."
+   },
+   {
+    "id": "c",
+    "text": "`lookup` dă `Nothing`, fiindcă numele căutat apare de două ori",
+    "correct": false,
+    "explanation": "`lookup` nu cere chei unice; se oprește la prima potrivire."
+   },
+   {
+    "id": "d",
+    "text": "Unele atribuiri lipsesc, deci o formulă satisfiabilă poate fi respinsă",
+    "correct": false,
+    "explanation": "Nu lipsește nimic: prima apariție a fiecărui nume trece prin ambele valori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0026",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `simpl (Add (Lit 3) (Add (Lit 0) (Lit 0)))`?\n\n```haskell\ndata Exp = Lit Int | Add Exp Exp | Mul Exp Exp deriving Show\n\nsimpl :: Exp -> Exp\nsimpl (Add e (Lit 0)) = simpl e\nsimpl (Add a b)       = Add (simpl a) (simpl b)\nsimpl e               = e\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Add (Lit 3) (Lit 0)`",
+    "correct": true,
+    "explanation": "Corect. La primul pas, al doilea câmp nu este încă `Lit 0`, deci se aplică ecuația a doua; după simplificarea lui, rezultatul nu mai este reverificat."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "`simpl` întoarce o expresie de tip `Exp`, nu un număr. Nu evaluează nimic."
+   },
+   {
+    "id": "c",
+    "text": "`Lit 3`",
+    "correct": false,
+    "explanation": "Ar cere ca suma să fie verificată din nou după simplificarea termenilor. `simpl` alege ecuația înainte de apelurile recursive."
+   },
+   {
+    "id": "d",
+    "text": "`Add (Lit 3) (Add (Lit 0) (Lit 0))`",
+    "correct": false,
+    "explanation": "Ecuația a doua apelează `simpl` și pe termeni, iar `Add (Lit 0) (Lit 0)` se simplifică la `Lit 0`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 13
+   },
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0027",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce tip are `(,) 'a'`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Char -> b -> (Char, b)`",
+    "correct": false,
+    "explanation": "Argumentul `Char` a fost deja dat, prin `'a'`, deci nu mai apare în tip."
+   },
+   {
+    "id": "b",
+    "text": "`b -> (Char, b)`",
+    "correct": true,
+    "explanation": "Corect. `(,)` este constructorul perechilor, `a -> b -> (a, b)`, aici aplicat doar pe prima componentă."
+   },
+   {
+    "id": "c",
+    "text": "`(Char, b)`",
+    "correct": false,
+    "explanation": "Perechea nu este completă: mai lipsește a doua componentă, deci rezultatul este o funcție."
+   },
+   {
+    "id": "d",
+    "text": "`(Char, ())`",
+    "correct": false,
+    "explanation": "Haskell nu completează componenta lipsă cu `()`. Constructorul aplicat parțial rămâne funcție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0028",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Numele `Pair` apare de patru ori în definiția lui `swap` (signatura și ecuația). Unde este constructor de **date**?\n\n```haskell\ndata Pair a b = Pair a b\n\nswap :: Pair a b -> Pair b a\nswap (Pair x y) = Pair y x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Peste tot, fiindcă numele este același",
+    "correct": false,
+    "explanation": "Cele două nume pot coincide, dar au roluri diferite, stabilite de locul în care apar."
+   },
+   {
+    "id": "b",
+    "text": "Doar în ecuație, în ambele locuri",
+    "correct": true,
+    "explanation": "Corect. În ecuație, `Pair x y` este șablon, iar `Pair y x` construiește o valoare. În signatură este constructor de tip."
+   },
+   {
+    "id": "c",
+    "text": "Doar în partea dreaptă a ecuației",
+    "correct": false,
+    "explanation": "Și șablonul din stânga folosește constructorul de date, pentru a desface valoarea."
+   },
+   {
+    "id": "d",
+    "text": "Doar în signatură, în ambele locuri",
+    "correct": false,
+    "explanation": "Signatura vorbește despre tipuri, deci acolo `Pair` este constructor de tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 13
+   },
+   {
+    "source": "C05",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c07-0029",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `safeHead [Nothing, Just 1]`?\n\n```haskell\nsafeHead :: [a] -> Maybe a\nsafeHead []     = Nothing\nsafeHead (x:xs) = Just x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just (Just 1)`",
+    "correct": false,
+    "explanation": "Acesta ar fi rezultatul pentru al doilea element al listei."
+   },
+   {
+    "id": "b",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "`Nothing` ar însemna că lista este vidă. Aici există un prim element, care se întâmplă să fie `Nothing`."
+   },
+   {
+    "id": "c",
+    "text": "`Just 1`",
+    "correct": false,
+    "explanation": "`safeHead` ia primul element, fără să sară peste valorile `Nothing`."
+   },
+   {
+    "id": "d",
+    "text": "`Just Nothing`",
+    "correct": true,
+    "explanation": "Corect. Lista nu este vidă, iar primul ei element, `Nothing`, este pus în `Just`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0030",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Vrei o singură listă care să conțină și numere, și șiruri. Care expresie este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Left 4, Right \"ana\"]`",
+    "correct": true,
+    "explanation": "Corect. Ambele elemente au același tip, `Either Int String` (sau alt tip numeric în loc de `Int`)."
+   },
+   {
+    "id": "b",
+    "text": "`[Just 4, Just \"ana\"]`",
+    "correct": false,
+    "explanation": "`Just` nu ascunde tipul: primul element ar fi `Maybe Int`, al doilea `Maybe String`."
+   },
+   {
+    "id": "c",
+    "text": "`[4, \"ana\"]`",
+    "correct": false,
+    "explanation": "Elementele unei liste trebuie să aibă același tip."
+   },
+   {
+    "id": "d",
+    "text": "`[4] ++ [\"ana\"]`",
+    "correct": false,
+    "explanation": "`++` cere două liste de același tip, deci problema rămâne."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0031",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(right 9 0, right 9 2)`?\n\n```haskell\ndivide :: Int -> Int -> Maybe Int\ndivide n 0 = Nothing\ndivide n m = Just (n `div` m)\n\nright :: Int -> Int -> Int\nright n m = case divide n m of\n  Nothing -> 3\n  Just r  -> r + 3\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Nothing,Just 7)`",
+    "correct": false,
+    "explanation": "`case` desface valoarea `Maybe`; ambele ramuri dau un `Int`."
+   },
+   {
+    "id": "b",
+    "text": "`(3,7)`",
+    "correct": true,
+    "explanation": "Corect. Împărțirea la 0 dă `Nothing`, deci 3; ``9 `div` 2`` este 4, deci 4 + 3 = 7."
+   },
+   {
+    "id": "c",
+    "text": "`(3,4)`",
+    "correct": false,
+    "explanation": "Al doilea rezultat este câtul fără adunare. Ramura `Just r` dă `r + 3`."
+   },
+   {
+    "id": "d",
+    "text": "`(0,7)`",
+    "correct": false,
+    "explanation": "Pentru `Nothing`, ramura din `case` dă 3, nu 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0032",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O funcție citește vârsta dintr-un `String`. La eșec vrei să afli **motivul**, ca text. Ce tip potrivești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Either String (Int -> String)`",
+    "correct": false,
+    "explanation": "Nu este o funcție care primește un `String`, ci o valoare `Either` care poate conține o funcție."
+   },
+   {
+    "id": "b",
+    "text": "`String -> Maybe Int`",
+    "correct": false,
+    "explanation": "`Nothing` arată că a eșuat, dar nu poate spune de ce."
+   },
+   {
+    "id": "c",
+    "text": "`String -> Maybe (String, Int)`",
+    "correct": false,
+    "explanation": "La eșec rezultatul ar fi `Nothing`, deci mesajul s-ar pierde tocmai atunci."
+   },
+   {
+    "id": "d",
+    "text": "`String -> Either String Int`",
+    "correct": true,
+    "explanation": "Corect. `Left` poate purta mesajul de eroare, iar `Right` vârsta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 20
+   },
+   {
+    "source": "C05",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c07-0033",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce signatură are funcția?\n\n```haskell\nsafeTail []     = Nothing\nsafeTail (_:xs) = Just xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[a] -> [Maybe a]`",
+    "correct": false,
+    "explanation": "`Just` se aplică pe toată lista, nu pe fiecare element."
+   },
+   {
+    "id": "b",
+    "text": "`[a] -> Maybe [a]`",
+    "correct": true,
+    "explanation": "Corect. `xs` este lista rămasă, deci `Just xs` are tipul `Maybe [a]`."
+   },
+   {
+    "id": "c",
+    "text": "`Maybe [a] -> [a]`",
+    "correct": false,
+    "explanation": "Argumentul este o listă obișnuită; `Maybe` apare la rezultat."
+   },
+   {
+    "id": "d",
+    "text": "`[a] -> Maybe a`",
+    "correct": false,
+    "explanation": "Acesta este tipul lui `safeHead`, care întoarce un element, nu o listă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0034",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `lookup 2 [(1,'a'),(2,'b'),(2,'c')]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Just 'b',Just 'c']`",
+    "correct": false,
+    "explanation": "`lookup` nu caută toate potrivirile, ci doar prima."
+   },
+   {
+    "id": "b",
+    "text": "`Just 'b'`",
+    "correct": true,
+    "explanation": "Corect. `lookup` are rezultat `Maybe` și se oprește la prima cheie potrivită."
+   },
+   {
+    "id": "c",
+    "text": "`'b'`",
+    "correct": false,
+    "explanation": "Cheia ar putea lipsi, de aceea rezultatul este învelit în `Just`."
+   },
+   {
+    "id": "d",
+    "text": "`Just 'c'`",
+    "correct": false,
+    "explanation": "La chei repetate se ia prima apariție, nu ultima."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   },
+   {
+    "source": "C05",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0035",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "`x = Left 5` și `y = Right 5` au amândouă tipul `Either Int Int`. Ce este adevărat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pot fi folosite direct ca numere: `x + y` este 10",
+    "correct": false,
+    "explanation": "Un `Either Int Int` nu este un `Int`; întâi trebuie desfăcut printr-un șablon."
+   },
+   {
+    "id": "b",
+    "text": "Sunt egale, fiindcă amândouă conțin 5",
+    "correct": false,
+    "explanation": "Conținutul coincide, dar constructorii diferă, deci `x == y` este `False`."
+   },
+   {
+    "id": "c",
+    "text": "Tipul nu este permis, fiindcă `a` și `b` trebuie să difere",
+    "correct": false,
+    "explanation": "În `Either a b`, cele două variabile de tip pot fi înlocuite și cu același tip."
+   },
+   {
+    "id": "d",
+    "text": "Au același tip, dar sunt valori diferite",
+    "correct": true,
+    "explanation": "Corect. Constructorul face parte din valoare, deci un `case` poate deosebi un 5 din stânga de unul din dreapta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0036",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care definiție adună toate valorile `Left` dintr-o listă `[Either Int String]` și le ignoră pe cele `Right`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`foldr (\\e s -> case e of { Left n -> n + s; Right _ -> s }) 0`",
+    "correct": true,
+    "explanation": "Corect. La `Left` se adaugă numărul, iar la `Right` suma restului trece neschimbată."
+   },
+   {
+    "id": "b",
+    "text": "`foldr (\\e s -> case e of { Left n -> n + s; Right _ -> 0 }) 0`",
+    "correct": false,
+    "explanation": "La un `Right`, suma elementelor de după el este înlocuită cu 0, deci se pierde."
+   },
+   {
+    "id": "c",
+    "text": "`foldr (\\(Left n) s -> n + s) 0`",
+    "correct": false,
+    "explanation": "Tipul este corect, dar la primul `Right` șablonul nu se potrivește și apare o eroare la rulare. Un lambda nu sare elemente, ca generatorul dintr-o listă prin selecție."
+   },
+   {
+    "id": "d",
+    "text": "`foldr (\\e s -> case e of { Left n -> n; Right _ -> s }) 0`",
+    "correct": false,
+    "explanation": "La `Left` se uită acumulatorul, deci rezultatul este doar primul număr din listă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 20
+   },
+   {
+    "source": "C04",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0037",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează funcția?\n\n```haskell\ndescrie :: Maybe Int -> String\ndescrie m = case m of\n  Nothing -> \"lipsa\"\n  Just r  -> r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ramura `Just r` dă un `Int`, iar cealaltă un `String`",
+    "correct": true,
+    "explanation": "Corect. Toate ramurile unui `case` au același tip, aici `String`; ai putea scrie `show r`."
+   },
+   {
+    "id": "b",
+    "text": "Ramura `Just r` trebuie să întoarcă tot un `Just`",
+    "correct": false,
+    "explanation": "`case` nu păstrează învelișul. Tipul rezultatului este cel din signatură, `String`."
+   },
+   {
+    "id": "c",
+    "text": "Ramura `Nothing` trebuie să fie ultima",
+    "correct": false,
+    "explanation": "Constructorii sunt diferiți, deci ordinea lor nu contează aici."
+   },
+   {
+    "id": "d",
+    "text": "`m` trebuie desfăcut în ecuații, nu cu `case`",
+    "correct": false,
+    "explanation": "`case` pe un `Maybe` este permis; ecuațiile sunt doar o altă scriere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0038",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "maybe-either",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate expresiile care pot avea tipul `Maybe Int`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Un număr simplu nu este transformat automat în `Just 3`."
+   },
+   {
+    "id": "b",
+    "text": "`Just 3`",
+    "correct": true,
+    "explanation": "Corect. `Just` aplicat pe un `Int` dă un `Maybe Int`."
+   },
+   {
+    "id": "c",
+    "text": "`Just \"3\"`",
+    "correct": false,
+    "explanation": "Conținutul este un șir, deci tipul este `Maybe String`."
+   },
+   {
+    "id": "d",
+    "text": "`Nothing`",
+    "correct": true,
+    "explanation": "Corect. `Nothing` are tipul `Maybe a`, deci se potrivește pentru orice `a`, inclusiv `Int`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0039",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "inregistrari",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Cineva inversează numele: scrie `Person \"Popescu\" \"Ana\"`, deși prenumele este Ana. Ce se întâmplă?\n\n```haskell\ntype FirstName = String\ntype LastName = String\ndata Person = Person FirstName LastName\n\nfirstName :: Person -> FirstName\nfirstName (Person f _) = f\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu compilează: `\"Popescu\"` nu este de tip `FirstName`",
+    "correct": false,
+    "explanation": "`type` nu creează un tip nou. Orice `String` este și `FirstName`, și `LastName`."
+   },
+   {
+    "id": "b",
+    "text": "Compilează, iar `firstName` dă `\"Popescu\"`",
+    "correct": true,
+    "explanation": "Corect. `FirstName` și `LastName` sunt doar alte nume pentru `String`, deci greșeala nu poate fi văzută de compilator."
+   },
+   {
+    "id": "c",
+    "text": "Compilează, iar `firstName` dă `\"Ana\"`",
+    "correct": false,
+    "explanation": "Câmpurile se leagă după poziție: primul argument este prenumele, orice text ar conține."
+   },
+   {
+    "id": "d",
+    "text": "Compilează, dar `firstName` produce eroare la rulare",
+    "correct": false,
+    "explanation": "Valoarea este corectă ca tip și se potrivește cu șablonul; doar conținutul este greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0040",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "inregistrari",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Fie `data P = P { name :: String, age :: Int }`. Care expresie construiește aceeași valoare ca `P \"Ana\" 20`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`P { \"Ana\", 20 }`",
+    "correct": false,
+    "explanation": "Între acolade se scriu perechi `câmp = valoare`, nu doar valori."
+   },
+   {
+    "id": "b",
+    "text": "`P 20 \"Ana\"`",
+    "correct": false,
+    "explanation": "Fără nume, argumentele se dau în ordinea din declarație, deci apare o eroare de tip."
+   },
+   {
+    "id": "c",
+    "text": "`P (name \"Ana\") (age 20)`",
+    "correct": false,
+    "explanation": "`name` și `age` sunt funcții de acces, `P -> String` și `P -> Int`; nu construiesc câmpuri."
+   },
+   {
+    "id": "d",
+    "text": "`P { age = 20, name = \"Ana\" }`",
+    "correct": true,
+    "explanation": "Corect. Când numești câmpurile, ordinea lor nu contează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 24
+   },
+   {
+    "source": "C05",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0041",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "inregistrari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fie `data P = P { name :: String, age :: Int }` și `ps :: [P]`. Cum obții numele persoanelor de cel puțin 18 ani?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`map name (filter ((>= 18) . age) ps)`",
+    "correct": true,
+    "explanation": "Corect. Funcțiile de acces se compun ca orice funcții: întâi `age`, apoi comparația."
+   },
+   {
+    "id": "b",
+    "text": "`filter ((>= 18) . age) (map name ps)`",
+    "correct": false,
+    "explanation": "După `map name` rămân doar șiruri, iar vârsta nu mai poate fi citită."
+   },
+   {
+    "id": "c",
+    "text": "`map name (filter (age >= 18) ps)`",
+    "correct": false,
+    "explanation": "`age` este o funcție, `P -> Int`, deci nu poate fi comparată direct cu 18."
+   },
+   {
+    "id": "d",
+    "text": "`map name (filter (age . (>= 18)) ps)`",
+    "correct": false,
+    "explanation": "Compunerea este inversată: `(>= 18)` s-ar aplica întâi, pe o persoană, nu pe vârstă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 25
+   },
+   {
+    "source": "C05",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0042",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "inregistrari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tipul `P` nu are instanță de `Show`. Care expresie poate fi totuși afișată în GHCi?\n\n```haskell\ndata P = P { name :: String, age :: Int }\nionel = P \"Ion\" 20\nnextYear p = p { age = age p + 1 }\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just ionel`",
+    "correct": false,
+    "explanation": "Afișarea unui `Just` cere afișarea valorii dinăuntru, deci lipsește tot `Show P`."
+   },
+   {
+    "id": "b",
+    "text": "`nextYear ionel`",
+    "correct": false,
+    "explanation": "Rezultatul are tipul `P`, deci GHCi raportează lipsa instanței `Show P`."
+   },
+   {
+    "id": "c",
+    "text": "`age (nextYear ionel)`",
+    "correct": true,
+    "explanation": "Corect. Rezultatul este un `Int`, care se poate afișa. Valoarea de tip `P` este folosită, dar nu afișată."
+   },
+   {
+    "id": "d",
+    "text": "`[ionel]`",
+    "correct": false,
+    "explanation": "Pentru a afișa o listă, trebuie să se poată afișa elementele ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0043",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "inregistrari",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care definiție face același lucru ca `nextYear p = p { age = age p + 1 }`?\n\n```haskell\ndata Person = Person { firstName :: String, lastName :: String, age :: Int }\nnextYear :: Person -> Person\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`nextYear (Person _ _ a) = Person _ _ (a + 1)`",
+    "correct": false,
+    "explanation": "`_` este permis în șablon, dar în dreapta nu înseamnă „aceeași valoare”; apare o eroare."
+   },
+   {
+    "id": "b",
+    "text": "`nextYear Person f l a = Person f l (a + 1)`",
+    "correct": false,
+    "explanation": "Lipsesc parantezele din jurul șablonului, deci funcția pare să aibă patru argumente."
+   },
+   {
+    "id": "c",
+    "text": "`nextYear (Person f l a) = Person f l (a + 1)`",
+    "correct": true,
+    "explanation": "Corect. Câmpurile neschimbate trebuie copiate explicit, ceea ce sintaxa de actualizare face singură."
+   },
+   {
+    "id": "d",
+    "text": "`nextYear (Person f l a) = a + 1`",
+    "correct": false,
+    "explanation": "Întoarce doar vârsta nouă, un `Int`, nu o persoană."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 25
+   },
+   {
+    "source": "C05",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0044",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "inregistrari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "multiple",
+  "prompt": "Selectează toate expresiile care au valoarea `\"Ana\"`, fără extensii GHC activate.\n\n```haskell\ndata P = P { name :: String, age :: Int }\np = P \"Ana\" 20\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`name (p { age = 30 })`",
+    "correct": true,
+    "explanation": "Corect. Actualizarea creează o copie în care doar vârsta diferă, deci numele este același."
+   },
+   {
+    "id": "b",
+    "text": "`p.name`",
+    "correct": false,
+    "explanation": "Notația din limbajele obiectuale nu merge aici: punctul este compunerea funcțiilor, iar `p` nu este o funcție."
+   },
+   {
+    "id": "c",
+    "text": "`name p`",
+    "correct": true,
+    "explanation": "Corect. `name` este funcția de acces definită automat, `P -> String`."
+   },
+   {
+    "id": "d",
+    "text": "`p name`",
+    "correct": false,
+    "explanation": "Ordinea este inversată: `name` este funcția, iar `p` argumentul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 25
+   },
+   {
+    "source": "C05",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0045",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "inregistrari",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Cum afli valoarea lui `\"P\"` din `e1` și din `e2`?\n\n```haskell\ntype Env  = [(String, Bool)]\ndata Env2 = E [(String, Bool)]\ne1 :: Env\ne1 = [(\"P\", True)]\ne2 :: Env2\ne2 = E [(\"P\", True)]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`lookup \"P\" e1` și `lookup \"P\" e2`, fiindcă ambele conțin aceeași listă",
+    "correct": false,
+    "explanation": "`lookup` cere o listă, iar `e2` are tipul `Env2`. Conținutul asemănător nu face tipurile egale."
+   },
+   {
+    "id": "b",
+    "text": "Pentru ambele trebuie întâi o conversie la `[(String, Bool)]`",
+    "correct": false,
+    "explanation": "`e1` are deja acest tip, sub alt nume. Doar `e2` trebuie desfăcut."
+   },
+   {
+    "id": "c",
+    "text": "`lookup \"P\" e1`, iar pentru `e2` desfaci întâi `E` printr-un șablon",
+    "correct": true,
+    "explanation": "Corect. `Env` este chiar lista de perechi, pe când `Env2` este un tip nou, care doar conține lista."
+   },
+   {
+    "id": "d",
+    "text": "`lookup \"P\" e2`, iar pentru `e1` desfaci întâi `Env` printr-un șablon",
+    "correct": false,
+    "explanation": "Este invers: `Env` este un sinonim, nu un constructor de date, deci nu ai ce desface."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   },
+   {
+    "source": "C05",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

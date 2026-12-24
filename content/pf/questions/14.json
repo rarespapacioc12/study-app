@@ -390,5 +390,1419 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c14-0009",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\ndo x <- [1,2]\n   y <- \"ab\"\n   return (x, y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[[(1,'a'),(1,'b')],[(2,'a'),(2,'b')]]`",
+    "correct": false,
+    "explanation": "Listele produse pentru fiecare `x` sunt concatenate, nu rămân grupate."
+   },
+   {
+    "id": "b",
+    "text": "`[(1,'a'),(1,'b'),(2,'a'),(2,'b')]`",
+    "correct": true,
+    "explanation": "Corect. Pentru fiecare `x`, pe rând, se parcurg toate valorile lui `y`."
+   },
+   {
+    "id": "c",
+    "text": "`[(1,'a'),(2,'b')]`",
+    "correct": false,
+    "explanation": "Acesta este `zip`; monada listă combină fiecare element cu fiecare."
+   },
+   {
+    "id": "d",
+    "text": "`[(1,'a'),(2,'a'),(1,'b'),(2,'b')]`",
+    "correct": false,
+    "explanation": "Aceasta este ordinea dacă linia cu `y` ar fi prima; ultima legare variază cel mai repede."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0010",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cum se completează `xs >>= f = ???` în instanța `Monad` pentru liste, unde `f :: a -> [b]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`concat (f xs)`",
+    "correct": false,
+    "explanation": "`f` se aplică pe câte un element, nu pe toată lista."
+   },
+   {
+    "id": "b",
+    "text": "`map f (concat xs)`",
+    "correct": false,
+    "explanation": "Concatenează prea devreme: `xs` are tipul `[a]`, nu neapărat listă de liste."
+   },
+   {
+    "id": "c",
+    "text": "`map f xs`",
+    "correct": false,
+    "explanation": "Are tipul `[[b]]`, cu un nivel în plus."
+   },
+   {
+    "id": "d",
+    "text": "`concat (map f xs)`",
+    "correct": true,
+    "explanation": "Corect. `map f xs` dă o listă de liste, iar `concat` o aduce la tipul `[b]`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0011",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `[1,2,3] >> \"ab\"`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`\"ababab\"`",
+    "correct": true,
+    "explanation": "Corect. Valorile 1, 2, 3 sunt ignorate, dar pentru fiecare dintre ele se produce din nou `\"ab\"`."
+   },
+   {
+    "id": "b",
+    "text": "`\"aaabbb\"`",
+    "correct": false,
+    "explanation": "Se repetă lista întreagă pentru fiecare element, nu fiecare caracter pe rând."
+   },
+   {
+    "id": "c",
+    "text": "`\"ab\"`",
+    "correct": false,
+    "explanation": "Ignorarea valorilor nu înseamnă ignorarea efectului: prima listă dă numărul de repetări."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: listele au elemente de tipuri diferite",
+    "correct": false,
+    "explanation": "`>>` are tipul `[a] -> [b] -> [b]`, deci tipurile elementelor pot să difere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0012",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Cu ce este egală, pentru orice `p` și `xs`, expresia de mai jos?\n\n```haskell\nxs >>= \\x -> if p x then [x] else []\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`map p xs`",
+    "correct": false,
+    "explanation": "Ar da o listă de valori `Bool`; aici rezultatul conține chiar elementele `x`."
+   },
+   {
+    "id": "b",
+    "text": "`filter p xs`",
+    "correct": true,
+    "explanation": "Corect. Elementele bune dau liste cu un element, celelalte liste vide, care dispar la concatenare."
+   },
+   {
+    "id": "c",
+    "text": "`[[x] | x <- xs, p x]`",
+    "correct": false,
+    "explanation": "Aceasta este o listă de liste; `>>=` concatenează, deci nivelul interior dispare."
+   },
+   {
+    "id": "d",
+    "text": "`filter (not . p) xs`",
+    "correct": false,
+    "explanation": "Ramurile sunt inversate: `[x]` apare când `p x` este adevărat, deci se păstrează elementele bune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0013",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\ndo x <- [1,2]\n   return [x, x]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[[1,2],[1,2]]`",
+    "correct": false,
+    "explanation": "`x` este câte un element pe rând, nu toată lista."
+   },
+   {
+    "id": "b",
+    "text": "`[[[1,1]],[[2,2]]]`",
+    "correct": false,
+    "explanation": "Uită concatenarea făcută de `>>=`; acesta este rezultatul lui `map`."
+   },
+   {
+    "id": "c",
+    "text": "`[1,1,2,2]`",
+    "correct": false,
+    "explanation": "Acesta ar fi rezultatul cu ultima linie `[x, x]`, fără `return`."
+   },
+   {
+    "id": "d",
+    "text": "`[[1,1],[2,2]]`",
+    "correct": true,
+    "explanation": "Corect. `return` adaugă un nivel de listă, iar concatenarea îl elimină doar pe acela."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0014",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Cu ce funcție este echivalentă `mister`?\n\n```haskell\nmister :: [[a]] -> [a]\nmister xss = do\n  xs <- xss\n  x  <- xs\n  return x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`concat`",
+    "correct": true,
+    "explanation": "Corect. Se ia fiecare listă, apoi fiecare element al ei, în ordine: `[[1,2],[3]]` devine `[1,2,3]`."
+   },
+   {
+    "id": "b",
+    "text": "`map head`",
+    "correct": false,
+    "explanation": "Ar lua un singur element din fiecare listă; `x` trece prin toate elementele."
+   },
+   {
+    "id": "c",
+    "text": "`head`",
+    "correct": false,
+    "explanation": "Ar păstra doar prima listă; aici `xs` parcurge toate listele."
+   },
+   {
+    "id": "d",
+    "text": "`id`",
+    "correct": false,
+    "explanation": "`id` ar păstra tipul `[[a]]`; rezultatul are un nivel mai puțin."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0015",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Fie `ma :: Maybe Int` și `g :: Int -> Maybe Int`. Care bloc `do` este echivalent cu acest cod?\n\n```haskell\ncase ma of\n  Nothing -> Nothing\n  Just x  -> case g x of\n    Nothing -> Nothing\n    Just y  -> Just (x + y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`do { y <- g ma; x <- ma; return (x + y) }`",
+    "correct": false,
+    "explanation": "`g` cere un `Int`, dar primește `ma` întreg, de tip `Maybe Int`."
+   },
+   {
+    "id": "b",
+    "text": "`do { x <- ma; y <- g x; x + y }`",
+    "correct": false,
+    "explanation": "Ultima linie are tipul `Int`, dar blocul trebuie să fie de tip `Maybe Int`."
+   },
+   {
+    "id": "c",
+    "text": "`do { x <- ma; y <- g x; return (x + y) }`",
+    "correct": true,
+    "explanation": "Corect. Fiecare `<-` înlocuiește un `case`: la `Nothing` se oprește, altfel leagă valoarea din `Just`."
+   },
+   {
+    "id": "d",
+    "text": "`do { x <- ma; let y = g x; return (x + y) }`",
+    "correct": false,
+    "explanation": "`let` nu scoate valoarea: `y` ar fi de tip `Maybe Int` și nu se poate aduna cu `x`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 12
+   },
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0016",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`radical x` întoarce `Just (sqrt x)` pentru `x >= 0`, altfel `Nothing`. Ce valoare are `solEq2All 1 (-3) 2`?\n\n```haskell\nsolEq2All :: Float -> Float -> Float -> Maybe [Float]\nsolEq2All a b c = do\n  rDelta <- radical (b * b - 4 * a * c)\n  let s1 = (negate b + rDelta) / (2 * a)\n  let s2 = (negate b - rDelta) / (2 * a)\n  return [s1, s2]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[2.0,1.0]`",
+    "correct": false,
+    "explanation": "Blocul este în monada `Maybe`, deci rezultatul rămâne împachetat."
+   },
+   {
+    "id": "b",
+    "text": "`Just [-1.0,-2.0]`",
+    "correct": false,
+    "explanation": "Greșeală de semn: `negate b` este 3 pentru `b` egal cu -3."
+   },
+   {
+    "id": "c",
+    "text": "`Just [2.0,1.0]`",
+    "correct": true,
+    "explanation": "Corect. Delta este 1, `s1` este (3+1)/2, iar `s2` este (3-1)/2. `return` împachetează lista în `Just`."
+   },
+   {
+    "id": "d",
+    "text": "`Just [1.0,2.0]`",
+    "correct": false,
+    "explanation": "Soluțiile sunt bune, dar prima din listă este cea cu plus, adică 2.0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0017",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student definește monada `Maybe` astfel, iar a doua ecuație este respinsă. De ce?\n\n```haskell\nNothing >>= _ = Nothing\nJust va >>= f = Just (f va)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Trebuie `return (f va)`, pentru că suntem într-o monadă",
+    "correct": false,
+    "explanation": "`return` este `Just` aici, deci ar apărea aceeași eroare."
+   },
+   {
+    "id": "b",
+    "text": "`f va` poate fi `Nothing`, iar `Just Nothing` nu este o valoare permisă",
+    "correct": false,
+    "explanation": "`Just Nothing` este o valoare corectă, de tip `Maybe (Maybe b)`. Problema este tipul cerut de `>>=`."
+   },
+   {
+    "id": "c",
+    "text": "`f` trebuie aplicată pe `Just va`, nu pe `va`",
+    "correct": false,
+    "explanation": "Continuarea are tipul `a -> Maybe b`, deci primește valoarea din interior."
+   },
+   {
+    "id": "d",
+    "text": "`f va` are deja tipul `Maybe b`, deci apare un nivel în plus",
+    "correct": true,
+    "explanation": "Corect. Membrul drept are tipul `Maybe (Maybe b)`; definiția bună este `Just va >>= f = f va`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0018",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(pereche [1,2] [3], pereche (Just 1) (Just 3))`?\n\n```haskell\npereche :: Monad m => m a -> m b -> m (a, b)\npereche ma mb = do\n  x <- ma\n  y <- mb\n  return (x, y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`([(1,3),(2,3)], (1,3))`",
+    "correct": false,
+    "explanation": "`return` păstrează rezultatul în monadă, deci a doua componentă este un `Just`."
+   },
+   {
+    "id": "b",
+    "text": "`([(1,3)], Just (1,3))`",
+    "correct": false,
+    "explanation": "La liste nu se oprește la cea mai scurtă, ca `zip`; se combină și 2 cu 3."
+   },
+   {
+    "id": "c",
+    "text": "`([(1,3),(2,3)], Just (1,3))`",
+    "correct": true,
+    "explanation": "Corect. Același cod folosește `>>=` și `return` ale fiecărei monade: toate combinațiile la liste, o singură pereche la `Maybe`."
+   },
+   {
+    "id": "d",
+    "text": "`([([1,2],[3])], Just (1,3))`",
+    "correct": false,
+    "explanation": "`x` și `y` sunt elemente ale listelor, nu listele întregi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0019",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are blocul de mai jos, de tip `Either String Int`?\n\n```haskell\ndo x <- Right 3\n   y <- Left \"e1\"\n   z <- Left \"e2\"\n   return (x + y + z)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Left \"e1\"`",
+    "correct": true,
+    "explanation": "Corect. Primul `Left` oprește calculul, iar liniile următoare nu mai contează."
+   },
+   {
+    "id": "b",
+    "text": "`Right 3`",
+    "correct": false,
+    "explanation": "Valorile obținute înainte de eroare se pierd; blocul întreg devine `Left`."
+   },
+   {
+    "id": "c",
+    "text": "`Left \"e2\"`",
+    "correct": false,
+    "explanation": "Nu contează ultimul eșec: după `Left \"e1\"` nu se mai ajunge la linia cu `z`."
+   },
+   {
+    "id": "d",
+    "text": "`Left \"e1e2\"`",
+    "correct": false,
+    "explanation": "Erorile nu se adună; adunarea mesajelor este specifică lui `Writer`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0020",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care apel întoarce `Left \"radical: argument negativ\"`?\n\n```haskell\nradical :: Float -> Either String Float\nradical x\n  | x >= 0 = return (sqrt x)\n  | x < 0  = Left \"radical: argument negativ\"\n\nsolEq2 :: Float -> Float -> Float -> Either String Float\nsolEq2 0 0 0 = return 0\nsolEq2 0 0 c = Left \"ecuatie: fara solutie\"\nsolEq2 0 b c = return (negate c / b)\nsolEq2 a b c = do\n  rDelta <- radical (b * b - 4 * a * c)\n  return ((negate b + rDelta) / (2 * a))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`solEq2 0 2 5`",
+    "correct": false,
+    "explanation": "Ecuația este de gradul întâi, deci `radical` nu este apelat; rezultatul este `Right (-2.5)`."
+   },
+   {
+    "id": "b",
+    "text": "`solEq2 1 1 1`",
+    "correct": true,
+    "explanation": "Corect. Delta este 1 - 4 = -3, iar `Left`-ul dat de `radical` devine rezultatul blocului."
+   },
+   {
+    "id": "c",
+    "text": "`solEq2 1 2 1`",
+    "correct": false,
+    "explanation": "Delta este 0, iar 0 trece de testul `x >= 0`; rezultatul este `Right (-1.0)`."
+   },
+   {
+    "id": "d",
+    "text": "`solEq2 0 0 3`",
+    "correct": false,
+    "explanation": "Se potrivește a doua ecuație, care are alt mesaj: `\"ecuatie: fara solutie\"`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0021",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`radical` trece de la `Float -> Maybe Float` la `Float -> Either String Float`. Ce trebuie schimbat în **corpul** funcției de mai jos, dacă și tipul ei devine `… -> Either String Float`?\n\n```haskell\nsol a b c = do\n  rDelta <- radical (b * b - 4 * a * c)\n  return ((negate b + rDelta) / (2 * a))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se adaugă un `case` care tratează `Left`",
+    "correct": false,
+    "explanation": "`>>=` propagă singur valoarea `Left`, la fel cum propaga `Nothing`."
+   },
+   {
+    "id": "b",
+    "text": "`<-` se înlocuiește cu `let`, pentru că nu mai este `Maybe`",
+    "correct": false,
+    "explanation": "`let` nu ar scoate valoarea din `Right`; `<-` merge în orice monadă."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: `<-` și `return` funcționează în ambele monade",
+    "correct": true,
+    "explanation": "Corect. Blocul folosește doar operațiile clasei `Monad`; tipul alege instanța."
+   },
+   {
+    "id": "d",
+    "text": "`return` se înlocuiește cu `Left`",
+    "correct": false,
+    "explanation": "`Left` marchează eroarea; aici rezultatul este bun, iar `return` înseamnă deja `Right`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   },
+   {
+    "source": "C10",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0022",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce se scrie `instance Monad (Either err)` și nu `instance Monad Either`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Monad` cere un constructor de tip căruia îi lipsește exact un argument",
+    "correct": true,
+    "explanation": "Corect. `Either` are nevoie de două tipuri; după fixarea lui `err` rămâne liber doar tipul rezultatului."
+   },
+   {
+    "id": "b",
+    "text": "`Left` este primul constructor, deci el trebuie numit în instanță",
+    "correct": false,
+    "explanation": "În antet apar tipuri, nu constructori de date; `Left` nu are legătură cu el."
+   },
+   {
+    "id": "c",
+    "text": "`err` trebuie să fie `String`, iar parantezele fixează acest tip",
+    "correct": false,
+    "explanation": "`err` este o variabilă: instanța merge pentru orice tip de eroare."
+   },
+   {
+    "id": "d",
+    "text": "`Either` ar permite ca `>>=` să schimbe tipul valorii din `Right`",
+    "correct": false,
+    "explanation": "`>>=` poate schimba acel tip, de la `a` la `b`. Fixat rămâne doar tipul erorii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0023",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O funcție verifică numele, apoi vârsta unui utilizator și se oprește la prima problemă. Vrei să afli și **ce** problemă a fost. Ce tip de rezultat alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Reader String User`",
+    "correct": false,
+    "explanation": "`Reader` dă acces la un mediu comun; nu semnalează erori."
+   },
+   {
+    "id": "b",
+    "text": "`Either String User`",
+    "correct": true,
+    "explanation": "Corect. `Left` oprește calculul și păstrează un mesaj despre cauză."
+   },
+   {
+    "id": "c",
+    "text": "`Writer String User`",
+    "correct": false,
+    "explanation": "Adună mesaje, dar nu se oprește și trebuie să producă mereu un `User`."
+   },
+   {
+    "id": "d",
+    "text": "`Maybe User`",
+    "correct": false,
+    "explanation": "Se oprește la prima problemă, dar `Nothing` nu spune care a fost."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 16
+   },
+   {
+    "source": "C09",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c14-0024",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate valorile pe care le poate avea `return 3`, dacă se alege monada potrivită.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Right 3`",
+    "correct": true,
+    "explanation": "Corect. La `Either err`, `return = Right`."
+   },
+   {
+    "id": "b",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "La `Maybe`, `return` este `Just`; valoarea nu se pierde."
+   },
+   {
+    "id": "c",
+    "text": "`[3]`",
+    "correct": true,
+    "explanation": "Corect. La liste, `return x = [x]`."
+   },
+   {
+    "id": "d",
+    "text": "`Left 3`",
+    "correct": false,
+    "explanation": "`Left` înseamnă eroare; `return` construiește un rezultat reușit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 12
+   },
+   {
+    "source": "C10",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0025",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Selectează toate valorile lui `m` pentru care blocul întoarce chiar valoarea lui `m`.\n\n```haskell\ndo x <- m\n   return (x + 1)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. Nu există niciun element pentru `x`, deci rezultatul este tot lista vidă."
+   },
+   {
+    "id": "b",
+    "text": "`Just 0`",
+    "correct": false,
+    "explanation": "Aici există o valoare: `x` este 0, iar rezultatul este `Just 1`."
+   },
+   {
+    "id": "c",
+    "text": "`Left 5`, de tip `Either Int Int`",
+    "correct": true,
+    "explanation": "Corect. 5 este eroarea, nu rezultatul, deci nu se adună 1."
+   },
+   {
+    "id": "d",
+    "text": "`Nothing`",
+    "correct": true,
+    "explanation": "Corect. `Nothing >>= _` este `Nothing`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 12
+   },
+   {
+    "source": "C10",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0026",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `runWriter (return 5)`, dacă jurnalul este de tip `String`?\n\n`Writer` și `tell` sunt cele obișnuite, cu `newtype Writer log a = Writer { runWriter :: (a, log) }`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "`runWriter` întoarce perechea întreagă, nu doar rezultatul."
+   },
+   {
+    "id": "b",
+    "text": "`(\"\",5)`",
+    "correct": false,
+    "explanation": "Ordinea este rezultat, apoi jurnal: `(a, log)`."
+   },
+   {
+    "id": "c",
+    "text": "`(5,\"\")`",
+    "correct": true,
+    "explanation": "Corect. `return` nu are efect, deci jurnalul este gol."
+   },
+   {
+    "id": "d",
+    "text": "`(5,\"5\")`",
+    "correct": false,
+    "explanation": "`return` nu scrie nimic în jurnal; pentru aceasta există `tell`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0027",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `runWriter (tell \"a\" >> tell \"b\")`?\n\n`Writer` și `tell` sunt cele obișnuite, cu `newtype Writer log a = Writer { runWriter :: (a, log) }`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`((),\"b\")`",
+    "correct": false,
+    "explanation": "`>>` ignoră rezultatul primei comenzi, nu și ce a scris ea în jurnal."
+   },
+   {
+    "id": "b",
+    "text": "`((),\"ab\")`",
+    "correct": true,
+    "explanation": "Corect. Jurnalele se lipesc în ordine, iar rezultatul este cel al ultimei comenzi, adică `()`."
+   },
+   {
+    "id": "c",
+    "text": "`(\"a\",\"b\")`",
+    "correct": false,
+    "explanation": "Mesajul lui `tell` ajunge în jurnal; rezultatul comenzii `tell` este `()`."
+   },
+   {
+    "id": "d",
+    "text": "`(((),()),\"ab\")`",
+    "correct": false,
+    "explanation": "Rezultatele nu se adună într-o pereche; primul `()` se pierde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   },
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0028",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează funcția?\n\n```haskell\npas :: Int -> Writer String Int\npas x = do\n  tell (\"pas \" ++ show x)\n```\n\n`Writer` și `tell` sunt cele obișnuite, cu `newtype Writer log a = Writer { runWriter :: (a, log) }`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul lui `tell` trebuie legat cu `<-`",
+    "correct": false,
+    "explanation": "Legarea nu ajută: o linie cu `<-` nici nu poate fi ultima din bloc."
+   },
+   {
+    "id": "b",
+    "text": "`tell` cere un număr, iar aici primește un text",
+    "correct": false,
+    "explanation": "Argumentul lui `tell` este mesajul, de tipul jurnalului, adică `String`."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul blocului este `()`, dar se cere un `Int`",
+    "correct": true,
+    "explanation": "Corect. `tell` produce `()`. Lipsește o ultimă linie, de exemplu `return (x + 1)`."
+   },
+   {
+    "id": "d",
+    "text": "Un bloc `do` trebuie să aibă cel puțin două linii",
+    "correct": false,
+    "explanation": "O singură expresie este permisă; `do e` este același lucru cu `e`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0029",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student scrie `>>=` pentru `Writer String` ca mai jos; `return` și `tell` sunt corecte.\n\n```haskell\nma >>= f = let (va, log1) = runWriter ma\n               (vb, log2) = runWriter (f va)\n           in Writer (vb, log2)\n```\n\nCe valoare are `runWriter (tell \"a\" >> tell \"b\" >> return 1)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(1,\"ab\")`",
+    "correct": false,
+    "explanation": "Acesta este rezultatul definiției corecte, cu `log1 ++ log2`."
+   },
+   {
+    "id": "b",
+    "text": "`(1,\"\")`",
+    "correct": true,
+    "explanation": "Corect. Fiecare legare păstrează doar al doilea jurnal, iar ultima comandă, `return 1`, are jurnalul gol."
+   },
+   {
+    "id": "c",
+    "text": "`(1,\"b\")`",
+    "correct": false,
+    "explanation": "`\"b\"` este ultimul mesaj scris, dar îl înlocuiește jurnalul gol al lui `return 1`."
+   },
+   {
+    "id": "d",
+    "text": "`(1,\"a\")`",
+    "correct": false,
+    "explanation": "Ar însemna că se păstrează primul jurnal, dar definiția îl ignoră pe `log1`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   },
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0030",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `runWriter (fact 3)`?\n\n```haskell\nfact :: Int -> Writer String Int\nfact 0 = do\n  tell \"0;\"\n  return 1\nfact n = do\n  r <- fact (n - 1)\n  tell (show n ++ \";\")\n  return (n * r)\n```\n\n`Writer` și `tell` sunt cele obișnuite, cu `newtype Writer log a = Writer { runWriter :: (a, log) }`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(6,\"3;2;1;0;\")`",
+    "correct": false,
+    "explanation": "Ar fi corect dacă `tell` ar sta înaintea apelului recursiv."
+   },
+   {
+    "id": "b",
+    "text": "`(6,\"3;\")`",
+    "correct": false,
+    "explanation": "Jurnalul apelului recursiv nu se pierde: `<-` leagă rezultatul, iar mesajele se adună."
+   },
+   {
+    "id": "c",
+    "text": "`(6,\"0;1;2;3;\")`",
+    "correct": true,
+    "explanation": "Corect. Apelul recursiv este prima linie, deci jurnalul lui intră înaintea mesajului pentru `n`."
+   },
+   {
+    "id": "d",
+    "text": "`(6,\"1;2;3;\")`",
+    "correct": false,
+    "explanation": "Uită cazul de bază, care scrie și el `\"0;\"`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 21
+   },
+   {
+    "source": "C10",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0031",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Vrem ca `Writer log` să fie monadă pentru orice tip de jurnal potrivit, nu doar pentru `String`. Ce constrângere punem pe `log`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Monad log`",
+    "correct": false,
+    "explanation": "`log` este un tip complet, de exemplu `String`, nu un constructor de tip cu un parametru."
+   },
+   {
+    "id": "b",
+    "text": "`Semigroup log`",
+    "correct": false,
+    "explanation": "Oferă `<>` pentru `>>=`, dar nu și valoarea goală de care are nevoie `return`."
+   },
+   {
+    "id": "c",
+    "text": "`Show log`",
+    "correct": false,
+    "explanation": "Transformarea în text ajută la afișare; nu spune cum se lipesc două jurnale."
+   },
+   {
+    "id": "d",
+    "text": "`Monoid log`",
+    "correct": true,
+    "explanation": "Corect. `return` are nevoie de un jurnal gol, `mempty`, iar `>>=` de o operație de lipire, `<>`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   },
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0032",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Fie `ask = Reader id`, cu `newtype Reader env a = Reader { runReader :: env -> a }`. Care este tipul lui `ask`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Reader env ()`",
+    "correct": false,
+    "explanation": "Rezultatul `()` este al lui `tell` din `Writer`; `ask` are un rezultat util."
+   },
+   {
+    "id": "b",
+    "text": "`Reader env env`",
+    "correct": true,
+    "explanation": "Corect. `id :: env -> env`, deci rezultatul este chiar mediul."
+   },
+   {
+    "id": "c",
+    "text": "`env -> Reader env env`",
+    "correct": false,
+    "explanation": "`ask` nu primește mediul ca argument; îl furnizează `runReader` la rulare."
+   },
+   {
+    "id": "d",
+    "text": "`Reader env a`, pentru orice `a`",
+    "correct": false,
+    "explanation": "Prea general: `id` obligă tipul rezultatului să fie același cu al mediului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0033",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `runReader ambii \"I am \"`, dacă `ask` întoarce mediul?\n\n```haskell\ntom :: Reader String String\ntom = do\n  env <- ask\n  return (env ++ \"Tom\")\n\njerry :: Reader String String\njerry = do\n  env <- ask\n  return (env ++ \"Jerry\")\n\nambii :: Reader String String\nambii = do\n  t <- tom\n  j <- jerry\n  return (t ++ \",\" ++ j)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`\"I am I am Tom,Jerry\"`",
+    "correct": false,
+    "explanation": "Mediul nu se adaugă în fața rezultatului final; fiecare funcție îl pune la începutul propriului text."
+   },
+   {
+    "id": "b",
+    "text": "`\"I am Tom,I am TomJerry\"`",
+    "correct": false,
+    "explanation": "Presupune că rezultatul lui `tom` devine mediu pentru `jerry`; mediul nu se schimbă."
+   },
+   {
+    "id": "c",
+    "text": "`\"I am Tom,Jerry\"`",
+    "correct": false,
+    "explanation": "Presupune că primul `ask` consumă mediul; fiecare `ask` îl citește din nou."
+   },
+   {
+    "id": "d",
+    "text": "`\"I am Tom,I am Jerry\"`",
+    "correct": true,
+    "explanation": "Corect. `tom` și `jerry` primesc același mediu, iar ultima linie lipește rezultatele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 24
+   },
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0034",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Cu `newtype Reader env a = Reader { runReader :: env -> a }` și `ask` uzual, care expresie este echivalentă cu `citestePort`?\n\n```haskell\ndata Config = Config { gazda :: String, port :: Int }\n\ncitestePort :: Reader Config Int\ncitestePort = do\n  c <- ask\n  return (port c)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`return port`",
+    "correct": false,
+    "explanation": "Ignoră mediul și dă ca rezultat funcția `port` însăși, nu un număr."
+   },
+   {
+    "id": "b",
+    "text": "`port ask`",
+    "correct": false,
+    "explanation": "`port` cere un `Config`, iar `ask` este un `Reader Config Config`."
+   },
+   {
+    "id": "c",
+    "text": "`runReader port`",
+    "correct": false,
+    "explanation": "`runReader` desface un `Reader`; `port` este o funcție obișnuită și trebuie împachetată."
+   },
+   {
+    "id": "d",
+    "text": "`Reader port`",
+    "correct": true,
+    "explanation": "Corect. `port` este o funcție `Config -> Int`, exact ce împachetează un `Reader Config Int`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 23
+   },
+   {
+    "source": "C10",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0035",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respins blocul, cu monada `Reader` uzuală?\n\n```haskell\nlungime :: Reader String Int\nurmator :: Reader Int Int\n\nsuma = do\n  a <- lungime\n  b <- urmator\n  return (a + b)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `ask` înainte de a folosi mediul",
+    "correct": false,
+    "explanation": "`ask` nu este obligatoriu: calculele primesc mediul și fără el."
+   },
+   {
+    "id": "b",
+    "text": "Cele două calcule au medii de tipuri diferite",
+    "correct": true,
+    "explanation": "Corect. Monada este `Reader env`, cu `env` fixat; aici ar trebui să fie și `String`, și `Int`."
+   },
+   {
+    "id": "c",
+    "text": "Un bloc `do` poate citi mediul o singură dată",
+    "correct": false,
+    "explanation": "Mediul se poate citi de oricâte ori, dacă are același tip."
+   },
+   {
+    "id": "d",
+    "text": "`a` și `b` sunt valori `Reader`, deci nu se pot aduna",
+    "correct": false,
+    "explanation": "`<-` leagă rezultatele, care sunt de tip `Int` și se pot aduna."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0036",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fie `salut :: Reader String String`. Cum obții textul pentru mediul `\"Ana\"`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`runReader salut \"Ana\"`",
+    "correct": true,
+    "explanation": "Corect. `runReader :: Reader env a -> env -> a` scoate funcția, apoi îi dă mediul."
+   },
+   {
+    "id": "b",
+    "text": "`salut \"Ana\"`",
+    "correct": false,
+    "explanation": "`salut` este o valoare `Reader`, nu o funcție; trebuie desfăcută întâi."
+   },
+   {
+    "id": "c",
+    "text": "`salut >>= \"Ana\"`",
+    "correct": false,
+    "explanation": "`>>=` cere în dreapta o continuare, nu mediul."
+   },
+   {
+    "id": "d",
+    "text": "`runReader \"Ana\" salut`",
+    "correct": false,
+    "explanation": "Argumentele sunt inversate: întâi calculul, apoi mediul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 23
+   },
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0037",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cum se completează definiția lui `>>=` pentru `Reader env`, cu `runReader :: Reader env a -> env -> a`?\n\n```haskell\nma >>= k = Reader (\\env -> ???)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`runReader (k ma) env`",
+    "correct": false,
+    "explanation": "`k` cere valoarea de tip `a`, nu calculul `ma` întreg."
+   },
+   {
+    "id": "b",
+    "text": "`k (runReader ma env)`",
+    "correct": false,
+    "explanation": "Rezultatul lui `k` este un `Reader`, nu o valoare simplă; trebuie rulat și el cu `env`."
+   },
+   {
+    "id": "c",
+    "text": "`runReader ma (runReader k env)`",
+    "correct": false,
+    "explanation": "`k` este o funcție, nu un `Reader`, iar mediul nu se calculează din ea."
+   },
+   {
+    "id": "d",
+    "text": "`runReader (k (runReader ma env)) env`",
+    "correct": true,
+    "explanation": "Corect. Se rulează `ma`, `k` produce un nou `Reader`, iar acesta se rulează cu același mediu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

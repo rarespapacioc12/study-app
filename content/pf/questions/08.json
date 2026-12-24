@@ -432,5 +432,1737 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c08-0010",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Cum descrii cel mai bine o clasă de tipuri din Haskell?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O mulțime de funcții pe care un tip le poate oferi, ca o interfață",
+    "correct": true,
+    "explanation": "Corect. Clasa declară ce operații există, iar fiecare tip instanță spune cum le face."
+   },
+   {
+    "id": "b",
+    "text": "O listă de valori care au toate același tip, de exemplu numere",
+    "correct": false,
+    "explanation": "Aceea este o listă. Membrii unei clase sunt tipuri, nu valori."
+   },
+   {
+    "id": "c",
+    "text": "Un nume nou pentru un tip deja existent, ca să fie codul mai clar",
+    "correct": false,
+    "explanation": "Asta face `type`. O clasă nu redenumește nimic, ci declară operații."
+   },
+   {
+    "id": "d",
+    "text": "Un tip de date din care se creează obiecte cu stare proprie",
+    "correct": false,
+    "explanation": "Este confuzia cu clasele din limbajele orientate pe obiecte. O clasă Haskell nu are obiecte și nu ține date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c08-0011",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care este cel mai general tip al funcției `f`?\n\n```haskell\nf x y z = if x < y then show z else \"nu\"\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Ord a, Show b) => a -> a -> b -> Bool`",
+    "correct": false,
+    "explanation": "`Bool` este tipul condiției, nu al rezultatului. Ambele ramuri sunt șiruri."
+   },
+   {
+    "id": "b",
+    "text": "`(Ord a, Ord b, Show c) => a -> b -> c -> String`",
+    "correct": false,
+    "explanation": "`<` are tipul `a -> a -> Bool`, deci `x` și `y` trebuie să aibă același tip."
+   },
+   {
+    "id": "c",
+    "text": "`(Ord a, Show b) => a -> a -> b -> String`",
+    "correct": true,
+    "explanation": "Corect. `x` și `y` se compară, deci au același tip din `Ord`; `z` este doar afișat, deci poate avea alt tip, din `Show`."
+   },
+   {
+    "id": "d",
+    "text": "`(Ord a, Show a) => a -> a -> a -> String`",
+    "correct": false,
+    "explanation": "Prea restrictiv: nimic din corp nu leagă tipul lui `z` de tipul lui `x`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 8
+   },
+   {
+    "source": "C06",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0012",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`size` este singura funcție a clasei `Size` și are tipul `size :: Size a => a -> Int`. Care este cel mai general tip al funcției `ambele`?\n\n```haskell\nambele a b = [size a, size b]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Size a, Size b) => (a, b) -> [Int]`",
+    "correct": false,
+    "explanation": "Funcția ia două argumente pe rând, nu o pereche."
+   },
+   {
+    "id": "b",
+    "text": "`(Size a, Size b) => a -> b -> [a]`",
+    "correct": false,
+    "explanation": "În listă se pun rezultatele lui `size`, care sunt `Int`, nu argumentele."
+   },
+   {
+    "id": "c",
+    "text": "`(Size a, Size b) => a -> b -> [Int]`",
+    "correct": true,
+    "explanation": "Corect. Fiecare apel al lui `size` își alege separat instanța, deci argumentele pot avea tipuri diferite. Rezultatele sunt amândouă `Int`."
+   },
+   {
+    "id": "d",
+    "text": "`Size a => a -> a -> [Int]`",
+    "correct": false,
+    "explanation": "Lista cere ca rezultatele să aibă același tip, nu argumentele. Rezultatele sunt oricum `Int`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0013",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `size [size \"abcd\", size (-9 :: Int)]`?\n\n```haskell\nclass Size a where\n  size :: a -> Int\ninstance Size Int where\n  size x = abs x\ninstance Size [a] where\n  size xs = length xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`9`",
+    "correct": false,
+    "explanation": "Instanța pentru `Int` se aplică doar în interior; la exterior argumentul este o listă."
+   },
+   {
+    "id": "b",
+    "text": "`[4,9]`",
+    "correct": false,
+    "explanation": "Aceasta este lista dată ca argument. `size` întoarce mereu un `Int`."
+   },
+   {
+    "id": "c",
+    "text": "`13`",
+    "correct": false,
+    "explanation": "4 și 9 sunt valorile elementelor, dar instanța pentru liste numără elementele, nu le adună."
+   },
+   {
+    "id": "d",
+    "text": "`2`",
+    "correct": true,
+    "explanation": "Corect. Argumentul exterior este o listă cu două elemente, deci se folosește instanța pentru liste, adică `length`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 21
+   },
+   {
+    "source": "C06",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0014",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă când evaluezi `size empty`?\n\n```haskell\nclass Size a where\n  empty :: a\n  size  :: a -> Int\ninstance Size [a] where\n  empty = []\n  size xs = length xs\ninstance Size (Maybe a) where\n  empty = Nothing\n  size Nothing  = 0\n  size (Just _) = 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul este `0`, pentru că ambele instanțe dau `0`",
+    "correct": false,
+    "explanation": "Compilatorul nu compară rezultatele instanțelor. Trebuie să aleagă una după tip, iar tipul nu este determinat."
+   },
+   {
+    "id": "b",
+    "text": "Eroare la rulare: `empty` nu are nicio valoare",
+    "correct": false,
+    "explanation": "Ambele instanțe definesc `empty`. Problema apare la verificarea tipurilor, înainte de rulare."
+   },
+   {
+    "id": "c",
+    "text": "Eroare de tip: nu se poate stabili ce instanță se folosește",
+    "correct": true,
+    "explanation": "Corect. Tipul intermediar nu apare nici în argumente, nici în rezultat, deci este ambiguu. Merge cu o adnotare: `size (empty :: [Int])`."
+   },
+   {
+    "id": "d",
+    "text": "Rezultatul este `0`, pentru că se folosește prima instanță declarată",
+    "correct": false,
+    "explanation": "Ordinea instanțelor în fișier nu contează. Alegerea se face numai după tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 23
+   },
+   {
+    "source": "C06",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0015",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `if example then examples else [7 :: Int]`?\n\n```haskell\nclass Example a where\n  example  :: a\n  examples :: [a]\n  examples = [example]\ninstance Example Int where\n  example  = 1\n  examples = [0,1,2]\ninstance Example Bool where\n  example = True\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[1]`",
+    "correct": false,
+    "explanation": "Ar fi implementarea implicită `[example]`, dar instanța `Int` o înlocuiește cu `[0,1,2]`."
+   },
+   {
+    "id": "b",
+    "text": "`[7]`",
+    "correct": false,
+    "explanation": "S-ar obține doar dacă `example :: Bool` ar fi `False`, dar instanța îl definește `True`."
+   },
+   {
+    "id": "c",
+    "text": "`[True]`",
+    "correct": false,
+    "explanation": "Ramurile lui `if` au același tip. Cealaltă ramură este `[Int]`, deci `examples` nu poate fi `[Bool]`."
+   },
+   {
+    "id": "d",
+    "text": "`[0,1,2]`",
+    "correct": true,
+    "explanation": "Corect. Condiția trebuie să fie `Bool`, deci `example` este `True`. Ramura `then` are tipul celeilalte ramuri, `[Int]`, deci `examples` este lista din instanța `Int`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 25
+   },
+   {
+    "source": "C06",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0016",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(Ora 3 /= Ora 15, Ora 3 /= Ora 5)`?\n\n```haskell\ndata Ora = Ora Int\ninstance Eq Ora where\n  Ora a == Ora b = a `mod` 12 == b `mod` 12\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(False,True)`",
+    "correct": true,
+    "explanation": "Corect. `/=` are în clasă o definiție implicită, `not (x == y)`, care folosește egalitatea ta. 3 și 15 dau același rest la 12, deci sunt egale."
+   },
+   {
+    "id": "b",
+    "text": "`(True,False)`",
+    "correct": false,
+    "explanation": "Acestea sunt rezultatele lui `==`; `/=` este negația lor."
+   },
+   {
+    "id": "c",
+    "text": "`(True,True)`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul dacă `/=` ar compara direct numerele. El este însă negația lui `==` definit în instanță."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: `/=` nu este definit pentru `Ora`",
+    "correct": false,
+    "explanation": "Nu e nevoie să îl scrii: clasa `Eq` îl definește implicit prin `==`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0017",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(Loc 3 < Loc 5, Loc 3 >= Loc 5)`?\n\n```haskell\ndata Loc = Loc Int deriving Eq\ninstance Ord Loc where\n  Loc a <= Loc b = a >= b\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(True,True)`",
+    "correct": false,
+    "explanation": "Presupune că doar unele comparații folosesc definiția nouă. Toate se deduc din `<=`."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: `<` și `>=` nu sunt definite",
+    "correct": false,
+    "explanation": "Definiția minimă pentru `Ord` este `<=`; restul au implementări implicite."
+   },
+   {
+    "id": "c",
+    "text": "`(True,False)`",
+    "correct": false,
+    "explanation": "Este ordinea obișnuită a numerelor, dar instanța definește `<=` invers."
+   },
+   {
+    "id": "d",
+    "text": "`(False,True)`",
+    "correct": true,
+    "explanation": "Corect. Ordinea este inversată: `Loc 5 <= Loc 3` este `True`. Celelalte comparații se obțin din `<=`, deci sunt și ele inversate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0018",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care este cel mai general tip al funcției `medie`?\n\n```haskell\nmedie x y = (x + y) / 2\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Num a => a -> a -> Double`",
+    "correct": false,
+    "explanation": "`/` întoarce același tip ca argumentele, nu convertește automat la `Double`."
+   },
+   {
+    "id": "b",
+    "text": "`Num a => a -> a -> a`",
+    "correct": false,
+    "explanation": "`Num` oferă `+`, dar nu și `/`. Împărțirea aparține clasei `Fractional`."
+   },
+   {
+    "id": "c",
+    "text": "`Fractional a => a -> a -> a`",
+    "correct": true,
+    "explanation": "Corect. `/` cere `Fractional`, iar `Fractional` extinde `Num`, deci `+` este inclus și `Num a` nu mai trebuie scris."
+   },
+   {
+    "id": "d",
+    "text": "`(Num a, Fractional b) => a -> a -> b`",
+    "correct": false,
+    "explanation": "`+` și `/` păstrează tipul operanzilor, deci argumentele și rezultatul au un singur tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0019",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează GHCi pentru `V 1 2 + 3`?\n\n```haskell\ndata V = V Integer Integer deriving Show\ninstance Num V where\n  V a b + V c d = V (a + c) (b + d)\n  V a b - V c d = V (a - c) (b - d)\n  V a b * V c d = V (a * c) (b * d)\n  fromInteger n = V n n\n  abs v    = v\n  signum v = v\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`V 4 2`",
+    "correct": false,
+    "explanation": "`3` nu se adună doar la prima componentă: `fromInteger` îl transformă în `V 3 3`."
+   },
+   {
+    "id": "b",
+    "text": "`V 4 5`",
+    "correct": true,
+    "explanation": "Corect. Literalul `3` înseamnă `fromInteger 3`, iar aici tipul cerut este `V`, deci devine `V 3 3`. Apoi se adună pe componente."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: `3` nu are tipul `V`",
+    "correct": false,
+    "explanation": "Un literal întreg are tipul `Num a => a`, iar `V` este instanță a clasei `Num`, deci poate fi și `V`."
+   },
+   {
+    "id": "d",
+    "text": "`V 1 2 + 3`",
+    "correct": false,
+    "explanation": "Expresia se evaluează cu `+` din instanță. Nu rămâne scrisă ca atare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0020",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În signatura de mai jos, ce poate înlocui parametrul `t`?\n\n```haskell\nmyElem :: (Eq a, Foldable t) => a -> t a -> Bool\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Int`",
+    "correct": false,
+    "explanation": "`Int` nu primește parametri de tip, deci `Int a` nu există."
+   },
+   {
+    "id": "b",
+    "text": "`Bool`",
+    "correct": false,
+    "explanation": "`Bool` este un tip fără parametri și nu poate fi aplicat pe `a`."
+   },
+   {
+    "id": "c",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. `t` este aplicat pe `a`, deci ține locul unui constructor de tip cu un parametru. Cu `[]` se obține `a -> [a] -> Bool`."
+   },
+   {
+    "id": "d",
+    "text": "`[Int]`",
+    "correct": false,
+    "explanation": "`[Int]` este deja un tip complet. `t a` ar deveni `[Int] a`, care nu are sens."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0021",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează codul?\n\n```haskell\negale :: a -> a -> a -> Bool\negale x y z = x == y && y == z\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește constrângerea `Ord a`, necesară la comparații",
+    "correct": false,
+    "explanation": "`Ord` este pentru `<`, `<=` și celelalte. Pentru egalitate ajunge `Eq`."
+   },
+   {
+    "id": "b",
+    "text": "Signatura promite orice tip `a`, dar `==` cere `Eq a`",
+    "correct": true,
+    "explanation": "Corect. Trebuie scris `egale :: Eq a => a -> a -> a -> Bool`."
+   },
+   {
+    "id": "c",
+    "text": "Operatorul `==` nu poate fi folosit de două ori cu `&&`",
+    "correct": false,
+    "explanation": "`==` are precedență mai mare decât `&&`, deci expresia se citește corect."
+   },
+   {
+    "id": "d",
+    "text": "Cele trei argumente ar trebui să aibă tipuri diferite",
+    "correct": false,
+    "explanation": "Dimpotrivă, `==` cere ca operanzii să aibă același tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0022",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care este o implementare implicită corectă pentru `keys`?\n\n```haskell\nclass Collection c where\n  toList :: c key value -> [(key, value)]\n  keys   :: c key value -> [key]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`keys c = map fst (toList c)`",
+    "correct": true,
+    "explanation": "Corect. `toList` dă perechile cheie-valoare, iar `map fst` păstrează cheile. Merge pentru orice colecție care definește `toList`."
+   },
+   {
+    "id": "b",
+    "text": "`keys c = fst (toList c)`",
+    "correct": false,
+    "explanation": "`toList c` este o listă de perechi, iar `fst` se aplică pe o singură pereche."
+   },
+   {
+    "id": "c",
+    "text": "`keys c = map fst c`",
+    "correct": false,
+    "explanation": "`c` este o colecție oarecare, nu o listă. Întâi trebuie transformată cu `toList`."
+   },
+   {
+    "id": "d",
+    "text": "`keys c = map snd (toList c)`",
+    "correct": false,
+    "explanation": "`snd` ia a doua componentă, adică valorile. Așa se scrie `values`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0023",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O colecție cheie-valoare este ținută ca listă de perechi. `insert'` înlocuiește valoarea veche a cheii. Ce valoare are `lookup 1 (fromList' [(1,'a'),(2,'b'),(1,'c')])`?\n\n```haskell\ninsert' k v xs = (k, v) : filter ((/= k) . fst) xs\nfromList' ps = foldr (\\(k, v) c -> insert' k v c) [] ps\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "`filter` scoate doar perechea veche. Cea nouă este adăugată în față, deci cheia 1 există."
+   },
+   {
+    "id": "b",
+    "text": "`Just 'a'`",
+    "correct": true,
+    "explanation": "Corect. `foldr` pornește de la capătul listei: inserează întâi `(1,'c')`, apoi `(2,'b')`, iar ultima inserare este `(1,'a')`, care înlocuiește valoarea."
+   },
+   {
+    "id": "c",
+    "text": "`Just 'c'`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă inserările s-ar face de la stânga la dreapta. Cu `foldr`, `(1,'c')` este inserat primul și apoi înlocuit."
+   },
+   {
+    "id": "d",
+    "text": "`Just \"ac\"`",
+    "correct": false,
+    "explanation": "Valorile pentru aceeași cheie nu se combină: cea nouă o înlocuiește pe cea veche."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0024",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Declari `instance Comp Bool`, fără să definești nicio funcție în ea. Ce se întâmplă la `egal True True`?\n\n```haskell\nclass Comp a where\n  egal, diferit :: a -> a -> Bool\n  egal x y    = not (diferit x y)\n  diferit x y = not (egal x y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul este `True`, pentru că `Bool` are deja egalitate",
+    "correct": false,
+    "explanation": "`Bool` este în `Eq`, dar `egal` aparține clasei `Comp` și nu folosește `==`."
+   },
+   {
+    "id": "b",
+    "text": "Instanța este respinsă la compilare, pentru că este goală",
+    "correct": false,
+    "explanation": "O instanță poate rămâne goală dacă folosești implementările implicite. Compilatorul nu detectează cercul."
+   },
+   {
+    "id": "c",
+    "text": "Evaluarea nu se termină: cele două definiții se apelează una pe alta",
+    "correct": true,
+    "explanation": "Corect. Implementările implicite sunt circulare, deci instanța trebuie să definească măcar una dintre funcții."
+   },
+   {
+    "id": "d",
+    "text": "Eroare la rulare: funcția `egal` nu are nicio definiție",
+    "correct": false,
+    "explanation": "Are o definiție, cea implicită. Problema este că ea ajunge înapoi la `egal` prin `diferit`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 7
+   },
+   {
+    "source": "C06",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0025",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă cu acest cod?\n\n```haskell\nclass Visible a where\n  toString :: a -> String\ndata Lumina = Stins | Aprins\ninstance Visible Lumina\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se compilează, iar `toString Stins` este șirul vid `\"\"`",
+    "correct": false,
+    "explanation": "Haskell nu inventează valori implicite pentru funcțiile nedefinite."
+   },
+   {
+    "id": "b",
+    "text": "Este respins la compilare, pentru că lipsește definiția lui `toString`",
+    "correct": false,
+    "explanation": "Pare firesc, dar GHC dă doar un avertisment pentru metodele lipsă."
+   },
+   {
+    "id": "c",
+    "text": "Se compilează, iar `toString Stins` este `\"Stins\"`",
+    "correct": false,
+    "explanation": "Numele constructorului este folosit de `deriving Show`. Clasa `Visible` nu are o implementare implicită."
+   },
+   {
+    "id": "d",
+    "text": "Se compilează cu avertisment, iar `toString Stins` dă eroare la rulare",
+    "correct": true,
+    "explanation": "Corect. O funcție nedefinită și fără implementare implicită produce doar un avertisment. Eroarea apare când o apelezi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 13
+   },
+   {
+    "source": "C06",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0026",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`Visible` este o clasă definită de tine, cu funcția `toString :: a -> String`. De ce este respinsă, în Haskell standard, declarația?\n\n```haskell\ndata Lumina = Stins | Aprins\n  deriving (Eq, Visible)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Trebuie derivat întâi `Show`, pe care se bazează `Visible`",
+    "correct": false,
+    "explanation": "`Visible` nu are nicio legătură cu `Show`, iar adăugarea lui `Show` nu ar rezolva problema."
+   },
+   {
+    "id": "b",
+    "text": "Constructorii `Stins` și `Aprins` nu au niciun câmp",
+    "correct": false,
+    "explanation": "Lipsa câmpurilor nu împiedică derivarea: `Eq` se derivă fără probleme aici."
+   },
+   {
+    "id": "c",
+    "text": "Derivarea automată merge doar pentru unele clase predefinite",
+    "correct": true,
+    "explanation": "Corect. Compilatorul știe să genereze instanțe pentru `Eq`, `Ord`, `Show` și alte câteva. Pentru `Visible` scrii instanța de mână."
+   },
+   {
+    "id": "d",
+    "text": "Un tip nu poate deriva două clase în aceeași declarație",
+    "correct": false,
+    "explanation": "Poate: `deriving (Eq, Ord, Show)` este corect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0027",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează GHCi pentru `Just (Pt 1 \"a\")`?\n\n```haskell\ndata Point a b = Pt a b deriving (Eq, Ord, Show)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just Pt 1 \"a\"`",
+    "correct": false,
+    "explanation": "`Show` derivat pune paranteze în jurul argumentelor compuse, altfel textul ar fi ambiguu."
+   },
+   {
+    "id": "b",
+    "text": "`Just (1,\"a\")`",
+    "correct": false,
+    "explanation": "Constructorul `Pt` apare în text. Forma cu virgulă este pentru perechi."
+   },
+   {
+    "id": "c",
+    "text": "`Just (Pt 1 a)`",
+    "correct": false,
+    "explanation": "Câmpurile se afișează cu `show`, iar `show \"a\"` păstrează ghilimelele."
+   },
+   {
+    "id": "d",
+    "text": "`Just (Pt 1 \"a\")`",
+    "correct": true,
+    "explanation": "Corect. `Show` derivat scrie valoarea ca în cod: cu numele constructorului, cu paranteze unde trebuie și cu ghilimele la șiruri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 17
+   },
+   {
+    "source": "C06",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0028",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `elem (Pt 1 'z') [Pt 3 'z', Pt 1 'a']`?\n\n```haskell\ndata Point a b = Pt a b\ninstance Eq a => Eq (Point a b) where\n  Pt x1 _ == Pt x2 _ = x1 == x2\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu `deriving Eq`, care compară ambele câmpuri. Instanța manuală ignoră al doilea câmp."
+   },
+   {
+    "id": "b",
+    "text": "`True`",
+    "correct": true,
+    "explanation": "Corect. `elem` folosește `==` din instanța tipului, iar aici punctele cu aceeași primă coordonată sunt egale: `Pt 1 'z' == Pt 1 'a'`."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: `elem` cere un `Eq` derivat",
+    "correct": false,
+    "explanation": "`elem` cere doar să existe o instanță `Eq`. Nu contează dacă este derivată sau scrisă de mână."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: lipsește constrângerea `Eq b`",
+    "correct": false,
+    "explanation": "Al doilea câmp nu este comparat, deci `Eq a` este suficient."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 18
+   },
+   {
+    "source": "C06",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0029",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pui codul într-un fișier și îl compilezi. Ce se întâmplă?\n\n```haskell\ndata Semn = Plus | Minus deriving (Eq, Show)\ninstance Eq Semn where\n  _ == _ = True\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: în instanță lipsește definiția lui `/=`",
+    "correct": false,
+    "explanation": "`/=` are o implementare implicită, deci poate lipsi."
+   },
+   {
+    "id": "b",
+    "text": "Instanța scrisă de mână o înlocuiește pe cea derivată",
+    "correct": false,
+    "explanation": "Înlocuirea funcționează pentru implementările implicite din clasă, nu între două instanțe."
+   },
+   {
+    "id": "c",
+    "text": "Instanța derivată are prioritate, deci `Plus == Minus` este `False`",
+    "correct": false,
+    "explanation": "Nu există priorități între instanțe. Dublura este respinsă."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: există două instanțe `Eq` pentru `Semn`",
+    "correct": true,
+    "explanation": "Corect. `deriving Eq` generează deja o instanță. Un tip are cel mult o instanță pentru o clasă, deci păstrezi doar una dintre ele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 17
+   },
+   {
+    "source": "C06",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0030",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Care declarație este respinsă de compilator?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`data R = R [Int] deriving Eq`",
+    "correct": false,
+    "explanation": "Este corectă: listele au `Eq` dacă elementele au `Eq`."
+   },
+   {
+    "id": "b",
+    "text": "`data R = R (Int -> Int) deriving Eq`",
+    "correct": true,
+    "explanation": "Corect. Egalitatea derivată compară câmpurile, dar funcțiile nu au instanță `Eq`."
+   },
+   {
+    "id": "c",
+    "text": "`data R a = R a a deriving Eq`",
+    "correct": false,
+    "explanation": "Este corectă: instanța derivată cere automat `Eq a`."
+   },
+   {
+    "id": "d",
+    "text": "`data R = R | S R deriving Eq`",
+    "correct": false,
+    "explanation": "Este corectă: un tip recursiv se poate compara, instanța se apelează pe ea însăși."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 17
+   },
+   {
+    "source": "C06",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0031",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care instanță compilează doar dacă îi adaugi constrângerea `Size a =>`?\n\n```haskell\nclass Size a where\n  size :: a -> Int\ndata Cutie a = Goala | Plina a a\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`instance Size (Cutie a) where size (Plina x _) = size x`",
+    "correct": true,
+    "explanation": "Corect. Se apelează `size` pe un element de tip `a`, deci `a` trebuie să fie în `Size`."
+   },
+   {
+    "id": "b",
+    "text": "`instance Size (Cutie a) where size (Plina _ _) = 2`",
+    "correct": false,
+    "explanation": "Elementele nu sunt folosite, deci nu se cere nimic despre `a`."
+   },
+   {
+    "id": "c",
+    "text": "`instance Size (Maybe a) where size m = length [x | Just x <- [m]]`",
+    "correct": false,
+    "explanation": "`x` este doar pus într-o listă care se numără. Nicio operație nu cere ceva despre `a`."
+   },
+   {
+    "id": "d",
+    "text": "`instance Size [a] where size xs = length xs`",
+    "correct": false,
+    "explanation": "`length` numără elementele fără să le inspecteze, deci merge pentru orice `a`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 21
+   },
+   {
+    "source": "C06",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0032",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează GHCi pentru `[Rosu, Verde]`?\n\n```haskell\ndata Culoare = Rosu | Verde\ninstance Show Culoare where\n  show Rosu  = \"R\"\n  show Verde = \"V\"\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Rosu,Verde]`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu `deriving Show`. Aici instanța scrisă de mână decide textul."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: lipsește instanța `Show [Culoare]`",
+    "correct": false,
+    "explanation": "Ea există: `instance Show a => Show [a]` acoperă orice tip de elemente din `Show`."
+   },
+   {
+    "id": "c",
+    "text": "`[\"R\",\"V\"]`",
+    "correct": false,
+    "explanation": "Ghilimelele ar apărea dacă elementele ar fi șiruri. Elementele sunt de tip `Culoare`, iar `show` dă direct textul."
+   },
+   {
+    "id": "d",
+    "text": "`[R,V]`",
+    "correct": true,
+    "explanation": "Corect. Instanța `Show` pentru liste afișează fiecare element cu `show` al tipului lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0033",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Vrei ca `Not (Var \"P\") :&: Var \"Q\"` să se afișeze `((~P)&Q)`. Ce trebuie corectat?\n\n```haskell\ndata Prop = Var String | Not Prop | Prop :&: Prop\ninstance Show Prop where\n  show (Var n)   = show n\n  show (Not p)   = \"(~\" ++ show p ++ \")\"\n  show (p :&: q) = \"(\" ++ show p ++ \"&\" ++ show q ++ \")\"\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`show (Not p) = \"(~\" ++ p ++ \")\"`",
+    "correct": false,
+    "explanation": "`p` are tipul `Prop`, nu `String`, deci fără `show` nu se poate concatena."
+   },
+   {
+    "id": "b",
+    "text": "`show (Var n) = n`",
+    "correct": true,
+    "explanation": "Corect. `n` este deja un șir. `show n` îi adaugă ghilimele, deci s-ar afișa `((~\"P\")&\"Q\")`."
+   },
+   {
+    "id": "c",
+    "text": "`show (Var n) = \"Var \" ++ n`",
+    "correct": false,
+    "explanation": "Ar afișa și numele constructorului: `((~Var P)&Var Q)`."
+   },
+   {
+    "id": "d",
+    "text": "`show (p :&: q) = show p ++ \"&\" ++ show q`",
+    "correct": false,
+    "explanation": "Ar dispărea parantezele exterioare cerute, iar ghilimelele ar rămâne."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0034",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează GHCi pentru `(Const 1 :+: Const 2) :*: Const 3`?\n\n```haskell\ndata Expr = Const Int | Expr :+: Expr | Expr :*: Expr\ninstance Show Expr where\n  show (Const n) = show n\n  show (a :+: b) = show a ++ \"+\" ++ show b\n  show (a :*: b) = show a ++ \"*\" ++ show b\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(1+2)*3`",
+    "correct": false,
+    "explanation": "Parantezele din cod nu fac parte din valoare. Apar în text doar dacă instanța le scrie."
+   },
+   {
+    "id": "b",
+    "text": "`9`",
+    "correct": false,
+    "explanation": "`show` construiește un text, nu evaluează expresia. Pentru asta ai nevoie de o funcție separată."
+   },
+   {
+    "id": "c",
+    "text": "`Const 1+Const 2*Const 3`",
+    "correct": false,
+    "explanation": "Ecuația pentru `Const n` afișează doar numărul, fără numele constructorului."
+   },
+   {
+    "id": "d",
+    "text": "`1+2*3`",
+    "correct": true,
+    "explanation": "Corect. Instanța nu pune paranteze, deci structura se pierde: textul arată ca `1+(2*3)`. De aceea se adaugă de obicei paranteze în `show`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0035",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Două figuri sunt egale dacă au același perimetru. Ce constrângere trebuie pusă în locul semnelor `???`?\n\n```haskell\ndata Geo a = Square a | Circle a\nclass GeoOps g where\n  perimeter :: Floating a => g a -> a\ninstance GeoOps Geo where\n  perimeter (Square l) = 4 * l\n  perimeter (Circle r) = 2 * pi * r\n\ninstance ??? => Eq (Geo a) where\n  x == y = perimeter x == perimeter y\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Eq a`",
+    "correct": false,
+    "explanation": "Ajunge pentru `==`, dar `perimeter` se poate apela doar dacă `a` este în `Floating`."
+   },
+   {
+    "id": "b",
+    "text": "`Floating a`",
+    "correct": false,
+    "explanation": "Ajunge pentru `perimeter`, dar `Floating` nu garantează că rezultatele se pot compara cu `==`."
+   },
+   {
+    "id": "c",
+    "text": "`(GeoOps a, Eq a)`",
+    "correct": false,
+    "explanation": "`GeoOps` este pentru constructori de tip, ca `Geo`, nu pentru tipul coordonatelor. În plus, lipsește `Floating a`."
+   },
+   {
+    "id": "d",
+    "text": "`(Floating a, Eq a)`",
+    "correct": true,
+    "explanation": "Corect. `perimeter` cere `Floating a`, iar compararea a două valori de tip `a` cere `Eq a`. Niciuna nu o include pe cealaltă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0036",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respinsă instanța `Vector V2 a`? (Extensiile necesare pentru clase cu doi parametri sunt active.)\n\n```haskell\nclass Scalar a where\n  adds, mult :: a -> a -> a\nclass Scalar a => Vector v a where\n  smult :: a -> v a -> v a\ndata V2 a = V2 a a deriving Show\ninstance Scalar a => Vector V2 a where\n  smult k (V2 x y) = V2 (k * x) (k * y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Instanța trebuie scrisă pentru `Vector (V2 a) a`, cu tipul complet",
+    "correct": false,
+    "explanation": "Clasa folosește `v a`, deci `v` este constructorul `V2`, fără parametru."
+   },
+   {
+    "id": "b",
+    "text": "Constrângerea `Scalar a` trebuie ștearsă, fiindcă apare deja în clasă",
+    "correct": false,
+    "explanation": "Clasa cere `Scalar a` pentru orice instanță, deci constrângerea este necesară, nu în plus."
+   },
+   {
+    "id": "c",
+    "text": "Înmulțirea cu un scalar trebuie să modifice doar prima componentă",
+    "correct": false,
+    "explanation": "Înmulțirea cu scalar se face pe fiecare componentă. Oricum, compilatorul nu verifică sensul matematic."
+   },
+   {
+    "id": "d",
+    "text": "Despre `a` se știe doar că este în `Scalar`, deci trebuie folosit `mult`, nu `*`",
+    "correct": true,
+    "explanation": "Corect. `*` aparține clasei `Num`, care nu apare în constrângere. Varianta bună este `V2 (mult k x) (mult k y)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 1
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0037",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `([2] < [1,9], \"ab\" < \"abc\")`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(True,True)`",
+    "correct": false,
+    "explanation": "Prima ar fi adevărată dacă s-ar compara lungimile, dar se compară întâi elementele de pe prima poziție."
+   },
+   {
+    "id": "b",
+    "text": "`(False,False)`",
+    "correct": false,
+    "explanation": "`\"ab\"` este prefix al lui `\"abc\"`, iar lista care se termină prima este mai mică."
+   },
+   {
+    "id": "c",
+    "text": "`(True,False)`",
+    "correct": false,
+    "explanation": "Ambele sunt inversate: contează primul element diferit, apoi prefixul este mai mic."
+   },
+   {
+    "id": "d",
+    "text": "`(False,True)`",
+    "correct": true,
+    "explanation": "Corect. Listele se compară lexicografic: 2 este mai mare decât 1, deci prima comparație e falsă. Când o listă este prefixul celeilalte, cea scurtă este mai mică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0038",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(Admis < Numar 10, Numar 7 < Numar 4)`?\n\n```haskell\ndata Nota = Numar Int | Admis | Absent deriving (Eq, Ord)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(True,False)`",
+    "correct": false,
+    "explanation": "Un constructor fără câmpuri nu este automat mai mic. Contează poziția lui în definiție."
+   },
+   {
+    "id": "b",
+    "text": "`(False,True)`",
+    "correct": false,
+    "explanation": "La același constructor se compară câmpurile, iar `7 < 4` este fals."
+   },
+   {
+    "id": "c",
+    "text": "`(False,False)`",
+    "correct": true,
+    "explanation": "Corect. `Numar` apare înaintea lui `Admis` în definiție, deci orice `Numar n` este mai mic decât `Admis`. La constructor egal se compară câmpurile, iar 7 nu este mai mic decât 4."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: constructorii au număr diferit de câmpuri",
+    "correct": false,
+    "explanation": "Constructorii diferiți se compară după poziție, deci câmpurile lor nu trebuie să se potrivească."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 17
+   },
+   {
+    "source": "C06",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0039",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `toString [[1,2],[3 :: Int]]`?\n\n```haskell\nclass Visible a where\n  toString :: a -> String\ninstance Visible Int where\n  toString n = show n\ninstance Visible a => Visible [a] where\n  toString xs = \"<\" ++ concat (map toString xs) ++ \">\"\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`\"<123>\"`",
+    "correct": false,
+    "explanation": "Fiecare nivel de listă aplică instanța pentru liste, deci și listele interioare primesc `<` și `>`."
+   },
+   {
+    "id": "b",
+    "text": "`\"<<12><3>>\"`",
+    "correct": true,
+    "explanation": "Corect. Lista exterioară folosește instanța pentru liste, cu elemente de tip `[Int]`. Acestea folosesc din nou instanța pentru liste, iar numerele pe cea pentru `Int`."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: nu există instanță `Visible [[Int]]`",
+    "correct": false,
+    "explanation": "Ea se obține aplicând de două ori `Visible a => Visible [a]`, pornind de la `Visible Int`."
+   },
+   {
+    "id": "d",
+    "text": "`\"<[1,2][3]>\"`",
+    "correct": false,
+    "explanation": "Forma cu paranteze drepte vine de la `show`. Pentru elementele de tip `[Int]` se apelează `toString`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 13
+   },
+   {
+    "source": "C06",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0040",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Vrei o funcție `descrie` care să se comporte diferit pentru `Int`, `Bool` și pentru tipuri pe care le vor defini alții mai târziu. Ce folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O funcție `descrie :: a -> String`, cu câte o ecuație pentru fiecare tip",
+    "correct": false,
+    "explanation": "O funcție polimorfică nu poate afla ce tip a primit și nu poate avea ecuații pe tipuri diferite."
+   },
+   {
+    "id": "b",
+    "text": "Un tip sumă cu câte un constructor pentru `Int` și pentru `Bool`",
+    "correct": false,
+    "explanation": "Merge pentru cazurile cunoscute, dar orice tip nou cere modificarea tipului sumă și a funcției."
+   },
+   {
+    "id": "c",
+    "text": "O clasă cu funcția `descrie` și câte o instanță pentru fiecare tip",
+    "correct": true,
+    "explanation": "Corect. Fiecare tip vine cu implementarea lui, iar tipurile noi se adaugă fără să modifici codul existent."
+   },
+   {
+    "id": "d",
+    "text": "Un sinonim `type Descriptibil = Int` și o funcție pentru el",
+    "correct": false,
+    "explanation": "`type` doar redenumește un tip. Funcția ar merge numai pentru `Int`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 6
+   },
+   {
+    "source": "C06",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c08-0041",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce rezultă din `toString (30 :: Varsta)`?\n\n```haskell\nclass Visible a where\n  toString :: a -> String\ninstance Visible Int where\n  toString n = \"#\" ++ show n\ntype Varsta = Int\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`\"Varsta 30\"`",
+    "correct": false,
+    "explanation": "Numele sinonimului nu există la rulare și nu apare în text."
+   },
+   {
+    "id": "b",
+    "text": "`\"30\"`",
+    "correct": false,
+    "explanation": "Instanța pentru `Int` pune `#` în față, iar `Varsta` este chiar `Int`."
+   },
+   {
+    "id": "c",
+    "text": "`\"#30\"`",
+    "correct": true,
+    "explanation": "Corect. `type` dă doar alt nume aceluiași tip, deci `Varsta` folosește instanța scrisă pentru `Int`."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: lipsește instanța `Visible Varsta`",
+    "correct": false,
+    "explanation": "Ar fi așa pentru un tip nou, declarat cu `data`. Un sinonim nu este un tip nou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 13
+   },
+   {
+    "source": "C05",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0042",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un nod șters rămâne în arbore cu valoarea `Nothing`. Ce scrii în loc de `???`?\n\n```haskell\ndata SearchTree key value\n  = Empty\n  | BNode (SearchTree key value) key (Maybe value) (SearchTree key value)\n\nclookup :: Ord key => key -> SearchTree key value -> Maybe value\nclookup _ Empty = Nothing\nclookup k (BNode l k' v r)\n  | k < k'    = clookup k l\n  | k > k'    = clookup k r\n  | otherwise = ???\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just v`",
+    "correct": false,
+    "explanation": "Ar avea tipul `Maybe (Maybe value)`, pentru că `v` este deja un `Maybe`."
+   },
+   {
+    "id": "b",
+    "text": "`Just k'`",
+    "correct": false,
+    "explanation": "Ar întoarce cheia, nu valoarea asociată, iar tipurile nu se potrivesc."
+   },
+   {
+    "id": "c",
+    "text": "`v`",
+    "correct": true,
+    "explanation": "Corect. `v` are deja tipul `Maybe value`: este `Just x` pentru un nod valid și `Nothing` pentru unul șters, exact ce trebuie întors."
+   },
+   {
+    "id": "d",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "Compilează, dar cheia găsită nu ar da niciodată valoarea ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0043",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate tipurile ale căror valori se pot compara cu `==`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Maybe [Bool]`",
+    "correct": true,
+    "explanation": "Corect. `Bool` este în `Eq`, deci și `[Bool]`, deci și `Maybe [Bool]`."
+   },
+   {
+    "id": "b",
+    "text": "`[Int -> Int]`",
+    "correct": false,
+    "explanation": "Lista se poate compara doar dacă elementele se pot compara, iar funcțiile nu au `Eq`."
+   },
+   {
+    "id": "c",
+    "text": "`(Char, Bool -> Bool)`",
+    "correct": false,
+    "explanation": "Pentru perechi se cer `Eq a` și `Eq b`. A doua componentă este o funcție."
+   },
+   {
+    "id": "d",
+    "text": "`[(Int, String)]`",
+    "correct": true,
+    "explanation": "Corect. Lista are `Eq` dacă perechea are, perechea dacă ambele componente au, iar `Int` și `String` au."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 10
+   },
+   {
+    "source": "C06",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0044",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În instanța pentru liste, ce egalitate este folosită în fiecare dintre cele două comparații din dreapta semnului `=`?\n\n```haskell\ninstance Eq a => Eq [a] where\n  []     == []     = True\n  (x:xs) == (y:ys) = (x == y) && (xs == ys)\n  _      == _      = False\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`x == y` este apel recursiv, iar `xs == ys` folosește `Eq a`",
+    "correct": false,
+    "explanation": "Este invers: elementele au tipul `a`, iar cozile sunt liste."
+   },
+   {
+    "id": "b",
+    "text": "Ambele sunt apeluri recursive ale egalității pe liste",
+    "correct": false,
+    "explanation": "`x` și `y` sunt elemente, nu liste, deci au nevoie de egalitatea tipului `a`."
+   },
+   {
+    "id": "c",
+    "text": "Ambele folosesc egalitatea din constrângerea `Eq a`",
+    "correct": false,
+    "explanation": "`Eq a` compară elemente de tip `a`. Cozile `xs` și `ys` au tipul `[a]`."
+   },
+   {
+    "id": "d",
+    "text": "`x == y` folosește `Eq a`, iar `xs == ys` este apel recursiv",
+    "correct": true,
+    "explanation": "Corect. `x` și `y` au tipul `a`, deci egalitatea lor vine din constrângere. `xs` și `ys` sunt liste, deci se folosește chiar instanța care se definește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c08-0045",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile adevărate despre clase și instanțe.",
+  "options": [
+   {
+    "id": "a",
+    "text": "O funcție cu implementare implicită nu mai poate fi redefinită",
+    "correct": false,
+    "explanation": "Implementarea implicită este doar o rezervă. Instanța o poate înlocui."
+   },
+   {
+    "id": "b",
+    "text": "Un tip poate fi instanță a mai multor clase",
+    "correct": true,
+    "explanation": "Corect. De exemplu, `Bool` este în `Eq`, `Ord` și `Show`."
+   },
+   {
+    "id": "c",
+    "text": "O clasă poate declara și constante, nu doar funcții",
+    "correct": true,
+    "explanation": "Corect. De exemplu, `empty :: a`, a cărei valoare depinde de tipul ales."
+   },
+   {
+    "id": "d",
+    "text": "O clasă definită de tine nu acceptă instanțe pentru `Int` sau `Char`",
+    "correct": false,
+    "explanation": "Poți scrie instanțe și pentru tipuri predefinite, ca `instance Visible Char`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C06",
+    "page": 13
+   },
+   {
+    "source": "C06",
+    "page": 23
+   },
+   {
+    "source": "C06",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
  }
 ]

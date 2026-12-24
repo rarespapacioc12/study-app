@@ -236,5 +236,853 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c01-0006",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "paradigma",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce înseamnă că funcțiile sunt **valori de prim rang** (*first-class citizens*)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pot fi date ca argumente și întoarse ca rezultate",
+    "correct": true,
+    "explanation": "Corect. O funcție se folosește ca orice altă valoare: o transmiți, o întorci, o pui într-o listă."
+   },
+   {
+    "id": "b",
+    "text": "Sunt evaluate înaintea tuturor celorlalte expresii",
+    "correct": false,
+    "explanation": "Confuzie cu ordinea de evaluare. În Haskell, o expresie se evaluează când e nevoie de rezultatul ei."
+   },
+   {
+    "id": "c",
+    "text": "Pot fi definite doar la nivelul cel mai de sus al fișierului",
+    "correct": false,
+    "explanation": "Funcțiile se pot defini și local, în `let` sau `where`."
+   },
+   {
+    "id": "d",
+    "text": "Nu pot primi ca argumente decât numere și liste",
+    "correct": false,
+    "explanation": "Este chiar invers: un argument poate fi și o altă funcție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0007",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "paradigma",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Care dintre operațiile de mai jos **nu** poate fi o funcție pură de tip `String -> String`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Primește numele unui fișier și întoarce conținutul lui de pe disc",
+    "correct": true,
+    "explanation": "Corect. Citirea din fișier este efect lateral, iar același nume poate da conținuturi diferite la momente diferite."
+   },
+   {
+    "id": "b",
+    "text": "Primește un text și întoarce același text scris de la coadă la cap",
+    "correct": false,
+    "explanation": "Rezultatul depinde doar de argument, deci funcția poate fi pură."
+   },
+   {
+    "id": "c",
+    "text": "Primește un text și întoarce textul fără spații, cu litere mari",
+    "correct": false,
+    "explanation": "Se construiește un text nou. Argumentul nu este modificat, deci puritatea se păstrează."
+   },
+   {
+    "id": "d",
+    "text": "Primește un text și întoarce mereu textul vid, ignorând intrarea",
+    "correct": false,
+    "explanation": "O funcție constantă este pură: aceeași intrare dă același rezultat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c01-0008",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "paradigma",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`f :: Int -> Int` este o funcție pură. Care expresie are garantat aceeași valoare ca `f 3 + f 3`, oricare ar fi `f`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`f 6`",
+    "correct": false,
+    "explanation": "Ar însemna că `f` păstrează adunarea. Puritatea nu garantează asta: contraexemplu, `f x = x + 1`."
+   },
+   {
+    "id": "b",
+    "text": "`let y = f 3 in y + y`",
+    "correct": true,
+    "explanation": "Corect. O funcție pură dă același rezultat pentru aceeași intrare, deci poți calcula `f 3` o singură dată."
+   },
+   {
+    "id": "c",
+    "text": "`f (f 3)`",
+    "correct": false,
+    "explanation": "Aplicarea repetată nu este adunare. Pentru `f x = x + 1` ar da 5, nu 8."
+   },
+   {
+    "id": "d",
+    "text": "`f 3 * f 3`",
+    "correct": false,
+    "explanation": "Suma a doi termeni egali este `2 * f 3`, nu pătratul lui `f 3`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0009",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "paradigma",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la evaluarea expresiei?\n\n```haskell\nlet x = div 1 0; y = 5 in y * 2\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare de împărțire la zero, înainte de a calcula `y * 2`",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla cu evaluare imediată. Haskell amână calculul lui `x` până când e nevoie de el, iar aici nu e nevoie."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatul este 10",
+    "correct": true,
+    "explanation": "Corect. Evaluarea este lazy: `x` nu apare în `y * 2`, deci `div 1 0` nu se calculează niciodată."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul este 0, fiindcă `x` nu are valoare",
+    "correct": false,
+    "explanation": "O legătură nefolosită nu influențează rezultatul și nu este înlocuită cu 0."
+   },
+   {
+    "id": "d",
+    "text": "Codul este respins la compilare",
+    "correct": false,
+    "explanation": "`div 1 0` este corect ca tip. Împărțirea la zero ar fi o eroare la rulare, doar dacă `x` ar fi cerut."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0010",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "paradigma",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un fișier conține definițiile de mai jos, iar `gresit` nu este folosit nicăieri. Ce se întâmplă?\n\n```haskell\nbun = 1 + 1\ngresit = not 'a'\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fișierul se încarcă, iar eroarea apare doar când evaluezi `gresit`",
+    "correct": false,
+    "explanation": "Confuzie între evaluarea lazy și verificarea tipurilor. Lazy amână calculele, nu și verificarea tipurilor."
+   },
+   {
+    "id": "b",
+    "text": "Fișierul se încarcă, iar `gresit` are valoarea `False`",
+    "correct": false,
+    "explanation": "`'a'` nu se convertește în `Bool`. Haskell nu face asemenea conversii."
+   },
+   {
+    "id": "c",
+    "text": "Fișierul este respins la compilare",
+    "correct": true,
+    "explanation": "Corect. Tipurile se verifică pentru toate definițiile, folosite sau nu, iar `not` cere un `Bool`."
+   },
+   {
+    "id": "d",
+    "text": "Fișierul se încarcă, dar `gresit` este ignorat cu un avertisment",
+    "correct": false,
+    "explanation": "O eroare de tip oprește compilarea; definiția nu este sărită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0011",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "paradigma",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În λ-calcul, un termen este o variabilă, o abstractizare sau o aplicare. Cum se descompune termenul $\\lambda x.\\,(y\\ x)$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O abstractizare al cărei corp este o aplicare",
+    "correct": true,
+    "explanation": "Corect. $\\lambda x.\\,t$ este abstractizarea, iar corpul $t = y\\ x$ este aplicarea lui $y$ la $x$."
+   },
+   {
+    "id": "b",
+    "text": "O aplicare a abstractizării $\\lambda x.\\,y$ la $x$",
+    "correct": false,
+    "explanation": "Acela ar fi termenul $(\\lambda x.\\,y)\\ x$. Aici parantezele pun aplicarea în corpul abstractizării."
+   },
+   {
+    "id": "c",
+    "text": "O abstractizare cu doi parametri, $y$ și $x$",
+    "correct": false,
+    "explanation": "Singurul parametru este cel de după $\\lambda$, adică $x$. În corp, $y$ este o variabilă folosită, nu un parametru."
+   },
+   {
+    "id": "d",
+    "text": "O aplicare a lui $x$ la $y$",
+    "correct": false,
+    "explanation": "În $y\\ x$, funcția stă în stânga: $y$ se aplică la $x$. În plus, la exterior este o abstractizare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c01-0012",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un fișier conține doar liniile de mai jos. Ce se întâmplă când îl încarci?\n\n```haskell\nx = 1\nx = 2\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`x` are valoarea 2, fiindcă a doua linie o înlocuiește pe prima",
+    "correct": false,
+    "explanation": "Așa funcționează atribuirea din limbajele imperative. În Haskell, `=` definește, nu atribuie."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: `x` este definit de două ori",
+    "correct": true,
+    "explanation": "Corect. O legătură nu se mai schimbă, iar același nume nu poate avea două definiții la același nivel."
+   },
+   {
+    "id": "c",
+    "text": "`x` are valoarea 1, fiindcă prima legătură nu se schimbă",
+    "correct": false,
+    "explanation": "Imutabilitatea nu înseamnă că a doua definiție este ignorată. Compilatorul o respinge."
+   },
+   {
+    "id": "d",
+    "text": "`x` devine lista `[1,2]`",
+    "correct": false,
+    "explanation": "Haskell nu adună definițiile într-o listă. O listă se scrie explicit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 32
+   },
+   {
+    "source": "C01",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0013",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care dintre următoarele este un nume valid de **variabilă**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2suma`",
+    "correct": false,
+    "explanation": "Un identificator nu poate începe cu o cifră. Cifrele sunt permise doar după primul caracter."
+   },
+   {
+    "id": "b",
+    "text": "`Suma`",
+    "correct": false,
+    "explanation": "Majuscula la început este rezervată tipurilor și constructorilor."
+   },
+   {
+    "id": "c",
+    "text": "`suma'`",
+    "correct": true,
+    "explanation": "Corect. Începe cu literă mică, iar apostroful este permis în identificatori."
+   },
+   {
+    "id": "d",
+    "text": "`suma-noua`",
+    "correct": false,
+    "explanation": "`-` nu face parte din identificatori: se citește ca scăderea `suma - noua`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0014",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\n10 {- * 2 -} + 1 -- + 100\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "21",
+    "correct": false,
+    "explanation": "Ar însemna că `* 2` se aplică, dar textul dintre `{-` și `-}` este comentariu."
+   },
+   {
+    "id": "b",
+    "text": "111",
+    "correct": false,
+    "explanation": "`--` începe un comentariu până la capătul liniei, deci `+ 100` nu se adună."
+   },
+   {
+    "id": "c",
+    "text": "11",
+    "correct": true,
+    "explanation": "Corect. Rămâne doar `10 + 1`: ambele feluri de comentarii sunt ignorate."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: comentariul întrerupe expresia",
+    "correct": false,
+    "explanation": "Un comentariu `{- … -}` poate sta în mijlocul unei linii și contează ca un spațiu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0015",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un fișier conține definițiile de mai jos. Ce valoare are `x + z`?\n\n```haskell\nx = 1\nz = let x = 3 in x + 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. În `let`, `x` este 3, deci `z = 4`. În afara lui, `x` a rămas 1, iar 1 + 4 = 5."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ar însemna că `let` schimbă `x` din exterior în 3. El creează doar o legătură locală."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ar însemna că în `let` se folosește `x = 1`. Se folosește legătura cea mai apropiată, `x = 3`."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: `x` este definit de două ori",
+    "correct": false,
+    "explanation": "Cele două definiții sunt în domenii diferite, deci nu intră în conflict."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0016",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\n10 - let x = 3 in x + 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Corpul lui `in` se întinde cât mai mult spre dreapta: `10 - (let x = 3 in (x + 1))`, adică 10 - 4."
+   },
+   {
+    "id": "b",
+    "text": "8",
+    "correct": false,
+    "explanation": "Ar însemna că expresia `let` se oprește după `x`: `(10 - 3) + 1`. Corpul ei include însă și `+ 1`."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: `let` nu poate apărea după un operator",
+    "correct": false,
+    "explanation": "`let … in …` este expresie, deci poate fi operand. O clauză `where` nu ar fi permisă aici."
+   },
+   {
+    "id": "d",
+    "text": "-6",
+    "correct": false,
+    "explanation": "Semnul ar ieși așa dacă scăderea ar fi inversată, `4 - 10`. Primul operand este însă 10."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 34
+   },
+   {
+    "source": "C01",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0017",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `f 2`?\n\n```haskell\nf x = a + 1\n  where a = b * 3\n        b = x + 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: `b` este folosit înainte de a fi definit",
+    "correct": false,
+    "explanation": "Așa ar fi dacă definițiile s-ar executa pe rând. În `where` ele se văd toate între ele, indiferent de ordine."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ar rezulta dacă `b` ar fi egal cu `x`. Dar `b = x + 1 = 3`."
+   },
+   {
+    "id": "c",
+    "text": "10",
+    "correct": true,
+    "explanation": "Corect. `b = 3`, `a = 9`, deci `f 2 = 10`. Ordinea definițiilor din `where` nu contează."
+   },
+   {
+    "id": "d",
+    "text": "9",
+    "correct": false,
+    "explanation": "Aceasta este valoarea lui `a`. Corpul funcției este `a + 1`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0018",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respinsă definiția?\n\n```haskell\nf 0 = k\nf n = n + k\n  where k = 10\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`k` nu se vede în prima ecuație",
+    "correct": true,
+    "explanation": "Corect. `where` aparține doar ecuației căreia îi este atașat, adică celei cu `f n`. În `f 0 = k`, numele `k` nu există."
+   },
+   {
+    "id": "b",
+    "text": "`k` trebuie definit înainte de a fi folosit",
+    "correct": false,
+    "explanation": "Ordinea nu contează: în a doua ecuație, `k` este folosit deasupra definiției lui și este corect."
+   },
+   {
+    "id": "c",
+    "text": "O funcție cu mai multe ecuații nu poate avea `where`",
+    "correct": false,
+    "explanation": "Fiecare ecuație poate avea propriul ei `where`."
+   },
+   {
+    "id": "d",
+    "text": "`where` are nevoie de un `in` la sfârșit",
+    "correct": false,
+    "explanation": "`in` face parte din expresia `let … in …`. Clauza `where` nu îl folosește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 36
+   },
+   {
+    "source": "C01",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0019",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respinsă definiția?\n\n```haskell\ntrei = let a = 1\n             b = 2\n       in a + b\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Între `a = 1` și `b = 2` trebuie pusă o virgulă",
+    "correct": false,
+    "explanation": "Definițiile dintr-un `let` se separă prin linie nouă sau `;`. Virgula separă elemente de listă sau de tuplu."
+   },
+   {
+    "id": "b",
+    "text": "Un `let` poate conține o singură definiție",
+    "correct": false,
+    "explanation": "Poate conține oricâte, dacă sunt aliniate."
+   },
+   {
+    "id": "c",
+    "text": "`b` nu este aliniat sub `a`, deci linia lui continuă definiția lui `a`",
+    "correct": true,
+    "explanation": "Corect. Definițiile din același bloc trebuie să înceapă pe aceeași coloană. O linie indentată mai mult este continuarea celei de deasupra, `a = 1 b = 2`."
+   },
+   {
+    "id": "d",
+    "text": "`in` trebuie să fie pe aceeași linie cu ultima definiție din `let`",
+    "correct": false,
+    "explanation": "`in` poate sta pe linia lui; așa se scrie de obicei un `let` pe mai multe linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0020",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care definiție este echivalentă cu cea de mai jos?\n\n```haskell\nf x = a + b\n  where a = 2 * x\n        b = a + 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`f x = let a = 2 * x in a + b where b = a + 1`",
+    "correct": false,
+    "explanation": "`where` este atașat ecuației, în afara lui `let`, deci `a` din `b = a + 1` nu este vizibil. Codul este respins."
+   },
+   {
+    "id": "b",
+    "text": "`f x = let b = a + 1 in let a = 2 * x in a + b`",
+    "correct": false,
+    "explanation": "`a` este definit abia în `let`-ul interior, iar `b = a + 1` stă în cel exterior, unde `a` nu există."
+   },
+   {
+    "id": "c",
+    "text": "`f x = let b = a + 1; a = 2 * x in a + b`",
+    "correct": true,
+    "explanation": "Corect. Ambele legături sunt în același `let`, deci se văd între ele, iar ordinea lor nu contează."
+   },
+   {
+    "id": "d",
+    "text": "`f x = (let a = 2 * x in a) + (let b = a + 1 in b)`",
+    "correct": false,
+    "explanation": "`a` se vede doar în prima paranteză. În a doua, numele nu este definit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 34
+   },
+   {
+    "source": "C01",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0021",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `f 1`?\n\n```haskell\nf x = x + y\n  where y = x * 2\n        x = 5\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ar însemna că peste tot se folosește argumentul 1. Dar `where` definește un alt `x`, care îl ascunde."
+   },
+   {
+    "id": "b",
+    "text": "15",
+    "correct": true,
+    "explanation": "Corect. `x = 5` din `where` ascunde parametrul atât în corp, cât și în `y`: 5 + 10. Argumentul nu mai este folosit."
+   },
+   {
+    "id": "c",
+    "text": "11",
+    "correct": false,
+    "explanation": "Ar însemna că doar `y` folosește `x = 5`, iar corpul folosește argumentul. Corpul se află și el în domeniul lui `where`."
+   },
+   {
+    "id": "d",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ar însemna că doar corpul folosește `x = 5`, iar `y` folosește argumentul. Definițiile din `where` se văd și între ele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0022",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un fișier conține definițiile de mai jos. Ce valoare are `f 5`?\n\n```haskell\nk = 1\nf n = case n of\n  k -> k * 10\n  _ -> 0\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0",
+    "correct": false,
+    "explanation": "Ar însemna că ramura `k` cere ca `n` să fie egal cu 1. Un nume într-un șablon nu compară cu variabila din exterior."
+   },
+   {
+    "id": "b",
+    "text": "10",
+    "correct": false,
+    "explanation": "Ar însemna că se intră pe prima ramură cu `k = 1`. Acel `k` este însă un nume nou, legat la 5."
+   },
+   {
+    "id": "c",
+    "text": "50",
+    "correct": true,
+    "explanation": "Corect. În `case`, `k` este un șablon variabilă: se potrivește cu orice și se leagă la 5, ascunzând `k = 1`."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: `k` are deja o valoare",
+    "correct": false,
+    "explanation": "Șablonul creează o legătură nouă, locală ramurii. Nu modifică `k` din exterior, deci nu e conflict."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c01-0023",
+  "subject": "pf",
+  "chapter": "01",
+  "topic": "legari",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\nlet xs = [7] in let xs = 1 : xs in take 3 xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[1,7]`",
+    "correct": false,
+    "explanation": "Ar însemna că `xs` din dreapta lui `=` este cel exterior. Într-un `let`, numele definit se vede și în propria definiție."
+   },
+   {
+    "id": "b",
+    "text": "`[1]`",
+    "correct": false,
+    "explanation": "Ar însemna că `xs` din dreapta este lista vidă. El este chiar lista care se definește."
+   },
+   {
+    "id": "c",
+    "text": "`[1,1,1]`",
+    "correct": true,
+    "explanation": "Corect. `xs` din `1 : xs` este tot cel interior, deci lista este `1 : 1 : 1 : …`, iar `take 3` cere doar trei elemente."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: `xs` are două definiții",
+    "correct": false,
+    "explanation": "Cele două `let`-uri creează domenii diferite, iar cel interior îl ascunde pe cel exterior."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 34
+   },
+   {
+    "source": "C01",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

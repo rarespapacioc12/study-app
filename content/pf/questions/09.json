@@ -332,5 +332,1349 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c09-0008",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care dintre acestea poate fi instanță a clasei `Functor`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Maybe`",
+    "correct": true,
+    "explanation": "Corect. `Functor` cere un constructor de tip care mai așteaptă exact un parametru, iar `Maybe` este unul."
+   },
+   {
+    "id": "b",
+    "text": "`Maybe Int`",
+    "correct": false,
+    "explanation": "Este deja un tip complet. Nu mai are parametru pe care `fmap` să îl schimbe."
+   },
+   {
+    "id": "c",
+    "text": "`Either`",
+    "correct": false,
+    "explanation": "Așteaptă doi parametri. Trebuie fixat primul: instanța se scrie pentru `Either e`."
+   },
+   {
+    "id": "d",
+    "text": "`Bool`",
+    "correct": false,
+    "explanation": "Nu are niciun parametru de tip, deci nu există `Bool a`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 4
+   },
+   {
+    "source": "C07",
+    "page": 6
+   },
+   {
+    "source": "C07",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0009",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care este tipul lui `fmap`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Functor f => (a -> b) -> f a -> f b`",
+    "correct": true,
+    "explanation": "Corect. Ia o funcție obișnuită și o structură cu valori de tip `a` și dă aceeași structură cu valori de tip `b`."
+   },
+   {
+    "id": "b",
+    "text": "`Functor f => (f a -> f b) -> a -> b`",
+    "correct": false,
+    "explanation": "Este inversat: `fmap` pornește de la o funcție pe valori și lucrează pe structuri."
+   },
+   {
+    "id": "c",
+    "text": "`Functor f => f (a -> b) -> f a -> f b`",
+    "correct": false,
+    "explanation": "Aici și funcția ar fi în structură. La `fmap` funcția este obișnuită, în afara structurii."
+   },
+   {
+    "id": "d",
+    "text": "`Functor f => (a -> f b) -> f a -> f b`",
+    "correct": false,
+    "explanation": "Funcția dată lui `fmap` întoarce o valoare simplă `b`, nu una deja împachetată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0010",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `fmap length (Just [4,5,6])`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "`fmap` păstrează structura, deci rezultatul rămâne în `Just`."
+   },
+   {
+    "id": "b",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Ar fi numărul de valori din `Just`, adică `length (Just [4,5,6])`, fără `fmap`."
+   },
+   {
+    "id": "c",
+    "text": "`Just 3`",
+    "correct": true,
+    "explanation": "Corect. `fmap` aplică `length` pe valoarea din `Just`, adică pe întreaga listă `[4,5,6]`."
+   },
+   {
+    "id": "d",
+    "text": "`Just [1,1,1]`",
+    "correct": false,
+    "explanation": "Un singur `fmap` intră doar în `Maybe`. Nu coboară și în listă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0011",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care expresie are aceeași valoare ca `reverse . tail <$> Just \"hello\"`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`reverse . tail $ Just \"hello\"`",
+    "correct": false,
+    "explanation": "`$` aplică funcția direct pe `Just \"hello\"`, care nu este o listă. Este eroare de tip."
+   },
+   {
+    "id": "b",
+    "text": "`fmap (reverse . tail) (Just \"hello\")`",
+    "correct": true,
+    "explanation": "Corect. `.` leagă mai strâns decât `<$>`, deci se compun întâi funcțiile, apoi rezultatul se aplică în interiorul lui `Just`. Ambele dau `Just \"olle\"`."
+   },
+   {
+    "id": "c",
+    "text": "`reverse (fmap tail (Just \"hello\"))`",
+    "correct": false,
+    "explanation": "`fmap tail (Just \"hello\")` are tipul `Maybe String`, iar `reverse` cere o listă."
+   },
+   {
+    "id": "d",
+    "text": "`fmap (tail . reverse) (Just \"hello\")`",
+    "correct": false,
+    "explanation": "Ordinea este inversată: se obține `Just \"lleh\"`. În `reverse . tail` se aplică întâi `tail`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0012",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(fmap . fmap) (*2) [Just 1, Nothing, Just 5]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Just 4,Nothing,Just 20]`",
+    "correct": false,
+    "explanation": "Cele două `fmap` nu aplică funcția de două ori. Fiecare trece printr-un nivel al structurii."
+   },
+   {
+    "id": "b",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "Fiecare element este tratat separat. Un `Nothing` din listă nu anulează celelalte valori."
+   },
+   {
+    "id": "c",
+    "text": "`[2,10]`",
+    "correct": false,
+    "explanation": "`fmap` nu elimină elemente și nu scoate valorile din `Just`."
+   },
+   {
+    "id": "d",
+    "text": "`[Just 2,Nothing,Just 10]`",
+    "correct": true,
+    "explanation": "Corect. Primul `fmap` parcurge lista, al doilea intră în fiecare `Maybe`. `Nothing` rămâne neschimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0013",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care este tipul expresiei `fmap . fmap`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Functor f, Functor g) => (a -> b) -> f a -> g b`",
+    "correct": false,
+    "explanation": "`fmap` nu schimbă o structură în alta. Compunerea lucrează pe structuri imbricate."
+   },
+   {
+    "id": "b",
+    "text": "`(Functor f, Functor g) => (a -> b) -> f (g a) -> f (g b)`",
+    "correct": true,
+    "explanation": "Corect. Un `fmap` ridică funcția la `g a -> g b`, iar celălalt o ridică pe aceasta la `f (g a) -> f (g b)`."
+   },
+   {
+    "id": "c",
+    "text": "`Functor f => (a -> b) -> f a -> f b`",
+    "correct": false,
+    "explanation": "Acesta este tipul unui singur `fmap`. Compunerea trece prin două niveluri."
+   },
+   {
+    "id": "d",
+    "text": "`Functor f => (a -> b) -> f (f a) -> f (f b)`",
+    "correct": false,
+    "explanation": "Prea restrictiv: nivelurile pot fi functori diferiți, de exemplu listă și `Maybe`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0014",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`xs` are tipul `[Maybe Int]`. De ce este respinsă expresia `fmap (+1) xs`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Secțiunea `(+1)` trebuie scrisă ca funcție lambda pentru `fmap`",
+    "correct": false,
+    "explanation": "`(+1)` și `\\x -> x + 1` sunt aceeași funcție. Ambele dau aceeași eroare aici."
+   },
+   {
+    "id": "b",
+    "text": "`(+1)` ajunge aplicată pe valori de tip `Maybe Int`, nu `Int`",
+    "correct": true,
+    "explanation": "Corect. `fmap` trece doar prin listă, deci elementele sunt `Maybe Int`, care nu este în `Num`. Merge `fmap (fmap (+1)) xs`."
+   },
+   {
+    "id": "c",
+    "text": "`xs` ar putea conține `Nothing`, iar compilatorul respinge acest caz",
+    "correct": false,
+    "explanation": "Conținutul listei nu contează la verificarea tipurilor. Eroarea apare și dacă toate elementele sunt `Just`."
+   },
+   {
+    "id": "d",
+    "text": "`fmap` nu se poate folosi pe liste, ci doar `map`",
+    "correct": false,
+    "explanation": "Lista este functor, iar pe liste `fmap` este chiar `map`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 9
+   },
+   {
+    "source": "C07",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0015",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează instanța?\n\n```haskell\ndata Tree a = Empty | Node a (Tree a) (Tree a) deriving (Eq, Show)\ninstance Functor Tree where\n  fmap f Empty        = Empty\n  fmap f (Node x l r) = Node (f x) l r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește constrângerea `Functor a` pentru valorile din noduri",
+    "correct": false,
+    "explanation": "Valorile din noduri pot avea orice tip. Ele se transformă cu `f`, nu cu `fmap`."
+   },
+   {
+    "id": "b",
+    "text": "Instanța trebuie scrisă pentru `Tree a`, nu pentru `Tree`",
+    "correct": false,
+    "explanation": "`Functor` cere un constructor de tip, deci `Tree` este corect."
+   },
+   {
+    "id": "c",
+    "text": "Subarborii `l` și `r` au rămas de tip `Tree a`, dar rezultatul cere `Tree b`",
+    "correct": true,
+    "explanation": "Corect. Trebuie scris `Node (f x) (fmap f l) (fmap f r)`, ca toate valorile să devină de tip `b`."
+   },
+   {
+    "id": "d",
+    "text": "Funcția `f` nu este folosită în ecuația pentru `Empty`",
+    "correct": false,
+    "explanation": "Este permis: `Empty` nu conține nicio valoare de transformat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0016",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Instanța compilează, dar încalcă legea identității. Pentru care arbore `t` se vede acest lucru, adică `fmap id t` diferă de `t`?\n\n```haskell\ndata Tree a = Empty | Node a (Tree a) (Tree a) deriving (Eq, Show)\ninstance Functor Tree where\n  fmap f Empty        = Empty\n  fmap f (Node x l r) = Node (f x) (fmap f r) (fmap f l)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Node 1 (Node 2 Empty Empty) Empty`",
+    "correct": true,
+    "explanation": "Corect. Instanța schimbă între ei subarborii, deci se obține `Node 1 Empty (Node 2 Empty Empty)`."
+   },
+   {
+    "id": "b",
+    "text": "`Node 1 (Node 2 Empty Empty) (Node 2 Empty Empty)`",
+    "correct": false,
+    "explanation": "Arborele este simetric, deci inversarea subarborilor dă același arbore."
+   },
+   {
+    "id": "c",
+    "text": "`Node 1 Empty Empty`",
+    "correct": false,
+    "explanation": "Subarborii sunt egali, deci schimbarea lor nu se vede. Un exemplu care trece nu dovedește că legea este respectată."
+   },
+   {
+    "id": "d",
+    "text": "`Empty`",
+    "correct": false,
+    "explanation": "`Empty` se transformă în `Empty`, deci aici identitatea se păstrează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 8
+   },
+   {
+    "source": "C07",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0017",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează instanța?\n\n```haskell\ndata Pair a = Pair a a deriving Show\ninstance Functor Pair where\n  fmap f (Pair x y) = Pair x (f y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Instanța trebuie scrisă pentru `Pair a`, ca primul câmp să fie fixat",
+    "correct": false,
+    "explanation": "`Pair` are un singur parametru de tip, deci `Pair a` nu mai poate fi functor. Asta se face la tipuri cu doi parametri."
+   },
+   {
+    "id": "b",
+    "text": "Un tip cu două câmpuri nu poate fi instanță a clasei `Functor`",
+    "correct": false,
+    "explanation": "Contează numărul de parametri de tip, nu numărul de câmpuri."
+   },
+   {
+    "id": "c",
+    "text": "`f` trebuie aplicată pe perechea întreagă: `f (Pair x y)`",
+    "correct": false,
+    "explanation": "`f` primește o valoare de tip `a`, nu o valoare de tip `Pair a`."
+   },
+   {
+    "id": "d",
+    "text": "`x` are tipul `a`, dar în rezultat ambele câmpuri trebuie să fie de tip `b`",
+    "correct": true,
+    "explanation": "Corect. Ambele câmpuri au tipul parametrului, deci `f` se aplică pe amândouă: `Pair (f x) (f y)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   },
+   {
+    "source": "C07",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0018",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "A doua ecuație pare să acopere cazul `Lipsa`, dar compilatorul respinge instanța. De ce?\n\n```haskell\ndata Optiune a = Lipsa | Are a deriving Show\ninstance Functor Optiune where\n  fmap f (Are x) = Are (f x)\n  fmap _ m       = m\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`m` are tipul `Optiune a`, iar rezultatul trebuie să fie `Optiune b`",
+    "correct": true,
+    "explanation": "Corect. Compilatorul nu reține că `m` este sigur `Lipsa`, îi vede doar tipul. Scris explicit, `fmap _ Lipsa = Lipsa` construiește o valoare nouă, de tip `Optiune b`."
+   },
+   {
+    "id": "b",
+    "text": "Funcția nu poate fi ignorată cu `_` într-o definiție de `fmap`",
+    "correct": false,
+    "explanation": "`fmap _ Lipsa = Lipsa` este corect. Un argument nefolosit poate fi ignorat."
+   },
+   {
+    "id": "c",
+    "text": "Șablonul `m` se potrivește și cu `Are x`, deci ecuațiile sunt ambigue",
+    "correct": false,
+    "explanation": "Suprapunerea este permisă: se alege prima ecuație care se potrivește."
+   },
+   {
+    "id": "d",
+    "text": "Ecuația cu `_` trebuie să fie scrisă prima, înaintea celei pentru `Are`",
+    "correct": false,
+    "explanation": "Dimpotrivă, pusă prima ar prinde toate cazurile. Iar problema de tip ar rămâne."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 6
+   },
+   {
+    "source": "C07",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0019",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cum se completează instanța?\n\n```haskell\ndata LiftItOut f a = LiftItOut (f a)\ninstance Functor f => Functor (LiftItOut f) where\n  fmap g (LiftItOut v) = ???\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`LiftItOut (g . v)`",
+    "correct": false,
+    "explanation": "Compunerea merge când câmpul este o funcție. Aici `f` este un functor oarecare."
+   },
+   {
+    "id": "b",
+    "text": "`LiftItOut (g v)`",
+    "correct": false,
+    "explanation": "`g` primește o valoare de tip `a`, dar `v` are tipul `f a`."
+   },
+   {
+    "id": "c",
+    "text": "`fmap g v`",
+    "correct": false,
+    "explanation": "Are tipul `f b`. Lipsește constructorul `LiftItOut`, cerut de tipul rezultatului."
+   },
+   {
+    "id": "d",
+    "text": "`LiftItOut (fmap g v)`",
+    "correct": true,
+    "explanation": "Corect. `v` are tipul `f a`, deci `g` trebuie dusă în interior cu `fmap` al lui `f`. De aici vine constrângerea `Functor f`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0020",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cum se completează instanța?\n\n```haskell\ndata Notorious g o a t = Notorious (g o) (g a) (g t)\ninstance Functor g => Functor (Notorious g o a) where\n  fmap f (Notorious x y z) = ???\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Notorious x y (fmap f z)`",
+    "correct": true,
+    "explanation": "Corect. `fmap` schimbă doar ultimul parametru, `t`, care apare numai în al treilea câmp. Acolo valoarea este `g t`, deci e nevoie de încă un `fmap`."
+   },
+   {
+    "id": "b",
+    "text": "`Notorious (fmap f x) (fmap f y) (fmap f z)`",
+    "correct": false,
+    "explanation": "Parametrii `o` și `a` sunt fixați în instanță, deci primele două câmpuri nu își pot schimba tipul."
+   },
+   {
+    "id": "c",
+    "text": "`Notorious x y (f z)`",
+    "correct": false,
+    "explanation": "`z` are tipul `g t`, iar `f` primește o valoare de tip `t`."
+   },
+   {
+    "id": "d",
+    "text": "`Notorious x (fmap f y) z`",
+    "correct": false,
+    "explanation": "`y` ține de parametrul `a`, care este fixat. În plus, `z` ar rămâne cu tipul vechi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0021",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care este constrângerea minimă care trebuie pusă în locul semnelor `???`?\n\n```haskell\ndata IgnoreOne f g a b = IgnoringSomething (f a) (g b)\ninstance ??? => Functor (IgnoreOne f g a) where\n  fmap h (IgnoringSomething x y) = IgnoringSomething x (fmap h y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Functor g`",
+    "correct": true,
+    "explanation": "Corect. `fmap h` se aplică doar pe `y :: g b`. Câmpul `x :: f a` este copiat, deci despre `f` nu se cere nimic."
+   },
+   {
+    "id": "b",
+    "text": "`(Functor f, Functor g)`",
+    "correct": false,
+    "explanation": "Compilează, dar cere mai mult decât trebuie. Ambele ar fi necesare dacă s-ar transforma ambele câmpuri."
+   },
+   {
+    "id": "c",
+    "text": "`Functor b`",
+    "correct": false,
+    "explanation": "`b` este tipul valorilor, nu un constructor de tip, deci nu poate fi functor."
+   },
+   {
+    "id": "d",
+    "text": "`Functor f`",
+    "correct": false,
+    "explanation": "`f` apare în primul câmp, care nu se modifică. Pentru `fmap h y` trebuie știut că `g` este functor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0022",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`f` și `g` au tipurile de mai jos. Ce tip are `fmap f g`?\n\n```haskell\ng :: Int -> String\nf :: String -> Bool\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Int -> Bool`",
+    "correct": true,
+    "explanation": "Corect. Pe funcții, `fmap f g` este `f . g`: se aplică întâi `g`, apoi `f`. `fmap` schimbă tipul rezultatului lui `g`."
+   },
+   {
+    "id": "b",
+    "text": "`Bool`",
+    "correct": false,
+    "explanation": "Rezultatul lui `fmap` pe o funcție este tot o funcție. Mai trebuie dat argumentul `Int`."
+   },
+   {
+    "id": "c",
+    "text": "`Int -> String -> Bool`",
+    "correct": false,
+    "explanation": "`fmap` nu adună argumentele. Rezultatul lui `g` este trimis direct lui `f`."
+   },
+   {
+    "id": "d",
+    "text": "`String -> String`",
+    "correct": false,
+    "explanation": "Ar fi tipul lui `g . f` dacă `f` ar întoarce `Int`. Ordinea este însă inversă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0023",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este greșită expresia `map (+1) (Just 5)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just 5` trebuie scris înaintea funcției `(+1)`",
+    "correct": false,
+    "explanation": "Ordinea argumentelor este corectă: întâi funcția, apoi structura."
+   },
+   {
+    "id": "b",
+    "text": "`map` lucrează doar pe liste, iar `Just 5` nu este o listă",
+    "correct": true,
+    "explanation": "Corect. Pentru `Maybe` se folosește `fmap (+1) (Just 5)`, care dă `Just 6`."
+   },
+   {
+    "id": "c",
+    "text": "`(+1)` nu se poate aplica pe valoarea din `Just`",
+    "correct": false,
+    "explanation": "Se poate, cu `fmap`. Problema este funcția `map`, nu `(+1)`."
+   },
+   {
+    "id": "d",
+    "text": "`map` ar da `6`, iar rezultatul trebuie să fie `Just 6`",
+    "correct": false,
+    "explanation": "`map` nu ajunge să dea un rezultat: expresia este respinsă la verificarea tipurilor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0024",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce spune legea identității pentru functori?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`fmap f id` este egal cu `f`, pentru orice `f`",
+    "correct": false,
+    "explanation": "Se întâmplă să fie adevărat pentru funcții, unde `fmap` este compunerea, dar nu este legea: `id` nu este o structură oarecare."
+   },
+   {
+    "id": "b",
+    "text": "`fmap f x` este egal cu `x`, pentru orice `f`",
+    "correct": false,
+    "explanation": "Atunci `fmap` nu ar transforma nimic. Legea se referă doar la funcția `id`."
+   },
+   {
+    "id": "c",
+    "text": "`fmap id x` este egal cu `id`, pentru orice `x`",
+    "correct": false,
+    "explanation": "`fmap id x` este o structură de același tip ca `x`, nu o funcție."
+   },
+   {
+    "id": "d",
+    "text": "`fmap id x` este egal cu `x`, pentru orice `x`",
+    "correct": true,
+    "explanation": "Corect. Dacă funcția nu schimbă valorile, nici `fmap` nu are voie să schimbe ceva în structură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0025",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `fmap (+1) (fmap (*2) (ScoreBox 0 5))`?\n\n```haskell\ndata ScoreBox a = ScoreBox Int a deriving (Eq, Show)\ninstance Functor ScoreBox where\n  fmap f (ScoreBox s x) = ScoreBox (s + 10) (f x)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ScoreBox 20 11`",
+    "correct": true,
+    "explanation": "Corect. Fiecare `fmap` adaugă 10 la scor, iar valoarea devine `5 * 2 + 1`. Cu un singur `fmap ((+1) . (*2))` scorul ar fi 10, deci legea compunerii este încălcată."
+   },
+   {
+    "id": "b",
+    "text": "`ScoreBox 20 12`",
+    "correct": false,
+    "explanation": "Ordinea este greșită: întâi se aplică `(*2)`, din `fmap`-ul interior, apoi `(+1)`."
+   },
+   {
+    "id": "c",
+    "text": "`ScoreBox 0 11`",
+    "correct": false,
+    "explanation": "Așa ar da o instanță corectă, care lasă scorul neschimbat. Cea de aici adaugă 10."
+   },
+   {
+    "id": "d",
+    "text": "`ScoreBox 10 11`",
+    "correct": false,
+    "explanation": "Este rezultatul unui singur `fmap ((+1) . (*2))`. Aici sunt două aplicări, deci scorul crește de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0026",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce legi ale functorilor respectă instanța de mai jos?\n\n```haskell\ndata ScoreBox a = ScoreBox Int a deriving (Eq, Show)\ninstance Functor ScoreBox where\n  fmap f (ScoreBox s x) = ScoreBox 0 (f x)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar legea compunerii",
+    "correct": true,
+    "explanation": "Corect. Un `fmap` sau două dau același scor, 0, și aceeași valoare, deci compunerea se păstrează. Identitatea nu: `fmap id (ScoreBox 7 5)` este `ScoreBox 0 5`."
+   },
+   {
+    "id": "b",
+    "text": "Doar legea identității",
+    "correct": false,
+    "explanation": "Pentru orice scor diferit de 0, `fmap id` îl schimbă în 0, deci tocmai identitatea este încălcată."
+   },
+   {
+    "id": "c",
+    "text": "Nicio lege",
+    "correct": false,
+    "explanation": "Compunerea se păstrează: după primul `fmap` scorul este deja 0, iar al doilea nu îl mai schimbă."
+   },
+   {
+    "id": "d",
+    "text": "Ambele legi",
+    "correct": false,
+    "explanation": "Pare așa dacă testezi numai cu scorul 0. Cu `ScoreBox 7 5`, identitatea nu se păstrează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 11
+   },
+   {
+    "source": "C07",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0027",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Cine se asigură că o instanță `Functor` scrisă de tine respectă legile identității și compunerii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "GHCi, care dă eroare la primul `fmap` greșit",
+    "correct": false,
+    "explanation": "La rulare se obține pur și simplu alt rezultat, fără eroare."
+   },
+   {
+    "id": "b",
+    "text": "Compilatorul, care respinge instanțele greșite",
+    "correct": false,
+    "explanation": "El verifică numai că tipurile se potrivesc. Legile vorbesc despre valori."
+   },
+   {
+    "id": "c",
+    "text": "Tu: compilatorul verifică doar tipurile",
+    "correct": true,
+    "explanation": "Corect. O instanță care încalcă legile poate compila fără nicio eroare, deci legile le verifici singur, prin raționament și teste."
+   },
+   {
+    "id": "d",
+    "text": "Clasa `Functor`, prin implementarea ei implicită",
+    "correct": false,
+    "explanation": "Clasa nu are o implementare implicită pentru `fmap` și nu conține teste ale legilor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 11
+   },
+   {
+    "source": "C07",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c09-0028",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `fmap safeHead (Just \"\")`?\n\n```haskell\nsafeHead :: [a] -> Maybe a\nsafeHead []    = Nothing\nsafeHead (x:_) = Just x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just \"\"`",
+    "correct": false,
+    "explanation": "Funcția se aplică și pe șirul vid. `safeHead \"\"` este `Nothing`."
+   },
+   {
+    "id": "b",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "`fmap` nu poate transforma un `Just` în `Nothing` și nu unește cele două niveluri de `Maybe`."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: funcția dată lui `fmap` nu poate întoarce un `Maybe`",
+    "correct": false,
+    "explanation": "`b` din `a -> b` poate fi orice tip, inclusiv `Maybe Char`."
+   },
+   {
+    "id": "d",
+    "text": "`Just Nothing`",
+    "correct": true,
+    "explanation": "Corect. `fmap` păstrează `Just`-ul exterior și pune în el rezultatul funcției, care aici este `Nothing`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 6
+   },
+   {
+    "source": "C05",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0029",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Vrei ca `creste` să adune 1 la toate valorile dintr-o listă, dintr-un `Maybe` sau dintr-un arbore care este functor. Care este cea mai generală signatură potrivită?\n\n```haskell\ncreste s = (+1) <$> s\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Num a => [a] -> [a]`",
+    "correct": false,
+    "explanation": "Compilează, dar limitează funcția la liste."
+   },
+   {
+    "id": "b",
+    "text": "`(Functor f, Num a) => f a -> f a`",
+    "correct": true,
+    "explanation": "Corect. `<$>` cere ca `f` să fie functor, iar `+` cere ca valorile să fie numere."
+   },
+   {
+    "id": "c",
+    "text": "`Functor f => f a -> f a`",
+    "correct": false,
+    "explanation": "Nu compilează: `(+1)` are nevoie de `Num a`."
+   },
+   {
+    "id": "d",
+    "text": "`(Functor f, Num a) => a -> f a`",
+    "correct": false,
+    "explanation": "Argumentul este structura, `f a`, nu o valoare simplă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 4
+   },
+   {
+    "source": "C07",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0030",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`e` are tipul `Either String Int`. Vrei să aplici `length` pe mesajul din `Left` și să lași `Right` neschimbat. Ce scrii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`fmap length e`",
+    "correct": false,
+    "explanation": "`fmap` pe `Either e` lucrează pe valoarea din `Right`, care este `Int`, deci expresia este respinsă."
+   },
+   {
+    "id": "b",
+    "text": "`case e of { Left m -> Left (length m); Right x -> Right x }`",
+    "correct": true,
+    "explanation": "Corect. `fmap` nu ajunge la `Left`, deci tratezi cazurile prin șabloane. Rezultatul are tipul `Either Int Int`."
+   },
+   {
+    "id": "c",
+    "text": "`(fmap . fmap) length e`",
+    "correct": false,
+    "explanation": "Doi `fmap` intră mai adânc în `Right`, nu în `Left`. Expresia nu compilează."
+   },
+   {
+    "id": "d",
+    "text": "`case e of { Left m -> length m; Right x -> Right x }`",
+    "correct": false,
+    "explanation": "Ramurile au tipuri diferite: `Int` și `Either`. Rezultatul trebuie pus înapoi în `Left`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 7
+   },
+   {
+    "source": "C05",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0031",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia `(+1) <$> (*2) <$> [1,2]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[3,5]`",
+    "correct": true,
+    "explanation": "Corect. Se grupează la stânga: `((+1) <$> (*2)) <$> [1,2]`. Primul `<$>` compune funcțiile, deci fiecare element este înmulțit cu 2, apoi crește cu 1."
+   },
+   {
+    "id": "b",
+    "text": "`[4,6]`",
+    "correct": false,
+    "explanation": "Ar însemna întâi `(+1)`, apoi `(*2)`. Funcția din dreapta, cea mai apropiată de listă, se aplică prima."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: `(*2)` nu este o structură",
+    "correct": false,
+    "explanation": "Funcțiile sunt functori, iar `(+1) <$> (*2)` este `(+1) . (*2)`."
+   },
+   {
+    "id": "d",
+    "text": "`[2,3,2,4]`",
+    "correct": false,
+    "explanation": "Funcțiile nu se aplică separat, cu rezultatele puse unul după altul. Ele se compun."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 9
+   },
+   {
+    "source": "C07",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0032",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `fmap (\\_ -> 'x') [1,2,3]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`\"xxx\"`",
+    "correct": true,
+    "explanation": "Corect. Fiecare element devine `'x'`, iar lungimea se păstrează. O listă de caractere se afișează ca șir."
+   },
+   {
+    "id": "b",
+    "text": "`\"x\"`",
+    "correct": false,
+    "explanation": "Chiar dacă funcția ignoră argumentul, ea se aplică pe fiecare dintre cele trei elemente."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: elementele sunt numere, nu caractere",
+    "correct": false,
+    "explanation": "Tipul elementelor se poate schimba: în `a -> b`, `a` și `b` pot fi diferite."
+   },
+   {
+    "id": "d",
+    "text": "`'x'`",
+    "correct": false,
+    "explanation": "`fmap` dă tot o listă, cu câte un rezultat pentru fiecare element."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 4
+   },
+   {
+    "source": "C07",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0033",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un nod din acest arbore are o valoare și o listă de subarbori. Cum se completează instanța?\n\n```haskell\ndata Rose a = Rose a [Rose a] deriving Show\ninstance Functor Rose where\n  fmap f (Rose x ts) = ???\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Rose (f x) (fmap f ts)`",
+    "correct": false,
+    "explanation": "`ts` are elemente de tip `Rose a`, dar `f` primește o valoare de tip `a`."
+   },
+   {
+    "id": "b",
+    "text": "`Rose (f x) ts`",
+    "correct": false,
+    "explanation": "Subarborii ar rămâne de tip `Rose a`, iar rezultatul cere `Rose b`."
+   },
+   {
+    "id": "c",
+    "text": "`Rose (f x) (fmap (fmap f) ts)`",
+    "correct": true,
+    "explanation": "Corect. `fmap` exterior parcurge lista, iar `fmap f` transformă fiecare subarbore, prin chiar instanța care se definește."
+   },
+   {
+    "id": "d",
+    "text": "`Rose (f x) (f ts)`",
+    "correct": false,
+    "explanation": "`f` lucrează pe o valoare de tip `a`, nu pe o listă de arbori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 8
+   },
+   {
+    "source": "C07",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0034",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate egalitățile adevărate pentru orice instanță `Functor` corectă și orice `f`, `g`, `x` cu tipuri potrivite.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`fmap f (fmap g x) == fmap (f . g) x`",
+    "correct": true,
+    "explanation": "Corect. Este legea compunerii: două parcurgeri se pot înlocui cu una singură."
+   },
+   {
+    "id": "b",
+    "text": "`fmap f (fmap g x) == fmap (g . f) x`",
+    "correct": false,
+    "explanation": "Ordinea este inversată. În stânga se aplică întâi `g`, iar `g . f` începe cu `f`."
+   },
+   {
+    "id": "c",
+    "text": "`fmap f (fmap g x) == fmap g (fmap f x)`",
+    "correct": false,
+    "explanation": "Ordinea funcțiilor contează: `(+1)` urmat de `(*2)` nu dă același rezultat ca invers."
+   },
+   {
+    "id": "d",
+    "text": "`fmap (\\y -> y) x == x`",
+    "correct": true,
+    "explanation": "Corect. Funcția `\\y -> y` este chiar `id`, deci este legea identității."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0035",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care expresie este greșită ca tip?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`not <$> [False, True]`",
+    "correct": false,
+    "explanation": "Este corectă: lista este functor, iar rezultatul este `[True,False]`."
+   },
+   {
+    "id": "b",
+    "text": "`not <$> Just False`",
+    "correct": false,
+    "explanation": "Este corectă: `<$>` aplică `not` în interior și dă `Just True`."
+   },
+   {
+    "id": "c",
+    "text": "`not $ False`",
+    "correct": false,
+    "explanation": "Este corectă: `$` este aplicarea obișnuită, deci rezultatul este `True`."
+   },
+   {
+    "id": "d",
+    "text": "`not $ Just False`",
+    "correct": true,
+    "explanation": "Corect. `$` aplică funcția direct pe argument, iar `not` primește `Bool`, nu `Maybe Bool`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

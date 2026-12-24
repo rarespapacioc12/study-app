@@ -298,5 +298,1161 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c11-0007",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care triplet (mulțime, operație, element) **nu** este monoid?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Int, +, 0)`",
+    "correct": false,
+    "explanation": "Este monoid: adunarea este asociativă și `x + 0 = 0 + x = x`."
+   },
+   {
+    "id": "b",
+    "text": "`(Int, *, 0)`",
+    "correct": true,
+    "explanation": "Corect. `x * 0` dă `0`, nu `x`, deci `0` nu este neutru. Elementul neutru la înmulțire este `1`."
+   },
+   {
+    "id": "c",
+    "text": "`(String, ++, [])`",
+    "correct": false,
+    "explanation": "Este monoid: concatenarea este asociativă, iar șirul vid nu schimbă nimic."
+   },
+   {
+    "id": "d",
+    "text": "`({True, False}, ||, False)`",
+    "correct": false,
+    "explanation": "Este monoid: `x || False = False || x = x`. Confuzia vine de la `&&`, al cărei element neutru este `True`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0008",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce numerele naturale strict pozitive, cu adunarea, formează doar un semigrup?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adunarea lor nu este asociativă",
+    "correct": false,
+    "explanation": "Adunarea este asociativă pe orice mulțime de numere; altfel nu ar fi nici măcar semigrup."
+   },
+   {
+    "id": "b",
+    "text": "Mulțimea nu are un cel mai mare element",
+    "correct": false,
+    "explanation": "Existența unui maxim nu are legătură cu adunarea. Contează la operația `min`, unde maximul ar fi elementul neutru."
+   },
+   {
+    "id": "c",
+    "text": "Suma a două astfel de numere poate ieși din mulțime",
+    "correct": false,
+    "explanation": "Suma a două numere strict pozitive este tot strict pozitivă, deci operația este bine definită."
+   },
+   {
+    "id": "d",
+    "text": "Elementul neutru `0` nu aparține mulțimii",
+    "correct": true,
+    "explanation": "Corect. Singurul candidat la element neutru pentru `+` este `0`, care nu este strict pozitiv."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c11-0009",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă cu această instanță?\n\n```haskell\nnewtype Dif = Dif Int deriving Show\ninstance Semigroup Dif where\n  Dif x <> Dif y = Dif (x - y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu compilează: GHC verifică singur legea asociativității",
+    "correct": false,
+    "explanation": "Compilatorul verifică doar tipurile. Respectarea legilor este responsabilitatea programatorului."
+   },
+   {
+    "id": "b",
+    "text": "Compilează, dar încalcă legea asociativității",
+    "correct": true,
+    "explanation": "Corect. Tipurile sunt bune, însă `(5 - 2) - 1 = 2`, iar `5 - (2 - 1) = 4`. Legile rămân responsabilitatea programatorului."
+   },
+   {
+    "id": "c",
+    "text": "Nu compilează: `-` nu are tipul cerut de `<>`",
+    "correct": false,
+    "explanation": "Din doi `Dif` se obține un `Dif`, exact tipul `a -> a -> a` cerut de clasă."
+   },
+   {
+    "id": "d",
+    "text": "Compilează și respectă toate legile unui semigrup",
+    "correct": false,
+    "explanation": "Faptul că GHC acceptă codul nu garantează legea: gruparea diferită a scăderilor dă rezultate diferite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0010",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `mconcat [Just [1], Nothing, Just [2,3]]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla la functori aplicativi. În monoidul `Maybe`, `Nothing` este elementul neutru și este ignorat."
+   },
+   {
+    "id": "b",
+    "text": "`[1,2,3]`",
+    "correct": false,
+    "explanation": "Listele din interior se concatenează, dar rezultatul rămâne în tipul `Maybe [a]`, deci sub `Just`."
+   },
+   {
+    "id": "c",
+    "text": "`Just [1,2,3]`",
+    "correct": true,
+    "explanation": "Corect. `Nothing` este neutru, iar `Just [1] <> Just [2,3] = Just ([1] <> [2,3])`."
+   },
+   {
+    "id": "d",
+    "text": "`[Just [1],Just [2,3]]`",
+    "correct": false,
+    "explanation": "`mconcat` nu doar elimină elementele neutre, ci combină tot ce rămâne cu `<>`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0011",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Codul de mai jos nu compilează. Ce lipsește?\n\n```haskell\nnewtype Nat = MkNat Integer\ninstance Monoid Nat where\n  mempty = MkNat 0\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "O instanță `Semigroup Nat`, care definește `<>`",
+    "correct": true,
+    "explanation": "Corect. `class Semigroup a => Monoid a` cere ca tipul să fie deja semigrup."
+   },
+   {
+    "id": "b",
+    "text": "Definiția lui `mconcat` în instanța `Monoid Nat`",
+    "correct": false,
+    "explanation": "`mconcat` are o definiție implicită, `foldr (<>) mempty`, deci nu trebuie scris."
+   },
+   {
+    "id": "c",
+    "text": "Constrângerea `Num Nat`, pentru că se folosește `0`",
+    "correct": false,
+    "explanation": "`0` este argumentul lui `MkNat`, deci are tipul `Integer`, care are deja instanță `Num`."
+   },
+   {
+    "id": "d",
+    "text": "Clauza `deriving Monoid` la declarația tipului",
+    "correct": false,
+    "explanation": "`Monoid` nu este printre clasele derivate standard, iar instanța este oricum scrisă de mână."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0012",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Păstrăm pentru `Maybe a` operația `<>` obișnuită (în care `Nothing` este ignorat), dar cerem `Monoid a` și alegem `mempty = Just mempty`. Ce lege a monoizilor se strică?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna: `mempty` din interior este neutru",
+    "correct": false,
+    "explanation": "Este neutru doar între valori `Just`. Trebuie verificată și valoarea `Nothing`."
+   },
+   {
+    "id": "b",
+    "text": "Asociativitatea, când unul dintre operanzi este `Nothing`",
+    "correct": false,
+    "explanation": "Operația `<>` nu s-a schimbat, deci asociativitatea se păstrează."
+   },
+   {
+    "id": "c",
+    "text": "Identitatea, pentru valorile `Just y`",
+    "correct": false,
+    "explanation": "Aici merge: `Just mempty <> Just y = Just (mempty <> y) = Just y`."
+   },
+   {
+    "id": "d",
+    "text": "Identitatea, pentru valoarea `Nothing`",
+    "correct": true,
+    "explanation": "Corect. `Just mempty <> Nothing` dă `Just mempty`, nu `Nothing`, deci noul `mempty` nu este neutru."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0013",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Operația păstrează mereu primul operand. Ce structură formează `Prim` cu ea?\n\n```haskell\nnewtype Prim = Prim Int deriving Show\ninstance Semigroup Prim where\n  Prim x <> Prim _ = Prim x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Monoid: orice element este neutru",
+    "correct": false,
+    "explanation": "Orice element este neutru doar la dreapta: `x <> e = x`. La stânga, `e <> x` dă `e`, nu `x`."
+   },
+   {
+    "id": "b",
+    "text": "Nici semigrup: al doilea operand se pierde",
+    "correct": false,
+    "explanation": "Un semigrup cere doar asociativitate. Nu contează dacă operația ignoră un operand."
+   },
+   {
+    "id": "c",
+    "text": "Semigrup, dar fără element neutru",
+    "correct": true,
+    "explanation": "Corect. Ambele grupări dau primul element, deci e asociativă. Însă `e <> x = e`, deci niciun `e` nu este neutru la stânga."
+   },
+   {
+    "id": "d",
+    "text": "Nici semigrup: operația nu este asociativă",
+    "correct": false,
+    "explanation": "Este asociativă: `(x <> y) <> z` și `x <> (y <> z)` dau amândouă `x`. Probabil o confunzi cu comutativitatea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 5
+   },
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0014",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare trebuie să aibă `mempty` ca `P` să fie monoid?\n\n```haskell\ndata P = P Int Int deriving Show\ninstance Semigroup P where\n  P a b <> P c d = P (a + c) (b * d)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`P 0 0`",
+    "correct": false,
+    "explanation": "La a doua componentă se înmulțește, iar `b * 0` pierde valoarea lui `b`."
+   },
+   {
+    "id": "b",
+    "text": "`P 0 1`",
+    "correct": true,
+    "explanation": "Corect. Fiecare componentă ia elementul neutru al operației ei: `0` la adunare și `1` la înmulțire."
+   },
+   {
+    "id": "c",
+    "text": "`P 1 1`",
+    "correct": false,
+    "explanation": "Prima componentă se adună, deci `1` ar modifica-o: `a + 1` nu este `a`."
+   },
+   {
+    "id": "d",
+    "text": "`P 1 0`",
+    "correct": false,
+    "explanation": "Elementele neutre sunt inversate între adunare și înmulțire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 4
+   },
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0015",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`mconcat` cere un tip `Monoid`, dar `sconcat :: Semigroup a => NonEmpty a -> a` se mulțumește cu un `Semigroup`. De ce este suficient?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Constructorul `:|` ține locul elementului neutru",
+    "correct": false,
+    "explanation": "`:|` doar leagă primul element de restul listei. Nu este o valoare de tipul `a`."
+   },
+   {
+    "id": "b",
+    "text": "`sconcat` dă eroare atunci când lista este vidă",
+    "correct": false,
+    "explanation": "Tipul `NonEmpty a` nu poate reprezenta lista vidă, deci cazul acesta nici nu apare."
+   },
+   {
+    "id": "c",
+    "text": "`sconcat` concatenează cu `++`, nu combină cu `<>`",
+    "correct": false,
+    "explanation": "`sconcat` folosește chiar `<>`. Operatorul `++` apare în instanța `Semigroup` a listelor nevide."
+   },
+   {
+    "id": "d",
+    "text": "Există mereu un element cu care se încheie calculul",
+    "correct": true,
+    "explanation": "Corect. Lista are cel puțin un element, deci nu e nevoie de o valoare pentru lista vidă, adică de `mempty`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 16
+   },
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0016",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(1 :| [2]) <> (3 :| [4])`, unde `:|` este constructorul listelor nevide?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 :| [2,3,4]`",
+    "correct": true,
+    "explanation": "Corect. Primul element rămâne `1`, iar restul devine `[2] ++ 3 : [4]`."
+   },
+   {
+    "id": "b",
+    "text": "`1 :| [2,4]`",
+    "correct": false,
+    "explanation": "Aici s-a pierdut `3`, primul element al celei de-a doua liste. El trebuie adăugat la rest."
+   },
+   {
+    "id": "c",
+    "text": "`4 :| [2,4]`",
+    "correct": false,
+    "explanation": "`<>` concatenează listele nevide; nu adună primele elemente."
+   },
+   {
+    "id": "d",
+    "text": "`[1,2,3,4]`",
+    "correct": false,
+    "explanation": "Elementele sunt corecte, dar rezultatul are tipul `NonEmpty`, nu listă obișnuită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0017",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la evaluarea expresiei de mai jos?\n\n```haskell\ngetAny (mconcat (map (Any . (> 100)) [1 ..]))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dă `False`",
+    "correct": false,
+    "explanation": "`False` ar cere ca niciun număr să nu depășească `100`, ceea ce nu se întâmplă."
+   },
+   {
+    "id": "b",
+    "text": "Nu se termină, fiindcă lista este infinită",
+    "correct": false,
+    "explanation": "Ar fi așa dacă niciun element nu ar îndeplini condiția. `mconcat` este un `foldr`, iar `||` se poate opri mai devreme."
+   },
+   {
+    "id": "c",
+    "text": "Dă `True`",
+    "correct": true,
+    "explanation": "Corect. `mconcat = foldr (<>) mempty`, iar `<>` pe `Any` este `||`. La `101` primul operand este `True` și restul nu mai este evaluat."
+   },
+   {
+    "id": "d",
+    "text": "Eroare de tip: `mconcat` cere o listă finită",
+    "correct": false,
+    "explanation": "Tipul `[a]` nu spune nimic despre lungime, deci o listă infinită are același tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0018",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care este cel mai general tip al funcției `dublu x = x <> x`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Monoid a => a -> a`",
+    "correct": false,
+    "explanation": "Merge, dar cere prea mult: `mempty` nu este folosit nicăieri."
+   },
+   {
+    "id": "b",
+    "text": "`Semigroup a => a -> a`",
+    "correct": true,
+    "explanation": "Corect. Se folosește doar `<>`, care vine din `Semigroup`; intrarea și ieșirea au același tip."
+   },
+   {
+    "id": "c",
+    "text": "`a -> a`",
+    "correct": false,
+    "explanation": "Lipsește constrângerea: nu orice tip are operația `<>`."
+   },
+   {
+    "id": "d",
+    "text": "`Semigroup a => a -> a -> a`",
+    "correct": false,
+    "explanation": "Acesta este tipul lui `<>`. Funcția `dublu` primește un singur argument, folosit de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0019",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are perechea `(getProduct (repeta 3 (Product 2)), getSum (repeta 3 (Sum 2)))`?\n\n```haskell\nrepeta :: Monoid a => Int -> a -> a\nrepeta 0 _ = mempty\nrepeta n x = x <> repeta (n - 1) x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(6,8)`",
+    "correct": false,
+    "explanation": "Rezultatele sunt inversate: repetarea înmulțirii dă o putere, iar repetarea adunării dă un produs."
+   },
+   {
+    "id": "b",
+    "text": "`(0,6)`",
+    "correct": false,
+    "explanation": "Prima componentă ar fi `0` dacă `mempty` ar fi `0` și la `Product`. Acolo este `Product 1`."
+   },
+   {
+    "id": "c",
+    "text": "`(6,6)`",
+    "correct": false,
+    "explanation": "`<>` depinde de tip: la `Product` înmulțește, deci nu se comportă ca la `Sum`."
+   },
+   {
+    "id": "d",
+    "text": "`(8,6)`",
+    "correct": true,
+    "explanation": "Corect. La `Product`: `2 * (2 * (2 * 1)) = 8`. La `Sum`: `2 + (2 + (2 + 0)) = 6`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0020",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pentru orice monoid și orice listă finită `xs`, `foldr (<>) mempty xs` și `foldl (<>) mempty xs` dau același rezultat. Pe ce proprietăți se bazează egalitatea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pe asociativitate și pe identitate",
+    "correct": true,
+    "explanation": "Corect. Asociativitatea permite regruparea, iar identitatea permite ca `mempty` să stea la început sau la sfârșit."
+   },
+   {
+    "id": "b",
+    "text": "Pe comutativitate și pe identitate",
+    "correct": false,
+    "explanation": "Ordinea elementelor este aceeași în ambele cazuri, deci comutativitatea nu e necesară; un monoid nici nu o garantează."
+   },
+   {
+    "id": "c",
+    "text": "Doar pe asociativitate",
+    "correct": false,
+    "explanation": "Regruparea nu ajunge: `mempty` apare în dreapta la `foldr` și în stânga la `foldl`, deci trebuie să fie neutru."
+   },
+   {
+    "id": "d",
+    "text": "Doar pe identitate",
+    "correct": false,
+    "explanation": "Fără asociativitate, `a <> (b <> c)` și `(a <> b) <> c` pot diferi, ca la scădere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0021",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care declarație este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`newtype Punct = Punct Int Int`",
+    "correct": false,
+    "explanation": "Un constructor de `newtype` are exact un câmp. Pentru două câmpuri se folosește `data`."
+   },
+   {
+    "id": "b",
+    "text": "`newtype Semn = Plus | Minus`",
+    "correct": false,
+    "explanation": "Un `newtype` are exact un constructor. Pentru mai multe variante se folosește `data`."
+   },
+   {
+    "id": "c",
+    "text": "`newtype Nume = MkNume String`",
+    "correct": true,
+    "explanation": "Corect. Există un singur constructor, aplicat unui singur tip."
+   },
+   {
+    "id": "d",
+    "text": "`newtype Varsta = Int`",
+    "correct": false,
+    "explanation": "Aici `Int` ar fi numele unui constructor fără câmpuri. Forma fără constructor este cea de la `type`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0022",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care expresie este corectă ca tip?\n\n```haskell\ntype Varsta = Int\nnewtype Nat = MkNat Integer\n\nx :: Varsta\nx = 30\n\nn :: Nat\nn = MkNat 5\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`n + 1`",
+    "correct": false,
+    "explanation": "`Nat` este un tip nou, fără instanță `Num`, deci nu moștenește adunarea de la `Integer`."
+   },
+   {
+    "id": "b",
+    "text": "`n + MkNat 1`",
+    "correct": false,
+    "explanation": "Ambii operanzi au tipul `Nat`, dar `+` cere `Num Nat`, iar instanța nu există."
+   },
+   {
+    "id": "c",
+    "text": "`MkNat x`",
+    "correct": false,
+    "explanation": "`x` este un `Int`, iar `MkNat` cere `Integer`. Haskell nu convertește automat."
+   },
+   {
+    "id": "d",
+    "text": "`x + 1`",
+    "correct": true,
+    "explanation": "Corect. `type` dă doar alt nume lui `Int`, deci toate operațiile lui `Int` rămân valabile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0023",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce rezultat are `Sum 3 <> Product 4`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Sum {getSum = 7}`",
+    "correct": false,
+    "explanation": "Operația nu este aleasă după primul operand; cei doi trebuie să aibă același tip."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: operanzii au tipuri diferite",
+    "correct": true,
+    "explanation": "Corect. `<>` are tipul `a -> a -> a`, iar `Sum` și `Product` sunt tipuri distincte."
+   },
+   {
+    "id": "c",
+    "text": "`Product {getProduct = 12}`",
+    "correct": false,
+    "explanation": "Operația nu este aleasă după al doilea operand; cei doi trebuie să aibă același tip."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: `Sum` nu are instanță `Semigroup`",
+    "correct": false,
+    "explanation": "`Sum a` este semigrup pentru orice `Num a`. Problema este amestecul de tipuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0024",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Cu `Min` din `Data.Semigroup`, ce valoare are `getMin (mempty :: Min Int)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cel mai mare `Int`, adică `maxBound`",
+    "correct": true,
+    "explanation": "Corect. Elementul neutru `e` trebuie să respecte `min e x = x` pentru orice `x`, deci trebuie să fie cel mai mare."
+   },
+   {
+    "id": "b",
+    "text": "Cel mai mic `Int`, adică `minBound`",
+    "correct": false,
+    "explanation": "`min minBound x` dă mereu `minBound`, deci ar șterge orice valoare. `minBound` este neutru pentru `Max`."
+   },
+   {
+    "id": "c",
+    "text": "Zero, elementul neutru al numerelor",
+    "correct": false,
+    "explanation": "`0` este neutru la adunare. Pentru minim ar strica rezultatul pe numere pozitive: `min 0 5 = 0`."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna: `Min Int` este doar semigrup",
+    "correct": false,
+    "explanation": "`Int` are instanță `Bounded`, deci `Min Int` este și monoid."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0025",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă cu expresia `mconcat [Max 3, Max 5] :: Max Integer`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Are valoarea `Max {getMax = 5}`",
+    "correct": false,
+    "explanation": "Așa ar fi cu `Max Int`. La `Integer` lipsește elementul neutru cerut de `Monoid`."
+   },
+   {
+    "id": "b",
+    "text": "Are valoarea `Max {getMax = 8}`",
+    "correct": false,
+    "explanation": "`Max` combină prin maxim, nu prin adunare, iar expresia nici nu trece de verificarea tipurilor."
+   },
+   {
+    "id": "c",
+    "text": "Nu compilează: `Integer` nu are instanță `Bounded`",
+    "correct": true,
+    "explanation": "Corect. `mconcat` cere `Monoid (Max Integer)`, care are nevoie de `minBound`, iar `Integer` este nelimitat."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: valorile `Integer` nu au instanță `Ord`",
+    "correct": false,
+    "explanation": "`Integer` are `Ord`; de aceea `Max 3 <> Max 5` merge. Lipsește `Bounded`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0026",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `getAll (mconcat (map (All . even) []))`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False`",
+    "correct": false,
+    "explanation": "Pare firesc, pentru că nu există numere pare, dar rezultatul pe lista vidă este elementul neutru al lui `&&`."
+   },
+   {
+    "id": "b",
+    "text": "`All {getAll = True}`",
+    "correct": false,
+    "explanation": "Aceasta este valoarea lui `mconcat`. `getAll` scoate `Bool`-ul din învelitoare."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: lista este vidă",
+    "correct": false,
+    "explanation": "`mconcat` este un `foldr` cu valoare inițială, deci merge pe lista vidă și dă `mempty`."
+   },
+   {
+    "id": "d",
+    "text": "`True`",
+    "correct": true,
+    "explanation": "Corect. `mconcat [] = mempty = All True`, iar `getAll` întoarce `True`: niciun element nu încalcă regula."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0027",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce trebuie scris la `mempty` într-o instanță `Monoid BXor` care respectă legile?\n\n```haskell\nnewtype BXor = BXor Bool deriving (Eq, Show)\ninstance Semigroup BXor where\n  BXor x <> BXor y = BXor (x /= y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`BXor True`",
+    "correct": false,
+    "explanation": "`True /= x` dă negația lui `x`, deci `BXor True` schimbă celălalt operand."
+   },
+   {
+    "id": "b",
+    "text": "`BXor False`",
+    "correct": true,
+    "explanation": "Corect. `False /= x` este `x`, la fel și `x /= False`. În plus, operația este asociativă: contează doar câți `True` apar."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: operația nu este asociativă",
+    "correct": false,
+    "explanation": "Este asociativă: în orice grupare rezultatul este `True` exact când numărul de `True` este impar."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: `<>` pe două valori `True` dă `False`",
+    "correct": false,
+    "explanation": "Observația e corectă, dar nu încalcă nicio lege. Un monoid nu cere `x <> x = x`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0028",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția nu compilează. Cum trebuie scrisă partea dreaptă?\n\n```haskell\nsuma :: [Int] -> Int\nsuma xs = mconcat (map Sum xs)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`getSum (mconcat (map Sum xs))`",
+    "correct": true,
+    "explanation": "Corect. `mconcat` întoarce `Sum Int`, iar `getSum` scoate `Int`-ul cerut de signatură."
+   },
+   {
+    "id": "b",
+    "text": "`mconcat (getSum (map Sum xs))`",
+    "correct": false,
+    "explanation": "`getSum` primește o singură valoare `Sum`, nu o listă. Dezvelirea vine după combinare."
+   },
+   {
+    "id": "c",
+    "text": "`mconcat (map getSum xs)`",
+    "correct": false,
+    "explanation": "Elementele lui `xs` sunt `Int`, nu `Sum Int`, deci nu au ce să fie dezvelite."
+   },
+   {
+    "id": "d",
+    "text": "`Sum (mconcat (map Sum xs))`",
+    "correct": false,
+    "explanation": "Aceasta adaugă încă o învelitoare, în loc să o scoată pe cea existentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 12
+   },
+   {
+    "source": "C08",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0029",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `aplica (mconcat [Comp (+ 1), Comp (* 2), Comp (^ 2)]) 5`?\n\n```haskell\nnewtype Comp a = Comp { aplica :: a -> a }\ninstance Semigroup (Comp a) where\n  Comp f <> Comp g = Comp (f . g)\ninstance Monoid (Comp a) where\n  mempty = Comp id\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`144`",
+    "correct": false,
+    "explanation": "Este rezultatul aplicării de la stânga la dreapta. La `f . g` se aplică întâi `g`, deci ultima funcție din listă pornește."
+   },
+   {
+    "id": "b",
+    "text": "`41`",
+    "correct": false,
+    "explanation": "Aici s-au adunat cele trei rezultate, `6 + 10 + 25`. `<>` compune funcțiile, nu le adună rezultatele."
+   },
+   {
+    "id": "c",
+    "text": "`51`",
+    "correct": true,
+    "explanation": "Corect. Funcția obținută este `(+ 1) . (* 2) . (^ 2)`: `5 ^ 2 = 25`, apoi `50`, apoi `51`."
+   },
+   {
+    "id": "d",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul lui `mempty`, adică `id`. Aici lista are trei funcții care se compun."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
+   },
+   {
+    "source": "C08",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0030",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care pereche `x`, `y` arată că într-un monoid `x <> y` poate fi diferit de `y <> x`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`x = Sum 2`, `y = Sum 5`",
+    "correct": false,
+    "explanation": "Adunarea este comutativă: ambele ordini dau `Sum 7`."
+   },
+   {
+    "id": "b",
+    "text": "`x = All True`, `y = All False`",
+    "correct": false,
+    "explanation": "Conjuncția este comutativă: ambele ordini dau `All False`."
+   },
+   {
+    "id": "c",
+    "text": "`x = Product 0`, `y = Product 9`",
+    "correct": false,
+    "explanation": "Înmulțirea este comutativă: ambele ordini dau `Product 0`."
+   },
+   {
+    "id": "d",
+    "text": "`x = \"ab\"`, `y = \"cd\"`",
+    "correct": true,
+    "explanation": "Corect. Se obține `\"abcd\"`, respectiv `\"cdab\"`. Legile cer asociativitate și element neutru, nu comutativitate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 4
+   },
+   {
+    "source": "C08",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

@@ -190,5 +190,893 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c12-0005",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `foldTree (-) 0 treeI`?\n\n```haskell\ndata BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\nfoldTree :: (a -> b -> b) -> b -> BinaryTree a -> b\nfoldTree f i (Leaf x)   = f x i\nfoldTree f i (Node l r) = foldTree f (foldTree f i r) l\n\ntreeI = Node (Node (Leaf 1) (Leaf 2)) (Node (Leaf 3) (Leaf 4))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`-10`",
+    "correct": false,
+    "explanation": "Este rezultatul grupării la stânga, `(((0 - 1) - 2) - 3) - 4`, ca la `foldl`."
+   },
+   {
+    "id": "b",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Ar rezulta dacă ai calcula `(1 - 2) - (3 - 4)`. `foldTree` nu combină separat subarborii, ci trece rezultatul de la dreapta la stânga."
+   },
+   {
+    "id": "c",
+    "text": "`-2`",
+    "correct": true,
+    "explanation": "Corect. Se calculează `1 - (2 - (3 - (4 - 0)))`: `4`, apoi `-1`, apoi `3`, apoi `-2`."
+   },
+   {
+    "id": "d",
+    "text": "`10`",
+    "correct": false,
+    "explanation": "Este suma frunzelor. Operația dată este scăderea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0006",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În ultima ecuație, `l` și `r` au fost inversate din greșeală. Ce dă `foldTree (:) [] (Node (Leaf 1) (Node (Leaf 2) (Leaf 3)))`?\n\n```haskell\ndata BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\nfoldTree :: (a -> b -> b) -> b -> BinaryTree a -> b\nfoldTree f i (Leaf x)   = f x i\nfoldTree f i (Node l r) = foldTree f (foldTree f i l) r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[3,2,1]`",
+    "correct": true,
+    "explanation": "Corect. Subarborele stâng este prelucrat primul la fiecare nivel, deci elementele lui ajung la coada listei."
+   },
+   {
+    "id": "b",
+    "text": "`[1,2,3]`",
+    "correct": false,
+    "explanation": "Este rezultatul variantei corecte, care pornește de la subarborele drept."
+   },
+   {
+    "id": "c",
+    "text": "`[2,3,1]`",
+    "correct": false,
+    "explanation": "Aici inversarea este aplicată doar la rădăcină. Ecuația greșită se folosește și la nodul interior."
+   },
+   {
+    "id": "d",
+    "text": "`[1,3,2]`",
+    "correct": false,
+    "explanation": "Aici inversarea este aplicată doar la nodul interior. Ea se produce și la rădăcină."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0007",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cu ce completezi instanța pentru `data Pereche a = P a a`?\n\n```haskell\ninstance Foldable Pereche where\n  foldMap f (P x y) = ...\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`P (f x) (f y)`",
+    "correct": false,
+    "explanation": "Așa arată `fmap`, care păstrează structura. `foldMap` trebuie să întoarcă o valoare din monoid."
+   },
+   {
+    "id": "b",
+    "text": "`f x <> f y`",
+    "correct": true,
+    "explanation": "Corect. Fiecare element este trecut prin `f` în monoid, apoi cele două rezultate se combină."
+   },
+   {
+    "id": "c",
+    "text": "`f (x <> y)`",
+    "correct": false,
+    "explanation": "Elementele au un tip `a` oarecare, care nu are neapărat `<>`. Întâi se aplică `f`."
+   },
+   {
+    "id": "d",
+    "text": "`f x y`",
+    "correct": false,
+    "explanation": "`f` primește un singur element. Varianta cu doi parametri amintește de funcția dată lui `foldr`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0008",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "`fold :: (Foldable t, Monoid m) => t m -> m` combină elemente care sunt deja într-un monoid. Cum se exprimă prin `foldMap`, pentru orice structură?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`fold = foldMap mempty`",
+    "correct": false,
+    "explanation": "Este corect ca tip, dar transformă fiecare element în `mempty`, deci pierde toate valorile."
+   },
+   {
+    "id": "b",
+    "text": "`fold = foldMap fold`",
+    "correct": false,
+    "explanation": "Elementele nu sunt structuri de agregat, ci valori din monoid. Ele trebuie lăsate neschimbate."
+   },
+   {
+    "id": "c",
+    "text": "`fold = foldMap (<>)`",
+    "correct": false,
+    "explanation": "`foldMap` aplică deja `<>` între rezultate. Funcția dată lui spune doar ce devine fiecare element."
+   },
+   {
+    "id": "d",
+    "text": "`fold = foldMap id`",
+    "correct": true,
+    "explanation": "Corect. Elementele nu au nevoie de transformare, așa că `id` le lasă neschimbate, iar `foldMap` le combină."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0009",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `foldMap (\\x -> [x]) t`?\n\n```haskell\ndata Arb a = Vid | Nod a (Arb a) (Arb a)\ninstance Foldable Arb where\n  foldMap f Vid         = mempty\n  foldMap f (Nod x l r) = f x <> foldMap f l <> foldMap f r\n\nt = Nod 1 (Nod 2 Vid (Nod 3 Vid Vid)) (Nod 4 Vid Vid)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[2,3,1,4]`",
+    "correct": false,
+    "explanation": "Ar rezulta dacă `f x` ar sta între rezultatele celor doi subarbori."
+   },
+   {
+    "id": "b",
+    "text": "`[1,2,4,3]`",
+    "correct": false,
+    "explanation": "Este ordinea pe niveluri. Recursia termină întâi tot subarborele stâng."
+   },
+   {
+    "id": "c",
+    "text": "`[1,2,3,4]`",
+    "correct": true,
+    "explanation": "Corect. Se ia rădăcina, apoi tot subarborele stâng (`2`, `3`), apoi cel drept (`4`)."
+   },
+   {
+    "id": "d",
+    "text": "`[3,2,4,1]`",
+    "correct": false,
+    "explanation": "Ar rezulta dacă `f x` ar fi pus după cei doi subarbori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0010",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce trebuie scris în ecuația pentru arborele vid?\n\n```haskell\ndata Arb a = Vid | Nod a (Arb a) (Arb a)\ninstance Foldable Arb where\n  foldMap f Vid         = ...\n  foldMap f (Nod x l r) = foldMap f l <> f x <> foldMap f r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mempty`",
+    "correct": true,
+    "explanation": "Corect. Arborele vid nu are elemente, deci contribuie cu elementul neutru și nu schimbă rezultatul."
+   },
+   {
+    "id": "b",
+    "text": "`f Vid`",
+    "correct": false,
+    "explanation": "`f` se aplică elementelor de tip `a`, iar `Vid` este un arbore, nu un element."
+   },
+   {
+    "id": "c",
+    "text": "`Vid`",
+    "correct": false,
+    "explanation": "Rezultatul lui `foldMap` este o valoare din monoid, nu un arbore."
+   },
+   {
+    "id": "d",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "`0` ar avea sens doar la sume. `foldMap` trebuie să meargă pentru orice monoid."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0011",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Elementele trebuie agregate în ordinea stânga, rădăcină, dreapta, astfel încât `foldr (:) []` să le dea în această ordine. Cu ce se completează?\n\n```haskell\ndata Arb a = Vid | Nod a (Arb a) (Arb a)\ninstance Foldable Arb where\n  foldr f i Vid         = i\n  foldr f i (Nod x l r) = ...\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`f x (foldr f (foldr f i r) l)`",
+    "correct": false,
+    "explanation": "`f x` este aplicat ultimul, deci rădăcina ajunge prima: rădăcină, stânga, dreapta."
+   },
+   {
+    "id": "b",
+    "text": "`foldr f (foldr f (f x i) r) l`",
+    "correct": false,
+    "explanation": "Rădăcina este prelucrată prima, deci ajunge ultima: stânga, dreapta, rădăcină."
+   },
+   {
+    "id": "c",
+    "text": "`foldr f (f x (foldr f i l)) r`",
+    "correct": false,
+    "explanation": "Subarborii sunt inversați, deci ordinea este dreapta, rădăcină, stânga."
+   },
+   {
+    "id": "d",
+    "text": "`foldr f (f x (foldr f i r)) l`",
+    "correct": true,
+    "explanation": "Corect. `foldr` construiește de la coadă: întâi dreapta, apoi rădăcina peste rezultat, apoi stânga."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 18
+   },
+   {
+    "source": "C08",
+    "page": 19
+   },
+   {
+    "source": "C08",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0012",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un nod are o valoare și o listă cu oricâți fii. Știind că și listele au instanță `Foldable`, cu ce se completează?\n\n```haskell\ndata Multi a = M a [Multi a]\ninstance Foldable Multi where\n  foldMap f (M x ts) = ...\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`f x <> foldMap f ts`",
+    "correct": false,
+    "explanation": "`ts` conține arbori, iar `f` se aplică pe valori de tip `a`. Fiecare fiu trebuie întâi agregat."
+   },
+   {
+    "id": "b",
+    "text": "`f x <> foldMap (foldMap f) ts`",
+    "correct": true,
+    "explanation": "Corect. `foldMap f` interior agregă un fiu, iar cel exterior parcurge lista de fii și combină rezultatele."
+   },
+   {
+    "id": "c",
+    "text": "`f x <> map (foldMap f) ts`",
+    "correct": false,
+    "explanation": "`map` dă o listă cu rezultatele fiilor, de tip `[m]`. Ele trebuie și combinate într-un singur `m`."
+   },
+   {
+    "id": "d",
+    "text": "`f x <> foldMap f (foldMap f ts)`",
+    "correct": false,
+    "explanation": "Apelurile sunt înlănțuite, nu imbricate: `foldMap f ts` aplică tot `f` pe arbori, ceea ce e greșit ca tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0013",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `foldMap show treeI`?\n\n```haskell\ndata BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\ntreeI = Node (Node (Leaf 1) (Leaf 2)) (Node (Leaf 3) (Leaf 4))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`10`",
+    "correct": false,
+    "explanation": "Frunzele nu se adună: `show` le transformă în șiruri, iar la șiruri `<>` este concatenarea."
+   },
+   {
+    "id": "b",
+    "text": "`[\"1\",\"2\",\"3\",\"4\"]`",
+    "correct": false,
+    "explanation": "Așa ar da un `map show` pe lista frunzelor. `foldMap` și combină rezultatele."
+   },
+   {
+    "id": "c",
+    "text": "`\"1234\"`",
+    "correct": true,
+    "explanation": "Corect. Fiecare frunză devine un `String`, iar șirurile se concatenează de la stânga la dreapta."
+   },
+   {
+    "id": "d",
+    "text": "`\"10\"`",
+    "correct": false,
+    "explanation": "`show` se aplică fiecărei frunze, nu sumei lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 24
+   },
+   {
+    "source": "C08",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0014",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Instanța definește doar `foldMap`. Ce valoare are `foldl (flip (:)) [] treeI`?\n\n```haskell\ndata BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\ntreeI = Node (Node (Leaf 1) (Leaf 2)) (Node (Leaf 3) (Leaf 4))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[1,2,3,4]`",
+    "correct": false,
+    "explanation": "Acesta este rezultatul lui `foldr (:) []`. La `foldl` acumulatorul pornește din stânga."
+   },
+   {
+    "id": "b",
+    "text": "`[4,3,2,1]`",
+    "correct": true,
+    "explanation": "Corect. `foldl` parcurge frunzele de la stânga și pune fiecare element în fața acumulatorului, deci ultima ajunge prima."
+   },
+   {
+    "id": "c",
+    "text": "`[2,1,4,3]`",
+    "correct": false,
+    "explanation": "Inversarea nu se face separat în fiecare subarbore; acumulatorul trece prin toate frunzele."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: `foldl` lipsește din instanță",
+    "correct": false,
+    "explanation": "Definiția minimă este `foldMap` sau `foldr`. Celelalte funcții ale clasei, inclusiv `foldl`, rezultă automat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 24
+   },
+   {
+    "source": "C08",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0015",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Pentru arborii binari cu valori în frunze, instanța `Foldable` obișnuită agregă frunzele de la stânga la dreapta. Ce informație **nu** se poate afla folosind doar `foldr`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Înălțimea arborelui",
+    "correct": true,
+    "explanation": "Corect. `foldr` vede doar șirul frunzelor. Doi arbori cu aceleași frunze, dar forme diferite, dau mereu același rezultat."
+   },
+   {
+    "id": "b",
+    "text": "Numărul de frunze",
+    "correct": false,
+    "explanation": "Se află cu `foldr (\\_ n -> n + 1) 0`, care numără elementele agregate."
+   },
+   {
+    "id": "c",
+    "text": "Valoarea celei mai din stânga frunze",
+    "correct": false,
+    "explanation": "Se poate obține lista frunzelor cu `foldr (:) []`, iar prima dintre ele este cea căutată."
+   },
+   {
+    "id": "d",
+    "text": "Dacă frunzele sunt în ordine crescătoare",
+    "correct": false,
+    "explanation": "Ordinea frunzelor se păstrează în `foldr (:) []`, deci se poate verifica pe listă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 19
+   },
+   {
+    "source": "C08",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0016",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`t :: BinaryTree String` este un arbore cu șiruri în frunze, iar `BinaryTree` are instanță `Foldable`. Vrei numărul total de caractere, dar `foldMap length t` nu este acceptat. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`length` nu se poate aplica pe un `String`",
+    "correct": false,
+    "explanation": "`String` este `[Char]`, deci `length` merge și dă un `Int`."
+   },
+   {
+    "id": "b",
+    "text": "`foldMap` cere ca `BinaryTree` să fie monoid",
+    "correct": false,
+    "explanation": "Structura trebuie să fie `Foldable`. Monoid trebuie să fie tipul rezultat al funcției."
+   },
+   {
+    "id": "c",
+    "text": "`foldMap` păstrează tipul elementelor din frunze",
+    "correct": false,
+    "explanation": "Funcția dată are tipul `a -> m`, deci poate schimba tipul, cu condiția ca `m` să fie monoid."
+   },
+   {
+    "id": "d",
+    "text": "`Int`, tipul întors de `length`, nu este monoid",
+    "correct": true,
+    "explanation": "Corect. `foldMap` trebuie să știe cum combină rezultatele. Cu `getSum (foldMap (Sum . length) t)` se alege adunarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0017",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai un arbore `t` cu numere, care are instanță `Foldable`. Ce expresie verifică dacă **toate** numerele sunt strict pozitive?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`getAny (foldMap (Any . (> 0)) t)`",
+    "correct": false,
+    "explanation": "`Any` combină cu `||`, deci verifică dacă există cel puțin un număr pozitiv."
+   },
+   {
+    "id": "b",
+    "text": "`getAll (foldMap (All . (> 0)) t)`",
+    "correct": true,
+    "explanation": "Corect. Fiecare număr devine un `All`, iar rezultatele se combină cu `&&`."
+   },
+   {
+    "id": "c",
+    "text": "`getAll (foldMap All t) > 0`",
+    "correct": false,
+    "explanation": "`All` învelește un `Bool`, nu un număr. Comparația trebuie făcută pentru fiecare element."
+   },
+   {
+    "id": "d",
+    "text": "`getSum (foldMap Sum t) > 0`",
+    "correct": false,
+    "explanation": "Verifică doar suma: pentru `5` și `-1` suma este pozitivă, deși un număr este negativ."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 11
+   },
+   {
+    "source": "C08",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0018",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care este cel mai general tip al funcției?\n\n```haskell\nfrunze t = foldr (\\x acc -> x : acc) [] t\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Foldable t => t a -> t a`",
+    "correct": false,
+    "explanation": "Rezultatul este construit cu `:` și `[]`, deci este mereu listă, nu aceeași structură."
+   },
+   {
+    "id": "b",
+    "text": "`[a] -> [a]`",
+    "correct": false,
+    "explanation": "Este prea restrictiv: `foldr` merge pe orice structură `Foldable`, nu doar pe liste."
+   },
+   {
+    "id": "c",
+    "text": "`Foldable t => t [a] -> [a]`",
+    "correct": false,
+    "explanation": "Ar corespunde combinării cu `++`. Aici elementul `x` este pus cu `:`, deci are tipul `a`."
+   },
+   {
+    "id": "d",
+    "text": "`Foldable t => t a -> [a]`",
+    "correct": true,
+    "explanation": "Corect. `foldr` acceptă orice `t a`, iar acumulatorul pornește de la `[]` și primește elemente de tip `a`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 20
+   },
+   {
+    "source": "C08",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0019",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care expresie este egală cu `foldMap f t` pentru **orice** structură `Foldable` finită `t`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mconcat (foldr (:) [] (map f t))`",
+    "correct": false,
+    "explanation": "`map` merge doar pe liste. Structura trebuie adusă la listă înainte de `map`."
+   },
+   {
+    "id": "b",
+    "text": "`mconcat (map f (foldr (:) [] t))`",
+    "correct": true,
+    "explanation": "Corect. Se obține lista elementelor, fiecare trece prin `f`, apoi rezultatele se combină, exact ce face `foldMap`."
+   },
+   {
+    "id": "c",
+    "text": "`f (mconcat (foldr (:) [] t))`",
+    "correct": false,
+    "explanation": "Combină elementele înainte de `f`, deși elementele nu sunt neapărat dintr-un monoid."
+   },
+   {
+    "id": "d",
+    "text": "`map f (foldr (:) [] t)`",
+    "correct": false,
+    "explanation": "Dă lista rezultatelor, fără să le combine cu `<>`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0020",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `foldr (\\x _ -> x) 0 t`?\n\n```haskell\ndata BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\nt = Node (Node (Leaf 7) (Leaf 2)) (Leaf 5)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "Ultima frunză este combinată prima cu `0`, dar rezultatul este apoi ignorat de frunzele din stânga ei."
+   },
+   {
+    "id": "b",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Valoarea inițială s-ar întoarce doar dacă nu ar exista elemente sau dacă funcția ar păstra acumulatorul."
+   },
+   {
+    "id": "c",
+    "text": "`7`",
+    "correct": true,
+    "explanation": "Corect. Expresia este `f 7 (f 2 (f 5 0))`, iar `f` întoarce primul argument, adică prima frunză din stânga."
+   },
+   {
+    "id": "d",
+    "text": "`14`",
+    "correct": false,
+    "explanation": "Este suma frunzelor. Funcția dată ignoră acumulatorul, deci nu adună nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 19
+   },
+   {
+    "source": "C08",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0021",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un arbore are instanțe `Functor` și `Foldable`. Prin ce diferă `fmap` de `foldMap`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`fmap` păstrează forma arborelui, `foldMap` îl reduce la o valoare din monoid",
+    "correct": true,
+    "explanation": "Corect. `fmap` întoarce `f b`, deci tot un arbore, iar `foldMap` întoarce un `m`, obținut prin combinarea rezultatelor."
+   },
+   {
+    "id": "b",
+    "text": "`fmap` reduce arborele la o singură valoare, `foldMap` îi păstrează forma",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: tipul lui `foldMap` se termină în `m`, nu în `t m`."
+   },
+   {
+    "id": "c",
+    "text": "`fmap` cere ca rezultatul funcției să fie monoid, `foldMap` acceptă orice tip",
+    "correct": false,
+    "explanation": "Este invers: constrângerea `Monoid m` apare în tipul lui `foldMap`, pentru a putea combina rezultatele."
+   },
+   {
+    "id": "d",
+    "text": "`fmap` transformă doar prima frunză, `foldMap` trece prin toate frunzele",
+    "correct": false,
+    "explanation": "Ambele aplică funcția pe toate elementele. Diferența este ce se întâmplă cu rezultatele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C07",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c12-0022",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la evaluarea expresiei `foldTree (\\x acc -> x == 1 || acc) False (Node (Leaf 1) undefined)`?\n\n```haskell\ndata BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\nfoldTree :: (a -> b -> b) -> b -> BinaryTree a -> b\nfoldTree f i (Leaf x)   = f x i\nfoldTree f i (Node l r) = foldTree f (foldTree f i r) l\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare la rulare, pentru că `undefined` este evaluat",
+    "correct": false,
+    "explanation": "Rezultatul pentru dreapta este doar acumulatorul dat stângii, iar acesta nu mai este cerut."
+   },
+   {
+    "id": "b",
+    "text": "Dă `False`, valoarea inițială",
+    "correct": false,
+    "explanation": "Valoarea inițială ar conta doar dacă nicio frunză nu ar fi `1`."
+   },
+   {
+    "id": "c",
+    "text": "Eroare de tip, pentru că `undefined` nu este arbore",
+    "correct": false,
+    "explanation": "`undefined` are orice tip, deci poate sta și în locul unui `BinaryTree`."
+   },
+   {
+    "id": "d",
+    "text": "Dă `True`, fără să evalueze subarborele drept",
+    "correct": true,
+    "explanation": "Corect. Frunza `1` dă `True || acc`, iar `||` nu mai cere `acc`, adică agregarea subarborelui drept."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

@@ -10,7 +10,7 @@
 ## Întrebări
 | Materie | Validate | Țintă |
 |---|---|---|
-| PF | 100 | 100 (pilot), apoi 1000 |
+| PF | 501 | cât permite materialul, fără repetări (estimat 580–600) |
 | AF, SO, SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat

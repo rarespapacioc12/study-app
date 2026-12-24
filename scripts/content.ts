@@ -7,11 +7,15 @@ import { Check, Exercise, GlossaryEntry, Issue, MapEntry, Question, Subject, typ
 const json = (f: string) => JSON.parse(readFileSync(f, 'utf8'))
 export const subjectIds = () => readdirSync('content').filter(d => existsSync(path.join('content', d, 'subject.json')))
 
-const words = (q: Question) => new Set((q.prompt + ' ' + q.options.filter(o => o.correct).map(o => o.text).join(' '))
-  .toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').split(/[^\p{L}\p{N}+*<>$:.=-]+/u).filter(w => w.length > 1))
-/** Perechi de întrebări prea asemănătoare (indice Jaccard pe cuvintele din enunț și răspuns). */
-export function similar(qs: Question[], limit = 0.6) {
-  const w = qs.map(words), out: { a: string; b: string; score: number }[] = []
+// Perechi de termeni vecini, cu tot cu cifre și operatori: „Ce valoare are” nu ajunge ca două întrebări să pară la fel.
+const terms = (q: Question) => {
+  const t = (q.prompt + ' ' + q.options.filter(o => o.correct).map(o => o.text).join(' '))
+    .toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').match(/[\p{L}\p{N}_']+|[^\s\p{L}\p{N}_'`]+/gu) ?? []
+  return new Set(t.slice(1).map((x, i) => t[i] + ' ' + x))
+}
+/** Perechi de întrebări prea asemănătoare (indice Jaccard pe enunț și răspuns). */
+export function similar(qs: Question[], limit = 0.5) {
+  const w = qs.map(terms), out: { a: string; b: string; score: number }[] = []
   for (let i = 0; i < qs.length; i++) for (let j = i + 1; j < qs.length; j++) {
     let common = 0
     for (const x of w[i]) if (w[j].has(x)) common++
