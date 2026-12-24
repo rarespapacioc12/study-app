@@ -1,15 +1,18 @@
 import { isValidElement, useId, useState, type ReactNode } from 'react'
 import { Check, Copy, FlaskConical, Info, TriangleAlert } from 'lucide-react'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
+import bash from 'highlight.js/lib/languages/bash'
+import c from 'highlight.js/lib/languages/c'
 import cpp from 'highlight.js/lib/languages/cpp'
 import haskell from 'highlight.js/lib/languages/haskell'
+import java from 'highlight.js/lib/languages/java'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import 'katex/dist/katex.min.css'
 import { getSubject, refLabel } from '../lib/content'
-import { displayMath, parseGraph, parseTree, slug, type Node } from '../lib/text'
+import { displayMath, parseGantt, parseGraph, parseTree, slug, type Node } from '../lib/text'
 
 const textOf = (n: ReactNode): string =>
   typeof n === 'string' || typeof n === 'number' ? String(n) : Array.isArray(n) ? n.map(textOf).join('') : isValidElement<{ children?: ReactNode }>(n) ? textOf(n.props.children) : ''
@@ -81,6 +84,23 @@ function Graf({ src }: { src: string }) {
   </svg>
 }
 
+function Gantt({ src }: { src: string }) {
+  const rows = parseGantt(src), ids = [...new Set(rows.flatMap(r => r.bars.map(b => b.id)).filter(x => x !== '-'))]
+  const left = rows.some(r => r.name) ? Math.max(...rows.map(r => r.name.length)) * 9 + 14 : 14, H = 38, G = 30
+  const t0 = Math.min(...rows.map(r => r.bars[0].from)), t1 = Math.max(...rows.map(r => r.bars[r.bars.length - 1].to))
+  // fiecare segment trebuie să încapă cu numele și cu cele două momente de la capete
+  const k = Math.min(60, Math.max(620 / (t1 - t0), ...rows.flatMap(r => r.bars.map(b => Math.min(26, Math.max(b.id.length, String(b.to).length) * 9 + 6) / (b.to - b.from)))))
+  const w = left + (t1 - t0) * k + 18, h = rows.length * (H + G), x = (t: number) => left + (t - t0) * k
+  const text = rows.map(r => (r.name ? r.name + ': ' : '') + r.bars.map(b => `${b.id === '-' ? 'liber' : b.id} de la ${b.from} la ${b.to}`).join(', ')).join('; ')
+  return <div className="scroll" tabIndex={0}><svg className="gantt" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={`Diagramă Gantt. ${text}`}>
+    {rows.map((r, i) => { const y = i * (H + G) + 2; return <g key={r.name}>
+      {r.name && <text className="row" x={0} y={y + H / 2}>{r.name}</text>}
+      {r.bars.map((b, j) => <g key={j} className={b.id === '-' ? 'idle' : ids.indexOf(b.id) % 2 ? 'odd' : ''}><rect x={x(b.from)} y={y} width={(b.to - b.from) * k} height={H} />{b.id !== '-' && <text x={x((b.from + b.to) / 2)} y={y + H / 2}>{b.id}</text>}</g>)}
+      {[...new Set(r.bars.flatMap(b => [b.from, b.to]))].map(t => <text key={t} className="t" x={x(t)} y={y + H + 13}>{t}</text>)}
+    </g> })}
+  </svg></div>
+}
+
 function Code({ src, children }: { src: string; children: ReactNode }) {
   const [done, setDone] = useState(false)
   return <div className="code"><pre tabIndex={0}>{children}</pre>
@@ -91,7 +111,7 @@ export function Md({ children, subject = '', inline }: { children: string; subje
   const Box = inline ? 'span' : 'div'
   return <Box className={inline ? 'md inline' : 'md'}><Markdown
     remarkPlugins={[remarkGfm, remarkMath]}
-    rehypePlugins={[rehypeKatex, [rehypeHighlight, { languages: { haskell, cpp }, plainText: ['quiz', 'tree', 'graf', 'text'] }]]}
+    rehypePlugins={[rehypeKatex, [rehypeHighlight, { languages: { haskell, cpp, c, java, bash }, plainText: ['quiz', 'tree', 'graf', 'gantt', 'text'] }]]}
     urlTransform={u => u.startsWith('ref:') ? u : defaultUrlTransform(u)}
     components={{
       a: ({ href, children }) => href?.startsWith('ref:') ? <span className="ref">{children}</span> : <a href={href} {...(href?.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
@@ -109,6 +129,7 @@ export function Md({ children, subject = '', inline }: { children: string; subje
         const src = textOf(children)
         if (cls.includes('language-tree')) return <Tree src={src} />
         if (cls.includes('language-graf')) return <Graf src={src} />
+        if (cls.includes('language-gantt')) return <Gantt src={src} />
         if (cls.includes('language-quiz')) return <>{src.split(/^Q: /m).slice(1).map(x => {
           const [q, a] = x.split(/^A: /m)
           return <details className="qa" key={q}><summary><Md inline subject={subject}>{q.trim()}</Md></summary><div><Md subject={subject}>{a.trim()}</Md></div></details>

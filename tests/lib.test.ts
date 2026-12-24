@@ -4,7 +4,7 @@ import { extractRegion } from '../src/lib/content'
 import { isCorrect, select, shuffle, type Filters } from '../src/lib/quiz'
 import { chapterScore, daily, level, nextChapter, topicScore, type Answer } from '../src/lib/score'
 import { INTERVALS, review } from '../src/lib/srs'
-import { displayMath, fold, parseGraph, parseTree, plural, search } from '../src/lib/text'
+import { displayMath, fold, parseGantt, parseGraph, parseTree, plural, search } from '../src/lib/text'
 
 const DAY = 86_400_000
 const ans = (o: Partial<Answer> = {}): Answer => ({ qid: 'q', subject: 'pf', chapter: '01', topic: 't', difficulty: 'mediu', correct: true, ts: 0, ...o })
@@ -100,6 +100,11 @@ describe('text', () => {
   })
   it('pluralul românesc', () => expect([0, 1, 2, 19, 20, 101, 100, 120].map(n => plural(n, 'test', 'teste'))).toEqual(['0 teste', '1 test', '2 teste', '19 teste', '20 de teste', '101 teste', '100 de teste', '120 de teste']))
   it('citește arbori', () => expect(parseTree('(+ 1 (* 2 3))')).toEqual({ label: '+', kids: [{ label: '1', kids: [] }, { label: '*', kids: [{ label: '2', kids: [] }, { label: '3', kids: [] }] }] }))
+  it('citește diagrame Gantt', () => {
+    expect(parseGantt('P1:0-24 -:24-25 P2:25-27.5')[0].bars[2]).toEqual({ id: 'P2', from: 25, to: 27.5 })
+    expect(parseGantt('CPU0/T1:0-4 CPU1/T2:0-2').map(r => r.name)).toEqual(['CPU0', 'CPU1'])
+    for (const x of ['', 'P1:3-3', 'P1:0-4 P2:3-5', 'P1 0-4']) expect(() => parseGantt(x)).toThrow()
+  })
   it('citește grafuri', () => {
     const g = parseGraph('1(0,0) 2(1,0.5)* 1-2:2/5 2>1*')
     expect(g.nodes).toEqual([{ id: '1', x: 0, y: 0, hot: false }, { id: '2', x: 1, y: 0.5, hot: true }])

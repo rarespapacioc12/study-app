@@ -11,8 +11,9 @@
 | Materie | Validate | Țintă |
 |---|---|---|
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
-| AF | 704 | lotul 1 gata, toate capitolele; se decide un lot 2 |
-| SO, SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
+| AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
+| SO | 0 | ghid și exerciții în lucru |
+| SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
 - 14 capitole de ghid, 135 de exerciții, 100 de întrebări (30 ușoare, 50 medii, 20 grele).

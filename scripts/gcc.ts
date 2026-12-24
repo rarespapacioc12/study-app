@@ -1,4 +1,4 @@
-// Rularea verificărilor Python și C++ și a programelor, într-un container fără rețea.
+// Rularea verificărilor Python, C și C++ și a programelor, într-un container fără rețea.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -6,7 +6,7 @@ import type { C } from './ghc'
 
 const IMAGE = 'gcc:14'
 const docker = (mounts: string[], args: string[]) =>
-  spawnSync('docker', ['run', '--rm', '--network', 'none', '--memory', '3g', '-e', 'PYTHONHASHSEED=0', '-e', 'PYTHONIOENCODING=utf-8', '-e', 'PYTHONUTF8=1', '-e', 'PYTHONDONTWRITEBYTECODE=1', ...mounts.flatMap(m => ['-v', `${m}:ro`]), IMAGE, 'python3', ...args],
+  spawnSync('docker', ['run', '--rm', '--init', '--network', 'none', '--memory', '3g', '-e', 'PYTHONHASHSEED=0', '-e', 'PYTHONIOENCODING=utf-8', '-e', 'PYTHONUTF8=1', '-e', 'PYTHONDONTWRITEBYTECODE=1', ...mounts.flatMap(m => ['-v', `${m}:ro`]), IMAGE, 'python3', ...args],
     { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 400_000, env: { ...process.env, MSYS_NO_PATHCONV: '1' } })
 const run = path.resolve('scripts/run')
 

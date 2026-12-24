@@ -80,6 +80,28 @@ Rezultat: la 501 întrebări, ideile distincte rămase erau estimate la 70–110
 
 Convenție: numărul din referință este pagina din PDF, nu numărul tipărit pe slide.
 
+## SO
+Cursul începe cu capitolul 2 (capitolul 1 lipsește din materiale). Programele sunt C, rulate pe Linux în container; codul de kernel OpenBSD nu poate fi rulat și este marcat „neverificat”.
+
+| Cap. | Conținut | Curs (capitol: slide-uri) | Laborator |
+|---|---|---|---|
+| 1 | Servicii și apeluri de sistem | 2: 1–31 | Lab 1, Lab 2 |
+| 2 | Structura, pornirea și depanarea SO | 2: 32–60 | Lab 1 |
+| 3 | Procese | 3: 1–28 | Lab 4 |
+| 4 | Comunicarea între procese | 3: 29–71 | Lab 6, Lab 7, Lab 8 |
+| 5 | Un apel de sistem nou în kernel | 2: 16–19 | Lab 3 |
+| 6 | Fire de execuție și semnale | 4 | Lab 5, Lab 9 |
+| 7 | Algoritmi de planificare CPU | 5: 1–36 | – |
+| 8 | Planificare: multiprocesor, timp real, sisteme reale | 5: 37–80 | – |
+| 9 | Secțiunea critică și suportul hardware | 6: 1–33 | Lab 10 |
+| 10 | Semafoare, monitoare, variabile condiție | 6: 34–59 | Lab 10, Lab 11 |
+| 11 | Probleme clasice de sincronizare | 7 | Lab 10, Lab 11 |
+| 12 | Deadlock | 8 | – |
+| 13 | Memoria principală | 9: 1–38 | – |
+| 14 | Tabele de pagini, swapping, arhitecturi | 9: 39–67 | – |
+| 15 | Memoria virtuală și înlocuirea paginilor | 10: 1–47, 82–83 | – |
+| 16 | Alocarea cadrelor, thrashing, memoria kernelului | 10: 48–81, 84–86 | – |
+
 ## Fișiere excluse
 - `DAW/Laboratoare/Laborator_5.pdf` (duplicat al `Laborator_5-1.pdf`)
 - `PS/Proiect/` (proiect personal și copii ale cursurilor)

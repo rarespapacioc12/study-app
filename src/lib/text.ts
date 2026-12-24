@@ -34,6 +34,21 @@ export function parseGraph(src: string): Graph {
   return { edges, nodes: ids.map((id, i) => ({ id, hot: hot.has(id), ...(at.get(id) ?? { x: r * Math.sin(2 * Math.PI * i / ids.length), y: -r * Math.cos(2 * Math.PI * i / ids.length) }) })) }
 }
 
+/** Diagramă Gantt: `P1:0-24 P2:24-27`; `CPU0/P1:0-4` pune segmentul pe rândul CPU0; `-:3-5` este timp liber. */
+export function parseGantt(src: string) {
+  const rows: { name: string; bars: { id: string; from: number; to: number }[] }[] = []
+  for (const t of src.split(/\s+/).filter(Boolean)) {
+    const m = /^(?:([\p{L}\p{N}_]+)\/)?([\p{L}\p{N}_']+|-):(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/u.exec(t)
+    if (!m || +m[4] <= +m[3]) throw new Error(`gantt: nu înțeleg „${t}”`)
+    let r = rows.find(x => x.name === (m[1] ?? ''))
+    if (!r) rows.push(r = { name: m[1] ?? '', bars: [] })
+    if (r.bars.length && r.bars[r.bars.length - 1].to > +m[3]) throw new Error(`gantt: „${t}” se suprapune cu segmentul dinainte`)
+    r.bars.push({ id: m[2], from: +m[3], to: +m[4] })
+  }
+  if (!rows.length) throw new Error('gantt: fără segmente')
+  return rows
+}
+
 /** Expresie de forma (op a b) → arbore. */
 export interface Node { label: string; kids: Node[] }
 export function parseTree(src: string): Node {

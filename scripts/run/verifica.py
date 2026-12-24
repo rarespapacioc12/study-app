@@ -1,12 +1,12 @@
-"""Rulează verificările Python și C++ din /in/checks.json; scrie rezultatele ca JSON."""
-import contextlib, io, json, multiprocessing as mp, os, subprocess, sys, tempfile
+"""Rulează verificările Python, C și C++ din /in/checks.json; scrie rezultatele ca JSON."""
+import contextlib, glob, io, json, multiprocessing as mp, os, subprocess, sys, tempfile
 sys.path.insert(0, '/w')
 
 def python(c, q):
     out, ns = io.StringIO(), {}
     try:
         with contextlib.redirect_stdout(out):
-            exec('from af import *', ns) if os.path.exists('/w/af.py') else None
+            for f in glob.glob('/w/*.py'): exec(f'from {os.path.basename(f)[:-3]} import *', ns)
             exec(c.get('decl', ''), ns)
             try: code = compile(c['expr'], 'expr', 'eval')
             except SyntaxError: exec(c['expr'], ns)
@@ -24,7 +24,19 @@ def cpp(c):
         r = subprocess.run([d + '/a'], capture_output=True, text=True, timeout=10)
         return r.stdout + (f'\nerror cod {r.returncode}' if r.returncode else '')
 
+C_HEAD = '#define _GNU_SOURCE\n' + ''.join(f'#include <{h}>\n' for h in 'stdio.h stdlib.h string.h errno.h unistd.h fcntl.h signal.h pthread.h semaphore.h limits.h time.h stdatomic.h stdbool.h stdint.h sys/types.h sys/stat.h sys/wait.h sys/mman.h sys/time.h sys/socket.h sys/un.h netinet/in.h arpa/inet.h'.split())
+def c17(c):
+    with tempfile.TemporaryDirectory() as d:
+        open(d + '/a.c', 'w').write(C_HEAD + c.get('decl', '') + ('' if 'int main' in c.get('decl', '') else '\nint main(void) {\n' + c['expr'] + '\nreturn 0;\n}\n'))
+        r = subprocess.run(['gcc', '-std=gnu17', '-O0', '-w', '-pthread', '-o', d + '/a', d + '/a.c'], capture_output=True, text=True)
+        if r.returncode: return 'error ' + r.stderr
+        r = subprocess.run([d + '/a'], cwd=d, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
+        return r.stdout + (f'\nerror cod {r.returncode}' if r.returncode else '')
+
 def one(c):
+    if c.get('lang') == 'c':
+        try: return c17(c)
+        except subprocess.TimeoutExpired: return 'error timp depășit'
     if c.get('lang') == 'cpp':
         try: return cpp(c)
         except subprocess.TimeoutExpired: return 'error timp depășit'
