@@ -1,0 +1,42 @@
+"""Rulează verificările Python și C++ din /in/checks.json; scrie rezultatele ca JSON."""
+import contextlib, io, json, multiprocessing as mp, os, subprocess, sys, tempfile
+sys.path.insert(0, '/w')
+
+def python(c, q):
+    out, ns = io.StringIO(), {}
+    try:
+        with contextlib.redirect_stdout(out):
+            exec('from af import *', ns) if os.path.exists('/w/af.py') else None
+            exec(c.get('decl', ''), ns)
+            try: code = compile(c['expr'], 'expr', 'eval')
+            except SyntaxError: exec(c['expr'], ns)
+            else:
+                v = eval(code, ns)
+                if v is not None: print(v)
+        q.put(out.getvalue())
+    except BaseException as e: q.put(f'{out.getvalue()}\nerror {type(e).__name__}: {e}')
+
+def cpp(c):
+    with tempfile.TemporaryDirectory() as d:
+        open(d + '/a.cpp', 'w').write('#include "/tmp/pch/std.h"\nusing namespace std;\n' + c.get('decl', '') + '\nint main() {\n' + c['expr'] + '\n}\n')
+        r = subprocess.run(['g++', '-std=c++20', '-O1', '-w', '-o', d + '/a', d + '/a.cpp'], capture_output=True, text=True)
+        if r.returncode: return 'error ' + r.stderr
+        r = subprocess.run([d + '/a'], capture_output=True, text=True, timeout=10)
+        return r.stdout + (f'\nerror cod {r.returncode}' if r.returncode else '')
+
+def one(c):
+    if c.get('lang') == 'cpp':
+        try: return cpp(c)
+        except subprocess.TimeoutExpired: return 'error timp depășit'
+    q = mp.Queue(); p = mp.Process(target=python, args=(c, q)); p.start()
+    try: return q.get(timeout=8)
+    except Exception: return 'error timp depășit'
+    finally: p.kill()
+
+if __name__ == '__main__':
+    from concurrent.futures import ThreadPoolExecutor
+    cs = json.load(open('/in/checks.json'))
+    if any(c.get('lang') == 'cpp' for c in cs):
+        os.makedirs('/tmp/pch'); open('/tmp/pch/std.h', 'w').write('#include <bits/stdc++.h>\n')
+        subprocess.run(['g++', '-std=c++20', '-O1', '-w', '-x', 'c++-header', '/tmp/pch/std.h'], check=True)
+    with ThreadPoolExecutor(4) as ex: json.dump(list(ex.map(one, cs)), sys.stdout)

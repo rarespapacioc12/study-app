@@ -4,7 +4,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const IMAGE = 'haskell:9.6.7-slim'
-export type C = { decl?: string; expr: string; expect?: string; error?: string }
+export type C = { lang?: string; decl?: string; expr: string; expect?: string; error?: string }
 export const docker = (cwd: string, script: string) =>
   spawnSync('docker', ['run', '--rm', '-i', '--network', 'none', '-v', `${cwd}:/w:ro`, '-w', '/w', IMAGE, 'sh', '-c', script],
     { encoding: 'utf8', maxBuffer: 1 << 27, timeout: 400_000, env: { ...process.env, MSYS_NO_PATHCONV: '1' } })

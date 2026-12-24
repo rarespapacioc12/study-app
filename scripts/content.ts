@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
+import { parseGraph } from '../src/lib/text'
 import { Check, Exercise, GlossaryEntry, Issue, MapEntry, Question, Subject, type Ref } from '../src/schema'
 
 const json = (f: string) => JSON.parse(readFileSync(f, 'utf8'))
@@ -45,6 +46,8 @@ export function checkSubject(id: string) {
     else if (r.page > src.pages) errors.push(`${where}: ${r.source} are ${src.pages} pagini, nu ${r.page}`)
   }
   const chapter = (where: string, c: string) => { if (!chapters.has(c)) errors.push(`${where}: capitol necunoscut ${c}`) }
+  const graphs = (where: string, text: string) => { for (const m of text.matchAll(/```graf\n([\s\S]*?)```/g)) try { parseGraph(m[1]) } catch (e) { errors.push(`${where}: ${(e as Error).message}`) } }
+  for (const [k, x] of Object.entries(s.sources)) if (x.files && x.files.length !== x.pages) errors.push(`subject.json ${k}: ${x.files.length} fișiere, dar ${x.pages} pagini`)
   const unique = (what: string, ids: string[]) => ids.filter((x, i) => ids.indexOf(x) !== i).forEach(x => errors.push(`${what}: ${x} apare de două ori`))
 
   for (const c of s.chapters) {
@@ -56,12 +59,12 @@ export function checkSubject(id: string) {
   unique('exerciții', exercises.map(e => e.id))
   for (const e of exercises) {
     if (!e.id.startsWith(`${id}-${e.group}-`)) errors.push(`${e.id}: grupul ${e.group} nu corespunde`)
-    ref(e.id, e.source); chapter(e.id, e.chapter); e.concepts.forEach(c => chapter(e.id, c))
+    graphs(e.id, JSON.stringify(e).replaceAll('\\n', '\n')); ref(e.id, e.source); chapter(e.id, e.chapter); e.concepts.forEach(c => chapter(e.id, c))
     if (e.status === 'neverificat' && !e.reason) errors.push(`${e.id}: lipsește motivul pentru „neverificat”`)
     if (e.status === 'verificat' && !e.code) errors.push(`${e.id}: verificat, dar fără cod`)
     if (e.code) {
       const f = path.join(dir, 'code', e.code.file)
-      if (!existsSync(f) || !readFileSync(f, 'utf8').split(/\r?\n/).some(l => l.trim() === `-- #region ${e.code!.region}`))
+      if (!existsSync(f) || !readFileSync(f, 'utf8').split(/\r?\n/).some(l => /^(--|\/\/|#) #region /.test(l.trim()) && l.trim().split(' #region ')[1] === e.code!.region))
         errors.push(`${e.id}: lipsește ${e.code.file}#${e.code.region}`)
     }
   }
@@ -77,7 +80,7 @@ export function checkSubject(id: string) {
   for (const q of questions) {
     if (q.id.slice(0, -5) !== `${id}-c${q.chapter}` || q.subject !== id) errors.push(`${q.id}: id, materie și capitol diferite`)
     if (!chapters.get(q.chapter)?.topics.some(t => t.id === q.topic)) errors.push(`${q.id}: subiect necunoscut ${q.chapter}/${q.topic}`)
-    q.refs.forEach(r => ref(q.id, r))
+    graphs(q.id, [q.prompt, ...q.options.flatMap(o => [o.text, o.explanation])].join('\n')); q.refs.forEach(r => ref(q.id, r))
     const right = q.options.filter(o => o.correct).length
     if (q.answerType === 'single' ? right !== 1 : right < 2 || right > 3) errors.push(`${q.id}: ${right} răspunsuri corecte la tipul ${q.answerType}`)
     if (new Set(q.options.map(o => o.text)).size !== 4) errors.push(`${q.id}: variante identice`)
@@ -104,6 +107,7 @@ export function checkSubject(id: string) {
     const f = path.join(dir, 'guide', `${c.id}.md`)
     if (!existsSync(f)) { errors.push(`lipsește guide/${c.id}.md`); continue }
     const text = readFileSync(f, 'utf8')
+    graphs(`guide/${c.id}.md`, text)
     for (const m of text.matchAll(/\[([A-Z]+\d+):(\d+)\]/g)) ref(`guide/${c.id}.md`, { source: m[1], page: +m[2] })
     for (const m of text.matchAll(/\]\(#\/([a-z]+)\/(ghid|exercitii)\/([a-z0-9-]+)\)/g))
       if (m[1] !== id || (m[2] === 'ghid' ? !chapters.has(m[3]) : !exIds.has(m[3]))) errors.push(`guide/${c.id}.md: link greșit ${m[0]}`)

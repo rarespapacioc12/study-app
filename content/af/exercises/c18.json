@@ -1,0 +1,305 @@
+[
+ {
+  "id": "af-curs-recurentaeditare",
+  "group": "curs",
+  "chapter": "18",
+  "title": "De unde vine recurența",
+  "source": {
+   "source": "C131",
+   "page": 10
+  },
+  "statement": "Demonstrează recurența distanței Levenshtein: c[i][j] = c[i−1][j−1] dacă $x_i = y_j$, altfel 1 + min(c[i−1][j], c[i−1][j−1], c[i][j−1]). De ce la litere egale nu mai încerci ștergerea și inserarea?",
+  "concepts": [
+   "18"
+  ],
+  "hints": [
+   "Ce s-a întâmplat cu ultima literă?",
+   "Cu cât pot să difere două celule vecine?"
+  ],
+  "approach": "Analizezi ultima operație, apoi compari cele trei variante la litere egale.",
+  "steps": [
+   {
+    "text": "Într-o transformare optimă, ultima literă $x_i$ este păstrată, modificată sau ștearsă, ori $y_j$ este inserat.",
+    "why": "Operațiile pot fi ordonate de la stânga la dreapta, iar o literă nu merită modificată de două ori."
+   },
+   {
+    "text": "În fiecare caz, restul transformării este optim pentru prefixele rămase.",
+    "why": "Altfel l-ai înlocui cu unul mai scurt."
+   },
+   {
+    "text": "La litere diferite iei minimul celor trei cazuri, plus 1.",
+    "why": "Fiecare caz costă o operație."
+   },
+   {
+    "text": "La litere egale, păstrarea costă c[i−1][j−1]. Dar c[i−1][j−1] ≤ c[i−1][j] + 1.",
+    "why": "Transformi $x_1\\dots x_{i-1}$ în $y_1\\dots y_j$, apoi ștergi $y_j$."
+   },
+   {
+    "text": "La fel c[i−1][j−1] ≤ c[i][j−1] + 1.",
+    "why": "Inserezi întâi $x_i$, apoi transformi $x_1\\dots x_i$ în $y_1\\dots y_{j-1}$."
+   },
+   {
+    "text": "Deci ștergerea și inserarea nu pot fi mai bune decât păstrarea.",
+    "why": "Costurile lor sunt chiar 1 + c[i−1][j] și 1 + c[i][j−1]."
+   }
+  ],
+  "result": "Recurența este corectă în ambele cazuri.",
+  "check": "Pe matricea `care` ⇒ `antet`, verifică în (4,4): diagonala 3, sus 4 + 1, stânga 3 + 1.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-matriceeditare",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Matricea pentru care ⇒ antet",
+  "source": {
+   "source": "C131",
+   "page": 12
+  },
+  "statement": "Completează pe hârtie matricea distanțelor de editare pentru `care` ⇒ `antet`. Cât este distanța?",
+  "concepts": [
+   "18"
+  ],
+  "hints": [
+   "Prima linie: 0 1 2 3 4 5. Prima coloană: 0 1 2 3 4.",
+   "Litere egale: copiezi diagonala, fără +1."
+  ],
+  "approach": "Completezi linie cu linie.",
+  "steps": [
+   {
+    "text": "Linia c: 1 1 2 3 4 5.",
+    "why": "c nu apare în `antet`, deci mereu 1 + min."
+   },
+   {
+    "text": "Linia a: 2 1 2 3 4 5.",
+    "why": "a = a în coloana 1: copiezi c[1][0] = 1."
+   },
+   {
+    "text": "Linia r: 3 2 2 3 4 5.",
+    "why": "r nu apare în `antet`."
+   },
+   {
+    "text": "Linia e: 4 3 3 3 3 4.",
+    "why": "e = e în coloana 4: copiezi c[3][3] = 3. Apoi 1 + min(5, 3, 4) = 4."
+   }
+  ],
+  "code": {
+   "file": "curs-editare.cpp",
+   "region": "solutie"
+  },
+  "result": "c[4][5] = 4.",
+  "check": "Celulele vecine diferă cu cel mult 1; dacă nu, ai greșit undeva. Complexitate O(nm).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-editare",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Distanța și operațiile",
+  "source": {
+   "source": "C131",
+   "page": 23
+  },
+  "statement": "Se citesc două șiruri, pe câte o linie. Afișează matricea, distanța Levenshtein și un șir minim de operații. Cum determini operațiile?",
+  "concepts": [
+   "18"
+  ],
+  "hints": [
+   "Pornește din (n, m).",
+   "Verifică din ce celulă s-a obținut valoarea.",
+   "Operațiile ies în ordine inversă."
+  ],
+  "approach": "Matricea prin programare dinamică, apoi mers înapoi.",
+  "steps": [
+   {
+    "text": "Litere egale: păstrezi și treci pe diagonală.",
+    "why": "Așa s-a calculat celula."
+   },
+   {
+    "text": "Altfel verifici stânga (inserare), diagonala (modificare), apoi sus (ștergere).",
+    "why": "Cel puțin una dă egalitate cu c[i][j] − 1. Ordinea alege una dintre soluțiile optime; aceasta este cea din curs."
+   },
+   {
+    "text": "În (i, 0) rămân ștergeri, în (0, j) inserări.",
+    "why": "Unul dintre prefixe este vid."
+   },
+   {
+    "text": "Inversezi lista.",
+    "why": "Ai mers de la ultima operație spre prima."
+   }
+  ],
+  "code": {
+   "file": "curs-editare.cpp",
+   "region": "solutie"
+  },
+  "result": "Pentru `care` și `antet`: distanța 4; ștergem c, păstrăm a, modificăm r în n, inserăm t, păstrăm e, inserăm t.",
+  "check": "Aplică operațiile pe $s_1$: trebuie să obții $s_2$, iar numărul celor diferite de „păstrăm” trebuie să fie distanța. Timp O(nm), reconstituire O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-alinieri",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Toate soluțiile optime",
+  "source": {
+   "source": "C131",
+   "page": 26
+  },
+  "statement": "Cursul observă că soluția pentru `care` ⇒ `antet` nu este unică. Găsește toate alinierile optime.",
+  "concepts": [
+   "18"
+  ],
+  "hints": [
+   "În ce celule de pe drum se atinge minimul de două ori?",
+   "Urmărește separat fiecare alegere."
+  ],
+  "approach": "Mergi înapoi pe toate celulele care dau egalitate.",
+  "steps": [
+   {
+    "text": "Drumul comun: (4,5) → (4,4) → (3,3).",
+    "why": "Aici există o singură alegere: inserăm t, păstrăm e."
+   },
+   {
+    "text": "În (3,3): 3 = 1 + c[3][2] = 1 + c[2][2].",
+    "why": "Inserăm t sau modificăm r în t."
+   },
+   {
+    "text": "Prin (3,2): singura continuare este modificarea r în n, apoi păstrăm a și ștergem c.",
+    "why": "c[2][1] = 1 este singurul vecin cu valoarea 1."
+   },
+   {
+    "text": "Prin (2,2): 2 = 1 + c[2][1] = 1 + c[1][1].",
+    "why": "Inserăm n (apoi păstrăm a, ștergem c) sau modificăm a în n (apoi c în a)."
+   }
+  ],
+  "code": {
+   "file": "curs-alinieri.cpp",
+   "region": "solutie"
+  },
+  "result": "3 alinieri:\n\n```text\nc a r - e -\n- a n t e t\n\nc a - r e -\n- a n t e t\n\nc a r e -\na n t e t\n```",
+  "check": "Fiecare are exact 4 coloane cu simboluri diferite. Numărul soluțiilor poate fi exponențial, deci programul este doar pentru șiruri scurte.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-sapte",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Încă un exemplu: sapte ⇒ noapte",
+  "source": {
+   "source": "C131",
+   "page": 21
+  },
+  "statement": "Calculează pe hârtie distanța dintre `sapte` și `noapte` și dă un șir minim de operații.",
+  "concepts": [
+   "18"
+  ],
+  "hints": [
+   "Au sufixul comun `apte`.",
+   "Rămâne de transformat `s` în `no`."
+  ],
+  "approach": "Completezi matricea; sufixul comun coboară pe diagonală.",
+  "steps": [
+   {
+    "text": "c[1][2] = 2 (`s` ⇒ `no`).",
+    "why": "O modificare și o inserare."
+   },
+   {
+    "text": "Literele a, p, t, e se potrivesc: c[2][3] = c[3][4] = c[4][5] = c[5][6] = 2.",
+    "why": "Copiezi de fiecare dată diagonala."
+   },
+   {
+    "text": "Înapoi: păstrăm e, t, p, a, apoi din (1,2) o inserare și o modificare.",
+    "why": "c[1][2] = 1 + c[1][1] = 1 + c[0][1], deci sunt două soluții."
+   }
+  ],
+  "code": {
+   "file": "curs-editare.cpp",
+   "region": "solutie"
+  },
+  "result": "Distanța 2: de exemplu modificăm s în n, inserăm o, păstrăm `apte`.",
+  "check": "Distanța este cel puțin diferența de lungime, 1, și nu poate fi 1, fiindcă `sapte` nu se obține din `noapte` ștergând o literă.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-doualinii",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Complexitatea și varianta cu două linii",
+  "source": {
+   "source": "C131",
+   "page": 31
+  },
+  "statement": "Ce complexitate are algoritmul? Scrie o variantă care calculează doar distanța, cu memorie O(min(n, m)).",
+  "concepts": [
+   "18"
+  ],
+  "hints": [
+   "Câte celule sunt și cât costă fiecare?",
+   "De ce linii depinde linia i?"
+  ],
+  "approach": "Păstrezi doar linia anterioară și linia curentă.",
+  "steps": [
+   {
+    "text": "Sunt (n+1)(m+1) celule, fiecare în O(1): timp O(nm).",
+    "why": "Fiecare celulă citește trei vecini."
+   },
+   {
+    "text": "Linia i folosește doar linia i − 1, deci ajung doi vectori.",
+    "why": "Restul matricei nu mai este citit."
+   },
+   {
+    "text": "Pune șirul mai scurt pe coloane.",
+    "why": "Distanța este simetrică, iar vectorii au atunci min(n, m) + 1 elemente."
+   }
+  ],
+  "code": {
+   "file": "curs-doualinii.cpp",
+   "region": "solutie"
+  },
+  "result": "Pentru `care` și `antet`: 4.",
+  "check": "Compară cu ultima celulă a matricei complete. Fără matrice nu mai poți reconstitui operațiile prin mers înapoi.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-costuri",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Costuri diferite pentru operații",
+  "extra": true,
+  "source": {
+   "source": "C131",
+   "page": 2
+  },
+  "statement": "Nu apare în curs. Se citesc costurile inserării, ștergerii și modificării, apoi două șiruri. Afișează costul minim al transformării. Cum obții varianta fără modificare?",
+  "concepts": [
+   "18"
+  ],
+  "hints": [
+   "Înlocuiește fiecare 1 din recurență cu costul operației.",
+   "Schimbă și cazurile de bază."
+  ],
+  "approach": "Aceeași programare dinamică, cu costuri în loc de 1.",
+  "steps": [
+   {
+    "text": "Baza: c[i][0] = i · ștergere, c[0][j] = j · inserare.",
+    "why": "Un prefix vid se obține doar prin acea operație."
+   },
+   {
+    "text": "c[i][j] este minimul dintre sus + ștergere, stânga + inserare și diagonală + (0 sau modificare).",
+    "why": "La litere egale păstrarea costă 0."
+   },
+   {
+    "text": "Fără modificare: pune costul modificării 2, cu inserare și ștergere 1.",
+    "why": "O modificare costă atunci cât o ștergere și o inserare, deci nu aduce nimic în plus."
+   }
+  ],
+  "code": {
+   "file": "curs-costuri.cpp",
+   "region": "solutie"
+  },
+  "result": "Pentru `care` și `antet`: 4 cu costurile 1 1 1 și 5 cu costurile 1 1 2.",
+  "check": "5 = 4 + 5 − 2·2, unde 2 este lungimea celui mai lung subșir comun, `ae`. Timp O(nm).",
+  "status": "verificat"
+ }
+]

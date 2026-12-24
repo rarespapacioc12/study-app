@@ -30,6 +30,7 @@ Progresul stă în IndexedDB, în browserul folosit, legat de adresa `localhost:
 | `npm test` | testele automate: scor, repetiție, selecție, salvare, conținut |
 | `npm run validate` | verifică schema, referințele, linkurile, duplicatele |
 | `npx tsx scripts/run-code.ts pf` | rulează codul exercițiilor și verificările întrebărilor cu GHC 9.6.7; cere Docker pornit |
+| `npx tsx scripts/run-code.ts af` | la fel pentru AF, cu g++ 14 și Python (imaginea `gcc:14`); `af cod <nume…>` rulează doar programele numite |
 
 ## Structura
 ```
@@ -72,6 +73,8 @@ Schema completă este în `src/schema.ts`. Pe scurt:
    npx tsx scripts/blind.ts check pf intrebari.json raspunsuri.json
    ```
    Exportul conține doar întrebările fără a doua rezolvare. Dacă modifici sensul unei întrebări, pune `verification.blind` pe `false`.
-6. Pentru alt limbaj decât Haskell: adaugă limbajul în `src/components/Md.tsx` și mediul de rulare lângă `scripts/ghc.ts`.
+6. Pentru alt limbaj decât Haskell: adaugă limbajul în `src/components/Md.tsx` și mediul de rulare lângă `scripts/ghc.ts` și `scripts/gcc.ts`, apoi pune-l la `runner` în `subject.json`.
+
+Desene în ghid și exerciții: blocul `graf` (`1(0,0) 2(1,0) 1-2:5 2>1*`: coordonate, `-` muchie, `>` arc, `:` etichetă, `*` evidențiat) și blocul `tree` (`(1 2 (3 4))`).
 
 Nu schimba id-urile întrebărilor existente: progresul este legat de ele.

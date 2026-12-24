@@ -1,0 +1,753 @@
+[
+ {
+  "id": "af-curs-cuplajstea",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Cuplaj de cardinal maxim: arborele și steaua",
+  "source": {
+   "source": "C91",
+   "page": 15
+  },
+  "statement": "a) În arborele cu muchiile 13, 23, 34, 45, 56, 67, cuplajul M = {34, 56} este de cardinal maxim? Ce vârfuri sunt M-nesaturate?\n\nb) Care este cardinalul maxim al unui cuplaj în steaua cu centrul 3 și muchiile 31, 32, 34, 35, 36?\n\n```graf\n1(1,0) 2(0,0.8) 3(1,0.8) 4(2,0.8) 5(0.4,1.7) 6(1.6,1.7) 1-3 2-3 3-4 3-5 3-6\n```",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Un cuplaj cu k muchii saturează 2k vârfuri.",
+   "Ce au în comun toate muchiile stelei?"
+  ],
+  "approach": "Cauți un cuplaj mai mare, apoi o limită superioară care arată că nu se poate mai mult.",
+  "steps": [
+   {
+    "text": "a) Vârfurile nesaturate de M sunt 1, 2 și 7.",
+    "why": "M atinge doar 3, 4, 5, 6."
+   },
+   {
+    "text": "{23, 45, 67} este cuplaj cu 3 muchii, deci M nu este maxim.",
+    "why": "Nicio muchie nu se poate adăuga la M, dar asta nu dovedește că este maxim."
+   },
+   {
+    "text": "3 este maximul.",
+    "why": "4 muchii ar satura 8 vârfuri, iar graful are 7."
+   },
+   {
+    "text": "b) Maximul este 1.",
+    "why": "Orice două muchii ale stelei sunt adiacente, pentru că au capătul 3 în comun."
+   }
+  ],
+  "code": {
+   "file": "curs-cuplaj.cpp",
+   "region": "solutie"
+  },
+  "result": "a) Nu; cardinalul maxim este 3. b) 1.",
+  "check": "Ambele grafuri sunt bipartite, deci programul de cuplaj maxim confirmă valorile 3 și 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-cuplaj",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Cuplaj maxim în graf bipartit",
+  "source": {
+   "source": "C91",
+   "page": 61
+  },
+  "statement": "Se dă un graf bipartit cu X = {1, …, p} și Y = {1, …, q}. Se citesc p, q, m și cele m muchii `x y`. Afișează cardinalul unui cuplaj maxim și muchiile lui, folosind fluxul maxim.\n\nIntrare:\n```text\n4 4 9\n1 1\n1 2\n2 1\n2 2\n3 1\n3 2\n4 2\n4 3\n4 4\n```\nIeșire:\n```text\n3\n1 1\n2 2\n4 3\n```\nSunt acceptate orice muchii care formează un cuplaj maxim.",
+  "concepts": [
+   "14",
+   "12",
+   "03"
+  ],
+  "hints": [
+   "Ce rețea face ca fiecare vârf să fie folosit cel mult o dată?",
+   "Capacitățile sunt toate 1. Unde pui s și t?"
+  ],
+  "approach": "Construiești rețeaua asociată, rulezi flux maxim cu BFS și citești arcele saturate dintre X și Y.",
+  "steps": [
+   {
+    "text": "Numerotezi s = 0, vârfurile din X de la 1 la p, cele din Y de la p + 1 la p + q, t = p + q + 1.",
+    "why": "Un singur spațiu de numere pentru toate vârfurile rețelei."
+   },
+   {
+    "text": "Adaugi arcele s→x, x→y, y→t cu capacitatea 1. Fiecare arc are lângă el inversul, cu capacitatea reziduală 0.",
+    "why": "Capacitatea 1 pe s→x și y→t înseamnă că fiecare vârf apare în cel mult o muchie din cuplaj."
+   },
+   {
+    "text": "Cât timp BFS ajunge din s în t prin arce cu capacitate reziduală pozitivă, mărești fluxul.",
+    "why": "Fiecare lanț f-nesaturat mărește cuplajul cu o muchie."
+   },
+   {
+    "text": "Afișezi muchiile xy al căror arc a rămas cu capacitatea reziduală 0.",
+    "why": "Capacitatea reziduală 0 înseamnă flux 1, adică muchie în cuplaj."
+   }
+  ],
+  "code": {
+   "file": "curs-cuplaj.cpp",
+   "region": "solutie"
+  },
+  "result": "Cuplajul x1y1, x2y2, x4y3, de cardinal 3, ca în curs.",
+  "check": "Fiecare x și fiecare y apare cel mult o dată. Testat și prin forță brută pe grafuri mici. Complexitate: O(mn), pentru că sunt cel mult n măriri a câte O(m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-cuplajflux",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Cuplaj maxim pe hârtie, prin flux",
+  "source": {
+   "source": "C91",
+   "page": 45
+  },
+  "statement": "Aplică algoritmul de cuplaj maxim, cu lanțuri găsite prin BFS (vecinii în ordine crescătoare), pe graful de mai jos. Dovedește apoi că rezultatul este maxim.\n\n```graf\nx1(0,0) x2(0,0.9) x3(0,1.8) x4(0,2.7) y1(3,0) y2(3,0.9) y3(3,1.8) y4(3,2.7) x1-y1 x1-y2 x2-y1 x2-y2 x3-y1 x3-y2 x4-y2 x4-y3 x4-y4\n```",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "Adaugă s, t și capacitățile 1, apoi caută lanțuri f-nesaturate.",
+   "Pentru dovadă, caută vârfuri din X cu puțini vecini."
+  ],
+  "approach": "Rulezi Edmonds-Karp pe rețeaua asociată și folosești tăietura minimă drept certificat.",
+  "steps": [
+   {
+    "text": "Lanțul s, x1, y1, t: cuplezi x1y1.",
+    "why": "Este primul drum găsit de BFS."
+   },
+   {
+    "text": "Lanțul s, x2, y2, t: cuplezi x2y2.",
+    "why": "y1 este ocupat (y1t este saturat), y2 este liber."
+   },
+   {
+    "text": "Lanțul s, x4, y3, t: cuplezi x4y3.",
+    "why": "Din x3 se ajunge doar la y1 și y2, ocupate; x4 ajunge la y3, liber."
+   },
+   {
+    "text": "Din s mai ajungi doar în x3, y1, y2 și, invers, în x1, x2. Te oprești.",
+    "why": "Nu mai există lanț f-nesaturat până la t."
+   },
+   {
+    "text": "Tăietura cu X = {s, x1, x2, x3, y1, y2} are arcele directe sx4, y1t, y2t, deci capacitatea 3.",
+    "why": "Fluxul are aceeași valoare, deci amândouă sunt optime."
+   }
+  ],
+  "code": {
+   "file": "curs-cuplaj.cpp",
+   "region": "solutie"
+  },
+  "result": "Cuplajul {x1y1, x2y2, x4y3}, de cardinal 3.",
+  "check": "Altă dovadă: x1, x2, x3 au împreună doar vecinii y1 și y2, deci cel puțin unul rămâne nesaturat.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-angajati",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Angajați și proiecte",
+  "source": {
+   "source": "C91",
+   "page": 10
+  },
+  "statement": "Cinci angajați pot lucra la proiectele: a1, a2, a3 și a5 la p1 și p2; a4 la p1, p3 și p4. Fiecare angajat ia cel mult un proiect, fiecare proiect are cel mult un angajat. Câte proiecte pot fi acoperite? De ce nu toate 4?\n\nIntrare:\n```text\n5 4 11\n1 1\n1 2\n2 1\n2 2\n3 1\n3 2\n4 1\n4 3\n4 4\n5 1\n5 2\n```\nIeșire:\n```text\n3\n1 1\n2 2\n4 3\n```",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Este un cuplaj maxim în graful angajați–proiecte.",
+   "Cine poate lucra la p3 și la p4?"
+  ],
+  "approach": "Modelezi ca graf bipartit, găsești un cuplaj cu 3 muchii și arăți limita cu Hall, aplicat proiectelor.",
+  "steps": [
+   {
+    "text": "Muchie a_i p_j dacă angajatul i poate lucra la proiectul j.",
+    "why": "„Cel mult unul” pe ambele părți înseamnă exact cuplaj."
+   },
+   {
+    "text": "Un cuplaj cu 3 muchii: a1p1, a3p2, a4p4.",
+    "why": "Este cel colorat în curs."
+   },
+   {
+    "text": "Pentru S = {p3, p4}, N(S) = {a4}.",
+    "why": "Doar a4 știe cele două proiecte, deci unul rămâne neacoperit și maximul este 4 − 1 = 3."
+   }
+  ],
+  "code": {
+   "file": "curs-cuplaj.cpp",
+   "region": "solutie"
+  },
+  "result": "3 proiecte.",
+  "check": "Programul dă tot 3; muchiile pot fi altele decât în curs.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-complexcuplaj",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Complexitatea cuplajului maxim",
+  "source": {
+   "source": "C91",
+   "page": 62
+  },
+  "statement": "Care este complexitatea algoritmului de cuplaj maxim într-un graf bipartit prin flux maxim, cu lanțuri găsite prin parcurgere? Justifică.",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "Ford-Fulkerson are complexitatea O(mL). Cât poate fi L aici?"
+  ],
+  "approach": "Limitezi valoarea fluxului maxim cu capacitatea unei tăieturi simple.",
+  "steps": [
+   {
+    "text": "Rețeaua are n + 2 vârfuri și m + n arce, deci se construiește în O(n+m).",
+    "why": "Se adaugă doar s, t și câte un arc pentru fiecare vârf al grafului."
+   },
+   {
+    "text": "L ≤ c⁺(s) = |X| ≤ n.",
+    "why": "Fluxul nu poate depăși capacitatea arcelor care ies din s."
+   },
+   {
+    "text": "Fiecare lanț f-nesaturat mărește fluxul cu 1 și costă O(m) (vârfurile izolate se ignoră).",
+    "why": "Toate capacitățile sunt 1 și BFS vede fiecare arc de cel mult două ori."
+   },
+   {
+    "text": "Total: O(mn).",
+    "why": "Cel mult n lanțuri, plus o căutare fără succes."
+   }
+  ],
+  "result": "O(mn).",
+  "check": "Aceeași limită din O(nmC), cu C = 1.",
+  "status": "neverificat",
+  "reason": "Justificare teoretică; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-permutari",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Descompunerea în matrice de permutări",
+  "source": {
+   "source": "C92",
+   "page": 5
+  },
+  "statement": "Se dă o matrice n × n cu elemente 0 și 1, cu același număr p ≥ 1 de valori 1 pe fiecare linie și pe fiecare coloană. Scrie-o ca sumă de p matrice de permutări. Afișează p, apoi câte o linie pentru fiecare permutare: coloana lui 1 pe linia 1, 2, …, n.\n\nIntrare:\n```text\n4\n1 0 1 0\n0 1 1 0\n1 0 0 1\n0 1 0 1\n```\nIeșire:\n```text\n2\n1 3 4 2\n3 2 1 4\n```",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Liniile și coloanele sunt cele două clase ale unui graf bipartit.",
+   "Ce rămâne din matrice după ce scoți un cuplaj perfect?"
+  ],
+  "approach": "Găsești de p ori un cuplaj perfect linii–coloane și îl scazi din matrice.",
+  "steps": [
+   {
+    "text": "Muchie între linia i și coloana j dacă M[i][j] = 1.",
+    "why": "O matrice de permutări alege câte un 1 pe fiecare linie și coloană, adică un cuplaj perfect."
+   },
+   {
+    "text": "Pentru fiecare linie, `cupleaza(i)` caută un lanț până la o coloană liberă, mutând la nevoie liniile deja cuplate.",
+    "why": "Este lanțul f-nesaturat din rețeaua asociată, fără s și t explicite."
+   },
+   {
+    "text": "Cuplajul este mereu perfect.",
+    "why": "Graful este p-regulat: din orice S pleacă p·|S| muchii spre N(S), care primește cel mult p·|N(S)|. Deci |N(S)| ≥ |S| și se aplică Hall."
+   },
+   {
+    "text": "Pui 0 pe pozițiile alese și repeți.",
+    "why": "Rămâne o matrice cu p − 1 de 1 pe fiecare linie și coloană."
+   }
+  ],
+  "code": {
+   "file": "curs-permutari.cpp",
+   "region": "solutie"
+  },
+  "result": "Prima permutare, 1 3 4 2, este matricea P din curs. A doua, 3 2 1 4, conține restul pozițiilor.",
+  "check": "Fiecare linie afișată este o permutare, iar suma matricelor este M. Complexitate: p cuplaje a câte O(n·pn), deci O(p²n²), plus O(pn²) pentru construirea listelor.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-serata",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Problema seratei: k reprize de dans",
+  "source": {
+   "source": "C91",
+   "page": 6
+  },
+  "statement": "La o serată sunt n fete și n băieți. Fiecare băiat cunoaște exact k fete și fiecare fată cunoaște exact k băieți.\n\na) Se poate organiza o repriză în care fiecare dansează cu o cunoștință?\n\nb) Se pot organiza k reprize în care fiecare dansează câte o dată cu fiecare cunoștință?\n\nConstruiește reprizele pentru n = 4, k = 3, unde b1 nu o cunoaște pe f1, b2 pe f3, b3 pe f2, b4 pe f4.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Scrie cunoștințele ca matrice 0/1.",
+   "O repriză este un cuplaj perfect. Ce fel de graf rămâne după prima repriză?"
+  ],
+  "approach": "Este descompunerea unei matrice 0/1 regulate în matrice de permutări.",
+  "steps": [
+   {
+    "text": "Matricea are linii = băieți, coloane = fete, cu exact k de 1 pe fiecare linie și coloană.",
+    "why": "Linia i conține cunoștințele lui b_i."
+   },
+   {
+    "text": "a) Există un cuplaj perfect, deci o repriză.",
+    "why": "Graful este bipartit k-regulat și îndeplinește condiția lui Hall."
+   },
+   {
+    "text": "b) Scoți repriza și repeți: graful rămâne (k − 1)-regulat, apoi (k − 2)-regulat și așa mai departe.",
+    "why": "După k reprize s-au folosit toate muchiile, fiecare o dată."
+   }
+  ],
+  "code": {
+   "file": "curs-permutari.cpp",
+   "region": "solutie"
+  },
+  "result": "Da la ambele. O repriză posibilă: b1f4, b2f1, b3f3, b4f2, ca în curs.",
+  "check": "În cele k reprize fiecare pereche de cunoștințe apare exact o dată. Programul verifică exact această proprietate și pe exemplul cu n = 4, k = 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-hall",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Un graf bipartit regulat are cuplaj perfect",
+  "source": {
+   "source": "C92",
+   "page": 6
+  },
+  "statement": "Fie G = (X ∪ Y, E) un graf bipartit p-regulat, p ≥ 1. Demonstrează, cu teorema lui Hall, că G are un cuplaj perfect. Dedu că pe tabla cu același număr de ture pe fiecare linie și coloană pot rămâne n ture care nu se atacă.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Numără în două feluri muchiile care pleacă dintr-o mulțime S ⊆ X.",
+   "Pentru „perfect” trebuie și |X| = |Y|."
+  ],
+  "approach": "Verifici condiția |N(S)| ≥ |S| prin numărarea muchiilor.",
+  "steps": [
+   {
+    "text": "|X| = |Y|.",
+    "why": "Numărând muchiile din fiecare parte: |E| = p·|X| = p·|Y|, iar p ≥ 1."
+   },
+   {
+    "text": "Fie S ⊆ X. Din S pleacă p·|S| muchii, toate cu celălalt capăt în N(S).",
+    "why": "Așa este definită mulțimea N(S)."
+   },
+   {
+    "text": "p·|S| ≤ p·|N(S)|, deci |S| ≤ |N(S)|.",
+    "why": "În vârfurile din N(S) intră în total p·|N(S)| muchii, inclusiv cele din S."
+   },
+   {
+    "text": "Din Hall există un cuplaj al lui X în Y. El are |X| = |Y| muchii, deci este perfect.",
+    "why": "Saturează și toate vârfurile din Y."
+   },
+   {
+    "text": "Pentru ture: X = linii, Y = coloane, muchii = ture. Turele din cuplajul perfect nu se atacă.",
+    "why": "Două ture se atacă doar pe aceeași linie sau coloană, iar muchiile din cuplaj nu au capete comune."
+   }
+  ],
+  "result": "Orice graf bipartit p-regulat, p ≥ 1, are cuplaj perfect.",
+  "check": "Pentru p = 2 și n = 4 vezi exemplul din curs. Argumentul merge și pentru multigrafuri.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-tabla",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Acoperirea unei table cu piese de domino",
+  "source": {
+   "source": "C92",
+   "page": 12
+  },
+  "statement": "Dintr-o tablă m × n se elimină k pătrățele. Se citesc m, n, k și pozițiile eliminate `linie coloană`. Afișează `NU` dacă restul tablei nu poate fi acoperit cu piese de domino, altfel `DA` și, pe câte o linie, cele două pătrățele ale fiecărei piese.\n\nÎntrebarea din curs: dacă tabla poate fi acoperită și eliminăm două pătrățele, când rămâne acoperibilă?\n\nIntrare:\n```text\n2 3 2\n1 1\n1 3\n```\nIeșire:\n```text\nNU\n```\n\nIntrare:\n```text\n2 3 2\n1 1\n1 2\n```\nIeșire:\n```text\nDA\n2 2 2 1\n1 3 2 3\n```",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Ce graf are drept vârfuri pătrățelele?",
+   "Colorează tabla ca la șah: ce acoperă o piesă?"
+  ],
+  "approach": "O acoperire este un cuplaj perfect în graful grid, care este bipartit (cele două culori).",
+  "steps": [
+   {
+    "text": "Vârfuri = pătrățelele rămase; muchie între pătrățele vecine.",
+    "why": "O piesă acoperă două pătrățele vecine, adică o muchie."
+   },
+   {
+    "text": "Clasele X și Y sunt cele două culori: l + c par, respectiv impar.",
+    "why": "Pătrățelele vecine au culori diferite."
+   },
+   {
+    "text": "Calculezi cuplajul maxim și verifici că saturează ambele clase.",
+    "why": "Acoperire completă = cuplaj perfect."
+   },
+   {
+    "text": "Două pătrățele eliminate, aceeași culoare: nu se poate.",
+    "why": "Rămân numere diferite de pătrățele de fiecare culoare, iar o piesă ia câte una din fiecare."
+   },
+   {
+    "text": "Culori diferite, cu m, n ≥ 2 și m·n par: se poate.",
+    "why": "Există un ciclu care trece prin toate pătrățelele. Eliminarea lasă bucăți cu număr par de pătrățele, care se acoperă pe rând."
+   }
+  ],
+  "code": {
+   "file": "curs-tabla.cpp",
+   "region": "solutie"
+  },
+  "result": "Rămâne acoperibilă ⇔ pătrățelele eliminate au culori diferite. În primul exemplu, (1,1) și (1,3) au l + c = 2 și 4, deci aceeași culoare; în al doilea, (1,1) și (1,2) au 2 și 3, deci culori diferite.",
+  "check": "Regula a fost verificată prin forță brută pe toate perechile de pe tablele 2×2, 2×3, 3×4 și 4×4. Pentru m = 1 nu mai ține: din 1×4 fără pătrățelele 2 și 3 rămân două pătrățele izolate. Complexitate: O((mn)²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-reprezentanti",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Sistem de reprezentanți distincți",
+  "source": {
+   "source": "C92",
+   "page": 18
+  },
+  "statement": "Fie A = {1, …, n} și submulțimile X₁, …, X_m. Se citesc n, m și, pentru fiecare submulțime, numărul de elemente și elementele. Afișează `DA` și un sistem de reprezentanți distincți sau `NU` și indicii unor k submulțimi a căror reuniune are mai puțin de k elemente.\n\nIntrare:\n```text\n4 3\n2 2 3\n3 1 3 4\n2 2 4\n```\nIeșire:\n```text\nDA\n3 1 2\n```\n\nIntrare:\n```text\n4 3\n2 2 3\n1 3\n1 2\n```\nIeșire:\n```text\nNU\n1 2 3\n```",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Graf bipartit: submulțimi și elemente.",
+   "Când o submulțime nu poate fi cuplată, uită-te la ce ai vizitat în căutare."
+  ],
+  "approach": "Cauți un cuplaj al submulțimilor în elemente. Dacă nu există, căutarea eșuată dă mulțimea care încalcă Hall.",
+  "steps": [
+   {
+    "text": "Muchie x_i a_j dacă a_j ∈ X_i.",
+    "why": "Un reprezentant este o muchie, iar „distincți” înseamnă fără capete comune."
+   },
+   {
+    "text": "Pentru fiecare i, `cupleaza(i)` caută un element liber sau mută alți reprezentanți.",
+    "why": "Este un pas de mărire a cuplajului."
+   },
+   {
+    "text": "Dacă eșuează, S = {i} și submulțimile reprezentate de elementele vizitate.",
+    "why": "Toate elementele vizitate sunt ocupate, altfel căutarea reușea."
+   },
+   {
+    "text": "Reuniunea submulțimilor din S este mulțimea elementelor vizitate, cu |S| − 1 elemente.",
+    "why": "Căutarea a încercat toate elementele fiecărei submulțimi din S, iar fiecare element vizitat aduce exact o submulțime nouă."
+   }
+  ],
+  "code": {
+   "file": "curs-reprezentanti.cpp",
+   "region": "solutie"
+  },
+  "result": "Primul exemplu: (3, 1, 2) este corect, la fel ca (2, 3, 4) din curs. Al doilea: cele 3 submulțimi au reuniunea {2, 3}.",
+  "check": "La `DA`, r_i ∈ X_i și valorile sunt diferite. La `NU`, numeri elementele reuniunii. Complexitate: O(m·M), cu M = suma cardinalelor.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-grade",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Graf orientat cu grade date",
+  "source": {
+   "source": "C91",
+   "page": 65
+  },
+  "statement": "Se dau n, gradele de ieșire și gradele de intrare. Construiește, dacă se poate, un graf orientat fără bucle și fără arce multiple cu aceste grade. Afișează `NU` sau numărul de arce și arcele.\n\nIntrare:\n```text\n3\n1 0 2\n1 1 1\n```\nIeșire:\n```text\n3\n1 3\n3 1\n3 2\n```",
+  "concepts": [
+   "14",
+   "12",
+   "06"
+  ],
+  "hints": [
+   "Fiecare vârf are două roluri: sursă de arce și destinație de arce.",
+   "Pune gradele drept capacități lângă s și lângă t."
+  ],
+  "approach": "Fluxul maxim în rețeaua cu câte două copii ale fiecărui vârf trebuie să satureze toate arcele din s.",
+  "steps": [
+   {
+    "text": "Pentru fiecare i pui x_i și y_i, arcele s→x_i cu capacitatea d⁺ și y_i→t cu capacitatea d⁻.",
+    "why": "Din x_i pleacă d⁺ arce ale lui G, în y_i intră d⁻."
+   },
+   {
+    "text": "Arce x_i→y_j cu capacitatea 1, doar pentru i ≠ j.",
+    "why": "Capacitatea 1 interzice arcele multiple, iar i ≠ j interzice buclele."
+   },
+   {
+    "text": "Pe exemplu: s x1 y2 t, apoi s x3 y1 t, apoi s x3 y2 x1 y3 t.",
+    "why": "La ultimul lanț, arcul 12 este înlocuit cu 13, ca y2 să fie liber pentru x3."
+   },
+   {
+    "text": "Dacă fluxul este mai mic decât suma gradelor sau sumele diferă, răspunsul este NU.",
+    "why": "Orice graf G dă un flux care saturează toate arcele din s și spre t."
+   },
+   {
+    "text": "Arcele lui G sunt perechile ij cu flux 1 pe x_i y_j.",
+    "why": "Conservarea fluxului dă exact gradele cerute."
+   }
+  ],
+  "code": {
+   "file": "curs-grade.cpp",
+   "region": "solutie"
+  },
+  "result": "Arcele 13, 31, 32, ca în curs.",
+  "check": "Refaci gradele din arcele afișate. Testat prin forță brută pentru n ≤ 5. Complexitate: O(mn²), cu m = suma gradelor, pentru că rețeaua are O(n²) arce.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-asociere",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Probleme de asociere (temă)",
+  "source": {
+   "source": "C91",
+   "page": 89
+  },
+  "statement": "Sunt p produse și q clienți. Din produsul x există c(x) unități, clientul y poate primi în total cel mult c(y) unități, iar din produsul x cel mult c(x, y). Distribuie cât mai multe unități. Se citesc p, q, valorile c(x), valorile c(y) și matricea c(x, y). Afișează totalul și matricea distribuirii.\n\nIntrare:\n```text\n2 3\n5 4\n3 3 4\n2 3 1\n2 1 2\n```\nIeșire:\n```text\n9\n1 3 1 \n2 0 2\n```",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "Generalizează rețeaua de la cuplaj: ce devine fiecare capacitate 1?"
+  ],
+  "approach": "Flux maxim în rețeaua s → produse → clienți → t.",
+  "steps": [
+   {
+    "text": "s→x cu capacitatea c(x).",
+    "why": "Din x nu pleacă mai mult decât există."
+   },
+   {
+    "text": "x→y cu capacitatea c(x, y).",
+    "why": "Limita pe pereche."
+   },
+   {
+    "text": "y→t cu capacitatea c(y).",
+    "why": "Limita totală a clientului."
+   },
+   {
+    "text": "Fluxul maxim întreg este distribuirea optimă; fluxul pe x→y este capacitatea adunată pe arcul invers.",
+    "why": "Orice distribuire permisă este un flux întreg cu aceeași valoare și invers."
+   }
+  ],
+  "code": {
+   "file": "curs-asociere.cpp",
+   "region": "solutie"
+  },
+  "result": "Se distribuie toate cele 9 unități.",
+  "check": "Sumele pe linii ≤ c(x), pe coloane ≤ c(y), fiecare element ≤ c(x, y). Comparat cu tăietura minimă calculată direct. Cu toate limitele 1 obții cuplajul maxim. Complexitate cu Edmonds-Karp: O(NM²), unde N = p + q + 2 și M = p + q + pq sunt vârfurile și arcele rețelei.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-menger",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Drumuri arc-disjuncte și tăietură, pe hârtie",
+  "source": {
+   "source": "C91",
+   "page": 104
+  },
+  "statement": "Pe graful de mai jos determină numărul maxim de drumuri arc-disjuncte de la s la t și o mulțime minimă de arce care separă s de t.\n\n```graf\ns(0,1.2) 1(1.3,0.4) 2(1.1,1.2) 3(1,2.1) 5(2.5,0.8) 7(2.1,2.3) 6(3.6,0.2) 8(3.4,2.3) 4(4.1,1.1) t(5.5,1.2) s>1 s>2 s>3 1>5 2>5 3>7 5>6 5>8 6>4 6>t 4>t 4>8 7>8 8>t\n```",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "Toate capacitățile sunt 1.",
+   "După fluxul maxim, află unde mai poți ajunge din s, inclusiv invers pe arce cu flux."
+  ],
+  "approach": "Flux maxim, apoi mulțimea vârfurilor accesibile prin lanțuri f-nesaturate.",
+  "steps": [
+   {
+    "text": "Lanțurile s, 1, 5, 6, t și s, 2, 5, 8, t dau un flux de valoare 2.",
+    "why": "Cu BFS și vecinii în ordine crescătoare, acestea sunt primele două."
+   },
+   {
+    "text": "Din s ajungi în 3, 7, 8, apoi invers în 5, apoi invers în 1 și 2.",
+    "why": "s3, 37 și 78 au flux 0; 58, 15 și 25 au flux 1, deci se pot parcurge invers."
+   },
+   {
+    "text": "X = {s, 1, 2, 3, 5, 7, 8} nu îl conține pe t.",
+    "why": "56 și 8t sunt saturate, deci fluxul este maxim."
+   },
+   {
+    "text": "Arcele care ies din X sunt 56 și 8t.",
+    "why": "Eliminarea lor separă s de t; mai puține nu ajung, pentru că există două drumuri arc-disjuncte."
+   }
+  ],
+  "code": {
+   "file": "curs-arcdisjuncte.cpp",
+   "region": "solutie"
+  },
+  "result": "2 drumuri; arcele 56 și 8t.",
+  "check": "Orice drum de la s la t folosește 56 sau 8t. Programul, cu s = 9 și t = 10, dă aceleași arce.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-arcdisjuncte",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Drumuri arc-disjuncte și separator minim",
+  "source": {
+   "source": "C91",
+   "page": 92
+  },
+  "statement": "Se citesc n, m, s, t și cele m arce ale unui graf orientat simplu, s ≠ t. Afișează numărul maxim k de drumuri elementare arc-disjuncte de la s la t, drumurile, apoi k arce a căror eliminare separă s de t.\n\nIntrare:\n```text\n4 5 1 4\n1 2\n1 3\n2 3\n2 4\n3 4\n```\nIeșire:\n```text\n2\n1 3 4 \n1 2 4 \n1 2\n1 3\n```",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "Un drum este traseul unei unități de flux.",
+   "Arcele de eliminat sunt arcele directe ale tăieturii minime."
+  ],
+  "approach": "Flux maxim cu toate capacitățile 1, descompus în drumuri, plus tăietura minimă.",
+  "steps": [
+   {
+    "text": "Pui fiecare arc în rețea cu capacitatea 1 și calculezi fluxul maxim.",
+    "why": "Un arc poate fi folosit de cel mult un drum."
+   },
+   {
+    "text": "Pentru fiecare vârf reții capetele arcelor cu flux 1.",
+    "why": "Fluxul maxim are pe arce doar valorile 0 și 1."
+   },
+   {
+    "text": "De k ori, mergi din s pe arce cu flux, ștergându-le, până în t. Dacă revii într-un vârf de pe drum, tai bucla.",
+    "why": "Conservarea fluxului garantează că poți continua; tăierea buclei face drumul elementar."
+   },
+   {
+    "text": "BFS din s prin arce nesaturate dă X; afișezi arcele uv cu u ∈ X și v ∉ X.",
+    "why": "Teorema lui Menger: sunt exact k."
+   }
+  ],
+  "code": {
+   "file": "curs-arcdisjuncte.cpp",
+   "region": "solutie"
+  },
+  "result": "Două drumuri și două arce care separă.",
+  "check": "Drumurile nu au arce comune, iar fără arcele afișate t nu mai este accesibil. Împreună, cele două dovedesc că ambele sunt optime. Complexitate: O(mn), pentru că L ≤ d⁺(s) < n.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-neorientat",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Lanțuri muchie-disjuncte în graf neorientat",
+  "extra": true,
+  "source": {
+   "source": "C91",
+   "page": 107
+  },
+  "statement": "Se citesc n, m, s, t și muchiile unui graf neorientat simplu, s ≠ t. Afișează numărul maxim de lanțuri elementare muchie-disjuncte de la s la t și lanțurile.\n\nIntrare:\n```text\n4 5 1 4\n1 2\n1 3\n2 3\n2 4\n3 4\n```\nIeșire:\n```text\n2\n1 3 4 \n1 2 4\n```",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "Prin ce arce înlocuiești o muchie care poate fi parcursă în oricare sens?"
+  ],
+  "approach": "Fiecare muchie devine o pereche de arce opuse cu capacitatea 1, apoi flux maxim.",
+  "steps": [
+   {
+    "text": "Adaugi uv cu capacitatea 1 și vu tot cu capacitatea 1, ca arce inverse unul altuia.",
+    "why": "Muchia poate fi folosită în oricare sens."
+   },
+   {
+    "text": "După flux, muchia este folosită de la u la v doar dacă uv are capacitatea reziduală 0.",
+    "why": "Dacă fluxul trece în ambele sensuri, cele două unități se anulează și muchia rămâne nefolosită."
+   },
+   {
+    "text": "Extragi lanțurile ca la grafuri orientate.",
+    "why": "Fluxul pe muchii are acum un singur sens."
+   }
+  ],
+  "code": {
+   "file": "curs-neorientat.cpp",
+   "region": "solutie"
+  },
+  "result": "Două lanțuri: 1, 3, 4 și 1, 2, 4.",
+  "check": "Comparat prin forță brută cu numărul minim de muchii care separă s de t. Complexitate: O(mn).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-varfuri",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Drumuri fără vârfuri interne comune",
+  "extra": true,
+  "source": {
+   "source": "C91",
+   "page": 107
+  },
+  "statement": "Se citesc n, m, s, t și arcele unui graf orientat simplu, s ≠ t. Afișează numărul maxim de drumuri de la s la t care nu au vârfuri interne în comun și drumurile.\n\nIntrare:\n```text\n5 6 1 5\n1 2\n1 3\n2 3\n3 4\n3 5\n4 5\n```\nIeșire:\n```text\n1\n1 3 5\n```",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "Capacitățile sunt pe arce. Cum limitezi un vârf?",
+   "Transformă vârful într-un arc."
+  ],
+  "approach": "Împarți fiecare vârf în două, legate printr-un arc de capacitate 1.",
+  "steps": [
+   {
+    "text": "v devine v′ → v″ cu capacitatea 1; pentru s și t capacitatea este m.",
+    "why": "Prin v trece cel mult un drum, dar din s și în t pot ajunge oricâte."
+   },
+   {
+    "text": "Arcul uv devine u″ → v′ cu capacitatea 1.",
+    "why": "Intri în v prin v′ și ieși prin v″."
+   },
+   {
+    "text": "Calculezi fluxul maxim de la s la t și extragi drumurile din arcele originale cu flux 1.",
+    "why": "O unitate de flux este un drum în graful inițial."
+   }
+  ],
+  "code": {
+   "file": "curs-varfuri.cpp",
+   "region": "solutie"
+  },
+  "result": "Un singur drum, deși există două drumuri arc-disjuncte: 1, 3, 5 și 1, 2, 3, 4, 5 trec amândouă prin 3.",
+  "check": "Comparat prin forță brută cu cea mai mare familie de drumuri disjuncte. Complexitate: O(n(n+m)).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-conectivitate",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Muchie-conectivitatea unui graf",
+  "extra": true,
+  "source": {
+   "source": "C91",
+   "page": 108
+  },
+  "statement": "Se dă un graf neorientat simplu cu n ≥ 2 vârfuri. Determină k′(G), numărul minim de muchii a căror eliminare face graful neconex.\n\nIntrare:\n```text\n5 6\n1 2\n2 3\n1 3\n3 4\n4 5\n3 5\n```\nIeșire:\n```text\n2\n```",
+  "concepts": [
+   "14",
+   "12",
+   "05"
+  ],
+  "hints": [
+   "Ce desparte două vârfuri fixate s și t cu număr minim de muchii?",
+   "Trebuie încercate toate perechile (s, t)?"
+  ],
+  "approach": "Minimul fluxurilor maxime dintre vârful 1 și fiecare alt vârf.",
+  "steps": [
+   {
+    "text": "Pentru s și t fixate, fluxul maxim cu capacități 1 dă numărul minim de muchii care le separă.",
+    "why": "Teorema lui Menger, varianta neorientată."
+   },
+   {
+    "text": "Fixezi s = 1 și încerci t = 2, …, n.",
+    "why": "După deconectare, vârful 1 este despărțit de cel puțin un vârf t. Deci minimul se atinge la una dintre aceste perechi."
+   },
+   {
+    "text": "Răspunsul este minimul.",
+    "why": "Orice mulțime care separă o pereche deconectează graful."
+   }
+  ],
+  "code": {
+   "file": "curs-conectivitate.cpp",
+   "region": "solutie"
+  },
+  "result": "2: cele două triunghiuri cu vârful comun 3 nu au muchii critice.",
+  "check": "Dacă graful este neconex, rezultatul este 0. Dacă are o muchie critică și este conex, 1. Pentru K₄, 3. Complexitate: n − 1 fluxuri a câte cel mult d(1) măriri, deci O(n·m·d(1)).",
+  "status": "verificat"
+ }
+]

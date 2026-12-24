@@ -28,16 +28,14 @@ export const loadIssues = (s: string) => extra[p(s, 'issues.json')]() as Promise
 
 export function extractRegion(src: string, region: string) {
   const lines = src.split(/\r?\n/)
-  const a = lines.findIndex(l => l.trim() === `-- #region ${region}`)
-  const b = lines.findIndex((l, i) => i > a && l.trim() === '-- #endregion')
+  const a = lines.findIndex(l => /^(--|\/\/|#) #region /.test(l.trim()) && l.trim().split(' #region ')[1] === region)
+  const b = lines.findIndex((l, i) => i > a && /^(--|\/\/|#) #endregion$/.test(l.trim()))
   if (a < 0 || b < 0) throw new Error(`Lipsește regiunea ${region}`)
   return lines.slice(a + 1, b).join('\n').trim()
 }
 
-export const refText = (s: Subject, r: Ref) => {
-  const src = s.sources[r.source]
-  return `[${src.label}, ${src.unit} ${r.page}]`
-}
+export const refLabel = (src: Subject['sources'][string], page: number) => `${src.label}, ${src.files?.[page - 1] ?? `${src.unit} ${page}`}`
+export const refText = (s: Subject, r: Ref) => `[${refLabel(s.sources[r.source], r.page)}]`
 
 export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data?: T; error?: string } {
   const [state, set] = useState<{ data?: T; error?: string; key?: string }>({})

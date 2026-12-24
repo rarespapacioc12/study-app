@@ -1,0 +1,290 @@
+[
+ {
+  "id": "af-l2-brad",
+  "group": "l2",
+  "chapter": "03",
+  "title": "Bradul bipartit",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat simplu cu n vârfuri și m muchii. Prima linie din `brad.in` conține cerința.\n\n- Cerința 1: afișează DA dacă graful este bipartit, NU altfel.\n- Cerința 2: afișează în câte moduri se poate adăuga **o** muchie nouă astfel încât graful să rămână simplu și bipartit.\n\nIntrare:\n```text\n2\n5 5\n1 2\n2 3\n3 4\n4 1\n2 5\n```\nIeșire:\n```text\n1\n```",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Colorează cu două culori printr-o parcurgere.",
+   "Într-o componentă, ce perechi de vârfuri pot fi legate?",
+   "Dar între două componente?"
+  ],
+  "approach": "DFS cu două culori pe fiecare componentă, apoi numărare.",
+  "steps": [
+   {
+    "text": "Colorezi fiecare vecin nevizitat cu 3 - culoarea curentă; dacă un vecin are aceeași culoare, graful nu este bipartit.",
+    "why": "Este testul din teorema König."
+   },
+   {
+    "text": "Pentru o componentă cu a vârfuri roșii și b albastre aduni a·b.",
+    "why": "Colorarea componentei este unică, până la inversare, deci doar perechile de culori diferite sunt permise."
+   },
+   {
+    "text": "Între componente diferite aduni toate perechile: mărimea componentei × vârfurile dinainte.",
+    "why": "Dacă două vârfuri au aceeași culoare, inversezi culorile într-una dintre componente."
+   },
+   {
+    "text": "Scazi m.",
+    "why": "Muchiile existente sunt printre perechile permise."
+   },
+   {
+    "text": "Dacă graful nu este bipartit, răspunsul la cerința 2 este 0.",
+    "why": "Adăugarea unei muchii nu elimină un ciclu impar."
+   }
+  ],
+  "code": {
+   "file": "l2-brad.cpp",
+   "region": "solutie"
+  },
+  "result": "Clasele sunt {1, 3, 5} și {2, 4}: 3·2 - 5 = **1** (muchia 4-5).",
+  "check": "Numerele pot depăși `int`: folosește `long long`. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-testbipartit",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Testul de bipartiție cu BFS",
+  "source": {
+   "source": "C82",
+   "page": 20
+  },
+  "statement": "Aplică testul cu BFS din 1, cu vecinii în ordine crescătoare, pe graful de mai jos. Apoi repetă fără muchia 1-7 [C82:8].\n\n```graf\n1(3,0) 2(0,1.5) 3(2.2,0.8) 4(3.8,0.8) 5(6,1.5) 6(1.2,1.5) 7(3,1.5) 8(4.8,1.5) 9(2.2,2.2) 10(3.8,2.2) 11(3,3)\n1-2 1-3 1-4 1-5 2-6 2-11 3-6 3-7 4-7 4-8 5-8 5-11 6-9 7-9 7-10 8-10 9-11 10-11 1-7*\n```",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Colorezi doar vecini necolorați; pe ceilalți îi verifici.",
+   "Când găsești un conflict, mergi pe tați ca să obții ciclul."
+  ],
+  "approach": "BFS cu două culori.",
+  "steps": [
+   {
+    "text": "i = 1 (roșu): 2, 3, 4, 5, 7 devin verzi.",
+    "why": "Sunt vecinii necolorați."
+   },
+   {
+    "text": "i = 2: 6 și 11 devin roșii; 1 este roșu, bine.",
+    "why": "2 este verde."
+   },
+   {
+    "text": "i = 3: 1 și 6 sunt roșii, dar 7 este verde, ca 3.",
+    "why": "Muchia 3-7 are capete de aceeași culoare: NU."
+   },
+   {
+    "text": "Fără 1-7, vârful 7 este colorat din 3, cu roșu, și nu apare niciun conflict.",
+    "why": "Triunghiul 1, 3, 7 a dispărut."
+   }
+  ],
+  "code": {
+   "file": "curs-testbipartit.cpp",
+   "region": "solutie"
+  },
+  "result": "Cu 1-7: nu este bipartit, dovadă ciclul [1, 3, 7, 1]. Fără 1-7: $V_1=\\{1,6,7,8,11\\}$, $V_2=\\{2,3,4,5,9,10\\}$.",
+  "check": "Pentru NU verifici că ciclul are lungime impară; pentru DA, că fiecare muchie leagă clasele. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-sali",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Numărul minim de săli",
+  "source": {
+   "source": "C82",
+   "page": 12
+  },
+  "statement": "De câte săli este nevoie, minimum, pentru programarea într-o zi a conferințelor: 1: (1,4), 2: (2,3), 3: (2,5), 4: (6,8), 5: (3,8), 6: (6,7)? Dă și o repartizare. (Problema apare și în [C11:31].)",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Desenează graful: muchie = intervalele se intersectează.",
+   "Pentru minim, caută conferințe care se suprapun toate."
+  ],
+  "approach": "Colorarea proprie a grafului de intersecție: culoare = sală.",
+  "steps": [
+   {
+    "text": "Muchiile: 1-2, 1-3, 1-5, 2-3, 3-5, 4-5, 4-6, 5-6.",
+    "why": "Intervalele sunt deschise, deci 2 și 5 nu se intersectează."
+   },
+   {
+    "text": "Cel puțin 3 săli: 1, 2, 3 se suprapun două câte două.",
+    "why": "Formează un triunghi."
+   },
+   {
+    "text": "Parcurgi conferințele după început și folosești o sală liberă, dacă există.",
+    "why": "O sală nouă se deschide doar când toate celelalte sunt ocupate chiar atunci, deci numărul de săli este cel al conferințelor simultane."
+   }
+  ],
+  "code": {
+   "file": "curs-sali.cpp",
+   "region": "solutie"
+  },
+  "result": "3 săli. Cursul dă: {1, 6}, {2, 5}, {3, 4} [C82:14]. Programul poate numerota altfel sălile și poate da altă repartizare corectă.",
+  "check": "În aceeași sală, intervalele sunt disjuncte. Algoritmul pentru intervale are O(n log n) (nu apare în curs).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-registri",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Alocarea regiștrilor",
+  "source": {
+   "source": "C82",
+   "page": 15
+  },
+  "statement": "Variabilele a, b, d, e, f, g sunt vârfuri; o muchie arată că două variabile pot fi simultan active. Câți regiștri sunt necesari, minimum?\n\n```graf\na(1.1,0) b(2.7,0) f(0,0.8) d(3.8,0.9) e(0.7,1.7) g(2.3,1.8)\na-f a-e a-g f-b f-e e-g b-g b-d g-d\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Caută un triunghi.",
+   "Apoi încearcă să colorezi cu exact atâtea culori."
+  ],
+  "approach": "Margine inferioară prin triunghi, apoi o colorare care o atinge.",
+  "steps": [
+   {
+    "text": "a, e, f sunt adiacente două câte două.",
+    "why": "Deci sunt necesare cel puțin 3 culori."
+   },
+   {
+    "text": "Colorezi: {a, d}, {b, e}, {f, g}.",
+    "why": "Nicio muchie nu are ambele capete în aceeași grupă, deci 3 ajung."
+   }
+  ],
+  "code": {
+   "file": "curs-pcolorare.cpp",
+   "region": "solutie"
+  },
+  "result": "3 regiștri.",
+  "check": "Verifici toate cele 9 muchii. Programul încearcă p = 1, 2, 3, … prin backtracking: exponențial în cazul cel mai rău.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-patruculori",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Ajung trei culori pentru orice hartă?",
+  "source": {
+   "source": "C11",
+   "page": 59
+  },
+  "statement": "Orice hartă se poate colora cu patru culori, astfel încât țările cu frontieră comună să aibă culori diferite. Arată, pe exemplul adăugat de noi, că trei nu ajung mereu: o țară 6, înconjurată de cinci țări, fiecare vecină cu următoarea.\n\n```graf\n1(1.5,0) 2(3,1.1) 3(2.4,2.8) 4(0.6,2.8) 5(0,1.1) 6(1.5,1.6)\n1-2 2-3 3-4 4-5 5-1 6-1 6-2 6-3 6-4 6-5\n```",
+  "concepts": [
+   "03",
+   "16"
+  ],
+  "hints": [
+   "Câte culori rămân pentru cele cinci țări din jur?",
+   "Ce lungime are ciclul lor?"
+  ],
+  "approach": "Fixezi culoarea țării din mijloc și te uiți la ciclul din jur.",
+  "steps": [
+   {
+    "text": "Țara 6 este vecină cu toate, deci culoarea ei nu mai apare în jur.",
+    "why": "Colorarea trebuie să fie proprie."
+   },
+   {
+    "text": "Cu 3 culori în total, rămân 2 pentru ciclul 1, 2, 3, 4, 5.",
+    "why": "Un ciclu impar nu este 2-colorabil (teorema König)."
+   },
+   {
+    "text": "Cu 4 culori: 1, 2, 1, 2, 3 în jur și 4 în mijloc.",
+    "why": "Colorarea este proprie, deci minimul este 4."
+   }
+  ],
+  "code": {
+   "file": "curs-pcolorare.cpp",
+   "region": "solutie"
+  },
+  "result": "Sunt necesare exact 4 culori. Trei nu ajung pentru orice hartă; patru ajung mereu (Appel și Haken, 1976) [C11:62].",
+  "check": "Exemplul arată doar că patru sunt uneori necesare. Că patru ajung mereu este o teoremă care nu se demonstrează în curs.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-arbore",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Orice arbore este bipartit",
+  "source": {
+   "source": "C91",
+   "page": 31
+  },
+  "statement": "Demonstrează că orice arbore este bipartit și dă bipartiția pentru arborele din curs.\n\n```tree\n(1 2 (3 6) (4 (7 (9 11) 10) 8) 5)\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Fixează o rădăcină. Între ce niveluri sunt muchiile?"
+  ],
+  "approach": "Colorezi alternativ nivelurile.",
+  "steps": [
+   {
+    "text": "Alegi rădăcina 1 și colorezi vârfurile după paritatea nivelului.",
+    "why": "Fiecare vârf are un singur nivel, deci colorarea este bine definită."
+   },
+   {
+    "text": "Orice muchie leagă un tată de un fiu.",
+    "why": "Nivelurile lor diferă prin 1, deci au parități și culori diferite."
+   }
+  ],
+  "code": {
+   "file": "curs-testbipartit.cpp",
+   "region": "solutie"
+  },
+  "result": "$V_1=\\{1,6,7,8,11\\}$, $V_2=\\{2,3,4,5,9,10\\}$.",
+  "check": "Se potrivește cu teorema König: un arbore nu are cicluri, deci nici cicluri impare. Programul confirmă bipartiția pe acest arbore.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-konig",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Teorema König: completează demonstrația",
+  "source": {
+   "source": "C91",
+   "page": 34
+  },
+  "statement": "G este conex și toate ciclurile lui elementare sunt pare. Colorăm propriu cu 2 culori un arbore parțial T. Completează: „Orice altă muchie uv din graf are extremitățile colorate diferit, deoarece…”. Demonstrează apoi și implicația inversă: un graf bipartit nu are cicluri impare.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Ce formează uv împreună cu lanțul din T dintre u și v?",
+   "Ce paritate are lanțul, dacă ciclul este par?"
+  ],
+  "approach": "Legi culorile capetelor de paritatea lanțului din arbore.",
+  "steps": [
+   {
+    "text": "Lanțul din T de la u la v, împreună cu uv, este un ciclu elementar.",
+    "why": "În arbore există un singur lanț între u și v și nu conține muchia uv."
+   },
+   {
+    "text": "Ciclul are lungime pară, deci lanțul are lungime impară.",
+    "why": "Lanțul are cu o muchie mai puțin."
+   },
+   {
+    "text": "Culorile alternează pe lanț, deci u și v au culori diferite.",
+    "why": "După un număr impar de schimbări ajungi la cealaltă culoare."
+   },
+   {
+    "text": "Invers: pe un ciclu $[v_1,\\dots,v_k,v_1]$ dintr-un graf bipartit culorile alternează.",
+    "why": "După k muchii te întorci la culoarea lui $v_1$, deci k este par."
+   }
+  ],
+  "result": "uv închide cu lanțul din T un ciclu elementar par, deci u și v sunt pe niveluri de paritate diferită [C91:35].",
+  "check": "Dacă G nu este conex, repeți pentru fiecare componentă. Verifică pe arborele din curs: 4-11 este permisă (lanț de lungime 3), 4-9 nu (lungime 2).",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ }
+]

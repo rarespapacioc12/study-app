@@ -1,0 +1,542 @@
+[
+ {
+  "id": "af-curs-aparitii",
+  "group": "curs",
+  "chapter": "17",
+  "title": "De câte ori apare tiparul?",
+  "source": {
+   "source": "C121",
+   "page": 3
+  },
+  "statement": "Se dau S și P. Afișează toate pozițiile pe care apare P în S (aparițiile se pot suprapune) și un număr maxim de apariții disjuncte. Exemplu: S = `GTCTCTGATCTA`, P = `TCT`.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Două apariții pe pozițiile p < r sunt disjuncte dacă r ≥ p + m.",
+   "Pentru disjuncte, alege mereu apariția care se termină prima."
+  ],
+  "approach": "Găsești toate aparițiile, apoi alegi greedy.",
+  "steps": [
+   {
+    "text": "Găsește toate pozițiile: 1, 3, 8.",
+    "why": "Căutarea cu vectorul prefix continuă și după o potrivire, deci vede și suprapunerile."
+   },
+   {
+    "text": "Alege 1. Sari peste 3, fiindcă 3 < 1 + 3. Alege 8.",
+    "why": "Alegerea celei care se termină prima lasă cel mai mult loc pentru restul."
+   }
+  ],
+  "code": {
+   "file": "curs-aparitii.cpp",
+   "region": "solutie"
+  },
+  "result": "3 apariții: 1, 3, 8; cel mult 2 disjuncte: 1 și 8.",
+  "check": "Verifică direct S[1:3], S[3:5] și S[8:10]. Complexitate O(n + m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-maitipare",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Mai multe tipare",
+  "source": {
+   "source": "C121",
+   "page": 6
+  },
+  "statement": "Se dau un șir S și k tipare. Pentru fiecare tipar, afișează de câte ori apare în S. Exemplu: S = `GTCTCTGATCTA` și tiparele `TCT`, `GA`, `CTA`, `AAA`.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Rezolvă întâi pentru un singur tipar în O(n + m)."
+  ],
+  "approach": "Repeți căutarea liniară pentru fiecare tipar.",
+  "steps": [
+   {
+    "text": "Pentru fiecare tipar calculează vectorul prefix.",
+    "why": "Depinde doar de tipar."
+   },
+   {
+    "text": "Parcurge S o dată și numără potrivirile.",
+    "why": "O parcurgere costă O(n)."
+   }
+  ],
+  "code": {
+   "file": "curs-maitipare.cpp",
+   "region": "solutie"
+  },
+  "result": "`TCT: 3`, `GA: 1`, `CTA: 1`, `AAA: 0`.",
+  "check": "Complexitate O(k·n + suma lungimilor tiparelor). Naiv ar fi O(n · suma lungimilor).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-naiv",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Căutarea naivă pe exemplul din curs",
+  "source": {
+   "source": "C121",
+   "page": 14
+  },
+  "statement": "Caută P = `ACAB` în S = `ACACAACBBACAB` cu algoritmul naiv. Câte comparații de litere se fac la fiecare i și în total?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "La fiecare i te oprești la prima nepotrivire; și ea este o comparație.",
+   "Ultimul i posibil este n − m."
+  ],
+  "approach": "Pentru fiecare i compari P cu S[i:i+m−1] literă cu literă.",
+  "steps": [
+   {
+    "text": "i = 0: A, C, A se potrivesc, B nu. 4 comparații.",
+    "why": "S[3] = C."
+   },
+   {
+    "text": "i = 1: C ≠ A. O comparație.",
+    "why": "Nepotrivire la prima literă."
+   },
+   {
+    "text": "i = 2, …, 8: 4, 1, 2, 3, 1, 1, 1 comparații.",
+    "why": "Te oprești la prima diferență."
+   },
+   {
+    "text": "i = 9: toate cele 4 litere se potrivesc.",
+    "why": "n − m = 13 − 4 = 9, deci este ultima poziție."
+   }
+  ],
+  "code": {
+   "file": "curs-naiv.cpp",
+   "region": "solutie"
+  },
+  "result": "Găsit pe poziția 9, cu 22 de comparații.",
+  "check": "4+1+4+1+2+3+1+1+1+4 = 22. Dacă bucla s-ar opri la n − m − 1, tiparul nu ar fi găsit. Complexitate O(nm).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-defavorabil",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Cazul defavorabil al căutării naive",
+  "source": {
+   "source": "C121",
+   "page": 15
+  },
+  "statement": "Dă un exemplu în care algoritmul naiv face m comparații la fiecare poziție. Câte se fac pentru n = 13, m = 4?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Nepotrivirea trebuie să apară abia la ultima literă a tiparului."
+  ],
+  "approach": "Alegi un tipar și un șir care diferă doar la final.",
+  "steps": [
+   {
+    "text": "Ia P = `AAAB` și S = `AAAAAAAAAAAAB`.",
+    "why": "La fiecare poziție cele trei A se potrivesc, iar diferența apare la a patra literă."
+   },
+   {
+    "text": "Sunt n − m + 1 = 10 poziții, câte 4 comparații.",
+    "why": "La ultima poziție tiparul se potrivește, tot cu 4 comparații."
+   }
+  ],
+  "code": {
+   "file": "curs-naiv.cpp",
+   "region": "solutie"
+  },
+  "result": "40 de comparații; în general m(n − m + 1), adică O(nm).",
+  "check": "Rulează programul naiv pe exemplu: afișează poziția 9 și 40 de comparații.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-optimizare",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Cum evităm întoarcerea în S?",
+  "source": {
+   "source": "C121",
+   "page": 22
+  },
+  "statement": "S = `ACACACAB`, P = `ACACAB`. Potrivirea de la poziția 0 eșuează la i = 5. Cum muți tiparul fără să te întorci în S? Repetă pentru S = `ABACABABBAC` și P = `ABBA`.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Caută cel mai lung sufix al lui S[0:i] care este prefix al lui P.",
+   "Pozițiile deja potrivite nu se mai compară."
+  ],
+  "approach": "La nepotrivire, tiparul se mută la următorul prefix care este și sufix.",
+  "steps": [
+   {
+    "text": "S[0:5] = `ACACAC`. Cel mai lung sufix care este prefix al lui P este `ACAC`, deci q = 4.",
+    "why": "`ACACA` și `ACACAC` nu îndeplinesc condiția."
+   },
+   {
+    "text": "Tiparul se mută pe poziția 2 și continui cu i = 6: A, apoi B.",
+    "why": "Pozițiile 2, …, 5 sunt deja potrivite."
+   },
+   {
+    "text": "La al doilea exemplu, stările după fiecare literă sunt 1, 2, 1, 0, 1, 2, 1, 2, 3, 4, 0.",
+    "why": "La i = 2 (A în loc de B) păstrezi doar `A`; la i = 3 (C) nu rămâne nimic."
+   },
+   {
+    "text": "Starea 4 apare la i = 9, deci tiparul este pe poziția 6.",
+    "why": "9 − 4 + 1 = 6."
+   }
+  ],
+  "code": {
+   "file": "curs-prefix.cpp",
+   "region": "solutie"
+  },
+  "result": "Potriviri pe poziția 2, respectiv 6.",
+  "check": "Indicele i nu scade niciodată, deci fiecare literă din S se citește o dată. Complexitate O(n + m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-sigma",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Calculul lui σ",
+  "source": {
+   "source": "C121",
+   "page": 28
+  },
+  "statement": "Calculează $\\sigma_P(S)$ pentru S = `ABBABAB` și P = `ABA`, apoi P = `BABA`.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Încearcă lungimile de la cea mai mare la cea mai mică.",
+   "Prefixul este al lui P, sufixul este al lui S."
+  ],
+  "approach": "Compari sufixele lui S cu prefixele de aceeași lungime ale lui P.",
+  "steps": [
+   {
+    "text": "P = `ABA`: lungimea 3, sufixul `BAB` ≠ `ABA`. Lungimea 2: `AB` = `AB`.",
+    "why": "Prima lungime care merge, pornind de sus, este maximul."
+   },
+   {
+    "text": "P = `BABA`: lungimea 4, `ABAB` ≠ `BABA`. Lungimea 3: `BAB` = `BAB`.",
+    "why": "La fel."
+   }
+  ],
+  "code": {
+   "file": "curs-automatnaiv.cpp",
+   "region": "solutie"
+  },
+  "result": "2, respectiv 3.",
+  "check": "Funcția `sigma` din program face exact aceste comparații, în O(m²). Dacă nu se potrivește nimic, rezultatul este 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-prefix",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Funcția prefix π și căutarea cu ea",
+  "source": {
+   "source": "C121",
+   "page": 29
+  },
+  "statement": "Calculează π pentru P = `ABABAC`. Apoi scrie un program care calculează π în O(m) și caută P în S în O(n), folosind doar acest vector.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Sufixul trebuie să fie strict.",
+   "Pentru lungimea i pornești de la rezultatul pentru i − 1.",
+   "Dacă litera nu se potrivește, încearcă prefixul prefixului: q = π(q)."
+  ],
+  "approach": "Extinzi potrivirea precedentă sau cobori prin π.",
+  "steps": [
+   {
+    "text": "i = 1: 0. i = 2: `AB`, 0. i = 3: `ABA`, prefixul `A`, 1.",
+    "why": "Primul caracter nu are sufix strict nevid."
+   },
+   {
+    "text": "i = 4: `ABAB`, `AB`, 2. i = 5: `ABABA`, `ABA`, 3.",
+    "why": "Fiecare literă nouă continuă potrivirea."
+   },
+   {
+    "text": "i = 6: litera C ≠ P[3] = B. Cobori la π(3) = 1: P[1] = B ≠ C. Cobori la 0: P[0] = A ≠ C. Rezultă 0.",
+    "why": "Candidații sunt exact 3, π(3), π(π(3)), …"
+   },
+   {
+    "text": "Căutarea este aceeași buclă, cu literele lui S. Când q = m, raportezi i − m + 1.",
+    "why": "q este mereu σ(S[0:i])."
+   }
+  ],
+  "code": {
+   "file": "curs-prefix.cpp",
+   "region": "solutie"
+  },
+  "result": "π = 0 0 1 2 3 0. În S = `ABABABAC`, P apare pe poziția 2.",
+  "check": "q crește cu cel mult 1 la fiecare literă, deci scăderile sunt cel mult n în total: O(n + m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-impar",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Automat pentru un număr impar de A la final",
+  "source": {
+   "source": "C121",
+   "page": 34
+  },
+  "statement": "Construiește un automat peste {A, B} care acceptă șirurile terminate cu un număr impar de A. Sunt acceptate `ABBAAA` și `ABBA`?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Câte informații trebuie să ții minte? Doar paritatea.",
+   "Ce se întâmplă la B?"
+  ],
+  "approach": "O stare pentru „număr par de A la final” și una pentru „impar”.",
+  "steps": [
+   {
+    "text": "Starea 0 (inițială): număr par de A la final. Starea 1 (finală): impar.",
+    "why": "Șirul vid are 0 litere A la final, deci par."
+   },
+   {
+    "text": "La A treci în cealaltă stare: δ(0, A) = 1, δ(1, A) = 0.",
+    "why": "Paritatea se schimbă."
+   },
+   {
+    "text": "La B ajungi în 0 din orice stare.",
+    "why": "După B sunt 0 litere A la final."
+   },
+   {
+    "text": "`ABBAAA`: 1, 0, 0, 1, 0, 1. `ABBA`: 1, 0, 0, 1.",
+    "why": "Urmărești tabelul literă cu literă."
+   }
+  ],
+  "code": {
+   "file": "curs-afd.cpp",
+   "region": "solutie"
+  },
+  "result": "Ambele se termină în starea 1, deci sunt acceptate.",
+  "check": "`ABBAAA` se termină cu 3 de A, `ABBA` cu unul: ambele numere impare. Simularea costă O(1) pe literă.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-stare",
+  "group": "curs",
+  "chapter": "17",
+  "title": "stare(ACAC) și stare(BCACAB)",
+  "source": {
+   "source": "C121",
+   "page": 35
+  },
+  "statement": "Pentru automatul din tabel (stare inițială 0, stare finală 4), calculează stare(`ACAC`) și stare(`BCACAB`). Al cui tipar este automatul?\n\n| δ | A | B | C |\n|---|---|---|---|\n| 0 | 1 | 0 | 0 |\n| 1 | 1 | 0 | 2 |\n| 2 | 3 | 0 | 0 |\n| 3 | 1 | 4 | 2 |\n| 4 | 1 | 0 | 0 |",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Pornești din 0 și aplici δ pentru fiecare literă.",
+   "Citește literele de pe drumul 0 → 1 → 2 → 3 → 4."
+  ],
+  "approach": "Simulezi automatul, apoi citești tiparul de pe drumul principal.",
+  "steps": [
+   {
+    "text": "`ACAC`: 0 → 1 → 2 → 3 → 2.",
+    "why": "δ(3, C) = 2: rămâne potrivit `AC`."
+   },
+   {
+    "text": "`BCACAB`: 0 → 0 → 0 → 1 → 2 → 3 → 4.",
+    "why": "Primele două litere nu încep tiparul."
+   },
+   {
+    "text": "Drumul 0 → 1 → 2 → 3 → 4 are literele A, C, A, B.",
+    "why": "Tranziția de la i la i + 1 este litera P[i]."
+   }
+  ],
+  "code": {
+   "file": "curs-afd.cpp",
+   "region": "solutie"
+  },
+  "result": "2 și 4; automatul este asociat tiparului `ACAB`.",
+  "check": "stare(S) trebuie să fie $\\sigma_P(S)$: `AC` este cel mai lung prefix al lui P la finalul lui `ACAC`.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-cautareautomat",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Căutarea cu automatul, pe hârtie",
+  "source": {
+   "source": "C121",
+   "page": 46
+  },
+  "statement": "Caută P = `ACAB` în S = `ACACAACBBACAB` cu automatul de potrivire. Scrie starea după fiecare literă.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Folosește tabelul automatului pentru `ACAB`.",
+   "Potrivire când starea este 4."
+  ],
+  "approach": "O singură parcurgere a lui S, cu câte o tranziție pe literă.",
+  "steps": [
+   {
+    "text": "După A, C, A: stările 1, 2, 3.",
+    "why": "Tiparul se potrivește până la a patra literă."
+   },
+   {
+    "text": "După C: δ(3, C) = 2. Apoi A: 3, A: 1, C: 2.",
+    "why": "La nepotrivire păstrezi cea mai lungă parte utilă."
+   },
+   {
+    "text": "După B, B: 0, 0. Apoi A, C, A, B: 1, 2, 3, 4.",
+    "why": "B nu continuă nimic din starea 2."
+   },
+   {
+    "text": "Starea 4 la i = 12: poziția 12 − 4 + 1 = 9.",
+    "why": "Potrivirea se termină la i și are lungimea m."
+   }
+  ],
+  "code": {
+   "file": "curs-automat.cpp",
+   "region": "solutie"
+  },
+  "result": "Stările: 1 2 3 2 3 1 2 0 0 1 2 3 4. Potrivire pe poziția 9.",
+  "check": "13 litere, 13 tranziții, față de 22 de comparații la căutarea naivă. Complexitate O(n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-automatnaiv",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Construcția automatului, varianta 1",
+  "source": {
+   "source": "C121",
+   "page": 67
+  },
+  "statement": "Construiește automatul de potrivire al lui P = `ACAB` direct din definiția $\\delta(q,a) = \\sigma(P_{:q}a)$. Ce complexitate are?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Pentru fiecare pereche (q, a) scrie șirul $P_{:q}a$.",
+   "Caută cel mai lung sufix al lui care este prefix al lui P."
+  ],
+  "approach": "Aplici definiția în fiecare celulă a tabelului.",
+  "steps": [
+   {
+    "text": "q = 0: `A` dă 1, `B` și `C` dau 0.",
+    "why": "Doar A începe tiparul."
+   },
+   {
+    "text": "q = 3: `ACAA` dă 1, `ACAB` dă 4, `ACAC` dă 2.",
+    "why": "Sufixele potrivite sunt `A`, `ACAB`, `AC`."
+   },
+   {
+    "text": "q = 4: `ACABA` dă 1, `ACABB` și `ACABC` dau 0.",
+    "why": "Și starea finală are tranziții."
+   }
+  ],
+  "code": {
+   "file": "curs-automatnaiv.cpp",
+   "region": "solutie"
+  },
+  "result": "Liniile tabelului: 1 0 0; 1 0 2; 3 0 0; 1 4 2; 1 0 0.",
+  "check": "O(m) stări × |∑| litere × O(m) lungimi × O(m) comparații = O(m³|∑|).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-automat",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Construcția automatului, varianta 2",
+  "source": {
+   "source": "C121",
+   "page": 73
+  },
+  "statement": "Construiește automatul pentru P = `ACAB` cu varianta rapidă, apoi scrie programul care îl construiește și caută P în S. Ce complexitate au spațiul și timpul?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Linia i este copia liniei q = π(P:i), cu o singură schimbare.",
+   "q pornește de la 0 și rămâne 0 după i = 0.",
+   "Nu uita linia stării finale."
+  ],
+  "approach": "Copiezi linia q, pui i + 1 la coloana P[i], apoi actualizezi q.",
+  "steps": [
+   {
+    "text": "Linia 0: 1 0 0. q = 0.",
+    "why": "Doar P[0] duce în 1; π(P:1) = 0."
+   },
+   {
+    "text": "i = 1: copiezi linia 0, pui 2 la C: 1 0 2. q = δ(0, C) = 0.",
+    "why": "q devine π(P:2)."
+   },
+   {
+    "text": "i = 2: copiezi linia 0, pui 3 la A: 3 0 0. q = δ(0, A) = 1.",
+    "why": "`ACA` are prefixul și sufixul `A`."
+   },
+   {
+    "text": "i = 3: copiezi linia 1, pui 4 la B: 1 4 2. q = δ(1, B) = 0.",
+    "why": "La nepotrivire te porți ca din starea 1."
+   },
+   {
+    "text": "i = 4: copiezi linia 0: 1 0 0.",
+    "why": "În starea finală nu mai există literă de continuat."
+   }
+  ],
+  "code": {
+   "file": "curs-automat.cpp",
+   "region": "solutie"
+  },
+  "result": "Tabelul: 1 0 0; 1 0 2; 3 0 0; 1 4 2; 1 0 0. Căutarea în S = `ACACAACBBACAB` dă poziția 9.",
+  "check": "Compară cu varianta 1. Spațiu și timp O(m·|∑|), apoi O(n) pentru căutare.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-tiparnou",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Automatul pentru ABABAC",
+  "source": {
+   "source": "C121",
+   "page": 73
+  },
+  "statement": "Construiește cu varianta 2 automatul pentru P = `ABABAC` peste {A, B, C}, apoi caută tiparul în S = `ABABABAC`.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Vectorul π este 0 0 1 2 3 0.",
+   "Linia i copiază linia π(P:i)."
+  ],
+  "approach": "Folosești π ca să știi ce linie copiezi.",
+  "steps": [
+   {
+    "text": "Linia 0: 1 0 0. Linia 1 = linia 0 cu B → 2: 1 2 0. Linia 2 = linia 0 cu A → 3: 3 0 0.",
+    "why": "q = 0 pentru i = 1 și i = 2."
+   },
+   {
+    "text": "Linia 3 = linia 1 cu B → 4: 1 4 0. Linia 4 = linia 2 cu A → 5: 5 0 0.",
+    "why": "q = 1, apoi 2."
+   },
+   {
+    "text": "Linia 5 = linia 3 cu C → 6: 1 4 6.",
+    "why": "q = 3; din 5, la B rămân potrivite 4 litere, `ABAB`."
+   },
+   {
+    "text": "Linia 6 = linia 0: 1 0 0.",
+    "why": "π(P:6) = 0."
+   },
+   {
+    "text": "Căutare: 1 2 3 4 5 4 5 6.",
+    "why": "La i = 5, δ(5, B) = 4; la i = 7 ajungi în starea finală."
+   }
+  ],
+  "code": {
+   "file": "curs-automat.cpp",
+   "region": "solutie"
+  },
+  "result": "Potrivire pe poziția 7 − 6 + 1 = 2.",
+  "check": "Programul afișează tabelul și poziția. Verifică și direct: S[2:7] = `ABABAC`.",
+  "status": "verificat"
+ }
+]

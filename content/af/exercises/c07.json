@@ -1,0 +1,669 @@
+[
+ {
+  "id": "af-l3-disjoint",
+  "group": "l3",
+  "chapter": "07",
+  "title": "Mulțimi disjuncte",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `disjoint.in` se dau n și m, apoi m operații `tip x y`. Inițial fiecare număr de la 1 la n este singur în mulțimea lui. Tipul 1 reunește mulțimile lui x și y. Tipul 2 cere să afișezi în `disjoint.out` `DA` dacă x și y sunt în aceeași mulțime, altfel `NU`.\n\nIntrare:\n```text\n4 6\n1 1 2\n1 3 4\n2 1 3\n2 1 2\n1 1 3\n2 1 4\n```\nIeșire:\n```text\nNU\nDA\nDA\n```",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ce informație îți trebuie despre o mulțime ca să o compari cu alta?",
+   "Ține fiecare mulțime ca un arbore; reprezentantul este rădăcina."
+  ],
+  "approach": "Pădure de mulțimi disjuncte, cu reuniune ponderată și compresie de cale.",
+  "steps": [
+   {
+    "text": "Inițial `tata[x] = x` și `h[x] = 0`.",
+    "why": "Fiecare element este rădăcina propriului arbore."
+   },
+   {
+    "text": "La tipul 1 găsești cele două rădăcini. Dacă diferă, o legi pe cea a arborelui mai puțin înalt sub cealaltă.",
+    "why": "Așa înălțimea rămâne cel mult log₂ n."
+   },
+   {
+    "text": "La tipul 2 compari rădăcinile.",
+    "why": "Două elemente sunt în aceeași mulțime exact când au același reprezentant."
+   },
+   {
+    "text": "La căutare, legi vârfurile de pe lanț direct de rădăcină.",
+    "why": "Căutările următoare devin mai scurte."
+   }
+  ],
+  "code": {
+   "file": "l3-disjoint.cpp",
+   "region": "solutie"
+  },
+  "result": "`NU`, `DA`, `DA`.",
+  "check": "Urmărește partiția: {1,2},{3,4}, apoi {1,2,3,4}. Fiecare operație costă cel mult O(log n), deci total O(n + m log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l3-apm",
+  "group": "l3",
+  "chapter": "07",
+  "title": "Arbore parțial de cost minim",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `apm.in` se dau n, m și cele m muchii `x y c` ale unui graf neorientat conex; costurile pot fi negative. În `apm.out` se afișează costul unui arbore parțial de cost minim, numărul muchiilor lui, apoi muchiile, câte una pe linie. Orice soluție optimă este bună.\n\nIntrare:\n```text\n9 14\n1 2 10\n1 3 -11\n2 4 11\n2 5 11\n5 6 13\n3 4 10\n4 6 12\n4 7 5\n3 7 4\n3 8 5\n8 7 5\n8 9 4\n9 7 3\n6 7 11\n```\nIeșire:\n```text\n37\n8\n1 3\n9 7\n3 7\n8 9\n4 7\n1 2\n2 5\n6 7\n```",
+  "concepts": [
+   "07",
+   "08"
+  ],
+  "hints": [
+   "În ce ordine merită să privești muchiile?",
+   "Când este sigur că o muchie închide un ciclu?"
+  ],
+  "approach": "Algoritmul lui Kruskal cu păduri de mulțimi disjuncte.",
+  "steps": [
+   {
+    "text": "Citești muchiile într-o listă și le sortezi crescător după cost.",
+    "why": "Prima muchie care unește două componente este automat cea mai ieftină."
+   },
+   {
+    "text": "Pentru fiecare muchie (x, y) verifici dacă x și y au rădăcini diferite.",
+    "why": "Rădăcini egale înseamnă că muchia ar închide un ciclu."
+   },
+   {
+    "text": "Dacă diferă, reunești mulțimile, aduni costul și reții muchia.",
+    "why": "Muchiile pădurii de mulțimi disjuncte nu sunt muchiile arborelui, deci trebuie reținute separat."
+   },
+   {
+    "text": "Te oprești după n - 1 muchii alese.",
+    "why": "Un arbore cu n vârfuri are exact n - 1 muchii."
+   }
+  ],
+  "code": {
+   "file": "l3-apm.cpp",
+   "region": "solutie"
+  },
+  "result": "Costul 37 și 8 muchii.",
+  "check": "Suma: -11+3+4+4+5+10+11+11 = 37. Muchiile trebuie să lege toate vârfurile. Complexitate O(m log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l3-retrotrees",
+  "group": "l3",
+  "chapter": "07",
+  "title": "Doi arbori de cost minim",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `retrotrees.in` se dau n, m și muchiile `x y c` ale unui graf neorientat conex cu costuri nenegative. În `retrotrees.out` se afișează costul minim al unor muchii care lasă graful cu cel mult două componente conexe.\n\nIntrare:\n```text\n15 15\n4 1 5\n4 2 7\n2 6 13\n6 11 7\n11 13 9\n4 12 11\n14 6 5\n15 14 15\n13 8 10\n5 2 10\n11 10 13\n3 10 14\n7 5 14\n9 4 12\n6 5 8\n```\nIeșire:\n```text\n125\n```",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Câte componente are pădurea lui Kruskal după i muchii alese?",
+   "Este clustering cu k = 2."
+  ],
+  "approach": "Kruskal oprit când au rămas două componente.",
+  "steps": [
+   {
+    "text": "Pornești cu `componente = n` și sortezi muchiile.",
+    "why": "La început toate vârfurile sunt izolate."
+   },
+   {
+    "text": "La fiecare muchie aleasă scazi `componente` cu 1.",
+    "why": "O reuniune unește exact două componente."
+   },
+   {
+    "text": "Te oprești când `componente` ajunge la 2.",
+    "why": "Următoarea muchie aleasă ar fi cea mai scumpă din arbore și nu mai este necesară."
+   }
+  ],
+  "code": {
+   "file": "l3-retrotrees.cpp",
+   "region": "solutie"
+  },
+  "result": "125. Arborele complet are costul 140, iar ultima muchie, (15,14), costă 15.",
+  "check": "Costul este cel al APCM minus muchia lui maximă. Complexitate O(m log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l3-vitale",
+  "group": "l3",
+  "chapter": "07",
+  "title": "Muchii vitale",
+  "source": {
+   "source": "L3",
+   "page": 6
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `vitale.in` se dau n, m și muchiile `x y c` ale unui graf neorientat conex. O muchie este vitală dacă apare în toți arborii parțiali de cost minim. În `vitale.out` se afișează numărul lor, apoi muchiile, cu x < y, în ordine lexicografică.\n\nIntrare:\n```text\n4 5\n1 2 1\n2 3 2\n4 3 1\n1 4 2\n1 3 6\n```\nIeșire:\n```text\n2\n1 2\n3 4\n```",
+  "concepts": [
+   "07",
+   "05"
+  ],
+  "hints": [
+   "Când poate fi înlocuită o muchie cu alta de același cost?",
+   "Procesează împreună muchiile de cost egal.",
+   "În graful componentelor, caută muchiile critice."
+  ],
+  "approach": "Kruskal pe grupuri de cost egal, cu muchii critice în graful componentelor.",
+  "steps": [
+   {
+    "text": "Sortezi muchiile și iei pe rând fiecare grup de același cost.",
+    "why": "Muchiile mai ieftine au fixat deja componentele, indiferent de arborele ales."
+   },
+   {
+    "text": "Construiești un graf ale cărui vârfuri sunt componentele, cu muchiile grupului care unesc componente diferite.",
+    "why": "Muchiile din interiorul unei componente nu apar în niciun APCM."
+   },
+   {
+    "text": "Cu un DFS găsești muchiile critice ale acestui graf: `jos[v] > intrare[u]`.",
+    "why": "Dacă muchia este pe un ciclu, restul ciclului o poate înlocui la același cost. Dacă este critică, nimic nu o poate înlocui."
+   },
+   {
+    "text": "Sari peste muchia spre tată după indice, nu după vârf.",
+    "why": "Între două componente pot exista mai multe muchii de același cost, iar atunci niciuna nu este critică."
+   },
+   {
+    "text": "Reunești componentele, golești doar listele folosite și treci la grupul următor.",
+    "why": "Costul rămâne proporțional cu numărul de muchii din grup."
+   }
+  ],
+  "code": {
+   "file": "l3-vitale.cpp",
+   "region": "solutie"
+  },
+  "result": "Muchiile (1,2) și (3,4).",
+  "check": "Graful are doi APCM de cost 4: {12, 34, 23} și {12, 34, 14}. Comune sunt doar 12 și 34. Complexitate O(m log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l3-esentiale",
+  "group": "l3",
+  "chapter": "07",
+  "title": "Muchii esențiale",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `esentiale.in` se dau n, m, cerința c și muchiile `x y cost` ale unui graf neorientat conex. Pentru c = 1 se afișează în `esentiale.out` costul unui arbore parțial de cost minim. Pentru c = 2 se afișează câte muchii apar în toți arborii parțiali de cost minim.\n\nIntrare:\n```text\n5 7 2\n1 2 3\n3 2 4\n3 4 3\n1 3 2\n2 5 3\n5 4 1\n4 1 4\n```\nIeșire:\n```text\n2\n```",
+  "concepts": [
+   "07",
+   "05"
+  ],
+  "hints": [
+   "Cerința 1 este Kruskal obișnuit.",
+   "Pentru cerința 2 vezi problema muchiilor vitale."
+  ],
+  "approach": "Cerința 1: Kruskal. Cerința 2: muchii critice în graful componentelor, pe grupuri de cost egal.",
+  "steps": [
+   {
+    "text": "Sortezi muchiile după cost.",
+    "why": "Ambele cerințe parcurg muchiile în ordinea lui Kruskal."
+   },
+   {
+    "text": "Pentru c = 1 aduni costurile muchiilor care unesc componente diferite.",
+    "why": "Suma lor este costul APCM."
+   },
+   {
+    "text": "Pentru c = 2 iei grupul de cost 1: (5,4), apoi grupul de cost 2: (1,3).",
+    "why": "Fiecare este singura din grupul ei și unește componente diferite, deci este critică."
+   },
+   {
+    "text": "La costul 3, componentele {1,3}, {4,5} și {2} sunt legate de (1,2), (3,4), (2,5).",
+    "why": "Cele trei muchii formează un ciclu, deci niciuna nu este esențială."
+   }
+  ],
+  "code": {
+   "file": "l3-esentiale.cpp",
+   "region": "solutie"
+  },
+  "result": "Pentru c = 2: 2. Pentru c = 1, pe același graf: 9.",
+  "check": "Graful are trei APCM de cost 9; comune sunt doar (1,3) și (5,4). Complexitate O(m log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-autobuze",
+  "group": "t1",
+  "chapter": "07",
+  "title": "Autobuze: grupuri prin divizibilitate",
+  "source": {
+   "source": "T1",
+   "page": 2
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `autobuze.in` se dau n și n numere naturale nenule, cel mult 10⁷. Două numere sunt legate direct dacă unul îl divide pe celălalt. În `autobuze.out` se afișează numărul de grupuri (componente conexe).\n\nIntrare:\n```text\n7\n3 7 14 12 28 5 15\n```\nIeșire:\n```text\n2\n```",
+  "concepts": [
+   "07",
+   "01"
+  ],
+  "hints": [
+   "Modelează numerele ca vârfuri ale unui graf.",
+   "Nu compara toate perechile: parcurge multiplii fiecărui număr."
+  ],
+  "approach": "Componente conexe cu mulțimi disjuncte, muchiile fiind generate prin multipli.",
+  "steps": [
+   {
+    "text": "Sortezi numerele, elimini valorile egale și marchezi ce valori apar.",
+    "why": "Valorile egale se divid, deci sunt în același grup."
+   },
+   {
+    "text": "Pentru fiecare valoare v parcurgi 2v, 3v, … până la maxim.",
+    "why": "Doar multiplii pot fi legați de v; perechea (divizor, multiplu) se găsește o singură dată."
+   },
+   {
+    "text": "Dacă multiplul apare, reunești cele două mulțimi. La o reuniune reală scazi numărul de grupuri.",
+    "why": "Pornești de la câte un grup pentru fiecare valoare distinctă."
+   }
+  ],
+  "code": {
+   "file": "t1-autobuze.cpp",
+   "region": "solutie"
+  },
+  "result": "2 grupuri: {3, 12, 15, 5} și {7, 14, 28}.",
+  "check": "Pentru valori distincte, numărul de pași este cel mult V/1 + V/2 + … = O(V log V), unde V este maximul, plus o căutare binară pentru fiecare multiplu găsit.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-curcubeu",
+  "group": "t5",
+  "chapter": "07",
+  "title": "Curcubeu: ultima culoare a fiecărei poziții",
+  "source": {
+   "source": "T5",
+   "page": 4
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `curcubeu.in` se dau n, a₁, b₁, c₁, cu valori între 1 și n - 1. Pentru i de la 2 la n - 1: aᵢ = aᵢ₋₁·i mod n, la fel b și c. Operația i vopsește pozițiile dintre min(aᵢ, bᵢ) și max(aᵢ, bᵢ) cu culoarea cᵢ, peste ce era înainte. În `curcubeu.out` se afișează culoarea finală a pozițiilor 1, …, n - 1, câte una pe linie (0 dacă nu a fost vopsită).\n\nIntrare:\n```text\n3 2 2 1\n```\nIeșire:\n```text\n2\n1\n```",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Care operație decide culoarea finală a unei poziții?",
+   "Parcurge operațiile de la ultima la prima.",
+   "Cum sari repede peste pozițiile deja vopsite?"
+  ],
+  "approach": "Operațiile în ordine inversă și o pădure „următoarea poziție liberă”.",
+  "steps": [
+   {
+    "text": "Generezi toate tripletele, cu `long long`.",
+    "why": "Produsul aᵢ₋₁·i poate depăși 32 de biți."
+   },
+   {
+    "text": "Parcurgi operațiile de la n - 1 la 1.",
+    "why": "Prima vopsire întâlnită astfel este cea finală."
+   },
+   {
+    "text": "`urm[x] = x` cât timp x este liberă. După ce o vopsești, `urm[x] = x + 1`.",
+    "why": "Rădăcina lui x este prima poziție liberă de la x în dreapta."
+   },
+   {
+    "text": "Pornești din rădăcina capătului stâng și sari din liber în liber până treci de capătul drept.",
+    "why": "Fiecare poziție este vopsită o singură dată."
+   },
+   {
+    "text": "Poziția n este santinelă, iar căutarea este iterativă.",
+    "why": "Lanțurile pot avea sute de mii de elemente, iar o căutare recursivă depășește stiva."
+   }
+  ],
+  "code": {
+   "file": "t5-curcubeu.cpp",
+   "region": "solutie"
+  },
+  "result": "`2`, `1`: operația 2 vopsește poziția 1 cu 2, operația 1 vopsește poziția 2 cu 1.",
+  "check": "Compară cu simularea directă pentru n mic. Cu compresie de cale, dar fără reuniune ponderată: O(n log n) în total.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-rusuoaica",
+  "group": "t5",
+  "chapter": "07",
+  "title": "Rusuoaica: drumuri vechi și drumuri noi",
+  "source": {
+   "source": "T5",
+   "page": 9
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. În `rusuoaica.in` se dau n orașe, m drumuri existente și costul a al unui drum nou, apoi drumurile `x y c`. Construiești o rețea care leagă toate orașele, de cost minim, folosind drumuri existente (cost c) și drumuri noi între orice orașe (cost a); la costuri egale preferi drumul existent. Drumurile existente nefolosite se vând, fiecare cu câștigul c. În `rusuoaica.out` se afișează costul rețelei minus câștigul din vânzări.\n\nIntrare:\n```text\n7 10 5\n2 1 7\n3 2 2\n4 2 4\n5 2 1\n5 4 2\n6 2 4\n6 4 8\n6 5 8\n7 3 5\n7 6 8\n```\nIeșire:\n```text\n-16\n```\n\n> **Greșeală în material.** Explicația din temă spune că se minimizează direct costul total. Atunci un drum ar trebui păstrat doar dacă 2c ≤ a, iar programul păstrează orice drum util cu c ≤ a. Pentru două orașe, un drum cu c = 4 și a = 5, programul dă 4, deși vânzarea drumului și construirea unuia nou ar da -4 + 5 = 1. Enunțul de mai sus descrie exact ce calculează programul [T5:9].",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ce drumuri existente nu merită niciodată păstrate în rețea?",
+   "După Kruskal pe drumurile cu c ≤ a, câte drumuri noi mai trebuie?"
+  ],
+  "approach": "Kruskal pe drumurile cu c ≤ a, apoi drumuri noi între componentele rămase.",
+  "steps": [
+   {
+    "text": "Pornești cu totalul -Σc.",
+    "why": "Presupui că vinzi toate drumurile."
+   },
+   {
+    "text": "Păstrezi în listă doar drumurile cu c ≤ a și le sortezi.",
+    "why": "Un drum mai scump decât a poate fi înlocuit cu unul nou."
+   },
+   {
+    "text": "Pentru fiecare drum ales de Kruskal aduni 2c.",
+    "why": "Pierzi câștigul c din vânzare și plătești costul c."
+   },
+   {
+    "text": "Aduni (componente - 1)·a.",
+    "why": "Atâtea drumuri noi sunt necesare ca să legi componentele."
+   }
+  ],
+  "code": {
+   "file": "t5-rusuoaica.cpp",
+   "region": "solutie"
+  },
+  "result": "-16: suma este 49, Kruskal alege 1+2+2+4+5 = 14 și rămân 2 componente, deci -49 + 28 + 5.",
+  "check": "Reia calculul de mână pe exemplu. Complexitate O(m log m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-arborepartial",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Un arbore parțial oarecare",
+  "source": {
+   "source": "C31",
+   "page": 8
+  },
+  "statement": "Ce complexitate are determinarea unui arbore parțial (fără costuri) al unui graf conex? Scrie programul: se citesc n, m și muchiile, se afișează muchiile arborelui ca perechi `tată fiu`.\n\nExemplu, pe graful din curs fără costuri:\n\nIntrare:\n```text\n6 9\n4 6\n2 4\n2 6\n3 5\n3 6\n2 5\n1 3\n1 2\n5 6\n```\nIeșire:\n```text\n1 2\n1 3\n2 4\n3 5\n3 6\n```",
+  "concepts": [
+   "07",
+   "02"
+  ],
+  "hints": [
+   "Ce structură lasă în urmă o parcurgere?"
+  ],
+  "approach": "Arborele asociat unei parcurgeri este arbore parțial.",
+  "steps": [
+   {
+    "text": "Rulezi BFS din vârful 1 și reții `tata[v]` la descoperirea lui v.",
+    "why": "Fiecare vârf în afară de 1 are exact un tată, deci n - 1 muchii."
+   },
+   {
+    "text": "Afișezi (tata[v], v) pentru v ≠ 1.",
+    "why": "Toate vârfurile sunt legate de 1, deci graful obținut este conex. Conex cu n - 1 muchii înseamnă arbore."
+   }
+  ],
+  "code": {
+   "file": "curs-arborepartial.cpp",
+   "region": "solutie"
+  },
+  "result": "O(n+m), iar pe exemplu muchiile 1-2, 1-3, 2-4, 3-5, 3-6.",
+  "check": "Numără: 5 muchii pentru 6 vârfuri, toate vârfurile atinse. Alte ordini ale vecinilor dau alți arbori corecți.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-operatii",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Câte operații face Kruskal?",
+  "source": {
+   "source": "C31",
+   "page": 69
+  },
+  "statement": "De câte ori se execută fiecare operație în algoritmul lui Kruskal: `Initializare`, `Reprez` (în condiția `if`) și `Reuneste`? Calculează numerele pe graful din curs, cu STOP după n - 1 muchii alese.\n\n```graf\n1(1.3,0) 2(0,1.6) 5(2,1.1) 3(4,1.4) 4(1,3.1) 6(3.8,3.1) 1-2:15 1-3:11 2-5:10 3-5:8 2-6:5 5-6:20 3-6:9 2-4:3 4-6:2\n```",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Câte muchii sunt analizate până la STOP?",
+   "Câte reuniuni duc de la n componente la una?"
+  ],
+  "approach": "Numeri apelurile din pseudocod.",
+  "steps": [
+   {
+    "text": "`Initializare`: n = 6.",
+    "why": "Câte una pentru fiecare vârf."
+   },
+   {
+    "text": "`Reprez`: de două ori pentru fiecare muchie analizată. Se analizează 7 muchii, deci 14.",
+    "why": "Costurile sunt 2, 3, 5, 8, 9, 10, 11; după muchia de cost 11 avem STOP. În cel mai rău caz sunt 2m."
+   },
+   {
+    "text": "`Reuneste`: n - 1 = 5.",
+    "why": "Fiecare reuniune scade cu 1 numărul de componente."
+   },
+   {
+    "text": "Aduni costurile celor două variante de structură.",
+    "why": "Cu vector: O(n) + O(m) + O(n²). Cu păduri: O(n) + O(m log n) + O(n log n). La ambele se adaugă sortarea, O(m log n)."
+   }
+  ],
+  "code": {
+   "file": "curs-operatii.cpp",
+   "region": "solutie"
+  },
+  "result": "6, 14 și 5.",
+  "check": "Programul numără apelurile. Total: O(m log n + n²) cu vector, O(m log n) cu păduri. `Reprez` se apelează și în interiorul lui `Reuneste`, dar asta adaugă doar 2(n - 1) apeluri.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-kruskalvector",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Kruskal pe hârtie, cu vector de reprezentanți",
+  "source": {
+   "source": "C31",
+   "page": 79
+  },
+  "statement": "Aplică algoritmul lui Kruskal pe graful din curs. Pentru fiecare muchie analizată scrie dacă este aleasă și vectorul `r` după pas. La `Reuneste(u, v)`, componenta lui v primește reprezentantul lui u.\n\n```graf\n1(1.3,0) 2(0,1.6) 5(2,1.1) 3(4,1.4) 4(1,3.1) 6(3.8,3.1) 1-2:15 1-3:11 2-5:10 3-5:8 2-6:5 5-6:20 3-6:9 2-4:3 4-6:2\n```",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Scrie întâi lista muchiilor în ordinea costului.",
+   "La reuniune schimbi toate pozițiile egale cu r[v], nu doar poziția v."
+  ],
+  "approach": "Sortezi, compari reprezentanții, actualizezi r.",
+  "steps": [
+   {
+    "text": "Ordinea: (4,6), (2,4), (2,6), (3,5), (3,6), (2,5), (1,3), (1,2), (5,6).",
+    "why": "Costurile sunt 2, 3, 5, 8, 9, 10, 11, 15, 20."
+   },
+   {
+    "text": "(4,6): r = [1,2,3,4,5,4]. (2,4): r = [1,2,3,2,5,2].",
+    "why": "La al doilea pas se schimbă ambele poziții egale cu 4."
+   },
+   {
+    "text": "(2,6): r(2) = r(6), nu se alege.",
+    "why": "Ar închide ciclul 2, 4, 6."
+   },
+   {
+    "text": "(3,5): r = [1,2,3,2,3,2]. (3,6): r = [1,3,3,3,3,3].",
+    "why": "Componenta {2,4,6} primește reprezentantul 3."
+   },
+   {
+    "text": "(2,5): nu se alege. (1,3): r = [1,1,1,1,1,1], STOP.",
+    "why": "Au fost alese 5 = n - 1 muchii."
+   }
+  ],
+  "code": {
+   "file": "curs-kruskalvector.cpp",
+   "region": "solutie"
+  },
+  "result": "Muchiile (4,6), (2,4), (3,5), (3,6), (1,3), cost 33.",
+  "check": "Suma 2+3+8+9+11 = 33; la final toate valorile din r sunt egale. Complexitate O(m log n + n²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-compresie",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Compresia de cale pe un arbore",
+  "source": {
+   "source": "C41",
+   "page": 10
+  },
+  "statement": "Pentru arborele de mai jos (h[1] = 3), ce întoarce `Reprez(9)` cu compresie de cale și cum arată arborele după apel? Cât este h[1]?\n\n```tree\n(1 4 (7 8) (3 5 (2 9 10)))\n```",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Care vârfuri sunt pe lanțul de la 9 la rădăcină?",
+   "Vârfurile din afara lanțului își schimbă tatăl?"
+  ],
+  "approach": "Urci până la rădăcină, apoi legi de ea vârfurile de pe lanț.",
+  "steps": [
+   {
+    "text": "Lanțul este 9, 2, 3, 1.",
+    "why": "tata[9] = 2, tata[2] = 3, tata[3] = 1, iar 1 este rădăcina."
+   },
+   {
+    "text": "9 și 2 devin fii ai lui 1; 3 era deja.",
+    "why": "La întoarcerea din recursie, fiecare vârf primește ca tată rădăcina."
+   },
+   {
+    "text": "10 rămâne fiul lui 2, 5 rămâne fiul lui 3.",
+    "why": "Nu sunt pe lanț, deci nu sunt atinse."
+   },
+   {
+    "text": "h[1] rămâne 3.",
+    "why": "Compresia nu actualizează h, deși înălțimea reală este acum 2."
+   }
+  ],
+  "code": {
+   "file": "curs-compresie.cpp",
+   "region": "solutie"
+  },
+  "result": "Întoarce 1. Noul vector este tata = [0, 1, 1, 1, 3, 0, 1, 7, 1, 2] (vârful 6 nu apare în arbore).\n\n```tree\n(1 4 (7 8) (3 5) (2 10) 9)\n```",
+  "check": "După apel, orice vârf de pe lanț are tata = 1. Cost: lungimea lanțului.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-kruskalpadure",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Kruskal pe hârtie, cu păduri disjuncte",
+  "source": {
+   "source": "C41",
+   "page": 14
+  },
+  "statement": "Aplică Kruskal pe graful din curs, cu reuniune ponderată și compresie de cale. Scrie `tata` și `h` după fiecare muchie. La înălțimi egale, rădăcina lui u se leagă sub rădăcina lui v, ca în curs. Cum arată pădurea după (4,6), după (1,2) și după (5,10)?\n\n```graf\n3(0,0) 1(0,1) 2(1.6,1) 8(2.9,1.5) 4(0,2) 6(1.6,2) 7(0,3) 10(2.1,3) 9(1.3,4) 5(3,4) 1-3:11 2-3:23 1-2:22 1-4:15 2-8:4 2-6:7 6-8:12 4-6:20 4-7:1 6-7:35 6-10:5 9-10:40 5-10:24 5-9:10\n```",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "La (4,6) compară h[7] cu h[10].",
+   "La (1,2) nu se alege muchia, dar `Reprez` modifică vectorul tata."
+  ],
+  "approach": "Urmezi codul: `Reprez` pentru ambele capete, apoi `Reuneste`.",
+  "steps": [
+   {
+    "text": "(4,7), (2,8), (6,10): tata[4]=7, tata[2]=8, tata[6]=10; h[7]=h[8]=h[10]=1.",
+    "why": "Vârfuri izolate, deci înălțimi egale."
+   },
+   {
+    "text": "(2,6): rădăcinile 8 și 10, tata[8]=10, h[10]=2.",
+    "why": "Înălțimile erau egale cu 1. Pe slide apare greșit h[10] = 1."
+   },
+   {
+    "text": "(5,9), (1,3): tata[5]=9, tata[1]=3. (6,8) nu se alege.",
+    "why": "6 și 8 au rădăcina 10."
+   },
+   {
+    "text": "(1,4): tata[3]=7, h[7]=2. (4,6): h[7]=h[10]=2, deci tata[7]=10, h[10]=3.",
+    "why": "Din nou înălțimi egale."
+   },
+   {
+    "text": "(1,2): `Reprez(1)` face tata[1]=tata[3]=10, `Reprez(2)` face tata[2]=10. Muchia nu se alege.",
+    "why": "Lanțul lui 1 era 1, 3, 7, 10. Vectorul h nu se schimbă."
+   },
+   {
+    "text": "(2,3) nu se alege. (5,10): h[9]=1 < h[10]=3, deci tata[9]=10. STOP.",
+    "why": "Au fost alese 9 muchii."
+   }
+  ],
+  "code": {
+   "file": "curs-kruskalpadure.cpp",
+   "region": "solutie"
+  },
+  "result": "Cost 97. La final tata = [10,10,10,7,9,10,10,10,10,0], h = [0,0,1,0,0,0,2,1,1,3].\n\n```tree\n(10 1 2 3 6 (7 4) 8 (9 5))\n```",
+  "check": "Suma 1+4+5+7+10+11+15+20+24 = 97. Muchiile pădurii nu sunt muchiile APCM. Complexitate O(m log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-inaltime",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Înălțimea la reuniunea ponderată",
+  "source": {
+   "source": "C31",
+   "page": 106
+  },
+  "statement": "Arată că, la reuniunea ponderată după înălțime (fără compresie), un arbore de înălțime h are cel puțin 2ʰ vârfuri. Dă apoi un șir de reuniuni pe 8 vârfuri care ajunge la înălțimea 3.\n\nProgramul citește n, m și m reuniuni `u v`; afișează vectorul tata, apoi pentru fiecare rădăcină: rădăcina, înălțimea, numărul de vârfuri.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Folosește inducția după h.",
+   "Când crește înălțimea la o reuniune?"
+  ],
+  "approach": "Inducție: înălțimea crește doar când se unesc doi arbori de aceeași înălțime.",
+  "steps": [
+   {
+    "text": "h = 0: un singur vârf, adică 2⁰.",
+    "why": "Este arborele inițial."
+   },
+   {
+    "text": "Pas de inducție: un arbore ajunge la înălțimea h numai prin unirea a doi arbori de înălțime h - 1.",
+    "why": "Dacă înălțimile diferă, maximul rămâne neschimbat."
+   },
+   {
+    "text": "Fiecare are cel puțin 2ʰ⁻¹ vârfuri, deci împreună cel puțin 2ʰ.",
+    "why": "Reuniunile ulterioare fără creșterea înălțimii doar adaugă vârfuri."
+   },
+   {
+    "text": "Exemplu: (1,2), (3,4), (5,6), (7,8), apoi (2,4), (6,8), apoi (4,8).",
+    "why": "La fiecare rundă se unesc arbori de înălțimi egale."
+   }
+  ],
+  "code": {
+   "file": "curs-inaltime.cpp",
+   "region": "solutie"
+  },
+  "result": "Un singur arbore, cu rădăcina 8, înălțimea 3 și 8 vârfuri.",
+  "check": "8 = 2³, deci limita este atinsă. Consecință: h ≤ log₂ n, iar `Reprez` este O(log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-clustering",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Clustering cu separare maximă",
+  "source": {
+   "source": "C31",
+   "page": 127
+  },
+  "statement": "Date n cuvinte și k (2 ≤ k ≤ n), determină un k-clustering cu grad de separare maxim, pentru distanța de editare. Se citesc n, k și cuvintele; se afișează gradul de separare, apoi clasele, câte una pe linie.\n\nIntrare:\n```text\n10 3\ncare case ana apa este arbore martian partial sinonim minim\n```\nIeșire:\n```text\n4\ncare case ana apa este arbore\nmartian partial\nsinonim minim\n```",
+  "concepts": [
+   "07",
+   "18"
+  ],
+  "hints": [
+   "Vezi cuvintele ca vârfuri ale unui graf complet.",
+   "După câte muchii alese de Kruskal rămân k componente?"
+  ],
+  "approach": "Primii n - k pași din Kruskal pe graful complet al distanțelor.",
+  "steps": [
+   {
+    "text": "Calculezi distanța de editare pentru fiecare pereche.",
+    "why": "Este costul muchiei dintre cele două cuvinte."
+   },
+   {
+    "text": "Sortezi perechile și reunești clasele cât timp sunt mai mult de k.",
+    "why": "La fiecare pas se unesc cele mai apropiate obiecte din clase diferite."
+   },
+   {
+    "text": "Următoarea muchie care unește clase diferite dă gradul de separare.",
+    "why": "Este cea mai mică distanță dintre două clase."
+   }
+  ],
+  "code": {
+   "file": "curs-clustering.cpp",
+   "region": "solutie"
+  },
+  "result": "Gradul de separare 4. Distanțele dintre clase sunt 4, 5 și 5.",
+  "check": "La distanța 4 există două variante, (care, arbore) și (ana, minim); clasele diferă, dar separarea este tot 4. Pe graful complet, sortarea costă O(n² log n), plus calculul distanțelor.",
+  "status": "verificat"
+ }
+]

@@ -9,10 +9,12 @@ export const Subject = z.strictObject({
   title: z.string(),
   short: z.string(),
   language: z.string(),
+  runner: z.string(),
   order: z.number(),
   accent: z.string().regex(/^#[0-9a-f]{6}$/),
   sources: z.record(z.string(), z.strictObject({
-    label: z.string(), unit: z.enum(['slide', 'pag.']), pages: z.number().int().positive(), title: z.string(),
+    label: z.string(), unit: z.enum(['slide', 'pag.', 'fișier']), pages: z.number().int().positive(), title: z.string(),
+    files: z.array(z.string()).optional(), // pentru programe: „pagina” n este al n-lea fișier
   })),
   chapters: z.array(z.strictObject({
     id: z.string().regex(/^\d\d$/),
@@ -68,8 +70,9 @@ export const Issue = z.strictObject({
   ref: Ref, chapter: z.string(), problem: z.string(), fix: z.string(), confirmed: z.enum(['rulat', 'raționament']),
 })
 
-/** Verificare automată a unei întrebări în GHCi: expresia trebuie să dea exact rezultatul sau să fie respinsă. */
+/** Verificare automată a unei întrebări: expresia (GHCi, Python sau instrucțiuni C++) trebuie să dea exact rezultatul sau să fie respinsă. */
 export const Check = z.strictObject({
+  lang: z.enum(['python', 'cpp']).optional(),
   decl: z.string().optional(), expr: z.string(), expect: z.string().optional(), error: z.string().optional(),
 }).refine(c => (c.expect === undefined) !== (c.error === undefined), 'expect sau error')
 

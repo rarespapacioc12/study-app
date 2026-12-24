@@ -1,0 +1,814 @@
+[
+ {
+  "id": "af-l1-bfs",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Distanțe minime cu BFS",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf orientat cu n vârfuri și m arce și un vârf de pornire s. Afișează, pentru fiecare vârf de la 1 la n, numărul minim de arce ale unui drum de la s la el, sau -1 dacă nu este accesibil. Prima linie: n, m, s; apoi arcele. Pot apărea bucle.\n\nIntrare:\n```text\n5 7 2\n1 2\n2 1\n2 2\n3 2\n2 5\n5 3\n4 5\n```\nIeșire:\n```text\n1 0 2 -1 1\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce structură de date păstrează ordinea descoperirii?",
+   "Folosește -1 și ca marcaj „nevizitat”."
+  ],
+  "approach": "BFS din s, cu liste de adiacență.",
+  "steps": [
+   {
+    "text": "Pui s în coadă cu distanța 0.",
+    "why": "Este singurul vârf la distanța 0."
+   },
+   {
+    "text": "Scoți u și, pentru fiecare vecin cu distanța -1, pui d[u]+1 și îl adaugi în coadă.",
+    "why": "Vârfurile ies în ordinea distanței, deci prima descoperire este cea mai scurtă."
+   },
+   {
+    "text": "Afișezi vectorul de distanțe.",
+    "why": "Vârfurile nedescoperite au rămas cu -1."
+   }
+  ],
+  "code": {
+   "file": "l1-bfs.cpp",
+   "region": "solutie"
+  },
+  "result": "`1 0 2 -1 1`: 3 este la distanța 2 (prin 5), iar în 4 nu intră niciun arc.",
+  "check": "Distanțele vecinilor verifică d[v] ≤ d[u]+1 pentru orice arc (u,v). Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l1-dfs",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Numărul de componente conexe",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu n vârfuri și m muchii. Afișează numărul componentelor conexe.\n\nIntrare:\n```text\n6 3\n1 2\n1 4\n3 5\n```\nIeșire:\n```text\n3\n```",
+  "concepts": [
+   "02",
+   "01"
+  ],
+  "hints": [
+   "Ce vizitează un singur DFS?"
+  ],
+  "approach": "Fiecare pornire a parcurgerii dintr-un vârf nevizitat descoperă o componentă.",
+  "steps": [
+   {
+    "text": "Adaugi fiecare muchie în ambele liste.",
+    "why": "Graful este neorientat."
+   },
+   {
+    "text": "Pentru i de la 1 la n, dacă i este nevizitat, crești contorul și pornești DFS din i.",
+    "why": "DFS vizitează exact componenta lui i, deci fiecare componentă este numărată o singură dată."
+   }
+  ],
+  "code": {
+   "file": "l1-dfs.cpp",
+   "region": "solutie"
+  },
+  "result": "3 componente: {1, 2, 4}, {3, 5}, {6}.",
+  "check": "Un vârf izolat este o componentă. O(n+m). Pentru lanțuri foarte lungi, recursivitatea poate depăși stiva; atunci folosești BFS.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l1-amici2",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Câți pași de dublare",
+  "source": {
+   "source": "L1",
+   "page": 1
+  },
+  "statement": "Enunț reconstruit din program; exemplul de test lipsește din materiale, deci exemplul de mai jos este al nostru. Se dau t teste. Fiecare conține un graf neorientat cu n vârfuri și m muchii. Fie D cea mai mare distanță de la vârful 1 la un vârf accesibil din el. Pentru fiecare test, afișează cel mai mic k cu $2^k - 1 \\ge D$.\n\nO poveste compatibilă cu formula (textul original nu este în materiale): 1 află o veste; în fiecare zi, toți cei care o știu o spun prietenilor, iar peste noapte prietenii prietenilor devin prieteni. După câte zile o știu toți?\n\nIntrare:\n```text\n3\n1 0\n4 3\n1 2\n2 3\n3 4\n5 4\n1 2\n2 3\n3 4\n4 5\n```\nIeșire:\n```text\n0\n2\n3\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "De ce informație despre graf depinde răspunsul?",
+   "Până la ce distanță a ajuns vestea după 1, 2, 3 zile?"
+  ],
+  "approach": "BFS din 1 pentru D, apoi cel mai mic k.",
+  "steps": [
+   {
+    "text": "Rulezi BFS din 1; distanța ultimului vârf scos din coadă este D.",
+    "why": "BFS scoate vârfurile în ordinea distanței."
+   },
+   {
+    "text": "După k zile vestea a ajuns la distanța $1+2+4+\\dots = 2^k-1$.",
+    "why": "În ziua k, un „prieten” este cineva aflat la distanță cel mult $2^{k-1}$ în graful inițial."
+   },
+   {
+    "text": "Crești k până când $2^k-1 \\ge D$.",
+    "why": "Răspunsul este cel mult cam $\\log_2 n$."
+   }
+  ],
+  "code": {
+   "file": "l1-amici2.cpp",
+   "region": "solutie"
+  },
+  "result": "Pentru lanțurile de 1, 4 și 5 vârfuri, D este 0, 3, 4, deci k este 0, 2, 3.",
+  "check": "D = 3 dă 2, iar D = 4 dă 3: acolo se vede că nu este $\\lceil\\log_2 D\\rceil$. O(n+m) pe test. Formula coincide cu simularea poveștii pe grafuri aleatoare.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l1-berarii2",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Din ce vârfuri nu ajungi la o berărie",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf orientat cu n vârfuri și m arce și p vârfuri în care se află berării. Afișează câte vârfuri nu pot ajunge la nicio berărie, apoi aceste vârfuri, în ordine crescătoare, câte unul pe linie. Prima linie: n, m, p; apoi arcele; apoi berăriile.\n\nIntrare:\n```text\n5 5 1\n1 5\n1 3\n4 1\n1 4\n5 4\n5\n```\nIeșire:\n```text\n2\n2\n3\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "O parcurgere din fiecare vârf ar fi prea lentă. Poți porni din berării?",
+   "Ce graf are arcele invers?"
+  ],
+  "approach": "BFS din toate berăriile deodată, pe graful transpus.",
+  "steps": [
+   {
+    "text": "Pentru arcul (x,y) adaugi x în lista lui y.",
+    "why": "În $G^T$ ajungi din berărie exact în vârfurile care pot ajunge la ea în G."
+   },
+   {
+    "text": "Pui toate berăriile în coadă de la început.",
+    "why": "Ne interesează accesul la cel puțin una; o singură parcurgere ajunge."
+   },
+   {
+    "text": "Afișezi vârfurile nevizitate.",
+    "why": "Din ele nu există drum spre nicio berărie."
+   }
+  ],
+  "code": {
+   "file": "l1-berarii2.cpp",
+   "region": "solutie"
+  },
+  "result": "2 vârfuri: 2 (izolat) și 3 (nu are arce care ies).",
+  "check": "Berăriile nu apar niciodată în răspuns. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l1-grarb",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Din graf în arbore",
+  "source": {
+   "source": "L1",
+   "page": 5
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu n vârfuri și m muchii. Afișează, pe două linii, numărul minim de muchii care trebuie eliminate și numărul minim de muchii care trebuie adăugate ca graful să devină arbore.\n\nIntrare:\n```text\n6 5\n1 2\n1 3\n2 4\n1 4\n5 6\n```\nIeșire:\n```text\n1\n1\n```",
+  "concepts": [
+   "02",
+   "07"
+  ],
+  "hints": [
+   "Câte muchii are o pădure cu n vârfuri și c componente?"
+  ],
+  "approach": "Numeri componentele; restul este aritmetică.",
+  "steps": [
+   {
+    "text": "Afli c, numărul componentelor conexe, prin DFS.",
+    "why": "Un arbore este conex și fără cicluri, deci contează componentele și muchiile în plus."
+   },
+   {
+    "text": "Elimini m - (n - c) muchii.",
+    "why": "Din fiecare componentă păstrezi un arbore parțial; împreună au n - c muchii. Restul închid cicluri."
+   },
+   {
+    "text": "Adaugi c - 1 muchii.",
+    "why": "Fiecare muchie nouă unește două componente."
+   }
+  ],
+  "code": {
+   "file": "l1-grarb.cpp",
+   "region": "solutie"
+  },
+  "result": "n = 6, m = 5, c = 2: elimini 5 - 4 = 1 (ciclul 1, 2, 4), adaugi 1.",
+  "check": "După operații sunt m - eliminate + adăugate = n - 1 muchii. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l1-reinvent",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Cea mai mică distanță dintre două vârfuri speciale",
+  "source": {
+   "source": "L1",
+   "page": 6
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu n vârfuri și m muchii și k vârfuri speciale distincte. Afișează distanța minimă dintre două vârfuri speciale diferite. Presupunem că cel puțin două sunt legate printr-un lanț. Prima linie: n, m, k; apoi muchiile; apoi vârfurile speciale.\n\nIntrare:\n```text\n5 6 2\n1 2\n2 3\n2 4\n3 4\n1 4\n3 5\n1 5\n```\nIeșire:\n```text\n3\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Câte un BFS din fiecare vârf special este prea mult. Pot porni toate deodată?",
+   "Reține pentru fiecare vârf din ce sursă a fost atins."
+  ],
+  "approach": "BFS cu mai multe surse; răspunsul apare pe o muchie dintre două zone.",
+  "steps": [
+   {
+    "text": "Pui toate vârfurile speciale în coadă, cu distanța 0 și sursa ele însele.",
+    "why": "Fiecare vârf va aparține celei mai apropiate surse."
+   },
+   {
+    "text": "La un vecin nevizitat, transmiți distanța + 1 și sursa.",
+    "why": "Este BFS obișnuit."
+   },
+   {
+    "text": "La un vecin vizitat din altă sursă, încerci dist[u] + 1 + dist[v].",
+    "why": "Este lungimea unui lanț între două surse diferite."
+   },
+   {
+    "text": "Păstrezi minimul.",
+    "why": "Pe lanțul minim dintre două vârfuri speciale există o muchie care trece dintr-o zonă în alta. Capetele ei sunt cel puțin la fel de aproape de sursele lor, deci suma nu depășește lungimea lanțului."
+   }
+  ],
+  "code": {
+   "file": "l1-reinvent.cpp",
+   "region": "solutie"
+  },
+  "result": "3: de exemplu 1, 2, 3, 5.",
+  "check": "Compară cu Floyd-Warshall pe grafuri mici. O(n+m), indiferent de k.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-alice2",
+  "group": "t1",
+  "chapter": "02",
+  "title": "Salturi într-un șir de litere",
+  "source": {
+   "source": "T1",
+   "page": 1
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un șir de litere mici. Pornești de pe prima poziție și vrei să ajungi pe ultima. Dintr-o mutare treci pe o poziție vecină sau sari la cea mai apropiată apariție, la stânga sau la dreapta, a aceleiași litere. Afișează numărul minim de mutări.\n\nIntrare:\n```text\nadiacrac\n```\nIeșire:\n```text\n3\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Care sunt vârfurile grafului?",
+   "Câte muchii ies dintr-o poziție?"
+  ],
+  "approach": "BFS pe poziții.",
+  "steps": [
+   {
+    "text": "Vârfuri: pozițiile. Muchii: i cu i+1 și fiecare poziție cu apariția precedentă a aceleiași litere.",
+    "why": "Muchiile sunt neorientate, deci apariția următoare rezultă automat."
+   },
+   {
+    "text": "Găsești apariția precedentă cu un vector de 26 de elemente.",
+    "why": "O singură trecere prin șir, O(n)."
+   },
+   {
+    "text": "BFS de la poziția 0.",
+    "why": "Toate mutările costă 1."
+   }
+  ],
+  "code": {
+   "file": "t1-alice2.cpp",
+   "region": "solutie"
+  },
+  "result": "3 mutări: a (poziția 0) → a (3) → c (4) → c (7).",
+  "check": "Pentru un șir de o literă răspunsul este 0. Sunt cel mult 2n muchii, deci O(n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-freakadebunic",
+  "group": "t1",
+  "chapter": "02",
+  "title": "Strămoșii comuni ai trupelor",
+  "source": {
+   "source": "T1",
+   "page": 7
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un arbore cu n vârfuri și rădăcina 1, și k vârfuri în care se află trupe. Afișează câte vârfuri sunt cel mai apropiat strămoș comun (LCA) al unei perechi de trupe diferite, apoi vârfurile, crescător. Un vârf este considerat și strămoș al lui însuși. Intrare: n, k; cele k vârfuri; cele n-1 muchii.\n\nIntrare:\n```text\n7 4\n4 5 6 7\n1 2\n1 3\n1 4\n3 5\n4 6\n6 7\n```\nIeșire:\n```text\n3\n1 4 6\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Când este u LCA pentru două trupe?",
+   "Numără trupele din fiecare subarbore."
+  ],
+  "approach": "Un DFS care calculează trupele din subarbori.",
+  "steps": [
+   {
+    "text": "După vizitarea fiilor, aduni trupele din subarborii lor.",
+    "why": "La ieșirea din u, toți descendenții sunt terminați."
+   },
+   {
+    "text": "Numeri „ramurile” cu trupe: u însuși, dacă are trupă, și fiecare fiu cu cel puțin o trupă în subarbore.",
+    "why": "Două trupe din ramuri diferite au LCA chiar u. Două din același fiu au LCA mai jos."
+   },
+   {
+    "text": "u intră în răspuns dacă are cel puțin 2 ramuri.",
+    "why": "Atunci există o pereche cu LCA-ul u."
+   }
+  ],
+  "code": {
+   "file": "t1-freakadebunic.cpp",
+   "region": "solutie"
+  },
+  "result": "1 (5 și 4), 4 (el însuși și 6), 6 (el însuși și 7).",
+  "check": "Pentru k ≤ 1 răspunsul este 0. O(n), plus sortarea răspunsului.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-sate",
+  "group": "t1",
+  "chapter": "02",
+  "title": "Distanța dintre două sate",
+  "source": {
+   "source": "T1",
+   "page": 9
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. n sate se află de-a lungul unui drum drept. Se dau m informații `a b c`: satul b este la c km **la dreapta** satului a. Afișează distanța dintre satele x și y. Presupunem că informațiile sunt consistente și leagă x de y. Prima linie: n, m, x, y.\n\nIntrare:\n```text\n11 7 1 11\n1 7 10\n4 6 4\n5 7 4\n6 8 5\n2 10 15\n4 11 13\n5 8 8\n```\nIeșire:\n```text\n18\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "O informație se poate folosi și invers. Cu ce semn?"
+  ],
+  "approach": "Parcurgere care propagă poziția față de x.",
+  "steps": [
+   {
+    "text": "Pentru `a b c` adaugi muchia a→b cu +c și b→a cu -c.",
+    "why": "Dacă b este la dreapta lui a, atunci a este la stânga lui b."
+   },
+   {
+    "text": "Pui poz[x] = 0 și parcurgi: poz[v] = poz[u] + c.",
+    "why": "Informațiile sunt consistente, deci poziția nu depinde de drumul ales."
+   },
+   {
+    "text": "Afișezi |poz[y]|.",
+    "why": "Distanța nu are semn."
+   }
+  ],
+  "code": {
+   "file": "t1-sate.cpp",
+   "region": "solutie"
+  },
+  "result": "1→7: 10; 7→5: 6; 5→8: 14; 8→6: 9; 6→4: 5; 4→11: 18.",
+  "check": "Nu este problemă de drum minim: orice drum dă aceeași poziție. O(n+m). Pozițiile sunt `long long`, ca să nu depășească.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-drumuri",
+  "group": "t1",
+  "chapter": "02",
+  "title": "Împarte muchiile în drumuri de lungime 2",
+  "source": {
+   "source": "T1",
+   "page": 5
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat **conex** cu n vârfuri și m muchii. Împarte muchiile în lanțuri de câte două muchii, astfel încât fiecare muchie să fie folosită exact o dată. Dacă nu se poate, afișează 0. Altfel afișează 1, apoi câte o linie `x y z` pentru lanțul x-y-z. Orice soluție corectă este acceptată.\n\nIntrare:\n```text\n3 3\n1 2\n2 3\n3 1\n```\nIeșire:\n```text\n0\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce se întâmplă dacă m este impar?",
+   "La fiecare vârf împerechezi muchiile. Ce faci cu una rămasă?",
+   "Procesează vârfurile de jos în sus în arborele DFS."
+  ],
+  "approach": "DFS; fiecare vârf împerechează muchiile care îi revin și, la nevoie, cere muchia spre tată.",
+  "steps": [
+   {
+    "text": "Dacă m este impar, răspunsul este 0.",
+    "why": "Fiecare lanț folosește două muchii."
+   },
+   {
+    "text": "Fiecare muchie înapoi îi revine vârfului care o explorează primul.",
+    "why": "Așa nu este folosită de două ori; de aceea marcăm muchii, nu doar vârfuri."
+   },
+   {
+    "text": "La terminarea lui u aduni muchiile înapoi care îi revin și muchiile spre fiii care nu și-au folosit-o.",
+    "why": "Fiii sunt deja rezolvați."
+   },
+   {
+    "text": "Dacă numărul este impar, adaugi și muchia spre tată.",
+    "why": "Astfel u rezolvă tot ce are, iar tatăl află că muchia este deja folosită."
+   },
+   {
+    "text": "La rădăcină rămâne un număr par.",
+    "why": "Toate celelalte muchii sunt grupate câte două, iar m este par."
+   }
+  ],
+  "code": {
+   "file": "t1-drumuri.cpp",
+   "region": "solutie"
+  },
+  "result": "0 pentru triunghi (3 muchii). Pentru ciclul 1-2, 2-3, 3-4, 4-1 se pot afișa două lanțuri.",
+  "check": "Fiecare muchie apare exact o dată în lanțuri. Concluzie: la grafuri conexe, împărțirea există dacă și numai dacă m este par. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-reprezentari",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Trei reprezentări ale aceluiași graf",
+  "source": {
+   "source": "C21",
+   "page": 3
+  },
+  "statement": "Ce reprezentări ale grafurilor cunoști? Scrie-le pentru graful de mai jos și spune câtă memorie cere fiecare.\n\n```graf\n1(0,0) 2(1.4,0) 3(2.3,0.7) 4(1.4,1.4) 5(0,1.4)\n1-2 1-5 2-5 2-4 2-3 3-4 4-5\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Una este tabel, una este listă pentru fiecare vârf, una este o singură listă."
+  ],
+  "approach": "Pornești de la lista de muchii și le construiești pe celelalte.",
+  "steps": [
+   {
+    "text": "Lista de muchii: (1,2), (1,5), (2,5), (2,4), (2,3), (3,4), (4,5).",
+    "why": "Fiecare muchie apare o dată: O(m)."
+   },
+   {
+    "text": "Matricea: pentru muchia xy pui 1 în a[x][y] și în a[y][x].",
+    "why": "Graful este neorientat, deci matricea este simetrică: O(n²)."
+   },
+   {
+    "text": "Listele: adaugi y la x și x la y.",
+    "why": "n liste cu 2m elemente în total: O(n+m)."
+   }
+  ],
+  "code": {
+   "file": "curs-reprezentari.cpp",
+   "region": "solutie"
+  },
+  "result": "Liste: 1: 2 5; 2: 1 5 4 3; 3: 2 4; 4: 2 3 5; 5: 1 2 4. În matrice sunt 14 valori de 1.",
+  "check": "Suma lungimilor listelor este 2m = 14. Ordinea vecinilor poate diferi de cea din curs [C21:6].",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-costdfs",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Cât costă un DFS în fiecare reprezentare",
+  "source": {
+   "source": "C21",
+   "page": 8
+  },
+  "statement": "De ce avem mai multe reprezentări? Care este complexitatea parcurgerilor (BFS și DFS [C21:19] [C21:37]) cu matrice, cu liste de adiacență și cu listă de muchii neprelucrată? Verifică numărând elementele citite pe graful cu 5 vârfuri și 7 muchii din curs.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce citești ca să afli toți vecinii unui vârf?",
+   "Înmulțește sau adună peste toate vârfurile."
+  ],
+  "approach": "Costul este suma costurilor „toți vecinii lui u”, câte o dată pentru fiecare vârf.",
+  "steps": [
+   {
+    "text": "Matrice: o linie întreagă pentru fiecare vârf, n·n = 25.",
+    "why": "Citești și zerourile: O(n²)."
+   },
+   {
+    "text": "Liste: doar vecinii, în total 2m = 14.",
+    "why": "Adăugând inițializarea, O(n+m)."
+   },
+   {
+    "text": "Listă de muchii: toată lista pentru fiecare vârf, n·m = 35.",
+    "why": "Vecinii unui vârf pot fi oriunde în listă: O(n·m)."
+   }
+  ],
+  "code": {
+   "file": "curs-costdfs.cpp",
+   "region": "solutie"
+  },
+  "result": "25, 14 și 35 de elemente citite.",
+  "check": "Slide-ul scrie O(m) pentru lista de muchii; nu este corect fără transformarea în liste de adiacență, care duce la O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-transpus",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Graful transpus",
+  "source": {
+   "source": "C21",
+   "page": 9
+  },
+  "statement": "Scrie listele de adiacență ale lui $G^T$.\n\n```graf\n1(0,0) 2(1.3,0) 5(2.6,0) 6(3.9,0) 3(0,1.3) 4(1.3,1.3) 7(2.6,1.3) 8(3.9,1.3)\n1>2 1>3 3>1 3>4 4>1 4>2 2>5 6>5 5>7 7>8 8>6\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Lista lui y în $G^T$ conține vârfurile din care intră arce în y."
+  ],
+  "approach": "Inversezi fiecare arc.",
+  "steps": [
+   {
+    "text": "Pentru fiecare arc (x,y) adaugi x în lista lui y.",
+    "why": "(x,y) din E devine (y,x) în $E^T$."
+   }
+  ],
+  "code": {
+   "file": "curs-transpus.cpp",
+   "region": "solutie"
+  },
+  "result": "1: 3 4; 2: 1 4; 3: 1; 4: 3; 5: 2 6; 6: 8; 7: 5; 8: 7.",
+  "check": "Tot 11 arce, iar $(G^T)^T = G$. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-bfshartie",
+  "group": "curs",
+  "chapter": "02",
+  "title": "BFS pe hârtie",
+  "source": {
+   "source": "C21",
+   "page": 13
+  },
+  "statement": "Scrie pseudocodul BFS [C21:17], apoi execută-l din s pe graful din curs: coada după fiecare pas, distanțele și tații. Vecinii se iau în ordinea: s: w, r; w: s, t, x; t: w, x, u; x: w, t, y; la fel ca în curs.\n\n```graf\nr(0,0) s(1.2,0)* t(2.4,0) u(3.6,0) v(0,1.2) w(1.2,1.2) x(2.4,1.2) y(3.6,1.2)\nr-s r-v s-w w-t w-x t-x t-u x-y u-y\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Scrie distanța lângă fiecare vârf din coadă.",
+   "Un vârf intră în coadă o singură dată."
+  ],
+  "approach": "Simulezi coada.",
+  "steps": [
+   {
+    "text": "Scoți s, adaugi w și r cu distanța 1.",
+    "why": "Sunt vecinii lui s."
+   },
+   {
+    "text": "Scoți w: adaugi t, x (2). Scoți r: adaugi v (2).",
+    "why": "Coada devine t, x, v."
+   },
+   {
+    "text": "Scoți t: adaugi u (3). Scoți x: adaugi y (3).",
+    "why": "x este deja descoperit când scoți t, deci nu se adaugă din nou."
+   },
+   {
+    "text": "Scoți v, u, y fără să mai adaugi nimic.",
+    "why": "y este deja gri când ajungi la u."
+   }
+  ],
+  "code": {
+   "file": "curs-bfshartie.cpp",
+   "region": "solutie"
+  },
+  "result": "Distanțe: s 0; w, r 1; t, x, v 2; u, y 3. Tați: w, r ← s; t, x ← w; v ← r; u ← t; y ← x.",
+  "check": "Valorile din coadă sunt mereu crescătoare și diferă prin cel mult 1. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dfshartie",
+  "group": "curs",
+  "chapter": "02",
+  "title": "DFS pe hârtie, cu timpi",
+  "source": {
+   "source": "C21",
+   "page": 27
+  },
+  "statement": "Scrie pseudocodul DFS cu timpi [C21:35], apoi execută-l pe graful din curs. Vârfurile și vecinii se iau alfabetic. Dă d/f pentru fiecare vârf și tipul fiecărui arc.\n\n```graf\nu(0,0) v(1.4,0) w(2.8,0) x(0,1.5) y(1.4,1.5) z(2.8,1.5)\nu>v u>x v>y y>x x>v w>y w>z z>z\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Contorul crește la intrare și la ieșire.",
+   "Uită-te la culoarea vârfului de destinație când explorezi arcul."
+  ],
+  "approach": "Simulezi recursivitatea și notezi timpii.",
+  "steps": [
+   {
+    "text": "u 1, v 2, y 3, x 4.",
+    "why": "Mergi în adâncime cât există vecini nevizitați."
+   },
+   {
+    "text": "Din x, arcul x>v duce la un vârf gri: înapoi.",
+    "why": "v este încă activ, deci este strămoș."
+   },
+   {
+    "text": "Ieși: x 5, y 6, v 7. Arcul u>x: înainte. Ieși din u: 8.",
+    "why": "x este negru, descoperit după u, deci descendent."
+   },
+   {
+    "text": "Rădăcină nouă: w 9. Arcul w>y: transversal.",
+    "why": "y este negru și descoperit înaintea lui w."
+   },
+   {
+    "text": "z 10, bucla z>z: înapoi; ies z 11, w 12.",
+    "why": "Buclele se consideră arce înapoi."
+   }
+  ],
+  "code": {
+   "file": "curs-dfshartie.cpp",
+   "region": "solutie"
+  },
+  "result": "u 1/8, v 2/7, w 9/12, x 4/5, y 3/6, z 10/11. De arbore: u>v, v>y, y>x, w>z. Înapoi: x>v, z>z. Înainte: u>x. Transversal: w>y.",
+  "check": "Timpii sunt 1, …, 2n, fiecare o dată, iar intervalele nu se intersectează parțial. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-pasul4",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Când repornește DFS?",
+  "source": {
+   "source": "C21",
+   "page": 24
+  },
+  "statement": "Pasul 4 al DFS spune: „Dacă există noduri nevizitate, reluăm pasul 1”. Când se întâmplă? Răspunde pentru grafuri neorientate și pentru grafuri orientate, folosind și exemplul de mai jos, cu pornire din u.\n\n```graf\nu(0,0) v(1.4,0) w(2.8,0) x(0,1.5) y(1.4,1.5) z(2.8,1.5)\nu>v u>x v>y y>x x>v w>y w>z z>z\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce vârfuri vizitează un DFS pornit din u?"
+  ],
+  "approach": "DFS din u vizitează exact vârfurile accesibile din u.",
+  "steps": [
+   {
+    "text": "Neorientat: repornirile apar când graful are mai multe componente conexe.",
+    "why": "Din u ajungi în toată componenta lui și doar în ea."
+   },
+   {
+    "text": "Orientat: repornirea apare când există vârfuri neaccesibile din rădăcinile alese.",
+    "why": "În exemplu, desenul este legat, dar din u nu există drum spre w sau z."
+   }
+  ],
+  "code": {
+   "file": "curs-dfshartie.cpp",
+   "region": "solutie"
+  },
+  "result": "Neorientat: numărul de porniri este numărul componentelor conexe. Orientat: depinde de ordinea rădăcinilor; aici sunt două porniri (u și w).",
+  "check": "Dacă pornești întâi din w, acoperi w, y, x, v, z și mai rămâne u: tot două porniri, dar alți arbori.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-clasificare",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Teorema parantezelor și tipurile de arce",
+  "source": {
+   "source": "C21",
+   "page": 42
+  },
+  "statement": "Pe graful din curs, DFS pornește din s, apoi din t. Vecinii: s: z, w; z: y, w; t: v, u; v: w, s; u: v, t. Calculează timpii, scrie șirul de paranteze și clasifică toate arcele.\n\n```graf\ny(0,0) z(1.5,0) s(3,0) t(4.5,0) x(0,1.5) w(1.5,1.5) v(3,1.5) u(4.5,1.5)\ns>z z>y y>x x>z z>w s>w w>x v>w v>s t>v t>u u>v u>t\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Deschizi o paranteză la intrare și o închizi la ieșire.",
+   "Compară intervalele capetelor."
+  ],
+  "approach": "Timpii dau tipul oricărui arc care nu este de arbore.",
+  "steps": [
+   {
+    "text": "Primul arbore: s 1/10, z 2/9, y 3/6, x 4/5, w 7/8.",
+    "why": "Din s ajungi la z, y, x, w."
+   },
+   {
+    "text": "Al doilea: t 11/16, v 12/13, u 14/15.",
+    "why": "v, w și s sunt deja vizitate când explorezi restul arcelor."
+   },
+   {
+    "text": "x>z: [4,5] este în [2,9]. Înapoi. La fel u>t.",
+    "why": "Destinația este strămoș."
+   },
+   {
+    "text": "s>w: [7,8] este în [1,10], dar w a fost descoperit din z. Înainte.",
+    "why": "Destinația este descendent, însă arcul nu este de arbore."
+   },
+   {
+    "text": "w>x, v>w, v>s, u>v: intervale disjuncte. Transversale.",
+    "why": "Fără relație strămoș-descendent."
+   }
+  ],
+  "code": {
+   "file": "curs-dfshartie.cpp",
+   "region": "solutie"
+  },
+  "result": "`(s (z (y (x x) y) (w w) z) s) (t (v v) (u u) t)`. De arbore: s>z, z>y, y>x, z>w, t>v, t>u; înapoi: x>z, u>t; înainte: s>w; transversale: w>x, v>w, v>s, u>v.",
+  "check": "6 + 2 + 1 + 4 = 13 arce. La un arc transversal, destinația se termină înainte de începutul sursei.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-ciclu",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Muchii înapoi și cicluri în graf neorientat",
+  "source": {
+   "source": "C21",
+   "page": 46
+  },
+  "statement": "Ce categorii de muchii apar la DFS într-un graf neorientat? Ce fel de muchie arată un ciclu [C21:48]? Execută DFS din 1, cu vecinii crescător, pe graful din curs și dă ciclurile găsite.\n\n```graf\n1(1.2,0) 5(0,0.9) 2(2.2,0.9) 6(3.4,1.3) 4(1.5,1.3) 3(2.2,2.5)\n1-2 1-5 2-3 2-4 2-6 3-4 3-5\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Poate rămâne o muchie între două ramuri diferite ale arborelui?",
+   "Muchia spre tată nu se pune la socoteală."
+  ],
+  "approach": "DFS, apoi cauți vecini vizitați care nu sunt tatăl.",
+  "steps": [
+   {
+    "text": "Arborele: 1-2, 2-3, 3-4, 3-5, 2-6.",
+    "why": "Vecinii se iau crescător."
+   },
+   {
+    "text": "Din 4, vecinul 2 este gri și nu este tatăl: muchie înapoi 4-2.",
+    "why": "Închide ciclul 2, 3, 4, 2."
+   },
+   {
+    "text": "Din 5, vecinul 1 este gri: muchie înapoi 5-1.",
+    "why": "Închide ciclul 1, 2, 3, 5, 1."
+   },
+   {
+    "text": "Nu apar muchii înainte sau transversale.",
+    "why": "Un vecin al unui vârf gri este descoperit înainte ca vârful să se termine, deci devine descendent."
+   }
+  ],
+  "code": {
+   "file": "curs-ciclu.cpp",
+   "region": "solutie"
+  },
+  "result": "Doar muchii de arbore și muchii înapoi. Există ciclu dacă și numai dacă apare o muchie înapoi.",
+  "check": "Muchii înapoi = m - (n - c) = 7 - 5 = 2. Pentru „există ciclu?” te poți opri la prima.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-labirint",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Ieșirea din labirint",
+  "source": {
+   "source": "C21",
+   "page": 21
+  },
+  "statement": "Se dă o matrice cu 0 (liber) și -1 (zid), un punct de pornire și unul de ieșire. Din fiecare celulă te poți muta în cele 4 celule vecine libere. Găsește numărul minim de pași și un drum. Exemplul din curs pornește din (0,0) și iese în (0,7).\n\nProgramul citește de la tastatură numărul de linii și de coloane, pornirea, ieșirea, apoi matricea.\n\nIntrare:\n```text\n5 8 0 0 0 7\n0 0 0 0 0 0 -1 0\n0 -1 -1 -1 -1 -1 -1 0\n0 0 0 0 0 0 -1 0\n-1 -1 -1 -1 -1 0 -1 0\n0 0 0 0 -1 0 0 0\n```\nIeșire:\n```text\n15\n0 0\n1 0\n2 0\n… (16 celule)\n0 7\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce sunt vârfurile și muchiile?",
+   "Nu ai nevoie de liste de adiacență: vecinii se calculează."
+  ],
+  "approach": "BFS pe celule (algoritmul lui Lee).",
+  "steps": [
+   {
+    "text": "Celula de pornire are distanța 0; restul, -1.",
+    "why": "Folosim o matrice separată pentru distanțe, ca 0 să nu însemne și „nevizitat”."
+   },
+   {
+    "text": "Pentru celula scoasă încerci cele 4 direcții și sari peste ziduri, margini și celule vizitate.",
+    "why": "Toți pașii costă 1."
+   },
+   {
+    "text": "Reții pentru fiecare celulă din ce celulă ai venit.",
+    "why": "Drumul se reface de la ieșire spre pornire."
+   }
+  ],
+  "code": {
+   "file": "curs-labirint.cpp",
+   "region": "solutie"
+  },
+  "result": "15 pași, ca în curs [C21:22].",
+  "check": "Drumul are 16 celule, două câte două vecine. O(linii · coloane). Dacă ieșirea nu este accesibilă, programul afișează -1.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-cal",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Drumul minim al calului",
+  "source": {
+   "source": "C21",
+   "page": 23
+  },
+  "statement": "Pe o tablă n × n (n ≤ 26), află numărul minim de mutări ale calului între două pătrate, sau -1 dacă nu se poate. Programul citește n și cele două pătrate.\n\nIntrare:\n```text\n8 a1 h8\n```\nIeșire:\n```text\n6\n```",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Câți vecini are un pătrat?"
+  ],
+  "approach": "BFS pe pătrate, cu 8 mutări posibile.",
+  "steps": [
+   {
+    "text": "Vârfuri: pătratele. Muchii: mutările calului.",
+    "why": "Mutările sunt reversibile, deci graful este neorientat."
+   },
+   {
+    "text": "BFS din pătratul de pornire.",
+    "why": "Toate mutările costă 1."
+   }
+  ],
+  "code": {
+   "file": "curs-cal.cpp",
+   "region": "solutie"
+  },
+  "result": "De la a1 la h8: 6 mutări. Din e4 se ajunge într-o mutare în c3, c5, d2, d6, f2, f6, g3, g5, ca în figura din curs.",
+  "check": "Fiecare mutare schimbă culoarea pătratului, deci paritatea răspunsului este dată de culori. Pe tabla 3 × 3, centrul este inaccesibil. O(n²).",
+  "status": "verificat"
+ }
+]

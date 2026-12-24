@@ -3,12 +3,12 @@ import { Loading, Page, useProgress, useSubject } from '../components/ui'
 import { loadExercises, useLoad } from '../lib/content'
 import { plural } from '../lib/text'
 
-const order = (g: string) => g === 'curs' ? 999 : +g.slice(1)
 export default function Exercises() {
   const s = useSubject(), p = useProgress(s.id), [q, setQ] = useSearchParams(), cap = q.get('cap') ?? ''
   const { data, error } = useLoad(() => loadExercises(s.id), [s.id])
   if (!data || !p.marks) return <Loading error={error ?? p.error} />
   const shown = data.filter(e => !cap || e.chapter === cap || e.concepts.includes(cap))
+  const order = (g: string) => g === 'curs' ? 999 : Object.keys(s.sources).indexOf(g.toUpperCase())
   const groups = [...Map.groupBy(shown, e => e.group)].sort((a, b) => order(a[0]) - order(b[0]))
   return <Page title="Exerciții">
     <p className="muted">{plural(shown.filter(e => p.marks!.has(`done:${e.id}`)).length, 'exercițiu rezolvat', 'exerciții rezolvate')} din {shown.length}.</p>

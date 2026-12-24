@@ -4,7 +4,7 @@ import { checkSubject, similar, subjectIds } from '../scripts/content'
 it.each(subjectIds())('conținutul materiei %s este valid', id => {
   const r = checkSubject(id)
   expect(r.errors).toEqual([])
-  expect(r.questions.length).toBeGreaterThan(0)
+  expect(r.questions.length + r.exercises.length).toBeGreaterThan(0)
 })
 it('detectează întrebările aproape identice', () => {
   const [q, r] = checkSubject('pf').questions

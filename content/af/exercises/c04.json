@@ -1,0 +1,593 @@
+[
+ {
+  "id": "af-l2-sortaret",
+  "group": "l2",
+  "chapter": "04",
+  "title": "Sortare topologică (sortaret)",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf orientat aciclic cu $n$ vârfuri și $m$ arce. Afișează o sortare topologică a lui. Prima linie conține $n$ și $m$, următoarele $m$ linii câte un arc `x y` (x trebuie să fie înaintea lui y).\n\n`sortaret.in`\n```text\n9 8\n1 2\n1 3\n3 4\n3 5\n5 9\n4 6\n4 7\n4 8\n```\n`sortaret.out`\n```text\n1 3 5 9 4 8 7 6 2\n```",
+  "concepts": [
+   "04",
+   "02"
+  ],
+  "hints": [
+   "Ce știi despre momentul terminării lui x față de y, dacă există arcul xy?",
+   "Reține vârfurile în ordinea în care se termină."
+  ],
+  "approach": "DF din fiecare vârf nevizitat; ordinea inversă a terminării este o sortare topologică.",
+  "steps": [
+   {
+    "text": "Citește graful în liste de adiacență.",
+    "why": "DF va costa O(n+m)."
+   },
+   {
+    "text": "Pornește DF din fiecare vârf nevizitat.",
+    "why": "Dintr-un singur vârf s-ar putea să nu ajungi peste tot."
+   },
+   {
+    "text": "Adaugă vârful într-un vector după ce ai parcurs toți vecinii lui.",
+    "why": "Atunci toate vârfurile accesibile din el sunt deja terminate."
+   },
+   {
+    "text": "Afișează vectorul de la coadă la cap.",
+    "why": "Pentru orice arc xy, y se termină înaintea lui x."
+   }
+  ],
+  "code": {
+   "file": "l2-sortaret.cpp",
+   "region": "solutie"
+  },
+  "result": "Pe exemplu: `1 3 5 9 4 8 7 6 2`. Sunt corecte și alte ordini, de exemplu `1 2 3 4 5 6 7 8 9`.",
+  "check": "Pentru fiecare arc xy din intrare, x apare înaintea lui y. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l2-c510",
+  "group": "l2",
+  "chapter": "04",
+  "title": "Ordinea literelor (Fox and Names)",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dau $n$ cuvinte din litere mici. Găsește o ordine a celor 26 de litere după care lista este sortată lexicografic. Dacă nu există, afișează `Impossible`. Citirea este de la tastatură, afișarea pe ecran.\n\nIntrare\n```text\n3\nrivest\nshamir\nadleman\n```\nO ieșire corectă este orice permutare a alfabetului în care r este înaintea lui s, iar s înaintea lui a.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Ce informație dau două cuvinte vecine?",
+   "Contează doar prima poziție în care diferă.",
+   "Fiecare informație este un arc între două litere. Ce trebuie să faci cu graful?"
+  ],
+  "approach": "Construiești un graf pe 26 de litere, apoi îl sortezi topologic și detectezi circuitele.",
+  "steps": [
+   {
+    "text": "Pentru fiecare două cuvinte consecutive, găsește prima poziție în care diferă și pune arcul $a[k]\\to b[k]$.",
+    "why": "Literele de după prima diferență nu influențează comparația."
+   },
+   {
+    "text": "Dacă nu diferă și primul este mai lung, afișează `Impossible`.",
+    "why": "Un prefix este mereu înaintea cuvântului mai lung, oricare ar fi alfabetul."
+   },
+   {
+    "text": "DF cu trei stări: nevizitat, în lucru, terminat.",
+    "why": "Un arc către un vârf în lucru închide un circuit."
+   },
+   {
+    "text": "Dacă există circuit, `Impossible`; altfel afișează ordinea inversă a terminării.",
+    "why": "Un circuit înseamnă cerințe contradictorii."
+   }
+  ],
+  "code": {
+   "file": "l2-c510.cpp",
+   "region": "solutie"
+  },
+  "result": "Orice alfabet complet, cu r înaintea lui s și s înaintea lui a. Pentru cuvintele `abc`, `ab` răspunsul este `Impossible`.",
+  "check": "Rescrie cuvintele cu pozițiile literelor din alfabetul găsit și verifică sortarea. Este suficient să compari cuvinte vecine, fiindcă ordinea este tranzitivă. Complexitate O(L), unde L este suma lungimilor, plus o constantă pentru cele 26 de litere.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l2-drumuri",
+  "group": "l2",
+  "chapter": "04",
+  "title": "Vârfuri comparabile cu toate (drumuri)",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf orientat cu $n$ vârfuri și $m$ arce. Afișează câte vârfuri $u$ au proprietatea că, pentru **orice** alt vârf $v$, există drum $u\\to v$ sau drum $v\\to u$, apoi vârfurile, crescător.\n\n`drumuri.in`\n```text\n5 4\n1 2\n3 2\n2 4\n4 5\n```\n`drumuri.out`\n```text\n3\n2 4 5\n```\n\n**Greșeală în material.** Fișierul `drumuri.out` din laborator conține `4` și `1 2 4 5`. Între 1 și 3 nu există drum în niciun sens, deci 1 nu are proprietatea. Mai mult, 1 și 3 au rol identic în graf, așa că nicio cerință nu l-ar putea accepta doar pe 1.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Vârfurile din aceeași componentă tare conexă au același răspuns.",
+   "Numerotează componentele topologic. Componenta $i$ trebuie să fie atinsă de toate cele dinainte și să ajungă în toate cele de după.",
+   "Când ajunge $i$ în toate componentele de după? Uită-te la predecesorii lor direcți."
+  ],
+  "approach": "Kosaraju dă componentele în ordine topologică: 1, …, K. Apoi două treceri liniare verifică fiecare componentă.",
+  "steps": [
+   {
+    "text": "Găsește componentele cu Kosaraju și numerotează-le în ordinea în care apar.",
+    "why": "A doua parcurgere le descoperă în ordine topologică, deci arcele merg de la numere mici la numere mari."
+   },
+   {
+    "text": "Pentru fiecare componentă reține `prevC`, cel mai mare predecesor direct, și `nextC`, cel mai mic succesor direct.",
+    "why": "Acestea sunt singurele informații necesare."
+   },
+   {
+    "text": "Componenta $i$ ajunge în toate cele de după dacă și numai dacă orice $j>i$ are `prevC[j]` cel puțin $i$.",
+    "why": "Dacă are, mergi din $j$ înapoi pe predecesori cu numere tot mai mici, dar cel puțin $i$, până ajungi la $i$. Invers, ultimul arc al unui drum de la $i$ la $j$ pleacă dintr-o componentă cu numărul cel puțin $i$."
+   },
+   {
+    "text": "Simetric, toate cele dinainte ajung în $i$ dacă și numai dacă orice $j<i$ are `nextC[j]` cel mult $i$.",
+    "why": "Același argument, în graful transpus."
+   },
+   {
+    "text": "Ține minimul, respectiv maximul, într-o trecere și afișează vârfurile componentelor bune.",
+    "why": "Evită compararea tuturor perechilor."
+   }
+  ],
+  "code": {
+   "file": "l2-drumuri.cpp",
+   "region": "solutie"
+  },
+  "result": "`3`, apoi `2 4 5`. Vârful 2 este atins din 1 și 3 și ajunge în 4 și 5.",
+  "check": "Pe grafuri mici, calculează accesibilitatea între toate perechile și compară. Programul original folosea cea mai îndepărtată componentă accesibilă; că $j$ ajunge dincolo de $i$ nu înseamnă că ajunge în $i$. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-ctc",
+  "group": "t1",
+  "chapter": "04",
+  "title": "Componente tare conexe (ctc)",
+  "source": {
+   "source": "T1",
+   "page": 4
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf orientat cu $n$ vârfuri și $m$ arce. Afișează numărul componentelor tare conexe, apoi câte o componentă pe linie.\n\n`ctc.in`\n```text\n8 12\n1 2\n2 6\n6 7\n7 6\n3 1\n3 4\n2 3\n4 5\n5 4\n6 5\n5 8\n8 7\n```\n`ctc.out`\n```text\n2\n1 3 2\n6 7 8 5 4\n```",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Ai nevoie de două parcurgeri DF.",
+   "A doua se face în graful transpus. În ce ordine alegi vârfurile de start?"
+  ],
+  "approach": "Algoritmul Kosaraju.",
+  "steps": [
+   {
+    "text": "Construiește $G$ și $G^T$ la citire.",
+    "why": "Fiecare arc xy se adaugă o dată direct și o dată inversat."
+   },
+   {
+    "text": "DF în $G$; reține vârfurile în ordinea terminării.",
+    "why": "Ordinea inversă îți spune din ce componentă să începi."
+   },
+   {
+    "text": "Resetează vizitații. Ia vârfurile de la ultimul terminat la primul și pornește DF în $G^T$ din cele nevizitate.",
+    "why": "Din componenta curentă nu se poate ieși în $G^T$ spre o componentă nevizitată."
+   },
+   {
+    "text": "Fiecare pornire produce o componentă.",
+    "why": "Arborele DF din $G^T$ conține exact vârfurile componentei."
+   }
+  ],
+  "code": {
+   "file": "t1-ctc.cpp",
+   "region": "solutie"
+  },
+  "result": "2 componente: {1, 2, 3} și {4, 5, 6, 7, 8}.",
+  "check": "Oricare două vârfuri din aceeași componentă au drum în ambele sensuri: 1→2→3→1 și 4→5→8→7→6→5→4. Ordinea componentelor și a vârfurilor nu contează. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-easygraph",
+  "group": "t1",
+  "chapter": "04",
+  "title": "Drum de sumă maximă într-un graf aciclic (easygraph)",
+  "source": {
+   "source": "T1",
+   "page": 6
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dau $t$ teste. Fiecare conține $n$, $m$, valorile celor $n$ vârfuri (pot fi negative) și $m$ arce ale unui graf orientat **aciclic**. Pentru fiecare test, afișează suma maximă a valorilor de pe un drum cu cel puțin un vârf.\n\n`easygraph.in`\n```text\n1\n4 3\n-3 -1 15 5\n1 3\n3 2\n2 4\n```\n`easygraph.out`\n```text\n19\n```",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Definește, pentru fiecare vârf, cea mai bună sumă a unui drum care se termină în el.",
+   "În ce ordine trebuie calculate aceste valori?",
+   "Un drum poate începe oriunde: când merită să ignori ce a fost înainte?"
+  ],
+  "approach": "Programare dinamică în ordine topologică.",
+  "steps": [
+   {
+    "text": "Notează `sum[u] = val[u] + max(0, max sum[p])`, cu $p$ predecesor al lui $u$.",
+    "why": "Dacă tot ce vine dinainte este negativ, începi drumul chiar din $u$."
+   },
+   {
+    "text": "Parcurge vârfurile cu algoritmul cu coadă.",
+    "why": "Când scoți $u$, toți predecesorii lui au fost deja procesați."
+   },
+   {
+    "text": "La scoaterea lui $u$, actualizează `best[v]` pentru fiecare vecin $v$.",
+    "why": "Transmiți informația înainte, pe arce."
+   },
+   {
+    "text": "Răspunsul este maximul dintre toate `sum[u]`, pornit de la minus infinit.",
+    "why": "Drumul se poate termina oriunde, iar toate valorile pot fi negative."
+   },
+   {
+    "text": "Folosește `long long`.",
+    "why": "Suma poate depăși 32 de biți."
+   }
+  ],
+  "code": {
+   "file": "t1-easygraph.cpp",
+   "region": "solutie"
+  },
+  "result": "19, pe drumul 3 → 2 → 4: 15 − 1 + 5. Vârful 1 este ignorat, fiindcă are valoarea −3.",
+  "check": "Cu un singur vârf de valoare −7 răspunsul trebuie să fie −7, nu 0. Complexitate O(n+m) pe test.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-activitati",
+  "group": "curs",
+  "chapter": "04",
+  "title": "În ce ordine trebuie executate activitățile?",
+  "source": {
+   "source": "C22",
+   "page": 3
+  },
+  "statement": "Activitățile 1–6 au dependențele din graf. Găsește o ordine de execuție. Câte ordini corecte există?\n\n```graf\n1(0,1) 2(1.2,1) 3(2.3,0) 4(3.4,1.6) 5(2.1,2.1) 6(3.4,0.5) 1>2 2>3 2>4 2>5 4>5 4>6 6>3\n```",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Care activitate nu depinde de nimic?",
+   "După 4, care activități devin libere? Depind una de alta?"
+  ],
+  "approach": "Alegi, pe rând, o activitate fără dependențe rămase. Numeri variantele când ai de ales.",
+  "steps": [
+   {
+    "text": "Prima este 1, apoi 2.",
+    "why": "Doar 1 are grad intern 0; după eliminarea lui, doar 2."
+   },
+   {
+    "text": "A treia este 4.",
+    "why": "3 mai așteaptă pe 6, iar 5 îl mai așteaptă pe 4."
+   },
+   {
+    "text": "Rămân 5, 6, 3, cu singura restricție 6 înaintea lui 3.",
+    "why": "4 le-a eliberat pe 5 și 6; 3 mai depinde de 6."
+   },
+   {
+    "text": "Numără pozițiile lui 5 față de perechea 6, 3.",
+    "why": "5 poate fi primul, la mijloc sau ultimul."
+   }
+  ],
+  "code": {
+   "file": "curs-topologica.cpp",
+   "region": "solutie"
+  },
+  "result": "De exemplu `1 2 4 5 6 3`. Sunt exact 3 ordini: `1 2 4 5 6 3`, `1 2 4 6 5 3`, `1 2 4 6 3 5`.",
+  "check": "Verifică fiecare dintre cele 7 arce. O(n+m) pentru o sortare.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-formule",
+  "group": "curs",
+  "chapter": "04",
+  "title": "În ce ordine se evaluează formulele?",
+  "source": {
+   "source": "C22",
+   "page": 4
+  },
+  "statement": "Într-o foaie de calcul, B1 și C1 conțin numere, iar B2 = B1 + D2, C2 = 2·B2, D2 = 2·C1 + C2. În ce ordine se evaluează formulele?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Desenează un arc de la fiecare celulă folosită către formula care o folosește.",
+   "Încearcă să alegi prima formulă de evaluat dintre B2, C2 și D2."
+  ],
+  "approach": "Construiești graful dependențelor și încerci o sortare topologică.",
+  "steps": [
+   {
+    "text": "Arcele: B1→B2, D2→B2, B2→C2, C1→D2, C2→D2.",
+    "why": "Arcul merge de la valoarea necesară la formula care depinde de ea."
+   },
+   {
+    "text": "Scoate B1 și C1.",
+    "why": "Sunt singurele cu grad intern 0."
+   },
+   {
+    "text": "Observă că B2, C2 și D2 au rămas fiecare cu grad intern 1.",
+    "why": "Coada este goală, dar au mai rămas vârfuri."
+   },
+   {
+    "text": "Urmărește circuitul B2→C2→D2→B2.",
+    "why": "Fiecare formulă o așteaptă pe alta."
+   }
+  ],
+  "code": {
+   "file": "curs-topologica.cpp",
+   "region": "solutie"
+  },
+  "result": "Nicio ordine nu este posibilă: dependențele sunt circulare. Programul afișează `circuit`.",
+  "check": "Dacă D2 ar fi doar 2·C1, ordinea D2, B2, C2 ar funcționa. Intrarea pentru program, cu B1=1, C1=2, B2=3, C2=4, D2=5: `5 5`, apoi arcele `1 3`, `5 3`, `3 4`, `2 5`, `4 5`.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-primulvarf",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Care poate fi primul vârf într-o sortare topologică?",
+  "source": {
+   "source": "C22",
+   "page": 8
+  },
+  "statement": "Fie $G$ un graf orientat. Care vârf poate fi primul într-o sortare topologică? Arată că, dacă $G$ este aciclic, un astfel de vârf există și deduce că $G$ are o sortare topologică.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Ce ar însemna un arc care intră în primul vârf?",
+   "Presupune că fiecare vârf are un arc care intră și mergi înapoi."
+  ],
+  "approach": "Lema despre gradul intern 0, apoi inducție după numărul de vârfuri.",
+  "steps": [
+   {
+    "text": "Primul vârf are $d^-(v)=0$.",
+    "why": "Capătul inițial al unui arc care intră ar trebui să fie înaintea lui."
+   },
+   {
+    "text": "Presupune că toate vârfurile au grad intern cel puțin 1 și mergi înapoi din predecesor în predecesor.",
+    "why": "Vrei o contradicție cu aciclicitatea."
+   },
+   {
+    "text": "După cel mult $n$ pași se repetă un vârf, deci există un circuit.",
+    "why": "Sunt doar $n$ vârfuri. Contradicție, deci există $v$ cu $d^-(v)=0$."
+   },
+   {
+    "text": "Pune $v$ primul și sortează $G-v$ prin ipoteza de inducție.",
+    "why": "$G-v$ este tot aciclic, iar din $v$ doar ies arce, deci toate restricțiile lui sunt respectate."
+   }
+  ],
+  "result": "Primul poate fi exact un vârf cu grad intern 0. Orice graf aciclic are cel puțin unul, deci are o sortare topologică.",
+  "check": "Pentru graful din curs, vârfurile de grad intern 0 sunt 1 și 3, iar toate cele 7 sortări încep cu unul dintre ele.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-topologica",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Sortarea topologică cu coadă, pe hârtie",
+  "source": {
+   "source": "C22",
+   "page": 12
+  },
+  "statement": "Aplică algoritmul cu grade interne și coadă pe graful din curs. Vârfurile intră în coadă în ordine crescătoare. Scrie gradele interne inițiale, coada după fiecare pas și sortarea. Cum implementezi algoritmul și ce complexitate are?\n\n```graf\n3(0,0.4) 1(0,1.7) 5(1.7,0) 6(1.7,2.2) 4(3.6,0.1) 2(3.3,1.5) 3>5 3>2 1>5 1>6 5>4 5>2 4>2 6>2\n```",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Începe cu vârfurile de grad intern 0.",
+   "Un vârf intră în coadă exact când gradul lui ajunge la 0."
+  ],
+  "approach": "Simulezi algoritmul, fără să ștergi vârfuri din reprezentare.",
+  "steps": [
+   {
+    "text": "Gradele interne pentru 1…6: 0, 4, 0, 1, 2, 1. Coada: 1, 3.",
+    "why": "1 și 3 nu depind de nimeni."
+   },
+   {
+    "text": "Scoți 1: $d^-[5]=1$, $d^-[6]=0$. Coada: 3, 6.",
+    "why": "6 depindea doar de 1."
+   },
+   {
+    "text": "Scoți 3: $d^-[2]=3$, $d^-[5]=0$. Coada: 6, 5.",
+    "why": "5 depindea de 1 și 3."
+   },
+   {
+    "text": "Scoți 6: $d^-[2]=2$. Coada: 5.",
+    "why": "2 mai așteaptă pe 4 și 5."
+   },
+   {
+    "text": "Scoți 5: $d^-[2]=1$, $d^-[4]=0$. Coada: 4.",
+    "why": "4 depindea doar de 5."
+   },
+   {
+    "text": "Scoți 4: $d^-[2]=0$. Coada: 2. Apoi scoți 2.",
+    "why": "2 are toți predecesorii procesați."
+   }
+  ],
+  "code": {
+   "file": "curs-topologica.cpp",
+   "region": "solutie"
+  },
+  "result": "`1 3 6 5 4 2`.",
+  "check": "Fiecare vârf este scos o dată și fiecare arc este parcurs o dată: O(n+m) cu liste de adiacență. Sortarea trebuie să conțină toate cele 6 vârfuri.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-circuite",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Ce se întâmplă dacă graful conține circuite?",
+  "source": {
+   "source": "C22",
+   "page": 43
+  },
+  "statement": "Ce face algoritmul de sortare topologică cu coadă dacă graful are un circuit? Cum detectezi acest lucru pe parcursul algoritmului? Scrie programul care citește $n$, $m$ și arcele și afișează sortarea sau `circuit`.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Poate un vârf de pe un circuit să ajungă la grad intern 0?",
+   "Compară numărul de vârfuri scoase cu $n$."
+  ],
+  "approach": "Numeri vârfurile scoase din coadă.",
+  "steps": [
+   {
+    "text": "Ia un circuit și presupune că primul vârf al lui scos din coadă este $v$.",
+    "why": "Predecesorul lui $v$ de pe circuit nu a fost scos încă."
+   },
+   {
+    "text": "Deci gradul lui $v$ este cel puțin 1, contradicție.",
+    "why": "Vârfurile de pe circuit nu intră niciodată în coadă."
+   },
+   {
+    "text": "La golirea cozii, compară lungimea sortării cu $n$.",
+    "why": "Dacă rămân vârfuri, fiecare are un predecesor rămas, deci mergând înapoi găsești un circuit."
+   }
+  ],
+  "code": {
+   "file": "curs-topologica.cpp",
+   "region": "solutie"
+  },
+  "result": "Coada se golește înainte de a scoate toate vârfurile. Există circuit dacă și numai dacă sortarea are mai puțin de $n$ vârfuri.",
+  "check": "Testează un circuit simplu, o buclă și un circuit din care pornește un drum lung. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-imbracaminte",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Sortare topologică cu DF: ordinea de îmbrăcare",
+  "source": {
+   "source": "C22",
+   "page": 47
+  },
+  "statement": "Arcele arată ce trebuie îmbrăcat înainte: lenjerie → pantaloni, lenjerie → pantofi, pantaloni → pantofi, pantaloni → curea, cămașă → curea, cămașă → cravată, cravată → sacou, curea → sacou, ciorapi → pantofi. Ceasul este izolat. DF pornește, în ordine, din cămașă, ceas, lenjerie, ciorapi; din cămașă merge întâi la cravată, din lenjerie întâi la pantaloni. Calculează timpii de descoperire și terminare și sortarea topologică.",
+  "concepts": [
+   "04",
+   "02"
+  ],
+  "hints": [
+   "Un singur contor crește la fiecare descoperire și la fiecare terminare.",
+   "Sortarea este ordinea descrescătoare a terminării."
+  ],
+  "approach": "Simulezi DF și pui fiecare articol terminat în capul listei.",
+  "steps": [
+   {
+    "text": "Din cămașă (1): cravată (2), sacou (3/4), cravată se termină la 5, curea 6/7, cămașă se termină la 8.",
+    "why": "Cureaua duce la sacou, deja terminat."
+   },
+   {
+    "text": "Ceas: 9/10.",
+    "why": "Vârf izolat, dar face parte din sortare."
+   },
+   {
+    "text": "Din lenjerie (11): pantaloni (12), pantofi 13/14, pantaloni se termină la 15, lenjerie la 16.",
+    "why": "Cureaua era deja terminată."
+   },
+   {
+    "text": "Ciorapi: 17/18.",
+    "why": "Pantofii sunt deja terminați."
+   },
+   {
+    "text": "Ordonează descrescător după terminare.",
+    "why": "Pentru orice arc uv, u se termină după v."
+   }
+  ],
+  "code": {
+   "file": "curs-topodfs.cpp",
+   "region": "solutie"
+  },
+  "result": "ciorapi, lenjerie, pantaloni, pantofi, ceas, cămașă, curea, cravată, sacou.",
+  "check": "Toate cele 9 arce merg de la stânga la dreapta în listă. Pentru program, numerotează: 1 cămașă, 2 cravată, 3 sacou, 4 curea, 5 ceas, 6 lenjerie, 7 pantaloni, 8 pantofi, 9 ciorapi. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-kosaraju",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Algoritmul Kosaraju pe hârtie",
+  "source": {
+   "source": "C24",
+   "page": 9
+  },
+  "statement": "Determină componentele tare conexe ale grafului din curs cu algoritmul Kosaraju. Vecinii se iau în ordine crescătoare. Scrie ordinea descrescătoare a timpilor de terminare și arborii din a doua parcurgere.\n\n```graf\n10(0,0.7) 1(1.2,1) 7(2.3,1.1) 4(1.7,2) 11(1.7,0) 2(2.8,0) 5(3.8,0.4) 6(4.5,1.2) 3(5.8,1.5) 8(3.6,2) 9(4.8,2.8) 10>1 1>11 11>2 2>11 1>7 7>4 4>1 7>5 7>8 5>6 6>5 6>3 3>8 3>9 9>8 8>6\n```",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Prima parcurgere pornește din 1; ce vârf rămâne nevizitat?",
+   "A doua parcurgere folosește arcele inversate."
+  ],
+  "approach": "DF în $G$, apoi DF în $G^T$ în ordinea descrescătoare a terminării.",
+  "steps": [
+   {
+    "text": "DF în $G$ din 1, apoi din 10.",
+    "why": "Din 1 se ajunge peste tot, mai puțin la 10."
+   },
+   {
+    "text": "Ordinea terminării este 4, 8, 9, 3, 6, 5, 7, 2, 11, 1, 10. O inversezi.",
+    "why": "Primul de luat este 10, apoi 1."
+   },
+   {
+    "text": "În $G^T$ din 10: doar {10}.",
+    "why": "În 10 nu intră niciun arc în $G$."
+   },
+   {
+    "text": "Din 1: {1, 4, 7}. Din 11: {11, 2}.",
+    "why": "Arcele spre 10, respectiv 1, duc la vârfuri deja vizitate."
+   },
+   {
+    "text": "Din 5: {5, 6, 8, 3, 9}.",
+    "why": "2 și 7 erau deja vizitate, deci următorul start este 5."
+   }
+  ],
+  "code": {
+   "file": "t1-ctc.cpp",
+   "region": "solutie"
+  },
+  "result": "4 componente: {10}, {1, 4, 7}, {2, 11}, {3, 5, 6, 8, 9}.",
+  "check": "Contractează componentele: rămân arcele {10}→{1,4,7}, {1,4,7}→{2,11}, {1,4,7}→{3,5,6,8,9}, fără circuit. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-ctctranspus",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Ce ne spune graful transpus despre componente?",
+  "source": {
+   "source": "C24",
+   "page": 4
+  },
+  "statement": "Ce element al grafului ne poate da informații despre componentele tare conexe? Arată că $G$ și $G^T$ au aceleași componente tare conexe.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Ce devine un drum $u\\to v$ când inversezi toate arcele?",
+   "Componentele se definesc prin două drumuri, câte unul în fiecare sens."
+  ],
+  "approach": "Traduci definiția din $G$ în $G^T$.",
+  "steps": [
+   {
+    "text": "Un drum $u\\to v$ în $G$ devine un drum $v\\to u$ în $G^T$.",
+    "why": "Fiecare arc al drumului este inversat."
+   },
+   {
+    "text": "$u$ și $v$ sunt în aceeași componentă a lui $G$ dacă există ambele drumuri.",
+    "why": "Definiția."
+   },
+   {
+    "text": "În $G^T$ există atunci tot ambele drumuri, doar că schimbate între ele.",
+    "why": "Condiția este simetrică în $u$ și $v$."
+   },
+   {
+    "text": "Reciproca rezultă din $(G^T)^T=G$.",
+    "why": "Aplici același argument lui $G^T$."
+   }
+  ],
+  "result": "Graful transpus: are aceleași componente, dar arcele **dintre** componente sunt inversate. De aceea Kosaraju nu poate ieși dintr-o componentă spre una nevizitată.",
+  "check": "Pe graful din curs, ambele grafuri dau {10}, {1, 4, 7}, {2, 11}, {3, 5, 6, 8, 9}.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ }
+]

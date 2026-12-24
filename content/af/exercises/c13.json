@@ -1,0 +1,736 @@
+[
+ {
+  "id": "af-l5-maxflow",
+  "group": "l5",
+  "chapter": "13",
+  "title": "Flux maxim de la 1 la n",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf orientat cu `n` vârfuri și `m` arce cu capacități. Calculează valoarea fluxului maxim de la vârful 1 la vârful `n`.\n\nFișierul `maxflow.in`: `n m`, apoi `m` linii `x y c`. Fișierul `maxflow.out`: valoarea fluxului maxim. Exemplu:\n\n```text\n4 5\n1 2 3\n1 3 5\n2 4 6\n3 4 4\n3 2 3\n```\n\nIeșire: `8`.",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Ține direct capacitățile reziduale: pe arc scade ce trimiți, pe arcul invers adună.",
+   "Caută cu BF doar pe arce cu capacitate reziduală pozitivă.",
+   "După un BF, fiecare vecin vizitat al lui $t$ dă un drum posibil."
+  ],
+  "approach": "Edmonds-Karp pe graful rezidual, cu mai multe drumuri folosite la fiecare BF.",
+  "steps": [
+   {
+    "text": "`G[x][y]` este capacitatea reziduală a arcului de la x la y. La citire aduni `c` pe `G[x][y]` și creezi `G[y][x]`.",
+    "why": "Arcele paralele se contopesc, iar arcul invers există de la început."
+   },
+   {
+    "text": "BF din `s` construiește arborele `tata`, fără să intre în `t`.",
+    "why": "Așa rămân disponibile mai multe drumuri spre `t`, prin vecini diferiți."
+   },
+   {
+    "text": "Pentru fiecare vecin `y` al lui `t` din arbore: minimul pe drumul s, ..., y, t, recalculat chiar atunci.",
+    "why": "Drumurile au arce comune, deci primul poate reduce capacitatea următorului."
+   },
+   {
+    "text": "Scade minimul pe arce și îl aduni pe arcele inverse.",
+    "why": "Este revizuirea fluxului în graful rezidual."
+   },
+   {
+    "text": "Te oprești când un BF nu mai aduce nimic.",
+    "why": "Atunci nu există drum de creștere."
+   }
+  ],
+  "code": {
+   "file": "l5-maxflow.cpp",
+   "region": "solutie"
+  },
+  "result": "8 pe exemplu: 3 prin 1, 2, 4, apoi 4 prin 1, 3, 4 și 1 prin 1, 3, 2, 4.",
+  "check": "Tăietura $X = \\{1\\}$ are capacitatea 3 + 5 = 8, deci fluxul e maxim. Complexitate O(nm²) în cazul cel mai rău. Suma poate depăși `int`, de aceea se folosește `long long`; cazul `n = 1` se tratează separat.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-s5-edmondskarp",
+  "group": "s5",
+  "chapter": "13",
+  "title": "Edmonds-Karp pe hârtie, cu graf rezidual",
+  "source": {
+   "source": "S5",
+   "page": 4
+  },
+  "statement": "Enunț reconstruit din rezolvarea scanată. Aplică algoritmul Edmonds-Karp pentru sursa 1 și destinația 3, cu vecinii în ordine crescătoare. La fiecare pas scrie arborele BF, drumul de creștere și capacitatea lui. La final dă fluxul maxim și o tăietură minimă.\n\n```graf\n1(0,1) 9(1.3,2.2) 8(1.6,0) 4(3,1.5) 6(3.2,-0.4) 2(4.8,-0.8) 3(4.8,0.7) 5(6.2,0.2) 7(5.8,1.9) 1>8:5 1>9:9 3>5:7 3>7:4 4>3:5 5>7:5 6>2:2 6>3:9 8>4:8 8>6:7 9>4:7\n```\n\nProgramul: intrare `n m s t`, apoi `m` linii `x y c`. Afișează drumurile, fluxul și mulțimea $X$.",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Vecinii lui 1 sunt 8 și 9. În ce ordine intră în coadă 4 și 6?",
+   "La al doilea BF, din 4 se poate merge înapoi la 8.",
+   "Tăietura este formată din vârfurile vizitate la ultimul BF."
+  ],
+  "approach": "Repeți BF în graful rezidual, trimiți minimul pe drum și actualizezi ambele sensuri.",
+  "steps": [
+   {
+    "text": "BF 1: 1, 8, 9, 4, 6, 3. Drumul 1, 8, 4, 3, cu min(5, 8, 5) = 5.",
+    "why": "4 este vizitat din 8, iar 3 din 4, care iese primul din coadă."
+   },
+   {
+    "text": "Actualizezi: (1, 8) și (4, 3) dispar; apar (8, 1) cu 5, (4, 8) cu 5, (3, 4) cu 5; (8, 4) rămâne cu 3.",
+    "why": "Arcul se micșorează, inversul crește cu aceeași cantitate."
+   },
+   {
+    "text": "BF 2: drumul 1, 9, 4, 8, 6, 3, cu min(9, 7, 5, 7, 9) = 5.",
+    "why": "(4, 8) este arc invers: mută cele 5 unități din 8 de pe 4 pe 6."
+   },
+   {
+    "text": "BF 3: se vizitează doar 1, 9, 4. Stop.",
+    "why": "(4, 3) este saturat, iar (8, 4) are din nou flux 0, deci (4, 8) a dispărut."
+   }
+  ],
+  "code": {
+   "file": "s5-edmondskarp.cpp",
+   "region": "solutie"
+  },
+  "result": "Flux maxim 10. Pe arce: (1, 8) 5, (1, 9) 5, (9, 4) 5, (4, 3) 5, (8, 6) 5, (6, 3) 5, restul 0. Tăietura $X = \\{1, 4, 9\\}$, cu arcele (1, 8) și (4, 3).",
+  "check": "5 + 5 = 10, egal cu valoarea. Arcele care ies din 3 au flux 0, deci nu influențează rezultatul. Complexitate O(nm²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-ekvar1",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Edmonds-Karp cu vectorul tata (varianta 1)",
+  "source": {
+   "source": "C81",
+   "page": 13
+  },
+  "statement": "Aplică varianta 1 (lanțuri în rețea, fără graf rezidual) pe rețeaua de mai jos. Scrie vectorul `tata` pentru lanțul de la fiecare pas.\n\n```graf\ns(0,1) 1(1.5,0) 4(1.5,2) 2(3,0) 6(3,2) 5(4.5,0) 3(4.5,2) t(6,1) s>1:10 s>4:3 1>2:3 2>5:2 2>3:5 4>6:7 6>1:9 6>3:5 5>t:8 3>t:4\n```\n\nProgramul: intrare `n m s t`, apoi `m` linii `x y c` (fără arce paralele sau opuse). În test, `s` este 7 și `t` este 8.",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "`tata[j] = -i` înseamnă că ai folosit arcul $ji$ în sens invers.",
+   "La pasul 3, din 3 nu mai poți ajunge direct în $t$."
+  ],
+  "approach": "BF peste arce directe nesaturate și arce inverse cu flux, apoi revizuiești lanțul mergând prin `|tata|`.",
+  "steps": [
+   {
+    "text": "s, 1, 2, 3, t: min(10, 3, 5, 4) = 3. `tata[1] = s`, `tata[2] = 1`, `tata[3] = 2`, `tata[t] = 3`.",
+    "why": "Toate arcele sunt directe."
+   },
+   {
+    "text": "s, 4, 6, 3, t: min(3, 7, 5, 1) = 1.",
+    "why": "(1, 2) este saturat, iar (3, t) mai are loc pentru o unitate."
+   },
+   {
+    "text": "s, 4, 6, 3, 2, 5, t: min(2, 6, 4, 3, 2, 8) = 2. Aici `tata[2] = -3`.",
+    "why": "Pe (2, 3) mergem invers; reziduala este fluxul 3."
+   },
+   {
+    "text": "Ultimul BF vizitează doar $s$ și 1.",
+    "why": "(s, 4) și (1, 2) sunt saturate, (6, 1) are flux 0."
+   }
+  ],
+  "code": {
+   "file": "curs-ekvar1.cpp",
+   "region": "solutie"
+  },
+  "result": "Flux 6. Pe arce: (s, 1) 3, (s, 4) 3, (1, 2) 3, (2, 5) 2, (2, 3) 1, (4, 6) 3, (6, 1) 0, (6, 3) 3, (5, t) 2, (3, t) 4.",
+  "check": "Tăietura $X = \\{s, 1\\}$ are capacitatea 3 + 3 = 6. Conservarea în 3: intră 1 + 3, ies 4. Complexitate O(nm²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-ekrezidual",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Edmonds-Karp cu graf rezidual (varianta 2)",
+  "source": {
+   "source": "C81",
+   "page": 92
+  },
+  "statement": "Aplică varianta 2 pe rețeaua de mai jos. După fiecare pas, scrie capacitățile din graful rezidual.\n\n```graf\ns(0,1) 1(1.6,0) 3(1.6,2) 4(3.4,0) 2(3.4,2) t(5,1) s>1:7 s>3:8 1>4:5 1>3:2 1>2:3 3>2:4 4>t:7 2>t:5\n```\n\nFolosește ordinea crescătoare a vecinilor. Același program ca la tema de seminar; în test, `s` este 5 și `t` este 6.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Sunt patru pași.",
+   "Ultimul drum folosește arcul invers (2, 1)."
+  ],
+  "approach": "BF în graful rezidual, minimul pe drum, actualizarea ambelor sensuri.",
+  "steps": [
+   {
+    "text": "s, 1, 2, t: min(7, 3, 5) = 3. (1, 2) dispare, apare (2, 1) cu 3.",
+    "why": "BF din 1 vede 2 înaintea lui 4."
+   },
+   {
+    "text": "s, 1, 4, t: min(4, 5, 7) = 4. (s, 1) dispare.",
+    "why": "(1, 2) nu mai există în graful rezidual."
+   },
+   {
+    "text": "s, 3, 2, t: min(8, 4, 2) = 2. (2, t) dispare.",
+    "why": "Din $s$ a rămas doar arcul spre 3."
+   },
+   {
+    "text": "s, 3, 2, 1, 4, t: min(6, 2, 3, 1, 3) = 1. (1, 4) dispare.",
+    "why": "O unitate de pe (1, 2) este mutată pe (1, 4)."
+   },
+   {
+    "text": "BF final: s, 3, 2, 1. Stop.",
+    "why": "(1, 4) și (2, t) sunt saturate."
+   }
+  ],
+  "code": {
+   "file": "s5-edmondskarp.cpp",
+   "region": "solutie"
+  },
+  "result": "Flux 10. Pe arce: (s, 1) 7, (s, 3) 3, (1, 4) 5, (1, 3) 0, (1, 2) 2, (3, 2) 3, (4, t) 5, (2, t) 5.",
+  "check": "Tăietura $X = \\{s, 1, 2, 3\\}$: arcele (1, 4) și (2, t), 5 + 5 = 10. Complexitate O(nm²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-proiecte",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Selecția proiectelor",
+  "source": {
+   "source": "C93",
+   "page": 7
+  },
+  "statement": "Se dau `n` activități cu profituri $p_i$ (pot fi negative) și perechi `(i, j)`: activitatea `i` depinde de `j`. Alege o mulțime realizabilă de profit maxim: dacă `i` este aleasă, atunci și `j`.\n\nIntrare: `n m`, profiturile, apoi `m` perechi `i j`. Ieșire: profitul maxim și activitățile alese. Exemplu:\n\n```text\n6 5\n11 -5 -12 8 6 3\n1 3\n1 6\n4 6\n6 2\n2 5\n```",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Transformă maximul într-un minim: ce pierzi față de suma profiturilor pozitive?",
+   "Leagă $s$ de activitățile cu profit pozitiv și pe cele cu profit negativ de $t$.",
+   "Dependențele nu au voie să fie tăiate."
+  ],
+  "approach": "Profitul este $C_{tot}$ minus capacitatea tăieturii, deci cauți tăietura minimă.",
+  "steps": [
+   {
+    "text": "Arc $s \\to i$ cu capacitatea $p_i$ pentru $p_i \\ge 0$, arc $i \\to t$ cu $|p_i|$ pentru $p_i < 0$.",
+    "why": "Tăierea lui $s \\to i$ înseamnă că renunți la câștig. Tăierea lui $i \\to t$ înseamnă că plătești costul."
+   },
+   {
+    "text": "Arc $i \\to j$ de capacitate $\\infty$ pentru fiecare dependență.",
+    "why": "O tăietură finită respectă automat dependențele."
+   },
+   {
+    "text": "Fluxul maxim este 16, iar $C_{tot}$ = 11 + 8 + 6 + 3 = 28.",
+    "why": "Fluxul maxim este capacitatea tăieturii minime."
+   },
+   {
+    "text": "$A$ = vârfurile accesibile din $s$ la final, fără $s$: $\\{2, 4, 5, 6\\}$.",
+    "why": "Este partea $X$ a tăieturii minime."
+   }
+  ],
+  "code": {
+   "file": "curs-proiecte.cpp",
+   "region": "solutie"
+  },
+  "result": "Profit 12, activitățile 2, 4, 5, 6.",
+  "check": "-5 + 8 + 6 + 3 = 12 și toate dependențele sunt respectate. Activitatea 1 ar aduce 11, dar cere 3, care costă 12. Complexitatea este cea a fluxului maxim.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-segmentare",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Segmentarea unei imagini",
+  "source": {
+   "source": "C93",
+   "page": 38
+  },
+  "statement": "Fiecare pixel $i$ are scorurile $f_i$ (prim-plan) și $b_i$ (fundal). Fiecare pereche de vecini are o penalizare $p_{ij}$, plătită dacă sunt separați. Găsește partiția $(F, B)$ care maximizează\n$$q(F, B) = \\sum_{i \\in F} f_i + \\sum_{i \\in B} b_i - \\sum_{ij \\text{ separați}} p_{ij}$$\n\nIntrare: `n m`, valorile $f$, valorile $b$, apoi `m` linii `i j p`. Ieșire: $q$ maxim și un șir de litere F sau B. Exemplu, o imagine 2 x 2:\n\n```text\n4 4\n9 5 8 1\n1 6 2 9\n1 2 5\n1 3 5\n2 4 1\n3 4 1\n```",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Suma tuturor scorurilor este constantă. Ce pierzi față de ea?",
+   "Vecinii se leagă prin arce în ambele sensuri."
+  ],
+  "approach": "Minimizezi pierderea $r(F, B)$, care este capacitatea unei tăieturi.",
+  "steps": [
+   {
+    "text": "$q = \\sum (f_i + b_i) - r$, cu $r = \\sum_{F} b_i + \\sum_{B} f_i + \\sum_{\\text{separați}} p_{ij}$.",
+    "why": "Un pixel din $F$ pierde $b_i$, unul din $B$ pierde $f_i$."
+   },
+   {
+    "text": "Arce $s \\to i$ cu $f_i$, $i \\to t$ cu $b_i$, iar pentru vecini $ij$ și $ji$ cu $p_{ij}$.",
+    "why": "Tăietura cu $X = F \\cup \\{s\\}$ are exact capacitatea $r(F, B)$."
+   },
+   {
+    "text": "Pe exemplu suma este 41, iar tăietura minimă este 12.",
+    "why": "Pixelii 1, 2, 3 în $F$ pierd 1 + 6 + 2, pixelul 4 în $B$ pierde 1, iar două perechi separate costă 1 + 1."
+   },
+   {
+    "text": "$F$ = pixelii accesibili din $s$ la final.",
+    "why": "Este partea $X$ a tăieturii minime."
+   }
+  ],
+  "code": {
+   "file": "curs-segmentare.cpp",
+   "region": "solutie"
+  },
+  "result": "29 și `FFFB`.",
+  "check": "9 + 5 + 8 + 9 - 1 - 1 = 29. Pixelul 2 ar prefera fundalul (6 față de 5), dar separarea lui de 1 costă 5. Fără penalizări rezultatul ar fi `FBFB`, cu 32. Complexitatea este cea a fluxului maxim.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-fluxcost",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Flux maxim de cost minim cu Bellman-Ford",
+  "source": {
+   "source": "F1",
+   "page": 40
+  },
+  "statement": "Găsește fluxul maxim de cost minim. Etichetele sunt (capacitate, cost). Pentru fiecare pas scrie drumul, costul și cantitatea.\n\n```graf\ns(0,1) a(2,0) b(2,2) t(4,1) s>a:2,1 a>t:2,4 s>b:1,3 b>t:1,1 a>b:1,1\n```\n\nProgramul: intrare `n m s t`, apoi `m` linii `x y capacitate cost`, fără cicluri de cost negativ. În test, s, a, b, t sunt 1, 2, 3, 4.",
+  "concepts": [
+   "13",
+   "10"
+  ],
+  "hints": [
+   "Arcul invers are costul cu semn schimbat.",
+   "La ultimul pas, drumul trece prin (a, b) în sens invers."
+  ],
+  "approach": "La fiecare pas trimiți flux pe s-t drumul rezidual cel mai ieftin.",
+  "steps": [
+   {
+    "text": "s, a, b, t costă 1 + 1 + 1 = 3. Trimiți 1.",
+    "why": "Este mai ieftin decât s, a, t (5) și s, b, t (4)."
+   },
+   {
+    "text": "s, a, t costă 1 + 4 = 5. Trimiți 1. Total 3 + 5 = 8.",
+    "why": "(a, b) și (b, t) sunt saturate."
+   },
+   {
+    "text": "s, b, a, t costă 3 - 1 + 4 = 6. Trimiți 1. Total 14.",
+    "why": "(b, a) anulează unitatea de pe (a, b) și recuperează 1."
+   },
+   {
+    "text": "Stop: ambele arce care ies din $s$ sunt saturate.",
+    "why": "Nu mai există s-t drum."
+   }
+  ],
+  "code": {
+   "file": "curs-fluxcost.cpp",
+   "region": "solutie"
+  },
+  "result": "$F = 3$, $C = 14$. Flux: (s, a) 2, (s, b) 1, (a, b) 0, (a, t) 2, (b, t) 1.",
+  "check": "2·1 + 1·3 + 2·4 + 1·1 = 14. Costurile drumurilor nu scad: 3, 5, 6. Complexitate O(Fnm).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-potentiale",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Flux de cost minim cu Dijkstra și potențiale",
+  "source": {
+   "source": "F1",
+   "page": 301
+  },
+  "statement": "Care este valoarea fluxului maxim și costul lui minim? Rezolvă cu Dijkstra și potențiale (cazul I, toate costurile sunt ≥ 0). La fiecare pas scrie $d$, $p$ și drumul.\n\n```graf\ns(0,1) a(1.6,0) b(1.6,2) x(3.2,0) y(4,2) t(5.4,1) s>a:2,0 s>b:1,0 a>x:1,1 a>y:2,4 b>x:1,2 b>y:1,9 x>t:1,0 y>t:2,0\n```\n\nProgramul acceptă și costuri negative (cazul II), dar fără cicluri negative. Intrare: `n m s t`, apoi `m` linii `x y capacitate cost`. În test, s, a, b, x, y, t sunt 1, 2, 3, 4, 5, 6.",
+  "concepts": [
+   "13",
+   "09"
+  ],
+  "hints": [
+   "Începe cu $p = 0$; costurile reduse sunt chiar costurile.",
+   "După fiecare Dijkstra: $p(v) = p(v) + d(v)$.",
+   "Costul real al drumului este $p(t) - p(s)$."
+  ],
+  "approach": "Dijkstra pe costuri reduse, actualizarea potențialelor, revizuirea fluxului.",
+  "steps": [
+   {
+    "text": "În ordinea s, a, b, x, y, t: $d$ = (0, 0, 0, 1, 4, 1), $p$ = (0, 0, 0, 1, 4, 1). Drumul s, a, x, t, cost 1. $C = 1$.",
+    "why": "$p$ inițial este 0."
+   },
+   {
+    "text": "$d$ = (0, 0, 0, 1, 0, 3), $p$ = (0, 0, 0, 2, 4, 4). Drumul s, a, y, t, cost 4. $C = 5$.",
+    "why": "(x, t) este saturat, deci $t$ se atinge doar prin $y$."
+   },
+   {
+    "text": "$d$ = (0, 1, 0, 0, 1, 1), $p$ = (0, 1, 0, 2, 5, 5). Drumul s, b, x, a, y, t, cost 2 - 1 + 4 = 5. $C = 10$.",
+    "why": "(s, a) este saturat. $b$ ia locul lui $a$ la $x$, iar $a$ se mută la $y$."
+   },
+   {
+    "text": "Din $s$ nu mai iese niciun arc rezidual. Stop.",
+    "why": "Capacitățile (s, a) și (s, b) sunt folosite complet."
+   }
+  ],
+  "code": {
+   "file": "curs-potentiale.cpp",
+   "region": "solutie"
+  },
+  "result": "$F = 3$, $C = 10$. Flux: (a, y) 2 și (b, x) 1.",
+  "check": "2·4 + 1·2 = 10. Toate costurile reduse trebuie să fie ≥ 0 la fiecare pas; altfel ai greșit un potențial. Complexitate O((F+1)(n+m) log n), plus un Bellman-Ford în cazul II.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-cicluri",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Anularea ciclurilor negative",
+  "source": {
+   "source": "F1",
+   "page": 172
+  },
+  "statement": "Rețeaua are un ciclu de cost negativ. Găsește întâi un flux maxim, apoi micșorează-i costul anulând ciclurile negative din graful rezidual.\n\n```graf\ns(0,1) a(1.6,1) b(3,0) c(3,2) t(5,1) s>a:3,2 a>t:3,3 a>b:2,-5 b>c:2,1 c>a:2,1\n```\n\nProgramul: intrare `n m s t`, apoi `m` linii `x y capacitate cost`. Ieșire: valoarea și costul după fiecare fază.",
+  "concepts": [
+   "13",
+   "10"
+  ],
+  "hints": [
+   "Fluxul maxim nu are nevoie de ciclu.",
+   "Fluxul trimis pe un ciclu nu schimbă valoarea."
+  ],
+  "approach": "Flux maxim cu Edmonds-Karp, apoi trimiți flux pe cicluri negative cât timp există.",
+  "steps": [
+   {
+    "text": "Faza 1: s, a, t cu min(3, 3) = 3. Cost 3·(2 + 3) = 15.",
+    "why": "BF ignoră costurile."
+   },
+   {
+    "text": "Ciclul a, b, c, a costă -5 + 1 + 1 = -3 și are capacitatea 2.",
+    "why": "Toate cele trei arce sunt libere."
+   },
+   {
+    "text": "Trimiți 2 pe ciclu: costul devine 15 - 6 = 9.",
+    "why": "Conservarea se păstrează, iar $val(f)$ rămâne 3."
+   },
+   {
+    "text": "Ciclul invers costă +3. Nu mai există cicluri negative: stop.",
+    "why": "Este criteriul de optimalitate."
+   },
+   {
+    "text": "În program, ciclul se găsește cu Bellman-Ford pornit cu $d = 0$ peste tot. Dacă trecerea $n$ schimbă ceva, mergi de $n$ ori prin predecesori.",
+    "why": "După $n$ pași înapoi ești sigur pe ciclu, nu pe un drum care duce la el."
+   }
+  ],
+  "code": {
+   "file": "curs-cicluri.cpp",
+   "region": "solutie"
+  },
+  "result": "După faza 1: $F = 3$, $C = 15$. După faza 2: $F = 3$, $C = 9$.",
+  "check": "3·2 + 3·3 + 2·(-5 + 1 + 1) = 9. Anularea costă O((mUW+1)nm), plus fluxul maxim.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-cuplajcost",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Cuplaj maxim de cost minim",
+  "source": {
+   "source": "F1",
+   "page": 212
+  },
+  "statement": "Se dă un graf bipartit cu costuri pe muchii. Găsește un cuplaj cu număr maxim de muchii și, dintre acestea, unul de cost minim.\n\n```graf\na(0,0) b(0,1.2) c(0,2.4) x(2.5,0.4) y(2.5,2) a-x:4 b-x:1 b-y:5 c-y:2\n```\n\nIntrare: `p q m`, apoi `m` linii `x y cost`. Ieșire: numărul de muchii, costul, apoi muchiile.",
+  "concepts": [
+   "13",
+   "14"
+  ],
+  "hints": [
+   "Fiecare vârf poate fi folosit o singură dată. Ce capacitate îi corespunde?",
+   "Adaugă $s$ și $t$ cu arce de cost 0."
+  ],
+  "approach": "Flux de cost minim cu toate capacitățile 1.",
+  "steps": [
+   {
+    "text": "Orientezi muchiile de la stânga la dreapta, cu capacitatea 1 și costul lor.",
+    "why": "O muchie este aleasă sau nu."
+   },
+   {
+    "text": "Arce (1, 0) de la $s$ la stânga și de la dreapta la $t$.",
+    "why": "Fiecare vârf intră în cel mult o muchie."
+   },
+   {
+    "text": "Rulezi fluxul maxim de cost minim. Muchiile cu flux 1 formează cuplajul.",
+    "why": "Valoarea este numărul de muchii, costul este suma lor."
+   }
+  ],
+  "code": {
+   "file": "curs-cuplajcost.cpp",
+   "region": "solutie"
+  },
+  "result": "2 muchii, cost 3: b-x și c-y.",
+  "check": "Partea dreaptă are 2 vârfuri, deci nu se poate mai mult. Alternativele de mărime 2 costă 4 + 5 = 9 și 4 + 2 = 6. Complexitate O(nm · min(p, q)).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-transport",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Problema transportului",
+  "source": {
+   "source": "F1",
+   "page": 220
+  },
+  "statement": "Două depozite au 5 și 7 unități. Trei magazine cer 3, 5 și 4 unități. Costul pe unitate:\n\n| | M1 | M2 | M3 |\n|---|---|---|---|\n| D1 | 2 | 4 | 7 |\n| D2 | 6 | 3 | 1 |\n\nCare este costul minim? Intrare: `d q`, ofertele, cererile, matricea costurilor. Ieșire: costul și planul sau `imposibil`.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Oferta și cererea devin capacități pe arcele lui $s$ și $t$.",
+   "Verifică dacă fluxul acoperă toată cererea."
+  ],
+  "approach": "Flux de cost minim de la depozite la magazine.",
+  "steps": [
+   {
+    "text": "$s \\to D_i$ cu (oferta, 0), $M_j \\to t$ cu (cererea, 0).",
+    "why": "Un depozit nu trimite mai mult decât are, iar un magazin nu primește mai mult decât cere."
+   },
+   {
+    "text": "$D_i \\to M_j$ cu (∞, cost).",
+    "why": "Între ele nu există altă limită."
+   },
+   {
+    "text": "Fluxul maxim trebuie să fie egal cu cererea totală, 12.",
+    "why": "Altfel cererea nu poate fi satisfăcută."
+   },
+   {
+    "text": "Planul: D1 trimite 3 la M1 și 2 la M2, D2 trimite 3 la M2 și 4 la M3.",
+    "why": "Este fluxul de pe arcele depozit - magazin."
+   }
+  ],
+  "code": {
+   "file": "curs-transport.cpp",
+   "region": "solutie"
+  },
+  "result": "Cost 27.",
+  "check": "3·2 + 2·4 + 3·3 + 4·1 = 27. Pe linii: 5 și 7. Pe coloane: 3, 5, 4. Complexitate O(Fnm), cu $F$ cererea totală.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-disjuncte",
+  "group": "curs",
+  "chapter": "13",
+  "title": "k drumuri disjuncte de cost minim",
+  "source": {
+   "source": "F1",
+   "page": 235
+  },
+  "statement": "Găsește $k = 2$ drumuri arc-disjuncte de la $s$ la $t$ cu suma lungimilor minimă. Ce schimbi ca drumurile să fie disjuncte și pe vârfurile interne?\n\n```graf\ns(0,1) a(1.6,0) b(1.6,2) x(3,0) y(3.8,2) t(5.2,1) s>a:1 s>b:1 a>x:1 a>y:4 b>x:2 b>y:9 x>t:1 y>t:1\n```\n\nIntrare: `n m s t k v` (`v` este 1 pentru varianta pe vârfuri), apoi `m` linii `x y lungime`, cu lungimi ≥ 0. Ieșire: suma minimă sau `imposibil`.",
+  "concepts": [
+   "13",
+   "14"
+  ],
+  "hints": [
+   "Cel mai scurt drum nu face neapărat parte din soluție.",
+   "Pentru vârfuri, desparte fiecare vârf în intrare și ieșire."
+  ],
+  "approach": "Trimiți exact $k$ unități, cu capacitatea 1 pe fiecare arc.",
+  "steps": [
+   {
+    "text": "Fiecare arc primește (1, lungime).",
+    "why": "Un arc nu poate fi folosit de două drumuri."
+   },
+   {
+    "text": "Prima unitate: s, a, x, t, lungime 3.",
+    "why": "Este drumul cel mai scurt."
+   },
+   {
+    "text": "A doua unitate: s, b, x, a, y, t, cu 1 + 2 - 1 + 4 + 1 = 7. Total 10.",
+    "why": "Fluxul renunță la (a, x). Lacom, al doilea drum ar fi s, b, y, t cu 11, total 14."
+   },
+   {
+    "text": "Drumurile finale: s, a, y, t (6) și s, b, x, t (4).",
+    "why": "Se citesc urmând arcele cu flux 1."
+   },
+   {
+    "text": "Varianta pe vârfuri: $v_{in} \\to v_{out}$ cu (1, 0). Arcele care intrau în $v$ intră în $v_{in}$, cele care ieșeau pleacă din $v_{out}$.",
+    "why": "Prin fiecare vârf intern trece cel mult o unitate."
+   }
+  ],
+  "code": {
+   "file": "curs-disjuncte.cpp",
+   "region": "solutie"
+  },
+  "result": "Suma minimă este 10.",
+  "check": "6 + 4 = 10, fără arce comune. Dacă fluxul nu ajunge la $k$, nu există soluție. Complexitate O(knm).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-intervale",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Planificarea intervalelor pe k mașini",
+  "source": {
+   "source": "F1",
+   "page": 253
+  },
+  "statement": "Fiecare lucrare ocupă intervalul $[a, b)$ și aduce un profit. Pe $k$ mașini identice, alege lucrările cu profit total maxim, astfel încât în orice moment să ruleze cel mult $k$.\n\nIntrare: `n k`, apoi `n` linii `a b profit`. Ieșire: profitul și lucrările alese. Exemplu: $k = 2$, lucrările A [0, 3) 7, B [1, 5) 9, C [3, 6) 8, D [4, 7) 6, E [6, 8) 5.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Fiecare mașină este o unitate de flux care călătorește în timp.",
+   "Profitul maxim devine cost minim dacă schimbi semnul."
+  ],
+  "approach": "Drum de momente, cu arce pentru timp liber și arce pentru lucrări.",
+  "steps": [
+   {
+    "text": "Vârfurile sunt momentele distincte, în ordine.",
+    "why": "Doar la capetele intervalelor se schimbă ceva."
+   },
+   {
+    "text": "Între momente consecutive: arc ($k$, 0).",
+    "why": "O mașină poate sta liberă."
+   },
+   {
+    "text": "Pentru fiecare lucrare: arc de la $a$ la $b$ cu (1, -profit).",
+    "why": "Lucrarea se face o singură dată și ocupă o mașină cât durează."
+   },
+   {
+    "text": "Trimiți $k$ unități de la primul la ultimul moment. Profitul este minus costul.",
+    "why": "Graful este aciclic, deci costurile negative nu formează cicluri."
+   }
+  ],
+  "code": {
+   "file": "curs-intervale.cpp",
+   "region": "solutie"
+  },
+  "result": "29: lucrările A, B, C, E.",
+  "check": "7 + 9 + 8 + 5 = 29. A, C, E merg pe o mașină și B pe cealaltă. Cu D în locul lui E ar fi trei lucrări simultan în [4, 5). Complexitate O(kNM), cu $N \\le 2n$ momente și $M \\le 3n$ arce.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-grila",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Premii în grilă cu k drumuri",
+  "source": {
+   "source": "F1",
+   "page": 265
+  },
+  "statement": "$k$ călători pleacă din colțul stânga sus și ajung în dreapta jos, mergând doar la dreapta sau în jos. Premiul unei celule se ia o singură dată. Care este premiul total maxim?\n\nIntrare: `n m k`, apoi grila. Exemplu, $k = 2$:\n\n```text\n2 5 3 1\n4 1 8 2\n6 9 2 4\n1 3 7 5\n```",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Capacitatea este pe celule, nu pe mutări. Ce faci cu un vârf care are capacitate?",
+   "Pune două arce paralele între intrarea și ieșirea unei celule."
+  ],
+  "approach": "Fiecare călător este o unitate de flux, iar celula este despicată.",
+  "steps": [
+   {
+    "text": "Fiecare celulă devine $in \\to out$.",
+    "why": "Așa pui premiul și limita pe celulă."
+   },
+   {
+    "text": "Două arce $in \\to out$: (1, -premiu) și ($k$ - 1, 0).",
+    "why": "Primul călător ia premiul, ceilalți trec gratis."
+   },
+   {
+    "text": "Mutările la dreapta și în jos: ($k$, 0).",
+    "why": "Oricâți călători pot folosi aceeași mutare."
+   },
+   {
+    "text": "Trimiți $k$ unități. Răspunsul este minus costul.",
+    "why": "Fluxul preferă singur arcul cu premiu, fiind mai ieftin."
+   }
+  ],
+  "code": {
+   "file": "curs-grila.cpp",
+   "region": "solutie"
+  },
+  "result": "58.",
+  "check": "Suma grilei este 63; rămân neluate patru celule cu totalul 5, de exemplu 1 (dreapta sus), 1 și 2 (linia 2) și 1 (stânga jos). Un drum trece prin 4, 6, 9, 3, 7, iar celălalt prin 5, 3, 8, 2, 4. Complexitate O(kNM), cu $N = 2nm$ vârfuri și $M$ arce.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-acoperire",
+  "group": "curs",
+  "chapter": "13",
+  "title": "Acoperirea unui DAG cu drumuri",
+  "source": {
+   "source": "F1",
+   "page": 281
+  },
+  "statement": "Acoperă toate vârfurile unui graf orientat aciclic cu un număr minim de drumuri disjuncte pe vârfuri și, la egalitate, cu suma minimă a costurilor. Un drum poate avea un singur vârf.\n\n```graf\n1(0,0) 2(0,2) 3(1.7,0) 4(2.5,2) 5(4,1) 1>3:1 1>4:4 2>3:2 2>4:7 3>5:2 4>5:1\n```\n\nIntrare: `n m`, apoi `m` linii `x y cost`. Ieșire: numărul de drumuri și costul, apoi drumurile.",
+  "concepts": [
+   "13",
+   "14"
+  ],
+  "hints": [
+   "Pornește cu $n$ drumuri de câte un vârf. Ce face fiecare arc ales?",
+   "Fiecare vârf are cel mult un succesor și cel mult un predecesor."
+  ],
+  "approach": "Cuplaj maxim de cost minim între copia de ieșire și copia de intrare a vârfurilor.",
+  "steps": [
+   {
+    "text": "Faci două copii pentru fiecare vârf: în stânga (ca început de arc) și în dreapta (ca sfârșit).",
+    "why": "Limitele pentru succesor și predecesor devin condiția de cuplaj."
+   },
+   {
+    "text": "Arcul $x \\to y$ devine muchie între stânga lui $x$ și dreapta lui $y$, cu costul lui.",
+    "why": "Alegerea ei lipește drumul care se termină în $x$ de cel care începe în $y$."
+   },
+   {
+    "text": "Cuplaj maxim de cost minim: 1-4, 2-3, 4-5, cu mărimea 3.",
+    "why": "Fiecare muchie scade numărul de drumuri cu 1."
+   },
+   {
+    "text": "Drumurile: 1, 4, 5 și 2, 3.",
+    "why": "Începuturile sunt vârfurile fără predecesor ales. Graful e aciclic, deci nu apar cicluri."
+   }
+  ],
+  "code": {
+   "file": "curs-acoperire.cpp",
+   "region": "solutie"
+  },
+  "result": "5 - 3 = 2 drumuri, cost 4 + 2 + 1 = 7.",
+  "check": "Vârfurile 1 și 2 nu au predecesori, deci sunt necesare cel puțin 2 drumuri. Complexitate O(n · n(n+m)).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-costredus",
+  "group": "curs",
+  "chapter": "13",
+  "title": "De ce merge Dijkstra cu potențiale?",
+  "source": {
+   "source": "F1",
+   "page": 93
+  },
+  "statement": "Fie $\\hat{c}(u, v) = c(u, v) + p(u) - p(v) \\ge 0$ pe toate arcele reziduale și $d$ distanțele din $s$ după $\\hat{c}$. Presupunem că toate vârfurile sunt accesibile. Demonstrează:\n1. un s-t drum este minim după $\\hat{c}$ dacă și numai dacă este minim după $c$;\n2. cu $p' = p + d$, toate costurile reduse rămân ≥ 0, inclusiv pe arcele inverse care apar după revizuire;\n3. un graf rezidual cu costuri reduse ≥ 0 nu are cicluri de cost negativ.",
+  "concepts": [
+   "13",
+   "09"
+  ],
+  "hints": [
+   "Scrie suma costurilor reduse pe un drum și simplifică.",
+   "Folosește $d(v) \\le d(u) + \\hat{c}(u, v)$.",
+   "Pe un ciclu, primul vârf este și ultimul."
+  ],
+  "approach": "Totul se bazează pe sume telescopice și pe inegalitatea drumurilor minime.",
+  "steps": [
+   {
+    "text": "Pe un s-t drum $P$, $\\hat{c}(P) = c(P) + p(s) - p(t)$.",
+    "why": "Fiecare vârf interior apare o dată cu plus și o dată cu minus."
+   },
+   {
+    "text": "Diferența $p(s) - p(t)$ este aceeași pentru toate drumurile, deci ordinea lor nu se schimbă.",
+    "why": "Se adună aceeași constantă."
+   },
+   {
+    "text": "Noul cost redus este $\\hat{c}(u, v) + d(u) - d(v) \\ge 0$.",
+    "why": "$d(v) \\le d(u) + \\hat{c}(u, v)$ pentru orice arc rezidual."
+   },
+   {
+    "text": "Pe drumul minim, $d(v) = d(u) + \\hat{c}(u, v)$, deci costul redus nou este 0. Arcul invers are $-0 = 0$.",
+    "why": "La arcul invers se schimbă semnul costului și rolurile capetelor."
+   },
+   {
+    "text": "Pe un ciclu $Q$, $\\hat{c}(Q) = c(Q)$. Dacă toate sunt ≥ 0, atunci $c(Q) \\ge 0$.",
+    "why": "Potențialele se anulează complet."
+   }
+  ],
+  "result": "Dijkstra rămâne corect la fiecare pas, iar fluxul este optim, după criteriul ciclurilor negative.",
+  "check": "Verifică formula pe exemplul din curs: la pasul 3, $p(t) - p(s) = 6 = 3 - 1 + 4$.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ }
+]

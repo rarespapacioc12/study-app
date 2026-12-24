@@ -1,0 +1,822 @@
+{
+ "ghid 01": [
+  {
+   "expr": "[tuple(degrees('1>2 1>3 3>1 1>5 2>3 2>4 4>6 6>2 5>6 6>5')[v]) for v in range(1,7)]",
+   "expect": "[(1, 3), (2, 2), (2, 1), (1, 1), (2, 1), (2, 2)]"
+  },
+  {
+   "expr": "len(G('1>2 1>3 3>1 1>5 2>3 2>4 4>6 6>2 5>6 6>5').E)",
+   "expect": "10"
+  },
+  {
+   "expr": "list(degrees('1-1 1-3 1-3 1-2 1-5 2-3 2-4 2-6 4-6 5-6 5-6 5-6').values())",
+   "expect": "[6, 4, 3, 2, 4, 5]"
+  },
+  {
+   "expr": "dist('1>2 1>3 3>1 1>5 2>3 2>4 4>6 6>2 5>6 6>5',1)[6], dist('1>2 1>3 3>1 1>5 2>3 2>4 4>6 6>2 5>6 6>5',6)[1]",
+   "expect": "(2, 3)"
+  },
+  {
+   "expr": "components('1-4 4-6 1-6 2-3 2-5 3-5 5-7')",
+   "expect": "[[1, 4, 6], [2, 3, 5, 7]]"
+  },
+  {
+   "expr": "isomorphic('1-2 2-3 3-4 4-1 2-4','a-b a-c a-d b-c c-d')",
+   "expect": "True"
+  },
+  {
+   "expr": "isomorphic('a-b b-c c-d d-e b-f','1-2 2-3 3-4 4-5 3-6'), sorted(degrees('a-b b-c c-d d-e b-f').values())==sorted(degrees('1-2 2-3 3-4 4-5 3-6').values())",
+   "expect": "(False, True)"
+  },
+  {
+   "expr": "isomorphic('a-b b-c c-d d-e b-f','1-2 2-3 3-4 4-5 4-6')",
+   "expect": "True"
+  },
+  {
+   "expr": "set(degrees(complete(5)).values()), len(complete(5).E), len(bip(3,4).E)",
+   "expect": "({4}, 10, 12)"
+  },
+  {
+   "expr": "isomorphic(bip(3,3),'1-2 2-3 3-4 4-5 5-6 6-1 1-4 2-5 3-6')",
+   "expect": "True"
+  },
+  {
+   "expr": "max_matching('l1-c1 l1-c3 l2-c2 l2-c3 l3-c1 l3-c4 l4-c2 l4-c4')",
+   "expect": "4"
+  }
+ ],
+ "ghid 02": [
+  {
+   "expr": "(lambda r: (r[0], list(r[1].values()), list(r[2].values())))(bfs('1-2 1-3 2-4 2-5 3-6 4-5 4-7 5-8 7-8',1))",
+   "expect": "([1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 1, 2, 2, 2, 3, 3], [None, 1, 1, 2, 2, 3, 4, 5])"
+  },
+  {
+   "expr": "(lambda r: {v:(r[1][v],r[2][v]) for v in 'uvwxyz'})(dfs('u>v u>x v>y y>x x>v w>y w>z z>z'))",
+   "expect": "{'u': (1, 8), 'v': (2, 7), 'w': (9, 12), 'x': (4, 5), 'y': (3, 6), 'z': (10, 11)}"
+  },
+  {
+   "expr": "arc_types('u>v u>x v>y y>x x>v w>y w>z z>z')",
+   "expect": "{('u', 'v'): 'arbore', ('u', 'x'): 'înainte', ('v', 'y'): 'arbore', ('y', 'x'): 'arbore', ('x', 'v'): 'înapoi', ('w', 'y'): 'traversare', ('w', 'z'): 'arbore', ('z', 'z'): 'înapoi'}"
+  },
+  {
+   "expr": "(lambda r: [(r[1][v],r[2][v]) for v in range(1,9)])(dfs('1>2 1>5 2>3 2>5 3>4 4>2 5>4 6>7 6>8 7>5 7>1 8>7 8>6'))",
+   "expect": "[(1, 10), (2, 9), (3, 6), (4, 5), (7, 8), (11, 16), (12, 13), (14, 15)]"
+  },
+  {
+   "expr": "[k for k,t in arc_types('1>2 1>5 2>3 2>5 3>4 4>2 5>4 6>7 6>8 7>5 7>1 8>7 8>6').items() if t=='înapoi'], [k for k,t in arc_types('1>2 1>5 2>3 2>5 3>4 4>2 5>4 6>7 6>8 7>5 7>1 8>7 8>6').items() if t=='înainte'], [k for k,t in arc_types('1>2 1>5 2>3 2>5 3>4 4>2 5>4 6>7 6>8 7>5 7>1 8>7 8>6').items() if t=='traversare']",
+   "expect": "([(4, 2), (8, 6)], [(1, 5)], [(5, 4), (7, 5), (7, 1), (8, 7)])"
+  },
+  {
+   "expr": "dfs('1-2 1-5 2-3 2-4 2-6 3-4 3-5',1)[3]",
+   "expect": "{1: None, 2: 1, 3: 2, 4: 3, 5: 3, 6: 2}"
+  },
+  {
+   "expr": "sum(degrees('1-2 1-5 2-5 2-4 2-3 3-4 4-5').values())",
+   "expect": "14"
+  }
+ ],
+ "ghid 03": [
+  {
+   "expr": "chromatic('1-2 1-3 1-5 2-3 3-5 4-5 4-6 5-6')",
+   "expect": "3"
+  },
+  {
+   "expr": "bipartite('1-2 1-3 1-4 1-5 2-6 2-11 3-6 3-7 4-7 4-8 5-8 5-11 6-9 7-9 7-10 8-10 9-11 10-11'), bipartite('1-2 1-3 1-4 1-5 2-6 2-11 3-6 3-7 4-7 4-8 5-8 5-11 6-9 7-9 7-10 8-10 9-11 10-11 1-7')",
+   "expect": "(True, False)"
+  },
+  {
+   "expr": "chromatic('a-f a-e a-g f-b f-e e-g b-g b-d g-d')",
+   "expect": "3"
+  },
+  {
+   "expr": "bipartite(cycle(6)), bipartite(cycle(7)), bipartite(cycle(5))",
+   "expect": "(True, False, False)"
+  },
+  {
+   "expr": "bipartite('1-2 1-3 1-4 1-5 3-6 4-7 4-8 7-9 7-10 9-11 4-11'), bipartite('1-2 1-3 1-4 1-5 3-6 4-7 4-8 7-9 7-10 9-11 4-9')",
+   "expect": "(True, False)"
+  },
+  {
+   "expr": "(lambda I: [(i+1,j+1) for i in range(6) for j in range(i+1,6) if max(I[i][0],I[j][0])<min(I[i][1],I[j][1])])([(1,4),(2,3),(2,5),(6,8),(3,8),(6,7)])",
+   "expect": "[(1, 2), (1, 3), (1, 5), (2, 3), (3, 5), (4, 5), (4, 6), (5, 6)]"
+  },
+  {
+   "expr": "chromatic('1-2 2-3 3-4 4-5 5-1 6-1 6-2 6-3 6-4 6-5')",
+   "expect": "4"
+  }
+ ],
+ "ghid 04": [
+  {
+   "decl": "S='3>5 3>2 1>5 1>6 5>4 5>2 4>2 6>2'",
+   "expr": "topo_queue(S)",
+   "expect": "[1, 3, 6, 5, 4, 2]"
+  },
+  {
+   "decl": "S='3>5 3>2 1>5 1>6 5>4 5>2 4>2 6>2'",
+   "expr": "len(topo_all(S)), is_topo(S,[1,3,4,5,6,2])",
+   "expect": "(7, False)"
+  },
+  {
+   "decl": "S='3>5 3>2 1>5 1>6 5>4 5>2 4>2 6>2'",
+   "expr": "[degrees(S)[v][0] for v in range(1,7)]",
+   "expect": "[0, 4, 0, 1, 2, 1]"
+  },
+  {
+   "expr": "topo_all('1>2 2>3 2>4 2>5 4>5 4>6 6>3')",
+   "expect": "[[1, 2, 4, 5, 6, 3], [1, 2, 4, 6, 3, 5], [1, 2, 4, 6, 5, 3]]"
+  },
+  {
+   "expr": "is_dag('B1>B2 D2>B2 B2>C2 C1>D2 C2>D2'), topo_queue('B1>B2 D2>B2 B2>C2 C1>D2 C2>D2')",
+   "expect": "(False, ['B1', 'C1'])"
+  },
+  {
+   "decl": "D='1>2 1>4 2>3 4>3 6>7 6>8 7>4 7>8 9>8 5'; o,a,b,p=dfs(D)",
+   "expr": "[f'{a[v]}/{b[v]}' for v in range(1,10)], sorted(b, key=lambda v:-b[v])",
+   "expect": "(['1/8', '2/5', '3/4', '6/7', '9/10', '11/16', '12/15', '13/14', '17/18'], [9, 6, 7, 8, 5, 1, 4, 2, 3])"
+  },
+  {
+   "decl": "K='10>1 1>11 11>2 2>11 1>7 7>4 4>1 7>5 7>8 5>6 6>5 6>3 3>8 3>9 9>8 8>6'",
+   "expr": "scc(K)",
+   "expect": "[[1, 4, 7], [2, 11], [3, 5, 6, 8, 9], [10]]"
+  },
+  {
+   "decl": "K='10>1 1>11 11>2 2>11 1>7 7>4 4>1 7>5 7>8 5>6 6>5 6>3 3>8 3>9 9>8 8>6'",
+   "expr": "scc(K.replace(' 8>6',''))",
+   "expect": "[[1, 4, 7], [2, 11], [3], [5, 6], [8], [9], [10]]"
+  },
+  {
+   "decl": "K='10>1 1>11 11>2 2>11 1>7 7>4 4>1 7>5 7>8 5>6 6>5 6>3 3>8 3>9 9>8 8>6'; o,a,b,p=dfs(K)",
+   "expr": "[a[v] for v in range(1,12)], [b[v] for v in range(1,12)], sorted(b, key=lambda v:-b[v])",
+   "expect": "([1, 17, 7, 3, 5, 6, 2, 8, 10, 21, 16], [20, 18, 12, 4, 14, 13, 15, 9, 11, 22, 19], [10, 1, 11, 2, 7, 5, 6, 3, 9, 8, 4])"
+  },
+  {
+   "decl": "K='10>1 1>11 11>2 2>11 1>7 7>4 4>1 7>5 7>8 5>6 6>5 6>3 3>8 3>9 9>8 8>6'; T=' '.join(f'{y}>{x}' for x,y,_ in g(K).E); o,a,b,p=dfs(T,[10,1,11,2,7,5,6,3,9,8,4])",
+   "expr": "o, [v for v in o if p[v] is None], scc(T)==scc(K)",
+   "expect": "([10, 1, 4, 7, 11, 2, 5, 6, 8, 3, 9], [10, 1, 11, 5], True)"
+  }
+ ],
+ "ghid 05": [
+  {
+   "decl": "B='1-2 1-7 2-7 7-8 2-6 6-3 6-5 3-5 3-4 4-5'\ndef nm(s):\n    s=g(s); lv,lo={},{}\n    def go(u,p,l):\n        lv[u]=lo[u]=l\n        for v in s.adj[u]:\n            if v not in lv: go(v,u,l+1); lo[u]=min(lo[u],lo[v])\n            elif v!=p: lo[u]=min(lo[u],lv[v])\n    go(1,None,1); return [f'{lv[v]}/{lo[v]}' for v in s.V]",
+   "expr": "nm(B)",
+   "expect": "['1/1', '2/1', '4/3', '5/3', '6/3', '3/3', '3/1', '4/4']"
+  },
+  {
+   "decl": "B='1-2 1-7 2-7 7-8 2-6 6-3 6-5 3-5 3-4 4-5'",
+   "expr": "bridges(B), cut_vertices(B), dfs(B)[0]",
+   "expect": "([(7, 8), (2, 6)], [2, 6, 7], [1, 2, 6, 3, 4, 5, 7, 8])"
+  },
+  {
+   "decl": "B='1-2 1-7 2-7 7-8 2-6 6-3 6-5 3-5 3-4 4-5'",
+   "expr": "[dfs(B)[3][v] for v in range(1,9)]",
+   "expect": "[None, 1, 6, 3, 4, 2, 2, 7]"
+  },
+  {
+   "decl": "Q='1-8 1-9 3-5 3-7 4-3 5-7 6-2 6-3 8-4 8-6 9-4'\no,a,b,p=dfs(Q); D={v:o.index(v)+1 for v in o}; L=dict(D)\nfor u in reversed(o):\n    for v in g(Q).adj[u]:\n        if p[v]==u: L[u]=min(L[u],L[v])\n        elif v!=p[u]: L[u]=min(L[u],D[v])",
+   "expr": "[D[v] for v in range(1,10)], [L[v] for v in range(1,10)], [p[v] for v in range(1,10)]",
+   "expect": "([1, 8, 4, 3, 5, 7, 6, 2, 9], [1, 8, 2, 1, 4, 2, 4, 1, 1], [None, 6, 4, 8, 3, 3, 5, 1, 4])"
+  },
+  {
+   "decl": "Q='1-8 1-9 3-5 3-7 4-3 5-7 6-2 6-3 8-4 8-6 9-4'",
+   "expr": "bridges(Q), cut_vertices(Q)",
+   "expect": "([(6, 2)], [3, 6])"
+  },
+  {
+   "expr": "cut_vertices('1-2 2-3 3-4 4-1 1-5 5-6 6-7 7-5 7-8'), bridges('1-2 2-3 3-4 4-1 1-5 5-6 6-7 7-5 7-8')",
+   "expect": "([1, 5, 7], [(1, 5), (7, 8)])"
+  },
+  {
+   "expr": "cut_vertices('1-2 2-3 3-1 3-4 4-5 5-3'), bridges('1-2 2-3 3-1 3-4 4-5 5-3')",
+   "expect": "([3], [])"
+  }
+ ],
+ "ghid 06": [
+  {
+   "expr": "[degrees('2-6 2-1 2-5 2-3 6-1 6-5 6-8 1-5 7-3 4-8')[v] for v in range(1,9)]",
+   "expect": "[3, 4, 2, 1, 3, 4, 1, 2]"
+  },
+  {
+   "decl": "\ndef hh(d):\n    out=[]; d=sorted(d,reverse=True)\n    while d and d[0]>0:\n        k=d.pop(0); d=sorted([x-1 for x in d[:k]]+d[k:],reverse=True); out.append(d[:])\n        if min(d)<0: break\n    return out",
+   "expr": "hh([3,4,2,1,3,4,1,2])",
+   "expect": "[[3, 2, 2, 2, 1, 1, 1], [1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 0], [1, 1, 0, 0], [0, 0, 0]]"
+  },
+  {
+   "decl": "\ndef hh(d):\n    out=[]; d=sorted(d,reverse=True)\n    while d and d[0]>0:\n        k=d.pop(0); d=sorted([x-1 for x in d[:k]]+d[k:],reverse=True); out.append(d[:])\n        if min(d)<0: break\n    return out",
+   "expr": "hh([3,3,1,1]), hh([5,5,4,2,2,2])",
+   "expect": "([[2, 0, 0], [-1, -1]], [[4, 3, 1, 1, 1], [2, 0, 0, 0], [0, -1, -1]])"
+  },
+  {
+   "expr": "[graphical(x) for x in ([3,3,2,3,2],[3,3,2,2,2],[3,3,1,1],[2,2,1,1],[2,2,0],[4,3,2,1,0],[5,5,4,2,2,2],[2]*6)]",
+   "expect": "[False, True, False, True, False, False, False, True]"
+  },
+  {
+   "expr": "degrees('1-3 1-2 1-2 2-4')",
+   "expect": "{1: 3, 2: 3, 3: 1, 4: 1}"
+  },
+  {
+   "expr": "[degrees('3-1 1-2 2-4')[v] for v in range(1,5)]",
+   "expect": "[2, 2, 1, 1]"
+  },
+  {
+   "expr": "[(sum(sorted(d)[::-1][:k]), k*(k-1)+sum(min(x,k) for x in sorted(d)[::-1][k:])) for d in [[3,3,1,1]] for k in (1,2)]",
+   "expect": "[(3, 3), (6, 4)]"
+  }
+ ],
+ "ghid 07": [
+  {
+   "expr": "(mst_cost('4-6:2 2-4:3 2-6:5 3-5:8 3-6:9 2-5:10 1-3:11 1-2:15 5-6:20'), len(mst_all('4-6:2 2-4:3 2-6:5 3-5:8 3-6:9 2-5:10 1-3:11 1-2:15 5-6:20')))",
+   "expect": "(33, 1)"
+  },
+  {
+   "expr": "[(a,b) for a,b,_ in kruskal('4-6:2 2-4:3 2-6:5 3-5:8 3-6:9 2-5:10 1-3:11 1-2:15 5-6:20')]",
+   "expect": "[(4, 6), (2, 4), (3, 5), (3, 6), (1, 3)]"
+  },
+  {
+   "expr": "(mst_cost('4-7:1 2-8:4 6-10:5 2-6:7 5-9:10 1-3:11 6-8:12 1-4:15 4-6:20 1-2:22 2-3:23 5-10:24 6-7:35 9-10:40'), [(a,b) for a,b,_ in kruskal('4-7:1 2-8:4 6-10:5 2-6:7 5-9:10 1-3:11 6-8:12 1-4:15 4-6:20 1-2:22 2-3:23 5-10:24 6-7:35 9-10:40')])",
+   "expect": "(97, [(4, 7), (2, 8), (6, 10), (2, 6), (5, 9), (1, 3), (1, 4), (4, 6), (5, 10)])"
+  },
+  {
+   "expr": "sim(P,10)[3]",
+   "expect": "([0, 8, 0, 7, 0, 10, 0, 10, 0, 0], [0, 0, 0, 0, 0, 0, 1, 1, 0, 2])",
+   "decl": "def sim(E,n):\n    t=[0]*(n+1); h=[0]*(n+1); out=[]\n    def f(u):\n        if t[u]==0: return u\n        t[u]=f(t[u]); return t[u]\n    for a,b in E:\n        x,y=f(a),f(b)\n        if x!=y:\n            if h[x]>h[y]: t[y]=x\n            else:\n                t[x]=y\n                if h[x]==h[y]: h[y]+=1\n        out.append((t[1:],h[1:]))\n    return out\nP=[tuple(map(int,e.split(':')[0].split('-'))) for e in '4-7:1 2-8:4 6-10:5 2-6:7 5-9:10 1-3:11 6-8:12 1-4:15 4-6:20 1-2:22 2-3:23 5-10:24 6-7:35 9-10:40'.split()]"
+  },
+  {
+   "expr": "sim(P,10)[8]",
+   "expect": "([3, 8, 7, 7, 9, 10, 10, 10, 0, 0], [0, 0, 1, 0, 0, 0, 2, 1, 1, 3])",
+   "decl": "def sim(E,n):\n    t=[0]*(n+1); h=[0]*(n+1); out=[]\n    def f(u):\n        if t[u]==0: return u\n        t[u]=f(t[u]); return t[u]\n    for a,b in E:\n        x,y=f(a),f(b)\n        if x!=y:\n            if h[x]>h[y]: t[y]=x\n            else:\n                t[x]=y\n                if h[x]==h[y]: h[y]+=1\n        out.append((t[1:],h[1:]))\n    return out\nP=[tuple(map(int,e.split(':')[0].split('-'))) for e in '4-7:1 2-8:4 6-10:5 2-6:7 5-9:10 1-3:11 6-8:12 1-4:15 4-6:20 1-2:22 2-3:23 5-10:24 6-7:35 9-10:40'.split()]"
+  },
+  {
+   "expr": "sim(P,10)[11]",
+   "expect": "([10, 10, 10, 7, 9, 10, 10, 10, 10, 0], [0, 0, 1, 0, 0, 0, 2, 1, 1, 3])",
+   "decl": "def sim(E,n):\n    t=[0]*(n+1); h=[0]*(n+1); out=[]\n    def f(u):\n        if t[u]==0: return u\n        t[u]=f(t[u]); return t[u]\n    for a,b in E:\n        x,y=f(a),f(b)\n        if x!=y:\n            if h[x]>h[y]: t[y]=x\n            else:\n                t[x]=y\n                if h[x]==h[y]: h[y]+=1\n        out.append((t[1:],h[1:]))\n    return out\nP=[tuple(map(int,e.split(':')[0].split('-'))) for e in '4-7:1 2-8:4 6-10:5 2-6:7 5-9:10 1-3:11 6-8:12 1-4:15 4-6:20 1-2:22 2-3:23 5-10:24 6-7:35 9-10:40'.split()]"
+  },
+  {
+   "expr": "(D(A,B),D(A,C),D(B,C),D([\"ana\"],[\"care\"]),D([\"care\"],[\"arbore\"]),D([\"ana\"],[\"minim\"]))",
+   "expect": "(4, 5, 5, 3, 4, 4)",
+   "decl": "A='ana apa care case este arbore'.split(); B='minim sinonim'.split(); C='partial martian'.split()\ndef D(X,Y): return min(edit(x,y)[-1][-1] for x in X for y in Y if x!=y)"
+  },
+  {
+   "expr": "[D([\"care\"],[\"case\"]),D([\"ana\"],[\"apa\"]),D([\"partial\"],[\"martian\"]),D([\"este\"],[\"care\",\"case\"]),D([\"ana\",\"apa\"],[\"este\",\"care\",\"case\"]),D(B,B)]",
+   "expect": "[1, 1, 2, 3, 3, 3]",
+   "decl": "A='ana apa care case este arbore'.split(); B='minim sinonim'.split(); C='partial martian'.split()\ndef D(X,Y): return min(edit(x,y)[-1][-1] for x in X for y in Y if x!=y)"
+  },
+  {
+   "expr": "len(mst_all('1-2:1 2-3:1 1-3:1'))",
+   "expect": "3"
+  },
+  {
+   "expr": "(mst_cost('1-2:1 2-3:2 4-3:1 1-4:2 1-3:6'), len(mst_all('1-2:1 2-3:2 4-3:1 1-4:2 1-3:6')))",
+   "expect": "(4, 2)"
+  },
+  {
+   "expr": "(mst_cost('1-2:3 3-2:4 3-4:3 1-3:2 2-5:3 5-4:1 4-1:4'), len(mst_all('1-2:3 3-2:4 3-4:3 1-3:2 2-5:3 5-4:1 4-1:4')))",
+   "expect": "(9, 3)"
+  }
+ ],
+ "ghid 08": [
+  {
+   "expr": "prim('4-6:2 2-4:3 2-6:5 3-5:8 3-6:9 2-5:10 1-3:11 1-2:15 5-6:20', 1)",
+   "expect": "[(1, 3, 11), (3, 5, 8), (3, 6, 9), (6, 4, 2), (4, 2, 3)]"
+  },
+  {
+   "expr": "[sum(c for *_,c in prim('4-6:2 2-4:3 2-6:5 3-5:8 3-6:9 2-5:10 1-3:11 1-2:15 5-6:20', s)) for s in range(1,7)]",
+   "expect": "[33, 33, 33, 33, 33, 33]"
+  },
+  {
+   "expr": "(prim('1-8:5 1-9:9 3-5:7 3-7:4 4-3:5 5-7:5 6-2:2 6-3:9 8-4:8 8-6:7 9-4:7', 1), mst_cost('1-8:5 1-9:9 3-5:7 3-7:4 4-3:5 5-7:5 6-2:2 6-3:9 8-4:8 8-6:7 9-4:7'), len(mst_all('1-8:5 1-9:9 3-5:7 3-7:4 4-3:5 5-7:5 6-2:2 6-3:9 8-4:8 8-6:7 9-4:7')))",
+   "expect": "([(1, 8, 5), (8, 6, 7), (6, 2, 2), (8, 4, 8), (4, 3, 5), (3, 7, 4), (7, 5, 5), (4, 9, 7)], 43, 1)"
+  },
+  {
+   "expr": "max(sum(c for *_,c in t) for t in spanning_trees('4-6:2 2-4:3 2-6:5 3-5:8 3-6:9 2-5:10 1-3:11 1-2:15 5-6:20'))",
+   "expect": "59"
+  },
+  {
+   "expr": "(mst_cost('1-2:1 2-3:2 1-3:3'), max(sum(c for *_,c in t) for t in spanning_trees('1-2:1 2-3:2 1-3:3')))",
+   "expect": "(3, 5)"
+  },
+  {
+   "expr": "mst_cost('1-2:-4 2-3:-1 1-3:2')",
+   "expect": "-5"
+  }
+ ],
+ "ghid 09": [
+  {
+   "expr": "sorted((cost('1>2:15 1>3:11 3>5:8 3>6:9 5>2:10 5>6:20 2>4:3 2>6:2 6>2:5 6>4:2 4>6:1', p), p) for p in simple_paths('1>2:15 1>3:11 3>5:8 3>6:9 5>2:10 5>6:20 2>4:3 2>6:2 6>2:5 6>4:2 4>6:1', 1, 6))",
+   "expect": "[(17, [1, 2, 6]), (19, [1, 2, 4, 6]), (20, [1, 3, 6]), (31, [1, 3, 5, 2, 6]), (33, [1, 3, 5, 2, 4, 6]), (39, [1, 3, 5, 6])]"
+  },
+  {
+   "expr": "dijkstra('1>2:15 1>3:11 3>5:8 3>6:9 5>2:10 5>6:20 2>4:3 2>6:2 6>2:5 6>4:2 4>6:1', 1)[:3]",
+   "expect": "([1, 3, 2, 6, 4, 5], {1: 0, 2: 15, 3: 11, 4: 18, 5: 19, 6: 17}, {1: None, 2: 1, 3: 1, 4: 2, 5: 3, 6: 2})"
+  },
+  {
+   "expr": "[list(h.values()) for h in dijkstra('1>2:15 1>3:11 3>5:8 3>6:9 5>2:10 5>6:20 2>4:3 2>6:2 6>2:5 6>4:2 4>6:1', 1)[3]]",
+   "expect": "[[0, 15, 11, inf, inf, inf], [0, 15, 11, inf, 19, 20], [0, 15, 11, 18, 19, 17], [0, 15, 11, 18, 19, 17], [0, 15, 11, 18, 19, 17], [0, 15, 11, 18, 19, 17]]"
+  },
+  {
+   "expr": "dist('1>2:15 1>3:11 2>4:3 2>6:2 3>5:8', 1) == dist('1>2:15 1>3:11 3>5:8 3>6:9 5>2:10 5>6:20 2>4:3 2>6:2 6>2:5 6>4:2 4>6:1', 1)",
+   "expect": "True"
+  },
+  {
+   "expr": "(mst_cost('1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4'), [dist(G(' '.join('%d-%d:%d' % e for e in t)), 1)[4] for t in mst_all('1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4')], dist('1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4', 1))",
+   "expect": "(8, [4, 4], {1: 0, 2: 2, 3: 4, 4: 3})"
+  },
+  {
+   "expr": "(dist('1>2:1 2>3:0 3>2:0', 1)[2], cost('1>2:1 2>3:0 3>2:0', [1, 2, 3, 2]))",
+   "expect": "(1, 1)"
+  },
+  {
+   "expr": "bellman_ford('1>2:1 2>3:1', 1, 1)",
+   "expect": "[{1: 0, 2: 1, 3: 2}]"
+  },
+  {
+   "expr": "(dijkstra('1>2:2 1>3:3 3>2:-2 2>4:1', 1)[0], dijkstra('1>2:2 1>3:3 3>2:-2 2>4:1', 1)[1][4], dist('1>2:2 1>3:3 3>2:-2 2>4:1', 1))",
+   "expect": "([1, 2, 3, 4], 3, {1: 0, 2: 1, 3: 3, 4: 2})"
+  },
+  {
+   "expr": "[[cost(g, p) for p in ([1, 2, 3], [1, 3])] for g in ('1>2:3 2>3:-2 1>3:2', '1>2:6 2>3:1 1>3:5')]",
+   "expect": "[[1, 2], [7, 5]]"
+  },
+  {
+   "expr": "dmin(3, [(1, 2, 1), (2, 3, 1), (1, 3, 1)]), [len(simple_paths('1-2 2-3 1-3', 1, v)) for v in (2, 3)]",
+   "expect": "([3, 2], [2, 2])",
+   "decl": "def dmin(n, es):\n    from math import log\n    A = {v: [] for v in range(1, n + 1)}\n    for a, b, w in es: A[a].append((b, w)); A[b].append((a, w))\n    d = {v: inf for v in A}; nr = dict.fromkeys(A, 0); d[1] = 0; nr[1] = 1; q = [(0, 1)]\n    while q:\n        k, u = heappop(q)\n        if k > d[u] + 1e-10: continue\n        for v, w in A[u]:\n            x = d[u] + log(w)\n            if x < d[v] - 1e-10: d[v] = x; nr[v] = nr[u]; heappush(q, (x, v))\n            elif abs(x - d[v]) < 1e-10: nr[v] += nr[u]\n    return [nr[v] for v in range(2, n + 1)]"
+  },
+  {
+   "expr": "(999 * 1001 * 101 * 9901, dmin(8, [(1,2,999),(2,3,1001),(3,4,101),(4,8,9901),(1,5,1000),(5,6,1000),(6,7,1000),(7,8,1000)])[-1])",
+   "expect": "(999999999999, 2)",
+   "decl": "def dmin(n, es):\n    from math import log\n    A = {v: [] for v in range(1, n + 1)}\n    for a, b, w in es: A[a].append((b, w)); A[b].append((a, w))\n    d = {v: inf for v in A}; nr = dict.fromkeys(A, 0); d[1] = 0; nr[1] = 1; q = [(0, 1)]\n    while q:\n        k, u = heappop(q)\n        if k > d[u] + 1e-10: continue\n        for v, w in A[u]:\n            x = d[u] + log(w)\n            if x < d[v] - 1e-10: d[v] = x; nr[v] = nr[u]; heappush(q, (x, v))\n            elif abs(x - d[v]) < 1e-10: nr[v] += nr[u]\n    return [nr[v] for v in range(2, n + 1)]"
+  },
+  {
+   "expr": "(lambda d, e: [(d[v], e[v]) for v in (1, 3, 6, 8)])(*[dist('1-3:6 1-5:3 1-6:1 2-3:9 5-6:5 6-8:7 3-6:2 4-7:1000 2-8:5', f) for f in (2, 5)])",
+   "expect": "[(12, 3), (9, 6), (11, 4), (5, 11)]"
+  },
+  {
+   "expr": "dist('0>2:5 1>0:5 2>1:5', 0)",
+   "expect": "{0: 0, 1: 10, 2: 5}"
+  },
+  {
+   "expr": "dijkstra('1>2:1 1>4:2 4>3:4 2>3:2 4>5:3 3>5:6', 1)[:2]",
+   "expect": "([1, 2, 4, 3, 5], {1: 0, 2: 1, 3: 3, 4: 2, 5: 5})"
+  },
+  {
+   "expr": "bfs('1-5 1-3 1-9 7-9 9-4 9-8 4-8 9-2 3-2 3-6', 1)[2]",
+   "expect": "{1: None, 3: 1, 5: 1, 9: 1, 2: 3, 6: 3, 4: 9, 7: 9, 8: 9}"
+  }
+ ],
+ "ghid 10": [
+  {
+   "expr": "[list(r.values()) for r in bellman_ford('1>2:5 1>3:7 2>4:1 4>3:3 4>5:-1 3>2:-3', 1)][:3]",
+   "expect": "[[0, 4, 7, 6, 5], [0, 4, 7, 5, 4], [0, 4, 7, 5, 4]]"
+  },
+  {
+   "expr": "negative_cycle('1>2:5 1>3:7 2>4:1 4>3:3 4>5:-1 3>2:-3'), cost('1>2:5 1>3:7 2>4:1 4>3:3 4>5:-1 3>2:-3', [1,3,2,4,5]), cost('1>2:5 1>3:7 2>4:1 4>3:3 4>5:-1 3>2:-3', [2,4,3,2])",
+   "expect": "(False, 4, 1)"
+  },
+  {
+   "decl": "def bfpass(s, a, k, zero=False):\n    s = g(s); d = {v: 0 if zero or v == a else inf for v in s.V}; p = {v: 0 for v in s.V}; last = None\n    for _ in range(k):\n        last = None\n        for x, y, c in s.E:\n            if d[x] + c < d[y]: d[y] = d[x] + c; p[y] = x; last = y\n    return list(d.values()), last, p\n",
+   "expr": "[bfpass('1>2:1 2>3:1 3>4:1 4>5:1', 1, k)[0] for k in (0, 1)], [bfpass('4>5:1 3>4:1 2>3:1 1>2:1', 1, k)[0][4] for k in (3, 4)]",
+   "expect": "([[0, inf, inf, inf, inf], [0, 1, 2, 3, 4]], [inf, 4])"
+  },
+  {
+   "decl": "def bfpass(s, a, k, zero=False):\n    s = g(s); d = {v: 0 if zero or v == a else inf for v in s.V}; p = {v: 0 for v in s.V}; last = None\n    for _ in range(k):\n        last = None\n        for x, y, c in s.E:\n            if d[x] + c < d[y]: d[y] = d[x] + c; p[y] = x; last = y\n    return list(d.values()), last, p\n",
+   "expr": "[bfpass('1>2:5 2>3:1 3>4:-4 4>2:2', 1, k)[0] for k in (1, 2, 3, 4)], bfpass('1>2:5 2>3:1 3>4:-4 4>2:2', 1, 4)[1]",
+   "expect": "([[0, 4, 6, 2], [0, 3, 5, 1], [0, 2, 4, 0], [0, 1, 3, -1]], 2)"
+  },
+  {
+   "decl": "def bfpass(s, a, k, zero=False):\n    s = g(s); d = {v: 0 if zero or v == a else inf for v in s.V}; p = {v: 0 for v in s.V}; last = None\n    for _ in range(k):\n        last = None\n        for x, y, c in s.E:\n            if d[x] + c < d[y]: d[y] = d[x] + c; p[y] = x; last = y\n    return list(d.values()), last, p\n",
+   "expr": "bfpass('1>2:5 2>3:1 3>4:-4 4>2:2', 1, 4)[2], cost('4>2:2 2>3:1 3>4:-4', [4,2,3,4])",
+   "expect": "({1: 0, 2: 4, 3: 2, 4: 3}, -1)"
+  },
+  {
+   "decl": "def bfpass(s, a, k, zero=False):\n    s = g(s); d = {v: 0 if zero or v == a else inf for v in s.V}; p = {v: 0 for v in s.V}; last = None\n    for _ in range(k):\n        last = None\n        for x, y, c in s.E:\n            if d[x] + c < d[y]: d[y] = d[x] + c; p[y] = x; last = y\n    return list(d.values()), last, p\n",
+   "expr": "bfpass('1 2>3:-5 3>2:1', 1, 3)[1], bfpass('1 2>3:-5 3>2:1', 1, 3, True)[1] is not None, negative_cycle('1 2>3:-5 3>2:1')",
+   "expect": "(None, True, True)"
+  },
+  {
+   "expr": "topo_queue('3>5:4 3>2:8 1>5:1 1>6:2 6>2:1 5>4:2 5>2:7 4>2:1'), list(dist('3>5:4 3>2:8 1>5:1 1>6:2 6>2:1 5>4:2 5>2:7 4>2:1', 3).values()), cost('3>5:4 3>2:8 1>5:1 1>6:2 6>2:1 5>4:2 5>2:7 4>2:1', [3,5,4,2])",
+   "expect": "([1, 3, 6, 5, 4, 2], [inf, 7, 0, 6, 4, inf], 7)"
+  },
+  {
+   "expr": "list(dist('1>8:5 1>9:9 3>5:7 3>7:4 4>3:5 5>7:5 6>2:2 6>3:9 8>4:8 8>6:7 9>4:7', 1).values()), is_topo('1>8:5 1>9:9 3>5:7 3>7:4 4>3:5 5>7:5 6>2:2 6>3:9 8>4:8 8>6:7 9>4:7', [1,9,8,6,2,4,3,5,7]), sorted(dfs('1>8:5 1>9:9 3>5:7 3>7:4 4>3:5 5>7:5 6>2:2 6>3:9 8>4:8 8>6:7 9>4:7', 1)[2], key=lambda v: -dfs('1>8:5 1>9:9 3>5:7 3>7:4 4>3:5 5>7:5 6>2:2 6>3:9 8>4:8 8>6:7 9>4:7', 1)[2][v])",
+   "expect": "([0, 14, 18, 13, 25, 12, 22, 5, 9], True, [1, 9, 8, 6, 2, 4, 3, 5, 7])"
+  },
+  {
+   "expr": "dijkstra('1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4', 1)[2], prim('1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4', 1), mst_cost('1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4'), list(dist('1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4', 1).values())",
+   "expect": "({1: None, 2: 1, 3: 1, 4: 1}, [(1, 2, 2), (2, 4, 2), (1, 3, 4)], 8, [0, 2, 4, 3])"
+  },
+  {
+   "expr": "list(dist('1-2:2 2-4:3 1-4:4 1-3:5 3-4:9', 4).values())",
+   "expect": "[4, 3, 9, 0]"
+  }
+ ],
+ "ghid 11": [
+  {
+   "expr": "floyd_after('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16', [])",
+   "expect": "[[0, 5, 10, 1], [inf, 0, 3, inf], [inf, inf, 0, 2], [3, 20, 16, 0]]"
+  },
+  {
+   "expr": "floyd_after('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16', [1])[3], floyd_after('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16', [1, 2])",
+   "expect": "([3, 8, 13, 0], [[0, 5, 8, 1], [inf, 0, 3, inf], [inf, inf, 0, 2], [3, 8, 11, 0]])"
+  },
+  {
+   "expr": "floyd_after('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16', [1, 2, 3])[1], floyd_after('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16', [1, 2, 3, 4])",
+   "expect": "([inf, 0, 3, 5], [[0, 5, 8, 1], [8, 0, 3, 5], [5, 10, 0, 2], [3, 8, 11, 0]])"
+  },
+  {
+   "decl": "def fwp(s):\n    s = g(s); V = s.V; d = {(i, j): 0 if i == j else s.w.get((i, j), inf) for i in V for j in V}; p = {(i, j): i if (i, j) in s.w else 0 for i in V for j in V}\n    for k in V:\n        for i in V:\n            for j in V:\n                if d[i, k] + d[k, j] < d[i, j]: d[i, j] = d[i, k] + d[k, j]; p[i, j] = p[k, j]\n    return [[p[i, j] for j in V] for i in V]\n",
+   "expr": "fwp('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16')",
+   "expect": "[[0, 1, 2, 1], [4, 0, 2, 3], [4, 1, 0, 3], [4, 1, 2, 0]]"
+  },
+  {
+   "expr": "cost('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16', [3,4,1,2]), cost('1>2:5 1>3:10 1>4:1 2>3:3 3>4:2 4>1:3 4>2:20 4>3:16', [3,4,2])",
+   "expect": "(10, 22)"
+  },
+  {
+   "decl": "def rw(s, last=None):\n    s = g(s); return [[int(any(j in reach(s, v) for v in s.adj[i])) for j in s.V] for i in s.V]\ndef power_or(s, m):\n    s = g(s); V = s.V; A = [[int((i, j) in s.w) for j in V] for i in V]; P = A; D = A\n    for _ in range(m - 1): P = [[sum(P[i][t] * A[t][j] for t in range(len(V))) for j in range(len(V))] for i in range(len(V))]; D = [[int(bool(a or b)) for a, b in zip(x, y)] for x, y in zip(D, P)]\n    return D\n",
+   "expr": "rw('1>2 2>3 4>3 5>4 6>5')",
+   "expect": "[[0, 1, 1, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 1, 1, 1, 0]]"
+  },
+  {
+   "decl": "def rw(s, last=None):\n    s = g(s); return [[int(any(j in reach(s, v) for v in s.adj[i])) for j in s.V] for i in s.V]\ndef power_or(s, m):\n    s = g(s); V = s.V; A = [[int((i, j) in s.w) for j in V] for i in V]; P = A; D = A\n    for _ in range(m - 1): P = [[sum(P[i][t] * A[t][j] for t in range(len(V))) for j in range(len(V))] for i in range(len(V))]; D = [[int(bool(a or b)) for a, b in zip(x, y)] for x, y in zip(D, P)]\n    return D\n",
+   "expr": "rw('1>2 2>3 4>3 4>6 6>5 5>4')",
+   "expect": "[[0, 1, 1, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 1, 1, 1, 1], [0, 0, 1, 1, 1, 1], [0, 0, 1, 1, 1, 1]]"
+  },
+  {
+   "decl": "def rw(s, last=None):\n    s = g(s); return [[int(any(j in reach(s, v) for v in s.adj[i])) for j in s.V] for i in s.V]\ndef power_or(s, m):\n    s = g(s); V = s.V; A = [[int((i, j) in s.w) for j in V] for i in V]; P = A; D = A\n    for _ in range(m - 1): P = [[sum(P[i][t] * A[t][j] for t in range(len(V))) for j in range(len(V))] for i in range(len(V))]; D = [[int(bool(a or b)) for a, b in zip(x, y)] for x, y in zip(D, P)]\n    return D\n",
+   "expr": "power_or('1>2 2>3 3>1', 2)[0][0], power_or('1>2 2>3 3>1', 3) == rw('1>2 2>3 3>1')",
+   "expect": "(0, True)"
+  },
+  {
+   "decl": "def bad(s):\n    s = g(s); d = {(i, j): 0 if i == j else s.w.get((i, j), inf) for i in s.V for j in s.V}\n    for i in s.V:\n        for j in s.V:\n            for k in s.V: d[i, j] = min(d[i, j], d[i, k] + d[k, j])\n    return d\n",
+   "expr": "bad('1>4:1 4>3:1 3>2:1')[1, 2], floyd('1>4:1 4>3:1 3>2:1')[1, 2]",
+   "expect": "(inf, 3)"
+  },
+  {
+   "expr": "negative_cycle('1>2:1 2>3:-3 3>1:1'), negative_cycle('1>2:1 2>3:-3 3>1:2')",
+   "expect": "(True, False)"
+  }
+ ],
+ "ghid 12": [
+  {
+   "expr": "max_flow('s>1:6 s>3:8 1>2:4 1>4:3 3>4:4 2>t:7 4>t:9','s','t'), cut_capacity('s>1:6 s>3:8 1>2:4 1>4:3 3>4:4 2>t:7 4>t:9',{'s',3})",
+   "expect": "(10, 10)"
+  },
+  {
+   "expr": "min_cuts('s>1:6 s>3:8 1>2:5 1>4:3 3>4:4 2>t:7 4>t:5','s','t')",
+   "expect": "(10, [[3, 's'], [1, 3, 4, 's']])"
+  },
+  {
+   "expr": "def lant(N, f, P):\n    c = {(x, y): k for x, y, k in G(N).E}; r = [c[e] - f[e] if e in c else f[e[::-1]] for e in zip(P, P[1:])]; i = min(r)\n    for e in zip(P, P[1:]):\n        if e in c: f[e] += i\n        else: f[e[::-1]] -= i\n    return r, i\nN = 's>1:6 s>3:8 1>2:5 1>4:3 3>4:4 2>t:7 4>t:5'; f = {(x, y): 0 for x, y, _ in G(N).E}\nfor P in (['s',1,4,'t'], ['s',3,4,'t'], ['s',1,2,'t'], ['s',3,4,1,2,'t']): print(*lant(N, f, P), list(f.values()))",
+   "expect": "[6, 3, 5] 3 [3, 0, 0, 3, 0, 0, 3] [8, 4, 2] 2 [3, 2, 0, 3, 2, 0, 5] [3, 5, 7] 3 [6, 2, 3, 3, 2, 3, 5] [6, 2, 3, 2, 4] 2 [6, 4, 5, 1, 4, 5, 5]"
+  },
+  {
+   "expr": "cut_capacity('s>1:6 s>3:8 1>3:2 1>2:5 1>4:3 2>3:9 3>4:4 2>t:4 4>t:5',{'s',1,3})",
+   "expect": "12"
+  },
+  {
+   "expr": "reach('1>s:6 s>3:4 3>s:4 2>1:5 1>4:2 4>1:1 4>3:4 2>t:2 t>2:5 t>4:5','s') == {'s',3}",
+   "expect": "True"
+  },
+  {
+   "expr": "max_flow('s>1:100 s>2:100 1>2:1 1>t:100 2>t:100','s','t'), len(edmonds_karp('s>1:100 s>2:100 1>2:1 1>t:100 2>t:100','s','t')[0])",
+   "expect": "(200, 2)"
+  }
+ ],
+ "ghid 13": [
+  {
+   "expr": "edmonds_karp('s>1:10 s>4:3 1>2:3 2>5:2 2>3:5 4>6:7 6>1:9 6>3:5 5>t:8 3>t:4','s','t')",
+   "expect": "([(['s', 1, 2, 3, 't'], 3), (['s', 4, 6, 3, 't'], 1), (['s', 4, 6, 3, 2, 5, 't'], 2)], {('s', 1): 3, ('s', 4): 3, (1, 2): 3, (2, 5): 2, (2, 3): 1, (4, 6): 3, (6, 1): 0, (6, 3): 3, (5, 't'): 2, (3, 't'): 4})"
+  },
+  {
+   "expr": "max_flow('s>1:10 s>4:3 1>2:3 2>5:2 2>3:5 4>6:7 6>1:9 6>3:5 5>t:8 3>t:4','s','t'), cut_capacity('s>1:10 s>4:3 1>2:3 2>5:2 2>3:5 4>6:7 6>1:9 6>3:5 5>t:8 3>t:4',{'s',1})",
+   "expect": "(6, 6)"
+  },
+  {
+   "expr": "edmonds_karp('s>1:7 s>3:8 1>4:5 1>3:2 1>2:3 3>2:4 4>t:7 2>t:5','s','t')",
+   "expect": "([(['s', 1, 2, 't'], 3), (['s', 1, 4, 't'], 4), (['s', 3, 2, 't'], 2), (['s', 3, 2, 1, 4, 't'], 1)], {('s', 1): 7, ('s', 3): 3, (1, 4): 5, (1, 3): 0, (1, 2): 2, (3, 2): 3, (4, 't'): 5, (2, 't'): 5})"
+  },
+  {
+   "expr": "max_flow('s>1:7 s>3:8 1>4:5 1>3:2 1>2:3 3>2:4 4>t:7 2>t:5','s','t'), cut_capacity('s>1:7 s>3:8 1>4:5 1>3:2 1>2:3 3>2:4 4>t:7 2>t:5',{'s',1,2,3})",
+   "expect": "(10, 10)"
+  },
+  {
+   "expr": "edmonds_karp('1>8:5 1>9:9 3>5:7 3>7:4 4>3:5 5>7:5 6>2:2 6>3:9 8>4:8 8>6:7 9>4:7',1,3)[0], cut_capacity('1>8:5 1>9:9 3>5:7 3>7:4 4>3:5 5>7:5 6>2:2 6>3:9 8>4:8 8>6:7 9>4:7',{1,4,9})",
+   "expect": "([([1, 8, 4, 3], 5), ([1, 9, 4, 8, 6, 3], 5)], 10)"
+  },
+  {
+   "expr": "max_flow('s>1:11 s>4:8 s>5:6 s>6:3 3>t:12 2>t:5 1>3:999 1>6:999 4>6:999 6>2:999 2>5:999','s','t'), cut_capacity('s>1:11 s>4:8 s>5:6 s>6:3 3>t:12 2>t:5 1>3:999 1>6:999 4>6:999 6>2:999 2>5:999',{'s',2,4,5,6}), 11+8+6+3-16",
+   "expect": "(16, 16, 12)"
+  },
+  {
+   "expr": "mcmf('s>a:2,1 a>t:2,4 s>b:1,3 b>t:1,1 a>b:1,1','s','t')",
+   "expect": "([('sabt', 3, 1), ('sat', 5, 1), ('sbat', 6, 1)], 3, 14)",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\n"
+  },
+  {
+   "expr": "bf('s>a:2,1 a>t:2,4 s>b:1,3 b>t:1,1 a>b:1,1','s','sabt',3)",
+   "expect": "[[0, inf, inf, inf], [0, 1, 3, inf], [0, 1, 2, 4], [0, 1, 2, 3]]",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\n"
+  },
+  {
+   "expr": "mcmf('s>a:1,0 s>b:1,0 a>x:1,1 a>y:1,3 b>x:1,2 b>y:1,8 x>t:1,0 y>t:1,0','s','t')",
+   "expect": "([('saxt', 1, 1), ('sbxayt', 4, 1)], 2, 5)",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\n"
+  },
+  {
+   "expr": "pot('s>a:2,1 a>t:2,4 s>b:1,3 b>t:1,1 a>b:1,1','sabt',[0,0,0,0])",
+   "expect": "[0, 1, 2, 3] [0, 1, 2, 3] sabt 3 [0, 0, 1, 2] [0, 1, 3, 5] sat 5 [0, 1, 0, 1] [0, 2, 3, 6] sbat 6",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\ndef pot(N, order, p):\n    s, t = order[0], order[-1]; a = []\n    for e in N.split():\n        u, c = map(int, e.split(':')[1].split(',')); a += [[e[0], e[2], u, c], [e[2], e[0], 0, -c]]\n    p = dict(zip(order, p))\n    while True:\n        assert all(c + p[x] - p[y] >= 0 for x, y, u, c in a if u)\n        d = {v: inf for v in order}; d[s] = 0; q = {}\n        for _ in order:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c + p[x] - p[y] < d[y]: d[y] = d[x] + c + p[x] - p[y]; q[y] = i\n        if d[t] == inf: return\n        v = t; w = []; P = t\n        while v != s: w.append(q[v]); v = a[q[v]][0]; P = v + P\n        for v in order: p[v] += d[v]\n        for i in w: a[i][2] -= 1; a[i ^ 1][2] += 1\n        print([d[v] for v in order], [p[v] for v in order], P, p[t] - p[s])\n"
+  },
+  {
+   "expr": "bf('s>a:1,5 a>b:1,-3 b>a:1,4 s>b:1,4 b>t:2,2','s','sabt',4,dict.fromkeys('sabt',0))[-1]",
+   "expect": "[0, 0, -3, -1]",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\n"
+  },
+  {
+   "expr": "pot('s>a:1,5 a>b:1,-3 b>a:1,4 s>b:1,4 b>t:2,2','sabt',[0,0,-3,-1])",
+   "expect": "[0, 5, 5, 5] [0, 5, 2, 4] sabt 4 [0, 2, 2, 2] [0, 7, 4, 6] sbt 6",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\ndef pot(N, order, p):\n    s, t = order[0], order[-1]; a = []\n    for e in N.split():\n        u, c = map(int, e.split(':')[1].split(',')); a += [[e[0], e[2], u, c], [e[2], e[0], 0, -c]]\n    p = dict(zip(order, p))\n    while True:\n        assert all(c + p[x] - p[y] >= 0 for x, y, u, c in a if u)\n        d = {v: inf for v in order}; d[s] = 0; q = {}\n        for _ in order:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c + p[x] - p[y] < d[y]: d[y] = d[x] + c + p[x] - p[y]; q[y] = i\n        if d[t] == inf: return\n        v = t; w = []; P = t\n        while v != s: w.append(q[v]); v = a[q[v]][0]; P = v + P\n        for v in order: p[v] += d[v]\n        for i in w: a[i][2] -= 1; a[i ^ 1][2] += 1\n        print([d[v] for v in order], [p[v] for v in order], P, p[t] - p[s])\n"
+  },
+  {
+   "expr": "pot('s>a:2,0 s>b:1,0 a>x:1,1 a>y:2,4 b>x:1,2 b>y:1,9 x>t:1,0 y>t:2,0','sabxyt',[0]*6)",
+   "expect": "[0, 0, 0, 1, 4, 1] [0, 0, 0, 1, 4, 1] saxt 1 [0, 0, 0, 1, 0, 3] [0, 0, 0, 2, 4, 4] sayt 4 [0, 1, 0, 0, 1, 1] [0, 1, 0, 2, 5, 5] sbxayt 5",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\ndef pot(N, order, p):\n    s, t = order[0], order[-1]; a = []\n    for e in N.split():\n        u, c = map(int, e.split(':')[1].split(',')); a += [[e[0], e[2], u, c], [e[2], e[0], 0, -c]]\n    p = dict(zip(order, p))\n    while True:\n        assert all(c + p[x] - p[y] >= 0 for x, y, u, c in a if u)\n        d = {v: inf for v in order}; d[s] = 0; q = {}\n        for _ in order:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c + p[x] - p[y] < d[y]: d[y] = d[x] + c + p[x] - p[y]; q[y] = i\n        if d[t] == inf: return\n        v = t; w = []; P = t\n        while v != s: w.append(q[v]); v = a[q[v]][0]; P = v + P\n        for v in order: p[v] += d[v]\n        for i in w: a[i][2] -= 1; a[i ^ 1][2] += 1\n        print([d[v] for v in order], [p[v] for v in order], P, p[t] - p[s])\n"
+  },
+  {
+   "expr": "cost('a>b:-5 b>c:1 c>a:1',['a','b','c','a']), 3*(2+3), 3*(2+3)-3*2",
+   "expect": "(-3, 15, 9)"
+  },
+  {
+   "expr": "mcmf('s>a:1,1 s>b:1,1 a>x:1,1 a>y:1,4 b>x:1,2 b>y:1,9 x>t:1,1 y>t:1,1','s','t',2)",
+   "expect": "([('saxt', 3, 1), ('sbxayt', 7, 1)], 2, 10)",
+   "decl": "def mcmf(N, s, t, k=inf):\n    \"\"\"N: 'x>y:cap,cost ...'; drumuri minime succesive; întoarce pașii, F, C.\"\"\"\n    a = []\n    for e in N.split():\n        xy, l = e.split(':'); x, y = xy.split('>'); u, c = map(int, l.split(',')); a += [[x, y, u, c], [y, x, 0, -c]]\n    V = {e[0] for e in a}; F = C = 0; out = []\n    while F < k:\n        d = {v: inf for v in V}; d[s] = 0; p = {}\n        for _ in V:\n            for i, (x, y, u, c) in enumerate(a):\n                if u and d[x] + c < d[y]: d[y] = d[x] + c; p[y] = i\n        if d[t] == inf: break\n        v = t; w = []; P = t\n        while v != s: w.append(p[v]); v = a[p[v]][0]; P = v + P\n        f = min(k - F, *(a[i][2] for i in w))\n        for i in w: a[i][2] -= f; a[i ^ 1][2] += f\n        F += f; C += f * d[t]; out.append((P, d[t], f))\n    return out, F, C\ndef bf(N, s, order, passes, start=None):\n    \"\"\"d_j: cel mult j arce (fiecare etapă pornește de la valorile etapei precedente)\"\"\"\n    E = [(e[0], e[2], int(e.split(',')[1])) for e in N.split()]; d = start or {v: inf for v in order}; d[s] = 0; rows = [[d[v] for v in order]]\n    for _ in range(passes):\n        n = dict(d)\n        for x, y, c in E: n[y] = min(n[y], d[x] + c)\n        d = n; rows.append([d[v] for v in order])\n    return rows\n"
+  }
+ ],
+ "ghid 14": [
+  {
+   "expr": "edmonds_karp('s>x1 s>x2 s>x3 s>x4 x1>y1 x1>y2 x2>y1 x2>y2 x3>y1 x3>y2 x4>y2 x4>y3 x4>y4 y1>t y2>t y3>t y4>t','s','t')[0]",
+   "expect": "[(['s', 'x1', 'y1', 't'], 1), (['s', 'x2', 'y2', 't'], 1), (['s', 'x4', 'y3', 't'], 1)]"
+  },
+  {
+   "expr": "min_cuts('s>x1 s>x2 s>x3 s>x4 x1>y1 x1>y2 x2>y1 x2>y2 x3>y1 x3>y2 x4>y2 x4>y3 x4>y4 y1>t y2>t y3>t y4>t','s','t')",
+   "expect": "(3, [['s', 'x1', 'x2', 'x3', 'y1', 'y2']])"
+  },
+  {
+   "expr": "edmonds_karp('s>x1 s>x2 x1>y1 x1>y2 x2>y1 y1>t y2>t','s','t')[0]",
+   "expect": "[(['s', 'x1', 'y1', 't'], 1), (['s', 'x2', 'y1', 'x1', 'y2', 't'], 1)]"
+  },
+  {
+   "expr": "edmonds_karp('s>x1:1 s>x2:0 s>x3:2 x1>y2 x1>y3 x2>y1 x2>y3 x3>y1 x3>y2 y1>t y2>t y3>t','s','t')[0]",
+   "expect": "[(['s', 'x1', 'y2', 't'], 1), (['s', 'x3', 'y1', 't'], 1), (['s', 'x3', 'y2', 'x1', 'y3', 't'], 1)]"
+  },
+  {
+   "expr": "edmonds_karp('s>1 s>2 s>3 1>5 2>5 3>7 5>6 5>8 6>4 6>t 4>t 4>8 7>8 8>t','s','t')[0]",
+   "expect": "[(['s', 1, 5, 6, 't'], 1), (['s', 2, 5, 8, 't'], 1)]"
+  },
+  {
+   "expr": "min_cuts('s>1 s>2 s>3 1>5 2>5 3>7 5>6 5>8 6>4 6>t 4>t 4>8 7>8 8>t','s','t')",
+   "expect": "(2, [[1, 2, 3, 5, 7, 8, 's']])"
+  },
+  {
+   "expr": "max_matching('1-3 2-3 3-4 4-5 5-6 6-7'), max_matching('1-3 2-3 3-4 3-5 3-6')",
+   "expect": "(3, 1)"
+  },
+  {
+   "expr": "max_matching('a1-p1 a1-p2 a2-p1 a2-p2 a3-p1 a3-p2 a4-p1 a4-p3 a4-p4 a5-p1 a5-p2')",
+   "expect": "3"
+  },
+  {
+   "expr": "[r for r in product((2,3),(1,3,4),(2,4)) if len(set(r))==3]",
+   "expect": "[(2, 1, 4), (2, 3, 4), (3, 1, 2), (3, 1, 4), (3, 4, 2)]"
+  },
+  {
+   "expr": "[r for r in product((2,3),(3,),(2,)) if len(set(r))==3], [r for r in product((1,2),(1,2),(1,2),(3,4,5)) if len(set(r))==4]",
+   "expect": "([], [])"
+  },
+  {
+   "expr": "[E for k in (2,) for E in combinations([(1,2),(2,1)],k) if sum(a==1 for a,_ in E)==2]",
+   "expect": "[]"
+  },
+  {
+   "expr": "all((lambda P: any(len(set(chain(*m)))==14 for m in combinations([(x,y) for x,y in combinations(P,2) if abs(x[0]-y[0])+abs(x[1]-y[1])==1],7)))([p for p in product(range(4),repeat=2) if p not in q]) for q in [((0,1),(1,3))])",
+   "expect": "True"
+  },
+  {
+   "expr": "max_matching('l1-c1 l1-c3 l2-c2 l2-c3 l3-c1 l3-c4 l4-c2 l4-c4')",
+   "expect": "4"
+  }
+ ],
+ "ghid 15": [
+  {
+   "expr": "degrees('A-C A-C A-B A-B A-D C-D B-D'), euler('A-C A-C A-B A-B A-D C-D B-D')",
+   "expect": "({'A': 5, 'B': 3, 'C': 3, 'D': 3}, 'nu')"
+  },
+  {
+   "expr": "euler('1-2 1-5 2-3 2-4 2-6 3-4 3-8 3-9 4-5 4-7 5-6 5-7 8-9'), len(g('1-2 1-5 2-3 2-4 2-6 3-4 3-8 3-9 4-5 4-7 5-6 5-7 8-9').E), list(degrees('1-2 1-5 2-3 2-4 2-6 3-4 3-8 3-9 4-5 4-7 5-6 5-7 8-9').values())",
+   "expect": "('ciclu', 13, [2, 4, 4, 4, 4, 2, 2, 2, 2])"
+  },
+  {
+   "expr": "(lambda s,C: Counter(tuple(sorted(e)) for e in zip(C,C[1:]))==Counter(tuple(sorted(e[:2])) for e in g(s).E))('1-2 1-5 2-3 2-4 2-6 3-4 3-8 3-9 4-5 4-7 5-6 5-7 8-9',[1,2,3,8,9,3,4,2,6,5,4,7,5,1])",
+   "expect": "True"
+  },
+  {
+   "expr": "hier('1-2 2-3 1-3 3-4 4-5 3-5', 1)",
+   "expect": "[1, 3, 5, 4, 3, 2, 1]",
+   "decl": "def hier(s, a):\n    s = g(s); adj = {v: list(s.adj[v]) for v in s.V}; st, C = [a], []\n    while st:\n        v = st[-1]\n        if adj[v]:\n            w = adj[v].pop(0)\n            if not s.directed: adj[w].remove(v)\n            st.append(w)\n        else: C.append(st.pop())\n    return C"
+  },
+  {
+   "expr": "euler('1-2 2-3 3-4 4-5 1-5 2-5 1-4 2-4 1-6 5-6'), euler('1-2 2-3 3-4 4-5 1-5 2-5 1-4 2-4'), euler('1-2 2-3 3-4 4-5 1-5 2-5 1-4')",
+   "expect": "('ciclu', 'lanț', 'nu')"
+  },
+  {
+   "expr": "list(degrees('1-2 2-3 3-4 4-5 1-5 2-5 1-4 2-4 1-6 5-6').values()), list(degrees('1-2 2-3 3-4 4-5 1-5 2-5 1-4 2-4').values()), list(degrees('1-2 2-3 3-4 4-5 1-5 2-5 1-4').values())",
+   "expect": "([4, 4, 2, 4, 4, 2], [3, 4, 2, 4, 3], [3, 3, 2, 3, 3])"
+  },
+  {
+   "expr": "sorted(tuple(sorted(e)) for P in ([4,3,2,1,5,4,1],[2,5]) for e in zip(P,P[1:]))",
+   "expect": "[(1, 2), (1, 4), (1, 5), (2, 3), (2, 5), (3, 4), (4, 5)]"
+  },
+  {
+   "expr": "[euler(' '.join(f'{i}-{j}' for i in range(n+1) for j in range(i,n+1))) for n in range(2,8)]",
+   "expect": "['ciclu', 'nu', 'ciclu', 'nu', 'ciclu', 'nu']"
+  },
+  {
+   "expr": "degrees(' '.join(f'{i}-{j}' for i in range(7) for j in range(i,7)))[0], len(g(' '.join(f'{i}-{j}' for i in range(7) for j in range(i,7))).E)",
+   "expect": "(8, 28)"
+  },
+  {
+   "expr": "euler('00>00 00>01 01>10 01>11 10>00 10>01 11>10 11>11'), set(degrees('00>00 00>01 01>10 01>11 10>00 10>01 11>10 11>11').values())",
+   "expect": "('ciclu', {(2, 2)})"
+  },
+  {
+   "expr": "[[(s*2)[i:i+3] for i in range(8)] for s in ('00011101','00010111')]",
+   "expect": "[['000', '001', '011', '111', '110', '101', '010', '100'], ['000', '001', '010', '101', '011', '111', '110', '100']]"
+  },
+  {
+   "expr": "sorted('ATGCATT'[i:i+3] for i in range(5))",
+   "expect": "['ATG', 'ATT', 'CAT', 'GCA', 'TGC']"
+  },
+  {
+   "expr": "degrees('1>2 2>3 1>3'), euler('1>2 2>3 1>3')",
+   "expect": "({1: (0, 2), 2: (1, 1), 3: (2, 0)}, 'nu')"
+  },
+  {
+   "expr": "sum(d%2 for d in degrees(complete(6)).values())//2, euler('1-2 2-3 1-3 4-5 5-6 4-6')",
+   "expect": "(3, 'nu')"
+  }
+ ],
+ "ghid 16": [
+  {
+   "expr": "hamiltonian('A-C C-D D-B B-E E-A'), hamiltonian('1-2 1-4 2-3 3-4 2-5 5-4')",
+   "expect": "(True, False)"
+  },
+  {
+   "expr": "hamiltonian('3-4 3-2 4-2 4-1 4-5 4-0 1-5 5-0 0-2 0-6'), cut_vertices('3-4 3-2 4-2 4-1 4-5 4-0 1-5 5-0 0-2 0-6')",
+   "expect": "(False, [0])"
+  },
+  {
+   "expr": "hamiltonian('3-6 3-2 6-2 4-2 4-1 4-0 4-5 1-5 1-0 5-0 2-0'), cut_vertices('3-6 3-2 6-2 4-2 4-1 4-0 4-5 1-5 1-0 5-0 2-0')",
+   "expect": "(False, [2])"
+  },
+  {
+   "expr": "max(degrees('1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6').values()), len(g('1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6').E), cut_vertices('1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6')",
+   "expect": "(3, 15, [])"
+  },
+  {
+   "expr": "(lambda S, c: len(S) == 30 and len(set(c)) == 20 and all(frozenset(e) in S for e in zip(c, c[1:] + c[:1])))({frozenset(e) for e in [(1, 2), (1, 6), (6, 11), (11, 7), (11, 16), (16, 17), (2, 3), (2, 7), (7, 12), (12, 8), (12, 17), (17, 18), (3, 4), (3, 8), (8, 13), (13, 9), (13, 18), (18, 19), (4, 5), (4, 9), (9, 14), (14, 10), (14, 19), (19, 20), (5, 1), (5, 10), (10, 15), (15, 6), (15, 20), (20, 16)]}, [1, 2, 3, 4, 5, 10, 14, 9, 13, 8, 12, 7, 11, 16, 17, 18, 19, 20, 15, 6])",
+   "expect": "True"
+  },
+  {
+   "expr": "sorted(sum(([a, b] for a, b in [(1, 2), (1, 6), (11, 7), (11, 16), (16, 17), (2, 3), (7, 12), (12, 8), (17, 18), (3, 4), (8, 13), (13, 9), (18, 19), (4, 5), (9, 14), (14, 10), (19, 20), (5, 10), (15, 6), (15, 20)]), [])) == sorted(list(range(1, 21)) * 2)",
+   "expect": "True"
+  },
+  {
+   "expr": "degrees('1-2 1-3 1-4 2-3 2-5 3-4 4-5'), hamiltonian('1-2 1-3 1-4 2-3 2-5 3-4 4-5')",
+   "expect": "({1: 3, 2: 3, 3: 3, 4: 3, 5: 2}, True)"
+  },
+  {
+   "expr": "[(x, y) for x, y in combinations(range(1, 6), 2) if y not in g('1-2 1-3 1-4 2-3 2-5 3-4 4-5').adj[x]]",
+   "expect": "[(1, 5), (2, 4), (3, 5)]"
+  },
+  {
+   "expr": "max(len(X) for k in range(8) for X in combinations([0,1,2,3,5,7,8], k) if not any((a, b) in g('0-2 0-5 2-3 3-1 5-1 1-8 1-7 8-7').w for a, b in combinations(X, 2))), cut_vertices('0-2 0-5 2-3 3-1 5-1 1-8 1-7 8-7')",
+   "expect": "(3, [1])"
+  },
+  {
+   "expr": "cut_vertices('1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-9 9-10 10-1 1-4 5-8'), sorted(g('1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-9 9-10 10-1 1-4 5-8').adj[1])",
+   "expect": "([], [2, 4, 10])"
+  },
+  {
+   "expr": "[T('0-1:3 0-2:1 1-2:4 1-3:2 2-3:5 0-3:6', *x) for x in ((3,1), (5,2), (9,3), (7,1), (7,2), (11,1), (11,3), (13,2), (13,3), (15,1), (15,2), (15,3))]",
+   "expect": "[3, 1, 6, 5, 7, 8, 5, 11, 6, 8, 10, 7]",
+   "decl": "def T(w, j, k):\n    w = g(w).w; r = [v for v in range(1, 4) if j >> v & 1 and v != k]\n    return min(sum(w[e] for e in zip((0, *p), (*p, k))) for p in permutations(r))"
+  },
+  {
+   "expr": "min(cost('0-1:3 0-2:1 1-2:4 1-3:2 2-3:5 0-3:6', (0, *p, 0)) for p in permutations((1, 2, 3))), cost('0-1:3 0-2:1 1-2:4 1-3:2 2-3:5 0-3:6', [0, 2, 3, 1, 0])",
+   "expect": "(11, 11)"
+  },
+  {
+   "expr": "bin(23), [v for v in range(5) if 23 >> v & 1], [v for v in range(4) if 13 >> v & 1]",
+   "expect": "('0b10111', [0, 1, 2, 4], [0, 2, 3])"
+  },
+  {
+   "expr": "f'{factorial(15) * 15:.1e} {2**15 * 225:.2e}'",
+   "expect": "2.0e+13 7.37e+06"
+  },
+  {
+   "expr": "[v - e + f for v, e, f in ((4,6,4), (6,12,8), (8,12,6), (12,30,20), (20,30,12))]",
+   "expect": "[2, 2, 2, 2, 2]"
+  },
+  {
+   "expr": "len(complete(5).E), len(bip(3, 3).E)",
+   "expect": "(10, 9)"
+  },
+  {
+   "expr": "len(g('1-2 1-3 1-4 2-3 3-4 3-5 3-6 3-8 3-9 3-10 4-5 5-6 5-7 6-7 6-8 7-8 7-14 8-9 8-14 9-10 9-11 9-13 9-14 10-11 11-12 11-13 13-14').E), sorted(g('1-2 1-3 1-4 2-3 3-4 3-5 3-6 3-8 3-9 3-10 4-5 5-6 5-7 6-7 6-8 7-8 7-14 8-9 8-14 9-10 9-11 9-13 9-14 10-11 11-12 11-13 13-14').adj[8]), chromatic('3-6 6-7 7-14 14-9 9-3 8-3 8-6 8-7 8-14 8-9')",
+   "expect": "(27, [3, 6, 7, 9, 14], 4)"
+  },
+  {
+   "expr": "(lambda c: all(c[a - 1] != c[b - 1] for a, b, _ in g('1-2 1-3 1-4 2-3 3-4 3-5 3-6 3-8 3-9 3-10 4-5 5-6 5-7 6-7 6-8 7-8 7-14 8-9 8-14 9-10 9-11 9-13 9-14 10-11 11-12 11-13 13-14').E))([3, 1, 2, 1, 3, 4, 1, 3, 1, 3, 2, 1, 3, 2])",
+   "expect": "True"
+  }
+ ],
+ "ghid 17": [
+  {
+   "expr": "find_all('GTCTCTGATCTA', 'TCT')",
+   "expect": "[1, 3, 8]"
+  },
+  {
+   "expr": "[next((k + 1 for k in range(4) if 'ACACAACBBACAB'[i + k] != 'ACAB'[k]), 4) for i in range(10)]",
+   "expect": "[4, 1, 4, 1, 2, 3, 1, 1, 1, 4]"
+  },
+  {
+   "expr": "find_all('ACACAACBBACAB', 'ACAB'), 13 - 4 - 1",
+   "expect": "([9], 8)"
+  },
+  {
+   "expr": "border('ABA', 'ABBABAB'), border('BABA', 'ABBABAB'), border('ABAB', 'BBABA')",
+   "expect": "(2, 3, 3)"
+  },
+  {
+   "expr": "pi('ABABAC'), pi('AABA'), pi('ACACAB')",
+   "expect": "([0, 0, 1, 2, 3, 0], [0, 1, 0, 1], [0, 0, 1, 2, 3, 0])",
+   "decl": "def pi(p): return [max(k for k in range(i) if p[:k] == p[i-k:i]) for i in range(1, len(p) + 1)]\ndef st(t, p): return [border(p, t[:i]) for i in range(1, len(t) + 1)]"
+  },
+  {
+   "expr": "border('ABABAC', 'ABABAC'[1:5]), border('ABABAC', 'ABABAC'[1:6])",
+   "expect": "(3, 0)"
+  },
+  {
+   "expr": "rows('ACAB', 'ABC')",
+   "expect": "[[1, 0, 0], [1, 0, 2], [3, 0, 0], [1, 4, 2], [1, 0, 0]]",
+   "decl": "def rows(p, a): return [[r[c] for c in a] for r in automaton(p, a)]"
+  },
+  {
+   "expr": "rows('ABABAC', 'ABC')",
+   "expect": "[[1, 0, 0], [1, 2, 0], [3, 0, 0], [1, 4, 0], [5, 0, 0], [1, 4, 6], [1, 0, 0]]",
+   "decl": "def rows(p, a): return [[r[c] for c in a] for r in automaton(p, a)]"
+  },
+  {
+   "expr": "border('ACAB', 'ACAC'), border('ACAB', 'BCACAB'), border('ACAB', 'ACABA')",
+   "expect": "(2, 4, 1)"
+  },
+  {
+   "expr": "st('ACACAACBBACAB', 'ACAB')",
+   "expect": "[1, 2, 3, 2, 3, 1, 2, 0, 0, 1, 2, 3, 4]",
+   "decl": "def pi(p): return [max(k for k in range(i) if p[:k] == p[i-k:i]) for i in range(1, len(p) + 1)]\ndef st(t, p): return [border(p, t[:i]) for i in range(1, len(t) + 1)]"
+  },
+  {
+   "expr": "st('ABACABABBAC', 'ABBA'), st('ABABABAC', 'ABABAC')",
+   "expect": "([1, 2, 1, 0, 1, 2, 1, 2, 3, 4, 0], [1, 2, 3, 4, 5, 4, 5, 6])",
+   "decl": "def pi(p): return [max(k for k in range(i) if p[:k] == p[i-k:i]) for i in range(1, len(p) + 1)]\ndef st(t, p): return [border(p, t[:i]) for i in range(1, len(t) + 1)]"
+  },
+  {
+   "expr": "slide('ACAB', 'ABC') == rows('ACAB', 'ABC'), slide('ACAB', 'ABC')[1]",
+   "expect": "(False, [0, 0, 2])",
+   "decl": "def rows(p, a): return [[r[c] for c in a] for r in automaton(p, a)]\ndef slide(p, a):\n    m = len(p); d = [{c: 0 for c in a} for _ in range(m + 1)]; q = 0; d[0][p[0]] = 1\n    for i in range(m):\n        for c in a: d[i][c] = i + 1 if p[i] == c else d[q][c]\n        q = d[q][p[i]]\n    return [[r[c] for c in a] for r in d]"
+  }
+ ],
+ "ghid 18": [
+  {
+   "expr": "edit('care', 'antet')",
+   "expect": "[[0, 1, 2, 3, 4, 5], [1, 1, 2, 3, 4, 5], [2, 1, 2, 3, 4, 5], [3, 2, 2, 3, 4, 5], [4, 3, 3, 3, 3, 4]]"
+  },
+  {
+   "expr": "(lambda t: (min(t), t.count(min(t))))(al('care', 'antet')), (lambda t: (min(t), t.count(min(t))))(al('sapte', 'noapte'))",
+   "expect": "((4, 3), (2, 2))",
+   "decl": "def al(a, b):\n    if not a and not b: return [0]\n    r = []\n    if a: r += [x + 1 for x in al(a[:-1], b)]\n    if b: r += [x + 1 for x in al(a, b[:-1])]\n    if a and b: r += [x + (a[-1] != b[-1]) for x in al(a[:-1], b[:-1])]\n    return r"
+  },
+  {
+   "expr": "[sum(x != y for x, y in zip(*p)) for p in (('car-e-', '-antet'), ('ca-re-', '-antet'), ('care-', 'antet'))]",
+   "expect": "[4, 4, 4]"
+  },
+  {
+   "expr": "edit('care', 'antet', sub=2)[-1][-1], edit('masa', 'casa')[-1][-1], edit('', 'abc')[-1][-1]",
+   "expect": "(5, 1, 3)"
+  },
+  {
+   "expr": "(lambda d: (d[5][6], d[1][2], d[1][1], d[0][1], d[2][3], d[3][4], d[4][5]))(edit('sapte', 'noapte'))",
+   "expect": "(2, 2, 1, 1, 2, 2, 2)"
+  }
+ ]
+}

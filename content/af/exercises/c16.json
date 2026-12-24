@@ -1,0 +1,936 @@
+[
+ {
+  "id": "af-curs-hamcurs",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Care dintre grafuri este hamiltonian?",
+  "source": {
+   "source": "C111",
+   "page": 9
+  },
+  "statement": "Care dintre următoarele două grafuri este hamiltonian? Justifică.\n\n```graf\n3(0.7,0) 4(0,0.6) 2(1.4,0.6) 1(0.8,1.15) 5(-0.1,1.9) 0(1,2.1) 6(1.9,1.7) 3-4 3-2 4-2 4-1 4-5 4-0 1-5 5-0 0-2 0-6\n```\n\nAl doilea:\n\n```graf\n6(2.5,0) 3(1.4,0.4) 2(2.3,1) 4(1,1.3) 1(0,1.7) 5(0.7,2.4) 0(1.9,2.4) 3-6 3-2 6-2 4-2 4-1 4-0 4-5 1-5 1-0 5-0 2-0\n```\n\n",
+  "concepts": [
+   "16",
+   "05"
+  ],
+  "hints": [
+   "Uită-te la vârfurile de grad 1.",
+   "Ce se întâmplă cu un ciclu hamiltonian dacă scoți un vârf din graf?"
+  ],
+  "approach": "Cauți un nod critic: un graf hamiltonian nu are niciunul.",
+  "steps": [
+   {
+    "text": "În primul graf, 6 are un singur vecin, 0.",
+    "why": "Într-un ciclu, fiecare vârf are două muchii, deci 6 nu poate fi pe niciun ciclu. Echivalent, 0 este nod critic."
+   },
+   {
+    "text": "În al doilea, scoate vârful 2: rămân {3, 6} și {0, 1, 4, 5}, fără legătură.",
+    "why": "2 este nod critic. Un ciclu ar trebui să treacă de două ori prin 2 ca să viziteze ambele părți."
+   },
+   {
+    "text": "Ambele grafuri au noduri critice, deci niciunul nu este hamiltonian.",
+    "why": "Condiția necesară: grafurile hamiltoniene sunt biconexe."
+   }
+  ],
+  "code": {
+   "file": "curs-hamiltonian.cpp",
+   "region": "solutie"
+  },
+  "result": "Niciunul: nodul critic este 0 în primul și 2 în al doilea.",
+  "check": "Scoate mental fiecare vârf și vezi dacă restul rămâne conex. Programul face asta în O(n(n+m)), apoi caută ciclul prin backtracking (timp exponențial). El numerotează vârfurile de la 1, deci 0 devine 7.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-icosian",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Jocul lui Hamilton pe dodecaedru",
+  "source": {
+   "source": "C111",
+   "page": 5
+  },
+  "statement": "Există un traseu închis pe muchiile dodecaedrului care să treacă prin fiecare vârf o singură dată? Găsește unul pe desenul plan al dodecaedrului (20 de vârfuri, fiecare cu gradul 3).\n\n```graf\n1(0,-3) 2(2.85,-0.93) 3(1.76,2.43) 4(-1.76,2.43) 5(-2.85,-0.93) 6(0,-2.15) 7(2.04,-0.66) 8(1.26,1.74) 9(-1.26,1.74) 10(-2.04,-0.66) 11(1.03,-1.42) 12(1.66,0.54) 13(0,1.75) 14(-1.66,0.54) 15(-1.03,-1.42) 16(0.56,-0.77) 17(0.9,0.29) 18(0,0.95) 19(-0.9,0.29) 20(-0.56,-0.77) 1-2 1-6 6-11 11-7 11-16 16-17 2-3 2-7 7-12 12-8 12-17 17-18 3-4 3-8 8-13 13-9 13-18 18-19 4-5 4-9 9-14 14-10 14-19 19-20 5-1 5-10 10-15 15-6 15-20 20-16\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Pornește pe pentagonul exterior și nu îl închide.",
+   "Intră pe inelul din mijloc, ocolește-l aproape complet, apoi parcurge pentagonul interior."
+  ],
+  "approach": "Parcurgi pe rând cele trei „inele” și lași la fiecare un loc de trecere.",
+  "steps": [
+   {
+    "text": "Mergi pe exterior: 1, 2, 3, 4, 5.",
+    "why": "Lipsește doar muchia 5-1, care ar închide ciclul prea devreme."
+   },
+   {
+    "text": "Treci pe inelul din mijloc: 10, 14, 9, 13, 8, 12, 7, 11.",
+    "why": "Rămân nevizitate din inel doar 15 și 6, necesare la întoarcere."
+   },
+   {
+    "text": "Coboară la pentagonul interior: 16, 17, 18, 19, 20.",
+    "why": "Toate cele 5 vârfuri interioare, fără muchia de închidere 20-16."
+   },
+   {
+    "text": "Întoarce-te: 15, 6, 1.",
+    "why": "Muchiile 20-15, 15-6 și 6-1 există și închid ciclul."
+   }
+  ],
+  "code": {
+   "file": "curs-hamiltonian.cpp",
+   "region": "solutie"
+  },
+  "result": "Da. De exemplu 1 2 3 4 5 10 14 9 13 8 12 7 11 16 17 18 19 20 15 6 1.",
+  "check": "Numără: 20 de vârfuri diferite și 20 de muchii, toate existente în desen. Programul găsește un ciclu prin backtracking.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-petersen",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Graful lui Petersen nu este hamiltonian",
+  "source": {
+   "source": "C111",
+   "page": 12
+  },
+  "statement": "Arată că graful lui Petersen este biconex, dar nu este hamiltonian.\n\n```graf\n1(2,0) 2(4,1.45) 3(3.2,3.8) 4(0.8,3.8) 5(0,1.45) 6(2,1) 7(3,1.75) 8(2.6,2.95) 9(1.4,2.95) 10(1,1.75) 1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6\n```\n\n",
+  "concepts": [
+   "16",
+   "05"
+  ],
+  "hints": [
+   "Pentru biconexitate folosește simetria: verifică un vârf exterior și unul interior.",
+   "Câte muchii dintre exterior și interior poate folosi un ciclu hamiltonian? Numărul este par.",
+   "Tratează separat 2 și 4 muchii de legătură."
+  ],
+  "approach": "Numeri muchiile de legătură (1-6, 2-7, 3-8, 4-9, 5-10) folosite de un eventual ciclu.",
+  "steps": [
+   {
+    "text": "Fără 1: 2-3-4-5 rămâne lanț, iar ciclul interior 6-8-10-7-9 este legat de el. Fără 6: ciclul exterior rămâne, iar 7, 8, 9, 10 sunt legate direct de el. Graful este biconex.",
+    "why": "Toate vârfurile exterioare sunt echivalente între ele, la fel și cele interioare."
+   },
+   {
+    "text": "Un ciclu trece din exterior în interior și înapoi, deci folosește un număr par, nenul, de muchii de legătură: 2 sau 4.",
+    "why": "De fiecare dată când pleacă din exterior trebuie să se întoarcă."
+   },
+   {
+    "text": "Cazul 2: partea din exterior este un lanț cu toate cele 5 vârfuri, deci are capete vecine, de exemplu 1 și 2. În interior, lanțul ar trebui să aibă capetele 6 și 7.",
+    "why": "Un lanț cu toate vârfurile unui ciclu de lungime 5 omite exact o muchie a ciclului."
+   },
+   {
+    "text": "Dar 6 și 7 nu sunt vecine în ciclul interior 6-8-10-7-9-6, deci cazul 2 este imposibil.",
+    "why": "Și lanțul interior trebuie să aibă capete vecine în ciclul interior."
+   },
+   {
+    "text": "Cazul 4: o muchie de legătură lipsește, să zicem 1-6. Atunci 1 folosește 1-2 și 1-5, iar 6 folosește 6-8 și 6-9.",
+    "why": "Fiecare vârf are gradul 3 și exact două muchii în ciclu."
+   },
+   {
+    "text": "2, 5 au deja muchia de legătură și o muchie exterioară, deci 2-3 și 4-5 lipsesc; 3 și 4 folosesc 3-4. La fel în interior: 8 și 9 sunt complete, iar 7 și 10 folosesc 7-10.",
+    "why": "Fiecare vârf trebuie să aibă exact două muchii în ciclu."
+   },
+   {
+    "text": "Muchiile rămase formează 1-2-7-10-5-1 și 3-4-9-6-8-3: două cicluri de lungime 5, nu unul de lungime 10.",
+    "why": "Contradicție, deci nici cazul 4 nu este posibil."
+   }
+  ],
+  "code": {
+   "file": "curs-hamiltonian.cpp",
+   "region": "solutie"
+  },
+  "result": "Biconex, fără ciclu hamiltonian: reciproca proprietății necesare este falsă.",
+  "check": "Programul nu găsește niciun nod critic și epuizează toate lanțurile fără să închidă un ciclu.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-eulerham",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Eulerian sau hamiltonian?",
+  "source": {
+   "source": "C111",
+   "page": 13
+  },
+  "statement": "Există o condiție necesară și suficientă pentru grafurile euleriene? Dar pentru cele hamiltoniene? Dă câte un graf pentru fiecare dintre cele patru combinații (eulerian da/nu, hamiltonian da/nu).",
+  "concepts": [
+   "16",
+   "15"
+  ],
+  "hints": [
+   "La eulerian contează doar gradele și conexitatea.",
+   "Două triunghiuri cu un vârf comun: ce proprietăți au?"
+  ],
+  "approach": "Compari o condiție verificabilă local (grade pare) cu una globală.",
+  "steps": [
+   {
+    "text": "Eulerian: da, graful este conex (fără a socoti vârfurile izolate) și are toate gradele pare.",
+    "why": "Este condiție necesară și suficientă."
+   },
+   {
+    "text": "Hamiltonian: nu se cunoaște o condiție la fel de simplă, doar condiții necesare și condiții suficiente.",
+    "why": "Nu se cunoaște un algoritm polinomial."
+   },
+   {
+    "text": "Ambele: ciclul cu 3 vârfuri. Doar hamiltonian: $K_4$. Doar eulerian: două triunghiuri cu un vârf comun. Niciuna: lanțul cu 3 vârfuri.",
+    "why": "La $K_4$ gradele sunt 3; la cele două triunghiuri vârful comun este critic."
+   }
+  ],
+  "code": {
+   "file": "curs-hamiltonian.cpp",
+   "region": "solutie"
+  },
+  "result": "Cele două proprietăți sunt independente.",
+  "check": "Rulează programul pe cele patru grafuri: afișează ambele proprietăți.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-diracore",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Verificarea condițiilor Dirac și Ore",
+  "source": {
+   "source": "C111",
+   "page": 23
+  },
+  "statement": "Se citesc n, m și muchiile unui graf neorientat simplu. Afișează dacă sunt îndeplinite ipotezele teoremei lui Dirac și ale teoremei lui Ore. Care teoremă este mai puternică?\n\nIntrare:\n```text\n5 7\n1 2\n1 3\n1 4\n2 3\n2 5\n3 4\n4 5\n```\n\n```graf\n1(0,0.8) 2(1.3,0) 3(1.3,1.6) 4(2.6,1.6) 5(2.6,0) 1-2 1-3 1-4 2-3 2-5 3-4 4-5\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Îți ajung gradele și matricea de adiacență.",
+   "La Ore verifici doar perechile neadiacente."
+  ],
+  "approach": "Calculezi gradele, apoi verifici direct ambele definiții.",
+  "steps": [
+   {
+    "text": "Calculează gradele: 3, 3, 3, 3, 2.",
+    "why": "Fiecare muchie adaugă 1 la ambele capete."
+   },
+   {
+    "text": "Dirac: compară `2 * grad[x]` cu n.",
+    "why": "Împărțirea întreagă 5 / 2 = 2 ar accepta greșit gradul 2."
+   },
+   {
+    "text": "Ore: pentru fiecare pereche neadiacentă, verifică grad[x] + grad[y] ≥ n. Perechile 1-5, 2-4, 3-5 au sumele 5, 6, 5.",
+    "why": "Pentru perechile adiacente teorema nu cere nimic."
+   },
+   {
+    "text": "Ore este mai puternică: se aplică oricând se aplică Dirac și uneori și când Dirac nu se aplică.",
+    "why": "Dacă toate gradele sunt ≥ n/2, orice sumă de două grade este ≥ n."
+   }
+  ],
+  "code": {
+   "file": "curs-diracore.cpp",
+   "region": "solutie"
+  },
+  "result": "`Dirac: nu`, `Ore: da`.",
+  "check": "Dacă programul spune „da” la Dirac, trebuie să spună „da” și la Ore. Complexitate O(n²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-ciclulore",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Ciclu hamiltonian într-un graf care respectă Ore",
+  "source": {
+   "source": "C111",
+   "page": 22
+  },
+  "statement": "Se dă un graf care respectă condiția lui Ore (sau Dirac). Construiește un ciclu hamiltonian în timp polinomial, urmând demonstrația. Aplică întâi algoritmul pe hârtie, pornind din 1 și alegând mereu cel mai mic vecin nevizitat.\n\n```graf\n1(0,0.8) 2(1.3,0) 3(1.3,1.6) 4(2.6,1.6) 5(2.6,0) 1-2 1-3 1-4 2-3 2-5 3-4 4-5\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Prelungește lanțul la ambele capete cât poți.",
+   "Când te blochezi, caută i cu muchiile $x_1x_{i+1}$ și $x_ix_k$.",
+   "Dacă ciclul nu are toate vârfurile, rupe-l lângă un vârf care are un vecin în afară."
+  ],
+  "approach": "Demonstrația este constructivă: extindere, închidere, rupere, repetare.",
+  "steps": [
+   {
+    "text": "Extindere din 1: 1, 2, 3, 4, 5. Lanțul are toate vârfurile.",
+    "why": "Fiecare vârf nou este vecin cu ultimul din lanț."
+   },
+   {
+    "text": "Muchia 1-5 nu există, deci cauți i. Pentru i = 1 ar trebui muchiile 1-2 și 1-5: a doua lipsește.",
+    "why": "Verifici toate valorile lui i de la 1 la k − 1."
+   },
+   {
+    "text": "Pentru i = 2: muchiile $x_1x_3$ = 1-3 și $x_2x_5$ = 2-5 există.",
+    "why": "Condiția lui Ore garantează că există un astfel de i."
+   },
+   {
+    "text": "Inversează finalul de după $x_2$: 1 2 5 4 3, apoi închide cu 3-1.",
+    "why": "Ciclul este $x_1x_2x_5x_4x_3x_1$; muchia 2-3 a fost înlocuită."
+   }
+  ],
+  "code": {
+   "file": "curs-ciclulore.cpp",
+   "region": "solutie"
+  },
+  "result": "Un ciclu hamiltonian: 1 2 5 4 3 1.",
+  "check": "Verifică fiecare muchie: 1-2, 2-5, 5-4, 4-3, 3-1. Complexitate: cel mult n runde de câte O(n²), deci cel mult O(n³).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-inchidere",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Închiderea unui graf",
+  "extra": true,
+  "source": {
+   "source": "C111",
+   "page": 22
+  },
+  "statement": "Nu apare în curs; completează teorema lui Ore. Cât timp există două vârfuri neadiacente cu suma gradelor cel puțin n, adaugă muchia dintre ele. Afișează muchiile adăugate și spune dacă rezultatul este graf complet. Ce concluzie tragi?\n\n```graf\n1(0,0.8) 2(1.3,0) 3(1.3,1.6) 4(2.6,1.6) 5(2.6,0) 1-2 1-3 1-4 2-3 2-5 3-4 4-5\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "După fiecare muchie adăugată cresc două grade.",
+   "Repetă până când nu se mai schimbă nimic."
+  ],
+  "approach": "Adaugi muchii până la un graf stabil, apoi verifici dacă este complet.",
+  "steps": [
+   {
+    "text": "1-5: 3 + 2 ≥ 5, o adaugi. Gradele devin 4, 3, 3, 3, 3.",
+    "why": "Muchia nouă crește gradele capetelor."
+   },
+   {
+    "text": "2-4: 3 + 3 ≥ 5, o adaugi. 3-5: 3 + 3 ≥ 5, o adaugi.",
+    "why": "Au fost toate perechile neadiacente."
+   },
+   {
+    "text": "Graful are 10 muchii, deci este $K_5$.",
+    "why": "$K_n$ cu n ≥ 3 este hamiltonian, iar închiderea este hamiltoniană exact când este graful inițial (Bondy-Chvátal)."
+   }
+  ],
+  "code": {
+   "file": "curs-inchidere.cpp",
+   "region": "solutie"
+  },
+  "result": "Se adaugă 1-5, 2-4, 3-5; închiderea este completă, deci graful este hamiltonian.",
+  "check": "Ordinea adăugării nu schimbă rezultatul. Pentru un ciclu cu 5 vârfuri nu se adaugă nimic, deși graful este hamiltonian. Complexitate cel mult O(n⁴) în varianta simplă.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-chvatalerdos",
+  "group": "curs",
+  "chapter": "16",
+  "title": "K(G) și α(G)",
+  "source": {
+   "source": "C111",
+   "page": 27
+  },
+  "statement": "Pentru graful de mai jos calculează conectivitatea K(G) și numărul de independență α(G). Se poate aplica teorema lui Chvátal și Erdős? Cum calculezi K(G) în general?\n\n```graf\n0(0.8,0.7) 5(2,0.9) 2(0,1.5) 3(0.5,2.6) 1(2.3,1.9) 8(3.3,0) 7(3.4,1.1) 0-2 0-5 2-3 3-1 5-1 1-8 1-7 8-7\n```\n\n",
+  "concepts": [
+   "16",
+   "12"
+  ],
+  "hints": [
+   "Caută un nod critic.",
+   "Din triunghiul 1, 7, 8 poți lua cel mult un vârf."
+  ],
+  "approach": "α prin argument de maxim, K prin flux maxim = tăietură minimă.",
+  "steps": [
+   {
+    "text": "{0, 3, 8} este independentă, deci α ≥ 3.",
+    "why": "Între 0, 3 și 8 nu există muchii."
+   },
+   {
+    "text": "Nu există una cu 4 vârfuri: iei cel mult unul din triunghiul 1-7-8 și cel mult două din lanțul 5-0-2-3.",
+    "why": "Un lanț cu 4 vârfuri are cel mult 2 vârfuri neadiacente două câte două."
+   },
+   {
+    "text": "Vârful 1 este critic, deci K = 1.",
+    "why": "Fără 1, {7, 8} se separă de rest."
+   },
+   {
+    "text": "General: desparți fiecare vârf v în v′ → v″ cu capacitatea 1, pui capacitate infinită pe muchii și iei minimul fluxului maxim peste perechile neadiacente.",
+    "why": "Tăietura minimă numără atunci vârfuri, nu muchii."
+   }
+  ],
+  "code": {
+   "file": "curs-chvatalerdos.cpp",
+   "region": "solutie"
+  },
+  "result": "K = 1, α = 3; 1 < 3, deci teorema nu se aplică.",
+  "check": "Programul calculează K cu O(n²) fluxuri și α prin toate submulțimile, O(2ⁿ · n²). El cere vârfuri numerotate de la 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-goodman",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Subgrafuri induse K1,3 și Z1",
+  "source": {
+   "source": "C111",
+   "page": 30
+  },
+  "statement": "Verifică pe graful din curs ipoteza teoremei Goodman-Hedetniemi: este 2-conex și fără $K_{1,3}$ și $Z_1$ induse? Este graful hamiltonian?\n\n```graf\n1(0.6,0.5) 2(1.9,0) 3(3.2,0.5) 4(3.8,1.4) 5(3.8,2.4) 6(3.2,3.3) 7(1.9,3.8) 8(0.6,3.3) 9(0,2.4) 10(0,1.4) 1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-9 9-10 10-1 1-4 5-8\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Contează doar vârfurile cu gradul cel puțin 3.",
+   "Numără muchiile dintre trei vecini ai aceluiași vârf."
+  ],
+  "approach": "Pentru fiecare vârf și fiecare trei vecini ai lui numeri muchiile dintre vecini: 0 înseamnă $K_{1,3}$ indus, 1 înseamnă $Z_1$ indus.",
+  "steps": [
+   {
+    "text": "Conturul 1-2-…-10 este un ciclu, deci graful este 2-conex.",
+    "why": "Un graf hamiltonian nu are noduri critice."
+   },
+   {
+    "text": "Vârful 1 are vecinii 2, 4, 10, neadiacenți între ei: $K_{1,3}$ indus.",
+    "why": "Este exact subgraful marcat în curs."
+   },
+   {
+    "text": "Graful nu are triunghiuri, deci nici $Z_1$.",
+    "why": "$Z_1$ conține un triunghi."
+   },
+   {
+    "text": "Teorema nu se aplică, dar graful este hamiltonian: conturul.",
+    "why": "Condiția este suficientă, nu necesară."
+   }
+  ],
+  "code": {
+   "file": "curs-goodman.cpp",
+   "region": "solutie"
+  },
+  "result": "2-conex: da; $K_{1,3}$ indus: da; $Z_1$ indus: nu. Teorema nu se aplică.",
+  "check": "Încearcă și $K_4$ fără o muchie: ipoteza este îndeplinită. Complexitate O(n⁴).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-toateordinile",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Toate permutările: ce complexitate are?",
+  "source": {
+   "source": "C111",
+   "page": 34
+  },
+  "statement": "Găsește costul minim al unui ciclu hamiltonian într-un graf orientat cu vârfurile 0, …, n−1, încercând toate permutările. Ce complexitate are? Intrare: n, m, apoi m arce `x y cost`.",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Câte permutări are o mulțime cu n elemente?",
+   "Cât costă verificarea uneia?"
+  ],
+  "approach": "Generezi fiecare ordine a vârfurilor și aduni costurile, cu tot cu arcul de întoarcere.",
+  "steps": [
+   {
+    "text": "Pornește de la 0, 1, …, n−1 și treci la următoarea cu `next_permutation`.",
+    "why": "Fiecare ciclu hamiltonian este dat de o permutare."
+   },
+   {
+    "text": "Pentru fiecare, adună cele n costuri; dacă lipsește un arc, renunță.",
+    "why": "Verificarea costă O(n)."
+   },
+   {
+    "text": "Păstrează minimul.",
+    "why": "Total n! permutări × O(n)."
+   }
+  ],
+  "code": {
+   "file": "curs-toateordinile.cpp",
+   "region": "solutie"
+  },
+  "result": "O(n! · n). Pentru exemplul de la programarea dinamică, costul este 11.",
+  "check": "Fixând primul vârf scazi la (n−1)! permutări, dar creșterea rămâne factorială. Compară rezultatul cu programul de programare dinamică.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-hamiltonhartie",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Programarea dinamică pe submulțimi, pe hârtie",
+  "source": {
+   "source": "C111",
+   "page": 37
+  },
+  "statement": "Completează tabelul `C[j][k]` cu startul în 0 și găsește ciclul hamiltonian de cost minim. De ce ajunge să păstrezi un singur lanț pentru fiecare pereche (j, k)?\n\n```graf\n0(0,0) 1(3,0) 2(0,2) 3(3,2) 0-1:3 0-2:1 1-2:4 1-3:2 2-3:5 0-3:6\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Scrie mulțimile în ordinea mărimii: {0,k}, apoi cu 3 elemente, apoi toate.",
+   "`C[j][k]` se obține din mulțimea fără k."
+  ],
+  "approach": "Completezi tabelul pe mărimea mulțimii, apoi închizi ciclul.",
+  "steps": [
+   {
+    "text": "Două vârfuri: C[3][1] = 3, C[5][2] = 1, C[9][3] = 6.",
+    "why": "Lanțul este chiar muchia din 0."
+   },
+   {
+    "text": "Trei vârfuri: C[7][1] = 1+4 = 5, C[7][2] = 3+4 = 7, C[11][1] = 6+2 = 8, C[11][3] = 3+2 = 5, C[13][2] = 6+5 = 11, C[13][3] = 1+5 = 6.",
+    "why": "Există un singur predecesor posibil."
+   },
+   {
+    "text": "Patru vârfuri: C[15][1] = min(11+4, 6+2) = 8, C[15][2] = min(8+4, 5+5) = 10, C[15][3] = min(5+2, 7+5) = 7.",
+    "why": "Alegi penultimul vârf cel mai bun."
+   },
+   {
+    "text": "Închidere: min(8+3, 10+1, 7+6) = 11.",
+    "why": "Aduni muchia de la ultimul vârf la 0."
+   },
+   {
+    "text": "Înapoi: 11 vine din k = 1, apoi 3, apoi 2, apoi 0.",
+    "why": "La fiecare stare reții vârful care a dat minimul."
+   }
+  ],
+  "code": {
+   "file": "curs-hamiltonpd.cpp",
+   "region": "solutie"
+  },
+  "result": "Cost 11, ciclul 0 2 3 1 0.",
+  "check": "Continuarea unui lanț depinde doar de mulțimea vizitată și de capăt, deci dintre lanțurile cu aceeași pereche (j, k) contează doar cel mai ieftin. Verifică: 1 + 5 + 2 + 3 = 11.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-hamiltonpd",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Ciclu hamiltonian de cost minim",
+  "source": {
+   "source": "C111",
+   "page": 37
+  },
+  "statement": "Se citesc n (n ≤ 18), m și m arce `x y cost` ale unui graf orientat cu vârfurile 0, …, n−1. Afișează costul minim al unui ciclu hamiltonian și ciclul, sau `Nu exista solutie`. Un graf neorientat se dă cu câte două arce pe muchie.",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Reprezintă mulțimea vizitată ca un întreg j.",
+   "Scoți k din j cu `j ^ (1 << k)`.",
+   "Pentru reconstituire reține predecesorul."
+  ],
+  "approach": "Programare dinamică pe stările (mulțime, ultimul vârf).",
+  "steps": [
+   {
+    "text": "Inițializează `C[1][0] = 0`, restul infinit.",
+    "why": "Mulțimea {0} este j = 1."
+   },
+   {
+    "text": "Pentru j crescător și k din j, încearcă toate arcele i → k cu i în j.",
+    "why": "`j` fără bitul k este mai mic, deci este deja calculat."
+   },
+   {
+    "text": "Răspunsul este minimul lui `C[toate][k] + cost(k, 0)`.",
+    "why": "Ciclul se închide în 0."
+   },
+   {
+    "text": "Refă drumul cu vectorul `tata`, din ultimul vârf spre 0.",
+    "why": "Fiecare stare știe din ce vârf a venit."
+   }
+  ],
+  "code": {
+   "file": "curs-hamiltonpd.cpp",
+   "region": "solutie"
+  },
+  "result": "Pentru graful cu 4 vârfuri din ghid: `11` și `0 2 3 1 0`.",
+  "check": "Compară cu varianta cu permutări pentru n mic. Timp O(2ⁿ · (n+m)), adică O(2ⁿ · n²) la graf dens; memorie O(2ⁿ · n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-fete",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Fețele unei hărți și gradele lor",
+  "source": {
+   "source": "C102",
+   "page": 11
+  },
+  "statement": "Pentru harta de mai jos, enumeră fețele și gradele lor, apoi verifică suma gradelor și formula lui Euler. Programul citește n, m, coordonatele și muchiile unui graf planar conex desenat cu segmente.\n\n```graf\n5(1,0) 1(0,0.7) 2(2,0.7) 6(1,1.7) 4(0,2.4) 3(2,2.4) 1-5 5-2 1-2 1-4 2-3 4-6 6-3 4-3\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Nu uita fața exterioară.",
+   "Gradul = câte muchii parcurgi pe frontieră."
+  ],
+  "approach": "Parcurgi frontiera fiecărei fețe; fiecare muchie apare de două ori.",
+  "steps": [
+   {
+    "text": "$f_1$: 1-5-2, gradul 3. $f_3$: 4-6-3, gradul 3.",
+    "why": "Sunt cele două triunghiuri."
+   },
+   {
+    "text": "$f_2$: 1-2-3-6-4, gradul 5.",
+    "why": "Vârful 6 este în interior, deci frontiera trece prin 4-6 și 6-3."
+   },
+   {
+    "text": "$f_4$ (exterioară): 1-5-2-3-4, gradul 5.",
+    "why": "Conturul ocolește pe la 5, nu pe muchia 1-2."
+   },
+   {
+    "text": "Suma: 3 + 3 + 5 + 5 = 16 = 2 · 8.",
+    "why": "Fiecare muchie este traversată o dată din fiecare parte."
+   },
+   {
+    "text": "Euler: 6 − 8 + 4 = 2.",
+    "why": "Graful este conex."
+   }
+  ],
+  "code": {
+   "file": "curs-fete.cpp",
+   "region": "solutie"
+  },
+  "result": "4 fețe, cu gradele 3, 3, 5, 5.",
+  "check": "În program: sortezi vecinii după unghi și, sosind din u în v, continui cu vecinul imediat dinaintea lui u. Complexitate O(m log n) pentru sortare, plus parcurgerea fețelor.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-numarfete",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Poate să difere numărul de fețe?",
+  "source": {
+   "source": "C102",
+   "page": 12
+  },
+  "statement": "Două hărți ale aceluiași graf pot avea gradele fețelor diferite. Poate să difere și numărul de fețe? Compară harta din exercițiul anterior cu cea în care 5 este în interiorul pătratului.\n\n```graf\n1(0,0) 2(2,0) 5(1,0.7) 6(1,1.7) 4(0,2.4) 3(2,2.4) 1-5 5-2 1-2 1-4 2-3 4-6 6-3 4-3\n```\n\n",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Scrie formula lui Euler pentru fiecare hartă.",
+   "Ce mărimi depind doar de graf?"
+  ],
+  "approach": "Din Euler scoți |F| în funcție de |V| și |E|.",
+  "steps": [
+   {
+    "text": "A doua hartă: gradele sunt 3 (1-5-2), 3 (4-6-3), 6 (1-5-2-3-6-4) și 4 (1-2-3-4, exterior).",
+    "why": "5 și 6 sunt acum amândouă în interior."
+   },
+   {
+    "text": "Suma este tot 16, iar numărul de fețe tot 4.",
+    "why": "Suma este 2|E|, aceeași pentru ambele hărți."
+   },
+   {
+    "text": "În general |F| = 2 − |V| + |E|.",
+    "why": "|V| și |E| depind de graf, nu de desen (graf conex)."
+   }
+  ],
+  "code": {
+   "file": "curs-fete.cpp",
+   "region": "solutie"
+  },
+  "result": "Nu: orice hartă a unui graf planar conex are 2 − |V| + |E| fețe.",
+  "check": "Rulează programul pe ambele desene: 3 3 5 5, respectiv 3 3 4 6.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-euler",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Demonstrația formulei lui Euler",
+  "source": {
+   "source": "C102",
+   "page": 15
+  },
+  "statement": "Demonstrează prin inducție că pentru orice hartă a unui graf planar conex are loc |V| − |E| + |F| = 2.",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Pornește de la un arbore parțial.",
+   "Ce schimbă o muchie adăugată între două vârfuri deja legate?"
+  ],
+  "approach": "Arbore parțial, apoi muchiile rămase, una câte una.",
+  "steps": [
+   {
+    "text": "Alege un arbore parțial al grafului, desenat ca în hartă.",
+    "why": "Există, fiindcă graful este conex."
+   },
+   {
+    "text": "Arborele are |E| = |V| − 1 și o singură față.",
+    "why": "Fără cicluri, nicio regiune nu este închisă."
+   },
+   {
+    "text": "Suma este |V| − (|V| − 1) + 1 = 2.",
+    "why": "Cazul de bază este verificat."
+   },
+   {
+    "text": "Adaugă o muchie a hărții, uv. În graful curent există un lanț de la u la v, deci uv închide un ciclu și taie în două fața în care este desenată.",
+    "why": "Muchia nu intersectează altele, deci stă într-o singură față."
+   },
+   {
+    "text": "|V| nu se schimbă, |E| și |F| cresc cu 1, deci suma rămâne 2.",
+    "why": "După ce ai adăugat toate muchiile ai harta inițială."
+   }
+  ],
+  "result": "|V| − |E| + |F| = 2.",
+  "check": "Verifică pe cub: 8 − 12 + 6 = 2; pe dodecaedru: 20 − 30 + 12 = 2. Locul în care folosești conexitatea este existența arborelui parțial.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-gradcinci",
+  "group": "curs",
+  "chapter": "16",
+  "title": "m ≤ 3n − 6 și un vârf de grad cel mult 5",
+  "source": {
+   "source": "C102",
+   "page": 22
+  },
+  "statement": "Fie G un graf simplu, planar, conex, cu n > 2 vârfuri și m muchii. Demonstrează că m ≤ 3n − 6 și că există un vârf cu gradul cel mult 5.",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Cât este cel puțin gradul unei fețe?",
+   "La a doua parte, presupune că toate gradele sunt cel puțin 6."
+  ],
+  "approach": "Combini suma gradelor fețelor cu formula lui Euler, apoi suma gradelor vârfurilor.",
+  "steps": [
+   {
+    "text": "Orice față are gradul cel puțin 3.",
+    "why": "Graful este simplu și are n > 2, deci nu există fețe cu frontiera de 1 sau 2 muchii."
+   },
+   {
+    "text": "2m = suma gradelor fețelor ≥ 3|F|, deci |F| ≤ 2m/3.",
+    "why": "Fiecare muchie se numără de două ori."
+   },
+   {
+    "text": "2 = n − m + |F| ≤ n − m/3, deci m ≤ 3n − 6.",
+    "why": "Înlocuiești |F| în Euler și înmulțești cu 3."
+   },
+   {
+    "text": "Dacă toate gradele ar fi ≥ 6, atunci 2m ≥ 6n, deci m ≥ 3n.",
+    "why": "Suma gradelor vârfurilor este 2m."
+   },
+   {
+    "text": "m ≥ 3n contrazice m ≤ 3n − 6.",
+    "why": "Deci există un vârf cu gradul cel mult 5."
+   }
+  ],
+  "result": "Ambele proprietăți sunt demonstrate.",
+  "check": "Atenție la sens: în slide 21 inegalitățile finale apar cu ≤ în loc de ≥. Limita se atinge: icosaedrul are n = 12, m = 30 = 3·12 − 6 și toate gradele 5.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-bipartitplanar",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Grafuri planare bipartite (temă)",
+  "source": {
+   "source": "C102",
+   "page": 23
+  },
+  "statement": "Fie G un graf simplu, planar, conex și bipartit, cu n > 2 vârfuri și m muchii. Demonstrează că m ≤ 2n − 4 și că există un vârf cu gradul cel mult 3.",
+  "concepts": [
+   "16",
+   "03"
+  ],
+  "hints": [
+   "Ce lungimi pot avea ciclurile unui graf bipartit?",
+   "Refă demonstrația de la cazul general cu 4 în loc de 3."
+  ],
+  "approach": "Aceeași demonstrație, cu fețe de grad cel puțin 4.",
+  "steps": [
+   {
+    "text": "Orice față are gradul cel puțin 4.",
+    "why": "Frontiera este un lanț închis; într-un graf bipartit lungimea lui este pară, iar gradul 2 este exclus de n > 2."
+   },
+   {
+    "text": "2m ≥ 4|F|, deci |F| ≤ m/2.",
+    "why": "Suma gradelor fețelor este 2m."
+   },
+   {
+    "text": "2 = n − m + |F| ≤ n − m/2, deci m ≤ 2n − 4.",
+    "why": "Euler, apoi înmulțești cu 2."
+   },
+   {
+    "text": "Dacă toate gradele ar fi ≥ 4, atunci 2m ≥ 4n, deci m ≥ 2n > 2n − 4.",
+    "why": "Contradicție, deci există un vârf cu gradul cel mult 3."
+   }
+  ],
+  "result": "m ≤ 2n − 4 și există x cu d(x) ≤ 3.",
+  "check": "Cubul este bipartit: n = 8, m = 12 = 2·8 − 4 și toate gradele 3, deci limitele se ating.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-k5k33",
+  "group": "curs",
+  "chapter": "16",
+  "title": "K5 și K3,3 nu sunt planare",
+  "source": {
+   "source": "C102",
+   "page": 22
+  },
+  "statement": "Arată că $K_5$ și $K_{3,3}$ nu sunt grafuri planare. Scrie un program care aplică aceste condiții necesare unui graf conex.",
+  "concepts": [
+   "16",
+   "03"
+  ],
+  "hints": [
+   "Câte muchii are $K_5$?",
+   "La $K_{3,3}$ limita 3n − 6 nu ajută. Ce proprietate în plus are graful?"
+  ],
+  "approach": "Compari m cu limita potrivită.",
+  "steps": [
+   {
+    "text": "$K_5$: n = 5, m = 10, limita 3·5 − 6 = 9.",
+    "why": "10 > 9, deci nu este planar."
+   },
+   {
+    "text": "$K_{3,3}$: n = 6, m = 9, limita generală 12 nu decide.",
+    "why": "Condiția este doar necesară."
+   },
+   {
+    "text": "$K_{3,3}$ este bipartit, deci limita este 2·6 − 4 = 8.",
+    "why": "9 > 8, deci nu este planar."
+   },
+   {
+    "text": "În program: colorezi cu două culori prin BFS ca să afli dacă graful este bipartit, apoi alegi limita.",
+    "why": "Pentru bipartite limita este mai strictă."
+   }
+  ],
+  "code": {
+   "file": "curs-conditieplanar.cpp",
+   "region": "solutie"
+  },
+  "result": "`m = 10, limita = 9`, respectiv `m = 9, limita = 8 (bipartit)`: ambele sigur neplanare.",
+  "check": "Pentru $K_4$ programul spune „nu putem decide”: m = 6 = limita. Condiția nu dovedește niciodată că un graf este planar. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-culori6",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Colorarea unui graf planar cu 6 culori",
+  "source": {
+   "source": "C102",
+   "page": 29
+  },
+  "statement": "Se citesc n, m și muchiile unui graf planar. Afișează o colorare a vârfurilor cu cel mult 6 culori, în care vârfurile vecine au culori diferite. Folosește ordinea determinată iterativ, ca la sortarea topologică.",
+  "concepts": [
+   "16",
+   "04"
+  ],
+  "hints": [
+   "Există mereu un vârf cu gradul cel mult 5.",
+   "Scoate-l și scade gradele vecinilor.",
+   "Colorează în ordinea inversă scoaterii."
+  ],
+  "approach": "Coadă cu vârfurile de grad cel mult 5, apoi colorare de la ultimul scos la primul.",
+  "steps": [
+   {
+    "text": "Pune în coadă toate vârfurile cu grad ≤ 5.",
+    "why": "Le poți scoate în orice ordine: gradul celorlalte doar scade."
+   },
+   {
+    "text": "La scoaterea lui x, scade gradele vecinilor neintrați în coadă; cine ajunge la 5 intră și el.",
+    "why": "Graful rămas este tot planar, deci coada nu se golește înainte de final."
+   },
+   {
+    "text": "Parcurge ordinea invers și dă fiecărui vârf cea mai mică culoare liberă.",
+    "why": "Când colorezi x, sunt colorați cel mult 5 vecini: cei scoși după el sau aflați în coadă după el."
+   }
+  ],
+  "code": {
+   "file": "curs-colorare6.cpp",
+   "region": "solutie"
+  },
+  "result": "O colorare corectă; pentru harta din curs ies doar 4 culori.",
+  "check": "Verifică fiecare muchie: capetele au culori diferite. Dacă ordinea nu conține toate vârfurile, graful nu este planar (de exemplu $K_7$). Complexitate O(n+m) = O(n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-culori5",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Colorarea cu 5 culori (temă suplimentară)",
+  "extra": true,
+  "source": {
+   "source": "C102",
+   "page": 30
+  },
+  "statement": "Demonstrează că orice graf planar este 5-colorabil și scrie un algoritm de 5-colorare.",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Pornește de la algoritmul cu 6 culori. Care este singurul caz problemă?",
+   "Încearcă să inversezi două culori pe o porțiune a grafului.",
+   "Două lanțuri care se încrucișează într-un desen plan au un vârf comun."
+  ],
+  "approach": "Ca la 6 culori, plus o recolorare când cei 5 vecini au toți culori diferite.",
+  "steps": [
+   {
+    "text": "Scoate x cu d(x) ≤ 5 și colorează recursiv restul. Dacă vecinii ocupă cel mult 4 culori, x primește una liberă.",
+    "why": "Cazul rămas: 5 vecini $v_1,\\dots,v_5$, în ordine în jurul lui x, cu culorile 1, …, 5."
+   },
+   {
+    "text": "Ia componenta K a lui $v_1$ în subgraful vârfurilor cu culorile 1 și 3. Dacă $v_3$ nu este în K, inversează 1 cu 3 în K.",
+    "why": "Colorarea rămâne corectă, iar culoarea 1 dispare dintre vecinii lui x."
+   },
+   {
+    "text": "Dacă $v_3$ este în K, există un lanț 1-3 de la $v_1$ la $v_3$, care închide cu x un ciclu ce separă $v_2$ de $v_4$.",
+    "why": "Harta este plană, iar $v_2$ este între $v_1$ și $v_3$."
+   },
+   {
+    "text": "Atunci nu există lanț 2-4 de la $v_2$ la $v_4$, deci inversezi 2 cu 4 în componenta lui $v_2$ și dai lui x culoarea 2.",
+    "why": "Un astfel de lanț ar trebui să taie ciclul într-un vârf cu altă culoare."
+   },
+   {
+    "text": "În program nu ai nevoie de desen: încerci toate perechile de vecini până găsești două în componente diferite.",
+    "why": "Demonstrația garantează că o astfel de pereche există."
+   }
+  ],
+  "code": {
+   "file": "curs-colorare5.cpp",
+   "region": "solutie"
+  },
+  "result": "Orice graf planar este 5-colorabil.",
+  "check": "Pentru icosaedru, unde toate gradele sunt 5, programul trebuie să dea o colorare cu cel mult 5 culori. Complexitate O(n²): fiecare vârf cere un număr constant de parcurgeri.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-harta",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Colorarea hărții din curs",
+  "source": {
+   "source": "C102",
+   "page": 7
+  },
+  "statement": "Modelează harta din curs ca graf (14 regiuni, muchie între regiuni vecine) și colorează-o. Care este numărul minim de culori?\n\n```graf\n1(1.72,0) 2(2.05,0.65) 3(1.3,1.26) 4(3.55,0.41) 5(3.92,1.61) 6(3,2.33) 7(4.01,3.32) 8(2.62,3.31) 9(1.44,3.52) 10(0.84,2.61) 11(0.17,4.18) 12(0,4.86) 13(0.87,5.85) 14(3.25,6.12) 1-2 1-3 1-4 2-3 3-4 3-5 3-6 3-8 3-9 3-10 4-5 5-6 5-7 6-7 6-8 7-8 7-14 8-9 8-14 9-10 9-11 9-13 9-14 10-11 11-12 11-13 13-14\n```\n\n",
+  "concepts": [
+   "16",
+   "03"
+  ],
+  "hints": [
+   "Aplică algoritmul cu 6 culori și numără câte culori folosește.",
+   "Caută un ciclu impar ale cărui vârfuri sunt toate legate de același vârf."
+  ],
+  "approach": "O colorare dă limita superioară, un subgraf greu de colorat dă limita inferioară.",
+  "steps": [
+   {
+    "text": "Algoritmul dă, în ordinea vârfurilor 1, …, 14: 3 1 2 1 3 4 1 3 1 3 2 1 3 2.",
+    "why": "Sunt folosite 4 culori, deci 4 ajung."
+   },
+   {
+    "text": "Vârful 8 este vecin cu 3, 6, 7, 14 și 9, care formează ciclul 3-6-7-14-9-3.",
+    "why": "Regiunea 8 este înconjurată de 5 regiuni."
+   },
+   {
+    "text": "Un ciclu de lungime 5 cere 3 culori, iar 8 are nevoie de una diferită de toate.",
+    "why": "Deci 3 culori nu ajung."
+   }
+  ],
+  "code": {
+   "file": "curs-colorare6.cpp",
+   "region": "solutie"
+  },
+  "result": "Minimul este 4.",
+  "check": "Verifică fiecare dintre cele 27 de muchii. Teorema celor 4 culori spune că 4 ajung pentru orice hartă.",
+  "status": "verificat"
+ }
+]

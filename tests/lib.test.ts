@@ -4,7 +4,7 @@ import { extractRegion } from '../src/lib/content'
 import { isCorrect, select, shuffle, type Filters } from '../src/lib/quiz'
 import { chapterScore, daily, level, nextChapter, topicScore, type Answer } from '../src/lib/score'
 import { INTERVALS, review } from '../src/lib/srs'
-import { fold, parseTree, plural, search } from '../src/lib/text'
+import { displayMath, fold, parseGraph, parseTree, plural, search } from '../src/lib/text'
 
 const DAY = 86_400_000
 const ans = (o: Partial<Answer> = {}): Answer => ({ qid: 'q', subject: 'pf', chapter: '01', topic: 't', difficulty: 'mediu', correct: true, ts: 0, ...o })
@@ -100,8 +100,21 @@ describe('text', () => {
   })
   it('pluralul românesc', () => expect([0, 1, 2, 19, 20, 101, 100, 120].map(n => plural(n, 'test', 'teste'))).toEqual(['0 teste', '1 test', '2 teste', '19 teste', '20 de teste', '101 teste', '100 de teste', '120 de teste']))
   it('citește arbori', () => expect(parseTree('(+ 1 (* 2 3))')).toEqual({ label: '+', kids: [{ label: '1', kids: [] }, { label: '*', kids: [{ label: '2', kids: [] }, { label: '3', kids: [] }] }] }))
+  it('citește grafuri', () => {
+    const g = parseGraph('1(0,0) 2(1,0.5)* 1-2:2/5 2>1*')
+    expect(g.nodes).toEqual([{ id: '1', x: 0, y: 0, hot: false }, { id: '2', x: 1, y: 0.5, hot: true }])
+    expect(g.edges).toEqual([{ a: '1', b: '2', arc: false, label: '2/5', hot: false }, { a: '2', b: '1', arc: true, label: '', hot: true }])
+    expect(parseGraph('a-b b-c').nodes).toHaveLength(3)
+    for (const x of ['', '1--2', '1(0,0) 1-2']) expect(() => parseGraph(x)).toThrow()
+  })
   it('extrage o regiune de cod', () => {
     expect(extractRegion('x\n-- #region a\ncod\n-- #endregion\n', 'a')).toBe('cod')
+    expect(extractRegion('// #region ab\nx\n// #endregion\n// #region a\ncod\n// #endregion', 'a')).toBe('cod')
     expect(() => extractRegion('x', 'a')).toThrow()
   })
+})
+
+it('formula de pe un rând întreg primește rândul ei', () => {
+  expect(displayMath('a\n$$x+1$$\n> $$y$$')).toBe('a\n$$\nx+1\n$$\n> $$\n> y\n> $$')
+  expect(displayMath('text $$x$$ text și $y$')).toBe('text $$x$$ text și $y$')
 })

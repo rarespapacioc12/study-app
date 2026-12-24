@@ -1,0 +1,505 @@
+[
+ {
+  "id": "af-s1-loopover",
+  "group": "s1",
+  "chapter": "01",
+  "title": "Loopover: număr minim de mutări",
+  "source": {
+   "source": "S1",
+   "page": 1
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. O tablă `n × n` conține numerele de la 1 la n². Tabla rezolvată le are în ordine, linie cu linie. O mutare rotește circular o linie (stânga sau dreapta) sau o coloană (sus sau jos) cu o poziție. Tabla dată a fost obținută din cea rezolvată rotind **fie doar linii, fie doar coloane**. Se cere numărul minim de mutări până la tabla rezolvată.\n\nFișierul `loopover.in` conține cerința (1), apoi `n`, apoi tabla. Rezultatul se scrie în `loopover.out`.\n\nTratăm doar cerința 1. Pentru cerința 2, programul din seminar este neterminat (citește un șir de rotații și calculează lungimile ciclurilor permutării, apoi se oprește), iar enunțul nu se poate deduce sigur.\n\nIntrare:\n```text\n1 3\n7 8 6\n1 2 9\n4 5 3\n```\nIeșire:\n```text\n3\n```",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Cum afli, fără să încerci, dacă s-au rotit liniile sau coloanele?",
+   "O linie rotită cu k poziții se repară în două feluri: înapoi sau înainte.",
+   "Liniile sunt independente între ele."
+  ],
+  "approach": "Afli direcția rotirilor, apoi aduni costul minim al fiecărei linii (sau coloane).",
+  "steps": [
+   {
+    "text": "Verifici dacă fiecare valoare x este pe linia ei: `(x-1)/n == i`, cu linii numerotate de la 0.",
+    "why": "Rotirea unei linii nu scoate valorile din linie. Dacă o valoare este pe altă linie, s-au rotit coloanele."
+   },
+   {
+    "text": "Pe fiecare linie (coloană) găsești poziția p, de la 0, a valorii care trebuie să fie prima.",
+    "why": "p spune cu câte poziții este deplasată toată linia."
+   },
+   {
+    "text": "Aduni `min(p, n-p)`.",
+    "why": "Poți roti p pași într-un sens sau n-p în celălalt."
+   },
+   {
+    "text": "Suma este minimul, chiar dacă ai voie să amesteci linii și coloane.",
+    "why": "Dacă linia i este deplasată cu p, fiecare dintre cele n valori ale ei are nevoie de cel puțin min(p, n-p) pași pe orizontală. O rotire de linie mută exact n valori cu un pas, deci sunt necesare cel puțin atâtea rotiri cât suma."
+   }
+  ],
+  "code": {
+   "file": "s1-loopover.cpp",
+   "region": "solutie"
+  },
+  "result": "Pe exemplu s-au rotit coloanele: valorile 1, 2, 3 sunt pe pozițiile 1, 1, 2, cu costurile 1, 1, 1. Total **3**.",
+  "check": "O(n²), cât citirea. Caz limită: se rotește doar coloana 2, iar prima coloană rămâne corectă. Testul pe toată tabla îl prinde; un test doar pe prima coloană ar da greșit 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-gradevarf",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Grade și multiseturile gradelor",
+  "source": {
+   "source": "C12",
+   "page": 10
+  },
+  "statement": "a) Pentru graful orientat din curs, calculează $d^-(u)$, $d^+(u)$, $d(u)$ pentru fiecare vârf, apoi $s^-(G)$ și $s^+(G)$.\n\n```graf\n1(0,1.1) 3(1.6,0) 2(2.1,1) 4(3.1,0.3) 6(4.6,1.1) 5(0.5,2.4)\n1>2 1>3 3>1 1>5 2>3 2>4 4>6 6>2 5>6 6>5\n```\nb) Calculează gradele în multigraful din curs [C12:16].\n\n```graf\n1(0,1.1) 3(1.6,0) 2(2.1,1) 4(3.1,0.3) 6(4.6,1.1) 5(0.5,2.4)\n1-1 1-3 1-3 1-2 1-5 2-3 2-4 2-6 4-6 5-6 5-6 5-6\n```",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Parcurge lista de arce o singură dată, nu vârf cu vârf.",
+   "Cât adaugă o buclă la grad?"
+  ],
+  "approach": "Fiecare arc modifică exact două numere.",
+  "steps": [
+   {
+    "text": "Pentru fiecare arc (u,v) crești $d^+(u)$ și $d^-(v)$.",
+    "why": "u este extremitatea inițială, v cea finală."
+   },
+   {
+    "text": "Aduni pe coloane.",
+    "why": "Ambele sume trebuie să fie |E| = 10."
+   },
+   {
+    "text": "La multigraf, fiecare muchie adaugă 1 la fiecare capăt, iar bucla 1-1 adaugă 2 la vârful 1.",
+    "why": "Definiția gradului numără buclele de două ori [C12:18]."
+   }
+  ],
+  "code": {
+   "file": "curs-gradevarf.cpp",
+   "region": "solutie"
+  },
+  "result": "a) $d^-$: 1, 2, 2, 1, 2, 2; $d^+$: 3, 2, 1, 1, 1, 2; $d$: 4, 4, 3, 2, 3, 4. $s^-(G)=\\{1^2,2^4\\}$, $s^+(G)=\\{1^3,2^2,3\\}$.\n\nb) Gradele vârfurilor 1, …, 6 sunt 6, 4, 3, 2, 4, 5.",
+  "check": "a) 10 = 10 = |E|. b) Suma 24 este dublul celor 12 muchii. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-tipdrum",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Drum, drum simplu, drum elementar",
+  "source": {
+   "source": "C12",
+   "page": 27
+  },
+  "statement": "În graful orientat din curs, stabilește pentru fiecare secvență dacă este drum, dacă este simplu sau elementar și ce lungime are:\n\n1. [1, 2, 4, 6, 2, 4]\n2. [1, 2, 4, 6, 2, 3]\n3. [1, 2, 4, 6]\n4. [1, 4, 6]\n5. [1]\n\n```graf\n1(0,1.1) 3(1.6,0) 2(2.1,1) 4(3.1,0.3) 6(4.6,1.1) 5(0.5,2.4)\n1>2 1>3 3>1 1>5 2>3 2>4 4>6 6>2 5>6 6>5\n```",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Întâi verifică dacă există toate arcele.",
+   "Apoi caută repetări: arce, apoi vârfuri."
+  ],
+  "approach": "Trei teste, în ordine: există arcele, se repetă un arc, se repetă un vârf.",
+  "steps": [
+   {
+    "text": "Verifici fiecare pereche consecutivă.",
+    "why": "Fără toate arcele, secvența nu este drum. La 4 lipsește arcul (1,4)."
+   },
+   {
+    "text": "Cauți un arc repetat.",
+    "why": "La 1, arcul (2,4) apare de două ori, deci drumul nu este simplu."
+   },
+   {
+    "text": "Cauți un vârf repetat.",
+    "why": "La 2, vârful 2 apare de două ori, dar arcele sunt diferite: simplu, nu elementar."
+   }
+  ],
+  "code": {
+   "file": "curs-tipdrum.cpp",
+   "region": "solutie"
+  },
+  "result": "1: drum nesimplu, lungime 5. 2: simplu, neelementar, lungime 5. 3: elementar, lungime 3. 4: nu este drum. 5: elementar, lungime 0.",
+  "check": "Un drum elementar trebuie să iasă și simplu. Programul folosește mulțimi: O(k log m) pentru o secvență de k vârfuri.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-subgraf",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Graf parțial, subgraf, subgraf indus",
+  "source": {
+   "source": "C12",
+   "page": 40
+  },
+  "statement": "Pentru graful G de mai jos, spune despre fiecare graf dacă este subgraf, graf parțial sau subgraf indus al lui G.\n\n```graf\n1(0,1) 3(1,0) 2(1.5,1) 4(2.2,0.2) 6(3.2,1) 5(0.4,2.1)\n1-2 1-3 1-5 2-3 2-4 2-6 5-6\n```\na) vârfurile 1, …, 6 și muchiile 1-2, 1-3, 2-3, 2-6, 1-5, 5-6;\nb) vârfurile 1, 2, 5, 6 și muchiile 1-2, 2-6, 1-5;\nc) vârfurile 1, 2, 5, 6 și muchiile 1-2, 2-6, 1-5, 5-6.",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Compară întâi vârfurile, apoi muchiile.",
+   "La indus întrebi: lipsește vreo muchie care ar fi putut rămâne?"
+  ],
+  "approach": "Aplici definițiile.",
+  "steps": [
+   {
+    "text": "a) Toate vârfurile sunt păstrate, lipsește muchia 2-4.",
+    "why": "$V_1=V$ și $E_1\\subseteq E$: graf parțial. Nu este indus, pentru că 2-4 are ambele capete în $V_1$."
+   },
+   {
+    "text": "b) Lipsesc vârfuri, iar muchia 5-6 lipsește deși 5 și 6 au rămas.",
+    "why": "Subgraf, dar nici parțial, nici indus."
+   },
+   {
+    "text": "c) Sunt prezente toate muchiile dintre 1, 2, 5, 6.",
+    "why": "Este $G[\\{1,2,5,6\\}]$."
+   }
+  ],
+  "code": {
+   "file": "curs-subgraf.cpp",
+   "region": "solutie"
+  },
+  "result": "a) graf parțial; b) subgraf; c) subgraf indus.",
+  "check": "Un graf parțial este indus doar dacă nu lipsește nicio muchie, adică este chiar G.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-izomorfism1",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Egale sau izomorfe? Doi arbori",
+  "source": {
+   "source": "C12",
+   "page": 59
+  },
+  "statement": "Fie arborele T: a-b, b-c, c-d, d-e, b-f. Compară-l cu:\n\na) arborele 1-2, 2-3, 3-4, 4-5, 4-6 [C12:53];\nb) arborele 1-2, 2-3, 3-4, 4-5, 3-6 [C12:59].\n\nPentru fiecare: sunt grafurile egale? Dar izomorfe?\n\n```graf\na(0,0) b(1.1,0) c(2.2,0) d(3.3,0) e(4.4,0) f(1.1,1)\na-b b-c c-d d-e b-f\n```",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Unde poate fi trimis vârful de grad 3?",
+   "Uită-te la vecinii lui."
+  ],
+  "approach": "Un „da” cere o bijecție, un „nu” cere o proprietate care diferă.",
+  "steps": [
+   {
+    "text": "Egale nu sunt: mulțimile de vârfuri diferă.",
+    "why": "Egalitatea cere aceleași vârfuri și aceleași muchii."
+   },
+   {
+    "text": "a) Vârful de grad 3 este b, respectiv 4, deci f(b)=4. Continui: c→3, d→2, e→1, iar a și f→5 și 6.",
+    "why": "Un izomorfism păstrează gradele, așa că alegerile sunt aproape forțate."
+   },
+   {
+    "text": "b) Vecinii lui b au gradele 1, 1, 2; vecinii lui 3 au gradele 1, 2, 2.",
+    "why": "Un izomorfism ar păstra gradele vecinilor, deci nu există."
+   }
+  ],
+  "code": {
+   "file": "curs-izomorfism.cpp",
+   "region": "solutie"
+  },
+  "result": "a) izomorfe: a→5, b→4, c→3, d→2, e→1, f→6. b) neizomorfe, deși ambele au gradele $\\{1^3,2^2,3\\}$.",
+  "check": "La a) verifici cele 5 muchii prin f. Programul încearcă bijecții cu backtracking: exponențial, bun doar pentru grafuri mici.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-izomorfism2",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Trei grafuri cu 8 vârfuri de grad 3",
+  "source": {
+   "source": "C12",
+   "page": 61
+  },
+  "statement": "Care dintre aceste grafuri sunt izomorfe? Toate conțin ciclul 1, 2, …, 8.\n\nG₁:\n```graf\n1(1,0) 2(2,0) 3(3,1) 4(3,2) 5(2,3) 6(1,3) 7(0,2) 8(0,1) 1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-1 1-5 2-6 3-7 4-8\n```\nG₂:\n```graf\n1(1,0) 2(2,0) 3(3,1) 4(3,2) 5(2,3) 6(1,3) 7(0,2) 8(0,1) 1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-1 1-6 2-5 3-8 4-7\n```\nG₃:\n```graf\n1(1,0) 2(2,0) 3(3,1) 4(3,2) 5(2,3) 6(1,3) 7(0,2) 8(0,1) 1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-1 1-3 2-8 4-6 5-7\n```",
+  "concepts": [
+   "01",
+   "03"
+  ],
+  "hints": [
+   "Gradele nu ajută: toate sunt 3.",
+   "Caută triunghiuri, apoi cicluri impare."
+  ],
+  "approach": "Cauți o proprietate păstrată de izomorfism care le deosebește.",
+  "steps": [
+   {
+    "text": "G₃ are triunghiul 1, 2, 3 (muchiile 1-2, 2-3, 1-3).",
+    "why": "G₁ și G₂ nu au niciun triunghi, deci G₃ nu este izomorf cu ele."
+   },
+   {
+    "text": "G₂ este bipartit: fiecare muchie leagă un număr par de unul impar.",
+    "why": "Toate diagonalele (1-6, 2-5, 3-8, 4-7) au capete de paritate diferită."
+   },
+   {
+    "text": "G₁ conține ciclul impar [1, 2, 3, 4, 5, 1].",
+    "why": "Diagonala 1-5 închide un ciclu de lungime 5, deci G₁ nu este bipartit."
+   }
+  ],
+  "code": {
+   "file": "curs-izomorfism.cpp",
+   "region": "solutie"
+  },
+  "result": "Niciunul: cele trei grafuri sunt neizomorfe două câte două.",
+  "check": "Programul confirmă pentru toate cele trei perechi că nu există o bijecție. G₂ este graful cubului.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-izomorfism3",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Izomorfism la grafuri orientate",
+  "source": {
+   "source": "C12",
+   "page": 62
+  },
+  "statement": "Sunt izomorfe aceste grafuri orientate?\n\n```graf\n1(0,1) 2(1.2,1) 3(2.4,1) 4(3.6,1) 5(4.8,1) 6(1.2,0) 7(2.4,0) 8(1.2,2) 9(2.4,2)\n5>4 4>3 3>2 2>1 2>6 8>2 3>7 9>3\n```\n```graf\na(0,1) b(1.2,1) c(2.4,1) d(3.6,1) e(4.8,1) f(1.2,0) g(2.4,0) h(1.2,2) i(2.4,2)\na>b b>c c>d d>e b>f h>b c>g i>c\n```",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Dacă ignori sensurile, sunt izomorfe. Ce se schimbă cu ele?",
+   "Caută vârful cu un arc care intră și unul care iese."
+  ],
+  "approach": "Compari perechile (grad interior, grad exterior), apoi vecinii.",
+  "steps": [
+   {
+    "text": "Perechile de grade coincid: trei surse, trei vârfuri finale, două vârfuri (2,2) și unul (1,1).",
+    "why": "Nu decid nimic, deci cauți mai departe."
+   },
+   {
+    "text": "Vârful (1,1) este 4, respectiv d; un izomorfism ar trebui să ducă 4 în d.",
+    "why": "Este singurul cu aceste grade."
+   },
+   {
+    "text": "Succesorul lui 4 este 3, cu gradele (2,2). Succesorul lui d este e, cu gradele (1,0).",
+    "why": "Izomorfismul ar trebui să ducă succesorul în succesor, cu aceleași grade. Contradicție."
+   }
+  ],
+  "code": {
+   "file": "curs-izomorfism.cpp",
+   "region": "solutie"
+  },
+  "result": "Nu sunt izomorfe.",
+  "check": "Dacă inversezi toate arcele unuia dintre ele, devin izomorfe.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-ture",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Ture care nu se atacă",
+  "source": {
+   "source": "C11",
+   "page": 37
+  },
+  "statement": "Pe o tablă n × n sunt așezate ture. Găsește numărul maxim de ture care nu se atacă două câte două, dintre cele de pe tablă. Exemplul din curs (1 = tură):\n\n$$M=\\begin{pmatrix}1&0&1&0\\\\0&1&1&0\\\\1&0&0&1\\\\0&1&0&1\\end{pmatrix}$$",
+  "concepts": [
+   "01",
+   "14"
+  ],
+  "hints": [
+   "Când se atacă două ture?",
+   "Ce graf are ca vârfuri liniile și coloanele?"
+  ],
+  "approach": "Turele devin muchiile unui graf bipartit linii-coloane; cauți un cuplaj maxim.",
+  "steps": [
+   {
+    "text": "Pentru M[i][j] = 1 pui muchia $l_i$-$c_j$.",
+    "why": "O tură ocupă o linie și o coloană."
+   },
+   {
+    "text": "Două ture nu se atacă dacă muchiile lor nu au capăt comun.",
+    "why": "Aceeași linie sau coloană înseamnă același vârf. La fel ca în curs, ignorăm turele aflate între ele."
+   },
+   {
+    "text": "Alegi l1-c1, l2-c3, l3-c4, l4-c2.",
+    "why": "Linii și coloane diferite: cuplaj perfect."
+   },
+   {
+    "text": "Nu se poate mai mult de 4.",
+    "why": "Fiecare tură aleasă consumă o linie, iar linii sunt 4."
+   }
+  ],
+  "code": {
+   "file": "curs-ture.cpp",
+   "region": "solutie"
+  },
+  "result": "4 ture: (1,1), (2,3), (3,4), (4,2), adică matricea de permutare P din curs [C11:38].",
+  "check": "Exact câte un 1 pe fiecare linie și coloană. Programul folosește backtracking, bun pentru n mic. Algoritmul polinomial pentru cuplaj maxim este în capitolul 14.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dominolipsa",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Tabla de domino fără două pătrățele",
+  "source": {
+   "source": "C11",
+   "page": 44
+  },
+  "statement": "O tablă de șah m × n (m, n ≥ 2) poate fi acoperită cu piese de domino dacă și numai dacă m·n este par. Presupunem că m·n este par și eliminăm două pătrățele. În ce condiții tabla rămâne acoperibilă?",
+  "concepts": [
+   "01",
+   "14"
+  ],
+  "hints": [
+   "Ce culori acoperă o piesă de domino?",
+   "Găsește un traseu închis care trece prin toate pătrățelele tablei."
+  ],
+  "approach": "Condiția necesară vine din culori, suficiența dintr-un ciclu prin toate pătrățelele.",
+  "steps": [
+   {
+    "text": "Necesar: pătrățelele eliminate au culori diferite.",
+    "why": "Fiecare piesă acoperă un pătrățel alb și unul negru, deci cele rămase trebuie să fie în număr egal."
+   },
+   {
+    "text": "Suficient: pentru m, n ≥ 2 și m·n par există un ciclu care trece o dată prin toate pătrățelele.",
+    "why": "Dacă numărul de linii este par: cobori pe prima coloană și te întorci în șerpuială pe restul coloanelor. Altfel schimbi liniile cu coloanele."
+   },
+   {
+    "text": "Eliminând două pătrățele, ciclul se rupe în cel mult două lanțuri.",
+    "why": "Culorile alternează pe ciclu, iar capetele eliminate au culori diferite, deci fiecare lanț are număr par de pătrățele."
+   },
+   {
+    "text": "Acoperi fiecare lanț cu piese consecutive.",
+    "why": "Un lanț cu număr par de pătrățele vecine se împarte în perechi."
+   }
+  ],
+  "code": {
+   "file": "curs-dominolipsa.cpp",
+   "region": "solutie"
+  },
+  "result": "Rămâne acoperibilă dacă și numai dacă pătrățelele eliminate au **culori diferite**.",
+  "check": "În exemplul din curs se elimină (1,2) și (2,4), de culori diferite: DA. Două colțuri opuse la 4 × 4 au aceeași culoare: NU. Criteriul a fost comparat cu forța brută pe toate tablele până la 5 × 4. Programul tratează separat tabla cu o singură linie, unde ciclul nu există.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-pix",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Desen fără a ridica pixul",
+  "source": {
+   "source": "C11",
+   "page": 46
+  },
+  "statement": "Pentru fiecare diagramă: se poate desena printr-o curbă continuă **închisă**, fără a ridica pixul și fără a desena o linie de două ori? Dacă nu, de câte ori trebuie ridicat pixul, minimum [C11:54]?\n\nA:\n```graf\n2(0,0.8) 3(1.2,0) 4(2.4,0.8) 1(0,2) 5(2.4,2) 6(1.2,2.8)\n1-2 2-3 3-4 4-5 2-4 1-5 1-4 2-5 1-6 5-6\n```\nB:\n```graf\n2(0,0.8) 3(1.2,0) 4(2.4,0.8) 1(0,2) 5(2.4,2)\n1-2 2-3 3-4 4-5 2-4 1-5 1-4 2-5\n```\nC:\n```graf\n2(0,0.8) 3(1.2,0) 4(2.4,0.8) 1(0,2) 5(2.4,2)\n1-2 2-3 3-4 4-5 1-5 1-4 2-5\n```",
+  "concepts": [
+   "01",
+   "15"
+  ],
+  "hints": [
+   "De câte ori intri și ieși dintr-un punct aflat în interiorul traseului?",
+   "Numără vârfurile de grad impar."
+  ],
+  "approach": "Numeri vârfurile de grad impar.",
+  "steps": [
+   {
+    "text": "Un traseu închis cere grade pare peste tot.",
+    "why": "La fiecare trecere printr-un vârf folosești două muchii: una de intrare, una de ieșire."
+   },
+   {
+    "text": "A: gradele sunt 4, 4, 2, 4, 4, 2.",
+    "why": "Toate pare și graful este conex, deci există ciclu eulerian."
+   },
+   {
+    "text": "B: vârfurile 1 și 5 au gradul 3.",
+    "why": "Doar un traseu deschis, între 1 și 5, fără ridicarea pixului."
+   },
+   {
+    "text": "C: 1, 2, 4, 5 au gradul 3.",
+    "why": "Un traseu deschis rezolvă cel mult două vârfuri impare, deci sunt necesare 4/2 = 2 trasee, adică o ridicare."
+   }
+  ],
+  "code": {
+   "file": "curs-pix.cpp",
+   "region": "solutie"
+  },
+  "result": "A: da. B: nu închis, dar se desenează fără ridicarea pixului. C: nu, pixul se ridică minimum o dată.",
+  "check": "Pentru un graf conex cu 2k vârfuri impare, k ≥ 1, sunt necesare k trasee, deci k-1 ridicări. O(n+m). Teorema este în capitolul 15.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-segmente",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Linia care taie fiecare segment o dată",
+  "source": {
+   "source": "C11",
+   "page": 46
+  },
+  "statement": "Figura din curs este un dreptunghi împărțit în 5 camere: două sus, trei jos. Există o linie continuă, neînchisă, care să intersecteze în interior fiecare dintre cele 16 segmente exact o dată?\n\nSegmentele sunt bucățile de perete dintre două puncte de întâlnire a pereților.",
+  "concepts": [
+   "01",
+   "15"
+  ],
+  "hints": [
+   "Ce sunt vârfurile: segmentele sau zonele?",
+   "Nu uita exteriorul."
+  ],
+  "approach": "Modelezi zonele ca vârfuri și segmentele ca muchii; linia devine un traseu care folosește fiecare muchie o dată.",
+  "steps": [
+   {
+    "text": "Vârfuri: cele 5 camere și exteriorul. Muchii: câte una pentru fiecare segment, între zonele pe care le separă.",
+    "why": "A intersecta un segment înseamnă a trece dintr-o zonă în alta. Rezultă un multigraf."
+   },
+   {
+    "text": "Gradele: sus-stânga 5, sus-dreapta 5, jos-stânga 4, jos-mijloc 5, jos-dreapta 4, exteriorul 9.",
+    "why": "Gradul unei camere este numărul de segmente de pe conturul ei."
+   },
+   {
+    "text": "Sunt 4 vârfuri de grad impar.",
+    "why": "Un traseu deschis are cel mult două vârfuri impare: începutul și sfârșitul."
+   }
+  ],
+  "code": {
+   "file": "curs-pix.cpp",
+   "region": "solutie"
+  },
+  "result": "Nu există o astfel de linie.",
+  "check": "Suma gradelor este 32 = 2·16. Programul dă 4 vârfuri impare și minimum o întrerupere.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dodecaedru",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Voiaj în jurul lumii",
+  "source": {
+   "source": "C11",
+   "page": 55
+  },
+  "statement": "Există un traseu închis pe muchiile dodecaedrului care să treacă prin fiecare dintre cele 20 de vârfuri o singură dată?\n\nNumerotare: pentagonul interior 1–5, inelul din mijloc 6–15, pentagonul exterior 16–20. Fiecare vârf i din interior se leagă de 6+2(i-1), iar vârful 16+j, cu j de la 0 la 4, de 7+2j.",
+  "concepts": [
+   "01",
+   "16"
+  ],
+  "hints": [
+   "Cere trecerea prin toate vârfurile sau prin toate muchiile?",
+   "Mergi pe pentagonul interior, apoi găsește cum ieși și cum te întorci."
+  ],
+  "approach": "Cauți un ciclu hamiltonian prin backtracking.",
+  "steps": [
+   {
+    "text": "Pornești din 1 și prelungești un lanț elementar.",
+    "why": "Ciclul trece prin toate vârfurile, deci punctul de pornire nu contează."
+   },
+   {
+    "text": "Când te blochezi, renunți la ultimul vârf și încerci alt vecin.",
+    "why": "Un lanț elementar maximal nu ajunge mereu să acopere tot."
+   },
+   {
+    "text": "La 20 de vârfuri verifici muchia de întoarcere la 1.",
+    "why": "Ciclul trebuie să se închidă."
+   }
+  ],
+  "code": {
+   "file": "curs-dodecaedru.cpp",
+   "region": "solutie"
+  },
+  "result": "Da. Un astfel de traseu este desenat în curs [C11:57]; programul afișează unul în numerotarea de mai sus.",
+  "check": "20 de vârfuri distincte, consecutive adiacente, ultimul adiacent cu primul. Backtracking-ul este exponențial în general; nu se cunoaște un algoritm polinomial.",
+  "status": "verificat"
+ }
+]

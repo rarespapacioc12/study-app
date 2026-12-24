@@ -1,0 +1,369 @@
+[
+ {
+  "id": "af-curs-valoare",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Este flux? Ce valoare are?",
+  "source": {
+   "source": "C70",
+   "page": 71
+  },
+  "statement": "Se dă o rețea și o funcție $f$ pe arce (eticheta este $f/c$). Este $f$ un flux? Dacă da, care este $val(f)$?\n\n```graf\ns(0,1) 1(1.6,0) 3(1.6,2) 2(3.4,0) 4(3.4,2) t(5,1) s>1:6/6 s>3:4/8 1>2:5/5 1>4:1/3 3>4:4/4 2>t:5/7 4>t:5/5\n```\n\nScrie și un program. Intrare: `n m s t`, apoi `m` linii `x y c f`. Ieșire: `val(f) = ...` sau `nu este flux`. Se presupune că în `s` nu intră arce și din `t` nu ies arce.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Verifică separat cele două condiții din definiție.",
+   "Conservarea se verifică doar în vârfurile intermediare."
+  ],
+  "approach": "Verifici mărginirea pe arce, apoi conservarea în vârfuri, apoi aduni ce iese din $s$.",
+  "steps": [
+   {
+    "text": "Mărginire: pe fiecare arc $0 \\le f \\le c$. Aici este adevărat peste tot.",
+    "why": "Este prima condiție din definiție."
+   },
+   {
+    "text": "Conservare: în 1 intră 6, ies 5 + 1; în 3 intră 4, iese 4; în 2 intră 5, iese 5; în 4 intră 1 + 4, ies 5.",
+    "why": "Într-un vârf intermediar nu se pierde și nu se creează flux."
+   },
+   {
+    "text": "Valoarea: $f^+(s) = 6 + 4 = 10$.",
+    "why": "Din $s$ pleacă tot fluxul."
+   },
+   {
+    "text": "În program, ții două sume pe vârf: ce iese și ce intră.",
+    "why": "O singură trecere prin arce ajunge."
+   }
+  ],
+  "code": {
+   "file": "curs-valoare.cpp",
+   "region": "solutie"
+  },
+  "result": "Este flux, cu `val(f) = 10`.",
+  "check": "$f^-(t) = 5 + 5 = 10$, la fel ca $f^+(s)$. Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-lant",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Capacități reziduale și revizuirea fluxului",
+  "source": {
+   "source": "C70",
+   "page": 86
+  },
+  "statement": "Fie fluxul de mai jos și lanțul $P$ = s, 3, 4, 1, 2, t. Calculează capacitatea reziduală a fiecărui arc din $P$, $i(P)$ și fluxul revizuit $f_P$.\n\n```graf\ns(0,1) 1(1.6,0) 3(1.6,2) 2(3.4,0) 4(3.4,2) t(5,1) s>1:6/6 s>3:2/8 1>2:3/5 1>4:3/3 3>4:2/4 2>t:3/7 4>t:5/5\n```\n\nProgramul: intrare `n m`, `m` linii `x y c f`, apoi `k` și cele `k` vârfuri ale lanțului (fără arce opuse în rețea). Ieșire: capacitățile reziduale, `i(P)` și fluxul nou pe fiecare arc.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Care arce sunt parcurse în sensul lor și care invers?",
+   "Pe un arc invers poți doar anula fluxul care trece deja."
+  ],
+  "approach": "Stabilești sensul fiecărui arc, iei minimul capacităților reziduale, apoi aduni sau scazi.",
+  "steps": [
+   {
+    "text": "Direct: (s, 3) are 8 - 2 = 6, (3, 4) are 4 - 2 = 2, (1, 2) are 5 - 3 = 2, (2, t) are 7 - 3 = 4.",
+    "why": "Pe un arc direct mai încape $c - f$."
+   },
+   {
+    "text": "Invers: (1, 4) este parcurs de la 4 la 1, deci are 3.",
+    "why": "Putem anula cel mult fluxul existent."
+   },
+   {
+    "text": "$i(P) = \\min(6, 2, 3, 2, 4) = 2$.",
+    "why": "Lanțul e limitat de arcul cel mai îngust."
+   },
+   {
+    "text": "Adună 2 pe arcele directe, scade 2 pe (1, 4).",
+    "why": "Așa se păstrează conservarea în toate vârfurile de pe lanț."
+   }
+  ],
+  "code": {
+   "file": "curs-lant.cpp",
+   "region": "solutie"
+  },
+  "result": "Reziduale 6, 2, 3, 2, 4; $i(P) = 2$. Flux nou: (s, 3) 4/8, (3, 4) 4/4, (1, 4) 1/3, (1, 2) 5/5, (2, t) 5/7; restul neschimbat.",
+  "check": "Valoarea crește cu $i(P)$, de la 8 la 10. Măcar un arc de pe lanț ajunge la reziduală 0. Complexitate: O(lungimea lanțului), în afara citirii.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-fordfulkerson",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Ford-Fulkerson pe hârtie, cu tăietură minimă",
+  "source": {
+   "source": "C70",
+   "page": 28
+  },
+  "statement": "```graf\ns(0,1) 1(1.6,0) 3(1.6,2) 2(3.4,0) 4(3.4,2) t(5,1) s>1:6 s>3:8 1>2:5 1>4:3 3>4:4 2>t:7 4>t:5\n```\n\n1. Aplică algoritmul Ford-Fulkerson, pornind de la fluxul nul. Alege întâi lanțurile s, 1, 4, t, apoi s, 3, 4, t, apoi s, 1, 2, t.\n2. După aceste trei lanțuri nu mai există drum liber în rețea. Este fluxul maxim?\n3. Găsește un flux maxim și o tăietură minimă.\n\nProgramul: intrare `n m s t`, apoi `m` linii `x y c`. Ieșire: valoarea, fluxul pe arce și vârfurile din $X$. În test, `s` este 5 și `t` este 6.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "După fiecare lanț, notează $f/c$ pe fiecare arc.",
+   "La întrebarea 2, uită-te la arcele cu flux parcurse invers.",
+   "Lanțul care mai lipsește folosește arcul (1, 4) în sens invers."
+  ],
+  "approach": "Cauți lanțuri f-nesaturate, inclusiv cu arce inverse, până când din $s$ nu se mai ajunge la $t$.",
+  "steps": [
+   {
+    "text": "s, 1, 4, t: min(6, 3, 5) = 3. Valoare 3.",
+    "why": "(1, 4) devine saturat."
+   },
+   {
+    "text": "s, 3, 4, t: min(8, 4, 2) = 2. Valoare 5.",
+    "why": "Pe (4, t) mai încăpeau doar 2 unități; acum e saturat."
+   },
+   {
+    "text": "s, 1, 2, t: min(3, 5, 7) = 3. Valoare 8.",
+    "why": "(s, 1) devine saturat."
+   },
+   {
+    "text": "Fluxul nu este maxim: lanțul s, 3, 4, 1, 2, t are $i(P)$ = min(6, 2, 3, 2, 4) = 2. Valoare 10.",
+    "why": "Pe (4, 1) anulăm 2 din cele 3 unități și le trimitem prin 2."
+   },
+   {
+    "text": "Din $s$ se mai ajunge doar în 3. Deci $X = \\{s, 3\\}$.",
+    "why": "(s, 1) și (3, 4) sunt saturate, iar în 3 nu intră alt arc cu flux în afară de cel din $s$."
+   }
+  ],
+  "code": {
+   "file": "curs-fordfulkerson.cpp",
+   "region": "solutie"
+  },
+  "result": "Flux maxim 10: (s, 1) 6, (s, 3) 4, (1, 4) 1, (1, 2) 5, (3, 4) 4, (2, t) 5, (4, t) 5. Tăietura $X = \\{s, 3\\}$, cu arcele (s, 1) și (3, 4).",
+  "check": "Capacitatea tăieturii este 6 + 4 = 10, egală cu valoarea, deci ambele sunt optime. Complexitate O(mL). Dacă alegi alte lanțuri, fluxul pe arce poate diferi, dar valoarea este tot 10.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-taietura",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Capacitatea unei tăieturi",
+  "source": {
+   "source": "C70",
+   "page": 109
+  },
+  "statement": "Pentru $X = \\{s, 1, 3\\}$ și $Y = \\{2, 4, t\\}$, scrie arcele directe, arcele inverse și capacitatea tăieturii.\n\n```graf\ns(0,1)* 1(1.6,0)* 3(1.6,2)* 2(3,0) 4(3.8,2) t(5.2,1) s>1:6 s>3:8 1>3:2 1>2:5 1>4:3 2>3:9 3>4:4 2>t:4 4>t:5\n```\n\nProgramul: intrare `n m`, arcele `x y c`, apoi `k` și vârfurile din $X$. Ieșire: capacitatea, arcele directe și cele inverse.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Contează sensul arcului, nu doar că leagă cele două mulțimi."
+  ],
+  "approach": "Pentru fiecare arc te uiți în ce mulțime e fiecare capăt.",
+  "steps": [
+   {
+    "text": "Directe (de la $X$ la $Y$): (1, 2), (1, 4), (3, 4).",
+    "why": "Doar prin ele poate trece flux spre $t$."
+   },
+   {
+    "text": "Inverse (de la $Y$ la $X$): (2, 3).",
+    "why": "Nu se numără în capacitate."
+   },
+   {
+    "text": "(s, 1), (s, 3), (1, 3) sunt în interiorul lui $X$, iar (2, t), (4, t) în $Y$. Se ignoră.",
+    "why": "Nu traversează tăietura."
+   },
+   {
+    "text": "$c(K) = 5 + 3 + 4 = 12$.",
+    "why": "Se adună capacitățile arcelor directe."
+   }
+  ],
+  "code": {
+   "file": "curs-taietura.cpp",
+   "region": "solutie"
+  },
+  "result": "$c(K) = 12$.",
+  "check": "Dacă ai obținut 21, ai numărat și arcul invers (2, 3). Complexitate O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-poduri",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Ce poduri dărâmăm?",
+  "source": {
+   "source": "C70",
+   "page": 116
+  },
+  "statement": "Fiecare arc este un pod, iar capacitatea lui este costul dărâmării. Ce poduri trebuie dărâmate ca $t$ să nu mai fie accesibil din $s$, cu cost total minim?\n\n```graf\ns(0,1) 1(1.6,0) 3(1.6,2) 2(3.4,0) 4(3.4,2) t(5,1) s>1:6 s>3:8 1>2:5 1>4:3 3>4:4 2>t:7 4>t:5\n```\n\nIntrare: `n m s t`, apoi `m` linii `x y cost`. Ieșire: costul minim, apoi podurile, câte unul pe linie.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Ce arce ale unei tăieturi trebuie eliminate ca să oprești orice drum?",
+   "Tăietura minimă se obține din fluxul maxim."
+  ],
+  "approach": "Costul minim este capacitatea unei tăieturi minime, iar podurile sunt arcele ei directe.",
+  "steps": [
+   {
+    "text": "Modelezi: capacitatea arcului = costul podului.",
+    "why": "Orice mulțime de poduri care separă $s$ de $t$ conține arcele directe ale unei tăieturi: $X$ = vârfurile încă accesibile din $s$."
+   },
+   {
+    "text": "Afli fluxul maxim. Aici este 10.",
+    "why": "Valoarea lui este capacitatea tăieturii minime."
+   },
+   {
+    "text": "$X$ = vârfurile accesibile din $s$ în graful rezidual final, $\\{s, 3\\}$.",
+    "why": "Ultima parcurgere le are deja marcate."
+   },
+   {
+    "text": "Afișezi arcele cu primul capăt în $X$ și al doilea în afara lui.",
+    "why": "Arcele inverse pot rămâne: nu ajută la plecarea din $X$."
+   }
+  ],
+  "code": {
+   "file": "curs-poduri.cpp",
+   "region": "solutie"
+  },
+  "result": "Cost 10: podurile (s, 1) și (3, 4).",
+  "check": "Șterge podurile și verifică: din $s$ se ajunge doar în 3. Există și altă soluție de cost 10: (1, 2) și (4, t). Complexitate O(mL).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-surse",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Mai multe surse și destinații",
+  "source": {
+   "source": "C70",
+   "page": 59
+  },
+  "statement": "O rețea are mai multe surse și mai multe destinații. Arată cum reduci problema la o rețea cu o singură sursă și o singură destinație și calculează fluxul maxim.\n\nIntrare: `n m ns nt`, cele `ns` surse, cele `nt` destinații, apoi `m` linii `x y c`. Ieșire: valoarea maximă. Exemplu: sursele 1, 2, destinațiile 4, 5:\n\n```graf\n1(0,0) 2(0,2) 3(1.8,1) 4(3.6,0) 5(3.6,2) 1>3:4 2>3:5 3>4:6 3>5:2 2>5:1\n```",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Ce vârfuri noi ai adăuga?",
+   "Arcele noi nu trebuie să limiteze nimic."
+  ],
+  "approach": "Adaugi o sursă și o destinație noi, legate prin arce de capacitate infinită.",
+  "steps": [
+   {
+    "text": "Adaugi $s$ cu arce $\\infty$ spre fiecare sursă veche.",
+    "why": "Fiecare sursă poate trimite oricât."
+   },
+   {
+    "text": "Adaugi $t$ cu arce $\\infty$ de la fiecare destinație veche.",
+    "why": "Fluxul ajuns în orice destinație se adună în $t$."
+   },
+   {
+    "text": "Rezolvi problema obișnuită de la $s$ la $t$.",
+    "why": "Fluxurile din cele două rețele corespund și au aceeași valoare."
+   },
+   {
+    "text": "În exemplu: prin 3 pot ieși 6 + 2 = 8 și intra 4 + 5 = 9, iar pe (2, 5) mai trece 1.",
+    "why": "Total 8 + 1 = 9."
+   }
+  ],
+  "code": {
+   "file": "curs-surse.cpp",
+   "region": "solutie"
+  },
+  "result": "9.",
+  "check": "Tăietura cu arcele (3, 4), (3, 5), (2, 5) are capacitatea 6 + 2 + 1 = 9. În program, „infinit” trebuie să fie mai mare decât suma capacităților. Complexitate O((n+m)L).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-etape",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Câte etape face Ford-Fulkerson?",
+  "source": {
+   "source": "C70",
+   "page": 125
+  },
+  "statement": "1. De ce se termină algoritmul? De ce este necesar ca valorile să fie întregi?\n2. Care este numărul maxim de etape?\n3. Influențează criteriul de alegere a lanțului numărul de etape? Folosește rețeaua:\n\n```graf\ns(0,1) 1(2,0) 2(2,2) t(4,1) s>1:100 s>2:100 1>2:1 1>t:100 2>t:100\n```\n\nProgramul simulează algoritmul în două moduri: alege mereu un lanț cu număr maxim de arce, respectiv minim. Merge doar pe rețele foarte mici. Intrare: `n m s t`, apoi `m` linii `x y c`. În test, `s` este 3 și `t` este 4.",
+  "concepts": [
+   "12",
+   "13"
+  ],
+  "hints": [
+   "Cu cât crește valoarea la fiecare etapă, cel puțin?",
+   "Ce se întâmplă cu arcul (1, 2) după lanțul s, 1, 2, t?"
+  ],
+  "approach": "Mărginești numărul de etape prin valoarea maximă, apoi arăți un exemplu în care marginea se atinge.",
+  "steps": [
+   {
+    "text": "Valorile sunt întregi, deci $i(P) \\ge 1$ la fiecare etapă.",
+    "why": "Un minim de întregi pozitivi este cel puțin 1. Cu numere reale, creșterile pot fi din ce în ce mai mici."
+   },
+   {
+    "text": "Valoarea nu depășește $L$, capacitatea minimă a unei tăieturi. Deci sunt cel mult $L$ etape.",
+    "why": "$val(f) \\le c(K)$ pentru orice tăietură."
+   },
+   {
+    "text": "Alegere proastă: s, 1, 2, t aduce 1 și saturează (1, 2). Apoi s, 2, 1, t aduce 1, anulând fluxul de pe (1, 2).",
+    "why": "Suntem iar în situația inițială, cu 1 unitate mai puțin pe fiecare arc extern."
+   },
+   {
+    "text": "Se repetă de 100 de ori: 200 de etape, adică exact $L$.",
+    "why": "Capacitățile de 100 se consumă câte o unitate."
+   },
+   {
+    "text": "Alegere bună: s, 1, t aduce 100, s, 2, t aduce 100. Două etape.",
+    "why": "Lanțurile scurte ocolesc arcul de capacitate 1."
+   }
+  ],
+  "code": {
+   "file": "curs-etape.cpp",
+   "region": "solutie"
+  },
+  "result": "200 de etape cu lanțuri lungi, 2 cu lanțuri scurte. Fluxul este 200 în ambele cazuri.",
+  "check": "Tăietura $X = \\{s\\}$ are capacitatea 200, deci ambele fluxuri sunt maxime. Alegerea celui mai scurt lanț este ideea Edmonds-Karp.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-fluxcorect",
+  "group": "curs",
+  "chapter": "12",
+  "title": "De ce este maxim fluxul găsit?",
+  "source": {
+   "source": "C70",
+   "page": 135
+  },
+  "statement": "Demonstrează:\n1. $val(f) \\le c(K)$ pentru orice flux $f$ și orice s-t tăietură $K = (X, Y)$;\n2. dacă nu există s-t lanț f-nesaturat, atunci există o tăietură $K$ cu $val(f) = c(K)$, deci $f$ este flux maxim.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "La punctul 1, adună conservarea peste toate vârfurile din $X$.",
+   "La punctul 2, ia $X$ = vârfurile accesibile din $s$ prin lanțuri f-nesaturate.",
+   "Ce flux au arcele directe și cele inverse ale acestei tăieturi?"
+  ],
+  "approach": "Arăți că fluxul net prin orice tăietură este $val(f)$, apoi construiești o tăietură în care inegalitatea devine egalitate.",
+  "steps": [
+   {
+    "text": "Pentru $v \\in X$, $v \\ne s$, avem $f^+(v) - f^-(v) = 0$. Pentru $s$, diferența este $val(f)$.",
+    "why": "Conservare, respectiv definiția valorii ($f^-(s) = 0$)."
+   },
+   {
+    "text": "Adunate, dau $val(f) = f^+(X) - f^-(X)$.",
+    "why": "Un arc cu ambele capete în $X$ apare o dată cu plus și o dată cu minus."
+   },
+   {
+    "text": "$f^+(X) \\le c(K)$ și $f^-(X) \\ge 0$, deci $val(f) \\le c(K)$.",
+    "why": "Mărginirea fluxului pe fiecare arc."
+   },
+   {
+    "text": "Pentru punctul 2, fie $X$ vârfurile accesibile din $s$ prin lanțuri f-nesaturate și $Y = V - X$. $K = (X, Y)$ este s-t tăietură.",
+    "why": "$s \\in X$, iar $t \\notin X$, fiindcă nu există s-t lanț f-nesaturat."
+   },
+   {
+    "text": "Un arc $xy$ cu $x \\in X$, $y \\in Y$ are $f(xy) = c(xy)$. Un arc $yx$ are $f(yx) = 0$.",
+    "why": "Altfel lanțul până la $x$ s-ar prelungi până la $y$."
+   },
+   {
+    "text": "Deci $val(f) = c(K) - 0 = c(K)$. Pentru orice flux $f'$, $val(f') \\le c(K) = val(f)$.",
+    "why": "Se aplică punctul 1 pentru $f'$."
+   }
+  ],
+  "result": "Oprirea algoritmului Ford-Fulkerson garantează un flux maxim, iar $K$ este o tăietură minimă.",
+  "check": "Verifică dacă ai folosit ambele condiții ale fluxului și ambele tipuri de arce ale tăieturii. Pe exemplul din curs: $X = \\{s, 3\\}$, 6 + 4 = 10.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ }
+]

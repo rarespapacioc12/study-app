@@ -1,0 +1,897 @@
+[
+ {
+  "id": "af-l4-dijkstra",
+  "group": "l4",
+  "chapter": "09",
+  "title": "Dijkstra: distanțe de la vârful 1",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf orientat cu n vârfuri și m arce cu costuri nenegative. Pentru fiecare vârf de la 2 la n, afișează costul minim al unui drum de la 1 la el; dacă nu există drum, afișează 0. În `dijkstra.in`: n și m, apoi m linii `x y c` (arc de la x la y, de cost c). Ieșirea se scrie în `dijkstra.out`.\n\nIntrare:\n```text\n5 6\n1 2 1\n1 4 2\n4 3 4\n2 3 2\n4 5 3\n3 5 6\n```\nIeșire:\n```text\n1 3 2 5\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Ce vârf neselectat are deja eticheta sigur corectă?",
+   "Ai nevoie de o structură din care scoți repede minimul și în care poți schimba o etichetă.",
+   "Un `set` de perechi (etichetă, vârf) face ambele lucruri în O(log n)."
+  ],
+  "approach": "Dijkstra cu Q ținut într-un `set`.",
+  "steps": [
+   {
+    "text": "Pune `d[1] = 0`, restul ∞, și inserează (0, 1) în `set`.",
+    "why": "La început este cunoscut doar drumul vid până la sursă."
+   },
+   {
+    "text": "Cât timp `set`-ul nu este gol, scoate prima pereche; vârful ei este u.",
+    "why": "Perechile sunt ordonate după etichetă, deci prima are eticheta minimă."
+   },
+   {
+    "text": "Pentru fiecare arc (u, v) de cost c, dacă `d[u] + c < d[v]`, șterge perechea veche a lui v, actualizează `d[v]` și inserează perechea nouă.",
+    "why": "Este operația `repara(Q, v)` din curs: fără ea, v ar rămâne ordonat după eticheta veche."
+   },
+   {
+    "text": "La final afișează 0 pentru vârfurile cu eticheta ∞.",
+    "why": "Așa cere formatul problemei. Atenție: 0 apare și dacă distanța chiar este 0."
+   }
+  ],
+  "code": {
+   "file": "l4-dijkstra.cpp",
+   "region": "solutie"
+  },
+  "result": "Vârfurile se selectează în ordinea 1, 2, 4, 3, 5, iar distanțele sunt 1, 3, 2, 5: la 3 ajungi prin 2 (1 + 2), la 5 prin 4 (2 + 3).",
+  "check": "Fiecare arc (u, v) trebuie să respecte `d[v] ≤ d[u] + c`. Timp O(m log n), memorie O(n+m). Distanțele sunt `long long`, ca suma costurilor să nu depășească.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l4-biom",
+  "group": "l4",
+  "chapter": "09",
+  "title": "Biom: salturi într-un șir de litere",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Te afli pe prima poziție a unui șir de n litere mici și vrei să ajungi pe ultima. Dintr-o poziție poți:\n- să mergi o poziție la dreapta, cu costul a;\n- să mergi o poziție la stânga, cu costul b;\n- să sari la **următoarea** apariție a aceleiași litere, cu costul c;\n- să sari la **precedenta** apariție a aceleiași litere, cu costul d.\n\nCosturile sunt nenegative. Afișează costul minim. În `biom.in`: n, apoi `a b c d`, apoi șirul. Ieșirea se scrie în `biom.out`.\n\nIntrare:\n```text\n15\n1 2 3 4\nabccabcbacbabcb\n```\nIeșire:\n```text\n11\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Care sunt vârfurile și care sunt arcele?",
+   "Din fiecare poziție ies cel mult 4 arce.",
+   "Pentru salturi, parcurge șirul și reține ultima poziție a fiecărei litere."
+  ],
+  "approach": "Dijkstra pe pozițiile șirului; arcele nu se memorează, se calculează.",
+  "steps": [
+   {
+    "text": "Precalculează `prev[i]` și `next[i]` cu un vector `last` de 26 de elemente.",
+    "why": "O singură trecere, O(n); căutarea la fiecare pas ar costa O(n) pentru fiecare poziție."
+   },
+   {
+    "text": "Rulează Dijkstra din poziția 0, cu arcele i→i+1 (a), i→i−1 (b), i→`next[i]` (c), i→`prev[i]` (d).",
+    "why": "Costurile sunt nenegative și nu toate egale, deci BF nu ajunge."
+   },
+   {
+    "text": "Oprește-te când scoți din coadă poziția n−1.",
+    "why": "La selectare, eticheta este distanța corectă."
+   }
+  ],
+  "code": {
+   "file": "l4-biom.cpp",
+   "region": "solutie"
+  },
+  "result": "11. Un drum optim, cu poziții numerotate de la 0: 0 → 4 (salt pe „a”, 3) → 8 (salt pe „a”, 3) → 9 (dreapta, 1) → 13 (salt pe „c”, 3) → 14 (dreapta, 1).",
+  "check": "Pentru orice șir, costul este cel mult a·(n−1). Graful are n vârfuri și cel mult 4n arce, deci timpul este O(n log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l4-catun",
+  "group": "l4",
+  "chapter": "09",
+  "title": "Catun: cea mai apropiată fortăreață",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu n sate și m drumuri cu lungimi. În k sate se află fortărețe. Pentru fiecare sat, afișează fortăreața cea mai apropiată; la distanțe egale, pe cea cu indicele mai mic. Pentru un sat care este el însuși fortăreață sau din care nu se ajunge la nicio fortăreață, afișează 0. În `catun.in`: `n m k`, apoi cele k fortărețe, apoi m linii `x y c`. Ieșirea se scrie în `catun.out`.\n\nIntrare:\n```text\n8 9 2\n2 5\n1 3 6\n1 5 3\n1 6 1\n2 3 9\n5 6 5\n6 8 7\n3 6 2\n4 7 1000\n2 8 5\n```\nIeșire:\n```text\n5 0 5 0 0 5 0 2\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Câte un Dijkstra din fiecare fortăreață ar fi prea lent.",
+   "Ce se întâmplă dacă pornești cu mai multe vârfuri la distanța 0?",
+   "Fiecare vârf moștenește fortăreața de la vârful care i-a îmbunătățit eticheta."
+  ],
+  "approach": "Un singur Dijkstra cu surse multiple; eticheta este perechea (distanță, fortăreață).",
+  "steps": [
+   {
+    "text": "Pune eticheta (0, f) la fiecare fortăreață f și inserează-le pe toate în Q.",
+    "why": "Este ca și cum ai adăuga o sursă nouă, legată de toate fortărețele prin arce de cost 0."
+   },
+   {
+    "text": "La relaxarea muchiei u–v, propune lui v eticheta (distanța lui u + c, fortăreața lui u).",
+    "why": "Un drum minim până la v care trece prin u pornește din fortăreața lui u."
+   },
+   {
+    "text": "Compară etichetele lexicografic: întâi distanța, apoi indicele fortăreței.",
+    "why": "Astfel egalitățile se rezolvă singure în favoarea indicelui mai mic, chiar dacă există drumuri de lungime 0."
+   },
+   {
+    "text": "La afișare, scrie 0 pentru fortărețe și pentru satele neatinse.",
+    "why": "Satele neatinse au rămas cu fortăreața 0."
+   }
+  ],
+  "code": {
+   "file": "l4-catun.cpp",
+   "region": "solutie"
+  },
+  "result": "Satul 1 este la 3 de fortăreața 5 și la 12 de fortăreața 2, deci 5. Satul 8 este la 5 de 2 și la 11 de 5, deci 2. Satele 4 și 7 nu ajung la nicio fortăreață.",
+  "check": "Rezultatul trebuie să fie același cu al celor k rulări separate. Timp O((n+m) log n), indiferent de k. Varianta inițială actualiza fortăreața fără să o propage mai departe și putea greși la drumuri de lungime 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-l4-dragoni",
+  "group": "l4",
+  "chapter": "09",
+  "title": "Dragoni: schimbarea mijlocului de transport",
+  "source": {
+   "source": "L4",
+   "page": 5
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dau n insule și m zboruri în ambele sensuri, cu lungimi. Pe insula i există un dragon care poate zbura direct între două insule doar dacă distanța este cel mult `dmax[i]`. Pornești din insula 1 cu dragonul de acolo; pe orice insulă poți lua dragonul de pe ea.\n\n- **p = 1**: afișează cel mai mare `dmax` al unei insule la care ajungi folosind doar dragonul din insula 1 (inclusiv insula 1).\n- **p = 2**: afișează distanța minimă de la insula 1 la insula n, cu schimbarea dragonilor. Se garantează că n este accesibilă.\n\nÎn `dragoni.in`: p, apoi `n m`, apoi `dmax[1..n]`, apoi m linii `x y c`. Ieșirea se scrie în `dragoni.out`.\n\nIntrare:\n```text\n2\n5 6\n6 3 13 20 26\n1 2 5\n1 3 7\n1 5 10\n2 3 6\n3 4 5\n3 5 14\n```\nIeșire:\n```text\n28\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "La p = 1, ignoră muchiile prea lungi pentru dragonul din insula 1.",
+   "La p = 2, nu ajunge să știi insula: contează și ce dragon ai.",
+   "Gândește în etape: „cu dragonul din i zbor până la j, unde îl schimb”. Cât costă o etapă?"
+  ],
+  "approach": "Un Dijkstra interior, cu un singur dragon, dă arcele unui graf nou; Dijkstra-ul exterior rulează pe acest graf.",
+  "steps": [
+   {
+    "text": "Scrie `cuUnDragon(i)`: distanțele din i folosind doar muchii de lungime cel mult `dmax[i]`.",
+    "why": "Este un Dijkstra obișnuit pe un subgraf."
+   },
+   {
+    "text": "Pentru p = 1, ia maximul lui `dmax[j]` peste insulele j atinse de `cuUnDragon(1)`.",
+    "why": "Contează doar accesibilitatea cu primul dragon."
+   },
+   {
+    "text": "Pentru p = 2, consideră arcul i→j cu costul `cuUnDragon(i)[j]`.",
+    "why": "Orice traseu se împarte în etape: iei dragonul din i și îl schimbi în j."
+   },
+   {
+    "text": "Rulează Dijkstra din 1 pe aceste arce; calculezi arcele din i doar când i este selectată.",
+    "why": "Fiecare insulă este selectată o singură dată, deci faci cel mult n rulări interioare."
+   }
+  ],
+  "code": {
+   "file": "l4-dragoni.cpp",
+   "region": "solutie"
+  },
+  "result": "28: cu dragonul 1 mergi 1→2→3 (5 + 6 = 11), iei dragonul 3, te întorci 3→1 (7) și zbori 1→5 (10). Pentru p = 1, pe aceleași date, rezultatul este 20: dragonul 1 zboară cel mult 6 și ajunge în 1, 2, 3 și 4.",
+  "check": "Răspunsul la p = 2 nu poate fi sub distanța obișnuită de la 1 la n, aici 10. Timp O(n · m log n) pentru p = 2 și O(m log n) pentru p = 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-banuti",
+  "group": "t5",
+  "chapter": "09",
+  "title": "Banuti: cea mai mare sumă imposibilă",
+  "source": {
+   "source": "T5",
+   "page": 1
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dau n valori de monede (numere naturale nenule), fiecare disponibilă în oricâte exemplare. Afișează cea mai mare sumă care **nu** se poate forma. Dacă există oricât de mari sume imposibile, afișează −1. Dacă orice sumă se poate forma (există moneda 1), programul afișează tot −1. În `banuti.in`: n, apoi cele n valori. Ieșirea se scrie în `banuti.out`.\n\nIntrare:\n```text\n2\n3 6\n```\nIeșire:\n```text\n-1\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Fie mn cea mai mică monedă. Dacă suma S se poate forma, ce poți spune despre S + mn?",
+   "Pentru fiecare rest r modulo mn, caută cea mai mică sumă posibilă cu acel rest.",
+   "Resturile sunt vârfurile unui graf. Ce arc adaugă o monedă x?"
+  ],
+  "approach": "Dijkstra pe resturile modulo cea mai mică monedă.",
+  "steps": [
+   {
+    "text": "Fie mn moneda minimă; vârfurile sunt resturile 0, …, mn−1, iar sursa este restul 0, cu suma 0.",
+    "why": "Din S posibilă rezultă S + mn, S + 2·mn, … posibile, deci fiecare rest se descrie printr-un singur număr."
+   },
+   {
+    "text": "Moneda x dă, din fiecare rest r, arcul r → (r + x) mod mn, de cost x.",
+    "why": "Adăugarea monedei crește suma cu x și îi schimbă restul."
+   },
+   {
+    "text": "Dintre monedele cu același rest păstrează doar cea mai mică; pe cele cu restul 0 le ignori.",
+    "why": "Dau aceleași arce, dar mai scumpe; restul 0 nu schimbă vârful."
+   },
+   {
+    "text": "Rulează Dijkstra: `d[r]` este cea mai mică sumă posibilă cu restul r.",
+    "why": "Costurile sunt pozitive."
+   },
+   {
+    "text": "Dacă un `d[r]` este ∞, răspunsul este −1; altfel este max `d[r]` − mn.",
+    "why": "Cea mai mare sumă imposibilă cu restul r este `d[r]` − mn."
+   }
+  ],
+  "code": {
+   "file": "t5-banuti.cpp",
+   "region": "solutie"
+  },
+  "result": "Pentru {3, 6}: resturile 1 și 2 nu se pot obține, deci −1. Pentru {3, 5}: `d` = [0, 10, 5], deci răspunsul este 10 − 3 = 7.",
+  "check": "Pentru două monede prime între ele, a și b, rezultatul trebuie să fie a·b − a − b; aici 15 − 8 = 7. Răspunsul este −1 și când cel mai mare divizor comun depășește 1. Timp O(mn · k log mn), unde k este numărul de resturi distincte nenule, cel mult mn − 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-camionas",
+  "group": "t5",
+  "chapter": "09",
+  "title": "Camionas: cât mai puține drumuri deteriorate",
+  "source": {
+   "source": "T5",
+   "page": 2
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu n intersecții și m drumuri, fiecare cu o lățime. Un camion de lățime g merge de la 1 la n. Un drum cu lățimea **strict mai mică** decât g se deteriorează. Afișează numărul minim de drumuri deteriorate pe un traseu de la 1 la n. Se garantează că există traseu. În `camionas.in`: `n m g`, apoi m linii `x y lățime`. Ieșirea se scrie în `camionas.out`.\n\nIntrare:\n```text\n6 6 7\n1 2 8\n2 5 6\n5 6 5\n1 3 7\n3 4 11\n4 6 3\n```\nIeșire:\n```text\n1\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Lungimea traseului nu contează. Ce contează la fiecare drum?",
+   "Ce cost dai unui drum ca suma să fie exact numărul de drumuri stricate?"
+  ],
+  "approach": "Drum minim cu costuri 0 și 1.",
+  "steps": [
+   {
+    "text": "Dă fiecărui drum costul 1 dacă lățimea este sub g și 0 altfel.",
+    "why": "Costul unui traseu devine numărul drumurilor deteriorate."
+   },
+   {
+    "text": "Adaugă fiecare muchie în ambele sensuri și rulează Dijkstra din 1.",
+    "why": "Costurile sunt nenegative, deci Dijkstra este corect și cu zerouri."
+   },
+   {
+    "text": "Afișează `d[n]`.",
+    "why": "Este minimul căutat."
+   }
+  ],
+  "code": {
+   "file": "t5-camionas.cpp",
+   "region": "solutie"
+  },
+  "result": "Traseul 1-3-4-6 are lățimile 7, 11, 3: doar ultimul drum se strică, deci 1. Traseul 1-2-5-6 are 8, 6, 5: se strică două.",
+  "check": "Rezultatul este cel mult n − 1. Timp O(m log n). Cu un deque (vârful atins prin cost 0 intră în față, cel prin cost 1 în spate) s-ar obține O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-distante",
+  "group": "t5",
+  "chapter": "09",
+  "title": "Distante: verificarea unui vector de distanțe",
+  "source": {
+   "source": "T5",
+   "page": 5
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dau mai multe teste. La fiecare test primești un graf neorientat conex cu lungimi, un vârf de start și un vector cu n numere. Afișează `DA` dacă vectorul conține exact distanțele minime de la start la fiecare vârf și `NU` altfel. În `distante.in`: numărul de teste; pentru fiecare: `n m start`, cele n valori, apoi m linii `x y c`. Ieșirea se scrie în `distante.out`.\n\nIntrare:\n```text\n2\n5 6 1\n0 1 7 3 6\n1 2 1\n1 3 7\n1 4 3\n3 4 4\n2 5 5\n4 5 6\n4 4 2\n1 0 2 3\n1 2 1\n2 3 1\n2 4 1\n3 4 1\n```\nIeșire:\n```text\nDA\nNU\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Cel mai sigur este să calculezi tu distanțele.",
+   "Ce structuri trebuie golite între două teste?"
+  ],
+  "approach": "Dijkstra din start la fiecare test, apoi comparația vectorilor.",
+  "steps": [
+   {
+    "text": "Citește vectorul propus și graful; declară toți vectorii în interiorul testului.",
+    "why": "Se inițializează singuri, deci nu rămân date de la testul precedent."
+   },
+   {
+    "text": "Rulează Dijkstra din vârful de start.",
+    "why": "Lungimile sunt nenegative."
+   },
+   {
+    "text": "Compară cei doi vectori cu `==`.",
+    "why": "Poziția 0, nefolosită, are aceeași valoare în amândoi."
+   }
+  ],
+  "code": {
+   "file": "t5-distante.cpp",
+   "region": "solutie"
+  },
+  "result": "Testul 1: distanțele din 1 sunt 0, 1, 7, 3, 6, deci DA. Testul 2: startul este 2, iar vârful 3 este la distanța 1, nu 2, deci NU.",
+  "check": "Timp O(m log n) pe test. Există și o verificare în O(n+m), dacă lungimile sunt strict pozitive: `d[start] = 0`, nicio muchie nu scade vreo distanță și fiecare alt vârf are o muchie cu `d[u] + c = d[v]`.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-dmin",
+  "group": "t5",
+  "chapter": "09",
+  "title": "Dmin: câte drumuri au produsul minim",
+  "source": {
+   "source": "T5",
+   "page": 6
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu n noduri și m muchii, cu costuri numere naturale. Costul unui drum este **produsul** costurilor muchiilor. Pentru fiecare nod de la 2 la n, afișează câte drumuri de cost minim există de la 1 la el, modulo 104659. Presupunem că fiecare cost este **cel puțin 2**. În `dmin.in`: `n m`, apoi m linii `x y c`. Ieșirea se scrie în `dmin.out`.\n\nIntrare:\n```text\n8 9\n1 2 2\n1 3 3\n2 4 3\n3 4 2\n4 5 4\n5 6 2\n5 7 3\n6 8 3\n7 8 2\n```\nIeșire:\n```text\n1 1 2 2 2 2 4\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Dijkstra cere doar ca un drum să nu se ieftinească atunci când îl prelungești. Este adevărat pentru produse de costuri ≥ 2?",
+   "Ține lângă `d[v]` și `nr[v]`, numărul drumurilor la fel de bune.",
+   "Când găsești un drum strict mai bun, ce se întâmplă cu vechiul `nr[v]`? Dar când este egal?"
+  ],
+  "approach": "Dijkstra cu produse, plus numărarea drumurilor minime.",
+  "steps": [
+   {
+    "text": "Fie `d[v]` produsul minim și `nr[v]` numărul drumurilor cu acest produs; `d[1] = 1`, `nr[1] = 1`.",
+    "why": "Drumul vid are produsul 1 și este unul singur."
+   },
+   {
+    "text": "La relaxarea muchiei u–v de cost c, compară `d[u]·c` cu `d[v]`. Dacă este mai mic, `nr[v] = nr[u]`.",
+    "why": "Toate drumurile vechi sunt mai proaste și se aruncă."
+   },
+   {
+    "text": "Dacă este egal, `nr[v] += nr[u]`, modulo 104659.",
+    "why": "Fiecare drum minim până la u dă încă un drum minim până la v."
+   },
+   {
+    "text": "Prelucrează fiecare nod o singură dată, ignorând intrările vechi din coadă.",
+    "why": "Altfel ai aduna același `nr[u]` de mai multe ori."
+   },
+   {
+    "text": "Compară produsele exact, ca numere mari.",
+    "why": "Soluția inițială folosea logaritmi (produsul devine sumă) și toleranța 10⁻¹⁰, care confundă produse foarte apropiate."
+   }
+  ],
+  "code": {
+   "file": "t5-dmin.cpp",
+   "region": "solutie"
+  },
+  "result": "Nodul 4: 1-2-4 are 2·3 = 6 și 1-3-4 are 3·2 = 6, deci 2 drumuri. Nodul 8 primește câte 2 de la 6 și de la 7, deci 4.",
+  "check": "Contraexemplu pentru toleranță: 999·1001·101·9901 = 10¹² − 1 și 1000⁴ = 10¹² sunt diferite, dar varianta cu logaritmi le socotește egale. Costul 1 este exclus fiindcă un drum nu se mai scumpește: pe triunghiul cu toate costurile 1, programul inițial dă „3 2” în loc de „2 2”. Fac O(m log n) comparații, fiecare cel mult liniară în lungimea produsului.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-lanterna",
+  "group": "t5",
+  "chapter": "09",
+  "title": "Lanterna: drum minim pe stări (nod, energie)",
+  "source": {
+   "source": "T5",
+   "page": 8
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu n noduri; fiecare muchie are un timp și un consum de energie. Pleci din 1 spre n cu o lanternă de capacitate w, plină la început. Poți trece o muchie doar dacă ai cel puțin energia consumată de ea. În nodurile prietenoase lanterna se încarcă complet. Capacitatea este cel mult k. Afișează timpul minim cu capacitatea k și cea mai mică capacitate cu care se obține același timp. Se garantează că n este accesibil cu capacitatea k. În `lanterna.in`: `n k`, apoi n valori 0/1 (1 = prietenos), apoi m, apoi m linii `x y timp consum`. Ieșirea se scrie în `lanterna.out`.\n\nIntrare:\n```text\n3 9\n1 1 0\n3\n1 2 1 3\n2 3 1 2\n1 3 9 1\n```\nIeșire:\n```text\n2 3\n```\n\nExemplul din materiale are 10 noduri și toate consumurile 0; răspunsul este `139 0`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Este suficient să știi în ce nod ești?",
+   "Vârfurile grafului nou sunt perechi (nod, energie rămasă).",
+   "Dacă o capacitate este suficientă, ce poți spune despre una mai mare?"
+  ],
+  "approach": "Dijkstra pe perechi (nod, energie) și căutare binară după capacitate.",
+  "steps": [
+   {
+    "text": "Starea este (nod, energie rămasă), iar `d[nod][e]` este timpul minim până la ea. Pornești din (1, w) cu 0.",
+    "why": "Același nod, atins cu altă energie, permite alte continuări."
+   },
+   {
+    "text": "Muchia (x, y, timp, consum) duce din (x, e) în (y, e − consum), doar dacă e ≥ consum; dacă y este prietenos, energia devine w.",
+    "why": "Costul arcului este timpul; energia face parte din stare."
+   },
+   {
+    "text": "Prima stare a lui n extrasă din coadă dă timpul minim pentru capacitatea w.",
+    "why": "La selectare eticheta este corectă, iar toate stările lui n sunt acceptate."
+   },
+   {
+    "text": "Calculează timpul pentru k, apoi caută binar cel mai mic w cu același timp.",
+    "why": "Este monoton: o capacitate mai mare permite toate traseele permise de una mai mică."
+   }
+  ],
+  "code": {
+   "file": "t5-lanterna.cpp",
+   "region": "solutie"
+  },
+  "result": "În exemplu: 1-2-3 durează 2 și cere capacitatea 3, fiindcă în 2 lanterna se reîncarcă. Cu capacitatea 1 sau 2 ai doar drumul direct, de timp 9.",
+  "check": "Capacitatea găsită minus 1 trebuie să dea un timp mai mare sau niciun drum. O rulare are n·(w+1) stări și cel mult 2m·(w+1) arce, deci O(m·k log(n·k)); se repetă de O(log k) ori.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t5-trilant",
+  "group": "t5",
+  "chapter": "09",
+  "title": "Trilant: un punct de întâlnire pentru trei drumuri",
+  "source": {
+   "source": "T5",
+   "page": 10
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat conex cu costuri și trei noduri a, b, c. Găsește un nod x pentru care suma distanțelor până la a, b și c este minimă. Afișează suma, apoi trei linii: numărul de noduri și nodurile drumului minim de la x la a, de la x la b și de la x la c. Orice soluție optimă este bună. În `trilant.in`: `n m`, apoi `a b c`, apoi m linii `x y cost`. Ieșirea se scrie în `trilant.out`.\n\nIntrare:\n```text\n6 6\n1 2 3\n1 4 1\n2 4 2\n3 4 3\n1 5 100\n2 5 100\n3 5 100\n```\nIeșire:\n```text\n6\n2 4 1\n2 4 2\n2 4 3\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Dacă ai fixat x, cele trei drumuri sunt independente.",
+   "Nu rula Dijkstra din fiecare x: graful este neorientat, deci d(x, a) = d(a, x)."
+  ],
+  "approach": "Trei rulări Dijkstra, din a, b și c, apoi încerci toate nodurile x.",
+  "steps": [
+   {
+    "text": "Rulează Dijkstra din a, din b și din c, păstrând `d` și `tata`.",
+    "why": "Obții distanțele de la toate nodurile la cele trei capete cu doar trei rulări."
+   },
+   {
+    "text": "Alege x cu suma celor trei distanțe minimă.",
+    "why": "Pentru x fixat, suma celor trei drumuri minime este cel mai bun cost posibil."
+   },
+   {
+    "text": "Pentru fiecare capăt, mergi din x pe vectorul `tata` până la 0.",
+    "why": "`tata` duce înapoi spre sursă, deci nodurile ies direct în ordinea x, …, capăt."
+   }
+  ],
+  "code": {
+   "file": "t5-trilant.cpp",
+   "region": "solutie"
+  },
+  "result": "x = 4: distanțele sunt 1, 2 și 3, cu suma 6. Prin nodul 5 suma ar fi 300.",
+  "check": "Adună costurile muchiilor de pe cele trei drumuri: trebuie să dea exact suma afișată. Timp O(m log n), memorie O(n+m). Sumele cer `long long`.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijtabel",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Dijkstra pe hârtie, cu tabelul d/tata",
+  "source": {
+   "source": "C42",
+   "page": 67
+  },
+  "statement": "Aplică algoritmul lui Dijkstra din vârful 1. Scrie etichetele `d/tata` după fiecare vârf selectat, apoi răspunde la întrebarea din curs: care este un drum minim de la 1 la 6?\n\n```graf\n1(1.35,0) 2(0,1.75) 3(4,1.6) 4(1,3.55) 5(2,1.2) 6(3.8,3.55)\n1>2:15 1>3:11 3>5:8 3>6:9 5>2:10 5>6:20 2>4:3 2>6:2 6>2:5 6>4:2 4>6:1\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "La fiecare pas alege minimul doar dintre vârfurile neselectate.",
+   "Relaxează doar arcele care **ies** din vârful selectat.",
+   "Drumul se citește din `tata`, de la coadă la cap."
+  ],
+  "approach": "Urmezi pseudocodul, un rând de tabel pentru fiecare vârf selectat.",
+  "steps": [
+   {
+    "text": "Selectezi 1: `2` devine 15/1, `3` devine 11/1.",
+    "why": "Din 1 ies arcele spre 2 și 3."
+   },
+   {
+    "text": "Selectezi 3 (11): `5` devine 19/3, `6` devine 20/3.",
+    "why": "11 + 8 = 19 și 11 + 9 = 20."
+   },
+   {
+    "text": "Selectezi 2 (15): `4` devine 18/2, `6` devine 17/2.",
+    "why": "15 + 2 = 17 este mai mic decât 20, deci se schimbă și tatăl lui 6."
+   },
+   {
+    "text": "Selectezi 6 (17): nimic nu se schimbă.",
+    "why": "17 + 2 = 19 nu este mai mic decât 18, iar 2 este deja selectat."
+   },
+   {
+    "text": "Selectezi 4 (18), apoi 5 (19): nimic nu se schimbă.",
+    "why": "Vârfurile spre care duc arcele lor sunt deja selectate."
+   },
+   {
+    "text": "Drumul spre 6: `tata[6] = 2`, `tata[2] = 1`, `tata[1] = 0`.",
+    "why": "Mergi înapoi până la sursă și inversezi."
+   }
+  ],
+  "code": {
+   "file": "curs-dijtabel.cpp",
+   "region": "solutie"
+  },
+  "result": "Ordinea este 1, 3, 2, 6, 4, 5. `d = [0, 15, 11, 18, 19, 17]`, `tata = [0, 1, 1, 2, 3, 2]`. Drumul minim este 1→2→6, de cost 17.",
+  "check": "Etichetele vârfurilor, în ordinea selectării, trebuie să fie crescătoare: 0, 11, 15, 17, 18, 19. Programul tipărește același tabel; caută minimul prin parcurgere, deci are O(n²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijbfs",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Distanțe într-un graf neponderat",
+  "source": {
+   "source": "C42",
+   "page": 15
+  },
+  "statement": "Întrebarea din curs: dacă G nu este ponderat, cum putem calcula distanțele față de s? Răspunde și aplică pe graful de mai jos, cu s = 1; dă și arborele obținut.\n\n```graf\n5(1,0) 7(2,0) 1(1,1) 9(2,1) 4(3,0.5) 8(3,1.5) 6(0,2) 3(1,2) 2(2,2)\n1-5 1-3 1-9 7-9 9-4 9-8 4-8 9-2 3-2 3-6\n```",
+  "concepts": [
+   "09",
+   "02"
+  ],
+  "hints": [
+   "Costul unui drum este numărul de muchii.",
+   "Ce parcurgere descoperă vârfurile în ordinea numărului de muchii?"
+  ],
+  "approach": "Parcurgerea BF din s.",
+  "steps": [
+   {
+    "text": "Pornește BF din 1, cu `d[1] = 0`.",
+    "why": "BF vizitează vârfurile pe niveluri: întâi cele la distanța 1, apoi la 2 și așa mai departe."
+   },
+   {
+    "text": "Când descoperi v din u, pune `d[v] = d[u] + 1` și `tata[v] = u`.",
+    "why": "Prima descoperire vine pe un drum cu număr minim de muchii."
+   },
+   {
+    "text": "Vecinii lui 1 sunt 3, 5, 9; din 3 descoperi 2 și 6; din 9 descoperi 4, 7 și 8.",
+    "why": "Vecinii se iau în ordine crescătoare, de aceea 2 îl are ca tată pe 3, nu pe 9."
+   }
+  ],
+  "code": {
+   "file": "curs-dijbfs.cpp",
+   "region": "solutie"
+  },
+  "result": "Distanța 1: vârfurile 3, 5, 9. Distanța 2: vârfurile 2, 4, 6, 7, 8. Arborele BF este un arbore al distanțelor.\n\n```tree\n(1 (3 2 6) 5 (9 4 7 8))\n```",
+  "check": "Pe orice muchie, distanțele capetelor diferă cu cel mult 1. Timp O(n+m), mai bun decât Dijkstra.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijvariante",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Cum memorăm Q: vector sau heap?",
+  "source": {
+   "source": "C42",
+   "page": 70
+  },
+  "statement": "Întrebarea din curs: cum memorăm Q, mulțimea vârfurilor încă neselectate? Implementează Dijkstra în ambele variante, calculează complexitatea fiecăreia și spune când o alegi pe fiecare. Programul citește `n m s` și m arce `x y cost` și afișează distanțele din s, câte o linie pentru fiecare variantă (`inf` = inaccesibil).",
+  "concepts": [
+   "09",
+   "08"
+  ],
+  "hints": [
+   "Câte extrageri de minim se fac? Câte relaxări?",
+   "Înmulțește fiecare număr cu costul operației în structura aleasă."
+  ],
+  "approach": "Aceeași buclă, cu două structuri pentru extragerea minimului.",
+  "steps": [
+   {
+    "text": "Vector de marcaje: cauți minimul parcurgând toate vârfurile.",
+    "why": "O extragere costă O(n), deci n extrageri costă O(n²); relaxările costă O(1) fiecare, în total O(m)."
+   },
+   {
+    "text": "Total pentru vector: O(n) + O(n²) + O(m) = O(n²).",
+    "why": "Într-un graf simplu, m este cel mult de ordinul n²."
+   },
+   {
+    "text": "Min-heap: extragerea costă O(log n), dar și fiecare actualizare a unei etichete costă O(log n).",
+    "why": "La schimbarea lui `d[v]` trebuie reparat și heap-ul."
+   },
+   {
+    "text": "Total pentru heap: O(n) + O(n log n) + O(m log n) = O(m log n).",
+    "why": "Domină actualizările, dacă n este O(m)."
+   },
+   {
+    "text": "Alegi vectorul pentru grafuri dense și heap-ul pentru grafuri rare.",
+    "why": "Pentru m ~ n², heap-ul dă O(n² log n); pentru m ~ n, dă O(n log n), față de O(n²)."
+   }
+  ],
+  "code": {
+   "file": "curs-dijvariante.cpp",
+   "region": "solutie"
+  },
+  "result": "Pe graful din curs, ambele linii sunt `0 15 11 18 19 17`.",
+  "check": "Cele două linii trebuie să fie identice pentru orice graf cu costuri nenegative.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijneorientat",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Dijkstra pe grafuri neorientate",
+  "source": {
+   "source": "C42",
+   "page": 83
+  },
+  "statement": "Întrebarea din curs: algoritmul funcționează și pentru grafuri neorientate? Justifică, apoi calculează distanțele din 1 pe graful de mai jos.\n\n```graf\n1(1.2,0) 2(0,1.7) 3(4,1) 4(1,2.9)\n1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Cum ai reprezenta o muchie folosind doar arce?",
+   "Se schimbă mulțimea drumurilor sau costul lor?"
+  ],
+  "approach": "Reduci problema la cazul orientat.",
+  "steps": [
+   {
+    "text": "Înlocuiește fiecare muchie xy cu arcele xy și yx, de același cost.",
+    "why": "Lanțurile din graful neorientat corespund exact drumurilor din cel orientat, cu aceleași costuri."
+   },
+   {
+    "text": "Aplică Dijkstra pe graful obținut.",
+    "why": "Costurile rămân nenegative, deci teorema de corectitudine se aplică."
+   },
+   {
+    "text": "Din 1: 2 primește 2, 3 primește 4, 4 primește 3. Selectezi 2, apoi 4, apoi 3.",
+    "why": "2 + 2 = 4 nu îmbunătățește eticheta 3 a lui 4, iar 2 + 5 și 3 + 4 nu o îmbunătățesc pe cea a lui 3."
+   }
+  ],
+  "code": {
+   "file": "curs-dijneorientat.cpp",
+   "region": "solutie"
+  },
+  "result": "Da, funcționează dacă toate costurile sunt nenegative. Distanțele: 0, 2, 4, 3.",
+  "check": "Prima linie afișată de program conține distanțele. O singură muchie de cost negativ, parcursă dus-întors, ar forma un circuit negativ, deci ipoteza de cost nenegativ este obligatorie.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijapcm",
+  "group": "curs",
+  "chapter": "09",
+  "title": "APCM sau arbore al distanțelor?",
+  "source": {
+   "source": "C42",
+   "page": 25
+  },
+  "statement": "Pe graful de mai jos, găsește un arbore parțial de cost minim și un arbore al distanțelor față de 1. Arată că niciun APCM nu este arbore al distanțelor față de 1.\n\n```graf\n1(1.2,0) 2(0,1.7) 3(4,1) 4(1,2.9)\n1-2:2 1-3:4 1-4:3 2-3:5 2-4:2 3-4:4\n```",
+  "concepts": [
+   "09",
+   "07",
+   "08"
+  ],
+  "hints": [
+   "Kruskal pentru primul, Dijkstra pentru al doilea.",
+   "Ce muchii apar în orice APCM? Ce distanță rezultă între 1 și 4?"
+  ],
+  "approach": "Calculezi ambii arbori și compari distanța de la 1 la 4.",
+  "steps": [
+   {
+    "text": "Kruskal ia 1-2 (2) și 2-4 (2), sare 1-4 (3), apoi ia una dintre 1-3 și 3-4, ambele de cost 4.",
+    "why": "1-4 ar închide un ciclu cu primele două muchii. Costul total este 8."
+   },
+   {
+    "text": "În ambele APCM-uri, lanțul de la 1 la 4 este 1-2-4, de cost 4.",
+    "why": "Muchiile 1-2 și 2-4 apar în amândouă."
+   },
+   {
+    "text": "Dijkstra din 1 dă muchiile 1-2, 1-3, 1-4 și distanțele 2, 4, 3.",
+    "why": "Muchia directă 1-4 costă 3, mai puțin decât 4."
+   },
+   {
+    "text": "Compară: 4 ≠ 3, deci niciun APCM nu conservă distanța de la 1 la 4.",
+    "why": "Un arbore al distanțelor trebuie să conserve toate distanțele din rădăcină."
+   }
+  ],
+  "code": {
+   "file": "curs-dijneorientat.cpp",
+   "region": "solutie"
+  },
+  "result": "APCM: cost 8, cu distanța 4 între 1 și 4. Arborele distanțelor: cost 9, cu distanța 3.",
+  "check": "Programul afișează distanțele în graf (`0 2 4 3`), costul APCM (8) și distanțele din 1 în APCM-ul găsit (`0 2 4 4`).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijnegativ",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Dijkstra greșește cu arce de cost negativ",
+  "source": {
+   "source": "C42",
+   "page": 84
+  },
+  "statement": "Întrebările din curs: de ce nu funcționează corect algoritmul dacă avem arce cu cost negativ? Dă un exemplu. Cum putem rezolva problema în acest caz?",
+  "concepts": [
+   "09",
+   "10"
+  ],
+  "hints": [
+   "Caută un vârf care este selectat prea devreme.",
+   "După ce scade eticheta unui vârf deja selectat, arcele lui se mai relaxează?"
+  ],
+  "approach": "Construiești un graf în care un arc negativ îmbunătățește un vârf deja selectat.",
+  "steps": [
+   {
+    "text": "Ia arcele 1→2 de cost 2, 1→3 de cost 3, 3→2 de cost −2, 2→4 de cost 1 și s = 1.",
+    "why": "Drumul spre 2 prin 3 pare la început mai lung, dar costă 1."
+   },
+   {
+    "text": "Dijkstra selectează 1, apoi 2 (eticheta 2) și pune `d[4] = 3`.",
+    "why": "2 are eticheta minimă, dar nu este încă distanța corectă."
+   },
+   {
+    "text": "Apoi selectează 3 și scade `d[2]` la 1, dar 2 nu mai este selectat din nou.",
+    "why": "Fiecare vârf este extras din Q o singură dată, deci arcul 2→4 rămâne relaxat cu valoarea veche."
+   },
+   {
+    "text": "Folosește Bellman-Ford: de n−1 ori, relaxează **toate** arcele.",
+    "why": "Nu depinde de ordinea vârfurilor; un drum minim elementar are cel mult n−1 arce."
+   }
+  ],
+  "code": {
+   "file": "curs-dijnegativ.cpp",
+   "region": "solutie"
+  },
+  "result": "Dijkstra dă `0 1 3 3`; corect este `0 1 3 2`, cum dă Bellman-Ford.",
+  "check": "Drumul 1→3→2→4 costă 3 − 2 + 1 = 2. Graful nu are circuite, deci distanțele sunt bine definite. Bellman-Ford are timpul O(nm). Varianta cu intrări vechi în heap ar reintroduce vârful 2 și ar corecta rezultatul aici, dar își pierde garanția de complexitate.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijconstanta",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Adunăm o constantă la fiecare cost?",
+  "source": {
+   "source": "C42",
+   "page": 85
+  },
+  "statement": "Întrebarea din curs: putem aduna o constantă la costul fiecărui arc, astfel încât toate să devină pozitive. Drumul minim între două vârfuri rămâne la fel? Justifică printr-un exemplu.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Cu cât crește costul unui drum cu k arce?",
+   "Compară un drum ieftin cu multe arce și unul mai scump cu un singur arc."
+  ],
+  "approach": "Găsești un contraexemplu cu drumuri de lungimi diferite.",
+  "steps": [
+   {
+    "text": "După ce aduni c, un drum P cu k arce costă w(P) + k·c.",
+    "why": "Fiecare arc aduce câte un c."
+   },
+   {
+    "text": "Ia arcele 1→2 de cost 3, 2→3 de cost −2 și 1→3 de cost 2.",
+    "why": "De la 1 la 3 sunt două drumuri: 1→2→3 de cost 1 și 1→3 de cost 2."
+   },
+   {
+    "text": "Adună 3: costurile devin 6, 1 și 5, iar drumurile costă 7 și 5.",
+    "why": "Drumul cu două arce a crescut cu 6, cel direct doar cu 3."
+   }
+  ],
+  "code": {
+   "file": "curs-dijconstanta.cpp",
+   "region": "solutie"
+  },
+  "result": "Nu. Înainte, drumul minim este 1→2→3; după adunare, devine 1→3.",
+  "check": "Ordinea drumurilor se păstrează sigur doar dacă toate drumurile de la s la t au același număr de arce. Programul citește `n m s t K` și arcele și afișează un drum minim înainte și după.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-dijordine",
+  "group": "curs",
+  "chapter": "09",
+  "title": "În ce ordine considerăm vârfurile?",
+  "source": {
+   "source": "C42",
+   "page": 26
+  },
+  "statement": "Întrebarea din curs: în ce ordine considerăm vârfurile pentru a calcula distanțele față de s? Scrie relația dintre distanța lui v și distanțele predecesorilor lui, spune ce ordine ar fi ideală și arată că ea nu există dacă graful conține circuite. Ce facem atunci?",
+  "concepts": [
+   "09",
+   "04"
+  ],
+  "hints": [
+   "Privește ultimul arc al unui drum minim spre v.",
+   "Scrie condiția de ordine pentru fiecare arc al unui circuit."
+  ],
+  "approach": "Pornești de la recurență și cauți o ordine în care termenii ei sunt deja calculați.",
+  "steps": [
+   {
+    "text": "Relația: δ(s, v) = min { δ(s, u) + w(u, v) | uv ∈ E }, pentru v ≠ s.",
+    "why": "Porțiunea unui drum minim până la penultimul vârf este tot drum minim."
+   },
+   {
+    "text": "Ordinea ideală: pentru orice arc uv, u apare înaintea lui v (sortare topologică).",
+    "why": "Atunci, când ajungi la v, toate valorile δ(s, u) sunt cunoscute."
+   },
+   {
+    "text": "Presupune un circuit v₁v₂…v_k v₁. Ordinea ar cere v₁ înaintea lui v₂, …, v_k înaintea lui v₁.",
+    "why": "Din tranzitivitate, v₁ ar fi înaintea lui însuși: contradicție."
+   },
+   {
+    "text": "Cu circuite, estimezi distanțele pe parcurs și alegi vârful estimat cel mai aproape de s.",
+    "why": "Este ideea lui Dijkstra, corectă pentru ponderi nenegative."
+   }
+  ],
+  "result": "Fără circuite: ordinea topologică. Cu circuite și ponderi nenegative: ordinea crescătoare a etichetelor (Dijkstra). Cu ponderi negative și circuite: Bellman-Ford, fără o ordine anume.",
+  "check": "Pe graful din curs există circuitul 2→6→2, deci nu are sortare topologică.",
+  "status": "neverificat",
+  "reason": "Întrebare teoretică cu demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-dijalegere",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Ce algoritm de drumuri minime alegi?",
+  "source": {
+   "source": "C42",
+   "page": 9
+  },
+  "statement": "Cursul pune trei întrebări: sunt acceptate și arce de cost negativ? graful conține circuite? conține circuite de cost negativ? Folosește-le ca să alegi un algoritm de sursă unică pentru fiecare situație:\n\n1. graf neponderat;\n2. hartă rutieră cu lungimi pozitive și sensuri unice;\n3. activități cu dependențe, fără circuite, cu unele costuri negative;\n4. graf orientat cu circuite și costuri de orice semn;\n5. graful de la 4, dar cu un circuit de cost negativ accesibil din s.",
+  "concepts": [
+   "09",
+   "10"
+  ],
+  "hints": [
+   "Întâi întreabă-te dacă există costuri negative.",
+   "Dacă nu există circuite, ce ordine a vârfurilor ai la dispoziție?"
+  ],
+  "approach": "Răspunzi pe rând la cele trei întrebări și alegi algoritmul cel mai rapid ale cărui ipoteze sunt îndeplinite.",
+  "steps": [
+   {
+    "text": "1: BF, O(n+m).",
+    "why": "Toate arcele au același cost."
+   },
+   {
+    "text": "2: Dijkstra, O(m log n).",
+    "why": "Există circuite, dar costurile sunt pozitive."
+   },
+   {
+    "text": "3: relaxare în ordinea sortării topologice, O(n+m).",
+    "why": "Fără circuite există ordinea ideală, iar semnul costurilor nu mai contează."
+   },
+   {
+    "text": "4: Bellman-Ford, O(nm).",
+    "why": "Nu există o ordine sigură a vârfurilor, deci se relaxează toate arcele de n−1 ori."
+   },
+   {
+    "text": "5: Bellman-Ford detectează circuitul.",
+    "why": "Pentru vârfurile la care se ajunge prin circuit nu există minim: costul scade la fiecare ocol."
+   }
+  ],
+  "result": "BF, Dijkstra, DAG, Bellman-Ford, Bellman-Ford cu detectarea circuitului negativ.",
+  "check": "Verifică ipotezele: Dijkstra cere costuri nenegative, algoritmul pentru DAG cere lipsa circuitelor.",
+  "status": "neverificat",
+  "reason": "Întrebare teoretică de alegere a algoritmului; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-dijcorect",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Demonstrează corectitudinea lui Dijkstra",
+  "source": {
+   "source": "C42",
+   "page": 94
+  },
+  "statement": "Fie G = (V, E, w) orientat ponderat, cu ponderi nenegative, și s un vârf fixat. Demonstrează că la finalul algoritmului lui Dijkstra d[u] = δ(s, u) pentru orice u ∈ V.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Arată întâi că d[u] ≥ δ(s, u) la orice pas.",
+   "Fă inducție după vârfurile selectate și ia un drum minim P până la vârful selectat acum.",
+   "Ce se întâmplă la primul arc al lui P care iese din mulțimea vârfurilor selectate?"
+  ],
+  "approach": "Lema „eticheta este costul unui drum real”, apoi inducție după mulțimea vârfurilor selectate.",
+  "steps": [
+   {
+    "text": "Lema: dacă d[u] < ∞, există un drum de la s la u de cost d[u]; deci d[u] ≥ δ(s, u).",
+    "why": "O etichetă se schimbă doar prin relaxare, care prelungește cu un arc un drum existent."
+   },
+   {
+    "text": "Ipoteza de inducție: d[x] = δ(s, x) pentru orice x deja selectat. Primul selectat este s, cu d[s] = 0.",
+    "why": "Consecința lemei: odată egale cu distanța, etichetele nu se mai schimbă."
+   },
+   {
+    "text": "Fie u vârful selectat acum, accesibil din s, P un drum minim de la s la u și xy primul arc al lui P cu x selectat și y neselectat.",
+    "why": "Există: P pornește din s, deja selectat, și se termină în u, încă neselectat."
+   },
+   {
+    "text": "d[u] ≤ d[y].",
+    "why": "u are eticheta minimă dintre vârfurile neselectate, iar y este neselectat."
+   },
+   {
+    "text": "d[y] ≤ d[x] + w(x, y) = δ(s, x) + w(x, y) = costul porțiunii lui P de la s la y.",
+    "why": "Arcul xy a fost relaxat la selectarea lui x, iar porțiunea lui P până la x este drum minim."
+   },
+   {
+    "text": "Costul porțiunii până la y ≤ w(P) = δ(s, u) ≤ d[u].",
+    "why": "Restul lui P are cost nenegativ; ultima inegalitate este lema."
+   },
+   {
+    "text": "Lanțul începe și se termină cu d[u], deci d[u] = δ(s, u).",
+    "why": "Toate inegalitățile devin egalități."
+   }
+  ],
+  "result": "d[u] = δ(s, u) în momentul în care u este selectat, deci și la final. Dacă u este inaccesibil, d[u] rămâne ∞, tot din lemă.",
+  "check": "Caută locul în care folosești ponderile nenegative: o singură dată, la porțiunea de la y la u. Dacă demonstrația ta nu le folosește, are o greșeală.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ }
+]

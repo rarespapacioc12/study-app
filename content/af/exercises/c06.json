@@ -1,0 +1,318 @@
+[
+ {
+  "id": "af-curs-studenti",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Răspunsurile studenților pot fi corecte?",
+  "source": {
+   "source": "C25",
+   "page": 4
+  },
+  "statement": "Cinci studenți spun cu câți colegi din grupă au colaborat: 3, 3, 2, 3, 2. Este realizabilă o rețea de colaborări care să corespundă răspunsurilor?",
+  "concepts": [
+   "06",
+   "01"
+  ],
+  "hints": [
+   "O colaborare este numărată de doi studenți.",
+   "Calculează suma."
+  ],
+  "approach": "Verifici condițiile necesare înainte de orice construcție.",
+  "steps": [
+   {
+    "text": "Modelează: vârfuri = studenți, muchii = colaborări.",
+    "why": "Colaborarea este reciprocă, deci graful este neorientat și simplu."
+   },
+   {
+    "text": "Suma: 3 + 3 + 2 + 3 + 2 = 13.",
+    "why": "Suma gradelor este dublul numărului de muchii."
+   },
+   {
+    "text": "13 este impar.",
+    "why": "Nu există graf și nici măcar multigraf."
+   }
+  ],
+  "code": {
+   "file": "curs-secvente.cpp",
+   "region": "solutie"
+  },
+  "result": "Nu. Cel puțin un răspuns este greșit.",
+  "check": "Dacă un singur student se corectează cu 1, suma devine pară. De exemplu, {3,3,2,2,2} este realizabilă. Pentru programul din soluție, intrarea este `5`, apoi `3 3 2 3 2`.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-tipuri",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Graf, multigraf sau arbore cu secvența dată",
+  "source": {
+   "source": "C25",
+   "page": 5
+  },
+  "statement": "Se dă o secvență de $n$ numere naturale. Se poate construi un graf neorientat (simplu) având secvența gradelor $s$? Dar un multigraf neorientat, cu bucle permise? Dar un arbore? Găsește condiții necesare și suficiente și scrie programul care răspunde la cele trei întrebări.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Într-un multigraf, o buclă adaugă 2 la gradul vârfului.",
+   "Câte muchii are un arbore cu $n$ vârfuri?",
+   "Pentru graful simplu, sumele nu ajung: aplică Havel-Hakimi."
+  ],
+  "approach": "Trei teste separate, de la cel mai permisiv la cel mai strict.",
+  "steps": [
+   {
+    "text": "Multigraf: suma este pară.",
+    "why": "Unești două câte două vârfurile de grad impar, apoi completezi cu bucle."
+   },
+   {
+    "text": "Arbore, $n\\ge2$: suma este $2(n-1)$ și toate gradele sunt cel puțin 1.",
+    "why": "Necesar: $n-1$ muchii și conexitate. Suficient: prin inducție, legi un vârf de grad 1 de unul cu grad cel puțin 2."
+   },
+   {
+    "text": "Arbore, $n=1$: secvența $\\{0\\}$.",
+    "why": "Un vârf izolat este arbore."
+   },
+   {
+    "text": "Graf simplu: Havel-Hakimi, fără să reții muchiile.",
+    "why": "Condițiile de paritate și $d_i\\le n-1$ nu sunt suficiente."
+   }
+  ],
+  "code": {
+   "file": "curs-secvente.cpp",
+   "region": "solutie"
+  },
+  "result": "{3,3,1,1}: graf NU, multigraf DA, arbore NU. {4,4,1,1,1,1,1,1}: DA la toate trei.",
+  "check": "Dacă răspunsul este DA la arbore, trebuie să fie DA și la celelalte două. Testele de sumă costă O(n), Havel-Hakimi cu sortare O(n² log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-compus",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Moleculă aciclică cu formula CmHn",
+  "source": {
+   "source": "C25",
+   "page": 2
+  },
+  "statement": "Carbonul are 4 legături, hidrogenul una. Considerăm doar legături simple. Pentru ce valori $m\\ge1$ și $n$ poate exista o moleculă **aciclică** $C_mH_n$? Ce structuri poate avea?",
+  "concepts": [
+   "06",
+   "07"
+  ],
+  "hints": [
+   "O moleculă este conexă. Ce fel de graf este una aciclică?",
+   "Scrie suma gradelor în două moduri."
+  ],
+  "approach": "Aplici condiția pentru arbori.",
+  "steps": [
+   {
+    "text": "Molecula este un arbore cu $m+n$ vârfuri: $m$ de grad 4 și $n$ de grad 1.",
+    "why": "Conex și aciclic."
+   },
+   {
+    "text": "$4m+n=2(m+n-1)$.",
+    "why": "Un arbore are $m+n-1$ muchii."
+   },
+   {
+    "text": "Rezultă $n=2m+2$.",
+    "why": "Reduci termenii."
+   },
+   {
+    "text": "Condiția este și suficientă.",
+    "why": "Toate gradele sunt cel puțin 1, iar suma este cea cerută. Concret: un lanț de atomi de carbon completat cu hidrogen."
+   }
+  ],
+  "code": {
+   "file": "curs-secvente.cpp",
+   "region": "solutie"
+  },
+  "result": "Exact când $n=2m+2$: CH4, C2H6, C3H8. Structura nu este unică: de la C4H10 atomii de carbon pot forma un lanț sau o stea.",
+  "check": "C2H6 are secvența {4,4,1,1,1,1,1,1}: arbore DA. C2H4 are {4,4,1,1,1,1}: suma 12, nu 10, deci arbore NU (molecula reală are o legătură dublă). Programul primește secvența gradelor.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-havelhakimi",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Havel-Hakimi pe hârtie",
+  "source": {
+   "source": "C25",
+   "page": 19
+  },
+  "statement": "Construiește un graf cu gradele $x_1,\\dots,x_8$ = 3, 4, 2, 1, 3, 4, 1, 2. Scrie secvența ordonată la fiecare pas și muchiile adăugate. Ce complexitate are algoritmul?\n\n(În slide, $x_7$ și $x_8$ au gradele inversate în secvența inițială; aici sunt valorile folosite în desene.)",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ordonează descrescător, împreună cu etichetele.",
+   "După fiecare pas, reordonează."
+  ],
+  "approach": "Elimini maximul $d$, îl legi de următoarele $d$ vârfuri și reiei.",
+  "steps": [
+   {
+    "text": "Suma este 20, maximul 4 ≤ 7. Continui.",
+    "why": "Condițiile necesare sunt îndeplinite."
+   },
+   {
+    "text": "$x_2$ (4) se leagă de $x_6,x_1,x_5,x_3$.",
+    "why": "Au cele mai mari grade; $x_3$ și $x_8$ sunt la egalitate."
+   },
+   {
+    "text": "Rămân $x_6$:3, $x_1$:2, $x_5$:2, $x_8$:2, $x_3$:1, $x_4$:1, $x_7$:1. $x_6$ se leagă de $x_1,x_5,x_8$.",
+    "why": "$x_8$ a trecut înaintea lui $x_3$."
+   },
+   {
+    "text": "Toate gradele rămase sunt 1: $x_1x_5$, apoi $x_7x_3$, apoi $x_4x_8$.",
+    "why": "La egalitate alegerea este liberă."
+   },
+   {
+    "text": "Rămân doar zerouri: STOP, răspuns DA.",
+    "why": "Toate gradele au fost consumate."
+   }
+  ],
+  "code": {
+   "file": "curs-havelhakimi.cpp",
+   "region": "solutie"
+  },
+  "result": "Un graf cu 10 muchii: x2x6, x2x1, x2x5, x2x3, x6x1, x6x5, x6x8, x1x5, x7x3, x4x8. Programul poate alege altfel la egalitate (x8x3 și x4x7).",
+  "check": "Recalculează gradele din muchii. Cel mult $n$ pași, fiecare cu o sortare: O(n² log n); cu interclasare în loc de sortare, O(n²).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-extindere",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Unde contează că d1 este maxim?",
+  "source": {
+   "source": "C25",
+   "page": 45
+  },
+  "statement": "Unde intervine în demonstrația teoremei Havel-Hakimi faptul că $d_1$ este maxim? Se poate alege alt vârf la un pas? Scrie varianta care elimină vârfurile în ordinea indicilor $1,2,\\dots,n$.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Recitește ce grade se compară în transformarea pe pătrat.",
+   "Vecinii trebuie aleși după aceeași regulă ca înainte."
+  ],
+  "approach": "Observi că demonstrația compară doar gradele celorlalte vârfuri, apoi modifici algoritmul.",
+  "steps": [
+   {
+    "text": "În demonstrație se folosește $d_i\\ge d_j$ pentru un vârf din primele $d_1$ și unul din afara lor.",
+    "why": "Este ordinea dintre **celelalte** vârfuri, nu față de $x_1$."
+   },
+   {
+    "text": "Deci $x_1$ poate fi înlocuit cu orice vârf $x_i$.",
+    "why": "Obții teorema extinsă."
+   },
+   {
+    "text": "La pasul $i$, ordonează vârfurile rămase descrescător după grad.",
+    "why": "Criteriul pentru vecini rămâne obligatoriu."
+   },
+   {
+    "text": "Dacă $d_i$ depășește numărul de vârfuri rămase sau apare o valoare negativă, răspunsul este NU.",
+    "why": "Nu mai există destui vecini."
+   }
+  ],
+  "code": {
+   "file": "curs-extindere.cpp",
+   "region": "solutie"
+  },
+  "result": "Nicăieri. Vârful poate fi ales arbitrar, dar vecinii lui sunt cei cu gradele cele mai mari.",
+  "check": "Compară răspunsul DA/NU cu varianta clasică: trebuie să coincidă mereu. Dacă ai alege arbitrar și vecinii, {2,2,1,1} ar putea eșua, deși este grafică. O(n² log n).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-patrat",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Transformările t leagă toate grafurile cu aceleași grade",
+  "source": {
+   "source": "C25",
+   "page": 53
+  },
+  "statement": "Fie $G_1$ și $G_2$ două grafuri neorientate cu $V=\\{1,\\dots,n\\}$. Arată că fiecare vârf are același grad în $G_1$ și în $G_2$ dacă și numai dacă $G_2$ se obține din $G_1$ printr-un șir de transformări $t$ de interschimbare pe pătrat.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Un sens rezultă din ce păstrează $t$.",
+   "Pentru celălalt, adu ambele grafuri la o formă în care un vârf are aceiași vecini.",
+   "O transformare $t$ se poate face și invers."
+  ],
+  "approach": "Inducție după $n$, cu pasul din demonstrația Havel-Hakimi.",
+  "steps": [
+   {
+    "text": "⇐: $t$ scoate și adaugă câte o muchie la fiecare dintre cele 4 vârfuri.",
+    "why": "Gradele nu se schimbă."
+   },
+   {
+    "text": "⇒: alege un vârf $x$ și ordonează celelalte vârfuri descrescător după grad, la egalitate după indice.",
+    "why": "Ordinea depinde doar de grade, deci este aceeași pentru ambele grafuri."
+   },
+   {
+    "text": "Transformă $G_1$ în $G_1^*$ și $G_2$ în $G_2^*$, în care $x$ este legat de primele $d(x)$ vârfuri.",
+    "why": "Exact pasul din teorema Havel-Hakimi, varianta extinsă."
+   },
+   {
+    "text": "$G_1^*-x$ și $G_2^*-x$ au aceleași grade pe aceleași $n-1$ vârfuri. Aplică ipoteza de inducție.",
+    "why": "Transformările dintre ele nu ating muchiile lui $x$."
+   },
+   {
+    "text": "Lanțul este $G_1\\to G_1^*\\to G_2^*\\to G_2$, ultima parte parcursă invers.",
+    "why": "Inversa unei transformări $t$ este tot o transformare $t$."
+   }
+  ],
+  "code": {
+   "file": "curs-patrat.cpp",
+   "region": "solutie"
+  },
+  "result": "Echivalența este adevărată. Exemplu: din graful cu muchiile 1-2 și 3-4 se obțin toate cele 3 grafuri cu 4 vârfuri de grad 1.",
+  "check": "Programul pornește de la un graf, aplică toate transformările posibile și numără grafurile obținute. Testul compară numărul cu enumerarea tuturor grafurilor cu aceleași grade, pentru cel mult 6 vârfuri. Pentru intrarea `4 2`, `1 2`, `3 4` afișează 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-erdosgallai",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Criteriul Erdős-Gallai",
+  "source": {
+   "source": "C25",
+   "page": 54
+  },
+  "statement": "Aplică teorema Erdős-Gallai secvenței {3,3,1,1}. Apoi scrie programul care spune dacă o secvență este grafică și, dacă nu, primul $k$ pentru care inegalitatea nu este respectată.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ordonează descrescător înainte de orice.",
+   "Verifică întâi suma, apoi fiecare $k$ de la 1 la $n$."
+  ],
+  "approach": "Compari, pentru fiecare $k$, suma primelor $k$ grade cu maximul pe care îl pot atinge.",
+  "steps": [
+   {
+    "text": "Suma este 8, pară.",
+    "why": "Prima condiție."
+   },
+   {
+    "text": "$k=1$: $3 \\le 0 + (1+1+1) = 3$. Adevărat.",
+    "why": "Primul vârf poate avea cel mult 3 vecini."
+   },
+   {
+    "text": "$k=2$: $6 \\le 2 + (1+1) = 4$. Fals.",
+    "why": "Cele două vârfuri au cel mult muchia dintre ele și câte o legătură de la fiecare dintre celelalte."
+   },
+   {
+    "text": "În program, ține suma din stânga și recalculează suma din dreapta pentru fiecare $k$.",
+    "why": "Simplu și suficient de rapid."
+   }
+  ],
+  "code": {
+   "file": "curs-erdosgallai.cpp",
+   "region": "solutie"
+  },
+  "result": "`NU: k=2, 6 > 4`.",
+  "check": "Răspunsul trebuie să coincidă cu Havel-Hakimi. Programul face O(n²) pași.",
+  "status": "verificat"
+ }
+]

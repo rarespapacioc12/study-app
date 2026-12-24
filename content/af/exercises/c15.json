@@ -1,0 +1,546 @@
+[
+ {
+  "id": "af-curs-konigsberg",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Cele 7 poduri din Königsberg",
+  "source": {
+   "source": "C101",
+   "page": 3
+  },
+  "statement": "Zonele A, B, C, D sunt legate prin 7 poduri. Se poate face o plimbare care trece pe fiecare pod exact o dată? Dar dacă nu trebuie să te întorci la plecare? Câte plimbări sunt necesare minim?\n\n```graf\nA(0,1) C(1.6,0) B(1.6,2) D(3.2,1) A-C A-C A-B A-B A-D C-D B-D\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Scrie gradele."
+  ],
+  "approach": "Aplici teoremele despre cicluri, lanțuri și descompuneri euleriene.",
+  "steps": [
+   {
+    "text": "d(A) = 5, d(B) = d(C) = d(D) = 3.",
+    "why": "Numeri podurile fiecărei zone, inclusiv pe cele duble."
+   },
+   {
+    "text": "Nu există ciclu eulerian.",
+    "why": "Ar trebui ca toate gradele să fie pare."
+   },
+   {
+    "text": "Nu există nici lanț eulerian.",
+    "why": "Sunt 4 vârfuri de grad impar, iar un lanț permite cel mult 2."
+   },
+   {
+    "text": "Sunt necesare 2 plimbări.",
+    "why": "2k = 4 vârfuri de grad impar dau k = 2."
+   }
+  ],
+  "code": {
+   "file": "curs-descompunere.cpp",
+   "region": "solutie"
+  },
+  "result": "Nu, nici măcar fără întoarcere; minimum 2 plimbări.",
+  "check": "Suma gradelor este 14 = 2 · 7. Programul de descompunere dă 2 lanțuri.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-desene",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Desene fără ridicarea pixului",
+  "source": {
+   "source": "C101",
+   "page": 9
+  },
+  "statement": "Pentru fiecare diagramă spune dacă poate fi desenată fără a ridica pixul și fără a trece de două ori pe aceeași linie: a) terminând în punctul de plecare; b) terminând oriunde.\n\nDiagrama 1:\n```graf\n3(1.2,0) 2(0,0.7) 4(2.4,0.7) 1(0,1.9) 5(2.4,1.9) 6(1.2,2.6) 2-3 3-4 2-4 1-2 4-5 1-5 2-5 1-4 1-6 5-6\n```\nDiagrama 2:\n```graf\n3(1.2,0) 2(0,0.7) 4(2.4,0.7) 1(0,1.9) 5(2.4,1.9) 2-3 3-4 2-4 1-2 4-5 1-5 2-5 1-4\n```\nDiagrama 3:\n```graf\n3(1.2,0) 2(0,0.7) 4(2.4,0.7) 1(0,1.9) 5(2.4,1.9) 2-3 3-4 1-2 4-5 1-5 2-5 1-4\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Numără vârfurile de grad impar."
+  ],
+  "approach": "a) înseamnă ciclu eulerian, b) înseamnă lanț eulerian.",
+  "steps": [
+   {
+    "text": "Diagrama 1: gradele 4, 4, 2, 4, 4, 2. Se poate și a), și b).",
+    "why": "Graf conex cu toate gradele pare."
+   },
+   {
+    "text": "Diagrama 2: gradele 3, 4, 2, 4, 3. Doar b), începând în 1 sau în 5.",
+    "why": "Exact două vârfuri de grad impar; ele sunt capetele lanțului."
+   },
+   {
+    "text": "Diagrama 3: gradele 3, 3, 2, 3, 3. Nici a), nici b).",
+    "why": "Patru vârfuri de grad impar."
+   }
+  ],
+  "code": {
+   "file": "curs-descompunere.cpp",
+   "region": "solutie"
+  },
+  "result": "1: ciclu, de exemplu 5, 4, 3, 2, 1, 5, 2, 4, 1, 6, 5. 2: lanț, de exemplu 1, 2, 3, 4, 5, 1, 4, 2, 5. 3: sunt necesare două trasee, deci o ridicare a pixului.",
+  "check": "Traseele date de program folosesc fiecare muchie o dată.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-teoremaeuler",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Demonstrația teoremei lui Euler",
+  "source": {
+   "source": "C101",
+   "page": 29
+  },
+  "statement": "Fie G un (multi)graf neorientat, conex, cu E ≠ ∅. Demonstrează că G este eulerian dacă și numai dacă toate vârfurile au grad par. Demonstrează întâi că, dacă gradele sunt pare, prin orice vârf x trece un ciclu.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "La fiecare trecere printr-un vârf folosești două muchii.",
+   "Ia un ciclu cu număr maxim de muchii și presupune că nu le conține pe toate."
+  ],
+  "approach": "Lema dă un ciclu, iar conexitatea permite prelungirea lui prin fuziune.",
+  "steps": [
+   {
+    "text": "„⇒”: pe un ciclu, gradul fiecărui vârf este par. Dacă ciclul conține toate muchiile, acesta este gradul din G.",
+    "why": "Fiecare trecere folosește o muchie la intrare și una la ieșire."
+   },
+   {
+    "text": "Lema: pornești din x și mergi pe muchii nefolosite până revii în x.",
+    "why": "În v ≠ x ai folosit un număr impar de muchii, iar gradul este par, deci mai există una. Muchiile sunt în număr finit, deci te oprești, iar oprirea este posibilă doar în x."
+   },
+   {
+    "text": "„⇐”: fie C un ciclu cu număr maxim de muchii. Presupui că E(C) ≠ E(G).",
+    "why": "Raționament prin contradicție."
+   },
+   {
+    "text": "Există v ∈ V(C) cu o muchie care nu este în C.",
+    "why": "G este conex: ia o muchie din afara lui C și un lanț de la ea la C; prima muchie din afara lui C care atinge C dă vârful v."
+   },
+   {
+    "text": "În G − E(C) toate gradele sunt pare, deci lema, aplicată componentei lui v, dă un ciclu C′ prin v.",
+    "why": "Din grade pare s-au scăzut grade pare."
+   },
+   {
+    "text": "Fuziunea lui C cu C′ în v este un ciclu cu mai multe muchii, contradicție.",
+    "why": "C și C′ nu au muchii comune. Deci C conține toate muchiile."
+   }
+  ],
+  "result": "G conex este eulerian ⇔ toate gradele sunt pare.",
+  "check": "Verifică pe un caz în care conexitatea lipsește: două triunghiuri separate. Pasul care nu mai merge este existența lui v.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-hierholzer",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Hierholzer pe hârtie",
+  "source": {
+   "source": "C101",
+   "page": 37
+  },
+  "statement": "Aplică algoritmul lui Hierholzer pe graful de mai jos, pornind din 1. Primul ciclu: 1, 2, 3, 4, 2, 6, 5, 1.\n\n```graf\n1(0.5,0) 2(1.7,0) 6(2.9,0) 3(0.5,1) 4(1.7,1) 5(2.9,1) 9(0,2) 8(1,2) 7(2.3,2) 1-2 1-5 2-3 2-4 2-6 3-4 3-8 3-9 4-5 4-7 5-6 5-7 8-9\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Verifică întâi gradele.",
+   "Ce muchii rămân după primul ciclu? În ce vârfuri din C ajung?"
+  ],
+  "approach": "Fuziune succesivă de cicluri.",
+  "steps": [
+   {
+    "text": "Gradele sunt 2, 4, 4, 4, 4, 2, 2, 2, 2, iar graful este conex.",
+    "why": "Condiția din teorema lui Euler este îndeplinită."
+   },
+   {
+    "text": "Rămân muchiile 45, 47, 57, 38, 39, 89.",
+    "why": "Primul ciclu a folosit 7 dintre cele 13 muchii."
+   },
+   {
+    "text": "v = 5: C′ = 5, 4, 7, 5. C = 1, 2, 3, 4, 2, 6, 5, 4, 7, 5, 1.",
+    "why": "Înlocuiești o apariție a lui 5 cu tot ciclul C′."
+   },
+   {
+    "text": "v = 3: C′ = 3, 8, 9, 3. C = 1, 2, 3, 8, 9, 3, 4, 2, 6, 5, 4, 7, 5, 1.",
+    "why": "3 mai avea muchii nefolosite."
+   },
+   {
+    "text": "Lista are 14 vârfuri, deci 13 muchii. Stop.",
+    "why": "S-au folosit toate muchiile."
+   }
+  ],
+  "code": {
+   "file": "curs-ciclueuler.cpp",
+   "region": "solutie"
+  },
+  "result": "C = [1, 2, 3, 8, 9, 3, 4, 2, 6, 5, 4, 7, 5, 1].",
+  "check": "Orice alt ciclu cu fiecare muchie o dată este la fel de bun. La fiecare pas, C trebuie să înceapă și să se termine în 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-ciclueuler",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Ciclu eulerian",
+  "source": {
+   "source": "C101",
+   "page": 47
+  },
+  "statement": "Se dă un multigraf neorientat cu n vârfuri și m ≥ 1 muchii; sunt permise muchii multiple și bucle. Se citesc n, m și muchiile. Afișează un ciclu eulerian (m + 1 vârfuri) sau `NU`.\n\nIntrare:\n```text\n9 13\n1 2\n1 5\n2 3\n2 4\n2 6\n3 4\n3 8\n3 9\n4 5\n4 7\n5 6\n5 7\n8 9\n```\nIeșire:\n```text\n1 2 3 8 9 3 4 2 6 5 4 7 5 1\n```\n\nCursul dă numele problemei („ciclueuler”), fără enunț; formatul de mai sus este ales aici.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Când adaugi un vârf la ciclu?",
+   "Muchia apare în două liste. Cum știi că a fost deja folosită?"
+  ],
+  "approach": "Hierholzer cu stivă; muchiile se marchează după indice.",
+  "steps": [
+   {
+    "text": "Verifici că toate gradele sunt pare; o buclă adaugă 2.",
+    "why": "Condiție necesară."
+   },
+   {
+    "text": "Pornești dintr-un capăt al primei muchii.",
+    "why": "Vârful 1 ar putea fi izolat."
+   },
+   {
+    "text": "Dacă vârful din capul stivei mai are muchii nefolosite, marchezi una și pui celălalt capăt pe stivă.",
+    "why": "Este construcția ciclului din lemă."
+   },
+   {
+    "text": "Dacă nu mai are, îl scoți și îl adaugi la ciclu.",
+    "why": "Ocolurile rămase se inserează astfel exact în locul potrivit."
+   },
+   {
+    "text": "Dacă lista nu are m + 1 vârfuri, afișezi NU.",
+    "why": "Muchiile erau în mai multe componente conexe."
+   }
+  ],
+  "code": {
+   "file": "curs-ciclueuler.cpp",
+   "region": "solutie"
+  },
+  "result": "Ciclul din curs.",
+  "check": "Perechile vecine din listă sunt exact cele m muchii, iar primul și ultimul vârf coincid. Testat prin forță brută și pe un ciclu cu 200000 de muchii. Complexitate: O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-lanteuler",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Lanț eulerian",
+  "source": {
+   "source": "C101",
+   "page": 48
+  },
+  "statement": "Un graf neorientat conex are exact două vârfuri de grad impar, x și y. Arată că are un lanț eulerian de la x la y și găsește unul pentru graful cu muchiile 12, 23, 34, 45, 15, 25, 14, 24.\n\nIntrare:\n```text\n5 8\n1 2\n2 3\n3 4\n4 5\n1 5\n2 5\n1 4\n2 4\n```\nIeșire:\n```text\n1\n1 2 3 4 5 1 4 2 5\n```\nPrima linie este numărul minim de lanțuri, aici 1.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Ce muchie ai adăuga ca toate gradele să devină pare?"
+  ],
+  "approach": "Reduci la un ciclu eulerian printr-o muchie fictivă.",
+  "steps": [
+   {
+    "text": "Vârfurile de grad impar sunt 1 și 5, ambele de grad 3.",
+    "why": "Celelalte au gradele 4, 2, 4."
+   },
+   {
+    "text": "Adaugi muchia fictivă 15 (graful are deja una, deci devine multigraf).",
+    "why": "1 și 5 ajung la gradul 4 și teorema lui Euler se aplică."
+   },
+   {
+    "text": "Găsești un ciclu eulerian și scoți muchia fictivă.",
+    "why": "Un ciclu fără o muchie este un lanț între capetele ei."
+   }
+  ],
+  "code": {
+   "file": "curs-descompunere.cpp",
+   "region": "solutie"
+  },
+  "result": "De exemplu 1, 2, 3, 4, 5, 1, 4, 2, 5.",
+  "check": "Lanțul are 9 vârfuri, deci 8 muchii, și capetele 1 și 5. În program poți și să pornești direct dintr-un vârf impar, fără muchia fictivă. Complexitate: O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-descompunere",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Descompunere minimă în lanțuri",
+  "source": {
+   "source": "C101",
+   "page": 50
+  },
+  "statement": "Se dă un multigraf neorientat conex cu m ≥ 1 muchii. Afișează numărul minim de lanțuri simple, muchie-disjuncte, care acoperă toate muchiile, apoi lanțurile. De câte ori trebuie ridicat creionul pentru diagrama din exemplu?\n\nIntrare:\n```text\n5 7\n1 2\n2 3\n3 4\n4 5\n1 5\n2 5\n1 4\n```\nIeșire:\n```text\n2\n4 3 2 1 5 4 1 \n2 5\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Câte capete de lanț cer vârfurile de grad impar?",
+   "Folosește mai multe muchii fictive."
+  ],
+  "approach": "Unești vârfurile impare două câte două și tai ciclul eulerian la muchiile fictive.",
+  "steps": [
+   {
+    "text": "Vârfurile de grad impar sunt 2k la număr.",
+    "why": "Suma gradelor este pară."
+   },
+   {
+    "text": "Adaugi k muchii fictive între ele, două câte două.",
+    "why": "Toate gradele devin pare, iar graful era deja conex."
+   },
+   {
+    "text": "Construiești un ciclu eulerian care începe cu o muchie fictivă.",
+    "why": "Astfel, tăieturile dau direct lanțurile, fără unul rupt între capătul și începutul listei."
+   },
+   {
+    "text": "Tai la fiecare muchie fictivă: k lanțuri.",
+    "why": "Niciunul nu este vid, pentru că un vârf are cel mult o muchie fictivă."
+   },
+   {
+    "text": "Mai puține nu se poate.",
+    "why": "Fiecare vârf impar este capăt de lanț, iar un lanț are două capete."
+   }
+  ],
+  "code": {
+   "file": "curs-descompunere.cpp",
+   "region": "solutie"
+  },
+  "result": "Două lanțuri; creionul se ridică o dată, între ele.",
+  "check": "Reuniunea muchiilor din lanțuri este exact E. Minimul a fost comparat prin forță brută. Dacă nu există vârfuri impare, este un singur lanț, închis. Complexitate: O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-orientat",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Circuit sau drum eulerian în graf orientat",
+  "source": {
+   "source": "C101",
+   "page": 53
+  },
+  "statement": "Se dă un multigraf orientat cu m ≥ 1 arce. Afișează `CIRCUIT` și un circuit eulerian; dacă nu există, `DRUM` și un drum eulerian; altfel `NU`.\n\nIntrare:\n```text\n4 4\n1 2\n2 3\n3 1\n1 4\n```\nIeșire:\n```text\nDRUM\n1 2 3 1 4\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Compară gradele de ieșire cu cele de intrare.",
+   "De unde trebuie să pornească drumul?"
+  ],
+  "approach": "Verifici gradele, alegi vârful de pornire și aplici Hierholzer pe arce.",
+  "steps": [
+   {
+    "text": "Calculezi dif(v) = d⁺(v) − d⁻(v).",
+    "why": "Circuit: toate 0. Drum: un 1 și un −1, restul 0."
+   },
+   {
+    "text": "Pornești din vârful cu dif = 1 sau, dacă nu există, dintr-un vârf cu arce.",
+    "why": "Drumul are o ieșire în plus la plecare."
+   },
+   {
+    "text": "Hierholzer cu stivă; arcul se șterge din lista vârfului din care iese.",
+    "why": "Apare într-o singură listă, deci nu trebuie marcat."
+   },
+   {
+    "text": "Inversezi lista finală.",
+    "why": "Vârfurile se adaugă de la sfârșit spre început, iar arcele au sens."
+   },
+   {
+    "text": "Dacă lista nu are m + 1 vârfuri, răspunsul este NU.",
+    "why": "Arcele erau în mai multe componente."
+   }
+  ],
+  "code": {
+   "file": "curs-orientat.cpp",
+   "region": "solutie"
+  },
+  "result": "Drumul 1, 2, 3, 1, 4: d⁺(1) = 2, d⁻(1) = 1, iar 4 are o intrare în plus.",
+  "check": "Perechile vecine sunt exact arcele date, cu sensul lor. Dacă dif ia doar valorile permise, un singur 1 implică un singur −1, pentru că suma lor este 0. Complexitate: O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-domino",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Șir circular cu toate piesele de domino",
+  "source": {
+   "source": "C101",
+   "page": 61
+  },
+  "statement": "Un joc de domino are câte o piesă i|j pentru fiecare 0 ≤ i ≤ j ≤ n. Pentru ce valori ale lui n pot fi așezate toate piesele într-un șir circular, astfel încât numerele alăturate să fie egale? Se citește n; afișează șirul sau `NU`.\n\nIntrare:\n```text\n2\n```\nIeșire:\n```text\n0|2 2|2 2|1 1|1 1|0 0|0\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Numerele sunt vârfuri. Ce este o piesă?",
+   "Cât contribuie piesa i|i la gradul lui i?"
+  ],
+  "approach": "Ciclu eulerian în graful complet cu câte o buclă în fiecare vârf.",
+  "steps": [
+   {
+    "text": "Vârfurile sunt 0, …, n, iar piesa i|j este muchia ij.",
+    "why": "Două piese se pot lipi dacă muchiile au un capăt comun."
+   },
+   {
+    "text": "d(i) = n + 2.",
+    "why": "n muchii spre celelalte numere și o buclă, care contează de două ori."
+   },
+   {
+    "text": "Ciclul există ⇔ n este par.",
+    "why": "Graful este conex, deci contează doar paritatea gradelor."
+   },
+   {
+    "text": "Construiești șirul cu Hierholzer, pe o matrice de piese nefolosite.",
+    "why": "Fiecare muchie există o singură dată, deci matricea ajunge."
+   }
+  ],
+  "code": {
+   "file": "curs-domino.cpp",
+   "region": "solutie"
+  },
+  "result": "n par; pentru n = 6 (jocul obișnuit, 28 de piese) se poate.",
+  "check": "Pentru n impar, toate cele n + 1 vârfuri au grad impar. Verificat prin forță brută pentru n ≤ 3. Programul caută piesa liberă parcurgând linia de la 0: O(n³) pentru O(n²) piese.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-bruijngrade",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Este B_n eulerian?",
+  "source": {
+   "source": "C101",
+   "page": 68
+  },
+  "statement": "Fie B_n graful de Bruijn peste alfabetul {0, 1, …, p}. Determină d⁺(v) și d⁻(v) pentru un vârf v, numărul de vârfuri și de arce și arată că B_n este eulerian. Ce legătură are un circuit eulerian în B_{n−1} cu B_n?",
+  "concepts": [
+   "15",
+   "16"
+  ],
+  "hints": [
+   "v = b₁…b_n. Ce poți adăuga la final? Ce poți pune în față?",
+   "Cum ajungi de la un cuvânt oarecare la alt cuvânt oarecare?"
+  ],
+  "approach": "Verifici condiția lui Euler pentru grafuri orientate.",
+  "steps": [
+   {
+    "text": "d⁺(v) = p + 1.",
+    "why": "Arcele care ies sunt b₁…b_n c, câte unul pentru fiecare simbol c."
+   },
+   {
+    "text": "d⁻(v) = p + 1.",
+    "why": "Arcele care intră sunt c b₁…b_n, câte unul pentru fiecare simbol c."
+   },
+   {
+    "text": "Sunt (p + 1)ⁿ vârfuri și (p + 1)ⁿ⁺¹ arce.",
+    "why": "Vârfurile sunt cuvintele de lungime n, arcele sunt cele de lungime n + 1."
+   },
+   {
+    "text": "Graful este conex.",
+    "why": "Din orice vârf ajungi în w₁…w_n adăugând pe rând w₁, …, w_n."
+   },
+   {
+    "text": "Deci B_n este eulerian. Circuitele euleriene din B_{n−1} corespund circuitelor hamiltoniene din B_n.",
+    "why": "Arcele lui B_{n−1} sunt vârfurile lui B_n, iar două arce consecutive se suprapun exact ca două vârfuri vecine din B_n."
+   }
+  ],
+  "code": {
+   "file": "curs-bruijn.cpp",
+   "region": "solutie"
+  },
+  "result": "B_n este eulerian, cu d⁺(v) = d⁻(v) = p + 1.",
+  "check": "Pentru B₂ binar: 4 vârfuri, 8 arce, toate gradele 2. Programul construiește circuitul în B_{n−1} pentru alfabete cu 1 până la 4 simboluri.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-bruijn",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Problema lui Posthumus: șirul de Bruijn",
+  "source": {
+   "source": "C101",
+   "page": 64
+  },
+  "statement": "Determină un șir circular cât mai scurt de cifre din {0, …, p − 1} în care apar toate cuvintele de lungime n. Se citesc n și p, cu p ≤ 10. Pentru p = 2, este f(n) = 2ⁿ?\n\nIntrare:\n```text\n3 2\n```\nIeșire:\n```text\n00010111\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Fiecare cuvânt de lungime n să fie un arc.",
+   "Două cuvinte consecutive din șir se suprapun pe n − 1 cifre. Ce sunt atunci vârfurile?"
+  ],
+  "approach": "Circuit eulerian în B_{n−1}; păstrezi prima cifră a fiecărei etichete.",
+  "steps": [
+   {
+    "text": "Vârfurile sunt cuvintele de n − 1 cifre, codificate ca numere în baza p.",
+    "why": "Pentru n = 1 există un singur vârf, cuvântul vid."
+   },
+   {
+    "text": "Din v pleacă arcul cu eticheta v·p + c, pentru fiecare cifră c, spre eticheta mod pⁿ⁻¹.",
+    "why": "Se adaugă c la final și se pierde prima cifră."
+   },
+   {
+    "text": "Rulezi Hierholzer pornind din 0…0 și reții eticheta fiecărui arc.",
+    "why": "B_{n−1} este eulerian: gradele interne și externe sunt p, iar graful este conex."
+   },
+   {
+    "text": "Scrii prima cifră a etichetelor, în ordine.",
+    "why": "Primele cifre a n arce consecutive refac eticheta primului dintre ele."
+   },
+   {
+    "text": "Lungimea este pⁿ, minimă.",
+    "why": "Un șir circular de lungime L are doar L poziții de start, deci cel mult L cuvinte."
+   }
+  ],
+  "code": {
+   "file": "curs-bruijn.cpp",
+   "region": "solutie"
+  },
+  "result": "`00010111`, citit circular: 000, 001, 010, 101, 011, 111, 110, 100. Cursul are altă soluție: 00011101.",
+  "check": "Toate cele pⁿ ferestre circulare de lungime n sunt diferite. Da, f(n) = 2ⁿ. Complexitate: O(pⁿ).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-genom",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Asamblarea unei secvențe din fragmente",
+  "extra": true,
+  "source": {
+   "source": "C101",
+   "page": 71
+  },
+  "statement": "Cursul dă doar numele aplicației („Genome Assembly”); enunțul este o completare. Se dau r fragmente de lungime k ≥ 2, adică toate subsecvențele de k litere consecutive ale unei secvențe necunoscute, amestecate, cu repetiții. Reconstruiește o secvență posibilă sau afișează `NU`.\n\nIntrare:\n```text\n5 3\nGCA\nATG\nCAT\nTGC\nATT\n```\nIeșire:\n```text\nATGCATT\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Fragmentul este un arc, ca în graful de Bruijn.",
+   "Trebuie circuit sau ajunge un drum?"
+  ],
+  "approach": "Drum eulerian în graful cu vârfuri = cuvinte de k − 1 litere.",
+  "steps": [
+   {
+    "text": "Fragmentul f devine arcul de la primele k − 1 litere la ultimele k − 1.",
+    "why": "Fragmentele vecine din secvență se suprapun pe k − 1 litere."
+   },
+   {
+    "text": "Verifici gradele și alegi startul ca la drumul eulerian orientat.",
+    "why": "Fiecare fragment trebuie folosit exact o dată."
+   },
+   {
+    "text": "Rulezi Hierholzer și scrii primul vârf, apoi ultima literă a fiecărui vârf următor.",
+    "why": "Fiecare arc adaugă o literă."
+   }
+  ],
+  "code": {
+   "file": "curs-genom.cpp",
+   "region": "solutie"
+  },
+  "result": "AT, TG, GC, CA, AT, TT, adică ATGCATT.",
+  "check": "Secvența are r + k − 1 litere și exact fragmentele date. Pot exista mai multe soluții. Comparat prin forță brută cu ordonarea directă a fragmentelor. Complexitate: O(r·k·log r).",
+  "status": "verificat"
+ }
+]

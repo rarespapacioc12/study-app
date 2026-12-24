@@ -1,0 +1,342 @@
+[
+ {
+  "id": "af-t1-biconex",
+  "group": "t1",
+  "chapter": "05",
+  "title": "Componente biconexe (biconex)",
+  "source": {
+   "source": "T1",
+   "page": 3
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu $n$ vârfuri și $m$ muchii. Afișează numărul componentelor biconexe, apoi vârfurile fiecăreia, câte o componentă pe linie. Vârfurile izolate nu formează componente.\n\n`biconex.in`\n```text\n8 9\n1 2\n2 3\n3 4\n4 1\n1 5\n5 6\n6 7\n7 5\n7 8\n```\n`biconex.out`\n```text\n4\n1 2 3 4\n7 8\n5 6 7\n1 5\n```",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Când știi că subarborele unui fiu $v$ nu poate urca deasupra lui $u$?",
+   "Păstrează vârfurile vizitate pe o stivă.",
+   "Ce vârf trebuie să rămână pe stivă după ce ai extras componenta?"
+  ],
+  "approach": "DF cu `nivel` și `niv_min`, plus o stivă din care extragi câte o componentă.",
+  "steps": [
+   {
+    "text": "La intrarea în $u$, pune $u$ pe stivă.",
+    "why": "Stiva ține vârfurile care nu au încă o componentă închisă."
+   },
+   {
+    "text": "După `dfs(v, u)`, verifică `low[v] >= level[u]`.",
+    "why": "Atunci subarborele lui $v$ este legat de rest doar prin $u$."
+   },
+   {
+    "text": "Scoate de pe stivă până la $v$ inclusiv și adaugă $u$.",
+    "why": "Deasupra lui $v$ au rămas exact vârfurile din aceeași componentă cu $v$."
+   },
+   {
+    "text": "Lasă $u$ pe stivă.",
+    "why": "Un punct critic aparține mai multor componente."
+   },
+   {
+    "text": "Repornește DF din fiecare vârf nevizitat.",
+    "why": "Graful poate să nu fie conex."
+   }
+  ],
+  "code": {
+   "file": "t1-biconex.cpp",
+   "region": "solutie"
+  },
+  "result": "4 componente: {1,2,3,4}, {7,8}, {5,6,7}, {1,5}. Ordinea lor nu contează.",
+  "check": "Fiecare muchie este în exact o componentă: 4 + 1 + 3 + 1 = 9 = m. Vârfurile comune, 1, 5 și 7, sunt punctele critice. O(n+m) pentru DF, plus ordonarea vârfurilor la afișare.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-t1-pamant",
+  "group": "t1",
+  "chapter": "05",
+  "title": "Componente conexe și puncte critice (pamant)",
+  "source": {
+   "source": "T1",
+   "page": 8
+  },
+  "statement": "Enunț reconstruit din program și din exemplul de test. Se dă un graf neorientat cu $n$ vârfuri și $m$ muchii, nu neapărat conex. Afișează numărul componentelor conexe, cel mai mic vârf din fiecare componentă, numărul punctelor critice și punctele critice, crescător.\n\n`pamant.in`\n```text\n10 7\n1 2\n2 8\n4 6\n3 5\n3 10\n5 10\n5 7\n```\n`pamant.out`\n```text\n4\n1 3 4 9\n2\n2 5\n```",
+  "concepts": [
+   "05",
+   "02"
+  ],
+  "hints": [
+   "O pornire DF = o componentă conexă.",
+   "Regula pentru rădăcină este diferită de regula pentru celelalte vârfuri."
+  ],
+  "approach": "Un DF din fiecare vârf nevizitat, cu testul pentru puncte critice.",
+  "steps": [
+   {
+    "text": "Pornește DF din vârfuri în ordine crescătoare.",
+    "why": "Vârful de start este automat cel mai mic din componenta lui."
+   },
+   {
+    "text": "Calculează `level` și `low` pentru fiecare vârf.",
+    "why": "`low[v]` spune cât de sus urcă subarborele lui $v$."
+   },
+   {
+    "text": "Pentru un vârf cu tată, testează `low[v] >= level[u]`.",
+    "why": "Fără $u$, subarborele lui $v$ se desparte."
+   },
+   {
+    "text": "Pentru rădăcină, numără fiii din arbore.",
+    "why": "E critică doar dacă are cel puțin 2."
+   }
+  ],
+  "code": {
+   "file": "t1-pamant.cpp",
+   "region": "solutie"
+  },
+  "result": "4 componente, cu reprezentanții 1, 3, 4, 9; puncte critice 2 și 5.",
+  "check": "Elimină 2: 1 și 8 se despart. Elimină 5: 7 se desparte de 3 și 10. Elimină 3: 5 și 10 rămân legate, deci 3 nu e critic. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-s5-critice",
+  "group": "s5",
+  "chapter": "05",
+  "title": "Puncte critice cu disc și low, pe hârtie",
+  "source": {
+   "source": "S5",
+   "page": 3
+  },
+  "statement": "Graful are 9 vârfuri și este considerat neorientat. Aplică DF din vârful 1, cu vecinii în ordine crescătoare. Completează tabelul cu tată, `disc` (numărul de ordine al descoperirii) și `low`, apoi determină punctele critice. În plus față de temă: care sunt muchiile critice?\n\n```graf\n1(0,1) 8(1.2,0.2) 9(1.2,1.8) 4(2.4,1) 6(2.9,0) 2(4.4,0) 3(3.8,1.2) 5(5.2,0.9) 7(4.7,2.1) 1-8 1-9 3-5 3-7 4-3 5-7 6-2 6-3 8-4 8-6 9-4\n```",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Din 1 mergi la 8, din 8 la 4, din 4 la 3.",
+   "La o muchie de întoarcere folosești `disc`, nu `low`.",
+   "Pentru un vârf care nu e rădăcină caută un fiu cu `low` cel puțin `disc`-ul tatălui."
+  ],
+  "approach": "Un DF cu contor, apoi testele pentru fiecare muchie din arbore.",
+  "steps": [
+   {
+    "text": "Cobori 1, 8, 4, 3, 5, 7, cu `disc` de la 1 la 6.",
+    "why": "Mereu primul vecin nevizitat."
+   },
+   {
+    "text": "7 are muchie de întoarcere la 3: `low[7]=4`, apoi `low[5]=4`.",
+    "why": "`disc[3]=4`."
+   },
+   {
+    "text": "Din 3 mergi la 6 (`disc` 7), apoi la 2 (`disc` 8, `low` 8).",
+    "why": "2 are un singur vecin."
+   },
+   {
+    "text": "6 are muchie de întoarcere la 8: `low[6]=2`, apoi `low[3]=2`.",
+    "why": "`disc[8]=2`."
+   },
+   {
+    "text": "Din 4 mergi la 9 (`disc` 9), cu întoarcere la 1: `low[9]=1`, apoi `low[4]=low[8]=1`.",
+    "why": "`disc[1]=1`."
+   },
+   {
+    "text": "Teste: `low[5]=4 ≥ disc[3]=4` și `low[2]=8 ≥ disc[6]=7`.",
+    "why": "3 și 6 sunt critice; 1 are un singur fiu în arbore."
+   }
+  ],
+  "code": {
+   "file": "s5-critice.cpp",
+   "region": "solutie"
+  },
+  "result": "`disc` pentru 1…9: 1, 8, 4, 3, 5, 7, 6, 2, 9. `low`: 1, 8, 2, 1, 4, 2, 4, 1, 1. Puncte critice: 3 și 6. Muchie critică: 6-2.",
+  "check": "Fără 3, vârfurile 5 și 7 se despart; fără 6, se desparte 2. Muchia 3-5 nu este critică, fiindcă este pe ciclul 3-5-7. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-muchiicritice",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Muchii critice pe graful din curs",
+  "source": {
+   "source": "C23",
+   "page": 13
+  },
+  "statement": "Aplică DF din vârful 1, cu vecinii în ordine crescătoare. Scrie `nivel/niv_min` pentru fiecare vârf și muchiile critice.\n\n```graf\n1(0,0.2) 7(1.3,0) 8(2.3,0.6) 2(0.6,1.3) 6(0.6,2.4) 3(1.8,1.7) 4(2.9,2.4) 5(1.8,3.3) 1-7 1-2 2-7 7-8 2-6 6-3 6-5 3-5 3-4 4-5\n```",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Desenează arborele DF. Primul lanț este 1, 2, 6, 3, 4, 5.",
+   "Actualizează `niv_min` la întoarcere, din fii spre tată."
+  ],
+  "approach": "Un singur DF, cu testul `niv_min[j] > nivel[i]` la întoarcerea din fiecare fiu.",
+  "steps": [
+   {
+    "text": "Cobori 1, 2, 6, 3, 4, 5, cu nivelurile 1…6.",
+    "why": "`niv_min` pornește egal cu nivelul."
+   },
+   {
+    "text": "5 are muchii de întoarcere la 3 și 6: `niv_min[5]=3`.",
+    "why": "Nivelul minim atins este cel al lui 6."
+   },
+   {
+    "text": "La întoarcere, `niv_min` devine 3 pentru 4 și 3 și rămâne 3 pentru 6.",
+    "why": "Formula B: minimul din fii."
+   },
+   {
+    "text": "În 2: `niv_min[6]=3 > nivel[2]=2`, deci 2-6 este critică.",
+    "why": "Din subarborele lui 6 nu se urcă până la 2."
+   },
+   {
+    "text": "7 (nivel 3) are întoarcere la 1: `niv_min[7]=1`. Fiul lui, 8, rămâne cu 4/4.",
+    "why": "4 > 3, deci 7-8 este critică."
+   },
+   {
+    "text": "`niv_min[2]=1`.",
+    "why": "Prin 7. Muchiile 2-7 și 1-2 sunt pe un ciclu."
+   }
+  ],
+  "code": {
+   "file": "curs-critice.cpp",
+   "region": "solutie"
+  },
+  "result": "1: 1/1, 2: 2/1, 3: 4/3, 4: 5/3, 5: 6/3, 6: 3/3, 7: 3/1, 8: 4/4. Muchii critice: 2-6 și 7-8.",
+  "check": "Toate celelalte muchii sunt pe cicluri: 1-2-7, 3-4-5 și 3-5-6. O(n+m).",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-testmuchie",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Cum testăm dacă o muchie de avansare este critică?",
+  "source": {
+   "source": "C23",
+   "page": 3
+  },
+  "statement": "Fie $ij$ o muchie de avansare din arborele DF, cu $i$ tatăl lui $j$. Arată că $ij$ este critică dacă și numai dacă `niv_min[j] > nivel[i]`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "O muchie este critică dacă nu e pe niciun ciclu.",
+   "Într-un graf neorientat, muchiile din afara arborelui leagă un vârf de un ascendent."
+  ],
+  "approach": "Demonstrezi contrapusa: $ij$ este pe un ciclu dacă și numai dacă `niv_min[j] <= nivel[i]`.",
+  "steps": [
+   {
+    "text": "Presupune `niv_min[j] <= nivel[i]`.",
+    "why": "Vrei un ciclu care conține $ij$."
+   },
+   {
+    "text": "Cum `nivel[j] > nivel[i]`, minimul vine dintr-o muchie de întoarcere $xk$, cu $x$ în subarborele lui $j$ și $k$ ascendent al lui $x$ pe un nivel cel mult `nivel[i]`.",
+    "why": "Ascendenții lui $x$ de pe aceste niveluri sunt $i$ și ascendenții lui $i$."
+   },
+   {
+    "text": "Lanțul $k \\dots i, j \\dots x$ din arbore plus muchia $xk$ este un ciclu cu $ij$.",
+    "why": "Deci $ij$ nu este critică."
+   },
+   {
+    "text": "Invers, dacă $ij$ este pe un ciclu, restul ciclului iese din subarborele lui $j$ printr-o altă muchie decât $ij$.",
+    "why": "$j$ este în subarbore, $i$ nu este."
+   },
+   {
+    "text": "Acea muchie nu este din arbore, deci este de întoarcere și ajunge la $i$ sau mai sus.",
+    "why": "Singura muchie din arbore care iese din subarbore este $ij$. Deci `niv_min[j] <= nivel[i]`."
+   }
+  ],
+  "result": "$ij$ critică $\\iff$ `niv_min[j] > nivel[i]`.",
+  "check": "La egalitate, ciclul se închide chiar în $i$: muchia nu este critică.",
+  "status": "neverificat",
+  "reason": "Demonstrație; nu se verifică prin rulare."
+ },
+ {
+  "id": "af-curs-nivmin",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Cum calculăm eficient niv_min?",
+  "source": {
+   "source": "C23",
+   "page": 10
+  },
+  "statement": "`niv_min[i] = min{nivel[i], A, B}`, unde $A$ privește muchiile de întoarcere din $i$, iar $B$ pe cele din descendenții lui $i$. Cum calculezi toate valorile într-un singur DF, fără să parcurgi din nou descendenții?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Ce știi despre fii când te întorci din ei?"
+  ],
+  "approach": "Înlocuiești minimul peste descendenți cu minimul peste fii.",
+  "steps": [
+   {
+    "text": "Descendenții lui $i$ sunt fiii lui și descendenții fiilor.",
+    "why": "Definiția subarborelui."
+   },
+   {
+    "text": "`niv_min[j]` acoperă deja muchiile de întoarcere din $j$ și din descendenții lui $j$.",
+    "why": "Este definiția lui `niv_min[j]`."
+   },
+   {
+    "text": "Folosește $B=\\min\\{niv\\_min[j] \\mid j \\text{ fiu al lui } i\\}$.",
+    "why": "`niv_min[j]` include și `nivel[j]`, dar acesta este mai mare decât `nivel[i]`, deci nu schimbă minimul."
+   },
+   {
+    "text": "Aplică formula imediat după apelul recursiv pentru $j$.",
+    "why": "Atunci `niv_min[j]` este final."
+   }
+  ],
+  "code": {
+   "file": "curs-critice.cpp",
+   "region": "solutie"
+  },
+  "result": "`niv_min[i]` pornește de la `nivel[i]`; scade cu `nivel[j]` la muchii de întoarcere și cu `niv_min[j]` după fiecare fiu.",
+  "check": "Fiecare muchie este examinată de două ori, deci O(n+m). Pe graful din curs ies valorile 1, 1, 3, 3, 3, 3, 1, 4 pentru vârfurile 1…8.",
+  "status": "verificat"
+ },
+ {
+  "id": "af-curs-punctecritice",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Când este un vârf punct critic?",
+  "source": {
+   "source": "C23",
+   "page": 48
+  },
+  "statement": "Completează condițiile: rădăcina arborelui DF este punct critic dacă și numai dacă …; un alt vârf $i$ este punct critic dacă și numai dacă …. Apoi găsește punctele critice ale grafului din curs.\n\n```graf\n1(0,0.2) 7(1.3,0) 8(2.3,0.6) 2(0.6,1.3) 6(0.6,2.4) 3(1.8,1.7) 4(2.9,2.4) 5(1.8,3.3) 1-7 1-2 2-7 7-8 2-6 6-3 6-5 3-5 3-4 4-5\n```",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Pot exista muchii între subarborii a doi fii ai rădăcinii?",
+   "Pentru alt vârf: subarborele unui fiu trebuie să nu poată urca **deasupra** lui $i$.",
+   "Folosește tabelul `nivel/niv_min` de la muchii critice."
+  ],
+  "approach": "Justifici condițiile pe arborele DF, apoi le aplici.",
+  "steps": [
+   {
+    "text": "Rădăcina: cel puțin 2 fii în arborele DF.",
+    "why": "Între subarbori nu există muchii de traversare, deci fără rădăcină se despart."
+   },
+   {
+    "text": "Alt vârf $i$: există un fiu $j$ cu `niv_min[j] >= nivel[i]`.",
+    "why": "Subarborele lui $j$ ajunge cel mult până la $i$, deci fără $i$ se desparte."
+   },
+   {
+    "text": "Vârful 2 (nivel 2): fiul 6 are `niv_min` 3. Critic.",
+    "why": "3 ≥ 2."
+   },
+   {
+    "text": "Vârful 6 (nivel 3): fiul 3 are `niv_min` 3. Critic.",
+    "why": "Egalitate: ciclurile se închid chiar în 6."
+   },
+   {
+    "text": "Vârful 7 (nivel 3): fiul 8 are `niv_min` 4. Critic.",
+    "why": "4 ≥ 3."
+   },
+   {
+    "text": "3 și 4 au fii cu `niv_min` 3, sub nivelurile lor 4 și 5. 5 și 8 sunt frunze. 1 are un singur fiu.",
+    "why": "Niciuna dintre condiții nu este îndeplinită."
+   }
+  ],
+  "code": {
+   "file": "curs-critice.cpp",
+   "region": "solutie"
+  },
+  "result": "Puncte critice: 2, 6, 7.",
+  "check": "Elimină fiecare vârf și verifică dacă restul se desparte: fără 6, se desparte {3, 4, 5} de {1, 2, 7, 8}. O(n+m).",
+  "status": "verificat"
+ }
+]

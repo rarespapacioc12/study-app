@@ -1,15 +1,23 @@
-// Rulează codul exercițiilor și verificările întrebărilor cu GHC, în Docker.
+// Rulează codul exercițiilor și verificările întrebărilor, în Docker.
+//   npx tsx scripts/run-code.ts <materie> [cod|intrebari] [nume programe…]
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
-import { docker, runChecks, type C } from './ghc'
+import { runChecks as gcc, runPrograms } from './gcc'
+import { docker, runChecks as ghc, type C } from './ghc'
 
 const subject = process.argv[2] ?? 'pf'
 const root = path.resolve('content', subject)
-const only = process.argv[3]
+const only = process.argv[3], haskell = JSON.parse(readFileSync(path.join(root, 'subject.json'), 'utf8')).language === 'haskell'
 let failed = 0
 const fail = (m: string) => { failed++; console.log('FAIL ' + m) }
 
-if (only !== 'intrebari') {
+if (only !== 'intrebari' && !haskell) {
+  const out = runPrograms(subject, process.argv.slice(4)), files = [...out.matchAll(/^== (\S+) exit=(\d)\n([\s\S]*?)(?=^== |$(?![\s\S]))/gm)]
+  for (const [, f, code, text] of files) if (code !== '0') fail(`${f}: ${text}`)
+  if (!files.length) fail(out || 'niciun program')
+  console.log(`cod: ${files.filter(f => f[2] === '0').length}/${files.length} programe, ${(out.match(/^ok /gm) ?? []).length} teste trecute`)
+}
+if (only !== 'intrebari' && haskell) {
   const files = readdirSync(path.join(root, 'code')).filter(f => f.endsWith('.hs'))
   const r = docker(path.join(root, 'code'),
     `printf '%s\\n' ${files.join(' ')} | xargs -P 4 -I{} sh -c 'o=$(LANG=C.UTF-8 timeout 100 runghc {} 2>&1); c=$?; printf "== %s exit=%s\\n%s\\n" {} $c "$o"'`)
@@ -23,8 +31,8 @@ if (only !== 'intrebari') {
 
 const checksDir = path.join(root, 'checks')
 if (only !== 'cod' && existsSync(checksDir)) {
-  const checks: Record<string, C[]> = Object.assign({}, ...readdirSync(checksDir).map(f => JSON.parse(readFileSync(path.join(checksDir, f), 'utf8'))))
-  const r = runChecks(checks)
+  const checks: Record<string, C[]> = Object.assign({}, ...readdirSync(checksDir).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(path.join(checksDir, f), 'utf8'))))
+  const r = haskell ? ghc(checks) : gcc(checks, subject)
   r.problems.forEach(fail)
   console.log(`întrebări și ghid: ${r.count} verificări rulate, din ${Object.keys(checks).length} întrebări sau capitole`)
 }

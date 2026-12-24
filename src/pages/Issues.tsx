@@ -11,7 +11,7 @@ export default function Issues() {
     <ul className="list">{data.map(i => <li key={i.ref.source + i.ref.page}><div className="grow">
       <b>{refText(s, i.ref)}</b> <Link className="small" to={`/${s.id}/ghid/${i.chapter}`}>{s.chapters.find(c => c.id === i.chapter)?.title}</Link>
       <div><Md inline>{i.problem}</Md></div><div><Md inline>{i.fix}</Md></div>
-      <div className="muted small">{i.confirmed === 'rulat' ? 'Confirmat prin rulare cu GHC.' : 'Confirmat prin raționament, nu prin rulare.'}</div>
+      <div className="muted small">{i.confirmed === 'rulat' ? 'Confirmat prin rulare.' : 'Confirmat prin raționament, nu prin rulare.'}</div>
     </div></li>)}</ul>
   </Page>
 }

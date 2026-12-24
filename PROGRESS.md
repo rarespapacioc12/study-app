@@ -10,8 +10,9 @@
 ## Întrebări
 | Materie | Validate | Țintă |
 |---|---|---|
-| PF | 608 | lot final; materialul nu permite 1000 fără repetări (așteaptă acordul utilizatorului pentru total) |
-| AF, SO, SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
+| PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
+| AF | 0 | ghidul și exercițiile sunt gata; urmează întrebările, în loturi pe capitole |
+| SO, SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
 - 14 capitole de ghid, 135 de exerciții, 100 de întrebări (30 ușoare, 50 medii, 20 grele).
@@ -29,8 +30,17 @@
 - Autorii lotului 3 estimează că ar mai fi loc de cel mult 10–20 de întrebări distincte pe toată materia.
 - Perechile semnalate ca asemănătoare la validare au fost comparate: folosesc același cod, dar testează idei diferite.
 
+## AF, ghid și exerciții: ce s-a verificat
+- 18 capitole de ghid, 220 de exerciții, 177 de termeni în glosar, 54 de greșeli semnalate în materiale și în programele de laborator.
+- Cod: 161 de programe C++ (g++ 14), 430 de teste, majoritatea cu comparație prin forță brută. Exemple din ghid: 184 de verificări în Python.
+- Exercițiile fără cod (demonstrații, întrebări teoretice) apar ca „neverificat prin rulare”.
+- Toate capitolele și exercițiile au fost recitite integral.
+- Browser: 331 de vizite de pagini, desktop și telefon, fără erori; desenele din ghid au fost privite unul câte unul.
+- Enunțurile problemelor de laborator lipsesc din materiale: sunt reconstruite din programe și din exemplele de test și marcate așa.
+- `af-s1-loopover` tratează doar cerința 1; cerința 2 este neterminată în programul original.
+
 ## Urmează
-AF, apoi SO, SABD, DAW, PS. Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+Întrebările AF, apoi SO, SABD, DAW, PS. Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - Mediile de rulare pentru SABD (Oracle), SO (Linux) și DAW (.NET 10) nu sunt pregătite.

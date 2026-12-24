@@ -30,7 +30,7 @@ export default function ExercisePage() {
       <h2>Pași</h2><ol className="steps">{e.steps.map(x => <li key={x.text} className="step">{md(x.text)}<div className="muted">{md(x.why)}</div></li>)}</ol>
       {code && <><h2>Cod</h2>{md('```' + s.language + '\n' + code + '\n```')}</>}
       <h2>Rezultat și verificare</h2>{md(e.result)}{md(e.check)}
-      <p className="status bine">{e.status === 'verificat' ? <><i aria-hidden>✓</i>Codul a fost rulat cu GHC 9.6.7.</> : <>Neverificat prin rulare. {e.reason}</>}</p>
+      <p className="status bine">{e.status === 'verificat' ? <><i aria-hidden>✓</i>Codul a fost rulat cu {s.runner}.</> : <>Neverificat prin rulare. {e.reason}</>}</p>
     </section>}
     <nav className="around"><Link to={`/${s.id}/exercitii`}>← Toate exercițiile</Link>{next && <Link to={`/${s.id}/exercitii/${next.id}`}>{next.title} →</Link>}</nav>
   </Page>
