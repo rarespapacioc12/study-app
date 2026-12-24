@@ -30,7 +30,7 @@ const Prompt = ({ q, s }: { q: Question; s: Subject }) => <>
   <Md>{q.prompt}</Md>
 </>
 const Source = ({ q, s }: { q: Question; s: Subject }) => <p className="small">
-  <span className="ref">{q.refs.map(r => refText(s, r)).join(' ')}</span> <Link to={`/${s.id}/ghid/${q.chapter}`}>Deschide capitolul</Link></p>
+  {q.refs.map((r, i) => <span key={i}><span className="ref">{refText(s, r)}</span> </span>)} <Link to={`/${s.id}/ghid/${q.chapter}`}>Deschide capitolul</Link></p>
 
 export default function Quiz() {
   const s = useSubject(), p = useProgress(s.id), [params, setParams] = useSearchParams()

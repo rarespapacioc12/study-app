@@ -11,7 +11,7 @@
 | Materie | Validate | Țintă |
 |---|---|---|
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
-| AF | 106 | capitolele 16–18 gata; 01–15 în lucru |
+| AF | 704 | lotul 1 gata, toate capitolele; se decide un lot 2 |
 | SO, SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -31,7 +31,7 @@
 - Perechile semnalate ca asemănătoare la validare au fost comparate: folosesc același cod, dar testează idei diferite.
 
 ## AF, ghid și exerciții: ce s-a verificat
-- 18 capitole de ghid, 220 de exerciții, 177 de termeni în glosar, 54 de greșeli semnalate în materiale și în programele de laborator.
+- 18 capitole de ghid, 220 de exerciții, 177 de termeni în glosar, 57 de greșeli semnalate în materiale și în programele de laborator.
 - Cod: 161 de programe C++ (g++ 14), 430 de teste, majoritatea cu comparație prin forță brută. Exemple din ghid: 184 de verificări în Python.
 - Exercițiile fără cod (demonstrații, întrebări teoretice) apar ca „neverificat prin rulare”.
 - Toate capitolele și exercițiile au fost recitite integral.
@@ -39,8 +39,14 @@
 - Enunțurile problemelor de laborator lipsesc din materiale: sunt reconstruite din programe și din exemplele de test și marcate așa.
 - `af-s1-loopover` tratează doar cerința 1; cerința 2 este neterminată în programul original.
 
+## AF, întrebări, lotul 1: ce s-a verificat
+- 704 întrebări: 205 ușoare, 360 medii, 139 grele, în toate cele 18 capitole.
+- Toate au fost citite și rezolvate a doua oară fără cheie: 704 din 704 coincid. Enunțurile semnalate ca neclare au fost precizate.
+- 853 de verificări rulate pentru întrebări și ghid, fără erori.
+- Browser: fiecare întrebare, desktop și telefon. Reparat: rândul cu referințe ieșea din ecran pe telefon.
+
 ## Urmează
-Întrebările AF, apoi SO, SABD, DAW, PS. Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+Un eventual lot 2 la AF (loc estimat de autori: încă 70–105 întrebări), apoi SO, SABD, DAW, PS. Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - Mediile de rulare pentru SABD (Oracle), SO (Linux) și DAW (.NET 10) nu sunt pregătite.

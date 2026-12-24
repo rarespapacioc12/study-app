@@ -1,0 +1,1742 @@
+[
+ {
+  "id": "af-c03-0001",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care dintre aceste grafuri este bipartit? Vârfurile fiecărui ciclu sunt numerotate 1, 2, 3, …, în ordinea de pe ciclu.",
+  "options": [
+   {
+    "id": "a",
+    "text": "$C_6$ cu muchia 1-4 adăugată",
+    "correct": true,
+    "explanation": "Corect. Muchia împarte ciclul în două cicluri de lungime 4, deci toate ciclurile elementare sunt pare."
+   },
+   {
+    "id": "b",
+    "text": "$C_6$ cu muchia 1-3 adăugată",
+    "correct": false,
+    "explanation": "Apare triunghiul 1, 2, 3, un ciclu impar."
+   },
+   {
+    "id": "c",
+    "text": "$C_7$ cu muchia 1-4 adăugată",
+    "correct": false,
+    "explanation": "Ciclul inițial, de lungime 7, există în continuare, iar el este impar."
+   },
+   {
+    "id": "d",
+    "text": "$C_5$",
+    "correct": false,
+    "explanation": "Nu are triunghiuri, dar este el însuși un ciclu impar."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0002",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "„Graful conține un ciclu de lungime 4, deci este bipartit.” Ce este greșit în acest raționament?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Toate ciclurile elementare trebuie să fie pare, nu doar unul",
+    "correct": true,
+    "explanation": "Corect. De exemplu, $K_4$ are cicluri de lungime 4, dar are și triunghiuri, deci nu este bipartit."
+   },
+   {
+    "id": "b",
+    "text": "Un graf bipartit nu poate avea cicluri",
+    "correct": false,
+    "explanation": "Poate avea, dacă sunt pare: $C_4$ este bipartit. Fără cicluri sunt doar pădurile."
+   },
+   {
+    "id": "c",
+    "text": "Graful trebuie să aibă și un ciclu de lungime 6",
+    "correct": false,
+    "explanation": "Nu contează ce cicluri pare există, ci să nu existe niciunul impar."
+   },
+   {
+    "id": "d",
+    "text": "Un ciclu de lungime 4 nu se poate colora propriu cu două culori",
+    "correct": false,
+    "explanation": "Se poate, alternând culorile: 1, 2, 1, 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0003",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Testezi dacă graful de mai jos este bipartit cu BFS din 1 și două culori; vârfurile și vecinii se iau în ordine crescătoare. La ce muchie se oprește testul, cu răspunsul NU?\n```graf\n1(0,1) 2(1.4,0) 3(1.4,2) 4(2.8,0) 5(2.8,2) 6(4.2,1)\n1-2 1-3 2-4 3-5 4-5 4-6 5-6\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "4-5",
+    "correct": true,
+    "explanation": "Corect. 1 are culoarea 1, vârfurile 2 și 3 au culoarea 2, iar 4 și 5 au culoarea 1. La tratarea lui 4, vecinul 5 are deja aceeași culoare."
+   },
+   {
+    "id": "b",
+    "text": "5-6",
+    "correct": false,
+    "explanation": "La tratarea lui 4, muchia 4-5 este verificată prima, deci 6 nici nu mai este colorat."
+   },
+   {
+    "id": "c",
+    "text": "3-5",
+    "correct": false,
+    "explanation": "Aici 5 este încă necolorat; el primește culoarea opusă lui 3, fără conflict."
+   },
+   {
+    "id": "d",
+    "text": "4-6",
+    "correct": false,
+    "explanation": "Vecinii lui 4 se iau crescător: 2, 5, 6. Conflictul cu 5 apare înaintea lui 6."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 19
+   },
+   {
+    "source": "C82",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0004",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția ar trebui să testeze dacă un graf neorientat este bipartit. Ce întoarce pentru graful cu vârfurile 1, …, 5 și muchiile 1-2, 3-4, 4-5, 3-5?\n```cpp\nbool bipartit(int n, const vector<vector<int>>& G) {\n    vector<int> c(n + 1, 0);\n    queue<int> q;\n    c[1] = 1;\n    q.push(1);\n    while (!q.empty()) {\n        int i = q.front(); q.pop();\n        for (int j : G[i]) {\n            if (!c[j]) { c[j] = 3 - c[i]; q.push(j); }\n            else if (c[j] == c[i]) return false;\n        }\n    }\n    return true;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`true`, deși graful nu este bipartit",
+    "correct": true,
+    "explanation": "Corect. BFS colorează doar componenta {1, 2}. Triunghiul 3, 4, 5 nu este vizitat; parcurgerea trebuie pornită din fiecare componentă."
+   },
+   {
+    "id": "b",
+    "text": "`false`, deși graful este bipartit",
+    "correct": false,
+    "explanation": "Graful conține triunghiul 3, 4, 5, deci nu este bipartit, iar funcția nu ajunge la el."
+   },
+   {
+    "id": "c",
+    "text": "`false`, corect, din cauza triunghiului 3, 4, 5",
+    "correct": false,
+    "explanation": "Răspunsul corect ar fi `false`, dar din 1 nu se ajunge la triunghi."
+   },
+   {
+    "id": "d",
+    "text": "`true`, corect, fiindcă ajunge ca o componentă să fie bipartită",
+    "correct": false,
+    "explanation": "Toate componentele trebuie să fie bipartite, altfel rămâne un ciclu impar."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0005",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În testul de bipartiție, `c[x]` este 0 pentru un vârf necolorat și 1 sau 2 pentru unul colorat. Ce se scrie în locul comentariului?\n```cpp\nfor (int j : G[i]) {\n    if (c[j] == 0) {\n        // ?\n        q.push(j);\n    }\n    else if (c[j] == c[i]) return false;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`c[j] = 3 - c[i];`",
+    "correct": true,
+    "explanation": "Corect. Transformă 1 în 2 și 2 în 1, adică dă vecinului culoarea opusă."
+   },
+   {
+    "id": "b",
+    "text": "`c[i] = 3 - c[j];`",
+    "correct": false,
+    "explanation": "Schimbă culoarea vârfului curent, iar `j` rămâne necolorat. Pe un triunghi, conflictul nu mai este găsit."
+   },
+   {
+    "id": "c",
+    "text": "`c[j] = 2;`",
+    "correct": false,
+    "explanation": "Merge doar pentru vecinii unui vârf de culoare 1. În lanțul 1-2, 2-3 și vârful 3 ar primi 2, deci ar apărea un conflict fals cu 2."
+   },
+   {
+    "id": "d",
+    "text": "`c[j] = c[i];`",
+    "correct": false,
+    "explanation": "Vecinul primește aceeași culoare, deci orice muchie pare un conflict."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0006",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un graf neorientat are vârfurile 1, …, 6 și muchiile 1-2, 2-3, 4-5. Câte 2-colorări proprii $c : V \\to \\{1, 2\\}$ are?",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": true,
+    "explanation": "Corect. Sunt 3 componente: {1, 2, 3}, {4, 5}, {6}. În fiecare, culoarea unui vârf le hotărăște pe celelalte, deci sunt $2^3$ colorări."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Așa ar fi dacă graful ar fi conex. Aici culorile se pot inversa separat în fiecare componentă."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": false,
+    "explanation": "Alegerile din componente diferite se înmulțesc, nu se adună: $2 \\cdot 2 \\cdot 2$, nu $2 + 2 + 2$."
+   },
+   {
+    "id": "d",
+    "text": "64",
+    "correct": false,
+    "explanation": "Atâtea 2-colorări există în total, $2^6$, dar cele mai multe nu sunt proprii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0007",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-un graf **bipartit** conex, două vârfuri diferite $x$ și $y$ sunt amândouă la distanța 5 de vârful 1. Pot fi $x$ și $y$ adiacente?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu, pentru că au aceeași culoare",
+    "correct": true,
+    "explanation": "Corect. Pe orice lanț culorile alternează, deci culoarea depinde de paritatea distanței până la 1. O muchie $xy$ ar închide un ciclu impar."
+   },
+   {
+    "id": "b",
+    "text": "Da, dacă au același vecin la distanța 4",
+    "correct": false,
+    "explanation": "Atunci vecinul comun, $x$ și $y$ ar forma un triunghi, imposibil într-un graf bipartit."
+   },
+   {
+    "id": "c",
+    "text": "Da, fiindcă distanțele capetelor unei muchii diferă prin cel mult 1",
+    "correct": false,
+    "explanation": "Regula este valabilă în orice graf neorientat, dar într-unul bipartit diferența este exact 1."
+   },
+   {
+    "id": "d",
+    "text": "Nu, pentru că în niciun graf două vârfuri aflate la aceeași distanță nu sunt adiacente",
+    "correct": false,
+    "explanation": "Într-un graf oarecare pot fi: în triunghi, 2 și 3 sunt la distanța 1 de vârful 1 și sunt adiacente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 7
+   },
+   {
+    "source": "C82",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0008",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Care este numărul maxim de muchii ale unui graf bipartit simplu cu 10 vârfuri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "25",
+    "correct": true,
+    "explanation": "Corect. Cu clase de mărimi $p$ și $10 - p$ sunt cel mult $p(10 - p)$ muchii, iar maximul se obține la $p = 5$."
+   },
+   {
+    "id": "b",
+    "text": "45",
+    "correct": false,
+    "explanation": "Atâtea are $K_{10}$, dar el conține triunghiuri, deci nu este bipartit."
+   },
+   {
+    "id": "c",
+    "text": "9",
+    "correct": false,
+    "explanation": "Atâtea are $K_{1,9}$ sau orice arbore cu 10 vârfuri. Clasele echilibrate permit mai multe."
+   },
+   {
+    "id": "d",
+    "text": "50",
+    "correct": false,
+    "explanation": "Ai numărat fiecare muchie din ambele capete: cele 10 vârfuri au gradul 5 în $K_{5,5}$, dar suma gradelor este dublul numărului de muchii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0009",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Graful neorientat simplu cu vârfurile 1, …, 5 și muchiile 1-2, 2-3 și 4-5 este bipartit. În câte moduri se poate adăuga **o singură** muchie nouă astfel încât graful să rămână simplu și bipartit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Orice muchie între {1, 2, 3} și {4, 5} este bună, deci $3 \\cdot 2 = 6$. În interiorul componentelor nu se mai poate adăuga nimic."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ai numărat toate perechile neadiacente, inclusiv 1-3, care ar forma un triunghi."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ai fixat o colorare și ai permis doar perechile de culori diferite. Culorile unei componente se pot inversa."
+   },
+   {
+    "id": "d",
+    "text": "0",
+    "correct": false,
+    "explanation": "Asta este adevărat doar în interiorul componentelor, unde toate perechile de culori diferite sunt deja muchii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 1
+   },
+   {
+    "source": "C82",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0010",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "$T$ este un arbore parțial al grafului conex $G$. Muchia $uv$ a lui $G$ nu este în $T$, iar lanțul de la $u$ la $v$ din $T$ are 6 muchii. Ce rezultă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$G$ nu este bipartit, fiindcă are un ciclu de lungime 7",
+    "correct": true,
+    "explanation": "Corect. Lanțul de 6 muchii și muchia $uv$ formează un ciclu elementar impar."
+   },
+   {
+    "id": "b",
+    "text": "$G$ este bipartit, fiindcă lanțul are lungime pară",
+    "correct": false,
+    "explanation": "Contează ciclul, nu lanțul: cu muchia $uv$ sunt 7 muchii. Ar trebui ca lanțul să aibă lungime impară."
+   },
+   {
+    "id": "c",
+    "text": "Nu se poate decide, fiindcă depinde de arborele ales",
+    "correct": false,
+    "explanation": "Ciclul găsit există în $G$ indiferent de arbore, iar un ciclu impar ajunge pentru răspuns."
+   },
+   {
+    "id": "d",
+    "text": "$G$ nu este bipartit, fiindcă $T$ nu se poate colora cu două culori",
+    "correct": false,
+    "explanation": "Orice arbore se poate colora astfel; problema apare la muchia $uv$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 18
+   },
+   {
+    "source": "C91",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0011",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-un graf bipartit, $u$ și $v$ sunt două vârfuri din **aceeași** clasă a bipartiției, legate prin mai multe lanțuri. Ce știm despre lungimile acestor lanțuri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Toate sunt pare",
+    "correct": true,
+    "explanation": "Corect. Fiecare muchie schimbă clasa, deci revii în clasa inițială doar după un număr par de muchii, chiar dacă lanțul repetă vârfuri."
+   },
+   {
+    "id": "b",
+    "text": "Toate sunt impare",
+    "correct": false,
+    "explanation": "Lungimi impare au lanțurile dintre vârfuri din clase **diferite**."
+   },
+   {
+    "id": "c",
+    "text": "Pot fi și pare, și impare",
+    "correct": false,
+    "explanation": "Un lanț par și unul impar între aceleași vârfuri ar însemna că graful are un ciclu impar."
+   },
+   {
+    "id": "d",
+    "text": "Doar cel mai scurt este sigur par",
+    "correct": false,
+    "explanation": "Argumentul cu schimbarea clasei este valabil pentru orice lanț, nu doar pentru cel minim."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 4
+   },
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0012",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "La o serată, fiecare băiat cunoaște exact $k$ fete, iar fiecare fată cunoaște exact $k$ băieți, cu $k \\ge 1$ (cunoștința este reciprocă). Ce rezultă sigur?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numărul băieților este egal cu numărul fetelor",
+    "correct": true,
+    "explanation": "Corect. Numeri cunoștințele din ambele părți: $k \\cdot |B| = k \\cdot |F|$. Cum $k \\ge 1$, rezultă $|B| = |F|$."
+   },
+   {
+    "id": "b",
+    "text": "Fiecare băiat cunoaște toate fetele",
+    "correct": false,
+    "explanation": "Asta se întâmplă doar dacă sunt exact $k$ fete. Pentru $k = 1$ pot fi oricâte perechi separate."
+   },
+   {
+    "id": "c",
+    "text": "Graful cunoștințelor este conex",
+    "correct": false,
+    "explanation": "Două grupuri separate, fiecare cu graful $K_{k,k}$, respectă condiția."
+   },
+   {
+    "id": "d",
+    "text": "Numărul $k$ este par",
+    "correct": false,
+    "explanation": "În $K_{3,3}$ fiecare are 3 cunoștințe, un număr impar."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C91",
+    "page": 3
+   },
+   {
+    "source": "C82",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0013",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un cal pleacă dintr-un pătrat al tablei de șah și, după mai multe mutări, se întoarce în același pătrat. Ce se poate spune despre numărul de mutări?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este par",
+    "correct": true,
+    "explanation": "Corect. Graful mutărilor este bipartit: calul trece mereu de pe alb pe negru sau invers. Revine la culoarea inițială doar după un număr par de mutări."
+   },
+   {
+    "id": "b",
+    "text": "Este impar",
+    "correct": false,
+    "explanation": "După un număr impar de mutări, calul este pe un pătrat de culoare opusă celui de plecare."
+   },
+   {
+    "id": "c",
+    "text": "Poate fi par sau impar, după traseu",
+    "correct": false,
+    "explanation": "Fiecare mutare schimbă culoarea, indiferent de traseu."
+   },
+   {
+    "id": "d",
+    "text": "Este multiplu de 4",
+    "correct": false,
+    "explanation": "Deja 2 mutări ajung: mută și se întoarce imediat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 7
+   },
+   {
+    "source": "C21",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0014",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "$G$ este un graf bipartit. Care operație îl poate transforma într-un graf care **nu** mai este bipartit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adăugarea unei muchii între două vârfuri existente",
+    "correct": true,
+    "explanation": "Corect. Muchia poate închide un ciclu impar, de exemplu între capetele unui lanț cu 3 vârfuri."
+   },
+   {
+    "id": "b",
+    "text": "Ștergerea unei muchii",
+    "correct": false,
+    "explanation": "Bipartiția veche rămâne bună: au rămas doar muchii care o respectau deja."
+   },
+   {
+    "id": "c",
+    "text": "Ștergerea unui vârf, cu muchiile lui",
+    "correct": false,
+    "explanation": "Orice subgraf al unui graf bipartit este bipartit, cu aceeași împărțire."
+   },
+   {
+    "id": "d",
+    "text": "Adăugarea unui vârf nou, legat de un singur vârf existent",
+    "correct": false,
+    "explanation": "Vârful nou se pune în clasa opusă vecinului său; nu apare niciun ciclu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 9
+   },
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0015",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Care este numărul minim de muchii care trebuie șterse din $K_5$ ca să rămână un graf bipartit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. $K_5$ are 10 muchii, iar un graf bipartit cu 5 vârfuri are cel mult $2 \\cdot 3 = 6$. Rămâne $K_{2,3}$."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "O muchie ștearsă rupe doar 3 dintre cele 10 triunghiuri ale lui $K_5$."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": false,
+    "explanation": "Cu 8 muchii pe 5 vârfuri rămâne sigur un ciclu impar, fiindcă un graf bipartit are aici cel mult 6 muchii."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Acesta este numărul maxim de muchii care pot rămâne, nu al celor șterse. Rămânând doar 4, ai fi obținut un arbore."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 5
+   },
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0016",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Când este un graf neorientat 1-colorabil, adică admite o colorare proprie cu o singură culoare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Exact când nu are nicio muchie",
+    "correct": true,
+    "explanation": "Corect. O muchie cere două culori diferite la capete; fără muchii, condiția este îndeplinită automat."
+   },
+   {
+    "id": "b",
+    "text": "Exact când are un singur vârf",
+    "correct": false,
+    "explanation": "Și un graf cu mai multe vârfuri izolate se poate colora cu o singură culoare."
+   },
+   {
+    "id": "c",
+    "text": "Exact când este arbore",
+    "correct": false,
+    "explanation": "Un arbore cu cel puțin o muchie cere 2 culori."
+   },
+   {
+    "id": "d",
+    "text": "Niciodată, sunt necesare cel puțin două culori",
+    "correct": false,
+    "explanation": "Două culori sunt necesare doar dacă există o muchie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0017",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "BFS din rădăcina $r$ (nivelul 0) găsește o muchie între $x$ și $y$, ambele pe nivelul 5. Cel mai apropiat strămoș comun al lor în arborele BFS este pe nivelul 2. Ce lungime are ciclul elementar care dovedește că graful nu este bipartit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "7",
+    "correct": true,
+    "explanation": "Corect. De la strămoșul comun coboară două lanțuri de câte $5 - 2 = 3$ muchii, iar muchia $xy$ închide ciclul: $3 + 3 + 1$."
+   },
+   {
+    "id": "b",
+    "text": "11",
+    "correct": false,
+    "explanation": "Ai mers de la rădăcină: $5 + 5 + 1$. Porțiunea de la nivelul 0 la 2 este comună, deci s-ar repeta."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ai adunat cele două lanțuri, dar ai omis muchia $xy$. Un ciclu par nici nu ar dovedi nimic."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ai numărat un singur lanț de la strămoș și muchia $xy$; ciclul coboară pe ambele ramuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 18
+   },
+   {
+    "source": "C82",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0018",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un graf bipartit are bipartiția $V_1 \\cup V_2$. Scrii matricea de adiacență punând întâi vârfurile din $V_1$, apoi pe cele din $V_2$. Ce formă are sigur matricea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Blocurile $V_1 \\times V_1$ și $V_2 \\times V_2$ sunt pline cu 0",
+    "correct": true,
+    "explanation": "Corect. Nicio muchie nu are ambele capete în aceeași clasă; valorile 1 pot fi doar în celelalte două blocuri."
+   },
+   {
+    "id": "b",
+    "text": "Blocurile $V_1 \\times V_2$ și $V_2 \\times V_1$ sunt pline cu 0",
+    "correct": false,
+    "explanation": "Acolo sunt tocmai muchiile grafului. Așa ar arăta un graf fără muchii între cele două mulțimi."
+   },
+   {
+    "id": "c",
+    "text": "Blocurile $V_1 \\times V_2$ și $V_2 \\times V_1$ sunt pline cu 1",
+    "correct": false,
+    "explanation": "Asta este adevărat doar pentru graful bipartit **complet**."
+   },
+   {
+    "id": "d",
+    "text": "Valorile 0 și 1 alternează ca pe tabla de șah",
+    "correct": false,
+    "explanation": "Culorile alternează pe lanțuri, nu pe pozițiile din matrice; vârfurile din aceeași clasă sunt acum grupate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 4
+   },
+   {
+    "source": "C21",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c03-0019",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Colorezi arborele de mai jos propriu cu două culori. Câte vârfuri are fiecare culoare?\n```tree\n(1 (2 4 (5 8)) (3 6 7))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "5 și 3",
+    "correct": true,
+    "explanation": "Corect. Nivelurile pare conțin 1, 4, 5, 6, 7, iar cele impare conțin 2, 3, 8."
+   },
+   {
+    "id": "b",
+    "text": "4 și 4",
+    "correct": false,
+    "explanation": "Aceasta este împărțirea în frunze (4, 6, 7, 8) și vârfuri interioare. Dar 5 și 2, ambele interioare, sunt adiacente."
+   },
+   {
+    "id": "c",
+    "text": "7 și 1",
+    "correct": false,
+    "explanation": "Ai separat doar rădăcina, dar 2 și 4 sunt adiacente, deci cer culori diferite."
+   },
+   {
+    "id": "d",
+    "text": "6 și 2",
+    "correct": false,
+    "explanation": "Ai dat o culoare vârfurilor 2 și 3 și alta tuturor celorlalte, dar 5 și 8 sunt adiacente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 16
+   },
+   {
+    "source": "C91",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0020",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Când cauți cicluri cu DFS într-un graf neorientat simplu, vecinul care este chiar **tatăl** vârfului curent trebuie ignorat. De ce nu este nevoie de asta la testul de bipartiție prin parcurgere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tatăl are mereu culoarea opusă, deci nu produce un conflict fals",
+    "correct": true,
+    "explanation": "Corect. Fiul a fost colorat cu $3 - c[\\text{tată}]$. La căutarea ciclurilor conta doar faptul că tatăl era deja vizitat."
+   },
+   {
+    "id": "b",
+    "text": "Un graf bipartit nu are cicluri, deci tatăl nu contează",
+    "correct": false,
+    "explanation": "Un graf bipartit poate avea cicluri pare, de exemplu $C_4$."
+   },
+   {
+    "id": "c",
+    "text": "Tatăl este scos din lista de vecini a fiului la colorare",
+    "correct": false,
+    "explanation": "Listele nu se modifică: tatăl este verificat din nou, dar culorile diferă."
+   },
+   {
+    "id": "d",
+    "text": "Parcurgerea nu ajunge niciodată să verifice din nou tatăl",
+    "correct": false,
+    "explanation": "Ajunge: muchia este în ambele liste, deci fiul își vede tatăl ca vecin colorat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 19
+   },
+   {
+    "source": "C21",
+    "page": 49
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c03-0021",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care listă de culori, dată pentru vârfurile 1, 2, 3, 4, 5, în ordine, este o 3-colorare **proprie** a grafului de mai jos?\n```graf\n1(0,0) 2(2,0) 3(2,1.8) 4(0,1.8) 5(-1.5,1.8)\n1-2 2-3 3-4 1-4 1-3 4-5\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 3, 2, 3, 1",
+    "correct": true,
+    "explanation": "Corect. Fiecare dintre cele 6 muchii are capete de culori diferite; 2 și 4 pot avea aceeași culoare, nefiind adiacente."
+   },
+   {
+    "id": "b",
+    "text": "1, 2, 1, 3, 2",
+    "correct": false,
+    "explanation": "Vârfurile 1 și 3 au aceeași culoare, dar sunt legate prin diagonală."
+   },
+   {
+    "id": "c",
+    "text": "1, 2, 3, 3, 1",
+    "correct": false,
+    "explanation": "Vârfurile 3 și 4 sunt adiacente și au aceeași culoare."
+   },
+   {
+    "id": "d",
+    "text": "1, 2, 3, 2, 2",
+    "correct": false,
+    "explanation": "Vârfurile 4 și 5 sunt adiacente și au aceeași culoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0022",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Vrei să demonstrezi că numărul minim de culori pentru o colorare proprie a lui $C_5$ este 3. Ce argument este complet?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Există o 3-colorare proprie, iar un ciclu impar nu este 2-colorabil",
+    "correct": true,
+    "explanation": "Corect. Prima parte arată că 3 culori ajung, a doua că 2 nu ajung."
+   },
+   {
+    "id": "b",
+    "text": "Există o 3-colorare proprie, de exemplu 1, 2, 1, 2, 3",
+    "correct": false,
+    "explanation": "Arată doar că 3 culori ajung. Mai trebuie explicat de ce nu ajung 2."
+   },
+   {
+    "id": "c",
+    "text": "$C_5$ conține un triunghi, deci sunt necesare 3 culori",
+    "correct": false,
+    "explanation": "$C_5$ nu conține niciun triunghi. Cele 3 culori vin din lungimea impară a ciclului."
+   },
+   {
+    "id": "d",
+    "text": "Fiecare vârf are gradul 2, deci sunt necesare 2 + 1 culori",
+    "correct": false,
+    "explanation": "Și în $C_4$ toate gradele sunt 2, dar ajung 2 culori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 3
+   },
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0023",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Șase conferințe au intervalele **deschise** A(1,3), B(2,5), C(3,6), D(4,7), E(5,8), F(6,9). Două conferințe ale căror intervale se intersectează cer săli diferite. Care este numărul minim de săli?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Între 4 și 5 se desfășoară simultan B, C și D. Trei săli ajung: {A, D}, {B, E}, {C, F}."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ai tratat capetele ca suprapuse: la momentul 5, B se termină și E începe, deci pot folosi aceeași sală."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": false,
+    "explanation": "B, C și D se suprapun două câte două, deci formează un triunghi în graful conflictelor."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Atâtea ar fi necesare dacă toate s-ar suprapune, dar A și F, de exemplu, nu se întâlnesc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 12
+   },
+   {
+    "source": "C82",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0024",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O facultate programează examenele în cât mai puține zile, astfel încât niciun student să nu aibă două examene în aceeași zi. Cum modelezi problema ca o colorare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vârfuri: examene; muchie: au un student comun; culoare: ziua",
+    "correct": true,
+    "explanation": "Corect. Examenele legate nu pot fi în aceeași zi, deci o colorare proprie este o programare corectă."
+   },
+   {
+    "id": "b",
+    "text": "Vârfuri: studenți; muchie: au un examen comun; culoare: ziua",
+    "correct": false,
+    "explanation": "Zilele se dau examenelor, nu studenților, iar un student are mai multe examene."
+   },
+   {
+    "id": "c",
+    "text": "Vârfuri: examene; muchie: **nu** au niciun student comun; culoare: ziua",
+    "correct": false,
+    "explanation": "Muchia trebuie să arate conflictul. Aici ai pune în zile diferite tocmai examenele compatibile."
+   },
+   {
+    "id": "d",
+    "text": "Vârfuri: zile; muchie: sunt consecutive; culoare: examenul",
+    "correct": false,
+    "explanation": "Zilele sunt necunoscuta problemei, iar vecinătatea lor nu spune nimic despre conflicte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 11
+   },
+   {
+    "source": "C82",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c03-0025",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vârfurile sunt variabilele unui program, iar o muchie arată că două variabile pot fi simultan active. Ce variabile pot sta în **același** registru?\n```graf\na(0,0.9) b(1.5,0) c(1.5,1.8) d(3,0.9) e(4.5,0.9)\na-b a-c b-c b-d c-d d-e\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "a și d",
+    "correct": true,
+    "explanation": "Corect. Nu sunt adiacente, deci nu sunt niciodată active simultan și pot avea aceeași culoare."
+   },
+   {
+    "id": "b",
+    "text": "b și d",
+    "correct": false,
+    "explanation": "Sunt adiacente, deci pot fi active în același timp și cer registre diferite."
+   },
+   {
+    "id": "c",
+    "text": "a, d și e",
+    "correct": false,
+    "explanation": "a și d se potrivesc, dar d și e sunt adiacente."
+   },
+   {
+    "id": "d",
+    "text": "b și c",
+    "correct": false,
+    "explanation": "Sunt adiacente. Faptul că au aceiași vecini, a și d, nu le permite să împartă registrul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0026",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Câte 3-colorări **proprii** $c : \\{1, 2, 3\\} \\to \\{1, 2, 3\\}$ are graful cu vârfurile 1, 2, 3 și muchiile 1-2, 2-3?",
+  "options": [
+   {
+    "id": "a",
+    "text": "12",
+    "correct": true,
+    "explanation": "Corect. Vârful 2 are 3 culori posibile, iar 1 și 3 au fiecare câte 2, independent: $3 \\cdot 2 \\cdot 2$."
+   },
+   {
+    "id": "b",
+    "text": "27",
+    "correct": false,
+    "explanation": "Acestea sunt toate 3-colorările, $3^3$, inclusiv cele cu muchii având capete de aceeași culoare."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ai cerut ca toate cele trei vârfuri să aibă culori diferite. 1 și 3 nu sunt adiacente, deci pot avea aceeași culoare."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Atâtea 2-colorări proprii are acest graf; cu 3 culori sunt mai multe."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0027",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O colorare proprie a lui $G$ are nevoie de minimum $k$ culori. Adaugi o muchie între două vârfuri neadiacente. Care poate fi noul număr minim de culori?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$k$ sau $k + 1$",
+    "correct": true,
+    "explanation": "Corect. Dacă noua muchie strică o colorare cu $k$ culori, recolorezi un capăt al ei cu o culoare nouă. Numărul nu poate scădea, fiindcă vechile muchii au rămas."
+   },
+   {
+    "id": "b",
+    "text": "Mereu $k + 1$",
+    "correct": false,
+    "explanation": "Dacă există o colorare cu $k$ culori în care cele două vârfuri au culori diferite, ajung tot $k$."
+   },
+   {
+    "id": "c",
+    "text": "$k$, $k + 1$ sau $k + 2$",
+    "correct": false,
+    "explanation": "O singură culoare nouă, dată unui capăt al muchiei, rezolvă întotdeauna conflictul."
+   },
+   {
+    "id": "d",
+    "text": "$k - 1$, $k$ sau $k + 1$",
+    "correct": false,
+    "explanation": "O colorare proprie a noului graf este proprie și pentru $G$, deci nu pot ajunge mai puțin de $k$ culori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0028",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un graf este format din două componente conexe: un $K_4$ și un $C_5$. Care este numărul minim de culori pentru o colorare proprie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. $K_4$ cere 4 culori, iar $C_5$ cere 3. Între componente nu sunt muchii, deci aceleași culori se refolosesc: contează maximul."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ai adunat $4 + 3$, dar vârfuri din componente diferite pot avea aceeași culoare."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ajung pentru $C_5$, dar în $K_4$ toate cele 4 vârfuri sunt adiacente două câte două."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": false,
+    "explanation": "Nici $K_4$, nici $C_5$ nu cere 5 culori; 5 este doar numărul vârfurilor lui $C_5$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0029",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "$G$ este un graf bipartit cu cel puțin o muchie. Este el și **3-colorabil**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Da, o 2-colorare proprie este și o 3-colorare proprie",
+    "correct": true,
+    "explanation": "Corect. Funcția $c : V \\to \\{1, 2, 3\\}$ nu este obligată să folosească toate cele trei culori."
+   },
+   {
+    "id": "b",
+    "text": "Nu, fiindcă ar rămâne o culoare nefolosită",
+    "correct": false,
+    "explanation": "Definiția cere doar culori diferite la capetele fiecărei muchii, nu folosirea tuturor culorilor."
+   },
+   {
+    "id": "c",
+    "text": "Doar dacă are cel puțin 3 vârfuri",
+    "correct": false,
+    "explanation": "Și $K_2$ este 3-colorabil: cele două vârfuri primesc culorile 1 și 2."
+   },
+   {
+    "id": "d",
+    "text": "Doar dacă are un ciclu impar",
+    "correct": false,
+    "explanation": "Un graf bipartit nu are cicluri impare. 3-colorabil înseamnă că 3 culori ajung, nu că sunt necesare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   },
+   {
+    "source": "C82",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c03-0030",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai o listă cu perechi de angajați care nu se înțeleg. Vrei să afli dacă toți angajații se pot împărți în **două** echipe fără conflicte interne. Ce faci?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Colorezi graful conflictelor cu două culori, printr-o parcurgere din fiecare componentă",
+    "correct": true,
+    "explanation": "Corect. Echipele sunt cele două culori. Împărțirea există exact când graful este bipartit, iar testul costă O(n+m)."
+   },
+   {
+    "id": "b",
+    "text": "Verifici că fiecare angajat are cel mult două conflicte",
+    "correct": false,
+    "explanation": "Într-un triunghi fiecare are doar două conflicte, dar împărțirea nu există. Pe de altă parte, $K_{1,5}$ se poate împărți."
+   },
+   {
+    "id": "c",
+    "text": "Verifici că numărul total de conflicte este par",
+    "correct": false,
+    "explanation": "Paritatea numărului de muchii nu spune nimic: $K_2$ are o muchie și se poate împărți."
+   },
+   {
+    "id": "d",
+    "text": "Verifici că nu există trei angajați aflați toți în conflict între ei",
+    "correct": false,
+    "explanation": "Lipsa triunghiurilor nu ajunge: $C_5$ nu are triunghiuri și nu se poate împărți."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 11
+   },
+   {
+    "source": "C82",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0031",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Din $K_5$ se șterge o singură muchie. Care este numărul minim de culori pentru o colorare proprie a grafului rămas?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Cele două vârfuri care nu mai sunt adiacente primesc aceeași culoare. Mai puține culori nu ajung, fiindcă rămâne un $K_4$."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Atâtea cere $K_5$. După ștergere, două vârfuri pot avea aceeași culoare."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ștergând un capăt al muchiei lipsă rămân 4 vârfuri adiacente două câte două, deci 3 culori nu ajung."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Graful are încă multe triunghiuri, deci nu este bipartit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   },
+   {
+    "source": "C82",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0032",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Care dintre aceste grafuri este bipartit **prin construcție**, indiferent de date?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Candidați și joburi; muchie = candidatul a depus CV la acel job",
+    "correct": true,
+    "explanation": "Corect. Orice muchie leagă un candidat de un job, deci cele două feluri de obiecte formează bipartiția."
+   },
+   {
+    "id": "b",
+    "text": "Persoane; muchie = cele două persoane sunt prietene",
+    "correct": false,
+    "explanation": "Trei prieteni comuni formează un triunghi, deci graful poate să nu fie bipartit."
+   },
+   {
+    "id": "c",
+    "text": "Țări; muchie = cele două țări au frontieră comună",
+    "correct": false,
+    "explanation": "Trei țări vecine două câte două formează un triunghi."
+   },
+   {
+    "id": "d",
+    "text": "Conferințe; muchie = intervalele lor se intersectează",
+    "correct": false,
+    "explanation": "Trei conferințe simultane formează un triunghi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c03-0033",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "$G$ este un graf neorientat simplu cu cel puțin două vârfuri. Selectează **toate** condițiile echivalente cu „$G$ este bipartit”.",
+  "options": [
+   {
+    "id": "a",
+    "text": "$G$ este 2-colorabil",
+    "correct": true,
+    "explanation": "Corect. Cele două culori sunt chiar cele două clase ale bipartiției."
+   },
+   {
+    "id": "b",
+    "text": "Toate ciclurile elementare din $G$ sunt pare",
+    "correct": true,
+    "explanation": "Corect. Aceasta este teorema lui König de caracterizare a grafurilor bipartite."
+   },
+   {
+    "id": "c",
+    "text": "$G$ nu conține niciun triunghi",
+    "correct": false,
+    "explanation": "Condiția este necesară, dar nu ajunge: $C_5$ nu are triunghiuri și nu este bipartit."
+   },
+   {
+    "id": "d",
+    "text": "$G$ are un număr par de muchii",
+    "correct": false,
+    "explanation": "Nu există legătură: $K_2$ are o muchie și este bipartit, iar $K_4$ are 6 și nu este."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 7
+   },
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0034",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "colorari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția ar trebui să verifice dacă vectorul `c` este o colorare proprie. Muchiile sunt în `muchii`. Când dă un răspuns greșit?\n```cpp\nbool proprie(const vector<pair<int,int>>& muchii, const vector<int>& c) {\n    for (auto [x, y] : muchii) {\n        if (c[x] == c[y]) return false;\n        else return true;\n    }\n    return true;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Când prima muchie este corectă, dar alta are capete de aceeași culoare",
+    "correct": true,
+    "explanation": "Corect. Funcția decide după prima muchie. `return true` trebuie să rămână doar după buclă."
+   },
+   {
+    "id": "b",
+    "text": "Când graful nu are nicio muchie",
+    "correct": false,
+    "explanation": "Bucla nu se execută, iar rezultatul `true` este corect: orice colorare este proprie."
+   },
+   {
+    "id": "c",
+    "text": "Când prima muchie are capete de aceeași culoare",
+    "correct": false,
+    "explanation": "Atunci întoarce `false`, iar răspunsul este corect, oricare ar fi celelalte muchii."
+   },
+   {
+    "id": "d",
+    "text": "Când colorarea este proprie, dar folosește mai mult de două culori",
+    "correct": false,
+    "explanation": "Se compară doar egalitatea culorilor, deci numărul lor nu contează; rezultatul este `true`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0035",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce vârf trebuie șters (cu muchiile lui) ca graful de mai jos să devină bipartit?\n```graf\n1(0,1) 2(0,3) 3(1.5,2) 4(3,1) 5(3,3) 6(3,0) 7(4.5,0.5) 8(4.5,1.5)\n1-2 1-3 2-3 3-4 3-5 4-5 4-6 4-7 4-8\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Ciclurile impare sunt triunghiurile 1, 2, 3 și 3, 4, 5. Doar vârful 3 este pe amândouă."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Are cel mai mare grad, dar este doar pe un triunghi; rămâne ciclul 1, 2, 3."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": false,
+    "explanation": "Dispare triunghiul 1, 2, 3, dar rămâne ciclul 3, 4, 5."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": false,
+    "explanation": "Dispare triunghiul 3, 4, 5, dar rămâne ciclul 1, 2, 3."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c03-0036",
+  "subject": "af",
+  "chapter": "03",
+  "topic": "bipartite",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "$G$ este un graf bipartit simplu cu 5 vârfuri. Ce se poate spune despre graful complementar $\\overline{G}$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Sigur nu este bipartit",
+    "correct": true,
+    "explanation": "Corect. O clasă a bipartiției are cel puțin 3 vârfuri. Ele nu sunt adiacente în $G$, deci formează un triunghi în $\\overline{G}$."
+   },
+   {
+    "id": "b",
+    "text": "Sigur este bipartit, cu aceleași două clase",
+    "correct": false,
+    "explanation": "În $\\overline{G}$ toate vârfurile din aceeași clasă devin adiacente între ele."
+   },
+   {
+    "id": "c",
+    "text": "Este bipartit doar dacă $G$ este un arbore",
+    "correct": false,
+    "explanation": "Pentru lanțul $P_5$, vârfurile 1, 3 și 5 formează un triunghi în complementar."
+   },
+   {
+    "id": "d",
+    "text": "Este bipartit doar dacă $G$ este bipartit complet",
+    "correct": false,
+    "explanation": "Complementarul lui $K_{2,3}$ conține un triunghi, format din clasa cu 3 vârfuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C82",
+    "page": 4
+   },
+   {
+    "source": "C12",
+    "page": 72
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

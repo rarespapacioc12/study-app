@@ -1,0 +1,2166 @@
+[
+ {
+  "id": "af-c13-0001",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pornim Edmonds-Karp cu fluxul nul pe rețeaua de mai jos (etichetele sunt capacități). Ce lanț de la $s$ la $t$ este folosit la prima revizuire?\n```graf\ns(0,1) a(1.5,0) b(3,0) c(2,2) t(4.5,1) s>a:9 a>b:8 b>t:9 s>c:2 c>t:3 a>c:4\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "s, a, b, t",
+    "correct": false,
+    "explanation": "Are capacitatea reziduală cea mai mare, 8, dar Edmonds-Karp nu se uită la capacități când alege lanțul, ci la numărul de arce. Acesta are trei."
+   },
+   {
+    "id": "b",
+    "text": "s, c, t",
+    "correct": true,
+    "explanation": "Corect. Parcurgerea BF găsește lanțul cu cele mai puține arce, aici două, chiar dacă pe el încap doar 2 unități."
+   },
+   {
+    "id": "c",
+    "text": "s, a, c, t",
+    "correct": false,
+    "explanation": "Încap 3 unități, mai multe decât pe s, c, t, dar lanțul are trei arce. BF ajunge în $t$ mai devreme, prin $c$."
+   },
+   {
+    "id": "d",
+    "text": "s, c, a, b, t",
+    "correct": false,
+    "explanation": "Pasul de la $c$ la $a$ ar parcurge invers arcul $ac$, care are fluxul 0, deci nu este permis la început."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0002",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "La Edmonds-Karp implementat fără graf rezidual, `tata[j] = i` înseamnă că în $j$ s-a ajuns pe arcul direct $ij$, iar `tata[j] = -i` că s-a ajuns pe arcul invers. După un BF avem:\n```text\ntata[t] = 4   tata[4] = -2   tata[2] = 3   tata[3] = s\n```\nCapacitatea reziduală a lanțului este 2. Cum se schimbă fluxul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scade cu 2 pe arcul (2, 4) și crește cu 2 pe celelalte trei arce",
+    "correct": false,
+    "explanation": "Semnul minus spune că arcul din rețea este orientat invers față de mers. Lanțul merge de la 2 la 4, deci arcul din rețea este (4, 2), nu (2, 4)."
+   },
+   {
+    "id": "b",
+    "text": "Scade cu 2 pe arcul (4, 2) și crește cu 2 pe celelalte trei arce",
+    "correct": true,
+    "explanation": "Corect. Lanțul este s, 3, 2, 4, t. De la 2 la 4 se merge împotriva arcului (4, 2), deci pe el fluxul scade; pe (s, 3), (3, 2) și (4, t) crește."
+   },
+   {
+    "id": "c",
+    "text": "Crește cu 2 pe toate cele patru arce ale lanțului",
+    "correct": false,
+    "explanation": "Așa ar fi dacă toate arcele ar fi directe. `tata[4]` este negativ, deci unul dintre arce este invers și fluxul lui scade."
+   },
+   {
+    "id": "d",
+    "text": "Crește cu 2 pe arcul (4, 2) și scade cu 2 pe celelalte trei arce",
+    "correct": false,
+    "explanation": "Regula este inversată: pe arcele directe fluxul crește, iar pe cele inverse scade."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 76
+   },
+   {
+    "source": "C81",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0003",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Matricea reziduală `r` conține la început capacitățile rețelei de mai jos, iar BF a găsit drumul s, 1, 2, t, reținut în `tata`. Un student calculează minimul și revizuiește fluxul în **aceeași** buclă:\n```graf\ns(0,0) 1(1.6,0) 2(3.2,0) t(4.8,0) s>1:2 1>2:4 2>t:7\n```\n```cpp\nint ip = INT_MAX;\nfor (int v = t; v != s; v = tata[v]) {\n    int u = tata[v];\n    ip = min(ip, r[u][v]);\n    r[u][v] -= ip;\n    r[v][u] += ip;\n}\n```\nCe flux rezultă pe arcele (s, 1), (1, 2), (2, t), în această ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2, 2, 2",
+    "correct": false,
+    "explanation": "Așa ar fi dacă minimul ar fi calculat complet într-o primă buclă, iar revizuirea s-ar face abia în a doua."
+   },
+   {
+    "id": "b",
+    "text": "2, 4, 7",
+    "correct": true,
+    "explanation": "Corect. Bucla pornește din $t$: pe (2, t) se scade 7, apoi minimul devine 4, apoi 2. Conservarea nu se mai respectă în 1 și în 2, deci sunt necesare două treceri."
+   },
+   {
+    "id": "c",
+    "text": "7, 4, 2",
+    "correct": false,
+    "explanation": "Valorile sunt puse în ordinea în care le parcurge bucla, de la $t$ la $s$, nu în ordinea cerută. Pe (s, 1) nu pot trece 7 unități."
+   },
+   {
+    "id": "d",
+    "text": "7, 7, 7",
+    "correct": false,
+    "explanation": "`ip` nu rămâne la prima valoare: este micșorat la fiecare arc, deci pe (1, 2) se scade 4, iar pe (s, 1) se scade 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 108
+   },
+   {
+    "source": "C81",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0004",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În funcția care caută un lanț f-nesaturat prin BF, un student golește vectorul `viz` o singură dată, la începutul programului, nu la fiecare apel. La fiecare apel, $s$ este pus în coadă, iar funcția întoarce `adevărat` doar când descoperă vârful $t$ nevizitat. Ce efect are greșeala, dacă există cel puțin un lanț de la $s$ la $t$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Algoritmul repetă la nesfârșit primul lanț găsit",
+    "correct": false,
+    "explanation": "La al doilea apel $t$ este deja marcat, deci nu mai poate fi descoperit. Funcția întoarce `fals`, nu același lanț."
+   },
+   {
+    "id": "b",
+    "text": "Fluxul final este maxim, dar sunt mai multe revizuiri",
+    "correct": false,
+    "explanation": "Vârfurile marcate nu mai intră în coadă, deci nu se mai găsește niciun lanț. Numărul de revizuiri scade, nu crește."
+   },
+   {
+    "id": "c",
+    "text": "Lanțurile nu mai au lungime minimă, dar fluxul este maxim",
+    "correct": false,
+    "explanation": "Primul lanț este corect și minim, iar al doilea nu mai este găsit deloc."
+   },
+   {
+    "id": "d",
+    "text": "Algoritmul se oprește după o singură revizuire",
+    "correct": true,
+    "explanation": "Corect. După primul apel $t$ rămâne vizitat, deci la al doilea apel funcția întoarce `fals`, chiar dacă fluxul mai putea crește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 78
+   },
+   {
+    "source": "C81",
+    "page": 87
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0005",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Marginea $O(nm^2)$ pentru Edmonds-Karp este un produs dintre numărul de revizuiri și costul uneia. Care descompunere este cea corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$O(n)$ revizuiri, fiecare în $O(m^2)$",
+    "correct": false,
+    "explanation": "O parcurgere BF vede fiecare arc de un număr constant de ori, deci o revizuire costă $O(m)$, nu $O(m^2)$."
+   },
+   {
+    "id": "b",
+    "text": "$O(nm)$ revizuiri, fiecare în $O(m)$",
+    "correct": true,
+    "explanation": "Corect. O revizuire înseamnă o parcurgere BF și o trecere pe lanț, deci $O(m)$, iar alegerea lanțurilor celor mai scurte limitează numărul lor la $O(nm)$."
+   },
+   {
+    "id": "c",
+    "text": "$O(m)$ revizuiri, fiecare în $O(nm)$",
+    "correct": false,
+    "explanation": "$O(nm)$ este costul unui Bellman-Ford, nu al unei parcurgeri BF."
+   },
+   {
+    "id": "d",
+    "text": "$O(L)$ revizuiri, fiecare în $O(m)$, cu $L$ valoarea fluxului maxim",
+    "correct": false,
+    "explanation": "Aceasta este marginea $O(mL)$ a unui Ford-Fulkerson oarecare cu capacități întregi. Ea depinde de capacități, spre deosebire de $O(nm^2)$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 14
+   },
+   {
+    "source": "C81",
+    "page": 88
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0006",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O rețea cu capacități întregi are $n = 1000$ de vârfuri, $m = 5000$ de arce și fluxul maxim de valoare $L = 20$. Rulăm Edmonds-Karp. Ignorând factorii constanți, care este cea mai bună limită de timp pe care o putem garanta?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$2{,}5 \\cdot 10^{10}$ pași, din $O(nm^2)$",
+    "correct": false,
+    "explanation": "Limita este adevărată, dar nu este cea mai bună. Edmonds-Karp este și un Ford-Fulkerson, deci i se aplică și $O(mL)$."
+   },
+   {
+    "id": "b",
+    "text": "$10^5$ pași, din $O(mL)$",
+    "correct": true,
+    "explanation": "Corect. Fiecare revizuire crește valoarea cu cel puțin 1, deci sunt cel mult 20, fiecare în $O(m)$: $5000 \\cdot 20 = 10^5$."
+   },
+   {
+    "id": "c",
+    "text": "$2 \\cdot 10^4$ pași, din $O(nL)$",
+    "correct": false,
+    "explanation": "O revizuire cere o parcurgere BF, care costă $O(m)$, nu $O(n)$."
+   },
+   {
+    "id": "d",
+    "text": "$5 \\cdot 10^6$ pași, din $O(nm)$",
+    "correct": false,
+    "explanation": "$O(nm)$ limitează numărul de revizuiri, nu timpul total; fiecare revizuire mai costă $O(m)$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 88
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0007",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Etichetele sunt capacități. Câte revizuiri face Edmonds-Karp și câte poate face, în cel mai rău caz, un Ford-Fulkerson care alege orice lanț f-nesaturat?\n```graf\ns(0,1) a(2,0) b(2,2) t(4,1) s>a:1000 s>b:1000 a>b:1 a>t:1000 b>t:1000\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "2, respectiv 2000",
+    "correct": true,
+    "explanation": "Corect. BF găsește s, a, t și s, b, t, câte 1000 fiecare. Alegerea proastă alternează s, a, b, t cu s, b, a, t și trimite câte o unitate."
+   },
+   {
+    "id": "b",
+    "text": "2, respectiv 1000",
+    "correct": false,
+    "explanation": "Fluxul maxim este 2000, iar lanțurile care trec prin arcul dintre $a$ și $b$ trimit câte o unitate, deci pot fi 2000 de revizuiri."
+   },
+   {
+    "id": "c",
+    "text": "3, respectiv 2000",
+    "correct": false,
+    "explanation": "Lanțul s, a, b, t are trei arce. După s, a, t și s, b, t nu mai rămâne loc pe arcele din $s$, deci nu mai este folosit."
+   },
+   {
+    "id": "d",
+    "text": "1000, respectiv 2000",
+    "correct": false,
+    "explanation": "Un lanț trimite dintr-o dată toată capacitatea lui reziduală, aici 1000, nu câte o unitate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 4
+   },
+   {
+    "source": "C81",
+    "page": 88
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0008",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Aplicăm Edmonds-Karp pe rețeaua de mai jos (etichetele sunt capacități; vecinii se iau în ordinea 1, 2, 3, 4, t). Primele trei revizuiri aduc valoarea fluxului la 9. Ce urmează?\n```graf\ns(0,1.2) 1(1.8,0) 2(1.8,2.4) 3(3.8,0) 4(3.8,2.4) t(5.6,1.2) s>1:5 s>2:9 1>3:7 1>4:7 2>3:6 2>4:4 3>t:4 4>t:8\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lanțul s, 2, 3, t, cu 2 unități",
+    "correct": false,
+    "explanation": "Arcul (3, t) s-a saturat la prima revizuire, pe lanțul s, 1, 3, t, cu 4 unități."
+   },
+   {
+    "id": "b",
+    "text": "Algoritmul se oprește, deoarece fluxul 9 este maxim",
+    "correct": false,
+    "explanation": "Nu se mai poate avansa doar pe arce directe, dar arcul (1, 3) are flux și poate fi parcurs invers. Fluxul maxim este 12."
+   },
+   {
+    "id": "c",
+    "text": "Lanțul s, 2, 3, 1, 4, t, cu 3 unități",
+    "correct": true,
+    "explanation": "Corect. După s, 1, 3, t (4), s, 1, 4, t (1) și s, 2, 4, t (4), din 2 se ajunge doar în 3, apoi invers în 1 și de acolo în 4. Minimul este 3, pe arcul (4, t)."
+   },
+   {
+    "id": "d",
+    "text": "Lanțul s, 2, 3, 1, 4, t, cu 4 unități",
+    "correct": false,
+    "explanation": "Lanțul este bun, dar pe (4, t) au trecut deja 1 + 4 unități din 8, deci mai încap doar 3."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 62
+   },
+   {
+    "source": "C81",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0009",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În Edmonds-Karp, parcurgerea BF se oprește imediat ce descoperă $t$. Cineva scoate această oprire, iar BF continuă până se golește coada. Restul rămâne la fel. Ce se schimbă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se găsește același lanț, dar BF poate face muncă în plus",
+    "correct": true,
+    "explanation": "Corect. `tata[t]` se stabilește o singură dată, la descoperirea lui $t$. Vârfurile vizitate după aceea nu schimbă lanțul de la $s$ la $t$."
+   },
+   {
+    "id": "b",
+    "text": "Lanțul poate să nu mai aibă număr minim de arce",
+    "correct": false,
+    "explanation": "BF descoperă vârfurile în ordinea distanței, iar $t$ își păstrează primul tată, deci lanțul rămâne minim."
+   },
+   {
+    "id": "c",
+    "text": "`tata[t]` poate fi suprascris de un vecin găsit mai târziu",
+    "correct": false,
+    "explanation": "Un vârf primește tată doar dacă este nevizitat, iar $t$ este deja marcat."
+   },
+   {
+    "id": "d",
+    "text": "Complexitatea devine $O(n^2m^2)$, deoarece BF revine în vârfuri",
+    "correct": false,
+    "explanation": "Fiecare vârf intră în coadă cel mult o dată, cu sau fără oprire, deci BF costă tot $O(m)$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 83
+   },
+   {
+    "source": "C81",
+    "page": 87
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0010",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "La o parcurgere BF din Edmonds-Karp este extras din coadă vârful $i$. Vârfurile $a$, $b$, $d$, $e$ sunt nevizitate, iar etichetele sunt flux/capacitate. Care dintre ele intră acum în coadă?\n```graf\na(0,0) b(3,0) i(1.5,1) d(0,2) e(3,2) i>a:4/4 i>b:2/5 d>i:0/3 e>i:3/3\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "$b$ și $d$",
+    "correct": false,
+    "explanation": "$b$ intră, dar arcul $di$ are fluxul 0, deci nu este nimic de anulat pe el. Arcele inverse cer flux pozitiv, nu capacitate liberă."
+   },
+   {
+    "id": "b",
+    "text": "doar $b$",
+    "correct": false,
+    "explanation": "Așa ar fi dacă ne-am uita numai la arcele care ies din $i$. Arcul $ei$ are flux 3 și poate fi parcurs invers."
+   },
+   {
+    "id": "c",
+    "text": "$a$ și $b$",
+    "correct": false,
+    "explanation": "Arcul $ia$ este saturat, deci pe el nu se mai poate trimite nimic."
+   },
+   {
+    "id": "d",
+    "text": "$b$ și $e$",
+    "correct": true,
+    "explanation": "Corect. Pe arcul direct $ib$ mai încap 3 unități, iar pe arcul $ei$ se pot anula 3 unități, deci se poate merge invers, spre $e$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 87
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0011",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O rețea are arcele (u, v) cu capacitatea 4 și (v, u) cu capacitatea 6. Un program ține doar matricea reziduală `r`, inițial cu `r[u][v] = 4` și `r[v][u] = 6`. La final, `r[u][v] = 7` și `r[v][u] = 3`. Ce flux net trece între cele două vârfuri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3 unități, de la $u$ la $v$",
+    "correct": false,
+    "explanation": "Sensul este inversat: a scăzut capacitatea reziduală `r[v][u]`, deci s-a trimis de la $v$ spre $u$."
+   },
+   {
+    "id": "b",
+    "text": "3 unități, de la $v$ la $u$",
+    "correct": true,
+    "explanation": "Corect. `r[v][u]` a scăzut de la 6 la 3, iar `r[u][v]` a crescut cu aceleași 3 unități, care acum pot fi anulate."
+   },
+   {
+    "id": "c",
+    "text": "7 unități, de la $u$ la $v$",
+    "correct": false,
+    "explanation": "7 este capacitatea reziduală, nu fluxul. În plus, depășește capacitatea 4 a arcului (u, v)."
+   },
+   {
+    "id": "d",
+    "text": "4 unități, diferența dintre 7 și 3",
+    "correct": false,
+    "explanation": "Fluxul se citește din diferența față de capacitatea inițială, nu din diferența dintre cele două valori finale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 108
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0012",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "O optimizare a algoritmului Edmonds-Karp: BF nu îl pune pe `t` în arbore. După un singur BF, pentru fiecare vecin `y` al lui `t` aflat în arbore și cu `r[y][t] > 0`, programul calculează din nou minimul pe drumul `s, …, y, t` și, dacă este pozitiv, trimite acea cantitate. De ce trebuie recalculat minimul pentru fiecare `y`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pentru că vectorul `tata` se schimbă după fiecare trimitere",
+    "correct": false,
+    "explanation": "`tata` este completat de BF și rămâne același până la următorul BF. Se schimbă doar capacitățile reziduale."
+   },
+   {
+    "id": "b",
+    "text": "Pentru că drumurile din arbore pot avea arce comune, a căror capacitate reziduală a scăzut",
+    "correct": true,
+    "explanation": "Corect. Un drum trimis mai devreme a consumat din capacitatea arcelor comune; cu un minim vechi am putea depăși capacitatea."
+   },
+   {
+    "id": "c",
+    "text": "Pentru că drumurile spre vecini diferiți nu mai au lungime minimă",
+    "correct": false,
+    "explanation": "Lungimea drumurilor nu influențează cantitatea care încape pe ele, iar minimul se referă la capacități."
+   },
+   {
+    "id": "d",
+    "text": "Pentru că altfel arcele inverse nu ar mai fi actualizate",
+    "correct": false,
+    "explanation": "Arcele inverse se actualizează la fiecare trimitere, indiferent cum a fost calculat minimul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0013",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "edmonds-karp",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Comparăm două implementări ale lui Edmonds-Karp: una ține **fluxul** și caută lanțuri f-nesaturate în rețea, cealaltă ține **graful rezidual** și caută drumuri în el. Rețeaua nu are arce opuse, iar vecinii se iau în aceeași ordine. Selectează toate afirmațiile corecte.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele găsesc aceleași lanțuri, în aceeași ordine",
+    "correct": true,
+    "explanation": "Corect. Un arc apare în graful rezidual exact când arcul direct are loc liber sau cel invers are flux, deci BF vede aceiași vecini."
+   },
+   {
+    "id": "b",
+    "text": "În implementarea cu graf rezidual, BF nu mai deosebește arcele directe de cele inverse",
+    "correct": true,
+    "explanation": "Corect. În graful rezidual toate sunt arce obișnuite, cu o capacitate pozitivă."
+   },
+   {
+    "id": "c",
+    "text": "Implementarea cu graf rezidual are o complexitate mai bună, $O(nm)$",
+    "correct": false,
+    "explanation": "Graful rezidual are cel mult $2m$ arce, iar numărul de revizuiri este același, deci ambele sunt $O(nm^2)$."
+   },
+   {
+    "id": "d",
+    "text": "Implementarea care ține fluxul poate rata maximul, pentru că nu folosește arce inverse",
+    "correct": false,
+    "explanation": "Și ea are un pas separat pentru arcele inverse, cele cu $f(ji) > 0$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C81",
+    "page": 89
+   },
+   {
+    "source": "C81",
+    "page": 85
+   },
+   {
+    "source": "C81",
+    "page": 108
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0014",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-o rețea cu costuri, fluxul maxim are valoarea 5. Pentru câteva fluxuri admisibile cunoaștem valoarea și costul total. Știind că unul dintre ele este un flux maxim de cost minim, care este acela?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Valoare 3, cost 3",
+    "correct": false,
+    "explanation": "Are costul cel mai mic și cel mai bun cost pe unitate, dar costul se compară numai între fluxurile de valoare maximă."
+   },
+   {
+    "id": "b",
+    "text": "Valoare 4, cost 9",
+    "correct": false,
+    "explanation": "Este mai ieftin decât cele de valoare 5, dar nu trimite tot ce se poate. Valoarea are prioritate."
+   },
+   {
+    "id": "c",
+    "text": "Valoare 5, cost 17",
+    "correct": true,
+    "explanation": "Corect. Întâi se maximizează valoarea, apoi, dintre fluxurile de valoare 5, se alege costul cel mai mic."
+   },
+   {
+    "id": "d",
+    "text": "Valoare 5, cost 20",
+    "correct": false,
+    "explanation": "Este flux maxim, dar există altul cu aceeași valoare și cost mai mic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0015",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Etichetele sunt de forma flux/capacitate,cost pe unitate. Care este costul fluxului?\n```graf\ns(0,1.2) a(2,0) b(2,2.4) t(4,1.2) s>a:3/4,2 s>b:1/3,5 a>t:2/2,3 a>b:1/4,1 b>t:2/5,4\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "15",
+    "correct": false,
+    "explanation": "Este suma costurilor pe unitate. Fiecare cost trebuie înmulțit cu fluxul de pe arcul lui."
+   },
+   {
+    "id": "b",
+    "text": "26",
+    "correct": true,
+    "explanation": "Corect. $3 \\cdot 2 + 1 \\cdot 5 + 2 \\cdot 3 + 1 \\cdot 1 + 2 \\cdot 4 = 26$."
+   },
+   {
+    "id": "c",
+    "text": "60",
+    "correct": false,
+    "explanation": "Rezultă din valoarea fluxului, 4, înmulțită cu suma costurilor, 15. Unitățile merg însă pe drumuri diferite și fiecare plătește doar arcele pe care trece."
+   },
+   {
+    "id": "d",
+    "text": "53",
+    "correct": false,
+    "explanation": "Rezultă din înmulțirea costurilor cu toată capacitatea. Se plătește doar fluxul trimis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0016",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Etichetele sunt capacitate,cost. Care este costul minim al unui flux maxim, de valoare 5?\n```graf\ns(0,1.2) a(2,0) b(2,2.4) t(4,1.2) s>a:3,1 s>b:2,4 a>b:2,1 a>t:2,6 b>t:3,1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "24",
+    "correct": false,
+    "explanation": "Rezultă din suma costurilor drumurilor, 3 + 5 + 7 + 9, fără să ții cont că pe primul se trimit două unități."
+   },
+   {
+    "id": "b",
+    "text": "27",
+    "correct": true,
+    "explanation": "Corect. Drumurile succesive sunt s, a, b, t (cost 3, 2 unități), s, b, t (5), s, a, t (7) și s, b, a, t (4 - 1 + 6 = 9): 6 + 5 + 7 + 9 = 27."
+   },
+   {
+    "id": "c",
+    "text": "29",
+    "correct": false,
+    "explanation": "Pe ultimul drum, s, b, a, t, arcul $ab$ este parcurs invers, deci costul lui se scade: 4 - 1 + 6, nu 4 + 1 + 6."
+   },
+   {
+    "id": "d",
+    "text": "18",
+    "correct": false,
+    "explanation": "Este costul după trei drumuri, când valoarea este abia 4. Mai există drumul s, b, a, t, care anulează o unitate de pe $ab$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 37
+   },
+   {
+    "source": "F1",
+    "page": 58
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0017",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Algoritmul drumurilor minime succesive a găsit, în ordine:\n\n| Pas | Costul drumului | Capacitatea minimă pe drum |\n|---|---|---|\n| 1 | 2 | 3 |\n| 2 | 5 | 2 |\n| 3 | 9 | 4 |\n\nCare este costul minim pentru a trimite **exact 4** unități?",
+  "options": [
+   {
+    "id": "a",
+    "text": "16",
+    "correct": false,
+    "explanation": "Este costul pentru 5 unități: la pasul 2 s-au trimis ambele unități. Pentru exact 4 se trimite doar una."
+   },
+   {
+    "id": "b",
+    "text": "8",
+    "correct": false,
+    "explanation": "Pe drumul de cost 2 încap doar 3 unități, nu 4."
+   },
+   {
+    "id": "c",
+    "text": "7",
+    "correct": false,
+    "explanation": "Este suma costurilor primelor două drumuri, fără înmulțirea cu numărul de unități."
+   },
+   {
+    "id": "d",
+    "text": "11",
+    "correct": true,
+    "explanation": "Corect. Se trimit 3 unități cu costul 2 și una cu costul 5: 6 + 5 = 11. Oprirea la 4 unități este permisă, iar fluxul rămâne de cost minim pentru valoarea lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 37
+   },
+   {
+    "source": "F1",
+    "page": 275
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0018",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Toate costurile unei rețele sunt pozitive. Rulăm algoritmul drumurilor minime succesive pe costurile reale, fără potențiale. Din ce moment poate greși Dijkstra?",
+  "options": [
+   {
+    "id": "a",
+    "text": "De la prima căutare, dacă drumul minim are mai multe arce",
+    "correct": false,
+    "explanation": "Cu fluxul nul, toate arcele reziduale au costuri pozitive, deci Dijkstra este corect oricâte arce ar avea drumul."
+   },
+   {
+    "id": "b",
+    "text": "Abia când graful rezidual are un ciclu de cost negativ",
+    "correct": false,
+    "explanation": "Un singur arc negativ ajunge ca Dijkstra să fixeze greșit un vârf. Drumurile minime succesive nici nu creează cicluri negative."
+   },
+   {
+    "id": "c",
+    "text": "După prima revizuire, când apar arce inverse cu cost negativ",
+    "correct": true,
+    "explanation": "Corect. Arcul invers are costul $-c$, deci condiția lui Dijkstra, costuri nenegative, nu mai este respectată."
+   },
+   {
+    "id": "d",
+    "text": "Niciodată, pentru că toate costurile din rețea sunt pozitive",
+    "correct": false,
+    "explanation": "Căutarea se face în graful rezidual, nu în rețeaua inițială. Acolo apar și costuri $-c$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 78
+   },
+   {
+    "source": "F1",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0019",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "În algoritmul cu potențiale, costul redus este $\\hat{c}(u, v) = c(u, v) + p(u) - p(v)$. Avem $p(s) = 0$ și $p(t) = 6$, iar Dijkstra, rulat cu aceste potențiale pe costurile reduse, dă $d(t) = 2$. Care este costul real al drumului găsit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": true,
+    "explanation": "Corect. Pe drum, $\\hat{c}(P) = c(P) + p(s) - p(t)$, deci $c(P) = 2 - 0 + 6 = 8$. Este exact noul potențial al lui $t$."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Este costul redus. Dacă îl aduni la costul total, rezultatul iese prea mic."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": false,
+    "explanation": "Este potențialul vechi al lui $t$. Costul drumului curent îl depășește cu $d(t)$."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Se obține din $p(t) - d(t)$. În relația $\\hat{c}(P) = c(P) + p(s) - p(t)$, potențialul lui $t$ trece în partea cealaltă cu plus."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 89
+   },
+   {
+    "source": "F1",
+    "page": 93
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0020",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Costurile reduse sunt $\\ge 0$ pe toate arcele reziduale. După Dijkstra punem $p'(v) = p(v) + d(v)$ pentru toate vârfurile, apoi trimitem flux pe drumul minim $P$. Ce cost redus, calculat cu $p'$, au arcele inverse care apar acum pe $P$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$-c$, unde $c$ este costul real al arcului direct",
+    "correct": false,
+    "explanation": "$-c$ este costul real al arcului invers. Costul redus mai adună diferența potențialelor."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": true,
+    "explanation": "Corect. Pe arcele drumului minim, $d(v) = d(u) + \\hat{c}(u, v)$, deci noul cost redus este 0, iar pentru arcul opus este tot 0, cu semn schimbat."
+   },
+   {
+    "id": "c",
+    "text": "Un număr negativ, de aceea trebuie refăcut Bellman-Ford",
+    "correct": false,
+    "explanation": "Dacă ar fi negativ, metoda nu ar mai folosi Dijkstra. Actualizarea potențialelor este făcută tocmai ca să evite asta."
+   },
+   {
+    "id": "d",
+    "text": "Un număr pozitiv, egal cu $d(t)$",
+    "correct": false,
+    "explanation": "$d(t)$ este costul redus al întregului drum, înainte de actualizare. După actualizare, fiecare arc al drumului are cost redus 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 93
+   },
+   {
+    "source": "F1",
+    "page": 99
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0021",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La algoritmul cu potențiale, un student actualizează $p(v) = p(v) + d(v)$ numai pentru vârfurile de pe drumul ales. Toate potențialele erau 0. Vârful $u$ este pe drum și are $d(u) = 4$; vârful $v$ nu este pe drum și are $d(v) = 3$. Arcul rezidual $vu$ are costul 2. Ce cost redus are $vu$ după actualizarea greșită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Este valoarea corectă, $2 + 3 - 4$, obținută numai dacă se actualizează și potențialul lui $v$."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Costul redus s-a schimbat, deoarece potențialul lui $u$ a devenit 4."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": false,
+    "explanation": "Semnele sunt inversate: în $c + p(v) - p(u)$ se adună potențialul vârfului din care pleacă arcul și se scade cel al vârfului în care intră."
+   },
+   {
+    "id": "d",
+    "text": "-2",
+    "correct": true,
+    "explanation": "Corect. $2 + p(v) - p(u) = 2 + 0 - 4 = -2$, deci la pasul următor Dijkstra nu mai este sigur. Actualizarea trebuie făcută pentru toate vârfurile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 93
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0022",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Rețeaua are un arc de cost negativ, dar niciun ciclu negativ (etichetele sunt costuri). Potențialele inițiale sunt distanțele calculate cu Bellman-Ford dintr-o sursă auxiliară, legată cu arce de cost 0 de toate vârfurile. Care sunt ele, în ordinea $s$, $a$, $b$, $t$?\n```graf\ns(0,1) a(1.8,0) b(1.8,2) t(3.8,2) s>a:4 a>b:-6 b>t:3 s>b:1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, 4, -2, 1",
+    "correct": false,
+    "explanation": "Acestea sunt distanțele din $s$. Din sursa auxiliară, în $a$ se ajunge direct, cu costul 0."
+   },
+   {
+    "id": "b",
+    "text": "0, 0, -6, 0",
+    "correct": false,
+    "explanation": "Lipsește ultima propagare: prin $b$, în $t$ se ajunge cu $-6 + 3 = -3$, mai puțin decât 0."
+   },
+   {
+    "id": "c",
+    "text": "0, 0, -6, -3",
+    "correct": true,
+    "explanation": "Corect. În $s$ și $a$ se ajunge direct cu 0, în $b$ prin $a$ cu -6, iar în $t$ prin $b$ cu -3."
+   },
+   {
+    "id": "d",
+    "text": "0, 0, 0, 0",
+    "correct": false,
+    "explanation": "Arcele de cost 0 dau doar valorile de pornire. Drumurile care trec prin arcul de cost -6 sunt mai ieftine."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 150
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0023",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pentru a putea folosi Dijkstra, un student adună 3 la costul **fiecărui** arc, ca să dispară costurile negative (etichetele sunt costuri, iar capacitățile sunt 1). Ce se întâmplă la prima căutare?\n```graf\ns(0,1.6) a(1.4,0) b(3.4,0) t(4.8,1.6) s>a:2 a>b:-3 b>t:2 s>t:3\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se alege același drum minim, doar cu costul mai mare cu 3",
+    "correct": false,
+    "explanation": "Costul unui drum crește cu 3 pentru fiecare arc al lui, deci cu 9 pentru drumul prin $a$ și $b$."
+   },
+   {
+    "id": "b",
+    "text": "Se alege $s, t$, deși s, a, b, t este mai ieftin",
+    "correct": true,
+    "explanation": "Corect. Costurile reale sunt 1 și 3, dar după adunare devin 10 și 6: drumurile cu mai multe arce sunt penalizate mai mult."
+   },
+   {
+    "id": "c",
+    "text": "Se alege s, a, b, t, pentru că pe $ab$ costul a devenit 0",
+    "correct": false,
+    "explanation": "Celelalte două arce ale drumului au devenit 5, deci drumul costă 10, iar $st$ costă 6."
+   },
+   {
+    "id": "d",
+    "text": "Dijkstra tot nu poate fi aplicat, pentru că $ab$ are cost 0",
+    "correct": false,
+    "explanation": "Dijkstra cere costuri nenegative; 0 este permis. Problema este că s-a schimbat ordinea drumurilor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 82
+   },
+   {
+    "source": "F1",
+    "page": 89
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0024",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Etichetele sunt flux/capacitate,cost. Fluxul are valoarea maximă 2 și costul 10. Cum poate fi micșorat costul, fără a schimba valoarea?\n```graf\ns(0,1.2) a(2,0) b(2,2.4) t(4,1.2) s>a:1/1,1 s>b:1/1,2 a>t:1/1,6 a>b:0/2,1 b>t:1/2,1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu poate fi micșorat, pentru că fluxul este maxim",
+    "correct": false,
+    "explanation": "Fluxul maxim garantează că nu mai există drum rezidual de la $s$ la $t$, nu și că graful rezidual nu are cicluri negative."
+   },
+   {
+    "id": "b",
+    "text": "Trimitem o unitate pe ciclul a, b, t, a: costul devine 6",
+    "correct": true,
+    "explanation": "Corect. Folosim $ab$ (+1), $bt$ (+1) și anulăm $at$ (-6): ciclul costă -4, are capacitatea 1, deci $10 - 4 = 6$."
+   },
+   {
+    "id": "c",
+    "text": "Trimitem o unitate pe ciclul a, t, b, a: costul devine 6",
+    "correct": false,
+    "explanation": "Acesta este sensul opus. Arcul $at$ este saturat, deci pe el nu mai încape nimic, iar pe $ab$ nu este flux de anulat."
+   },
+   {
+    "id": "d",
+    "text": "Trimitem două unități pe ciclul a, b, t, a: costul devine 2",
+    "correct": false,
+    "explanation": "Pe $at$ se poate anula doar o unitate, iar pe $bt$ mai încape doar una, deci capacitatea ciclului este 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 72
+   },
+   {
+    "source": "F1",
+    "page": 188
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0025",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Trimitem flux suplimentar de-a lungul unui ciclu din graful rezidual. De ce nu se schimbă valoarea fluxului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pentru că suma costurilor pe ciclu este 0",
+    "correct": false,
+    "explanation": "Costul ciclului poate fi negativ, și tocmai de aceea îl folosim. El influențează costul fluxului, nu valoarea."
+   },
+   {
+    "id": "b",
+    "text": "Pentru că un ciclu din graful rezidual nu poate trece prin $s$ sau prin $t$",
+    "correct": false,
+    "explanation": "Poate trece. Și acolo ce intră în plus prin ciclu iese tot prin ciclu, deci fluxul net rămâne același."
+   },
+   {
+    "id": "c",
+    "text": "Pentru că fluxul fiecărui arc rămâne același",
+    "correct": false,
+    "explanation": "Fluxul arcelor de pe ciclu se schimbă: crește pe cele directe și scade pe cele inverse."
+   },
+   {
+    "id": "d",
+    "text": "Pentru că în fiecare vârf al ciclului fluxul net rămâne neschimbat",
+    "correct": true,
+    "explanation": "Corect. Ciclul aduce în vârf aceeași cantitate pe care o și scoate, deci conservarea și valoarea se păstrează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 71
+   },
+   {
+    "source": "F1",
+    "page": 188
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0026",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Etichetele sunt capacitate,cost. Care este costul minim al unui flux maxim de la $s$ la $t$?\n```graf\ns(0,0) a(2,0) t(4,0) c(2,1.7) d(4.2,1.7) s>a:1,2 a>t:1,1 a>c:1,5 c>d:2,-4 d>c:1,1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0",
+    "correct": true,
+    "explanation": "Corect. Drumul s, a, t costă 3. Ciclul c, d, c costă -3 și are capacitatea 1; îl folosim o dată, chiar dacă nu mai este accesibil din $s$, și ajungem la 0."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Este doar costul drumului s, a, t. Graful rezidual mai are ciclul negativ c, d, c, deci fluxul nu este optim."
+   },
+   {
+    "id": "c",
+    "text": "-5",
+    "correct": false,
+    "explanation": "Două unități pe $cd$ ar cere două unități pe $dc$, unde capacitatea este 1. Altfel nu se păstrează conservarea în $c$ și $d$."
+   },
+   {
+    "id": "d",
+    "text": "Nu există minim, costul scade oricât",
+    "correct": false,
+    "explanation": "Așa ar fi fără limite de capacitate. Aici ciclul poate fi folosit cel mult o dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 196
+   },
+   {
+    "source": "F1",
+    "page": 72
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0027",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un ciclu din graful rezidual are arcele de cost 2, -5 și 1. Alegem niște potențiale și calculăm costurile reduse $\\hat{c}(u, v) = c(u, v) + p(u) - p(v)$. Cât este suma lor pe ciclu?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, dacă potențialele sunt alese bine",
+    "correct": false,
+    "explanation": "Costul redus 0 pe tot ciclul ar cere ca și costul real să fie 0. Potențialele nu pot repara un ciclu negativ."
+   },
+   {
+    "id": "b",
+    "text": "Un număr care depinde de potențialele alese",
+    "correct": false,
+    "explanation": "Fiecare arc depinde de potențiale, dar pe un ciclu $p$ al fiecărui vârf apare o dată cu plus și o dată cu minus."
+   },
+   {
+    "id": "c",
+    "text": "-2, oricare ar fi potențialele",
+    "correct": true,
+    "explanation": "Corect. Potențialele se anulează pe ciclu, deci suma rămâne $2 - 5 + 1 = -2$. De aceea o rețea cu cicluri negative nu poate fi adusă la costuri reduse nenegative."
+   },
+   {
+    "id": "d",
+    "text": "8, fiindcă toate costurile reduse sunt nenegative",
+    "correct": false,
+    "explanation": "8 este suma modulelor. Costurile reduse nu pot fi toate nenegative dacă suma lor este negativă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 200
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0028",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Într-o rețea cu capacități și costuri întregi, toate capacitățile se înmulțesc cu 1000, iar costurile rămân la fel. Pentru care metodă limita de timp cunoscută **nu** crește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Drumuri minime succesive cu Bellman-Ford, $O(Fnm)$",
+    "correct": false,
+    "explanation": "$F$ este valoarea fluxului maxim, care se înmulțește și ea cu 1000."
+   },
+   {
+    "id": "b",
+    "text": "Drumuri minime succesive cu Dijkstra și potențiale",
+    "correct": false,
+    "explanation": "Limita $O((F+1)(n+m)\\log n)$ conține tot valoarea $F$. Potențialele ieftinesc o căutare, nu micșorează numărul de căutări garantat."
+   },
+   {
+    "id": "c",
+    "text": "Anularea ciclurilor negative, după un flux maxim",
+    "correct": false,
+    "explanation": "Limita $O((mUW+1)nm)$ conține capacitatea maximă $U$."
+   },
+   {
+    "id": "d",
+    "text": "Edmonds-Karp, dacă ne interesează doar valoarea maximă",
+    "correct": true,
+    "explanation": "Corect. $O(nm^2)$ depinde numai de numărul de vârfuri și de arce, nu și de capacități."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 171
+   },
+   {
+    "source": "F1",
+    "page": 203
+   },
+   {
+    "source": "C81",
+    "page": 88
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0029",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Rețeaua are costuri inițiale nenegative și capacități întregi, iar fluxul maxim de cost minim se află cu Dijkstra și potențiale, pornind de la $p = 0$. Selectează toate afirmațiile corecte.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Toate drumurile de la $s$ la $t$ își schimbă costul cu aceeași cantitate",
+    "correct": true,
+    "explanation": "Corect. $\\hat{c}(P) = c(P) + p(s) - p(t)$, iar termenul adăugat nu depinde de drum, deci ordinea drumurilor se păstrează."
+   },
+   {
+    "id": "b",
+    "text": "Este nevoie de un Bellman-Ford la început, pentru potențialele inițiale",
+    "correct": false,
+    "explanation": "Cu $p = 0$ costurile reduse sunt chiar costurile inițiale, deja nenegative. Bellman-Ford inițial este necesar doar dacă există costuri negative."
+   },
+   {
+    "id": "c",
+    "text": "Costul adăugat la total se calculează din costurile reale",
+    "correct": true,
+    "explanation": "Corect. Costurile reduse servesc doar la căutarea drumului; se plătește costul real al arcelor."
+   },
+   {
+    "id": "d",
+    "text": "Numărul de revizuiri este sigur mai mic decât cu Bellman-Ford",
+    "correct": false,
+    "explanation": "Se câștigă timp la fiecare căutare, nu neapărat la numărul lor: ambele metode aleg drumuri de același cost."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 89
+   },
+   {
+    "source": "F1",
+    "page": 108
+   },
+   {
+    "source": "F1",
+    "page": 171
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0030",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pe $k$ mașini identice alegem lucrări cu profit total maxim. Momentele de timp sunt vârfuri, între momente consecutive există arce de capacitate $k$ și cost 0, iar fiecare lucrare este un arc de capacitate 1 de la începutul la sfârșitul ei. Un student pune pe acest arc costul $+$profit, cu profituri strict pozitive, și caută fluxul de cost minim de valoare $k$. Ce soluție obține?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lucrările cu profit total maxim, ca și în modelul corect",
+    "correct": false,
+    "explanation": "Algoritmul minimizează, deci costul $+$profit îl face să evite lucrările, nu să le aleagă."
+   },
+   {
+    "id": "b",
+    "text": "Nicio lucrare, cu costul 0",
+    "correct": true,
+    "explanation": "Corect. Toate cele $k$ unități pot merge pe arcele de timp liber, cu costul 0, iar orice lucrare ar mări costul. Trebuie pus $-$profit."
+   },
+   {
+    "id": "c",
+    "text": "Lucrările cele mai puțin profitabile, câte una pe mașină",
+    "correct": false,
+    "explanation": "Nimic nu obligă o unitate de flux să treacă printr-o lucrare: există mereu timpul liber, mai ieftin."
+   },
+   {
+    "id": "d",
+    "text": "Niciun rezultat, deoarece fluxul de valoare $k$ nu există",
+    "correct": false,
+    "explanation": "Arcele de timp liber au capacitatea $k$, deci fluxul de valoare $k$ există mereu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 264
+   },
+   {
+    "source": "F1",
+    "page": 258
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0031",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "$k$ călători străbat o grilă, iar premiul din fiecare celulă poate fi luat **o singură dată**, oricâți călători trec prin ea. Celula $v$ se desparte în $v_{in}$ și $v_{out}$. Un student pune între ele un singur arc, cu capacitatea $k$ și costul $-$premiu. Ce greșește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Premiul este numărat pentru fiecare călător care trece prin celulă",
+    "correct": true,
+    "explanation": "Corect. Fiecare unitate de pe arc aduce premiul. Trebuie două arce paralele: unul cu capacitatea 1 și costul $-$premiu, altul cu capacitatea $k - 1$ și costul 0."
+   },
+   {
+    "id": "b",
+    "text": "Prin celulă poate trece un singur călător",
+    "correct": false,
+    "explanation": "Capacitatea arcului este $k$, deci pot trece toți. Limita de un călător ar apărea cu capacitatea 1."
+   },
+   {
+    "id": "c",
+    "text": "Costul trebuie să fie $+$premiu, pentru că vrem maximul",
+    "correct": false,
+    "explanation": "Fluxul de cost minim minimizează, deci pentru maximizare semnul minus este corect."
+   },
+   {
+    "id": "d",
+    "text": "Celula nu trebuia despărțită, premiul se pune pe arcele de mutare",
+    "correct": false,
+    "explanation": "Despărțirea este bună. Pe arcele de mutare nu s-ar putea limita premiul la o singură luare, pentru că într-o celulă se poate intra din două părți."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 275
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0032",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Vrem să acoperim toate vârfurile grafului aciclic de mai jos cu un număr minim de drumuri care nu au vârfuri comune. Un drum poate avea și un singur vârf. Câte drumuri sunt necesare?\n```graf\n1(0,1) 2(1.6,0) 3(1.6,2) 4(3.2,1) 5(4.8,0) 6(4.8,2) 1>2 1>3 2>4 3>4 4>5 4>6\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Un singur drum ar trebui să treacă prin toate vârfurile, dar între 2 și 3 nu există drum în niciun sens."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Drumurile 1, 2, 4, 5 și 1, 3, 4, 6 acoperă tot, dar au în comun vârfurile 1 și 4, ceea ce nu este permis."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Din 1 și din 4 poate continua câte un singur drum, iar în 4 poate intra unul singur, deci se pot alege cel mult 3 arce: $6 - 3 = 3$ drumuri. De exemplu: 1, 2, 4, 5, apoi 3, apoi 6."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Se poate mai bine: cu arcele 12, 24 și 45 se lipesc patru vârfuri într-un drum și rămân doar 3 și 6."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 287
+   },
+   {
+    "source": "F1",
+    "page": 293
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0033",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Etichetele sunt costuri. Care este costul unui **cuplaj maxim de cost minim** (întâi număr maxim de muchii, apoi cost minim)?\n```graf\na(0,0) b(0,1.6) x(2.6,0) y(2.6,1.6) a-x:1 a-y:5 b-x:4\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Muchia $ax$ singură este cea mai ieftină, dar formează un cuplaj cu o singură muchie. Există unul cu două."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Muchia $ay$ singură nu este cuplaj maxim, iar $ax$ și $bx$, cu suma tot 5, au capătul $x$ în comun."
+   },
+   {
+    "id": "c",
+    "text": "10",
+    "correct": false,
+    "explanation": "Este suma tuturor muchiilor, dar ele au capete comune, deci nu formează un cuplaj."
+   },
+   {
+    "id": "d",
+    "text": "9",
+    "correct": true,
+    "explanation": "Corect. Singurul cuplaj cu două muchii este $\\{ay, bx\\}$, cu costul $5 + 4 = 9$. Cardinalul are prioritate față de cost."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 213
+   },
+   {
+    "source": "F1",
+    "page": 219
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0034",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "cost-minim",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Depozitele D1 și D2 au 4, respectiv 3 unități; magazinele M1 și M2 cer 5, respectiv 2 unități. Costul transportului unei unități:\n\n| | M1 | M2 |\n|---|---|---|\n| D1 | 1 | 3 |\n| D2 | 2 | 9 |\n\nCare este costul minim pentru a satisface toate cererile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "24",
+    "correct": false,
+    "explanation": "Se obține lacom: D1 trimite tot la M1, cu costul 1, iar D2 rămâne cu ruta scumpă spre M2: $4 + 2 + 18$."
+   },
+   {
+    "id": "b",
+    "text": "14",
+    "correct": true,
+    "explanation": "Corect. D1 trimite 2 la M2 și 2 la M1, iar D2 trimite 3 la M1: $6 + 2 + 6 = 14$."
+   },
+   {
+    "id": "c",
+    "text": "11",
+    "correct": false,
+    "explanation": "Se obține luând pentru fiecare magazin depozitul cel mai ieftin: $5 \\cdot 1 + 2 \\cdot 3$. D1 ar trebui să trimită 7 unități, dar are 4."
+   },
+   {
+    "id": "d",
+    "text": "19",
+    "correct": false,
+    "explanation": "Se obține dacă D1 trimite o singură unitate la M2: $3 + 3 + 4 + 9$. Mutarea încă unei unități mai scade costul cu 5."
+   }
+  ],
+  "refs": [
+   {
+    "source": "F1",
+    "page": 227
+   },
+   {
+    "source": "F1",
+    "page": 234
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0035",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O hartă este modelată ca rețea: arcele sunt poduri, iar capacitatea unui arc este costul dărâmării podului. Tăietura minimă dă costul minim pentru a separa $s$ de $t$. Ce schimbăm dacă vrem **numărul minim de poduri** dărâmate, indiferent de cost?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Punem capacitatea 1 pe fiecare arc",
+    "correct": true,
+    "explanation": "Corect. Capacitatea unei tăieturi devine numărul arcelor ei directe, deci tăietura minimă are cele mai puține poduri."
+   },
+   {
+    "id": "b",
+    "text": "Nu schimbăm nimic, numărăm arcele tăieturii minime găsite",
+    "correct": false,
+    "explanation": "O tăietură ieftină poate avea multe poduri ieftine, în timp ce alta are unul singur, dar scump."
+   },
+   {
+    "id": "c",
+    "text": "Punem capacitatea $\\infty$ pe fiecare arc",
+    "correct": false,
+    "explanation": "Atunci orice tăietură care are arce directe ar avea capacitate infinită și nu le-am mai putea compara."
+   },
+   {
+    "id": "d",
+    "text": "Căutăm drumul cu număr minim de arce de la $s$ la $t$",
+    "correct": false,
+    "explanation": "Un drum scurt arată cum ajungem în $t$, nu ce trebuie distrus ca să nu mai ajungem."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0036",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Profiturile a patru activități sunt $p_1 = 7$, $p_2 = -8$, $p_3 = -4$, $p_4 = 6$. Activitatea 1 depinde de 2 și de 3, iar activitatea 4 depinde de 3. Care este profitul maxim al unei mulțimi realizabile, adică una care conține și toate activitățile de care depind cele alese?",
+  "options": [
+   {
+    "id": "a",
+    "text": "13",
+    "correct": false,
+    "explanation": "Este suma profiturilor pozitive. Activitățile 1 și 4 nu pot fi alese fără cele de care depind."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "Se obține alegând toate activitățile. Fără 1 și 2 pierdem 7, dar economisim 8."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": true,
+    "explanation": "Corect. $\\{3, 4\\}$ este realizabilă și are profitul $6 - 4 = 2$. Adăugarea activităților 1 și 2 ar aduce $7 - 8 = -1$."
+   },
+   {
+    "id": "d",
+    "text": "11",
+    "correct": false,
+    "explanation": "Este capacitatea tăieturii minime. Profitul este suma profiturilor pozitive minus ea: $13 - 11 = 2$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 22
+   },
+   {
+    "source": "C93",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0037",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La selecția proiectelor, activitatea $i$ depinde de $j$, iar în rețea se pune arcul $ij$ cu capacitate $\\infty$. Un student pune, din greșeală, arcele invers, $ji$. Ce restricție impune, de fapt, rețeaua lui asupra mulțimii alese $A = X - \\{s\\}$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dacă $i$ este ales, atunci și $j$ este ales",
+    "correct": false,
+    "explanation": "Aceasta este restricția corectă, dată de arcul $ij$. Arcul invers nu o impune."
+   },
+   {
+    "id": "b",
+    "text": "Dacă $j$ este ales, atunci și $i$ este ales",
+    "correct": true,
+    "explanation": "Corect. Un arc $\\infty$ nu poate pleca din $X$ spre $Y$, deci dacă $j$ este în $X$, și $i$ trebuie să fie în $X$."
+   },
+   {
+    "id": "c",
+    "text": "$i$ și $j$ nu pot fi alese împreună",
+    "correct": false,
+    "explanation": "Dacă ambele sunt în $X$, arcul dintre ele nu este tăiat, deci alegerea lor împreună este permisă."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna, pentru că arcele care intră în $X$ nu se numără",
+    "correct": false,
+    "explanation": "Nu se numără când $i$ este în $X$ și $j$ nu. În cazul opus, arcul $ji$ iese din $X$ și face tăietura infinită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 19
+   },
+   {
+    "source": "C93",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0038",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "La selecția proiectelor, în program trebuie un număr întreg $M$ în loc de $\\infty$ pe arcele de dependență. Profiturile sunt întregi. Care alegere garantează, pentru **orice** date, că tăietura minimă nu conține arce de dependență?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$M$ = cel mai mare $|p_i|$, plus 1",
+    "correct": false,
+    "explanation": "Cinci activități de profit 9 depind de $b$, $b$ de $d$, iar $d$ de patru activități de cost 9. Cu $M = 10$, este mai ieftin să tai arcul $bd$ decât să plătești costul 36."
+   },
+   {
+    "id": "b",
+    "text": "$M$ = numărul activităților, plus 1",
+    "correct": false,
+    "explanation": "Numărul activităților nu are legătură cu mărimea profiturilor. Dacă o activitate de profit 1000 depinde de una de cost 900, un arc de capacitate 3 este tăiat imediat."
+   },
+   {
+    "id": "c",
+    "text": "$M$ = numărul dependențelor, plus 1",
+    "correct": false,
+    "explanation": "Capacitatea trebuie comparată cu profiturile, nu cu numărul de arce."
+   },
+   {
+    "id": "d",
+    "text": "$M$ = suma profiturilor pozitive, plus 1",
+    "correct": true,
+    "explanation": "Corect. Tăietura cu $X = \\{s\\}$ are drept capacitate exact suma profiturilor pozitive, deci orice tăietură care conține un arc $M$ este mai scumpă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 19
+   },
+   {
+    "source": "C93",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0039",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În rețeaua pentru selecția proiectelor, o tăietură finită are $X = A \\cup \\{s\\}$, unde $A$ sunt activitățile alese. Ce înseamnă că arcul $s \\to i$ este în tăietură?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Activitatea $i$ a fost aleasă, iar noi câștigăm $p_i$",
+    "correct": false,
+    "explanation": "Dacă $i$ este ales, atunci $i$ este în $X$, împreună cu $s$, și arcul $s \\to i$ nu este tăiat."
+   },
+   {
+    "id": "b",
+    "text": "Activitatea $i$ nu a fost aleasă, deci pierdem câștigul $p_i$",
+    "correct": true,
+    "explanation": "Corect. $s$ este în $X$, iar $i$ în $Y$. Capacitatea arcului, $p_i \\ge 0$, este exact câștigul la care renunțăm."
+   },
+   {
+    "id": "c",
+    "text": "Activitatea $i$ a fost aleasă și are un cost, $|p_i|$",
+    "correct": false,
+    "explanation": "Costurile activităților alese apar pe arcele $i \\to t$, nu pe cele care pleacă din $s$."
+   },
+   {
+    "id": "d",
+    "text": "O dependență a activității $i$ nu este respectată",
+    "correct": false,
+    "explanation": "Dependențele încălcate ar tăia arce de capacitate $\\infty$ dintre activități, iar tăietura nu ar mai fi finită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 11
+   },
+   {
+    "source": "C93",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c13-0040",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În rețeaua asociată selecției proiectelor există activități cu profit strict pozitiv, iar fluxul maxim saturează **toate** arcele care ies din $s$. Ce rezultă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Profitul maxim este 0, deci nu poți câștiga nimic",
+    "correct": true,
+    "explanation": "Corect. Tăietura minimă are capacitatea egală cu suma profiturilor pozitive, deci profitul maxim este diferența lor, 0. Îl obții, de exemplu, fără nicio activitate."
+   },
+   {
+    "id": "b",
+    "text": "Profitul maxim este suma profiturilor pozitive",
+    "correct": false,
+    "explanation": "Aceasta ar cere ca tăietura minimă să aibă capacitatea 0. Aici ea este cât se poate de mare."
+   },
+   {
+    "id": "c",
+    "text": "Orice mulțime realizabilă și nevidă are profit strict negativ",
+    "correct": false,
+    "explanation": "Pot exista și mulțimi nevide de profit 0, de exemplu o activitate de profit 5 care depinde de una de cost 5."
+   },
+   {
+    "id": "d",
+    "text": "Toate activitățile cu profit pozitiv trebuie alese",
+    "correct": false,
+    "explanation": "Saturarea arcelor din $s$ arată că $X = \\{s\\}$ este o tăietură minimă, adică putem să nu alegem nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 22
+   },
+   {
+    "source": "C93",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0041",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "La segmentarea imaginilor, doi pixeli vecini $i$ și $j$ au penalizarea $p_{ij} = 5$, iar în rețea se pun arcele $ij$ și $ji$, ambele cu capacitatea 5. Tăietura pune $i$ în prim-plan ($X$) și $j$ în fundal ($Y$). Cu cât contribuie aceste două arce la capacitatea tăieturii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "10, pentru că ambele arce leagă $X$ de $Y$",
+    "correct": false,
+    "explanation": "Arcul $ji$ merge de la $Y$ la $X$. Capacitatea unei tăieturi numără doar arcele care ies din $X$."
+   },
+   {
+    "id": "b",
+    "text": "0, pentru că cele două arce se anulează reciproc",
+    "correct": false,
+    "explanation": "Se pot anula fluxurile pe arce opuse, nu capacitățile dintr-o tăietură."
+   },
+   {
+    "id": "c",
+    "text": "5, pentru că se numără doar arcul $ij$",
+    "correct": true,
+    "explanation": "Corect. $ij$ iese din $X$, iar $ji$ intră în $X$. Penalizarea se plătește exact o dată, oricare dintre pixeli ar fi în prim-plan."
+   },
+   {
+    "id": "d",
+    "text": "2,5, câte jumătate din penalizare pentru fiecare arc",
+    "correct": false,
+    "explanation": "Capacitatea se adună întreagă pentru arcele directe și deloc pentru cele inverse."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 43
+   },
+   {
+    "source": "C93",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0042",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O imagine are doi pixeli vecini. Scorurile pentru prim-plan sunt $f_1 = 8$, $f_2 = 3$, iar pentru fundal $b_1 = 2$, $b_2 = 5$. Penalizarea de separare este $p$. Maximizăm suma scorurilor alese minus penalizarea plătită. Pentru ce valori $p \\ge 0$ singura soluție optimă este să punem **ambii** pixeli în prim-plan?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$p > 2$",
+    "correct": true,
+    "explanation": "Corect. Ambii în prim-plan dau $8 + 3 = 11$, iar separarea cea mai bună, 1 în prim-plan și 2 în fundal, dă $13 - p$. Ambii în fundal dau doar 7."
+   },
+   {
+    "id": "b",
+    "text": "$p > 6$",
+    "correct": false,
+    "explanation": "6 este câștigul pixelului 1 dacă trece din fundal în prim-plan. Alegerea se dă însă la pixelul 2, care preferă fundalul cu 2."
+   },
+   {
+    "id": "c",
+    "text": "$p > 13$",
+    "correct": false,
+    "explanation": "13 este suma maximă fără penalizare. Separarea nu trebuie să ajungă la 0, ci doar sub 11."
+   },
+   {
+    "id": "d",
+    "text": "Pentru niciun $p$, pentru că pixelul 2 preferă fundalul",
+    "correct": false,
+    "explanation": "Pixelul 2 câștigă doar 2 în fundal. O penalizare mai mare îl face să rămână lângă pixelul 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 38
+   },
+   {
+    "source": "C93",
+    "page": 48
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0043",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La segmentarea imaginilor, modelul corect are $c(s, i) = f_i$, $c(i, t) = b_i$, iar prim-planul este $X - \\{s\\}$, unde $(X, Y)$ este tăietura minimă. Un student inversează capacitățile: $c(s, i) = b_i$ și $c(i, t) = f_i$. Cum mai poate obține segmentarea optimă din tăietura lui minimă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu mai poate, pentru că tăietura minimă are altă capacitate",
+    "correct": false,
+    "explanation": "Capacitatea minimă este aceeași: rețeaua lui este cea corectă, cu rolurile lui $s$ și $t$ schimbate."
+   },
+   {
+    "id": "b",
+    "text": "Ia tot $X - \\{s\\}$ ca prim-plan, pentru că rețeaua este simetrică",
+    "correct": false,
+    "explanation": "Un pixel din $X$ taie acum arcul $i \\to t$, de capacitate $f_i$, deci pierde scorul de prim-plan. El a fost pus în fundal."
+   },
+   {
+    "id": "c",
+    "text": "Ia ca prim-plan pixelii cu arcul $s \\to i$ nesaturat",
+    "correct": false,
+    "explanation": "Saturarea unui singur arc nu arată de ce parte a tăieturii este pixelul."
+   },
+   {
+    "id": "d",
+    "text": "Ia ca prim-plan mulțimea $Y - \\{t\\}$",
+    "correct": true,
+    "explanation": "Corect. Un pixel din $Y$ taie arcul $s \\to i$, de capacitate $b_i$, adică pierde scorul de fundal, exact ca un pixel de prim-plan. Penalizările sunt simetrice."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 43
+   },
+   {
+    "source": "C93",
+    "page": 48
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c13-0044",
+  "subject": "af",
+  "chapter": "13",
+  "topic": "aplicatii-taietura",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "La segmentarea unei imagini, suma tuturor scorurilor de prim-plan și de fundal este $\\sum_i (f_i + b_i) = 40$. Fluxul maxim în rețeaua asociată are valoarea 13. Care este valoarea maximă a măsurii $q(F, B)$, adică suma scorurilor alese minus penalizările plătite?",
+  "options": [
+   {
+    "id": "a",
+    "text": "13",
+    "correct": false,
+    "explanation": "Este minimul pierderilor $r(F, B)$: scorurile nealese plus penalizările, nu maximul lui $q$."
+   },
+   {
+    "id": "b",
+    "text": "27",
+    "correct": true,
+    "explanation": "Corect. $q = \\sum_i (f_i + b_i) - r$, iar minimul lui $r$ este capacitatea tăieturii minime, egală cu fluxul maxim: $40 - 13 = 27$."
+   },
+   {
+    "id": "c",
+    "text": "40",
+    "correct": false,
+    "explanation": "S-ar obține doar dacă nu s-ar pierde nimic. Fiecare pixel pierde însă unul dintre cele două scoruri ale lui."
+   },
+   {
+    "id": "d",
+    "text": "53",
+    "correct": false,
+    "explanation": "Pierderile se scad din suma totală, nu se adună la ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C93",
+    "page": 40
+   },
+   {
+    "source": "C93",
+    "page": 48
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]
