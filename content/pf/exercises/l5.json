@@ -1,0 +1,568 @@
+[
+ {
+  "id": "pf-l5-1",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Suma pătratelor elementelor impare",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Calculează suma pătratelor elementelor impare, cu `map`, `filter` și `fold`.",
+  "concepts": [
+   "06",
+   "05",
+   "04"
+  ],
+  "hints": [
+   "Trei etape, trei funcții."
+  ],
+  "approach": "Alegi, transformi, agregi.",
+  "steps": [
+   {
+    "text": "`filter odd`, apoi `map (^2)`, apoi `foldr (+) 0`",
+    "why": "Fiecare etapă primește lista produsă de cea dinainte."
+   },
+   {
+    "text": "Le legi cu `.`, citite de la dreapta.",
+    "why": "Compunerea evită numele intermediare."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "sumaPatrate"
+  },
+  "result": "35 pentru `[1..5]`.",
+  "check": "1 + 9 + 25 = 35.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-2",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Toate elementele sunt True",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Verifică dacă toate elementele unei liste sunt `True`, folosind `foldr`.",
+  "concepts": [
+   "06",
+   "11"
+  ],
+  "hints": [
+   "Care e elementul neutru pentru `&&`?"
+  ],
+  "approach": "Agregare cu `&&`.",
+  "steps": [
+   {
+    "text": "`foldr (&&) True`",
+    "why": "`True && x` este `x`. Cu `False` ca valoare inițială, rezultatul ar fi mereu `False`."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "toateTrue"
+  },
+  "result": "`toateTrue [True,False]` este `False`.",
+  "check": "Pentru lista vidă rezultatul este `True`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-3",
+  "group": "l5",
+  "chapter": "06",
+  "title": "allVerifies",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Verifică dacă toate elementele unei liste de întregi satisfac o proprietate dată ca parametru.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Combină proprietatea cu exercițiul 2."
+  ],
+  "approach": "Aplici predicatul în funcția de agregare.",
+  "steps": [
+   {
+    "text": "`\\x acc -> p x && acc`",
+    "why": "`acc` spune dacă restul listei respectă proprietatea."
+   },
+   {
+    "text": "Valoarea inițială `True`",
+    "why": "Lista vidă nu are niciun element care să încalce regula."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "allVerifies"
+  },
+  "result": "`allVerifies even [2,3]` este `False`.",
+  "check": "Echivalent cu `foldr (&&) True . map p`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-4",
+  "group": "l5",
+  "chapter": "06",
+  "title": "anyVerifies",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Verifică dacă există un element care satisface o proprietate dată.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ce se schimbă față de `allVerifies`?"
+  ],
+  "approach": "Agregare cu `||`.",
+  "steps": [
+   {
+    "text": "`\\x acc -> p x || acc`, cu valoarea inițială `False`",
+    "why": "`False` este elementul neutru pentru `||`."
+   },
+   {
+    "text": "Funcționează și pe unele liste infinite.",
+    "why": "`True || acc` nu mai evaluează `acc`."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "anyVerifies"
+  },
+  "result": "`anyVerifies even [1,2]` este `True`.",
+  "check": "`anyVerifies (> 10) [1..]` se termină cu `True`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-5",
+  "group": "l5",
+  "chapter": "06",
+  "title": "map și filter cu foldr",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Redefinește `map` și `filter` folosind `foldr`: `mapFoldr` și `filterFoldr`.",
+  "concepts": [
+   "06",
+   "05"
+  ],
+  "hints": [
+   "Rezultatul este o listă, deci valoarea inițială este `[]`."
+  ],
+  "approach": "`acc` este rezultatul deja calculat pentru coada listei.",
+  "steps": [
+   {
+    "text": "`\\x acc -> f x : acc`",
+    "why": "Pui elementul transformat în față."
+   },
+   {
+    "text": "`\\x acc -> if p x then x : acc else acc`",
+    "why": "Dacă nu trece testul, întorci restul neschimbat."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "mapfilter"
+  },
+  "result": "`filterFoldr odd [1..5]` este `[1,3,5]`.",
+  "check": "`take 2 (mapFoldr (+1) [1..])` este `[2,3]`, deci merge și pe liste infinite.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-6",
+  "group": "l5",
+  "chapter": "06",
+  "title": "listToInt",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Folosind `foldl`, transformă o listă de cifre în numărul corespunzător: `listToInt [2,3,4,5] = 2345`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Cum adaugi o cifră la dreapta unui număr?"
+  ],
+  "approach": "Acumulatorul este numărul format până acum.",
+  "steps": [
+   {
+    "text": "`\\acc c -> acc * 10 + c`",
+    "why": "Mută cifrele existente cu o poziție și adaugă cifra nouă."
+   },
+   {
+    "text": "Pornești de la 0, cu `foldl`.",
+    "why": "Cifrele trebuie citite de la stânga; la `foldl`, acumulatorul este primul argument."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "listToInt"
+  },
+  "result": "`listToInt [2,3,4,5]` este 2345.",
+  "check": "0, 2, 23, 234, 2345.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-7a",
+  "group": "l5",
+  "chapter": "06",
+  "title": "rmChar",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Elimină toate aparițiile unui caracter dintr-un șir.",
+  "concepts": [
+   "06",
+   "05"
+  ],
+  "hints": [
+   "Ce păstrezi?"
+  ],
+  "approach": "`filter` cu condiția inversă.",
+  "steps": [
+   {
+    "text": "`filter (/= c)`",
+    "why": "Păstrezi caracterele diferite de c."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "rmChar"
+  },
+  "result": "`rmChar 'o' \"fotbal\"` este `\"ftbal\"`.",
+  "check": "Verificat cu GHC.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-7b",
+  "group": "l5",
+  "chapter": "06",
+  "title": "rmCharsRec",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Scrie o funcție recursivă care elimină din al doilea argument toate caracterele din primul, folosind `rmChar`.",
+  "concepts": [
+   "06",
+   "02"
+  ],
+  "hints": [
+   "Recursivitate după primul argument."
+  ],
+  "approach": "Elimini câte un caracter pe rând.",
+  "steps": [
+   {
+    "text": "Fără caractere de eliminat, întorci șirul.",
+    "why": "Cazul de bază acoperă și apelul cu primul argument vid."
+   },
+   {
+    "text": "`rmCharsRec cs (rmChar c s)`",
+    "why": "Ștergi c, apoi continui cu restul caracterelor."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "rmCharsRec"
+  },
+  "result": "``rmCharsRec ['a'..'l'] \"fotbal\"`` este `\"ot\"`.",
+  "check": "Exemplul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-7c",
+  "group": "l5",
+  "chapter": "06",
+  "title": "rmCharsFold",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Scrie o funcție echivalentă cu `rmCharsRec`, cu `rmChar` și `foldr`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Compară tipul lui `rmChar` cu ce cere `foldr`."
+  ],
+  "approach": "Pliezi peste caracterele de eliminat; acumulatorul este șirul.",
+  "steps": [
+   {
+    "text": "`rmChar :: Char -> String -> String`",
+    "why": "Are exact forma `a -> b -> b`, deci intră direct în `foldr`."
+   },
+   {
+    "text": "Valoarea inițială este șirul `s`.",
+    "why": "De la el începi să ștergi."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "rmCharsFold"
+  },
+  "result": "``rmCharsFold ['a'..'l'] \"fotbal\"`` este `\"ot\"`.",
+  "check": "Același rezultat ca varianta recursivă.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-8",
+  "group": "l5",
+  "chapter": "06",
+  "title": "myReverse",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Inversează o listă de întregi, cu fold.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Încearcă `foldl` și `:`."
+  ],
+  "approach": "Fiecare element nou ajunge în față.",
+  "steps": [
+   {
+    "text": "`foldl (\\acc x -> x : acc) []`",
+    "why": "După 1, 2, 3 acumulatorul este `[1]`, `[2,1]`, `[3,2,1]`."
+   },
+   {
+    "text": "Varianta cu `foldr` și `acc ++ [x]` este corectă, dar mai lentă.",
+    "why": "`++` parcurge de fiecare dată lista din stânga."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "myReverse"
+  },
+  "result": "`[3,2,1]` pentru `[1,2,3]`.",
+  "check": "Verificat cu GHC.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-9",
+  "group": "l5",
+  "chapter": "06",
+  "title": "myElem",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Verifică apartenența unui întreg la o listă.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Este un caz de „există”."
+  ],
+  "approach": "`anyVerifies` cu predicatul `== y`.",
+  "steps": [
+   {
+    "text": "`\\x acc -> x == y || acc`",
+    "why": "Rezultatul devine `True` la prima potrivire."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "myElem"
+  },
+  "result": "`myElem 3 [1,2,3]` este `True`.",
+  "check": "`myElem 4 [1,2,3]` este `False`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-10",
+  "group": "l5",
+  "chapter": "06",
+  "title": "myUnzip",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Transformă o listă de perechi într-o pereche de liste.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Acumulatorul poate fi o pereche."
+  ],
+  "approach": "Construiești ambele liste în aceeași parcurgere.",
+  "steps": [
+   {
+    "text": "Valoarea inițială: `([], [])`",
+    "why": "Rezultatul pentru lista vidă."
+   },
+   {
+    "text": "`\\(x, y) (xs, ys) -> (x : xs, y : ys)`",
+    "why": "Desfaci și perechea curentă, și acumulatorul, cu șabloane în lambda."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "myUnzip"
+  },
+  "result": "`myUnzip [(1,'a'),(2,'b')]` este `([1,2],\"ab\")`.",
+  "check": "Este inversa lui `zip` pentru liste de aceeași lungime.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-11",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Reuniunea",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Întoarce reuniunea a două liste de întregi.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ce faci cu elementele repetate?"
+  ],
+  "approach": "Lipești listele și păstrezi fiecare valoare o singură dată.",
+  "steps": [
+   {
+    "text": "Pliezi peste `xs ++ ys`.",
+    "why": "Conține toți candidații."
+   },
+   {
+    "text": "Adaugi x doar dacă nu e deja în acumulator.",
+    "why": "Așa rezultatul este o mulțime."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "union"
+  },
+  "result": "`union [1,2,2] [2,3]` este `[1,2,3]`.",
+  "check": "Fără duplicate.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-12",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Intersecția",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Întoarce intersecția a două liste de întregi.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Un element trebuie să fie în ambele liste."
+  ],
+  "approach": "Pliezi peste prima listă și verifici apartenența la a doua.",
+  "steps": [
+   {
+    "text": "Condiția: `myElem x ys && not (myElem x acc)`",
+    "why": "Prima parte dă intersecția, a doua elimină repetările."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "intersect"
+  },
+  "result": "`intersect [1,2,2,3] [2,3,4]` este `[2,3]`.",
+  "check": "Verificat cu GHC.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-13",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Permutări cu fold",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Întoarce toate permutările unei liste de întregi, fără recursivitate sau selecție.",
+  "concepts": [
+   "06",
+   "05"
+  ],
+  "hints": [
+   "Dacă ai permutările cozii, unde poți pune primul element?"
+  ],
+  "approach": "Inserezi elementul curent pe fiecare poziție, în fiecare permutare a restului.",
+  "steps": [
+   {
+    "text": "`insereaza x ys` dă `length ys + 1` liste.",
+    "why": "Sunt atâtea locuri: înainte, între elemente și la final."
+   },
+   {
+    "text": "`concat (map (insereaza x) ps)`",
+    "why": "Aduni rezultatele pentru toate permutările."
+   },
+   {
+    "text": "Valoarea inițială este `[[]]`.",
+    "why": "Lista vidă are o singură permutare."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "permutations"
+  },
+  "result": "24 de permutări pentru `[1..4]`.",
+  "check": "Lista completă pentru `[1,2,3]`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l5-14",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Algoritmul lui Prim",
+  "extra": true,
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Implementează algoritmul lui Prim. Nodurile sunt întregi, iar costurile sunt date printr-o funcție. Folosește fold pentru a actualiza distanțele și `infinity` pentru costuri infinite.",
+  "concepts": [
+   "06",
+   "04"
+  ],
+  "hints": [
+   "Starea: distanța până la arbore, nodurile rămase, muchiile alese.",
+   "Distanța poate fi o funcție pe care o „actualizezi” construind alta."
+  ],
+  "approach": "Fiecare pas al lui `foldl` adaugă un nod în arbore.",
+  "steps": [
+   {
+    "text": "`dist v` este o pereche (cost, capătul din arbore).",
+    "why": "Când alegi nodul, știi și muchia."
+   },
+   {
+    "text": "Alegi din `ramase` nodul cu `dist` minimă.",
+    "why": "Aceasta este regula lacomă a lui Prim."
+   },
+   {
+    "text": "Noua funcție: `\\v -> min (dist v) (cost u v, u)`",
+    "why": "Nodul nou u poate oferi o legătură mai ieftină. Perechile se compară întâi după cost."
+   },
+   {
+    "text": "Repeți de câte ori sunt noduri rămase.",
+    "why": "Pliezi peste `rest` doar ca numărător de pași."
+   }
+  ],
+  "code": {
+   "file": "lab5.hs",
+   "region": "prim"
+  },
+  "result": "Pentru graful de test: muchiile 1-2 (1), 2-3 (2), 3-4 (3).",
+  "check": "Cost total 6. Dacă graful nu este conex, apar muchii cu cost `Infinity`.",
+  "status": "verificat"
+ }
+]

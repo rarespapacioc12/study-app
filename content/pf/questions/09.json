@@ -1,0 +1,336 @@
+[
+ {
+  "id": "pf-c09-0001",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `fmap (*2) (Just 200)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just 400`",
+    "correct": true,
+    "explanation": "Corect. Funcția se aplică pe valoarea din interior, iar structura rămâne."
+   },
+   {
+    "id": "b",
+    "text": "`400`",
+    "correct": false,
+    "explanation": "`fmap` nu scoate valoarea din `Just`."
+   },
+   {
+    "id": "c",
+    "text": "`Just 200`",
+    "correct": false,
+    "explanation": "Funcția se aplică; ar rămâne neschimbat doar cu `id`."
+   },
+   {
+    "id": "d",
+    "text": "`Nothing`",
+    "correct": false,
+    "explanation": "`fmap` nu schimbă constructorul: `Just` rămâne `Just`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0002",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce este `<$>`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Aplicarea unei funcții împachetate",
+    "correct": false,
+    "explanation": "Aceasta este `<*>`."
+   },
+   {
+    "id": "b",
+    "text": "Compunerea a două funcții",
+    "correct": false,
+    "explanation": "Compunerea este `.`; pentru funcții coincide cu `fmap`, dar `<$>` este mai general."
+   },
+   {
+    "id": "c",
+    "text": "Aplicarea obișnuită, cu precedență mică",
+    "correct": false,
+    "explanation": "Acesta este `$`, care lucrează fără structură în jur."
+   },
+   {
+    "id": "d",
+    "text": "`fmap` scris ca operator infix",
+    "correct": true,
+    "explanation": "Corect. `f <$> x` înseamnă `fmap f x`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0003",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(fmap (+1) (Left 3), fmap (+1) (Right 3))`, cu tipurile `Either Int Int`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Left 4,Right 3)`",
+    "correct": false,
+    "explanation": "Este invers: `Right` se transformă, `Left` rămâne."
+   },
+   {
+    "id": "b",
+    "text": "`(Right 4,Right 4)`",
+    "correct": false,
+    "explanation": "`fmap` nu schimbă niciodată constructorul."
+   },
+   {
+    "id": "c",
+    "text": "`(Left 3,Right 4)`",
+    "correct": true,
+    "explanation": "Corect. `fmap` transformă doar ultimul parametru de tip, adică valoarea din `Right`."
+   },
+   {
+    "id": "d",
+    "text": "`(Left 4,Right 4)`",
+    "correct": false,
+    "explanation": "`Left` ține primul parametru, fixat în instanța `Functor (Either e)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0004",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `fmap (*2) (+100) 4`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: `(+100)` nu este o structură",
+    "correct": false,
+    "explanation": "Funcțiile cu sursa fixată sunt functori, cu instanța pentru `(->) t`."
+   },
+   {
+    "id": "b",
+    "text": "208",
+    "correct": true,
+    "explanation": "Corect. Pentru funcții, `fmap f g` este `f . g`: întâi 4 + 100, apoi · 2."
+   },
+   {
+    "id": "c",
+    "text": "108",
+    "correct": false,
+    "explanation": "Ar rezulta aplicând funcțiile invers: 4 · 2 + 100."
+   },
+   {
+    "id": "d",
+    "text": "104",
+    "correct": false,
+    "explanation": "Este doar rezultatul lui `(+100) 4`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0005",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care este instanța corectă pentru `data Two a b = Two a b`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`instance Functor (Two a) where fmap f (Two x y) = Two x (f y)`",
+    "correct": true,
+    "explanation": "Corect. Se fixează `a`, iar `f` se aplică doar pe câmpul de tip `b`."
+   },
+   {
+    "id": "b",
+    "text": "`instance Functor Two where fmap f (Two x y) = Two x (f y)`",
+    "correct": false,
+    "explanation": "`Two` are doi parametri, iar `Functor` cere un constructor căruia îi lipsește unul singur."
+   },
+   {
+    "id": "c",
+    "text": "`instance Functor (Two a) where fmap f (Two x y) = Two (f x) (f y)`",
+    "correct": false,
+    "explanation": "`x` are tipul `a`, dar `f` acceptă doar valori de tip `b`."
+   },
+   {
+    "id": "d",
+    "text": "`instance Functor (Two a b) where fmap f (Two x y) = Two x (f y)`",
+    "correct": false,
+    "explanation": "`Two a b` este tip complet, nu mai are niciun parametru liber."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   },
+   {
+    "source": "C07",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0006",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Instanța compilează, dar nu este corectă. De ce?\n\n```haskell\ndata C a = Red a | Green a\ninstance Functor C where\n  fmap f (Red x)   = Green (f x)\n  fmap f (Green x) = Green (f x)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește un caz pentru constructorul `C`",
+    "correct": false,
+    "explanation": "`C` este constructor de tip; ambii constructori de date sunt acoperiți."
+   },
+   {
+    "id": "b",
+    "text": "Instanța trebuia scrisă pentru `C a`",
+    "correct": false,
+    "explanation": "`Functor` cere un constructor de tip cu un parametru liber, deci `C` este corect."
+   },
+   {
+    "id": "c",
+    "text": "`f` trebuia aplicată doar pe `Green`",
+    "correct": false,
+    "explanation": "Ambii constructori conțin un `a`, deci `f` trebuie aplicată în ambele cazuri."
+   },
+   {
+    "id": "d",
+    "text": "`fmap id (Red 5)` nu este `Red 5`",
+    "correct": true,
+    "explanation": "Corect. Legea identității cere `fmap id x == x`, iar aici se schimbă constructorul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 11
+   },
+   {
+    "source": "C07",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0007",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cum se completează instanța pentru `data TalkToMe a = Halt | Print String a | Read (String -> a)`?\n\n```haskell\nfmap f (Read g) = ???\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Read (f g)`",
+    "correct": false,
+    "explanation": "`f` primește un `a`, iar `g` este o funcție."
+   },
+   {
+    "id": "b",
+    "text": "`Read g`",
+    "correct": false,
+    "explanation": "Rezultatul trebuie să aibă tipul `TalkToMe b`, dar `g` produce `a`."
+   },
+   {
+    "id": "c",
+    "text": "`Read (f . g)`",
+    "correct": true,
+    "explanation": "Corect. Din `g :: String -> a` și `f :: a -> b` rezultă `String -> b`."
+   },
+   {
+    "id": "d",
+    "text": "`Read (g . f)`",
+    "correct": false,
+    "explanation": "Tipurile nu se potrivesc: `f` întoarce `b`, dar `g` cere `String`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   },
+   {
+    "source": "C07",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

@@ -1,0 +1,83 @@
+[
+ {
+  "id": "pf-l0-1",
+  "group": "l0",
+  "chapter": "01",
+  "title": "Expresii și tipuri în GHCi",
+  "source": {
+   "source": "L0",
+   "page": 2
+  },
+  "statement": "Testează în interpretor și explică rezultatele: `:t True`, `:t \"abc\"`, `:t 'a'`, `:t (&&)`, `:t even`, `:i Bool`, `:i even`, `even 3`, ``15 `div` 2``, `True || False`, `10 /= 5`, `length [1,2,3]`.",
+  "concepts": [
+   "01",
+   "02"
+  ],
+  "hints": [
+   "`:t` dă tipul, `:i` dă informații despre nume.",
+   "Un operator se pune între paranteze când îl folosești ca funcție."
+  ],
+  "approach": "Împarte lista în două: comenzi GHCi, care încep cu două puncte, și expresii, care se evaluează.",
+  "steps": [
+   {
+    "text": "`True :: Bool`, `'a' :: Char`, `\"abc\" :: String` (afișat `[Char]` în versiunile mai vechi).",
+    "why": "`String` este alt nume pentru `[Char]`."
+   },
+   {
+    "text": "`(&&) :: Bool -> Bool -> Bool` și `even :: Integral a => a -> Bool`.",
+    "why": "`even` merge pentru orice tip întreg, de aceea are constrângerea `Integral`."
+   },
+   {
+    "text": "`even 3` este `False`, iar ``15 `div` 2`` este 7.",
+    "why": "`div` este împărțire întreagă."
+   },
+   {
+    "text": "`True || False` și `10 /= 5` sunt `True`, iar `length [1,2,3]` este 3.",
+    "why": "`/=` înseamnă „diferit”."
+   }
+  ],
+  "code": {
+   "file": "lab1.hs",
+   "region": "lab0"
+  },
+  "result": "`False`, `7`, `True`, `True`, `3` pentru cele cinci expresii.",
+  "check": "Cele cinci expresii au fost rulate.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l0-2",
+  "group": "l0",
+  "chapter": "01",
+  "title": "Reîncărcarea unui fișier",
+  "source": {
+   "source": "L0",
+   "page": 2
+  },
+  "statement": "Creează un fișier `.hs` cu linia `x = 2` și încarcă-l. Adaugă `y = 3`, dar nu reîncărca. Ce dă `x + y`? Dar după `:r`?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "GHCi lucrează cu versiunea fișierului de la ultima încărcare."
+  ],
+  "approach": "Urmărește ce nume cunoaște GHCi la fiecare pas.",
+  "steps": [
+   {
+    "text": "După `:l`, GHCi cunoaște doar `x`.",
+    "why": "`:l` citește fișierul o singură dată."
+   },
+   {
+    "text": "`x + y` dă eroarea „Variable not in scope: y”.",
+    "why": "Fișierul s-a schimbat pe disc, dar modulul încărcat nu."
+   },
+   {
+    "text": "După `:r`, `x + y` este 5.",
+    "why": "`:r` recitește fișierul curent."
+   }
+  ],
+  "result": "Eroare înainte de `:r`, 5 după.",
+  "check": "Pas interactiv, bazat pe comportamentul descris al comenzii `:r`.",
+  "status": "neverificat",
+  "reason": "Cere editarea unui fișier în timpul unei sesiuni GHCi; nu a fost automatizat."
+ }
+]

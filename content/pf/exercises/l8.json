@@ -1,0 +1,284 @@
+[
+ {
+  "id": "pf-l8-11",
+  "group": "l8",
+  "chapter": "08",
+  "title": "Instanța Show pentru Expr",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Instanțiază `Show` pentru `Expr`, ca expresiile să fie afișate mai simplu.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Păstrează parantezele, ca ordinea operațiilor să fie clară."
+  ],
+  "approach": "O ecuație pentru fiecare constructor.",
+  "steps": [
+   {
+    "text": "`show (Const n) = show n`",
+    "why": "Aici ai nevoie de `show`, fiindcă n este `Int`."
+   },
+   {
+    "text": "Operatorii: `\"(\" ++ show e1 ++ \"+\" ++ show e2 ++ \")\"`",
+    "why": "Apel recursiv pe ambele părți."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "showExpr"
+  },
+  "result": "`exp1` se afișează `((2*3)+(0*5))`.",
+  "check": "Enunțul nu fixează un format; acesta este o alegere.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l8-12",
+  "group": "l8",
+  "chapter": "07",
+  "title": "evalExp",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Evaluează o expresie: `evalExp :: Expr -> Int`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Constructorul `:+:` corespunde lui `+`."
+  ],
+  "approach": "Recursivitate pe structură.",
+  "steps": [
+   {
+    "text": "`evalExp (Const n) = n`",
+    "why": "Caz de bază."
+   },
+   {
+    "text": "`evalExp (e1 :+: e2) = evalExp e1 + evalExp e2`",
+    "why": "Evaluezi părțile, apoi aduni."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "evalExp"
+  },
+  "result": "6, 14, 13, 16 pentru exp1..exp4.",
+  "check": "Cele patru teste din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l8-13",
+  "group": "l8",
+  "chapter": "07",
+  "title": "evalArb",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Evaluează o expresie reprezentată ca arbore: `evalArb :: Tree -> Int`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Poți pune `Add` și `Mult` direct în șablon."
+  ],
+  "approach": "Frunza dă valoarea, nodul combină rezultatele.",
+  "steps": [
+   {
+    "text": "`evalArb (Node Add l r) = evalArb l + evalArb r`",
+    "why": "Operația este un câmp al nodului; o potrivești direct."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "evalArb"
+  },
+  "result": "6, 14, 13, 16 pentru arb1..arb4.",
+  "check": "Cele patru teste din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l8-14",
+  "group": "l8",
+  "chapter": "07",
+  "title": "expToArb",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Transformă o expresie în arborele corespunzător.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Fiecare constructor din `Expr` are un corespondent în `Tree`."
+  ],
+  "approach": "Traducere constructor cu constructor.",
+  "steps": [
+   {
+    "text": "`Const n` devine `Lf n`.",
+    "why": "Ambele țin un întreg."
+   },
+   {
+    "text": "`e1 :+: e2` devine `Node Add (expToArb e1) (expToArb e2)`.",
+    "why": "Structura se păstrează, deci și valoarea."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "expToArb"
+  },
+  "result": "`expToArb exp1 == arb1` și la fel pentru celelalte.",
+  "check": "Toate cele patru perechi.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l8-21",
+  "group": "l8",
+  "chapter": "08",
+  "title": "Instanța Show pentru Punct",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Afișează lista coordonatelor ca tuplu: `Pt [1,2,3]` ca `(1, 2, 3)`, iar `Pt []` ca `()`.",
+  "concepts": [
+   "08",
+   "05"
+  ],
+  "hints": [
+   "Cum pui un separator doar între elemente?"
+  ],
+  "approach": "Transformi numerele în șiruri și le lipești cu `\", \"`.",
+  "steps": [
+   {
+    "text": "`map show xs`",
+    "why": "Fiecare coordonată devine șir."
+   },
+   {
+    "text": "`intercalate \", \"` din `Data.List`",
+    "why": "Pune separatorul doar între elemente, deci lista vidă dă șirul vid."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "showPunct"
+  },
+  "result": "`(1, 2, 3)` și `()`.",
+  "check": "Exemplele din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l8-22",
+  "group": "l8",
+  "chapter": "08",
+  "title": "Instanța ToFromArb pentru Punct",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Instanțiază `ToFromArb` astfel încât coordonatele punctului să coincidă cu frontiera arborelui.",
+  "concepts": [
+   "08",
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Frontiera este lista frunzelor, de la stânga la dreapta.",
+   "`N (F 1) (N (F 2) (N (F 3) Vid))` seamănă cu o listă."
+  ],
+  "approach": "`toArb` este un `foldr`, `fromArb` colectează frunzele.",
+  "steps": [
+   {
+    "text": "`foldr (\\x acc -> N (F x) acc) Vid xs`",
+    "why": "`:` devine `N (F x)`, iar `[]` devine `Vid`."
+   },
+   {
+    "text": "`frontiera (N l r) = frontiera l ++ frontiera r`",
+    "why": "Întâi stânga, apoi dreapta, ca ordinea să se păstreze."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "toFromArb"
+  },
+  "result": "Arborele din enunț, în ambele sensuri.",
+  "check": "Merge și pentru arbori de altă formă: contează doar frunzele.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l8-31",
+  "group": "l8",
+  "chapter": "08",
+  "title": "Instanța GeoOps",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Instanțiază clasa `GeoOps`, cu `perimeter` și `area`, pentru tipul `Geo`. Hint: `pi`.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Clasa vrea un constructor de tip, nu `Geo a`."
+  ],
+  "approach": "Formulele geometrice, câte una pentru fiecare constructor.",
+  "steps": [
+   {
+    "text": "`instance GeoOps Geo where`",
+    "why": "În clasă apare `g a`, deci g este `Geo`, fără parametru."
+   },
+   {
+    "text": "`perimeter (Circle r) = 2 * pi * r`",
+    "why": "`pi` este din clasa `Floating`, de aici constrângerea."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "geoOps"
+  },
+  "result": "`perimeter (Rectangle 3 4)` este 14.",
+  "check": "`area (Circle 2)` este aproximativ 12.566.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l8-32",
+  "group": "l8",
+  "chapter": "08",
+  "title": "Egalitate după perimetru",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Instanțiază `Eq` pentru `Geo`, astfel încât două figuri să fie egale dacă au perimetrul egal.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Ce constrângeri cere `perimeter`? Dar `==`?"
+  ],
+  "approach": "Definești `==` prin `perimeter`.",
+  "steps": [
+   {
+    "text": "`(Eq a, Floating a) => Eq (Geo a)`",
+    "why": "`perimeter` cere `Floating a`, iar compararea rezultatelor cere `Eq a`."
+   },
+   {
+    "text": "`g1 == g2 = perimeter g1 == perimeter g2`",
+    "why": "Cele două `==` au tipuri diferite: figuri la stânga, numere la dreapta."
+   }
+  ],
+  "code": {
+   "file": "lab8.hs",
+   "region": "eqGeo"
+  },
+  "result": "`Square 3 == Rectangle 2 4` este `True`.",
+  "check": "Ambele au perimetrul 12. Atenție: comparația numerelor reale este sensibilă la rotunjiri.",
+  "status": "verificat"
+ }
+]

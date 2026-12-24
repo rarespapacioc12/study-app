@@ -1,0 +1,194 @@
+[
+ {
+  "id": "pf-c12-0001",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce trebuie definit, minim, într-o instanță `Foldable`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`foldMap` și `foldr`",
+    "correct": false,
+    "explanation": "Este suficientă una dintre ele."
+   },
+   {
+    "id": "b",
+    "text": "`foldl` și `length`",
+    "correct": false,
+    "explanation": "Acestea au implementări implicite bazate pe `foldr` sau `foldMap`."
+   },
+   {
+    "id": "c",
+    "text": "`fmap`",
+    "correct": false,
+    "explanation": "`fmap` aparține clasei `Functor`."
+   },
+   {
+    "id": "d",
+    "text": "`foldMap` sau `foldr`",
+    "correct": true,
+    "explanation": "Corect. Una este suficientă; restul funcțiilor rezultă din ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c12-0002",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `foldr (:) [] t`?\n\n```haskell\ndata B a = Leaf a | Node (B a) (B a)\ninstance Foldable B where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\nt = Node (Leaf 1) (Node (Leaf 2) (Leaf 3))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[1,[2,3]]`",
+    "correct": false,
+    "explanation": "Structura arborelui se pierde; o listă nu poate amesteca elemente și liste."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: `foldr` nu este definit în instanță",
+    "correct": false,
+    "explanation": "`foldr` rezultă automat din `foldMap`."
+   },
+   {
+    "id": "c",
+    "text": "`[1,2,3]`",
+    "correct": true,
+    "explanation": "Corect. Frunzele sunt parcurse de la stânga la dreapta."
+   },
+   {
+    "id": "d",
+    "text": "`[3,2,1]`",
+    "correct": false,
+    "explanation": "Ordinea ar fi inversă dacă `foldMap` ar combina întâi `r`, apoi `l`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0003",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cum afli câte elemente pare are o structură `t`, folosind `foldMap`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`getSum (foldMap (Sum . even) t)`",
+    "correct": false,
+    "explanation": "`Sum Bool` nu are instanță `Monoid`, deci este eroare de tip."
+   },
+   {
+    "id": "b",
+    "text": "`getSum (foldMap (Sum . fromEnum . even) t)`",
+    "correct": true,
+    "explanation": "Corect. `fromEnum` transformă `True` în 1 și `False` în 0, iar `Sum` adună."
+   },
+   {
+    "id": "c",
+    "text": "`getAny (foldMap (Any . even) t)`",
+    "correct": false,
+    "explanation": "Spune doar dacă există un element par, nu câte sunt."
+   },
+   {
+    "id": "d",
+    "text": "`getSum (foldMap Sum t)`",
+    "correct": false,
+    "explanation": "Adună valorile elementelor, nu le numără pe cele pare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 22
+   },
+   {
+    "source": "C08",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c12-0004",
+  "subject": "pf",
+  "chapter": "12",
+  "topic": "foldable",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care definiție exprimă corect `foldMap f` prin `foldr`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`foldr ((<>) . f) mempty`",
+    "correct": true,
+    "explanation": "Corect. `((<>) . f) x acc` este `f x <> acc`, iar `mempty` este valoarea inițială."
+   },
+   {
+    "id": "b",
+    "text": "`foldr (f . (<>)) mempty`",
+    "correct": false,
+    "explanation": "Compunerea este inversată: `f` ar primi o funcție în loc de un element."
+   },
+   {
+    "id": "c",
+    "text": "`foldr (<>) mempty . f`",
+    "correct": false,
+    "explanation": "`f` ar fi aplicată pe toată structura, nu pe fiecare element."
+   },
+   {
+    "id": "d",
+    "text": "`foldr ((<>) . f) id`",
+    "correct": false,
+    "explanation": "Valoarea inițială trebuie să fie din monoid; `id` este o funcție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

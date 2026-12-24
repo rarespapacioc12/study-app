@@ -1,0 +1,302 @@
+[
+ {
+  "id": "pf-c11-0001",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce are în plus un monoid față de un semigrup?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O operație comutativă",
+    "correct": false,
+    "explanation": "Comutativitatea nu este cerută: `++` nu este comutativă, dar listele formează monoid."
+   },
+   {
+    "id": "b",
+    "text": "Un invers pentru fiecare element",
+    "correct": false,
+    "explanation": "Inversele sunt cerute la grup."
+   },
+   {
+    "id": "c",
+    "text": "Un element neutru",
+    "correct": true,
+    "explanation": "Corect. În Haskell este `mempty`."
+   },
+   {
+    "id": "d",
+    "text": "O operație asociativă",
+    "correct": false,
+    "explanation": "Asociativitatea este cerută deja la semigrup."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 4
+   },
+   {
+    "source": "C08",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c11-0002",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `mconcat [[1,2],[],[3]]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[]`",
+    "correct": false,
+    "explanation": "Lista vidă este elementul neutru, nu anulează rezultatul."
+   },
+   {
+    "id": "b",
+    "text": "`[1,2,3]`",
+    "correct": true,
+    "explanation": "Corect. Pentru liste, `<>` este `++`, iar `mempty` este `[]`."
+   },
+   {
+    "id": "c",
+    "text": "`[[1,2],[],[3]]`",
+    "correct": false,
+    "explanation": "`mconcat` combină elementele, nu întoarce lista inițială."
+   },
+   {
+    "id": "d",
+    "text": "`6`",
+    "correct": false,
+    "explanation": "Suma ar cere învelirea numerelor în `Sum`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0003",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce există `newtype Sum a` și `newtype Product a`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tip poate avea o singură instanță `Monoid`, iar numerele au două posibile",
+    "correct": true,
+    "explanation": "Corect. Fiecare învelitoare alege altă operație pentru aceleași valori."
+   },
+   {
+    "id": "b",
+    "text": "Adunarea și înmulțirea nu sunt asociative pe tipurile numerice obișnuite",
+    "correct": false,
+    "explanation": "Pe întregi sunt asociative; problema este alegerea dintre ele."
+   },
+   {
+    "id": "c",
+    "text": "Calculele devin mai rapide pe valori învelite",
+    "correct": false,
+    "explanation": "Scopul este alegerea instanței, nu viteza."
+   },
+   {
+    "id": "d",
+    "text": "`foldr` nu acceptă valori numerice neînvelite",
+    "correct": false,
+    "explanation": "`foldr (+) 0 [1,2,3]` merge direct cu numere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 9
+   },
+   {
+    "source": "C08",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0004",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce dă eroare `Nothing <> (Just 3 :: Maybe Integer)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Nothing` nu poate sta în stânga lui `<>`",
+    "correct": false,
+    "explanation": "`Nothing` este elementul neutru și poate sta în ambele părți."
+   },
+   {
+    "id": "b",
+    "text": "`Maybe` nu este semigrup pentru niciun tip",
+    "correct": false,
+    "explanation": "Este, dacă tipul din interior este semigrup."
+   },
+   {
+    "id": "c",
+    "text": "`<>` cere două liste",
+    "correct": false,
+    "explanation": "`<>` merge pentru orice semigrup, listele fiind doar un exemplu."
+   },
+   {
+    "id": "d",
+    "text": "`Integer` nu este semigrup",
+    "correct": true,
+    "explanation": "Corect. Instanța pentru `Maybe a` cere `Semigroup a`. Cu `Just (Sum 3)` merge."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 8
+   },
+   {
+    "source": "C08",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0005",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `getAny (mconcat (map (Any . even) [1,3,4]))`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[False,False,True]`",
+    "correct": false,
+    "explanation": "Acestea sunt valorile intermediare; `mconcat` le combină."
+   },
+   {
+    "id": "b",
+    "text": "`Any True`",
+    "correct": false,
+    "explanation": "`getAny` scoate valoarea din învelitoare."
+   },
+   {
+    "id": "c",
+    "text": "`True`",
+    "correct": true,
+    "explanation": "Corect. `Any` combină cu `||`, iar 4 este par."
+   },
+   {
+    "id": "d",
+    "text": "`False`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu `All`, care combină cu `&&`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 11
+   },
+   {
+    "source": "C08",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0006",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Care structuri sunt **monoizi**? (răspuns multiplu)",
+  "options": [
+   {
+    "id": "a",
+    "text": "Listele nevide, cu concatenarea",
+    "correct": false,
+    "explanation": "Formează doar semigrup: elementul neutru ar fi lista vidă."
+   },
+   {
+    "id": "b",
+    "text": "Șirurile, cu `++`",
+    "correct": true,
+    "explanation": "Corect. Concatenarea este asociativă, iar `\"\"` este element neutru."
+   },
+   {
+    "id": "c",
+    "text": "Funcțiile `a -> a`, cu `.`",
+    "correct": true,
+    "explanation": "Corect. Compunerea este asociativă, iar `id` este element neutru."
+   },
+   {
+    "id": "d",
+    "text": "Numerele întregi, cu scăderea",
+    "correct": false,
+    "explanation": "Scăderea nu este asociativă: (5 - 2) - 1 ≠ 5 - (2 - 1)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 4
+   },
+   {
+    "source": "C08",
+    "page": 5
+   },
+   {
+    "source": "C04",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

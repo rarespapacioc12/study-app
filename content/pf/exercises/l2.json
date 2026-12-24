@@ -1,0 +1,994 @@
+[
+ {
+  "id": "pf-l2-1",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Toate permutările unei liste",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Caută în Hoogle o funcție care generează permutările unei liste și folosește-o. Ce se întâmplă la `permutations [1..myInt]`?",
+  "concepts": [
+   "02",
+   "03"
+  ],
+  "hints": [
+   "Funcția este în `Data.List`.",
+   "Câte permutări are o listă cu n elemente?"
+  ],
+  "approach": "Imporți modulul, verifici tipul cu `:t`, apoi testezi pe liste scurte.",
+  "steps": [
+   {
+    "text": "`import Data.List` și `:t permutations` dau `[a] -> [[a]]`.",
+    "why": "Tipul spune că rezultatul este o listă de liste."
+   },
+   {
+    "text": "Pe `[1,2,3]` obții 6 liste.",
+    "why": "Sunt n! permutări."
+   },
+   {
+    "text": "Pe `[1..myInt]`, afișarea nu se termină practic niciodată. Oprești cu Ctrl+C.",
+    "why": "Deja prima permutare are aproximativ $3 \\cdot 10^{64}$ elemente. Lazy, GHCi începe să afișeze, dar nu ajunge la capăt."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "permutari"
+  },
+  "result": "`length (permutations [1,2,3,4])` este 24.",
+  "check": "`take 2 (permutations \"abc\")` este `[\"abc\",\"bac\"]`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-2",
+  "group": "l2",
+  "chapter": "02",
+  "title": "subsequences",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Află ce face `subsequences` din `Data.List` și testeaz-o pe câteva exemple.",
+  "concepts": [
+   "02",
+   "03"
+  ],
+  "hints": [
+   "Încearcă pe `[1,2,3]` și numără rezultatele."
+  ],
+  "approach": "Pornești de la tip, apoi verifici ipoteza pe o listă mică.",
+  "steps": [
+   {
+    "text": "Tipul este `[a] -> [[a]]`.",
+    "why": "Același tip ca `permutations`, deci tipul singur nu ajunge."
+   },
+   {
+    "text": "Pe `[1,2,3]` dă 8 liste, de la `[]` la `[1,2,3]`.",
+    "why": "Fiecare element este luat sau nu: $2^3 = 8$."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "subsecvente"
+  },
+  "result": "`[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]`",
+  "check": "Lungimea este $2^n$. Ordinea elementelor din listă se păstrează.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-3",
+  "group": "l2",
+  "chapter": "01",
+  "title": "Indentarea corpului unei funcții",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Modifică indentarea lui `double`, punând corpul pe linia următoare, la același nivel cu numele. Ce observi după reîncărcare?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Haskell delimitează blocurile prin indentare."
+  ],
+  "approach": "Compară varianta cu corpul lipit de margine cu cea în care e mutat la dreapta.",
+  "steps": [
+   {
+    "text": "Dacă `x + x` începe în prima coloană, apare eroare de sintaxă.",
+    "why": "O linie care începe la nivelul definiției este citită ca o definiție nouă."
+   },
+   {
+    "text": "Dacă o muți cu cel puțin un spațiu la dreapta, codul merge.",
+    "why": "Linia mai indentată continuă definiția de deasupra."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "indentare"
+  },
+  "result": "Corpul trebuie să fie mai indentat decât începutul definiției.",
+  "check": "`double 21 == 42`. Evită tab-urile: folosește spații.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-4a",
+  "group": "l2",
+  "chapter": "01",
+  "title": "maxim3 cu if",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Scrie `maxim3`, maximul a trei numere, fără să folosești `maxim`, direct cu `if` și indentare.",
+  "concepts": [
+   "01",
+   "02"
+  ],
+  "hints": [
+   "Când este x cel mai mare? Când e cel puțin cât y și cât z.",
+   "Dacă x nu e maximul, rămâne de comparat y cu z."
+  ],
+  "approach": "Tratezi întâi cazul în care `x` câștigă, apoi reduci problema la două numere.",
+  "steps": [
+   {
+    "text": "`if x >= y && x >= z then x`",
+    "why": "Folosești `>=`, ca să fie corect și la egalitate."
+   },
+   {
+    "text": "`else if y >= z then y else z`",
+    "why": "Dacă x nu e maximul, maximul este unul dintre y și z."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "maxim3"
+  },
+  "result": "`maxim3 2 9 4` este 9.",
+  "check": "Comparat cu `maximum [x,y,z]` pentru toate combinațiile din 1..3.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-4b",
+  "group": "l2",
+  "chapter": "01",
+  "title": "maxim4 cu let … in",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Scrie `maxim4` folosind `let … in` și indentare.",
+  "concepts": [
+   "01",
+   "02"
+  ],
+  "hints": [
+   "Calculează două maxime intermediare.",
+   "Numele definite în același `let` se aliniază."
+  ],
+  "approach": "Împarți cele patru numere în două perechi.",
+  "steps": [
+   {
+    "text": "`u = maxim x y` și `v = maxim z t`",
+    "why": "Fiecare nume ține câștigătorul unei perechi. Verifică să folosești toate cele patru argumente."
+   },
+   {
+    "text": "`in maxim u v`",
+    "why": "Maximul total este cel mai mare dintre câștigători."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "maxim4"
+  },
+  "result": "`maxim4 1 7 3 5` este 7.",
+  "check": "Comparat cu `maximum` pentru toate cele 256 de combinații din 1..4.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-4c",
+  "group": "l2",
+  "chapter": "01",
+  "title": "Testarea lui maxim4",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Scrie o funcție care verifică dacă rezultatul lui `maxim4` este mai mare sau egal decât fiecare argument.",
+  "concepts": [
+   "01",
+   "02"
+  ],
+  "hints": [
+   "Operatorii logici sunt `&&`, `||`, `not`.",
+   "Calculează maximul o singură dată, cu `let`."
+  ],
+  "approach": "Rezultatul este un `Bool`: conjuncția a patru comparații.",
+  "steps": [
+   {
+    "text": "`let m = maxim4 x y z t`",
+    "why": "Îl numești ca să nu îl recalculezi de patru ori."
+   },
+   {
+    "text": "`in m >= x && m >= y && m >= z && m >= t`",
+    "why": "Toate cele patru condiții trebuie să fie adevărate."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "testMaxim4"
+  },
+  "result": "`testMaxim4 1 7 3 5` este `True`.",
+  "check": "Adevărat pe toate combinațiile din 1..4. Testul nu verifică și că rezultatul este unul dintre argumente.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-5d",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Tipul dedus pentru maxim",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Definește `maxim x y = if x > y then x else y` direct în GHCi, fără signatură. Ce tip primește?",
+  "concepts": [
+   "02",
+   "08"
+  ],
+  "hints": [
+   "Folosește `:t`.",
+   "Ce operație trebuie să suporte tipul lui x?"
+  ],
+  "approach": "Urmărești ce cere fiecare parte a corpului.",
+  "steps": [
+   {
+    "text": "Ramurile `then x` și `else y` au același tip.",
+    "why": "Un `if` are un singur tip, deci x și y au tipul p."
+   },
+   {
+    "text": "`x > y` cere clasa `Ord`.",
+    "why": "Operatorul `>` este definit în `Ord`."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "tipMaxim"
+  },
+  "result": "`maxim :: Ord p => p -> p -> p`",
+  "check": "`maxim 'a' 'z'` este `'z'`, deci merge și pentru caractere.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-6a",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Suma pătratelor",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Scrie o funcție cu doi parametri care calculează suma pătratelor lor.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "`x ^ 2` este x la pătrat."
+  ],
+  "approach": "Traduci formula direct.",
+  "steps": [
+   {
+    "text": "Signatura: `Integer -> Integer -> Integer`.",
+    "why": "Două argumente și un rezultat."
+   },
+   {
+    "text": "Corpul: `x ^ 2 + y ^ 2`.",
+    "why": "`^` are precedență mai mare decât `+`, deci nu trebuie paranteze."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "sumaPatrate"
+  },
+  "result": "`sumaPatrate 3 4` este 25.",
+  "check": "$3^2 + 4^2 = 25$.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-6b",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Par sau impar",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Scrie o funcție care întoarce `\"par\"` dacă parametrul este par și `\"impar\"` altfel.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Există funcția `even`."
+  ],
+  "approach": "O alegere între două valori: un `if`.",
+  "steps": [
+   {
+    "text": "Rezultatul are tipul `String`.",
+    "why": "Ambele ramuri sunt șiruri."
+   },
+   {
+    "text": "`if even x then \"par\" else \"impar\"`",
+    "why": "`even` merge corect și pentru numere negative."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "paritate"
+  },
+  "result": "`paritate 4` este `\"par\"`.",
+  "check": "`paritate (-3)` este `\"impar\"`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-6c",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Factorial",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Scrie o funcție care calculează factorialul unui număr.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "0! = 1.",
+   "Exprimă n! prin (n-1)!."
+  ],
+  "approach": "Definiție recursivă, cu un caz de bază.",
+  "steps": [
+   {
+    "text": "`factorial 0 = 1`",
+    "why": "Cazul de bază trebuie să fie primul, altfel nu este atins."
+   },
+   {
+    "text": "`factorial n = n * factorial (n - 1)`",
+    "why": "Parantezele sunt obligatorii: `factorial n - 1` ar însemna `(factorial n) - 1`."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "factorial"
+  },
+  "result": "`factorial 5` este 120.",
+  "check": "$5 \\cdot 4 \\cdot 3 \\cdot 2 \\cdot 1 = 120$. Pentru numere negative nu se termină.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-6d",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Mai mare decât dublul",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Scrie o funcție care verifică dacă primul parametru este mai mare decât dublul celui de-al doilea.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "O comparație este deja un `Bool`."
+  ],
+  "approach": "Întorci direct rezultatul comparației.",
+  "steps": [
+   {
+    "text": "`x > 2 * y`",
+    "why": "`if c then True else False` este același lucru cu `c`."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "dublu"
+  },
+  "result": "`maiMareCaDublul 7 3` este `True`.",
+  "check": "`maiMareCaDublul 6 3` este `False`, fiindcă 6 nu e mai mare decât 6.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-6e",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Maximul unei liste",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Scrie o funcție care calculează elementul maxim al unei liste.",
+  "concepts": [
+   "02",
+   "03"
+  ],
+  "hints": [
+   "Care este maximul unei liste cu un element?",
+   "Folosește `maxim` pentru cap și maximul restului."
+  ],
+  "approach": "Recursivitate pe listă, cu caz de bază pentru un element.",
+  "steps": [
+   {
+    "text": "`maxLista [x] = x`",
+    "why": "Lista vidă nu are maxim, deci cazul de bază util are un element."
+   },
+   {
+    "text": "`maxLista (x:xs) = maxim x (maxLista xs)`",
+    "why": "Maximul total este cel mai mare dintre cap și maximul cozii."
+   },
+   {
+    "text": "`maxLista [] = error …`",
+    "why": "Un mesaj clar e mai bun decât „Non-exhaustive patterns”."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "maxLista"
+  },
+  "result": "`maxLista [3,9,2]` este 9.",
+  "check": "Testat și pe numere negative: `maxLista [-5,-2]` este -2.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-7",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Polinom de gradul 2",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Scrie funcția `poly` cu patru argumente `Double` (a, b, c, x), care calculează $a x^2 + b x + c$. Scrie și signatura.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Numără: patru argumente și un rezultat."
+  ],
+  "approach": "Traduci formula și numeri tipurile.",
+  "steps": [
+   {
+    "text": "`poly :: Double -> Double -> Double -> Double -> Double`",
+    "why": "Patru argumente plus rezultatul înseamnă cinci `Double`."
+   },
+   {
+    "text": "`poly a b c x = a * x ^ 2 + b * x + c`",
+    "why": "Precedența `^`, apoi `*`, apoi `+` corespunde formulei."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "poly"
+  },
+  "result": "`poly 1 2 3 2` este 11.",
+  "check": "$4 + 4 + 3 = 11$.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-8",
+  "group": "l2",
+  "chapter": "02",
+  "title": "FizzBuzz",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Scrie `fizzbuzz`: „Fizz” pentru multiplii de 3, „Buzz” pentru multiplii de 5, „FizzBuzz” pentru ambele, șirul vid altfel. Dă o variantă cu `if` și una cu gărzi.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "În ce ordine testezi condițiile?",
+   "Divizibil cu 3 și cu 5 înseamnă divizibil cu 15."
+  ],
+  "approach": "Cazul cel mai restrictiv se testează primul.",
+  "steps": [
+   {
+    "text": "Prima condiție: ``n `mod` 15 == 0``.",
+    "why": "Dacă ai testa întâi 3, numărul 15 ar da „Fizz”."
+   },
+   {
+    "text": "Apoi 3, apoi 5.",
+    "why": "Aici ordinea nu mai contează, cazul comun a fost tratat."
+   },
+   {
+    "text": "`otherwise = \"\"`",
+    "why": "Orice alt număr dă șirul vid."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "fizzbuzz"
+  },
+  "result": "1, 3, 5, 15 dau `\"\"`, `\"Fizz\"`, `\"Buzz\"`, `\"FizzBuzz\"`.",
+  "check": "Cele două variante dau același rezultat pentru 1..60.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-9",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Tribonacci",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Numerele tribonacci: $T_1 = 1$, $T_2 = 1$, $T_3 = 2$, $T_n = T_{n-1} + T_{n-2} + T_{n-3}$ pentru $n > 3$. Implementează `tribonacci` pe cazuri și cu șabloane.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Pornește de la cele două variante de Fibonacci din laborator.",
+   "Câte cazuri de bază îți trebuie?"
+  ],
+  "approach": "Transcrii definiția matematică.",
+  "steps": [
+   {
+    "text": "Trei cazuri de bază: 1, 2, 3.",
+    "why": "Pasul recursiv coboară până la n-3, deci ai nevoie de trei valori de pornire."
+   },
+   {
+    "text": "Pasul recursiv adună trei apeluri.",
+    "why": "Este exact formula din enunț."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "tribonacci"
+  },
+  "result": "Primele valori: 1, 1, 2, 4, 7, 13, 24, 44.",
+  "check": "Cele două variante coincid pentru 1..12.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-10",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Coeficienți binomiali",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie `binomial n k` folosind $B(n,k) = B(n-1,k) + B(n-1,k-1)$, $B(n,0) = 1$, $B(0,k) = 0$.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Câte o ecuație pentru fiecare regulă.",
+   "Ce se întâmplă la `binomial 0 0`?"
+  ],
+  "approach": "Trei ecuații cu șabloane, în ordinea potrivită.",
+  "steps": [
+   {
+    "text": "`binomial _ 0 = 1`",
+    "why": "Pusă prima, acoperă și cazul (0, 0), care trebuie să fie 1."
+   },
+   {
+    "text": "`binomial 0 _ = 0`",
+    "why": "Din nimic nu poți alege k > 0 elemente."
+   },
+   {
+    "text": "Pasul recursiv din formulă.",
+    "why": "n scade la fiecare apel, deci se termină."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "binomial"
+  },
+  "result": "`binomial 5 2` este 10.",
+  "check": "Linia 4 din triunghiul lui Pascal: 1, 4, 6, 4, 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-11a",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Suma 1..n",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Implementează recursiv `sumN`: suma numerelor de la 1 la n.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Cât este suma pentru 0?"
+  ],
+  "approach": "Suma până la n este n plus suma până la n-1.",
+  "steps": [
+   {
+    "text": "`sumN 0 = 0`",
+    "why": "Suma vidă este 0, elementul neutru al adunării."
+   },
+   {
+    "text": "`sumN n = n + sumN (n - 1)`",
+    "why": "Fiecare apel se apropie de 0."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "sumN"
+  },
+  "result": "`sumN 10` este 55.",
+  "check": "$10 \\cdot 11 / 2 = 55$.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-11b",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Ridicare la putere",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Implementează recursiv `putere x y`: ridică x la puterea y.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "$x^0 = 1$."
+  ],
+  "approach": "Recursivitate după exponent.",
+  "steps": [
+   {
+    "text": "`putere _ 0 = 1`",
+    "why": "Baza nu contează, de aceea `_`."
+   },
+   {
+    "text": "`putere x y = x * putere x (y - 1)`",
+    "why": "$x^y = x \\cdot x^{y-1}$."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "putere"
+  },
+  "result": "`putere 2 10` este 1024.",
+  "check": "Zece înmulțiri cu 2.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-11c",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Înmulțire prin adunări",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Implementează recursiv `inmultire x y`, prin adunări repetate.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Aduni x de câte ori?"
+  ],
+  "approach": "Aceeași formă ca la putere, cu `+` și 0.",
+  "steps": [
+   {
+    "text": "`inmultire _ 0 = 0`",
+    "why": "Zero adunări înseamnă 0."
+   },
+   {
+    "text": "`inmultire x y = x + inmultire x (y - 1)`",
+    "why": "$x \\cdot y = x + x \\cdot (y-1)$."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "inmultire"
+  },
+  "result": "`inmultire 7 6` este 42.",
+  "check": "7 adunat de 6 ori.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-11d",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Suma cifrelor",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Implementează recursiv `cifre x`: suma cifrelor lui x.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "`mod x 10` este ultima cifră, `div x 10` este restul numărului."
+  ],
+  "approach": "Tai ultima cifră la fiecare pas.",
+  "steps": [
+   {
+    "text": "Dacă `x < 10`, rezultatul este x.",
+    "why": "Numărul are o singură cifră."
+   },
+   {
+    "text": "Altfel, ``x `mod` 10 + cifre (x `div` 10)``.",
+    "why": "`div` micșorează numărul, deci recursivitatea se termină."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "cifre"
+  },
+  "result": "`cifre 1234` este 10.",
+  "check": "1 + 2 + 3 + 4.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-ba",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Numărul de cifre",
+  "extra": true,
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie o funcție care determină numărul de cifre al unui număr natural.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Câte cifre are 0?"
+  ],
+  "approach": "Ca la suma cifrelor, dar aduni 1 în loc de cifră.",
+  "steps": [
+   {
+    "text": "Dacă `x < 10`, răspunsul este 1.",
+    "why": "Așa este tratat corect și 0."
+   },
+   {
+    "text": "Altfel, ``1 + nrCifre (x `div` 10)``.",
+    "why": "Fiecare `div` elimină o cifră."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "nrCifre"
+  },
+  "result": "`nrCifre 12345` este 5.",
+  "check": "`nrCifre 0` este 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-bb",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Produsul cifrelor pare",
+  "extra": true,
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie o funcție care calculează produsul cifrelor pare.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce contribuție are o cifră impară la un produs?"
+  ],
+  "approach": "Înlocuiești cifrele impare cu 1, elementul neutru al înmulțirii.",
+  "steps": [
+   {
+    "text": "`factor c = if even c then c else 1`",
+    "why": "Înmulțirea cu 1 nu schimbă rezultatul."
+   },
+   {
+    "text": "Înmulțești factorul ultimei cifre cu rezultatul restului.",
+    "why": "Aceeași recursivitate pe cifre."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "prodCifrePare"
+  },
+  "result": "`prodCifrePare 1234` este 8.",
+  "check": "`prodCifrePare 135` este 1: am ales produsul vid. Enunțul nu precizează acest caz.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-bc",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Oglinditul",
+  "extra": true,
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie o funcție care calculează oglinditul unui număr.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Folosește un acumulator.",
+   "Cum adaugi o cifră la dreapta unui număr?"
+  ],
+  "approach": "Muți cifrele una câte una din număr în acumulator.",
+  "steps": [
+   {
+    "text": "``acc * 10 + n `mod` 10``",
+    "why": "Înmulțirea cu 10 face loc pentru cifra nouă."
+   },
+   {
+    "text": "Continui cu ``n `div` 10`` până la 0.",
+    "why": "La final, acumulatorul conține cifrele în ordine inversă."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "oglindit"
+  },
+  "result": "`oglindit 1234` este 4321.",
+  "check": "`oglindit 120` este 21, pentru că zerourile din față dispar.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-bd",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Număr prim",
+  "extra": true,
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie o funcție care verifică dacă un număr este prim. Poți folosi funcții auxiliare.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Până la ce divizor trebuie să cauți?",
+   "0 și 1 nu sunt prime."
+  ],
+  "approach": "Cauți un divizor între 2 și $\\sqrt{n}$.",
+  "steps": [
+   {
+    "text": "`n >= 2 && faraDivizori 2`",
+    "why": "Elimini 0 și 1 de la început."
+   },
+   {
+    "text": "Te oprești când `d * d > n`.",
+    "why": "Dacă n = a·b, unul dintre factori este cel mult $\\sqrt{n}$."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "prim"
+  },
+  "result": "Prime până la 30: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29.",
+  "check": "Comparat cu lista cunoscută, pentru 0..30.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-be",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Numărul de apariții ale unei cifre",
+  "extra": true,
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie o funcție care calculează numărul de apariții ale unei cifre într-un număr.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Fiecare cifră contribuie cu 0 sau cu 1."
+  ],
+  "approach": "Parcurgi cifrele și aduni 1 la potrivire.",
+  "steps": [
+   {
+    "text": "`potrivire x = if x == c then 1 else 0`",
+    "why": "Transformi comparația într-un număr care se poate aduna."
+   },
+   {
+    "text": "Aduni contribuția ultimei cifre cu rezultatul restului.",
+    "why": "Cazul `n < 10` tratează prima cifră, inclusiv numărul 0."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "aparitii"
+  },
+  "result": "`aparitii 1 11213` este 3.",
+  "check": "`aparitii 0 0` este 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-bf",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Ștergerea unei cifre",
+  "extra": true,
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie o funcție cu parametrii n și c, care șterge cifra c din n. Dacă c nu este cifră, aruncă o eroare cu `error`.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Dacă ultima cifră este c, continui doar cu restul.",
+   "Altfel, o lipești înapoi."
+  ],
+  "approach": "Reconstruiești numărul fără cifrele egale cu c.",
+  "steps": [
+   {
+    "text": "Prima gardă verifică `c < 0 || c > 9`.",
+    "why": "Eroarea trebuie semnalată înainte de orice calcul."
+   },
+   {
+    "text": "La potrivire: ``stergeCifra (n `div` 10) c``.",
+    "why": "Cifra dispare."
+   },
+   {
+    "text": "Altfel: ``10 * stergeCifra (n `div` 10) c + n `mod` 10``.",
+    "why": "Rezultatul restului se mută cu o poziție, iar cifra este adăugată la final."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "stergeCifra"
+  },
+  "result": "`stergeCifra 12325 2` este 135.",
+  "check": "`stergeCifra 555 5` este 0: nu mai rămâne nicio cifră.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l2-bg",
+  "group": "l2",
+  "chapter": "02",
+  "title": "Funcția Ackermann",
+  "extra": true,
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Implementează $A(0,n) = n+1$; $A(m,0) = A(m-1,1)$ pentru $m>0$; $A(m,n) = A(m-1, A(m,n-1))$ pentru $m,n>0$.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Trei cazuri, trei ecuații."
+  ],
+  "approach": "Transcriere directă, cu șabloane.",
+  "steps": [
+   {
+    "text": "`ackermann 0 n = n + 1`",
+    "why": "Pusă prima, acoperă și cazul (0, 0)."
+   },
+   {
+    "text": "`ackermann m 0 = ackermann (m - 1) 1`",
+    "why": "Se ajunge aici doar cu m > 0."
+   },
+   {
+    "text": "Ecuația generală are un apel în interiorul altuia.",
+    "why": "Se termină fiindcă fie scade m, fie m rămâne și scade n."
+   }
+  ],
+  "code": {
+   "file": "lab2.hs",
+   "region": "ackermann"
+  },
+  "result": "`ackermann 2 3` este 9.",
+  "check": "`ackermann 3 3` este 61. Crește enorm: nu încerca `ackermann 4 2`.",
+  "status": "verificat"
+ }
+]

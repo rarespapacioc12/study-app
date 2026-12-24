@@ -1,0 +1,661 @@
+[
+ {
+  "id": "pf-l3-1a",
+  "group": "l3",
+  "chapter": "03",
+  "title": "verifL: lungime pară",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Verifică dacă lungimea unei liste este pară.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "`length` și `even`."
+  ],
+  "approach": "Compui două funcții existente.",
+  "steps": [
+   {
+    "text": "`even (length l)`",
+    "why": "`length` dă un `Int`, exact ce cere `even`."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "verifL"
+  },
+  "result": "`verifL [1,2]` este `True`.",
+  "check": "Lista vidă are lungimea 0, deci `True`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-1b",
+  "group": "l3",
+  "chapter": "03",
+  "title": "takefinal: ultimele n elemente",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Întoarce ultimele n elemente ale listei; dacă lista are mai puține, o întoarce nemodificată. Cum schimbi prototipul ca să meargă și pentru șiruri?",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Câte elemente trebuie sărite de la început?",
+   "Ce face `drop` cu un număr negativ?"
+  ],
+  "approach": "Ultimele n elemente rămân după ce sari `length l - n`.",
+  "steps": [
+   {
+    "text": "`drop (length l - n) l`",
+    "why": "Dacă lista e mai scurtă, diferența e negativă, iar `drop` întoarce lista întreagă."
+   },
+   {
+    "text": "Tipul `[a] -> Int -> [a]`",
+    "why": "Funcția nu se uită la elemente, deci merge pentru orice tip, inclusiv `Char`."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "takefinal"
+  },
+  "result": "`takefinal [1..5] 2` este `[4,5]`.",
+  "check": "`takefinal \"haskell\" 3` este `\"ell\"`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-1c",
+  "group": "l3",
+  "chapter": "03",
+  "title": "remove: șterge elementul de pe o poziție",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Șterge din listă elementul de pe poziția n. Scrie și prototipul.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Hint din laborator: `take` și `drop`."
+  ],
+  "approach": "Lipești ce e înainte de poziție cu ce e după.",
+  "steps": [
+   {
+    "text": "`take n l`",
+    "why": "Primele n elemente, pozițiile 0..n-1."
+   },
+   {
+    "text": "`drop (n + 1) l`",
+    "why": "Sari și elementul de pe poziția n."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "remove"
+  },
+  "result": "`remove [10,20,30,40] 1` este `[10,30,40]`.",
+  "check": "Am numerotat de la 0, ca `!!`. Dacă numeri de la 1: `take (n-1) l ++ drop n l`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-2a",
+  "group": "l3",
+  "chapter": "03",
+  "title": "myreplicate",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Pentru un întreg n și o valoare v, întoarce lista cu n elemente egale cu v. Scrie și prototipul.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Ce întorci pentru n = 0?"
+  ],
+  "approach": "Recursivitate după n.",
+  "steps": [
+   {
+    "text": "`n <= 0` dă `[]`.",
+    "why": "Cu `<=`, funcția se termină și pentru numere negative."
+   },
+   {
+    "text": "`v : myreplicate (n - 1) v`",
+    "why": "`:` este mai direct decât `[v] ++ …`."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "myreplicate"
+  },
+  "result": "`myreplicate 3 'x'` este `\"xxx\"`.",
+  "check": "Tipul `Int -> a -> [a]` merge pentru orice valoare.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-2b",
+  "group": "l3",
+  "chapter": "03",
+  "title": "sumImp: suma elementelor impare",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Calculează recursiv suma elementelor impare dintr-o listă. Scrie și prototipul.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Cazul de bază este lista vidă."
+  ],
+  "approach": "La fiecare element, decizi dacă îl aduni.",
+  "steps": [
+   {
+    "text": "`sumImp [] = 0`",
+    "why": "0 este elementul neutru. Fără această ecuație, funcția ar da eroare pe lista vidă."
+   },
+   {
+    "text": "`odd h` aduce `h + sumImp t`, altfel doar `sumImp t`.",
+    "why": "Coada este mereu mai scurtă, deci se termină."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "sumImp"
+  },
+  "result": "`sumImp [1,2,3,-5]` este -1.",
+  "check": "1 + 3 - 5 = -1; `odd` merge corect pentru negative.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-2c",
+  "group": "l3",
+  "chapter": "03",
+  "title": "totalLen: șirurile care încep cu A",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Calculează suma lungimilor șirurilor care încep cu caracterul `'A'`.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "`head \"\"` dă eroare. Cum eviți asta?"
+  ],
+  "approach": "Aceeași schemă ca `sumImp`, cu altă condiție.",
+  "steps": [
+   {
+    "text": "Condiția: `take 1 s == \"A\"`.",
+    "why": "`take 1 \"\"` este `\"\"`, deci șirul vid nu produce eroare."
+   },
+   {
+    "text": "Aduni `length s` doar la potrivire.",
+    "why": "Celelalte șiruri contribuie cu 0."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "totalLen"
+  },
+  "result": "`totalLen [\"Ana\",\"are\",\"Avion\",\"\"]` este 8.",
+  "check": "3 + 5 = 8.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-3",
+  "group": "l3",
+  "chapter": "03",
+  "title": "nrVocale în palindromuri",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Primește o listă de șiruri și calculează numărul total de vocale din șirurile palindrom.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Un șir este palindrom dacă `s == reverse s`.",
+   "Separă numărarea vocalelor într-o funcție auxiliară."
+  ],
+  "approach": "O funcție pentru un șir, alta pentru listă.",
+  "steps": [
+   {
+    "text": "`vocale` numără caracterele aflate în `\"aeiouAEIOU\"`.",
+    "why": "`elem` verifică apartenența la o listă, iar un șir este o listă."
+   },
+   {
+    "text": "`nrVocale` adună `vocale s` doar pentru palindromuri.",
+    "why": "Schema recursivă rămâne aceeași ca la exercițiul 2."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "nrVocale"
+  },
+  "result": "Exemplul din enunț dă 9.",
+  "check": "sos (1) + civic (2) + aerisirea (6) = 9.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-4",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Adaugă un număr după fiecare element par",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Primește un număr și o listă de întregi și adaugă numărul după fiecare element par. Scrie și prototipul.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Pentru un element par, pui două elemente în față."
+  ],
+  "approach": "Construiești rezultatul cu `:`.",
+  "steps": [
+   {
+    "text": "Par: `h : n : dupaPare n t`",
+    "why": "`:` se asociază la dreapta, deci nu trebuie paranteze."
+   },
+   {
+    "text": "Impar: `h : dupaPare n t`",
+    "why": "Elementul rămâne neschimbat."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "dupaPare"
+  },
+  "result": "`dupaPare 3 [1,2,3,4,5,6]` este `[1,2,3,3,4,3,5,6,3]`.",
+  "check": "Exemplul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-5",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Divizorii unui număr",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Determină lista divizorilor unui număr întreg. Scrie și prototipul.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Parcurge numerele de la 1 la n."
+  ],
+  "approach": "O selecție cu un filtru.",
+  "steps": [
+   {
+    "text": "Generator: `d <- [1..n]`",
+    "why": "Divizorii pozitivi sunt între 1 și n."
+   },
+   {
+    "text": "Filtru: ``n `mod` d == 0``",
+    "why": "Restul 0 înseamnă divizibilitate."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "divizori"
+  },
+  "result": "`divizori 4` este `[1,2,4]`.",
+  "check": "Exemplul din enunț. Presupune n pozitiv.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-6",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Listele de divizori",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Primește o listă de întregi și întoarce lista listelor de divizori.",
+  "concepts": [
+   "03",
+   "05"
+  ],
+  "hints": [
+   "Folosește `divizori` în expresia din stânga barei."
+  ],
+  "approach": "Aplici `divizori` pe fiecare element.",
+  "steps": [
+   {
+    "text": "`[divizori x | x <- l]`",
+    "why": "Fără filtru, rezultatul are aceeași lungime ca lista. Este `map divizori l`."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "listadiv"
+  },
+  "result": "`[[1],[1,2,4],[1,2,3,6],[1,2,4,8]]` pentru `[1,4,6,8]`.",
+  "check": "Exemplul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-7",
+  "group": "l3",
+  "chapter": "03",
+  "title": "inInterval",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Întoarce numerele din listă aflate într-un interval închis. a) recursiv, `inIntervalRec`; b) cu descrieri de liste, `inIntervalComp`.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Nu există `a <= x <= b` în Haskell."
+  ],
+  "approach": "Aceeași condiție, în două stiluri.",
+  "steps": [
+   {
+    "text": "Condiția: `a <= h && h <= b`.",
+    "why": "`a <= h <= b` nu compilează, fiindcă `<=` nu este asociativ."
+   },
+   {
+    "text": "În selecție poți pune două filtre separate prin virgulă.",
+    "why": "Filtrele se combină cu „și”."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "inInterval"
+  },
+  "result": "`[5,8]` pentru `5 10 [1,3,5,2,8,-1]`.",
+  "check": "Ambele variante, pe exemplele din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-8",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Câte numere pozitive",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Numără elementele strict pozitive. a) recursiv; b) cu descrieri de liste și o funcție de agregare. De ce nu ajunge doar descrierea de liste?",
+  "concepts": [
+   "03",
+   "06"
+  ],
+  "hints": [
+   "O selecție întoarce mereu o listă."
+  ],
+  "approach": "Selectezi, apoi numeri.",
+  "steps": [
+   {
+    "text": "Recursiv: aduni 1 pentru fiecare element pozitiv.",
+    "why": "Rezultatul pentru lista vidă este 0."
+   },
+   {
+    "text": "`length [x | x <- l, x > 0]`",
+    "why": "Selecția produce o listă, iar cerința vrea un număr. Trebuie o funcție care reduce lista la o valoare."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "pozitive"
+  },
+  "result": "`[0,1,-3,-2,8,-1,6]` dă 3.",
+  "check": "Exemplul din enunț; 0 nu este strict pozitiv.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-9",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Pozițiile elementelor impare",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Întoarce lista pozițiilor elementelor impare. a) recursiv, cu o funcție ajutătoare; b) cu descrieri de liste și `zip`.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Funcția ajutătoare are un parametru în plus: poziția.",
+   "`zip [0..] l` lipește poziția de element."
+  ],
+  "approach": "Trebuie să știi poziția curentă; o porți ca parametru sau o obții cu `zip`.",
+  "steps": [
+   {
+    "text": "Recursiv: `go (h:t) i` continuă cu `i + 1`.",
+    "why": "Lista nu își cunoaște pozițiile, deci numeri tu."
+   },
+   {
+    "text": "`[i | (i, x) <- zip [0..] l, odd x]`",
+    "why": "`zip` se oprește la lista mai scurtă, deci `[0..]` infinit nu e o problemă."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "pozitiiImpare"
+  },
+  "result": "`[0,1,-3,-2,8,-1,6,1]` dă `[1,2,5,7]`.",
+  "check": "Exemplul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-10",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Produsul cifrelor dintr-un șir",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Calculează produsul cifrelor dintr-un șir; fără cifre, întoarce 1. a) recursiv; b) cu descrieri de liste.",
+  "concepts": [
+   "03",
+   "06"
+  ],
+  "hints": [
+   "`isDigit` și `digitToInt` din `Data.Char`.",
+   "Produsul listei vide este 1."
+  ],
+  "approach": "Păstrezi cifrele, le transformi, le înmulțești.",
+  "steps": [
+   {
+    "text": "Recursiv, `multDigitsRec [] = 1`.",
+    "why": "1 este neutru la înmulțire și este chiar răspunsul cerut pentru „fără cifre”."
+   },
+   {
+    "text": "`product [digitToInt c | c <- s, isDigit c]`",
+    "why": "Filtrul protejează `digitToInt`, care dă eroare pentru un caracter care nu este cifră."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "multDigits"
+  },
+  "result": "`\"The time is 4:25\"` dă 40.",
+  "check": "4 · 2 · 5 = 40.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-11",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Toate permutările",
+  "extra": true,
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Primește o listă și întoarce toate permutările ei.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Care poate fi primul element al unei permutări?",
+   "Pentru fiecare alegere, permuți ce rămâne."
+  ],
+  "approach": "Alegi pe rând fiecare element drept prim, apoi permuți restul.",
+  "steps": [
+   {
+    "text": "`alegeri l` dă perechi (element, restul listei).",
+    "why": "Scoți după poziție, nu după valoare, deci merge și cu elemente egale."
+   },
+   {
+    "text": "`[x : p | (x, rest) <- alegeri l, p <- permutari rest]`",
+    "why": "Fiecare permutare începe cu un x și continuă cu o permutare a restului."
+   },
+   {
+    "text": "`permutari [] = [[]]`",
+    "why": "Există o singură permutare a listei vide. Cu `[]` în loc de `[[]]`, tot rezultatul ar fi vid."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "permutari"
+  },
+  "result": "`permutari [1,2,3]` are 6 liste, de la `[1,2,3]` la `[3,2,1]`.",
+  "check": "Rezultatul complet, comparat element cu element.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-12",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Combinări de k elemente",
+  "extra": true,
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Primește o listă și un număr k și întoarce toate combinările de k elemente.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Primul element este sau nu este în combinare."
+  ],
+  "approach": "Împarți combinările în două grupuri, ca la $C_n^k = C_{n-1}^{k-1} + C_{n-1}^k$.",
+  "steps": [
+   {
+    "text": "Cu x: pui x în fața combinărilor de k-1 din rest.",
+    "why": "Mai ai de ales k-1 elemente."
+   },
+   {
+    "text": "Fără x: combinările de k din rest.",
+    "why": "Cele două grupuri nu au nimic în comun și acoperă tot."
+   },
+   {
+    "text": "Bazele: k = 0 dă `[[]]`, lista vidă cu k > 0 dă `[]`.",
+    "why": "Prima ecuație trebuie să fie cea cu 0, ca să acopere și lista vidă."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "combinari"
+  },
+  "result": "`combinari [1,2,3,4] 2` are 6 elemente.",
+  "check": "$C_4^2 = 6$, listă comparată complet.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-13",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Aranjamente de k elemente",
+  "extra": true,
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Primește o listă și un număr k și întoarce toate aranjamentele de k elemente.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Este permutarea, oprită după k pași."
+  ],
+  "approach": "Ca la permutări, dar scazi k la fiecare alegere.",
+  "steps": [
+   {
+    "text": "`aranjamente _ 0 = [[]]`",
+    "why": "Nu mai ai nimic de ales."
+   },
+   {
+    "text": "Alegi x, apoi aranjezi k-1 elemente din ce rămâne.",
+    "why": "Ordinea contează, deci `[1,2]` și `[2,1]` sunt diferite."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "aranjamente"
+  },
+  "result": "`aranjamente [1,2,3] 2` are 6 elemente.",
+  "check": "$A_5^3 = 60$, verificat ca lungime.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l3-14",
+  "group": "l3",
+  "chapter": "03",
+  "title": "Damele pe tabla de șah",
+  "extra": true,
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Primește dimensiunea tablei și numărul de dame; întoarce listele de poziții în care damele nu se atacă.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Pe o linie poate sta cel mult o damă.",
+   "Două dame se atacă pe diagonală dacă diferența de linii este egală cu cea de coloane, în modul."
+  ],
+  "approach": "Mergi linie cu linie: pe linia curentă pui o damă sau o lași goală.",
+  "steps": [
+   {
+    "text": "`aseaza l r`: așază r dame pe liniile l..n.",
+    "why": "Starea conține tot ce trebuie pentru recursivitate."
+   },
+   {
+    "text": "Adaugi `(l, c)` la o soluție a liniilor următoare doar dacă este `sigura`.",
+    "why": "Liniile diferă prin construcție; verifici coloana și diagonalele."
+   },
+   {
+    "text": "Adaugi și soluțiile în care linia l rămâne goală.",
+    "why": "Fără acest caz, funcția ar merge doar când k = n."
+   }
+  ],
+  "code": {
+   "file": "lab3.hs",
+   "region": "dame"
+  },
+  "result": "`length (dame 8 8)` este 92.",
+  "check": "Valori cunoscute: 92 pentru 8 dame, 2 pentru 4 dame pe 4×4; 8 pentru 2 dame pe 3×3.",
+  "status": "verificat"
+ }
+]

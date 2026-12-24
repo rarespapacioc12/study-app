@@ -1,0 +1,385 @@
+{
+ "ghid-01": [
+  {
+   "expr": "foldr (*) 1 [2,3,4]",
+   "expect": "24"
+  },
+  {
+   "expr": "(let x = 3 in x) + 0",
+   "expect": "3"
+  },
+  {
+   "expr": "let z = 5; g u = z + u in let z = 7 in g 0",
+   "expect": "5"
+  },
+  {
+   "expr": "let z = 5; g u = z + u in let z = 7 in g 0 + z",
+   "expect": "12"
+  },
+  {
+   "decl": "f x = g x + g x + z\n  where g x = 2 * x\n        z   = x - 1",
+   "expr": "f 1",
+   "expect": "4"
+  },
+  {
+   "expr": "let x = 2 in let x = x' + 1; x' = 5 in x",
+   "expect": "6"
+  },
+  {
+   "expr": "tail \"abcd\"",
+   "expect": "\"bcd\""
+  }
+ ],
+ "ghid-02": [
+  {
+   "expr": ":t 1",
+   "expect": "1 :: Num a => a"
+  },
+  {
+   "decl": "sumN n = if n == 0 then 0 else n + sumN (n - 1)",
+   "expr": "sumN 4",
+   "expect": "10"
+  },
+  {
+   "decl": "f :: Int -> Int\nf x = x",
+   "expr": "f -3",
+   "error": "No instance for"
+  },
+  {
+   "expr": "(\\x -> case x of { _ -> 0; }) 1",
+   "expect": "0"
+  },
+  {
+   "expr": "sqrt (length [1,2])",
+   "error": "No instance for"
+  },
+  {
+   "expr": "fst (1,2)",
+   "expect": "1"
+  }
+ ],
+ "ghid-03": [
+  {
+   "expr": "['c'..'e']",
+   "expect": "\"cde\""
+  },
+  {
+   "expr": "[2.0,2.5..4.0]",
+   "expect": "[2.0,2.5,3.0,3.5,4.0]"
+  },
+  {
+   "expr": "[1,2,3] !! 2",
+   "expect": "3"
+  },
+  {
+   "expr": "[x | x <- [0..10], even x]",
+   "expect": "[0,2,4,6,8,10]"
+  },
+  {
+   "expr": "[(i,j) | i <- [1..2], let k = 2 * i, j <- [1..k]]",
+   "expect": "[(1,1),(1,2),(2,1),(2,2),(2,3),(2,4)]"
+  },
+  {
+   "expr": "(length (zip [1..3] ['A'..'D']), length [(x,y) | x <- [1..3], y <- ['A'..'D']])",
+   "expect": "(3,12)"
+  },
+  {
+   "decl": "f a = 5",
+   "expr": "f (head [])",
+   "expect": "5"
+  },
+  {
+   "expr": "[1, head [], 3] !! 0",
+   "expect": "1"
+  },
+  {
+   "expr": "[1, head [], 3] !! 1",
+   "error": "head"
+  },
+  {
+   "expr": "take 5 [0..]",
+   "expect": "[0,1,2,3,4]"
+  },
+  {
+   "expr": "1 == 1 == True",
+   "error": "cannot mix"
+  },
+  {
+   "expr": "[10,9..1]",
+   "expect": "[10,9,8,7,6,5,4,3,2,1]"
+  },
+  {
+   "expr": "take 3 [x * x | x <- [1..], odd x]",
+   "expect": "[1,9,25]"
+  },
+  {
+   "expr": "1 : 2 + 3 : []",
+   "expect": "[1,5]"
+  },
+  {
+   "expr": "length [(x,y) | x <- [1..3], y <- [x..3]]",
+   "expect": "6"
+  },
+  {
+   "expr": "length [undefined, undefined]",
+   "expect": "2"
+  }
+ ],
+ "ghid-04": [
+  {
+   "expr": "(\\x -> x + 1) 3",
+   "expect": "4"
+  },
+  {
+   "expr": "(head . reverse . take 5) [1..10]",
+   "expect": "5"
+  },
+  {
+   "expr": "head . reverse [1,2,3]",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": ":t take 5 . reverse",
+   "expect": "take 5 . reverse :: [a] -> [a]"
+  },
+  {
+   "expr": ":t uncurry (+)",
+   "expect": "uncurry (+) :: Num c => (c, c) -> c"
+  },
+  {
+   "expr": "[(2^) 3, (^2) 3, (`div` 2) 7]",
+   "expect": "[8,9,3]"
+  },
+  {
+   "expr": ":t curry",
+   "expect": "curry :: ((a, b) -> c) -> a -> b -> c"
+  }
+ ],
+ "ghid-05": [
+  {
+   "decl": "import Data.Char",
+   "expr": "map ord \"a2c3\"",
+   "expect": "[97,50,99,51]"
+  },
+  {
+   "expr": "map ($ 3) [(4 +), (10 *), (^ 2), sqrt]",
+   "expect": "[7.0,30.0,9.0,1.7320508075688772]"
+  },
+  {
+   "expr": "map even [1,2,3]",
+   "expect": "[False,True,False]"
+  },
+  {
+   "expr": "filter (/= ' ') \"a b c\"",
+   "expect": "\"abc\""
+  },
+  {
+   "expr": ":t map length",
+   "expect": "map length :: Foldable t => [t a] -> [Int]"
+  }
+ ],
+ "ghid-06": [
+  {
+   "expr": "foldr (+) 0 [1,2,3]",
+   "expect": "6"
+  },
+  {
+   "expr": "foldl (flip (:)) [] [1,2,3]",
+   "expect": "[3,2,1]"
+  },
+  {
+   "expr": "foldr (.) id [(+1), (^2)] 3",
+   "expect": "10"
+  },
+  {
+   "expr": "take 3 $ foldr (\\x xs -> (x+1):xs) [] [1..]",
+   "expect": "[2,3,4]"
+  },
+  {
+   "expr": "foldr (:) [] [1,2]",
+   "expect": "[1,2]"
+  },
+  {
+   "expr": "(foldl (++) \"first\" [\"abc\",\"def\"], foldr (++) \"last\" [\"abc\",\"def\"])",
+   "expect": "(\"firstabcdef\",\"abcdeflast\")"
+  }
+ ],
+ "ghid-07": [
+  {
+   "decl": "data Point a b = Pt a b",
+   "expr": ":t Pt",
+   "expect": "Pt :: a -> b -> Point a b"
+  },
+  {
+   "expr": ":t Just",
+   "expect": "Just :: a -> Maybe a"
+  },
+  {
+   "decl": "data N = Z | S N deriving Show\n(+++) :: N -> N -> N\nm +++ Z = m\nm +++ (S n) = S (m +++ n)",
+   "expr": "S (S Z) +++ S Z",
+   "expect": "S (S (S Z))"
+  },
+  {
+   "decl": "data P = P Int Int Int Int Int\nf (P _ x _ _ _ _) = x",
+   "expr": "1",
+   "error": "should have 5 arguments"
+  }
+ ],
+ "ghid-08": [
+  {
+   "decl": "data T = T (Int -> Int) deriving Show",
+   "expr": "1",
+   "error": "No instance for"
+  },
+  {
+   "decl": "x = 2",
+   "expr": "or [x == y | y <- [1,2]]",
+   "expect": "True"
+  },
+  {
+   "decl": "data Point a b = Pt a b deriving Eq",
+   "expr": "Pt 1 2 == Pt 1 2",
+   "expect": "True"
+  }
+ ],
+ "ghid-09": [
+  {
+   "expr": "(fmap . fmap) (+1) [Just 1, Just 2, Just 3]",
+   "expect": "[Just 2,Just 3,Just 4]"
+  },
+  {
+   "expr": "fmap (+1) (1,2)",
+   "expect": "(1,3)"
+  },
+  {
+   "expr": "fmap length (Just \"abc\")",
+   "expect": "Just 3"
+  },
+  {
+   "expr": "fmap (+1) (*2) 5",
+   "expect": "11"
+  },
+  {
+   "decl": "data B a = B Int a deriving Show\ninstance Functor B where fmap f (B s x) = B (s+10) (f x)",
+   "expr": "fmap id (B 0 5)",
+   "expect": "B 10 5"
+  },
+  {
+   "expr": "fmap (*2) (Left 135) :: Either Int Int",
+   "expect": "Left 135"
+  }
+ ],
+ "ghid-10": [
+  {
+   "expr": "(+) <$> [1,2] <*> [3,4]",
+   "expect": "[4,5,5,6]"
+  },
+  {
+   "expr": "[(+),(*)] <*> [1,2] <*> [3,4]",
+   "expect": "[4,5,5,6,3,4,6,8]"
+  },
+  {
+   "expr": "pure 3 :: [Int]",
+   "expect": "[3]"
+  },
+  {
+   "expr": ":t (,) <$> Just 1",
+   "expect": "(,) <$> Just 1 :: Num a => Maybe (b -> (a, b))"
+  },
+  {
+   "expr": "length ((,) <$> [1,2,3] <*> \"ab\")",
+   "expect": "6"
+  },
+  {
+   "decl": "mDiv :: Int -> Int -> Maybe Int\nmDiv _ 0 = Nothing\nmDiv n m = Just (n `div` m)\nmF x = (+) <$> pure 4 <*> mDiv 10 x",
+   "expr": "(mF 2, mF 0)",
+   "expect": "(Just 9,Nothing)"
+  },
+  {
+   "expr": "(+) <*> Just 1 <*> Just 2",
+   "error": "Couldn't match"
+  }
+ ],
+ "ghid-11": [
+  {
+   "decl": "import Data.Monoid",
+   "expr": "(getSum . mconcat) [Sum 3, Sum 4, Sum 5]",
+   "expect": "12"
+  },
+  {
+   "decl": "import Data.Monoid",
+   "expr": "getAll . mconcat . map (All . even) $ [2,4]",
+   "expect": "True"
+  },
+  {
+   "decl": "import Data.Monoid\nimport Data.Semigroup (sconcat)\nimport Data.List.NonEmpty (NonEmpty(..))",
+   "expr": "sconcat (Sum 1 :| [Sum 2, Sum 3])",
+   "expect": "Sum {getSum = 6}"
+  },
+  {
+   "expr": "mempty :: String",
+   "expect": "\"\""
+  },
+  {
+   "decl": "import Data.Monoid",
+   "expr": "getProduct (foldMap Product [1..5])",
+   "expect": "120"
+  }
+ ],
+ "ghid-12": [
+  {
+   "expr": "length (1, 2)",
+   "expect": "1"
+  },
+  {
+   "decl": "import Data.Monoid",
+   "expr": "getAny (foldMap (Any . even) [1,2])",
+   "expect": "True"
+  },
+  {
+   "decl": "data B a = L a | N (B a) (B a)\nft :: (a -> b -> b) -> b -> B a -> b\nft f i (L x) = f x i\nft f i (N l r) = ft f (ft f i r) l",
+   "expr": "ft (+) 0 (N (N (L 1) (L 2)) (N (L 3) (L 4)))",
+   "expect": "10"
+  }
+ ],
+ "ghid-13": [
+  {
+   "decl": "g :: Int -> Maybe Int\ng x = (Just x+1)",
+   "expr": "1",
+   "error": "No instance for"
+  },
+  {
+   "expr": ":t putStrLn \"a\" >> getLine",
+   "expect": "putStrLn \"a\" >> getLine :: IO String"
+  },
+  {
+   "expr": "(Just 1 >>= \\x -> return (x + 1)) == ((+1) <$> Just 1)",
+   "expect": "True"
+  }
+ ],
+ "ghid-14": [
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer String) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Applicative (Writer String) where { pure a = Writer (a, \"\"); Writer (f, l) <*> Writer (a, m) = Writer (f a, l ++ m) }\ninstance Monad (Writer String) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 ++ l2)\ntell :: String -> Writer String ()\ntell s = Writer ((), s)\nli :: Int -> Writer String Int\nli x = do { tell (\"increment:\" ++ show x ++ \"--\"); return (x + 1) }",
+   "expr": "runWriter (li 13 >>= li)",
+   "expect": "(15,\"increment:13--increment:14--\")"
+  },
+  {
+   "decl": "newtype Reader env a = Reader { runReader :: env -> a }\ninstance Functor (Reader env) where fmap f (Reader g) = Reader (f . g)\ninstance Applicative (Reader env) where { pure x = Reader (\\_ -> x); Reader f <*> Reader g = Reader (\\e -> f e (g e)) }\ninstance Monad (Reader env) where ma >>= k = Reader (\\env -> runReader (k (runReader ma env)) env)\nask :: Reader env env\nask = Reader id\ntom :: Reader String String\ntom = do { env <- ask; return (env ++ \" This is Tom.\") }",
+   "expr": "runReader tom \"Who is this?\"",
+   "expect": "\"Who is this? This is Tom.\""
+  },
+  {
+   "expr": "do { x <- [1,2]; return 0 }",
+   "expect": "[0,0]"
+  },
+  {
+   "expr": "do { x <- [1,2]; y <- [x..2]; return (x,y) }",
+   "expect": "[(1,1),(1,2),(2,2)]"
+  },
+  {
+   "decl": "xs = [1,2]\nys = \"ab\"",
+   "expr": "do { x <- xs; y <- ys; return (x,y) } == [(x,y) | x <- xs, y <- ys]",
+   "expect": "True"
+  }
+ ]
+}

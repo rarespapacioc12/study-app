@@ -1,0 +1,580 @@
+[
+ {
+  "id": "pf-l4-1",
+  "group": "l4",
+  "chapter": "03",
+  "title": "Valoarea unor liste prin selecție",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Află, fără interpretor, valoarea expresiilor:\n\n```haskell\n[ x^2 | x <- [1..10], x `rem` 3 == 2 ]\n[ (x,y) | x <- [1..5], y <- [x..(x+2)] ]\n[ (x,y) | x <- [1..3], let k = x^2, y <- [1..k] ]\n[ x | x <- \"Facultatea de Matematica si Informatica\", elem x ['A'..'Z'] ]\n[ [x..y] | x <- [1..5], y <- [1..5], x < y ]\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Tratează generatorii ca bucle imbricate.",
+   "Al doilea generator poate depinde de primul."
+  ],
+  "approach": "Pentru fiecare expresie: ce valori ia x, ce trece de filtru, ce se construiește.",
+  "steps": [
+   {
+    "text": "Prima: x este 2, 5, 8, deci `[4,25,64]`.",
+    "why": "Filtrul se aplică pe x, iar ridicarea la pătrat vine la final."
+   },
+   {
+    "text": "A doua: câte 3 perechi pentru fiecare x, 15 în total: `(1,1),(1,2),(1,3),(2,2)…`",
+    "why": "y pornește de la x."
+   },
+   {
+    "text": "A treia: k este 1, 4, 9, deci 1 + 4 + 9 = 14 perechi.",
+    "why": "`let` se recalculează pentru fiecare x."
+   },
+   {
+    "text": "A patra: `\"FMI\"`.",
+    "why": "Rămân doar majusculele."
+   },
+   {
+    "text": "A cincea: 10 liste, de la `[1,2]` la `[4,5]`.",
+    "why": "Câte perechi x < y există în 1..5: $C_5^2 = 10$."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "selectii"
+  },
+  "result": "`[4,25,64]`, 15 perechi, 14 perechi, `\"FMI\"`, 10 liste.",
+  "check": "Toate valorile au fost comparate cu GHC.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-zip",
+  "group": "l4",
+  "chapter": "03",
+  "title": "Selecție sau zip",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Evaluează `[(x,y) | x <- [1..5], y <- [1..3]]` și `zip [1..5] [1..3]`. Care e diferența?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Câte elemente are fiecare?"
+  ],
+  "approach": "Numeri elementele înainte să le scrii.",
+  "steps": [
+   {
+    "text": "Selecția dă 5 · 3 = 15 perechi.",
+    "why": "Fiecare x se combină cu fiecare y."
+   },
+   {
+    "text": "`zip` dă 3 perechi.",
+    "why": "Merge în paralel și se oprește la lista mai scurtă."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "zip"
+  },
+  "result": "15 perechi, respectiv `[(1,1),(2,2),(3,3)]`.",
+  "check": "Lungimi și valori verificate.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-2",
+  "group": "l4",
+  "chapter": "03",
+  "title": "factori",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Întoarce lista divizorilor pozitivi ai unui număr, doar prin selecție.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Este exercițiul 5 din Lab 3."
+  ],
+  "approach": "Generator și filtru.",
+  "steps": [
+   {
+    "text": "``[d | d <- [1..n], n `rem` d == 0]``",
+    "why": "Pentru numere pozitive, `rem` și `mod` coincid."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "factori"
+  },
+  "result": "`factori 12` este `[1,2,3,4,6,12]`.",
+  "check": "Verificat pe 12.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-3",
+  "group": "l4",
+  "chapter": "03",
+  "title": "prim cu factori",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Folosind `factori`, definește predicatul `prim`.",
+  "concepts": [
+   "03",
+   "05"
+  ],
+  "hints": [
+   "Câți divizori are un număr prim?"
+  ],
+  "approach": "Un număr prim are exact doi divizori: 1 și el însuși.",
+  "steps": [
+   {
+    "text": "`prim n = factori n == [1, n]`",
+    "why": "Pentru 1, `factori 1` este `[1]`, diferit de `[1,1]`, deci 1 este respins corect."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "prim"
+  },
+  "result": "`prim 7` este `True`.",
+  "check": "`prim 1` și `prim 9` sunt `False`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-4",
+  "group": "l4",
+  "chapter": "03",
+  "title": "numerePrime",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Întoarce lista numerelor prime din intervalul [2..n], prin selecție și cu funcțiile anterioare.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "`prim x` este deja un `Bool`."
+  ],
+  "approach": "Selecție cu predicatul `prim` pe post de filtru.",
+  "steps": [
+   {
+    "text": "`[x | x <- [2..n], prim x]`",
+    "why": "Nu scrie `prim x == True`; comparația nu adaugă nimic."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "numerePrime"
+  },
+  "result": "`numerePrime 20` este `[2,3,5,7,11,13,17,19]`.",
+  "check": "Comparat cu lista cunoscută.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-5",
+  "group": "l4",
+  "chapter": "03",
+  "title": "myzip3",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Generalizează `zip` pentru trei argumente: `myzip3 [1,2,3] [1,2] [1,2,3,4] == [(1,1,1),(2,2,2)]`.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Când te oprești?"
+  ],
+  "approach": "Avansezi simultan în toate trei listele.",
+  "steps": [
+   {
+    "text": "Prima ecuație cere ca toate listele să fie nevide.",
+    "why": "Doar atunci poți forma un triplet."
+   },
+   {
+    "text": "`myzip3 _ _ _ = []` acoperă restul.",
+    "why": "Dacă măcar una s-a terminat, rezultatul se termină. Ordinea ecuațiilor este importantă."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "myzip3"
+  },
+  "result": "`[(1,1,1),(2,2,2)]`",
+  "check": "Exemplul din enunț. Alternativ: `[(x,y,z) | (x,(y,z)) <- zip a (zip b c)]`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-map",
+  "group": "l4",
+  "chapter": "04",
+  "title": "Expresii cu map",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Află valoarea: `map (\\x -> 2 * x) [1..10]`, ``map (1 `elem`) [[2,3], [1,2]]``, ``map (`elem` [2,3]) [1,3,4,5]``.",
+  "concepts": [
+   "04",
+   "05"
+  ],
+  "hints": [
+   "La secțiuni, uită-te ce argument lipsește."
+  ],
+  "approach": "Rescrii fiecare secțiune ca lambda.",
+  "steps": [
+   {
+    "text": "Prima dublează: `[2,4,6,…,20]`.",
+    "why": "Un lambda obișnuit."
+   },
+   {
+    "text": "``(1 `elem`)`` este ``\\l -> 1 `elem` l``, deci `[False,True]`.",
+    "why": "Lipsește lista: se verifică dacă 1 este în fiecare."
+   },
+   {
+    "text": "``(`elem` [2,3])`` este ``\\x -> x `elem` [2,3]``, deci `[False,True,False,False]`.",
+    "why": "Lipsește elementul."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "mapuri"
+  },
+  "result": "`[2,4..20]`, `[False,True]`, `[False,True,False,False]`.",
+  "check": "Comparate cu GHC.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-6",
+  "group": "l4",
+  "chapter": "05",
+  "title": "firstEl",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Primește o listă de perechi și întoarce lista primelor componente. Folosește `map` sau `filter`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Ce funcție ia prima componentă?"
+  ],
+  "approach": "Transformare a fiecărui element: `map`.",
+  "steps": [
+   {
+    "text": "`map fst`",
+    "why": "`fst :: (a, b) -> a`, deci `map fst :: [(a, b)] -> [a]`."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "firstEl"
+  },
+  "result": "`firstEl [('a',3),('b',2),('c',1)]` este `\"abc\"`.",
+  "check": "Exemplul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-7",
+  "group": "l4",
+  "chapter": "05",
+  "title": "sumList",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Primește o listă de liste de `Int` și întoarce lista sumelor.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Ce faci cu fiecare listă interioară?"
+  ],
+  "approach": "`map` cu o funcție pe liste.",
+  "steps": [
+   {
+    "text": "`map sum`",
+    "why": "Elementele listei mari sunt ele însele liste; `sum` reduce fiecare la un număr."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "sumList"
+  },
+  "result": "`[4,11,0,15]`",
+  "check": "Exemplul din enunț; suma listei vide este 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-8",
+  "group": "l4",
+  "chapter": "05",
+  "title": "prel2",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Înjumătățește elementele pare și dublează elementele impare.",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "Un lambda poate conține un `if`."
+  ],
+  "approach": "Toate elementele rămân, deci e nevoie de `map`, nu de `filter`.",
+  "steps": [
+   {
+    "text": "``\\x -> if even x then x `div` 2 else 2 * x``",
+    "why": "`div`, nu `/`: elementele sunt `Int`."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "prel2"
+  },
+  "result": "`prel2 [2,4,5,6]` este `[1,2,10,3]`.",
+  "check": "Exemplul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-9",
+  "group": "l4",
+  "chapter": "05",
+  "title": "Șirurile care conțin un caracter",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Primește un caracter și o listă de șiruri; întoarce șirurile care conțin caracterul.",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "`elem c s` verifică un șir."
+  ],
+  "approach": "Selectare: `filter`.",
+  "steps": [
+   {
+    "text": "`filter (elem c)`",
+    "why": "`elem c` este aplicată parțial și așteaptă șirul, deci este un predicat pe `String`."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "contin"
+  },
+  "result": "`contin 'a' [\"ana\",\"bob\",\"mac\"]` este `[\"ana\",\"mac\"]`.",
+  "check": "Verificat pe exemplu propriu.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-10",
+  "group": "l4",
+  "chapter": "05",
+  "title": "Pătratele numerelor impare",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Primește o listă de întregi și întoarce pătratele numerelor impare.",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "Întâi alegi, apoi transformi."
+  ],
+  "approach": "`filter`, apoi `map`, legate prin compunere.",
+  "steps": [
+   {
+    "text": "`filter odd`",
+    "why": "Păstrezi numerele impare."
+   },
+   {
+    "text": "`map (^2)`",
+    "why": "Pătratul păstrează paritatea, deci aici și ordinea inversă ar da același rezultat, dar cu mai mult calcul."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "patrateImpare"
+  },
+  "result": "`[1,9,25]` pentru `[1,2,3,4,5]`.",
+  "check": "Verificat cu GHC.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-11",
+  "group": "l4",
+  "chapter": "05",
+  "title": "Pătratele elementelor din poziții impare",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Întoarce pătratele elementelor aflate pe poziții impare. Hint: `zip`.",
+  "concepts": [
+   "05",
+   "03"
+  ],
+  "hints": [
+   "Lipește poziția de element, filtrează după poziție."
+  ],
+  "approach": "Trei etape: numerotare, filtrare, transformare.",
+  "steps": [
+   {
+    "text": "`zip [0..] l`",
+    "why": "Obții perechi (poziție, element)."
+   },
+   {
+    "text": "`filter (\\(i, _) -> odd i)`",
+    "why": "Te uiți doar la poziție."
+   },
+   {
+    "text": "`map (\\(_, x) -> x^2)`",
+    "why": "Renunți la poziție și ridici la pătrat."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "patratePozImpare"
+  },
+  "result": "`[4,16]` pentru `[1,2,3,4,5]`.",
+  "check": "Pozițiile sunt numerotate de la 0. Dacă numeri de la 1, folosești `zip [1..] l` și obții `[1,9,25]`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-12",
+  "group": "l4",
+  "chapter": "05",
+  "title": "numaiVocale",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Elimină consoanele din fiecare șir.",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "Ai o listă de liste: câte o funcție pentru fiecare nivel."
+  ],
+  "approach": "`map` pentru lista de șiruri, `filter` pentru caracterele fiecărui șir.",
+  "steps": [
+   {
+    "text": "``filter (`elem` \"aeiouAEIOU\")``",
+    "why": "Păstrează vocalele dintr-un singur șir."
+   },
+   {
+    "text": "`map (filter …)`",
+    "why": "Aplică asta pe fiecare șir."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "numaiVocale"
+  },
+  "result": "`[\"aoaou\",\"Aae\",\"Eaaia\"]`",
+  "check": "Exemplul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-13",
+  "group": "l4",
+  "chapter": "05",
+  "title": "mymap și myfilter",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Definește recursiv funcții echivalente cu `map` și `filter`.",
+  "concepts": [
+   "05",
+   "02"
+  ],
+  "hints": [
+   "Cazul de bază este lista vidă."
+  ],
+  "approach": "Parcurgi lista cu șablonul `(x:xs)`.",
+  "steps": [
+   {
+    "text": "`mymap _ [] = []`",
+    "why": "Fără acest caz, funcția eșuează pe lista vidă."
+   },
+   {
+    "text": "`mymap f (x:xs) = f x : mymap f xs`",
+    "why": "Tipul este `(a -> b)`, nu `(a -> a)`: transformarea poate schimba tipul."
+   },
+   {
+    "text": "`myfilter` folosește gărzi.",
+    "why": "Elementul este păstrat doar dacă `p x` este adevărat."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "mymapfilter"
+  },
+  "result": "`mymap show [1,2]` este `[\"1\",\"2\"]`.",
+  "check": "Testat și pe lista vidă.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l4-x0",
+  "group": "l4",
+  "chapter": "05",
+  "title": "X și 0",
+  "extra": true,
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Implementează `step` (toate mutările lui p dintr-o configurație), `next` (mutările din toate configurațiile), `win` (configurațiile câștigate de p), apoi simulează un joc complet și generalizează la table n×n și tridimensionale.",
+  "concepts": [
+   "05",
+   "03"
+  ],
+  "hints": [
+   "Reprezintă tabla ca un `String`, cu spațiu pentru celula goală.",
+   "Șablonul `(i, ' ') <- zip [0..] c` alege direct celulele goale.",
+   "Pentru generalizare, descrie o linie prin punct de pornire și direcție."
+  ],
+  "approach": "Lucrezi cu listele de configurații, nu cu una singură; recursivitatea alternează jucătorii.",
+  "steps": [
+   {
+    "text": "`step`: pentru fiecare poziție goală, înlocuiești acel caracter.",
+    "why": "Rezultatul are câte o configurație pentru fiecare celulă goală."
+   },
+   {
+    "text": "`next p cs = concat (map (step p) cs)`",
+    "why": "`map` dă o listă de liste; `concat` o aplatizează."
+   },
+   {
+    "text": "`linii n d`: direcții cu componente 0, 1, -1.",
+    "why": "Păstrezi doar direcțiile al căror prim element nenul este 1, ca să nu numeri aceeași linie de două ori."
+   },
+   {
+    "text": "`joc` separă la fiecare pas configurațiile câștigate de cele care continuă.",
+    "why": "O configurație câștigată nu mai produce mutări. `sort` și `group` elimină repetările."
+   }
+  ],
+  "code": {
+   "file": "lab4.hs",
+   "region": "xsi0"
+  },
+  "result": "Pe 3×3: 626 de configurații finale câștigate de X și 316 de 0.",
+  "check": "Valorile cunoscute pentru X și 0 sunt 626 și 316. Pe 3×3×3 sunt 49 de linii. Jocul complet a fost rulat doar pe 3×3; pentru table mai mari, numărul de configurații explodează.",
+  "status": "verificat"
+ }
+]

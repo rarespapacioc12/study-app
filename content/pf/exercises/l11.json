@@ -1,0 +1,293 @@
+[
+ {
+  "id": "pf-l11-1",
+  "group": "l11",
+  "chapter": "09",
+  "title": "Identity și Pair",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `newtype Identity a = Identity a` și `data Pair a = Pair a a`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Aplici f pe fiecare câmp de tip a."
+  ],
+  "approach": "Un singur parametru, deci instanța este pentru `Identity`, respectiv `Pair`.",
+  "steps": [
+   {
+    "text": "`fmap f (Identity x) = Identity (f x)`",
+    "why": "Constructorul rămâne, valoarea se schimbă."
+   },
+   {
+    "text": "`fmap f (Pair x y) = Pair (f x) (f y)`",
+    "why": "Ambele câmpuri au tipul a, deci ambele trebuie transformate."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "identityPair"
+  },
+  "result": "`fmap (*2) (Pair 1 2)` este `Pair 2 4`.",
+  "check": "Legea identității și a compunerii, testate pe exemple.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l11-2",
+  "group": "l11",
+  "chapter": "09",
+  "title": "Constant, Two, Three, Four",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `Constant a b = Constant b`, `Two a b`, `Three a b c` și `Four a b c d`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Fixezi toți parametrii în afară de ultimul."
+  ],
+  "approach": "Doar câmpul de tipul ultimului parametru se transformă.",
+  "steps": [
+   {
+    "text": "`instance Functor (Two a)`, `(Three a b)`, `(Four a b c)`",
+    "why": "`Functor` cere un constructor căruia îi mai lipsește exact un tip."
+   },
+   {
+    "text": "`fmap f (Two x y) = Two x (f y)`",
+    "why": "f are tipul `b -> b'`; nu poate fi aplicată pe x."
+   },
+   {
+    "text": "`Constant` conține chiar un `b`, deci se transformă.",
+    "why": "Numele induce în eroare: aici `data Constant a b = Constant b`."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "ultimul"
+  },
+  "result": "Se schimbă doar ultimul câmp.",
+  "check": "Legile testate pentru toate patru.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l11-3",
+  "group": "l11",
+  "chapter": "09",
+  "title": "Three' și Four''",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `Three' a b = Three' a b b` și `Four'' a b = Four'' a a a b`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Uită-te la tipul fiecărui câmp, nu la numărul lor."
+  ],
+  "approach": "Transformi toate câmpurile de tip b și numai pe ele.",
+  "steps": [
+   {
+    "text": "`fmap f (Three' x y z) = Three' x (f y) (f z)`",
+    "why": "Două câmpuri au tipul b."
+   },
+   {
+    "text": "`fmap f (Four'' x y z t) = Four'' x y z (f t)`",
+    "why": "Doar ultimul câmp are tipul b."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "repetat"
+  },
+  "result": "`fmap (+1) (Three' 'a' 1 2)` este `Three' 'a' 2 3`.",
+  "check": "Legile testate pe ambele.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l11-4",
+  "group": "l11",
+  "chapter": "09",
+  "title": "Quant",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `data Quant a b = Finance | Desk a | Bloor b`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Seamănă cu `Either`, cu un constructor în plus."
+  ],
+  "approach": "O ecuație pentru fiecare constructor.",
+  "steps": [
+   {
+    "text": "`Finance` și `Desk x` rămân neschimbate.",
+    "why": "Nu conțin nicio valoare de tip b."
+   },
+   {
+    "text": "`fmap f (Bloor y) = Bloor (f y)`",
+    "why": "Singurul constructor cu b."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "quant"
+  },
+  "result": "`Desk` se comportă ca `Left`, `Bloor` ca `Right`.",
+  "check": "Legile testate pe toți cei trei constructori.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l11-5",
+  "group": "l11",
+  "chapter": "09",
+  "title": "LiftItOut și Parappa",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `LiftItOut f a = LiftItOut (f a)` și `Parappa f g a = DaWrappa (f a) (g a)`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Câmpul are tipul `f a`, nu `a`. Cum ajungi la a?",
+   "Vei avea nevoie de constrângeri."
+  ],
+  "approach": "Folosești `fmap`-ul structurii interioare.",
+  "steps": [
+   {
+    "text": "`instance Functor f => Functor (LiftItOut f)`",
+    "why": "Poți transforma interiorul doar dacă f este functor."
+   },
+   {
+    "text": "`LiftItOut (fmap h fa)`",
+    "why": "`fmap` din dreapta este cel al lui f."
+   },
+   {
+    "text": "Pentru `Parappa`, ceri `(Functor f, Functor g)`.",
+    "why": "Ambele câmpuri conțin a."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "lift"
+  },
+  "result": "`fmap (+1)` pe `LiftItOut (Just 1)` dă `LiftItOut (Just 2)`.",
+  "check": "Testat cu `Maybe` și listă.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l11-6",
+  "group": "l11",
+  "chapter": "09",
+  "title": "IgnoreOne și Notorious",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `IgnoreOne f g a b = IgnoringSomething (f a) (g b)` și `Notorious g o a t = Notorious (g o) (g a) (g t)`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Care e ultimul parametru? În ce câmp apare?"
+  ],
+  "approach": "Ceri `Functor` doar pentru structura pe care chiar o transformi.",
+  "steps": [
+   {
+    "text": "`instance Functor g => Functor (IgnoreOne f g a)`",
+    "why": "`f a` nu conține b, deci f nu trebuie să fie functor."
+   },
+   {
+    "text": "`Notorious go ga (fmap h gt)`",
+    "why": "Doar ultimul câmp conține t, chiar dacă toate folosesc g."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "ignore"
+  },
+  "result": "Primele câmpuri rămân neschimbate.",
+  "check": "Testat cu liste.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l11-7",
+  "group": "l11",
+  "chapter": "09",
+  "title": "GoatLord",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `data GoatLord a = NoGoat | OneGoat a | MoreGoats (GoatLord a) (GoatLord a) (GoatLord a)`.",
+  "concepts": [
+   "09",
+   "07"
+  ],
+  "hints": [
+   "Este un tip recursiv, ca un arbore."
+  ],
+  "approach": "Apel recursiv al lui `fmap` pe fiecare subarbore.",
+  "steps": [
+   {
+    "text": "`fmap _ NoGoat = NoGoat`",
+    "why": "Caz de bază, fără valori."
+   },
+   {
+    "text": "`fmap f (MoreGoats a b c) = MoreGoats (fmap f a) (fmap f b) (fmap f c)`",
+    "why": "Câmpurile sunt de același tip `GoatLord a`, deci folosești aceeași instanță."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "goat"
+  },
+  "result": "Structura rămâne, valorile se transformă.",
+  "check": "Legile testate pe un arbore imbricat.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l11-8",
+  "group": "l11",
+  "chapter": "09",
+  "title": "TalkToMe",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Scrie instanța `Functor` pentru `data TalkToMe a = Halt | Print String a | Read (String -> a)`.",
+  "concepts": [
+   "09",
+   "04"
+  ],
+  "hints": [
+   "În `Read`, a este rezultatul unei funcții."
+  ],
+  "approach": "Pentru câmpul funcție, compui.",
+  "steps": [
+   {
+    "text": "`fmap f (Print s x) = Print s (f x)`",
+    "why": "`String` nu depinde de a."
+   },
+   {
+    "text": "`fmap f (Read g) = Read (f . g)`",
+    "why": "Din `g :: String -> a` și `f :: a -> b` obții `String -> b`, exact instanța `Functor` a funcțiilor."
+   }
+  ],
+  "code": {
+   "file": "lab11.hs",
+   "region": "talk"
+  },
+  "result": "`fmap (++ \"!\") (Read id)` adaugă semnul la orice șir citit.",
+  "check": "Funcția obținută a fost aplicată pe `\"buna\"`.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,373 @@
+[
+ {
+  "id": "pf-l6-1a",
+  "group": "l6",
+  "chapter": "07",
+  "title": "Portocală de Sicilia",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Se dă `data Fruct = Mar String Bool | Portocala String Int`. Scrie `ePortocalaDeSicilia :: Fruct -> Bool`; soiurile din Sicilia sunt Tarocco, Moro și Sanguinello.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Câte o ecuație pentru fiecare constructor."
+  ],
+  "approach": "Pattern matching pe `Fruct`.",
+  "steps": [
+   {
+    "text": "``ePortocalaDeSicilia (Portocala soi _) = soi `elem` [...]``",
+    "why": "`elem` înlocuiește trei comparații legate cu `||`."
+   },
+   {
+    "text": "`ePortocalaDeSicilia (Mar _ _) = False`",
+    "why": "Definiția trebuie să acopere toți constructorii."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "ePortocalaDeSicilia"
+  },
+  "result": "`Portocala \"Moro\" 12` dă `True`.",
+  "check": "Ambele teste din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-1b",
+  "group": "l6",
+  "chapter": "07",
+  "title": "Feliile portocalelor de Sicilia",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Calculează numărul total de felii ale portocalelor de Sicilia dintr-o listă de fructe.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Un șablon într-un generator filtrează singur."
+  ],
+  "approach": "Selectezi portocalele potrivite și aduni feliile.",
+  "steps": [
+   {
+    "text": "`f@(Portocala _ felii) <- fs`",
+    "why": "Merele nu se potrivesc și sunt sărite. `f@` păstrează și fructul întreg."
+   },
+   {
+    "text": "Filtrul `ePortocalaDeSicilia f`",
+    "why": "Refolosești exercițiul anterior."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "nrFeliiSicilia"
+  },
+  "result": "52 pentru `listaFructe`.",
+  "check": "10 + 15 + 12 + 3 + 12 = 52.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-1c",
+  "group": "l6",
+  "chapter": "07",
+  "title": "Mere cu viermi",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Calculează numărul de mere cu viermi dintr-o listă de fructe.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Constructorul și valoarea `True` pot sta în același șablon."
+  ],
+  "approach": "Numeri elementele care se potrivesc cu `Mar _ True`.",
+  "steps": [
+   {
+    "text": "`[() | Mar _ True <- fs]`",
+    "why": "Interesează doar câte sunt, deci valoarea poate fi `()`."
+   },
+   {
+    "text": "`length`",
+    "why": "Numără potrivirile."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "nrMereViermi"
+  },
+  "result": "2 pentru `listaFructe`.",
+  "check": "Golden Delicious și Golden.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-2a",
+  "group": "l6",
+  "chapter": "07",
+  "title": "Constructorii tipului Animal",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Se dă `data Animal = Pisica NumeA | Caine NumeA Rasa deriving Show`. Care sunt constructorii de tip și de date?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ce apare la stânga lui `=` și ce apare la dreapta?"
+  ],
+  "approach": "Separi numele tipului de numele valorilor.",
+  "steps": [
+   {
+    "text": "Constructor de tip: `Animal`.",
+    "why": "Apare în signaturi."
+   },
+   {
+    "text": "Constructori de date: `Pisica` și `Caine`.",
+    "why": "Construiesc valori. `NumeA` și `Rasa` nu sunt constructori de date, ci sinonime pentru `String`, create cu `type`."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "animal"
+  },
+  "result": "`Animal`; `Pisica`, `Caine`.",
+  "check": "`:t Caine` este `NumeA -> Rasa -> Animal`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-2b",
+  "group": "l6",
+  "chapter": "07",
+  "title": "vorbeste",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Întoarce `\"Meow!\"` pentru pisică și `\"Woof!\"` pentru câine.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ai nevoie de numele animalului?"
+  ],
+  "approach": "O ecuație pentru fiecare constructor.",
+  "steps": [
+   {
+    "text": "`vorbeste (Pisica _) = \"Meow!\"`",
+    "why": "Numele nu contează, deci folosești `_`."
+   },
+   {
+    "text": "`vorbeste (Caine _ _) = \"Woof!\"`",
+    "why": "`Caine` are două câmpuri, deci două `_`."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "vorbeste"
+  },
+  "result": "`[\"Meow!\",\"Woof!\"]` pentru o pisică și un câine.",
+  "check": "Verificat cu GHC.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-2c",
+  "group": "l6",
+  "chapter": "07",
+  "title": "rasa",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Întoarce rasa unui câine sau `Nothing` pentru o pisică: `rasa :: Animal -> Maybe String`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Rezultatul trebuie împachetat."
+  ],
+  "approach": "`Maybe` pentru o valoare care poate lipsi.",
+  "steps": [
+   {
+    "text": "`rasa (Caine _ r) = Just r`",
+    "why": "`r` este `String`, iar tipul cere `Maybe String`."
+   },
+   {
+    "text": "`rasa (Pisica _) = Nothing`",
+    "why": "Pisica nu are câmpul rasă."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "rasa"
+  },
+  "result": "`rasa (Caine \"Rex\" \"Husky\")` este `Just \"Husky\"`.",
+  "check": "Pentru pisică, `Nothing`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-3a",
+  "group": "l6",
+  "chapter": "07",
+  "title": "verifica: suma pe linii",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Pentru `data Linie = L [Int]` și `data Matrice = M [Linie]`, verifică dacă suma fiecărei linii este n, folosind `foldr`.",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Desfă `M` și `L` cu șabloane."
+  ],
+  "approach": "Un „pentru toate” peste liniile matricei.",
+  "steps": [
+   {
+    "text": "`verifica (M linii) n`",
+    "why": "Șablonul scoate lista de linii."
+   },
+   {
+    "text": "`\\(L xs) acc -> sum xs == n && acc`, cu `True`",
+    "why": "Aceeași schemă ca `allVerifies`."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "verifica"
+  },
+  "result": "`False` și `True` pe testele din enunț.",
+  "check": "Ambele teste rulate.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-3b",
+  "group": "l6",
+  "chapter": "07",
+  "title": "doarPozN",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Verifică dacă toate liniile de lungime n au numai elemente strict pozitive.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Liniile de altă lungime nu contează."
+  ],
+  "approach": "Alegi liniile de lungime n, apoi le verifici.",
+  "steps": [
+   {
+    "text": "`L xs <- linii, length xs == n`",
+    "why": "Păstrezi doar liniile vizate."
+   },
+   {
+    "text": "`and [all (> 0) xs | …]`",
+    "why": "Dacă nu există nicio linie de lungime n, `and []` este `True`."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "doarPozN"
+  },
+  "result": "`True` și `False` pe testele din enunț.",
+  "check": "Ambele teste rulate.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-3c",
+  "group": "l6",
+  "chapter": "07",
+  "title": "corect: linii de lungimi egale",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Verifică dacă toate liniile unei matrice au aceeași lungime.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Cu ce compari lungimile?"
+  ],
+  "approach": "Compari fiecare linie cu prima.",
+  "steps": [
+   {
+    "text": "`corect (M []) = True`",
+    "why": "O matrice fără linii nu încalcă regula."
+   },
+   {
+    "text": "Compari `length ys` cu `length xs`, unde xs este prima linie.",
+    "why": "Dacă toate sunt egale cu prima, sunt egale între ele."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "corect"
+  },
+  "result": "`False` și `True` pe testele din enunț.",
+  "check": "Ambele teste rulate.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l6-4",
+  "group": "l6",
+  "chapter": "07",
+  "title": "Limbajul Turtle",
+  "extra": true,
+  "source": {
+   "source": "L6",
+   "page": 4
+  },
+  "statement": "Definește `Turtle` (poziție și orientare), `Action` (step, turn cu 45° în sensul acelor), `Command` (do, repeat) și `getPizza`, care dă poziția finală. Extinde cu `wait` și `seq c1 c2`, apoi agregă cu fold o listă de comenzi într-o singură comandă.",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Opt orientări: turn trece la următoarea.",
+   "Tipurile `Action` și `Command` se pot referi unul la altul.",
+   "Pentru agregare, care este comanda „neutră”?"
+  ],
+  "approach": "Separi datele de funcțiile care le execută: `act` pentru acțiuni, `run` pentru comenzi.",
+  "steps": [
+   {
+    "text": "`Orientare` cu `deriving (Enum, Bounded)`",
+    "why": "`succ` dă următoarea orientare; la `maxBound` revii la început."
+   },
+   {
+    "text": "`step` adună un vector dependent de orientare.",
+    "why": "Pe diagonală se schimbă ambele coordonate."
+   },
+   {
+    "text": "`run t (Repeat n a) = foldl act t (replicate n a)`",
+    "why": "Repetarea este o pliere peste n copii ale acțiunii."
+   },
+   {
+    "text": "`act t (Seq c1 c2) = run (run t c1) c2`",
+    "why": "A doua comandă pornește din starea lăsată de prima."
+   },
+   {
+    "text": "`foldr (\\c acc -> Do (Seq c acc)) Wait`",
+    "why": "`Wait` nu schimbă nimic, deci este valoarea inițială potrivită."
+   }
+  ],
+  "code": {
+   "file": "lab6.hs",
+   "region": "turtle"
+  },
+  "result": "Pentru comenzile de test, țestoasa ajunge în (4, -1).",
+  "check": "`run` pe comanda agregată dă aceeași stare ca lista de comenzi. Numele `Do`, `Repeat`, `Seq`, `Wait` au majusculă, fiindcă sunt constructori.",
+  "status": "verificat"
+ }
+]

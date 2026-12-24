@@ -1,0 +1,160 @@
+[
+ {
+  "id": "pf-l9-1",
+  "group": "l9",
+  "chapter": "08",
+  "title": "Implementări implicite în Collection",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Adaugă definiții implicite pentru `keys`, `values` și `fromList`, folosind celelalte funcții din clasă.",
+  "concepts": [
+   "08",
+   "05",
+   "06"
+  ],
+  "hints": [
+   "`toList` dă perechi (cheie, valoare).",
+   "`fromList` pornește de la `empty` și inserează."
+  ],
+  "approach": "Exprimi fiecare funcție prin cele deja declarate.",
+  "steps": [
+   {
+    "text": "`keys c = map fst (toList c)`, `values c = map snd (toList c)`",
+    "why": "Orice instanță cu `toList` le primește gratuit."
+   },
+   {
+    "text": "`fromList = foldl (\\c (k, v) -> insert k v c) empty`",
+    "why": "Cu `foldl`, la chei repetate rămâne ultima valoare."
+   }
+  ],
+  "code": {
+   "file": "lab9.hs",
+   "region": "clasa"
+  },
+  "result": "`keys` pentru cheile 2, 1 într-un arbore dă `[1,2]`.",
+  "check": "`fromList [(1,\"a\"),(1,\"b\")]` păstrează `\"b\"`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l9-2",
+  "group": "l9",
+  "chapter": "08",
+  "title": "PairList",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Fă `newtype PairList k v = PairList { getPairList :: [(k, v)] }` instanță a clasei `Collection`.",
+  "concepts": [
+   "08",
+   "05"
+  ],
+  "hints": [
+   "Cum eviți cheile duplicate la `insert`?"
+  ],
+  "approach": "Lucrezi pe lista din interior și reîmpachetezi.",
+  "steps": [
+   {
+    "text": "`insert k v c = PairList ((k, v) : getPairList (delete k c))`",
+    "why": "Ștergi întâi vechea intrare, deci cheia rămâne unică."
+   },
+   {
+    "text": "`clookup k = lookup k . getPairList`",
+    "why": "`lookup` din `Prelude` face exact căutarea dorită."
+   },
+   {
+    "text": "`delete` este un `filter` după cheie.",
+    "why": "Păstrezi perechile cu altă cheie."
+   }
+  ],
+  "code": {
+   "file": "lab9.hs",
+   "region": "pairList"
+  },
+  "result": "Inserare, căutare, ștergere și actualizare corecte.",
+  "check": "Același test rulat pentru ambele colecții.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l9-3",
+  "group": "l9",
+  "chapter": "08",
+  "title": "SearchTree",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Fă tipul arborilor binari de căutare instanță a clasei `Collection`. Valoarea din nod este `Maybe value`; un nod șters are `Nothing`.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "La căutare, compari cheia și alegi o singură ramură.",
+   "La ștergere, structura rămâne; doar valoarea devine `Nothing`."
+  ],
+  "approach": "Trei cazuri la fiecare nod: mai mic, mai mare, egal.",
+  "steps": [
+   {
+    "text": "`insert`: la egalitate pui `Just v`.",
+    "why": "Astfel actualizezi sau readuci un nod șters."
+   },
+   {
+    "text": "`clookup`: la egalitate întorci direct `v`.",
+    "why": "Este deja `Maybe`, iar un nod șters dă `Nothing`."
+   },
+   {
+    "text": "`toList`: stânga, nod, dreapta, sărind nodurile șterse.",
+    "why": "Parcurgerea în inordine dă cheile sortate."
+   }
+  ],
+  "code": {
+   "file": "lab9.hs",
+   "region": "searchTree"
+  },
+  "result": "`keys` dă cheile în ordine crescătoare.",
+  "check": "Același test ca la `PairList`.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l9-extra",
+  "group": "l9",
+  "chapter": "08",
+  "title": "Echilibrarea arborelui",
+  "extra": true,
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Scrie `balance :: SearchTree key value -> SearchTree key value`, care întoarce arborele echilibrat.",
+  "concepts": [
+   "08",
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Lista sortată a elementelor este deja disponibilă.",
+   "Ce element pui în rădăcină?"
+  ],
+  "approach": "Obții lista sortată, apoi construiești arborele alegând mereu mijlocul.",
+  "steps": [
+   {
+    "text": "`toList` dă elementele sortate și elimină nodurile șterse.",
+    "why": "Nu mai ai nevoie de `Ord key`, ordinea este deja corectă."
+   },
+   {
+    "text": "`splitAt` la jumătate: elementul din mijloc devine rădăcină.",
+    "why": "Cele două jumătăți diferă prin cel mult un element, deci arborele este echilibrat."
+   }
+  ],
+  "code": {
+   "file": "lab9.hs",
+   "region": "balance"
+  },
+  "result": "Un arbore cu 15 noduri în lanț trece de la înălțimea 15 la 4.",
+  "check": "Elementele rămân aceleași, în aceeași ordine.",
+  "status": "verificat"
+ }
+]

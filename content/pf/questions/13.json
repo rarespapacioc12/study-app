@@ -1,0 +1,298 @@
+[
+ {
+  "id": "pf-c13-0001",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce face `return x` într-o monadă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Împachetează `x`, fără alt efect",
+    "correct": true,
+    "explanation": "Corect. Este același lucru ca `pure x`."
+   },
+   {
+    "id": "b",
+    "text": "Oprește funcția și întoarce `x`",
+    "correct": false,
+    "explanation": "Așa se comportă `return` în C; în Haskell execuția continuă cu linia următoare."
+   },
+   {
+    "id": "c",
+    "text": "Scoate valoarea `x` din monadă",
+    "correct": false,
+    "explanation": "Este invers: pune valoarea în monadă."
+   },
+   {
+    "id": "d",
+    "text": "Afișează valoarea lui `x`",
+    "correct": false,
+    "explanation": "Afișarea se face cu `print` sau `putStrLn`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "pf-c13-0002",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `Nothing >> Just 3`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just 3`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul dacă prima valoare ar fi de forma `Just _`."
+   },
+   {
+    "id": "b",
+    "text": "`Just Nothing`",
+    "correct": false,
+    "explanation": "`>>` nu împachetează prima valoare în a doua."
+   },
+   {
+    "id": "c",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Rezultatul rămâne de tip `Maybe`."
+   },
+   {
+    "id": "d",
+    "text": "`Nothing`",
+    "correct": true,
+    "explanation": "Corect. `>>` ignoră rezultatul primei valori, dar nu și eșecul ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0003",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "do",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care expresie este echivalentă cu blocul de mai jos?\n\n```haskell\ndo x <- e1\n   e2\n   e3 x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`e1 >>= \\x -> e2 >>= e3`",
+    "correct": false,
+    "explanation": "Aici `e3` ar primi rezultatul lui `e2`, care trebuia ignorat."
+   },
+   {
+    "id": "b",
+    "text": "`e3 (e1 >> e2)`",
+    "correct": false,
+    "explanation": "`e3` ar primi o comandă, nu valoarea produsă de `e1`."
+   },
+   {
+    "id": "c",
+    "text": "`e1 >>= \\x -> e2 >> e3 x`",
+    "correct": true,
+    "explanation": "Corect. `<-` devine `>>=`, iar o linie fără `<-` devine `>>`."
+   },
+   {
+    "id": "d",
+    "text": "`e1 >> e2 >>= \\x -> e3 x`",
+    "correct": false,
+    "explanation": "Aici `x` ar fi rezultatul lui `e2`, nu al lui `e1`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 15
+   },
+   {
+    "source": "C09",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0004",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`f :: Int -> Maybe Int`. De ce nu compilează `f (f 0)` și ce scrii în loc?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește compunerea; se scrie `(f . f) 0`",
+    "correct": false,
+    "explanation": "Compunerea are aceeași problemă de tip: ieșirea lui `f` nu se potrivește cu intrarea."
+   },
+   {
+    "id": "b",
+    "text": "`f` cere `Int`, dar primește `Maybe Int`; se scrie `f 0 >>= f`",
+    "correct": true,
+    "explanation": "Corect. `>>=` scoate valoarea din primul rezultat și o dă celui de-al doilea apel."
+   },
+   {
+    "id": "c",
+    "text": "`f` cere `Int`, dar primește `Maybe Int`; se scrie `fmap f (f 0)`",
+    "correct": false,
+    "explanation": "Compilează, dar dă tipul `Maybe (Maybe Int)`, cu un nivel în plus."
+   },
+   {
+    "id": "d",
+    "text": "`f 0` poate fi `Nothing`; se scrie `f 0 >> f`",
+    "correct": false,
+    "explanation": "`>>` cere o valoare monadică în dreapta, iar `f` este o funcție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 7
+   },
+   {
+    "source": "C09",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0005",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce tip are `putStrLn <$> getLine` și ce se întâmplă la executare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IO (IO ())`; se citește o linie, dar nu se afișează",
+    "correct": true,
+    "explanation": "Corect. Rezultatul este o comandă neexecutată. `join` sau `>>=` ar executa-o."
+   },
+   {
+    "id": "b",
+    "text": "`IO ()`; se citește o linie și se afișează",
+    "correct": false,
+    "explanation": "Acesta este comportamentul lui `getLine >>= putStrLn`."
+   },
+   {
+    "id": "c",
+    "text": "`IO String`; se citește o linie și se întoarce",
+    "correct": false,
+    "explanation": "Acesta este `getLine` singur."
+   },
+   {
+    "id": "d",
+    "text": "Eroare de tip; `putStrLn` nu acceptă `IO String`",
+    "correct": false,
+    "explanation": "`fmap` aplică funcția pe șirul din interior, deci tipurile se potrivesc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 12
+   },
+   {
+    "source": "C09",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0006",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "do",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce este greșit în cod?\n\n```haskell\nmain = do\n  let n = getLine\n  putStrLn (\"Salut, \" ++ n)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `in` după `let`; trebuie `let n = getLine in`",
+    "correct": false,
+    "explanation": "Într-un bloc `do`, `let` se scrie fără `in`."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `return` la final; trebuie `return ()` ca ultimă linie",
+    "correct": false,
+    "explanation": "`putStrLn` are deja tipul `IO ()`, potrivit pentru ultima linie."
+   },
+   {
+    "id": "c",
+    "text": "`putStrLn` nu acceptă expresii; textul trebuie calculat înainte",
+    "correct": false,
+    "explanation": "Acceptă orice expresie de tip `String`."
+   },
+   {
+    "id": "d",
+    "text": "`n` este comanda `getLine`, nu textul citit; trebuie `n <- getLine`",
+    "correct": true,
+    "explanation": "Corect. `let` dă un nume comenzii, de tip `IO String`, pe care `++` nu o acceptă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 16
+   },
+   {
+    "source": "C10",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

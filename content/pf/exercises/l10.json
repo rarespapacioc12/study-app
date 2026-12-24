@@ -1,0 +1,119 @@
+[
+ {
+  "id": "pf-l10-1",
+  "group": "l10",
+  "chapter": "08",
+  "title": "ArbInfo pentru arbori ternari",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "Instanțiază clasa `ArbInfo` (`level`, `sumval`, `nrFrunze`) pentru `data Tree = Empty | Node Int Tree Tree Tree`.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Arborele vid are înălțimea 0.",
+   "Cum recunoști o frunză?"
+  ],
+  "approach": "Recursivitate pe cei trei fii.",
+  "steps": [
+   {
+    "text": "`level`: 1 plus maximul înălțimilor.",
+    "why": "Nodul curent adaugă un nivel."
+   },
+   {
+    "text": "`nrFrunze (Node _ Empty Empty Empty) = 1`",
+    "why": "Ecuația pentru frunză trebuie să stea înaintea celei generale."
+   },
+   {
+    "text": "`nrFrunze Empty = 0`",
+    "why": "Un arbore vid nu are frunze."
+   }
+  ],
+  "code": {
+   "file": "lab10.hs",
+   "region": "arbInfo"
+  },
+  "result": "3, 13 și 2 pentru `extree`.",
+  "check": "Valorile din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l10-2",
+  "group": "l10",
+  "chapter": "08",
+  "title": "Instanțe pentru Scalar",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Instanțiază clasa `Scalar` cu tipuri primitive. Hint: trebuie să fie corpuri comutative.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "De ce nu este `Int` un corp?"
+  ],
+  "approach": "Ai nevoie de un tip în care orice element nenul are invers.",
+  "steps": [
+   {
+    "text": "`Double`, cu `recip` ca invers.",
+    "why": "Numerele întregi nu au inverse: 1/2 nu este întreg. `Double` este corp doar aproximativ, din cauza rotunjirilor."
+   },
+   {
+    "text": "`Bool`: adunare `/=`, înmulțire `&&`.",
+    "why": "Este corpul cu două elemente. Fiecare element este propriul opus: `b /= b` este `False`."
+   }
+  ],
+  "code": {
+   "file": "lab10.hs",
+   "region": "scalar"
+  },
+  "result": "`mult 4 (recips 4)` este 1.",
+  "check": "Opusul și inversul verificate pentru ambele instanțe.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l10-3",
+  "group": "l10",
+  "chapter": "08",
+  "title": "Vectori în 2 și 3 dimensiuni",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Scrie două instanțe ale clasei `Vector`, pentru vectori bidimensionali și tridimensionali.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Definește două tipuri noi, parametrizate.",
+   "Folosește doar operațiile din `Scalar`."
+  ],
+  "approach": "Operațiile se fac pe componente.",
+  "steps": [
+   {
+    "text": "`data V2 a = V2 a a` și `data V3 a = V3 a a a`",
+    "why": "Clasa vrea `v a`, deci v este `V2`, fără parametru."
+   },
+   {
+    "text": "`instance Scalar a => Vector V2 a`",
+    "why": "Ai nevoie de `adds`, `mult`, `negates` pentru componente."
+   },
+   {
+    "text": "Extensia `MultiParamTypeClasses`",
+    "why": "Clasa are doi parametri, iar standardul permite unul singur."
+   }
+  ],
+  "code": {
+   "file": "lab10.hs",
+   "region": "vector"
+  },
+  "result": "`addv (V2 1 2) (V2 3 4)` este `V2 4.0 6.0`.",
+  "check": "`addv v (negatev v)` este vectorul zero.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,377 @@
+[
+ {
+  "id": "pf-l7-1",
+  "group": "l7",
+  "chapter": "07",
+  "title": "Formule ca valori Prop",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Scrie formulele ca expresii de tip `Prop`: 1. (P∨Q)∧(P∧Q); 2. (P∨Q)∧(¬P∧¬Q); 3. (P∧(Q∨R))∧((¬P∨¬Q)∧(¬P∨¬R)).",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Variabilele se scriu `Var \"P\"`.",
+   "`Not` cere paranteze în jurul argumentului."
+  ],
+  "approach": "Traduci din exterior spre interior.",
+  "steps": [
+   {
+    "text": "∨ devine `:|:`, ∧ devine `:&:`.",
+    "why": "Sunt constructori infix ai tipului."
+   },
+   {
+    "text": "¬P devine `Not (Var \"P\")`.",
+    "why": "`Not` este aplicat prefix."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "formule"
+  },
+  "result": "`p1`, `p2`, `p3` din cod.",
+  "check": "p1 este satisfiabilă, p2 și p3 nu sunt.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-2",
+  "group": "l7",
+  "chapter": "08",
+  "title": "Instanța Show pentru Prop",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Fă `Prop` instanță a clasei `Show`: `~` pentru Not, `|` pentru `:|:`, `&` pentru `:&:`, iar variabilele afișate direct prin nume.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Urmărește unde apar parantezele în `\"((~P)&Q)\"`."
+  ],
+  "approach": "O ecuație `show` pentru fiecare constructor.",
+  "steps": [
+   {
+    "text": "`show (Var n) = n`",
+    "why": "`show n` ar adăuga ghilimele."
+   },
+   {
+    "text": "Constructorii compuși adaugă paranteze și apelează `show` recursiv.",
+    "why": "Parantezele fac rezultatul neambiguu."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "show"
+  },
+  "result": "`show (Not (Var \"P\") :&: Var \"Q\")` este `\"((~P)&Q)\"`.",
+  "check": "Testul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-3",
+  "group": "l7",
+  "chapter": "07",
+  "title": "eval",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Calculează valoarea de adevăr a unei formule într-un mediu `Env = [(Nume, Bool)]`.",
+  "concepts": [
+   "07",
+   "02"
+  ],
+  "hints": [
+   "Constructorii formulei corespund operatorilor pe `Bool`.",
+   "Pentru variabile, `impureLookup`."
+  ],
+  "approach": "Recursivitate pe structura formulei.",
+  "steps": [
+   {
+    "text": "`eval (Var n) env = impureLookup n env`",
+    "why": "Valoarea variabilei se ia din mediu."
+   },
+   {
+    "text": "`eval (p :|: q) env = eval p env || eval q env`",
+    "why": "Evaluezi părțile, apoi le combini cu operatorul din Haskell."
+   },
+   {
+    "text": "Nu confunda `Not`, constructor, cu `not`, funcție.",
+    "why": "Unul construiește formule, celălalt calculează pe `Bool`."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "eval"
+  },
+  "result": "`True` pentru P∨Q cu P adevărat și Q fals.",
+  "check": "Testul din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-4",
+  "group": "l7",
+  "chapter": "07",
+  "title": "variabile",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Colectează lista tuturor variabilelor dintr-o formulă. Indicație: `nub`.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "`nub` elimină duplicatele."
+  ],
+  "approach": "Aduni variabilele din părți, apoi elimini repetările.",
+  "steps": [
+   {
+    "text": "`Var n` dă `[n]`, constantele dau `[]`.",
+    "why": "Cazurile de bază."
+   },
+   {
+    "text": "Pentru operatori binari, `++`.",
+    "why": "Aduni ce vine din ambele părți."
+   },
+   {
+    "text": "`nub` se aplică o singură dată, la final.",
+    "why": "Funcția ajutătoare `toate` rămâne simplă."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "variabile"
+  },
+  "result": "`[\"P\",\"Q\"]`",
+  "check": "Testul din enunț și `p3`, care dă P, Q, R.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-5",
+  "group": "l7",
+  "chapter": "07",
+  "title": "envs",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Generează toate atribuirile de valori de adevăr pentru o listă de nume.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Câte sunt pentru n variabile?",
+   "Ce întorci pentru lista vidă?"
+  ],
+  "approach": "Pentru prima variabilă încerci `False` și `True`, combinate cu toate atribuirile restului.",
+  "steps": [
+   {
+    "text": "`envs [] = [[]]`",
+    "why": "Există o singură atribuire, cea vidă. Cu `[]`, rezultatul ar fi mereu vid."
+   },
+   {
+    "text": "`b <- [False, True]` este primul generator.",
+    "why": "Așa ordinea coincide cu testul din enunț."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "envs"
+  },
+  "result": "4 atribuiri pentru două variabile.",
+  "check": "$2^n$ atribuiri, comparate cu lista din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-6",
+  "group": "l7",
+  "chapter": "07",
+  "title": "satisfiabila",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Verifică dacă o propoziție este satisfiabilă.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Combină exercițiile 4 și 5."
+  ],
+  "approach": "„Există o atribuire pentru care formula este adevărată.”",
+  "steps": [
+   {
+    "text": "`envs (variabile p)`",
+    "why": "Toate atribuirile relevante."
+   },
+   {
+    "text": "`or [eval p env | env <- …]`",
+    "why": "`or` este „există” peste o listă de `Bool`."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "satisfiabila"
+  },
+  "result": "`True` și `False` pe testele din enunț.",
+  "check": "Ambele teste rulate.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-7",
+  "group": "l7",
+  "chapter": "07",
+  "title": "valida",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Verifică dacă o propoziție este validă, adică adevărată pentru orice interpretare.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Enunțul dă o formulare echivalentă cu negația."
+  ],
+  "approach": "p este validă dacă ¬p nu este satisfiabilă.",
+  "steps": [
+   {
+    "text": "`not (satisfiabila (Not p))`",
+    "why": "Dacă nicio atribuire nu face ¬p adevărată, toate fac p adevărată."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "valida"
+  },
+  "result": "¬P∨P este validă, ¬P∧Q nu este.",
+  "check": "Ambele teste din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-8",
+  "group": "l7",
+  "chapter": "07",
+  "title": "Implicație și echivalență",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Extinde `Prop` și funcțiile de până acum cu `:->:` și `:<->:`.",
+  "concepts": [
+   "07",
+   "08"
+  ],
+  "hints": [
+   "Ce funcții trebuie completate? Toate cele care fac pattern matching pe `Prop`."
+  ],
+  "approach": "Adaugi constructorii, apoi câte o ecuație în fiecare funcție.",
+  "steps": [
+   {
+    "text": "Tip nou: `| Prop :->: Prop | Prop :<->: Prop`, cu `infixr 1`.",
+    "why": "Leagă mai slab decât ∧ și ∨."
+   },
+   {
+    "text": "p → q este `not p || q`.",
+    "why": "Implicația e falsă doar pentru adevărat → fals."
+   },
+   {
+    "text": "p ↔ q este `eval p env == eval q env`.",
+    "why": "Echivalența înseamnă valori egale."
+   },
+   {
+    "text": "Completezi și `show`, `variabile`.",
+    "why": "Altfel ele dau eroare de șabloane neacoperite."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "eval"
+  },
+  "result": "P→Q are valorile `[True,True,False,True]`.",
+  "check": "P→P este validă. Tabelul de adevăr a fost comparat complet.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-9",
+  "group": "l7",
+  "chapter": "07",
+  "title": "echivalenta",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Verifică dacă două propoziții sunt echivalente.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Folosește `:<->:` și `valida`."
+  ],
+  "approach": "Două formule sunt echivalente dacă p ↔ q este validă.",
+  "steps": [
+   {
+    "text": "`valida (p :<->: q)`",
+    "why": "`variabile` adună variabilele din ambele formule, deci atribuirile sunt comune."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "echivalenta"
+  },
+  "result": "P∧Q este echivalentă cu ¬(¬P∨¬Q).",
+  "check": "Cele trei teste din enunț.",
+  "status": "verificat"
+ },
+ {
+  "id": "pf-l7-extra",
+  "group": "l7",
+  "chapter": "10",
+  "title": "Evaluare fără erori, cu Maybe",
+  "extra": true,
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Reprezintă evaluarea ca funcție parțială, cu rezultat `Maybe`, în loc de `impureLookup`.",
+  "concepts": [
+   "10",
+   "09",
+   "07"
+  ],
+  "hints": [
+   "`lookup` întoarce deja `Maybe`.",
+   "Cum aplici `&&` pe două valori `Maybe Bool`?"
+  ],
+  "approach": "Propagi `Nothing` cu `<$>` și `<*>`.",
+  "steps": [
+   {
+    "text": "`evalMaybe (Var n) env = lookup n env`",
+    "why": "Lipsa variabilei devine `Nothing`, nu eroare."
+   },
+   {
+    "text": "`not <$> evalMaybe p env`",
+    "why": "O funcție cu un argument: ajunge `fmap`."
+   },
+   {
+    "text": "`(&&) <$> evalMaybe p env <*> evalMaybe q env`",
+    "why": "Două argumente: `Applicative`. Dacă unul lipsește, rezultatul este `Nothing`."
+   }
+  ],
+  "code": {
+   "file": "lab7.hs",
+   "region": "evalMaybe"
+  },
+  "result": "O formulă cu o variabilă necunoscută dă `Nothing`.",
+  "check": "P∧X cu mediul `[(\"P\", True)]` dă `Nothing`.",
+  "status": "verificat"
+ }
+]
