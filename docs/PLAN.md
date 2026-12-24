@@ -66,7 +66,7 @@ PF (pilot), apoi AF, SO, SABD, DAW, PS. PS e ultima, pentru că toate cursurile 
 
 Verificare la 500 de întrebări: dacă lotul nou produce prea multe cvasi-duplicate, ne oprim și propunem un total mai mic.
 
-## Greșeli găsite în materialele PF (de confirmat cu GHC)
+## Greșeli găsite în materialele PF (confirmate; lista actuală este în `content/pf/issues.json`)
 | Referință | Problemă |
 |---|---|
 | Curs 3, slide 42; Curs 4, slide 11 | `concat :: [Int] -> Int` ar trebui să fie `[[a]] -> [a]` |
@@ -75,6 +75,8 @@ Verificare la 500 de întrebări: dacă lotul nou produce prea multe cvasi-dupli
 | Curs 9, slide 10 | `(Just x+1)` ar trebui să fie `Just (x+1)` |
 | Curs 9, slide 11 | etichetele „la dreapta” și „la stânga” sunt inversate |
 | Curs 10, slide 23 | `return = Reader const` ar trebui să fie `Reader . const` |
+
+Convenție: numărul din referință este pagina din PDF, nu numărul tipărit pe slide.
 
 ## Fișiere excluse
 - `DAW/Laboratoare/Laborator_5.pdf` (duplicat al `Laborator_5-1.pdf`)
