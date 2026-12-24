@@ -1,0 +1,1358 @@
+[
+ {
+  "id": "af-c18-0001",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Care este distanța Levenshtein dintre `abcde` și `bcdef`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": true,
+    "explanation": "Corect. Ștergi a de la început și inserezi f la final. O singură operație nu ajunge, fiindcă șirurile au aceeași lungime și diferă pe mai multe poziții."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ai comparat poziție cu poziție și ai modificat toate literele. Ștergerea lui a aliniază direct `bcde`."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": false,
+    "explanation": "O singură ștergere sau inserare ar schimba lungimea, iar o singură modificare ar lăsa celelalte poziții diferite."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "4 este lungimea secvenței comune `bcde`, adică literele păstrate. Distanța numără operațiile, nu păstrările."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0002",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Fie `c[i][j]` subproblemele distanței de editare pentru transformarea lui `carte` (indicele i, pe linii) în `cort` (indicele j, pe coloane). Ce reprezintă `c[3][2]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numărul minim de operații pentru a transforma `car` în `co`",
+    "correct": true,
+    "explanation": "Corect. Primul indice numără literele prefixului din șirul inițial, al doilea pe cele din șirul final."
+   },
+   {
+    "id": "b",
+    "text": "Numărul minim de operații pentru a transforma `ca` în `cor`",
+    "correct": false,
+    "explanation": "Ai inversat indicii: i se referă la primul șir, j la al doilea."
+   },
+   {
+    "id": "c",
+    "text": "Costul transformării literei a treia, `r`, în litera a doua, `o`",
+    "correct": false,
+    "explanation": "Subproblema se referă la prefixe întregi, nu la o singură pereche de litere."
+   },
+   {
+    "id": "d",
+    "text": "Numărul minim de operații pentru a transforma `te` în `rt`",
+    "correct": false,
+    "explanation": "Sunt literele rămase după poziția (3, 2). Recurența lucrează cu prefixe, nu cu sufixe."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0003",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "La completarea matricei Levenshtein (șirul inițial x pe linii, șirul final y pe coloane) ajungi într-o celulă cu $x_i = y_j$. Valorile vecine sunt: diagonală 3, sus 4, stânga 2. Ce valoare scrii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. La litere egale copiezi diagonala: litera se păstrează, fără nicio operație."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ai adunat 1 la diagonală. Acel 1 este costul unei modificări, iar aici litera se păstrează."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ai luat minimul vecinilor. Venirea din stânga înseamnă o inserare, deci ar costa $2 + 1$, nu 2."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ai adunat 1 la valoarea de sus, adică ai șters litera, deși păstrarea ei este mai ieftină."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 10
+   },
+   {
+    "source": "C131",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0004",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student inițializează cu 0 prima linie și prima coloană ale matricei, apoi aplică recurența Levenshtein corectă în rest:\n\n```cpp\nfor (int i = 1; i <= n; ++i)\n    for (int j = 1; j <= m; ++j)\n        if (s1[i-1] == s2[j-1]) c[i][j] = c[i-1][j-1];\n        else c[i][j] = 1 + min({c[i-1][j], c[i][j-1], c[i-1][j-1]});\n```\n\nCe obține în `c[n][m]` pentru s1 = `ab` și s2 = `cab`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, fiindcă inserarea lui c la început nu mai este plătită",
+    "correct": true,
+    "explanation": "Corect. Din `c[0][1] = 0` rezultă `c[1][2] = 0` și `c[2][3] = 0`. Cu baza corectă, `c[0][1] = 1`, iar distanța este 1."
+   },
+   {
+    "id": "b",
+    "text": "1, fiindcă prima linie nu influențează rezultatul",
+    "correct": false,
+    "explanation": "1 este distanța corectă, dar ea vine chiar din `c[0][1] = 1`, prin două păstrări pe diagonală."
+   },
+   {
+    "id": "c",
+    "text": "2, fiindcă se modifică două litere și se inserează una",
+    "correct": false,
+    "explanation": "Pe diagonala folosită literele sunt egale, deci nu se adună nimic. Valoarea vine direct din prima linie."
+   },
+   {
+    "id": "d",
+    "text": "3, fiindcă nicio literă nu este pe aceeași poziție",
+    "correct": false,
+    "explanation": "Recurența nu compară pozițiile fixe. Ea găsește alinierea a-a, b-b pe diagonala decalată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 11
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0005",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Prima linie și prima coloană ale matricei Levenshtein sunt completate. În ce ordine NU poți calcula restul celulelor `c[i][j]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "i crescător, iar pentru fiecare i, j descrescător",
+    "correct": true,
+    "explanation": "Corect. `c[i][j]` are nevoie de `c[i][j-1]`, care în această ordine nu este încă gata."
+   },
+   {
+    "id": "b",
+    "text": "j crescător, iar pentru fiecare j, i crescător",
+    "correct": false,
+    "explanation": "Merge: coloana j - 1 este completă, iar pe coloana j celula de sus este deja calculată."
+   },
+   {
+    "id": "c",
+    "text": "Pe diagonale, după i + j crescător",
+    "correct": false,
+    "explanation": "Merge: celulele de sus și din stânga au suma i + j - 1, iar cea diagonală i + j - 2, deci sunt gata."
+   },
+   {
+    "id": "d",
+    "text": "i crescător, iar pentru fiecare i, j crescător",
+    "correct": false,
+    "explanation": "Este ordinea obișnuită: linia de sus este completă, iar celula din stânga tocmai a fost calculată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 11
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0006",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Calculează matricea distanțelor Levenshtein pentru transformarea lui `card` în `radar`. Cât este `c[4][5]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. De exemplu, modifici c în r, păstrezi a, modifici r în d și d în a, apoi inserezi r."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Vecinii `c[3][5]`, `c[4][4]` și `c[3][4]` sunt toți 3, dar ultimele litere diferă (d și r), deci se mai adună 1."
+   },
+   {
+    "id": "c",
+    "text": "5",
+    "correct": false,
+    "explanation": "Este lungimea șirului mai lung, atinsă doar dacă nu se păstrează nicio literă. Aici a se poate păstra pe poziția 2."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": false,
+    "explanation": "Este diferența lungimilor, o limită inferioară. Ea se atinge doar când un șir se obține din celălalt numai prin inserări."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 21
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0007",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Pui șirul inițial pe coloane și șirul final pe linii: `c[i][j]` este numărul minim de operații care transformă primele j litere din șirul inițial în primele i litere din cel final. Ce operație înseamnă venirea din celula de sus, `c[i-1][j]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Inserarea literei i din șirul final",
+    "correct": true,
+    "explanation": "Corect. Prefixul șirului inițial rămâne același, iar cel final mai primește o literă, deci ea a fost inserată."
+   },
+   {
+    "id": "b",
+    "text": "Ștergerea literei j din șirul inițial",
+    "correct": false,
+    "explanation": "Ștergerea vine acum din stânga, din `c[i][j-1]`: scade numărul literelor folosite din șirul inițial."
+   },
+   {
+    "id": "c",
+    "text": "Ștergerea literei i din șirul final",
+    "correct": false,
+    "explanation": "Se transformă șirul inițial, deci numai din el se poate șterge. Litera i din șirul final trebuie obținută."
+   },
+   {
+    "id": "d",
+    "text": "Modificarea literei j în litera i",
+    "correct": false,
+    "explanation": "La modificare se consumă câte o literă din ambele șiruri, deci se vine de pe diagonală."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 8
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0008",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La reconstituirea operațiilor (șirul inițial x pe linii, șirul final y pe coloane) ești într-o celulă cu valoarea 3 și $x_i \\ne y_j$. Vecinii sunt: diagonală 3, sus 2, stânga 4. Un student spune: „diagonala are aceeași valoare, deci $x_i$ a fost păstrat”. Ce s-a întâmplat de fapt?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$x_i$ a fost șters",
+    "correct": true,
+    "explanation": "Corect. Literele diferă, deci s-a făcut o operație și valoarea este 1 + un vecin. Numai celula de sus are valoarea 2, iar sus înseamnă ștergere."
+   },
+   {
+    "id": "b",
+    "text": "$x_i$ a fost păstrat",
+    "correct": false,
+    "explanation": "Păstrarea cere litere egale. Egalitatea valorilor de pe diagonală nu este o dovadă."
+   },
+   {
+    "id": "c",
+    "text": "$x_i$ a fost modificat în $y_j$",
+    "correct": false,
+    "explanation": "Prin modificare s-ar obține $1 + 3 = 4$, mai mult decât valoarea 3 din celulă."
+   },
+   {
+    "id": "d",
+    "text": "$y_j$ a fost inserat",
+    "correct": false,
+    "explanation": "Prin inserare s-ar obține $1 + 4 = 5$. Celula din stânga nu dă minimul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 23
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0009",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Transformi `ab` în `ba` cu număr minim de operații. Câte alinieri optime diferite există? (O aliniere stabilește ce litere se păstrează, se modifică, se șterg sau se inserează, de la stânga la dreapta.)",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Distanța este 2: modifici ambele litere; sau ștergi a, păstrezi b și inserezi a la final; sau inserezi b la început, păstrezi a și ștergi b."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "Ai găsit doar varianta cu două modificări. Păstrând una dintre litere, se obțin tot 2 operații."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ai pierdut o variantă: se poate păstra fie a, fie b, iar pe lângă ele există și varianta cu două modificări."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Nu poți păstra ambele litere, fiindcă ordinea lor este inversă. Rămân doar cele trei variante."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 26
+   },
+   {
+    "source": "C131",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0010",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Transformi `crap` în `rapid` și reconstitui operațiile mergând înapoi din `c[4][5]` până în `c[0][0]`. În ce ordine le descoperi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "inserăm d, inserăm i, păstrăm p, a, r, ștergem c",
+    "correct": true,
+    "explanation": "Corect. Mersul înapoi începe de la ultimele litere, deci operațiile apar de la dreapta la stânga. Distanța este 3."
+   },
+   {
+    "id": "b",
+    "text": "ștergem c, păstrăm r, a, p, inserăm i, inserăm d",
+    "correct": false,
+    "explanation": "Sunt operațiile corecte, dar în ordinea de la stânga la dreapta. La mersul înapoi ies inversate."
+   },
+   {
+    "id": "c",
+    "text": "ștergem d, ștergem i, păstrăm p, a, r, inserăm c",
+    "correct": false,
+    "explanation": "Ordinea este bună, dar operațiile sunt pentru transformarea inversă, din `rapid` în `crap`."
+   },
+   {
+    "id": "d",
+    "text": "inserăm i, inserăm d, păstrăm p, a, r, ștergem c",
+    "correct": false,
+    "explanation": "Ultima literă din `rapid` este d, deci ea se întâlnește prima la mersul înapoi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 23
+   },
+   {
+    "source": "C131",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0011",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Codul reconstituie operațiile din matricea Levenshtein `c` (mers înapoi din (n, m)). Ce se pune în ultima ramură, în locul lui `___`?\n\n```cpp\nint i = n, j = m;\nwhile (i > 0 || j > 0) {\n    if (i > 0 && j > 0 && s1[i-1] == s2[j-1]) { --i; --j; }\n    else if (j > 0 && c[i][j] == 1 + c[i][j-1]) { cout << \"inserez \" << s2[j-1]; --j; }\n    else if (i > 0 && j > 0 && c[i][j] == 1 + c[i-1][j-1]) { cout << \"modific \" << s1[i-1]; --i; --j; }\n    else { ___ }\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`cout << \"sterg \" << s1[i-1]; --i;`",
+    "correct": true,
+    "explanation": "Corect. Rămâne cazul în care valoarea vine de sus: litera i din s1 este ștearsă, iar prefixul din s2 nu se schimbă."
+   },
+   {
+    "id": "b",
+    "text": "`cout << \"sterg \" << s2[j-1]; --j;`",
+    "correct": false,
+    "explanation": "Se șterg litere din s1, nu din s2. Mutarea în stânga este deja tratată, ca inserare."
+   },
+   {
+    "id": "c",
+    "text": "`cout << \"sterg \" << s1[i-1]; --i; --j;`",
+    "correct": false,
+    "explanation": "Mutarea pe diagonală consumă și o literă din s2, care ar rămâne neobținută. La ștergere j nu se schimbă."
+   },
+   {
+    "id": "d",
+    "text": "`cout << \"pastrez \" << s1[i-1]; --i;`",
+    "correct": false,
+    "explanation": "Păstrarea este tratată în prima ramură și cere litere egale. Aici s-a plătit o operație."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 23
+   },
+   {
+    "source": "C131",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0012",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O transformare cu număr minim de operații a lui $x_1 \\dots x_n$ în $y_1 \\dots y_m$ se termină cu ștergerea lui $x_n$. De ce partea dinainte transformă $x_1 \\dots x_{n-1}$ în $y_1 \\dots y_m$ tot cu număr minim de operații?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Altfel ai înlocui-o cu una mai scurtă și totalul ar scădea",
+    "correct": true,
+    "explanation": "Corect. Totalul este costul părții dinainte plus 1. Dacă prima parte s-ar putea scurta, transformarea întreagă nu ar mai fi minimă."
+   },
+   {
+    "id": "b",
+    "text": "Fiindcă orice transformare a prefixului are același cost",
+    "correct": false,
+    "explanation": "Transformările pot avea costuri diferite: poți insera și șterge litere inutile. Contează cea minimă."
+   },
+   {
+    "id": "c",
+    "text": "Fiindcă ștergerea este mereu ultima operație dintr-o soluție optimă",
+    "correct": false,
+    "explanation": "Ultima operație poate fi și inserare, modificare sau păstrare. De aceea recurența ia minimul între cazuri."
+   },
+   {
+    "id": "d",
+    "text": "Fiindcă prefixele mai scurte au întotdeauna distanță mai mică",
+    "correct": false,
+    "explanation": "Nu este adevărat: de la `ab` la `ab` distanța este 0, iar de la `a` la `ab` este 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 4
+   },
+   {
+    "source": "C131",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0013",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O funcție recursivă fără memorare încearcă la fiecare nepotrivire toate cele trei operații. De ce este programarea dinamică mult mai rapidă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Există doar $(n+1)(m+1)$ subprobleme, dar recursia le rezolvă de multe ori",
+    "correct": true,
+    "explanation": "Corect. Aceeași pereche de prefixe se obține prin ordini diferite ale operațiilor. Programarea dinamică o calculează o singură dată."
+   },
+   {
+    "id": "b",
+    "text": "Încearcă doar operația cea mai ieftină și le ignoră pe celelalte două",
+    "correct": false,
+    "explanation": "Ar fi o strategie greedy. Recurența ia minimul dintre toate cele trei variante."
+   },
+   {
+    "id": "c",
+    "text": "Compară doar literele de pe aceeași poziție, deci face $\\min(n, m)$ pași",
+    "correct": false,
+    "explanation": "Compararea poziție cu poziție nu dă distanța: la `abcde` și `bcdef` ar da 5 în loc de 2."
+   },
+   {
+    "id": "d",
+    "text": "Oprește căutarea la prima transformare găsită, chiar dacă nu este minimă",
+    "correct": false,
+    "explanation": "Rezultatul programării dinamice este garantat minim. Nu se face niciun compromis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 3
+   },
+   {
+    "source": "C131",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "af-c18-0014",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Câte celule are matricea completă pentru distanța dintre un șir cu 6 litere și unul cu 4 litere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "35",
+    "correct": true,
+    "explanation": "Corect. Prefixele au lungimile 0-6 și 0-4, deci sunt $7 \\cdot 5 = 35$ de celule, cu tot cu prima linie și prima coloană."
+   },
+   {
+    "id": "b",
+    "text": "24",
+    "correct": false,
+    "explanation": "Ai uitat prefixele vide. Fără linia 0 și coloana 0, recurența nu are de unde porni."
+   },
+   {
+    "id": "c",
+    "text": "30",
+    "correct": false,
+    "explanation": "Ai adăugat prefixul vid doar la unul dintre șiruri. Trebuie la ambele."
+   },
+   {
+    "id": "d",
+    "text": "10",
+    "correct": false,
+    "explanation": "Ai adunat lungimile. Fiecare prefix al unui șir se combină cu fiecare prefix al celuilalt."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0015",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Programul care calculează distanța de editare în $O(nm)$ rulează o secundă pentru două șiruri lungi. Cât durează aproximativ dacă ambele șiruri devin de 3 ori mai lungi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "9 secunde",
+    "correct": true,
+    "explanation": "Corect. Numărul de celule devine $3n \\cdot 3m = 9nm$, iar fiecare celulă costă O(1)."
+   },
+   {
+    "id": "b",
+    "text": "3 secunde",
+    "correct": false,
+    "explanation": "Ar fi corect dacă s-ar lungi un singur șir. Aici cresc ambele dimensiuni ale matricei."
+   },
+   {
+    "id": "c",
+    "text": "6 secunde",
+    "correct": false,
+    "explanation": "Ai adunat cele două creșteri. Timpul depinde de produsul lungimilor, nu de suma lor."
+   },
+   {
+    "id": "d",
+    "text": "27 de secunde",
+    "correct": false,
+    "explanation": "Ai înmulțit și cu 3 pentru cele trei operații. Ele se încearcă la fiecare celulă și înainte, și după mărire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0016",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un șir are 12 litere, iar altul are 7. Care este cea mai mică valoare posibilă a distanței Levenshtein dintre ele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. O operație schimbă lungimea cu cel mult 1, deci sunt necesare cel puțin 5 ștergeri. Se atinge dacă al doilea șir se obține doar prin ștergeri din primul."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "Distanța 0 înseamnă șiruri egale, imposibil la lungimi diferite."
+   },
+   {
+    "id": "c",
+    "text": "12",
+    "correct": false,
+    "explanation": "Este valoarea maximă posibilă, când nu se poate păstra nicio literă."
+   },
+   {
+    "id": "d",
+    "text": "7",
+    "correct": false,
+    "explanation": "Este lungimea șirului mai scurt. Literele lui se pot păstra toate, fără cost."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0017",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O transformare minimă a lui $s_1$ în $s_2$ are 2 inserări, 1 ștergere și 3 modificări. Ce poți spune despre transformarea lui $s_2$ în $s_1$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se poate face cu 1 inserare, 2 ștergeri și 3 modificări, iar distanța este tot 6",
+    "correct": true,
+    "explanation": "Corect. Parcurgi operațiile invers: ce s-a inserat se șterge, ce s-a șters se inserează, iar modificările se fac în sens opus. Distanța este simetrică."
+   },
+   {
+    "id": "b",
+    "text": "Se poate face cu 2 inserări, 1 ștergere și 3 modificări, iar distanța este tot 6",
+    "correct": false,
+    "explanation": "Distanța este bună, dar operațiile trebuie inversate. Altfel lungimea ar crește din nou, deși $s_1$ este mai scurt."
+   },
+   {
+    "id": "c",
+    "text": "Cere cel puțin 7 operații, fiindcă sunt mai multe ștergeri decât inserări",
+    "correct": false,
+    "explanation": "Fiecare operație are o inversă cu același cost, deci nu apare niciun cost în plus."
+   },
+   {
+    "id": "d",
+    "text": "Distanța poate fi diferită și trebuie recalculată cu altă matrice",
+    "correct": false,
+    "explanation": "Matricea pentru sensul invers este transpusa celei inițiale, deci are aceeași valoare finală."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0018",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un șir de 6 litere este transformat într-unul de 9 litere prin 6 operații, dintre care exact o ștergere. Restul sunt inserări și modificări ale unor litere inițiale diferite. Câte modificări sunt?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. Lungimea crește cu 3, deci inserările sunt cu 3 mai multe decât ștergerile: $3 + 1 = 4$. Rămân $6 - 1 - 4 = 1$ modificări."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ai socotit 3 inserări, cât diferența de lungime. Ștergerea mai cere o inserare în plus pentru compensare."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ai scăzut din 6 doar diferența de lungime. Trebuie scăzute și ștergerea, și inserarea care o compensează."
+   },
+   {
+    "id": "d",
+    "text": "0",
+    "correct": false,
+    "explanation": "Ar însemna 5 inserări și o ștergere, adică o lungime finală de $6 + 5 - 1 = 10$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0019",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care dintre următoarele NU poate fi o linie dintr-o matrice a distanțelor Levenshtein (valorile pentru j = 0, 1, 2, 3, 4)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2, 2, 1, 3, 4",
+    "correct": true,
+    "explanation": "Corect. De la 1 la 3 este un salt de 2, imposibil: din orice transformare în $y_1 \\dots y_{j-1}$ obții una în $y_1 \\dots y_j$ cu o singură inserare în plus."
+   },
+   {
+    "id": "b",
+    "text": "2, 1, 2, 3, 4",
+    "correct": false,
+    "explanation": "Vecinii diferă cu 1. Apare, de exemplu, pe linia 2 pentru `xa` și `abcd`."
+   },
+   {
+    "id": "c",
+    "text": "2, 2, 2, 3, 4",
+    "correct": false,
+    "explanation": "Valorile egale vecine sunt permise. Linia apare, de exemplu, când nicio literă nu se potrivește."
+   },
+   {
+    "id": "d",
+    "text": "2, 1, 0, 1, 2",
+    "correct": false,
+    "explanation": "Un 0 în interior este permis: prefixele de lungime 2 sunt egale, iar apoi se adaugă inserări."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 10
+   },
+   {
+    "source": "C131",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0020",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "alinieri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Codul calculează distanța Levenshtein păstrând doar linia precedentă și linia curentă. Ce instrucțiune lipsește?\n\n```cpp\nvector<int> prev(m + 1), cur(m + 1);\nfor (int j = 0; j <= m; ++j) prev[j] = j;\nfor (int i = 1; i <= n; ++i) {\n    ___\n    for (int j = 1; j <= m; ++j)\n        if (s1[i-1] == s2[j-1]) cur[j] = prev[j-1];\n        else cur[j] = 1 + min({prev[j], cur[j-1], prev[j-1]});\n    swap(prev, cur);\n}\ncout << prev[m];\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`cur[0] = i;`",
+    "correct": true,
+    "explanation": "Corect. Coloana 0 este caz de bază: primele i litere devin șirul vid prin i ștergeri. Bucla după j pornește de la 1 și nu o completează."
+   },
+   {
+    "id": "b",
+    "text": "`cur[0] = 0;`",
+    "correct": false,
+    "explanation": "Ar însemna că ștergerea primelor i litere este gratuită. De la `ba` la `a` ar ieși 0 în loc de 1."
+   },
+   {
+    "id": "c",
+    "text": "`cur[0] = prev[1];`",
+    "correct": false,
+    "explanation": "Coloana 0 nu depinde de coloana 1. Valoarea corectă este `prev[0] + 1`, adică i."
+   },
+   {
+    "id": "d",
+    "text": "`cur[m] = i;`",
+    "correct": false,
+    "explanation": "Celula m este calculată de buclă și ar fi suprascrisă, iar `cur[0]` ar rămâne neactualizată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 11
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0021",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La nepotrivire, un student scrie `c[i][j] = 1 + min(c[i-1][j], c[i][j-1])` și uită termenul diagonal. Restul programului Levenshtein este corect. Ce afișează pentru `casa` și `masa`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2, fiindcă modificarea este înlocuită de o ștergere și o inserare",
+    "correct": true,
+    "explanation": "Corect. Fără termenul diagonal, singura cale de a schimba c în m este să ștergi c și să inserezi m. Distanța Levenshtein corectă este 1."
+   },
+   {
+    "id": "b",
+    "text": "1, fiindcă litera schimbată este găsită oricum pe diagonală",
+    "correct": false,
+    "explanation": "Diagonala se folosește acum doar la litere egale. Pentru c și m trebuie două operații."
+   },
+   {
+    "id": "c",
+    "text": "0, fiindcă nepotrivirea de la început nu mai este numărată",
+    "correct": false,
+    "explanation": "Nepotrivirile adună în continuare 1 la fiecare pas. Lipsește doar varianta modificării."
+   },
+   {
+    "id": "d",
+    "text": "8, fiindcă se șterg toate literele și se inserează altele",
+    "correct": false,
+    "explanation": "Literele `asa` sunt egale și se păstrează prin copierea diagonalei, fără cost."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 10
+   },
+   {
+    "source": "C131",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0022",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ai completat matricea Levenshtein `c` pentru $s_1$ (n litere, pe linii) și $s_2$ (m litere, pe coloane). Vrei acum prefixul lui $s_2$ cel mai apropiat de $s_1$, ca distanță de editare. Cum îl afli?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cauți minimul pe ultima linie, `c[n][j]`, iar j este lungimea prefixului",
+    "correct": true,
+    "explanation": "Corect. `c[n][j]` este chiar distanța de la întregul $s_1$ la primele j litere din $s_2$. Nu trebuie calcule noi."
+   },
+   {
+    "id": "b",
+    "text": "Cauți minimul pe ultima coloană, `c[i][m]`, iar i este lungimea prefixului",
+    "correct": false,
+    "explanation": "Ultima coloană compară prefixe ale lui $s_1$ cu întregul $s_2$, adică problema simetrică."
+   },
+   {
+    "id": "c",
+    "text": "Cauți minimul din toată matricea, iar coloana lui dă prefixul",
+    "correct": false,
+    "explanation": "Minimul este mereu 0, în `c[0][0]`, pentru două prefixe vide. Trebuie folosit tot $s_1$."
+   },
+   {
+    "id": "d",
+    "text": "Recalculezi matricea pentru fiecare prefix al lui $s_2$ și compari rezultatele",
+    "correct": false,
+    "explanation": "Rezultatul ar fi corect, dar munca este inutilă: toate aceste distanțe sunt deja în matrice."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0023",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un corector propune cuvântul din dicționar cu distanța Levenshtein minimă față de cel scris. Pentru `mancre`, ce propune dintre cuvintele de mai jos?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mancare`",
+    "correct": true,
+    "explanation": "Corect. Distanța este 1: se inserează a."
+   },
+   {
+    "id": "b",
+    "text": "`mare`",
+    "correct": false,
+    "explanation": "Distanța este 2: se șterg n și c din `mancre`, dar apoi a, r, e se potrivesc. Există un cuvânt la distanța 1."
+   },
+   {
+    "id": "c",
+    "text": "`cancer`",
+    "correct": false,
+    "explanation": "Distanța este 3, deși are aceeași lungime. Ordinea literelor contează, nu doar care litere apar."
+   },
+   {
+    "id": "d",
+    "text": "`lacre`",
+    "correct": false,
+    "explanation": "Distanța este 2: m devine l, iar n se șterge."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0024",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Notăm cu $\\bar{s}$ șirul s scris de la coadă la cap și cu $d$ distanța Levenshtein. Care egalitate este adevărată pentru orice șiruri $s$ și $t$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$d(\\bar{s}, \\bar{t}) = d(s, t)$",
+    "correct": true,
+    "explanation": "Corect. O aliniere a lui s cu t, citită de la dreapta la stânga, este o aliniere a șirurilor inversate, cu aceleași operații."
+   },
+   {
+    "id": "b",
+    "text": "$d(\\bar{s}, t) = d(s, t)$",
+    "correct": false,
+    "explanation": "Inversarea unui singur șir schimbă ordinea literelor: $d$(`ab`, `ab`) = 0, dar $d$(`ba`, `ab`) = 2."
+   },
+   {
+    "id": "c",
+    "text": "$d(s, \\bar{s}) = 0$",
+    "correct": false,
+    "explanation": "Distanța este 0 doar pentru șiruri egale. Pentru `ab` și `ba` este 2."
+   },
+   {
+    "id": "d",
+    "text": "$d(s, \\bar{t}) = d(s, t) + 1$",
+    "correct": false,
+    "explanation": "Inversarea poate schimba distanța cu orice valoare. Pentru $t$ = `aa`, inversatul este același, deci diferența este 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   },
+   {
+    "source": "C131",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0025",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Se știe că distanța Levenshtein dintre $s$ și $t$ este 3, iar cea dintre $t$ și $u$ este 5. Ce valori poate avea distanța dintre $s$ și $u$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Orice valoare de la 2 la 8",
+    "correct": true,
+    "explanation": "Corect. Prin $t$ ajungi de la $s$ la $u$ cu cel mult $3 + 5 = 8$ operații. Dacă distanța ar fi sub 2, ai ajunge de la $t$ la $u$ prin $s$ cu mai puțin de 5."
+   },
+   {
+    "id": "b",
+    "text": "Doar valoarea 8",
+    "correct": false,
+    "explanation": "Trecerea prin $t$ este doar una dintre variante. Operațiile se pot anula parțial, deci drumul direct poate fi mai scurt."
+   },
+   {
+    "id": "c",
+    "text": "Orice valoare de la 0 la 8",
+    "correct": false,
+    "explanation": "Limita superioară este bună, dar 0 ar însemna $s = u$, iar atunci cele două distanțe date ar fi egale."
+   },
+   {
+    "id": "d",
+    "text": "Orice valoare de la 3 la 5",
+    "correct": false,
+    "explanation": "Distanța poate ieși din acest interval. De exemplu, `aaa`, șirul vid și `bbbbb` dau distanța 5, dar cu alte șiruri se ajunge la 2 sau la 8."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0026",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Distanța Levenshtein dintre $s$ și $t$ este 4. Adaugi la finalul ambelor șiruri aceeași literă, a. Cât devine distanța?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rămâne 4, orice șiruri ar fi $s$ și $t$",
+    "correct": true,
+    "explanation": "Corect. Ultimele litere sunt egale, deci recurența copiază diagonala, care este chiar distanța dintre $s$ și $t$."
+   },
+   {
+    "id": "b",
+    "text": "Devine 5, fiindcă trebuie inserată încă o literă",
+    "correct": false,
+    "explanation": "Litera a există deja în ambele șiruri și se păstrează. Nu mai este nimic de inserat."
+   },
+   {
+    "id": "c",
+    "text": "Devine 3 sau 4, după cum a apare sau nu în $s$",
+    "correct": false,
+    "explanation": "Distanța nu poate scădea: valoarea de pe diagonală se copiază exact, indiferent de restul literelor."
+   },
+   {
+    "id": "d",
+    "text": "Devine 4 sau 5, după ultimele litere din $s$ și $t$",
+    "correct": false,
+    "explanation": "Literele dinainte nu contează pentru acest pas. Recurența se uită doar la ultimele litere, care acum sunt egale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 5
+   },
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0027",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Selectează toate perechile de cuvinte aflate la distanța Levenshtein exact 1.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mare` și `mere`",
+    "correct": true,
+    "explanation": "Corect. Se modifică a în e."
+   },
+   {
+    "id": "b",
+    "text": "`mare` și `are`",
+    "correct": true,
+    "explanation": "Corect. Se șterge m."
+   },
+   {
+    "id": "c",
+    "text": "`mare` și `rame`",
+    "correct": false,
+    "explanation": "Distanța este 2. Schimbarea între ele a literelor m și r nu este o operație permisă, deci sunt necesare două modificări."
+   },
+   {
+    "id": "d",
+    "text": "`mare` și `mareea`",
+    "correct": false,
+    "explanation": "Distanța este 2: lungimile diferă cu 2, deci sunt necesare două inserări."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "af-c18-0028",
+  "subject": "af",
+  "chapter": "18",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student uită cazul literelor egale și folosește peste tot `c[i][j] = 1 + min(sus, stânga, diagonală)`, cu prima linie și prima coloană corecte. Ce distanță obține între un cuvânt de 5 litere și el însuși?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. Fiecare literă păstrată costă acum 1, ca o modificare. Pe diagonala principală valorile sunt 0, 1, 2, 3, 4, 5."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "Este distanța corectă, obținută doar dacă la litere egale se copiază diagonala fără +1."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": false,
+    "explanation": "Costul se adună la fiecare literă, nu o singură dată la final."
+   },
+   {
+    "id": "d",
+    "text": "10",
+    "correct": false,
+    "explanation": "Ar însemna să ștergi și să inserezi toate literele. Venirea de pe diagonală este mai ieftină și este încă permisă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C131",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

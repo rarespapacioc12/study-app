@@ -1,0 +1,661 @@
+{
+ "af-c16-0001": [
+  {
+   "expr": "len([1,2,5,4,3,1])-1, hamiltonian('1-2 1-3 1-4 2-3 2-5 3-4 4-5')",
+   "expect": "(5, True)"
+  }
+ ],
+ "af-c16-0002": [
+  {
+   "expr": "cut_vertices(cycle(5)), hamiltonian(cycle(5)), cut_vertices('1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6')",
+   "expect": "([], True, [])"
+  },
+  {
+   "expr": "hamiltonian(complete(4)), cut_vertices(complete(4))",
+   "expect": "(True, [])"
+  },
+  {
+   "decl": "",
+   "expr": "s=g('1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6')\ndef go(p):\n    if len(p)==10: return (p[-1],1) in s.w\n    return any(go(p+[v]) for v in s.adj[p[-1]] if v not in p)\nprint(go([1]))",
+   "expect": "False"
+  }
+ ],
+ "af-c16-0003": [
+  {
+   "expr": "euler('1-2 2-3 3-1 3-4 4-5 5-3'), hamiltonian('1-2 2-3 3-1 3-4 4-5 5-3'), cut_vertices('1-2 2-3 3-1 3-4 4-5 5-3')",
+   "expect": "('ciclu', False, [3])"
+  }
+ ],
+ "af-c16-0004": [
+  {
+   "expr": "[(p,q) for p in range(1,4) for q in range(p,5) if p+q<=7 and hamiltonian(bip(p,q))]",
+   "expect": "[(2, 2), (3, 3)]"
+  }
+ ],
+ "af-c16-0005": [
+  {
+   "expr": "s='5-1 1-6 5-2 2-6 5-3 3-4 4-6'; print(hamiltonian(s), cut_vertices(s), degrees(s))",
+   "expect": "False [] {1: 2, 2: 2, 3: 2, 4: 2, 5: 3, 6: 3}"
+  }
+ ],
+ "af-c16-0006": [
+  {
+   "lang": "cpp",
+   "decl": "bool a(int n, vector<int> v){ if(n<3) return false; for(int g:v) if(g<n/2) return false; return true;}\nbool b(int n, vector<int> v){ if(n<3) return false; for(int g:v) if(2*g<n) return false; return true;}\nbool c(int n, vector<int> v){ if(n<3) return false; for(int g:v) if(g<=n/2) return false; return true;}",
+   "expr": "cout << a(5,{2,2,4,2,2}) << b(5,{2,2,4,2,2}) << b(4,{2,2,2,2}) << c(4,{2,2,2,2});",
+   "expect": "1010"
+  }
+ ],
+ "af-c16-0007": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "s=g('x-y x-a x-b y-c y-d a-b a-c a-d b-c b-d c-d z-a z-b z-c z-d'); print(ore(s), hamiltonian(s), len(s.adj['x']), len(s.adj['y']), min(len(s.adj[a])+len(s.adj[b]) for a,b in combinations(s.V,2) if (a,b) not in s.w))",
+   "expect": "True True 3 3 7"
+  }
+ ],
+ "af-c16-0008": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print(all(ore(h) for n in (3,4,5) for h in allg(n) if dirac(h)), any(ore(h) and not dirac(h) for h in allg(5)))",
+   "expect": "True True"
+  },
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "s=g('1-2 1-3 1-4 2-3 2-4 3-4 5-1 5-2'); print(ore(s), dirac(s), ore(cycle(5)), dirac(cycle(5)), hamiltonian(cycle(5)))",
+   "expect": "True False False False True"
+  }
+ ],
+ "af-c16-0009": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print([(ore(g(s),1), hamiltonian(s)) for s in ('1-2 2-3 3-1 3-4 4-5 5-3', cycle(5), '1-2 2-3 3-4 4-5', bip(2,4))])",
+   "expect": "[(True, False), (True, True), (False, False), (False, False)]"
+  }
+ ],
+ "af-c16-0010": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print(all(len(components(h))==1 for n in (3,4,5) for h in allg(n) if dirac(h)))",
+   "expect": "True"
+  }
+ ],
+ "af-c16-0011": [
+  {
+   "expr": "max(k for k in range(10) if 2*(9-k)>=10)",
+   "expect": "4"
+  }
+ ],
+ "af-c16-0012": [
+  {
+   "expr": "s=g('1-4 4-2 2-6 6-3 3-5 1-6 2-5'); print([all(e in s.w for e in zip(c,c[1:])) for c in ([1,4,2,5,3,6,1],[1,4,2,5,6,3,1],[1,4,2,6,3,5,1],[1,6,2,4,3,5,1])], [i for i in range(1,6) if (1,[1,4,2,6,3,5][i]) in s.w and ([1,4,2,6,3,5][i-1],5) in s.w])",
+   "expect": "[True, False, False, False] [3]"
+  }
+ ],
+ "af-c16-0014": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print(conn(cycle(5)), alfa(cycle(5)), dirac(cycle(5)), ore(cycle(5)))",
+   "expect": "2 2 False False"
+  }
+ ],
+ "af-c16-0015": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print(alfa('1-2 1-3 1-4 4-5 5-6'))",
+   "expect": "4"
+  }
+ ],
+ "af-c16-0016": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print(conn('1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6'), alfa('1-2 2-3 3-4 4-5 5-1 1-6 2-7 3-8 4-9 5-10 6-8 8-10 10-7 7-9 9-6'))",
+   "expect": "3 4"
+  }
+ ],
+ "af-c16-0017": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print([isomorphic(sub('1-2 1-3 1-4 1-5 2-3 4-6 5-6',S), bip(1,3)) for S in ([1,2,4,5],[1,2,3,4],[1,4,5,6],[1,2,4,6])])",
+   "expect": "[True, False, False, False]"
+  }
+ ],
+ "af-c16-0018": [
+  {
+   "expr": "cut_vertices(bip(3,5)), len(bip(3,5).V)",
+   "expect": "([], 8)"
+  },
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "print(all(hamiltonian(h) for n in (3,4,5) for h in allg(n) if len(components(h))==1 and conn(h)>=alfa(h)))",
+   "expect": "True"
+  },
+  {
+   "expr": "s='1-2 2-3 3-4 4-1 1-5 5-6 6-7 7-8 8-1'; print(euler(s), cut_vertices(s), len(g(s).V))",
+   "expect": "ciclu [1] 8"
+  }
+ ],
+ "af-c16-0019": [
+  {
+   "decl": "\ndef allg(n):\n    E=list(combinations(range(1,n+1),2))\n    for m in range(1<<len(E)):\n        h=G('',False); h.V=list(range(1,n+1)); h.E=[(a,b,1) for i,(a,b) in enumerate(E) if m>>i&1]\n        h.adj={v:[] for v in h.V}; h.w={}\n        for a,b,c in h.E: h.adj[a].append(b); h.adj[b].append(a); h.w[a,b]=h.w[b,a]=1\n        yield h\ndef dirac(h): return len(h.V)>=3 and all(2*len(h.adj[v])>=len(h.V) for v in h.V)\ndef ore(h,k=0): return len(h.V)>=3 and all((a,b) in h.w or len(h.adj[a])+len(h.adj[b])>=len(h.V)-k for a,b in combinations(h.V,2))\ndef alfa(h):\n    h=g(h); return max(len(c) for k in range(1,len(h.V)+1) for c in combinations(h.V,k) if all(e not in h.w for e in combinations(c,2)))\ndef sub(h,S): return G(' '.join(map(str,S))+' '+' '.join(f'{a}-{b}' for a,b,_ in g(h).E if a in S and b in S),False)\ndef conn(h):\n    h=g(h); n=len(h.V)\n    for k in range(n-1):\n        for S in combinations(h.V,k):\n            if len(components(sub(h,[v for v in h.V if v not in S])))>1: return k\n    return n-1\n",
+   "expr": "r=set()\nfor n in (4,5):\n    for h in allg(n):\n        if euler(h)=='ciclu' and hamiltonian(h):\n            for a,b in combinations(h.V,2):\n                if (a,b) not in h.w:\n                    k=G(' '.join(f'{x}-{y}' for x,y,_ in h.E)+f' {a}-{b}'); r.add((euler(k)=='ciclu',hamiltonian(k)))\nprint(r)",
+   "expect": "{(False, True)}"
+  }
+ ],
+ "af-c16-0020": [
+  {
+   "expr": "len(list(permutations(range(6)))), 5040//7",
+   "expect": "(720, 720)"
+  }
+ ],
+ "af-c16-0021": [
+  {
+   "expr": "2**20*20*4, 2**20*4, 2**20*400*4",
+   "expect": "(83886080, 4194304, 1677721600)"
+  }
+ ],
+ "af-c16-0022": [
+  {
+   "lang": "cpp",
+   "decl": "int n=4; const int INF=1e9; int c[4][4]={{INF,1,4,9},{1,INF,2,5},{4,2,INF,3},{9,5,3,INF}};\ntemplate<class F> int run(F f){ vector<vector<int>> C(1<<n, vector<int>(n,INF)); C[1][0]=0;\n for(int j=1;j<(1<<n);++j) for(int k=0;k<n;++k) if(C[j][k]<INF) for(int v=0;v<n;++v) if(!(j>>v&1)) f(C,j,k,v);\n int r=INF; for(int k=1;k<n;++k) if(C[(1<<n)-1][k]<INF) r=min(r,C[(1<<n)-1][k]+c[k][0]); return r;}",
+   "expr": "cout<<run([](auto&C,int j,int k,int v){int&t=C[j|(1<<v)][v]; t=min(t,C[j][k]+c[k][v]);})<<' '<<run([](auto&C,int j,int k,int v){int&t=C[j|(1<<v)][k]; t=min(t,C[j][k]+c[k][v]);})<<' '<<run([](auto&C,int j,int k,int v){int&t=C[j][v]; t=min(t,C[j][k]+c[k][v]);})<<' '<<run([](auto&C,int j,int k,int v){int&t=C[j^(1<<k)][v]; t=min(t,C[j][k]+c[k][v]);});",
+   "expect": "13 1000000000 1000000000 1000000000"
+  }
+ ],
+ "af-c16-0023": [
+  {
+   "expr": "[(set(a)==set(b), a[-1]==b[-1]) for a,b in (([1,4,2,3],[1,2,4,3]),([1,4,2,3],[1,4,3,2]),([1,4,3],[1,2,3]),([1,2,3],[1,2,4,3]))]",
+   "expect": "[(True, True), (True, False), (False, True), (False, True)]"
+  }
+ ],
+ "af-c16-0024": [
+  {
+   "expr": "sorted({cost('0-1:1 0-2:4 0-3:9 1-2:2 1-3:5 2-3:3',(0,)+p+(0,)) for p in permutations((1,2,3))}), mst_cost('0-1:1 0-2:4 0-3:9 1-2:2 1-3:5 2-3:3')",
+   "expect": "([13, 15, 20], 6)"
+  }
+ ],
+ "af-c16-0026": [
+  {
+   "expr": "len(complete(4).E), 3*4-6",
+   "expect": "(6, 6)"
+  }
+ ],
+ "af-c16-0027": [
+  {
+   "expr": "E=(4*3+3*4)//2; print(E, 2+E-7)",
+   "expect": "12 7"
+  }
+ ],
+ "af-c16-0028": [
+  {
+   "expr": "2*5-4, bridges('1-2 2-3 3-4 4-1 1-5')",
+   "expect": "(6, [(1, 5)])"
+  }
+ ],
+ "af-c16-0030": [
+  {
+   "expr": "f=lambda V,E: 2-V+E; print(f(4,6)-f(4,5))",
+   "expect": "1"
+  }
+ ],
+ "af-c16-0031": [
+  {
+   "expr": "len(components('1-2 2-3 3-1 4-5 5-6 6-4'))",
+   "expect": "2"
+  }
+ ],
+ "af-c16-0033": [
+  {
+   "expr": "s=G('1-2 2-3 3-4 4-1 5-6 6-7 7-8 8-5 1-5 2-6 3-7 4-8'); print(bipartite(s), len(s.V), len(s.E), 2*8-4)",
+   "expect": "True 8 12 12"
+  }
+ ],
+ "af-c16-0034": [
+  {
+   "expr": "[(n,m) for n,m in ((6,13),(7,15),(6,9),(10,15)) if m>3*n-6]",
+   "expect": "[(6, 13)]"
+  }
+ ],
+ "af-c16-0035": [
+  {
+   "expr": "L=lambda k,n: Fraction(k*(n-2),k-2); print(L(5,20), all(L(3,n)==3*n-6 and L(4,n)==2*n-4 for n in range(3,50)))",
+   "expect": "30 True"
+  }
+ ],
+ "af-c16-0036": [
+  {
+   "expr": "min(n for n in range(3,100) if 5*n<=2*(3*n-6))",
+   "expect": "12"
+  }
+ ],
+ "af-c16-0037": [
+  {
+   "expr": "s=G(' '.join(f'0-{i}' for i in range(1,11))); print(max(degrees(s).values()), sum(degrees(s).values())<6*11, set(degrees(cycle(10)).values()))",
+   "expect": "10 True {2}"
+  }
+ ],
+ "af-c16-0038": [
+  {
+   "expr": "len(bip(2,5).V), len(bip(2,5).E), 2*7-4",
+   "expect": "(7, 10, 10)"
+  }
+ ],
+ "af-c16-0039": [
+  {
+   "expr": "s=[(a,b) for a,b in combinations(range(1,7),2) if a+b!=7]; print(15-(3*6-6), len(s), set(sum(v in e for e in s) for v in range(1,7)))",
+   "expect": "3 12 {4}"
+  }
+ ],
+ "af-c16-0040": [
+  {
+   "expr": "E=(12*5+20*6)//2; print(E, 2+E-32, 2+180-32)",
+   "expect": "90 60 150"
+  }
+ ],
+ "af-c16-0043": [
+  {
+   "expr": "s=g('0-1 0-2 0-3 0-4 0-5 0-6 0-7 0-8 1-2 2-3 3-4 4-5 5-6 6-7 7-8 8-1'); d=degrees(s); c=deque(v for v in s.V if d[v]<=5); seen=set(c); k=0; r=None\nwhile c:\n    u=c.popleft(); k+=1\n    for v in s.adj[u]:\n        d[v]-=1\n        if d[v]==5 and v not in seen:\n            seen.add(v); c.append(v); r=(v,k)\nprint(r, len(seen))",
+   "expect": "(0, 3) 9"
+  }
+ ],
+ "af-c16-0044": [
+  {
+   "expr": "chromatic(complete(5))",
+   "expect": "5"
+  }
+ ],
+ "af-c16-0045": [
+  {
+   "expr": "F=2-10+24; print(F, 2*24, 3*F, 3*10-6)",
+   "expect": "16 48 48 24"
+  }
+ ],
+ "af-c17-0001": [
+  {
+   "expr": "find_all('BANANANA','ANA')",
+   "expect": "[1, 3, 5]"
+  }
+ ],
+ "af-c17-0002": [
+  {
+   "expr": "S='MATRICE'; print(S[2:5], S[:4])",
+   "expect": "TRI MATR"
+  }
+ ],
+ "af-c17-0003": [
+  {
+   "lang": "cpp",
+   "decl": "void f(string S,string P,int e){int n=S.size(),m=P.size();for(int i=0;i<n-m+e;++i) if(S.substr(i,m)==P) cout<<i<<\" \";cout<<\"| \";}",
+   "expr": "f(\"XABAB\",\"AB\",0);f(\"XABAB\",\"AB\",1);f(\"AAAA\",\"AA\",0);",
+   "expect": "1 | 1 3 | 0 1 |"
+  }
+ ],
+ "af-c17-0004": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "print(comp('AABAAB','AAB'), sum(comp('AABAAB','AAB')))",
+   "expect": "[3, 2, 1, 3] 9"
+  }
+ ],
+ "af-c17-0005": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "print([comp('A'*1000,p)[0] for p in ('AAAAB','BAAAA','AABAA','ABABA')])",
+   "expect": "[5, 1, 3, 2]"
+  }
+ ],
+ "af-c17-0006": [
+  {
+   "expr": "max(range(1,20), key=lambda m: m*(19-m+1)), [m*(20-m) for m in (10,19,18,1)]",
+   "expect": "(10, [100, 19, 36, 19])"
+  }
+ ],
+ "af-c17-0007": [
+  {
+   "expr": "border('ABCABD','CABCAB'), [k for k in range(7) if 'CABCAB'.endswith('ABCABD'[:k])]",
+   "expect": "(5, [0, 2, 5])"
+  }
+ ],
+ "af-c17-0008": [
+  {
+   "expr": "D={border(p,s+a)-border(p,s) for m in range(1,5) for p in map(''.join,product('AB',repeat=m)) for n in range(6) for s in map(''.join,product('AB',repeat=n)) for a in 'ABC'}; print(max(D), min(D))",
+   "expect": "1 -4"
+  },
+  {
+   "expr": "border('ACAB','ACA'), border('ACAB','ACAC'), border('AAAB','AAA'), border('AAAB','AAAC')",
+   "expect": "(3, 2, 3, 0)"
+  }
+ ],
+ "af-c17-0009": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "print(pi('AABAAAB'))",
+   "expect": "[0, 1, 0, 1, 2, 2, 3]"
+  }
+ ],
+ "af-c17-0010": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "print(pi('AAAA')[-1])",
+   "expect": "3"
+  }
+ ],
+ "af-c17-0011": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "p='ABABABA'; r=[]; k=len(p)\nwhile (k:=pi(p)[k-1])>0: r.append(k)\nprint(r, [k for k in range(6,0,-1) if p.endswith(p[:k])])",
+   "expect": "[5, 3, 1] [5, 3, 1]"
+  }
+ ],
+ "af-c17-0012": [
+  {
+   "expr": "k=border('ABABC','ABABA'); print(k, 4-k+1, find_all('ABABABC','ABABC'))",
+   "expect": "3 2 [2]"
+  }
+ ],
+ "af-c17-0013": [
+  {
+   "expr": "find_all('AAAB','AAB'), border('AAB','AAA')",
+   "expect": "([1], 2)"
+  }
+ ],
+ "af-c17-0014": [
+  {
+   "decl": "D=[{'A':1,'B':0},{'A':0,'B':1}]\ndef st(s):\n    q=0\n    for c in s: q=D[q][c]\n    return q\nW=[''.join(w) for n in range(8) for w in product('AB',repeat=n)]",
+   "expr": "print(all((st(w)==1)==(w.count('A')%2==1) for w in W), st('AB'), st('AA'))",
+   "expect": "True 1 0"
+  }
+ ],
+ "af-c17-0015": [
+  {
+   "expr": "d=automaton('ABCDA','ABCD'); print(len(d), sum(len(r) for r in d))",
+   "expect": "6 24"
+  }
+ ],
+ "af-c17-0016": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "print(run('CCABC','ABCAB')[-1], run('ABCC','ABCAB')[-1])",
+   "expect": "3 0"
+  }
+ ],
+ "af-c17-0017": [
+  {
+   "expr": "automaton('AABAAC','ABC')[5]",
+   "expect": "{'A': 2, 'B': 3, 'C': 6}"
+  }
+ ],
+ "af-c17-0018": [
+  {
+   "decl": "def f(z):\n    d=automaton('ABAB','AB'); q=0; r=[]\n    if z: d[4]={'A':0,'B':0}\n    for i,c in enumerate('ABABAB'):\n        q=d[q][c]\n        if q==4: r.append(i-3)\n    return r",
+   "expr": "print(f(True), f(False))",
+   "expect": "[0] [0, 2]"
+  }
+ ],
+ "af-c17-0019": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "print(run('AAABAABA','AABA'), find_all('AAABAABA','AABA'))",
+   "expect": "[1, 2, 2, 3, 4, 2, 3, 4] [1, 4]"
+  }
+ ],
+ "af-c17-0020": [
+  {
+   "lang": "cpp",
+   "decl": "vector<int> f(string S,string P,int v){int n=S.size(),m=P.size();vector<vector<int>> d(m+1,vector<int>(26));d[0][P[0]-'A']=1;\n for(int i=1,q=0;i<=m;++i){d[i]=d[q];if(i<m){d[i][P[i]-'A']=i+1;q=d[q][P[i]-'A'];}}\n vector<int> r;int q=0;for(int i=0;i<n;++i){q=d[q][S[i]-'A'];if(q==m){r.push_back(i-m+1);if(v==0)q=0;if(v==1)i+=m;if(v==2)q=q-1;if(v==3)i=i-m+1;if(r.size()>9)break;}}return r;}\nvoid p(string S,string P,int v){for(int x:f(S,P,v))cout<<x<<\" \";cout<<\"| \";}",
+   "expr": "for(int v=0;v<4;++v)p(\"AAAAA\",\"AA\",v);p(\"ABAABA\",\"ABA\",0);",
+   "expect": "0 2 | 0 3 | 0 1 2 3 | 0 0 0 0 0 0 0 0 0 0 | 0 3 |"
+  }
+ ],
+ "af-c17-0022": [
+  {
+   "expr": "[r['D'] for r in automaton('ACAB','ABCD')], automaton('ACAB','ABCD')[3]",
+   "expect": "([0, 0, 0, 0, 0], {'A': 1, 'B': 4, 'C': 2, 'D': 0})"
+  }
+ ],
+ "af-c17-0023": [
+  {
+   "expr": "print(all(c==p[r-1] for m in range(1,6) for p in map(''.join,product('ABC',repeat=m)) for row in automaton(p,'ABC') for c,r in row.items() if r))",
+   "expect": "True"
+  }
+ ],
+ "af-c17-0024": [
+  {
+   "expr": "[p for p in map(''.join,product('AB',repeat=4)) if [list(r.values()) for r in automaton(p,'AB')]==[[0,1],[2,1],[0,3],[2,4],[2,1]]]",
+   "expect": "['BABB']"
+  }
+ ],
+ "af-c17-0025": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "print(run('ABA','AB'))",
+   "expect": "[1, 2, 1]"
+  }
+ ],
+ "af-c17-0028": [
+  {
+   "expr": "a=automaton('ABABB','ABC'); print(list(a[4].values()), list(a[2].values()), list(a[3].values()), border('ABABB','BAB'))",
+   "expect": "[3, 5, 0] [3, 0, 0] [1, 4, 0] 2"
+  }
+ ],
+ "af-c17-0029": [
+  {
+   "lang": "cpp",
+   "decl": "vector<vector<int>> build(string P,int start){int m=P.size();vector<vector<int>> d(m+1,vector<int>(3));d[0][P[0]-'A']=1;int q=start;\n for(int i=1;i<=m;++i){for(int c=0;c<3;++c) if(i<m&&P[i]-'A'==c) d[i][c]=i+1; else d[i][c]=d[q][c]; if(i<m) q=d[q][P[i]-'A'];} return d;}\nbool has(string S,int s){auto d=build(\"ABC\",s);int q=0;for(char c:S){q=d[q][c-'A'];if(q==3)return true;}return false;}",
+   "expr": "for(string s:{\"AABC\",\"BABC\",\"ACABC\",\"CCABC\"}) cout<<has(s,1)<<has(s,0)<<\" \";",
+   "expect": "01 11 11 11"
+  }
+ ],
+ "af-c17-0030": [
+  {
+   "expr": "print(all(a[i][c]==a[border(p,p[1:i])][c] for m in range(2,6) for p in map(''.join,product('ABC',repeat=m)) for a in [automaton(p,'ABC')] for i in range(1,m) for c in 'ABC' if c!=p[i]))",
+   "expect": "True"
+  }
+ ],
+ "af-c17-0031": [
+  {
+   "expr": "10**5*(10**6-10**5+1), (10**5+1)*10**5",
+   "expect": "(90000100000, 10000100000)"
+  }
+ ],
+ "af-c17-0033": [
+  {
+   "decl": "\ndef comp(s,p):\n    r=[]\n    for i in range(len(s)-len(p)+1):\n        k=0\n        for j in range(len(p)):\n            k+=1\n            if s[i+j]!=p[j]: break\n        r.append(k)\n    return r\ndef pi(p): return [border(p,p[1:i]) for i in range(1,len(p)+1)]\ndef run(s,p,al='ABCD'):\n    d=automaton(p,al); q=0; r=[]\n    for c in s: q=d[q][c]; r.append(q)\n    return r\n",
+   "expr": "p='ABAABA'; print(pi(p)[-1], next(d for d in range(1,7) if p[d:]==p[:6-d]), find_all('ABAABAABA',p))",
+   "expect": "3 3 [0, 3]"
+  }
+ ],
+ "af-c18-0001": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(D('abcde','bcdef'))",
+   "expect": "2"
+  }
+ ],
+ "af-c18-0002": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(edit('carte','cort')[3][2], D('car','co'), 'carte'[:3], 'cort'[:2])",
+   "expect": "2 2 car co"
+  }
+ ],
+ "af-c18-0003": [
+  {
+   "expr": "c=edit('a','aaaa'); print(c[0][3], c[0][4], c[1][3], c[1][4])",
+   "expect": "3 4 2 3"
+  }
+ ],
+ "af-c18-0004": [
+  {
+   "lang": "cpp",
+   "decl": "int f(string s1,string s2,bool b){int n=s1.size(),m=s2.size();vector<vector<int>> c(n+1,vector<int>(m+1));if(b){for(int i=0;i<=n;++i)c[i][0]=i;for(int j=0;j<=m;++j)c[0][j]=j;} for(int i=1;i<=n;++i)for(int j=1;j<=m;++j) if(s1[i-1]==s2[j-1]) c[i][j]=c[i-1][j-1]; else c[i][j]=1+min({c[i-1][j],c[i][j-1],c[i-1][j-1]}); return c[n][m];}",
+   "expr": "cout<<f(\"ab\",\"cab\",0)<<f(\"ab\",\"cab\",1);",
+   "expect": "01"
+  }
+ ],
+ "af-c18-0005": [
+  {
+   "decl": "def ok(o):\n    done={(i,0) for i in range(5)}|{(0,j) for j in range(5)}\n    for i,j in o:\n        if not {(i-1,j),(i,j-1),(i-1,j-1)}<=done: return False\n        done.add((i,j))\n    return True\nR=range(1,5)",
+   "expr": "print(ok([(i,j) for i in R for j in reversed(R)]), ok([(i,j) for j in R for i in R]), ok(sorted(product(R,R),key=sum)), ok([(i,j) for i in R for j in R]))",
+   "expect": "False True True True"
+  }
+ ],
+ "af-c18-0006": [
+  {
+   "expr": "c=edit('card','radar'); print(c[4][5], c[3][4], c[3][5], c[4][4])",
+   "expect": "4 3 3 3"
+  }
+ ],
+ "af-c18-0007": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(all(edit(a,b)[i][j]==edit(b,a)[j][i] for a in W for b in W for i in range(len(a)+1) for j in range(len(b)+1)))",
+   "expect": "True"
+  }
+ ],
+ "af-c18-0008": [
+  {
+   "expr": "c=edit('aaab','a'); print(c[3][0], c[3][1], c[4][0], c[4][1])",
+   "expect": "3 2 4 3"
+  }
+ ],
+ "af-c18-0009": [
+  {
+   "decl": "\ndef paths(a,b):\n    c=edit(a,b)\n    def go(i,j):\n        if i==j==0: return [[]]\n        r=[]\n        if i and j and a[i-1]==b[j-1]: r+=[p+['='+a[i-1]] for p in go(i-1,j-1)]\n        elif i and j and c[i][j]==1+c[i-1][j-1]: r+=[p+[a[i-1]+'>'+b[j-1]] for p in go(i-1,j-1)]\n        if i and c[i][j]==1+c[i-1][j]: r+=[p+['-'+a[i-1]] for p in go(i-1,j)]\n        if j and c[i][j]==1+c[i][j-1]: r+=[p+['+'+b[j-1]] for p in go(i,j-1)]\n        return r\n    return go(len(a),len(b))\n",
+   "expr": "for p in sorted(paths('ab','ba')): print(p)",
+   "expect": "['+b', '=a', '-b'] ['-a', '=b', '+a'] ['a>b', 'b>a']"
+  }
+ ],
+ "af-c18-0010": [
+  {
+   "decl": "\ndef paths(a,b):\n    c=edit(a,b)\n    def go(i,j):\n        if i==j==0: return [[]]\n        r=[]\n        if i and j and a[i-1]==b[j-1]: r+=[p+['='+a[i-1]] for p in go(i-1,j-1)]\n        elif i and j and c[i][j]==1+c[i-1][j-1]: r+=[p+[a[i-1]+'>'+b[j-1]] for p in go(i-1,j-1)]\n        if i and c[i][j]==1+c[i-1][j]: r+=[p+['-'+a[i-1]] for p in go(i-1,j)]\n        if j and c[i][j]==1+c[i][j-1]: r+=[p+['+'+b[j-1]] for p in go(i,j-1)]\n        return r\n    return go(len(a),len(b))\n",
+   "expr": "print([p[::-1] for p in paths('crap','rapid')])",
+   "expect": "[['+d', '+i', '=p', '=a', '=r', '-c']]"
+  }
+ ],
+ "af-c18-0011": [
+  {
+   "lang": "cpp",
+   "decl": "string s1,s2;vector<vector<int>> c;\nvoid build(){int n=s1.size(),m=s2.size();c.assign(n+1,vector<int>(m+1));for(int i=0;i<=n;++i)for(int j=0;j<=m;++j) if(!i)c[i][j]=j;else if(!j)c[i][j]=i;else if(s1[i-1]==s2[j-1])c[i][j]=c[i-1][j-1];else c[i][j]=1+min({c[i-1][j],c[i][j-1],c[i-1][j-1]});}\nstring go(){int i=s1.size(),j=s2.size();string r;while(i>0||j>0){ if(i>0&&j>0&&s1[i-1]==s2[j-1]){r+=string(\"=\")+s1[i-1];--i;--j;} else if(j>0&&c[i][j]==1+c[i][j-1]){r+=string(\"+\")+s2[j-1];--j;} else if(i>0&&j>0&&c[i][j]==1+c[i-1][j-1]){r+=string(\"~\")+s1[i-1];--i;--j;} else {r+=string(\"-\")+s1[i-1];--i;} r+=\" \";}return r;}",
+   "expr": "s1=\"care\";s2=\"antet\";build();cout<<go()<<\"| \";s1=\"crap\";s2=\"rapid\";build();cout<<go();",
+   "expect": "+t =e +t ~r =a -c | +d +i =p =a =r -c"
+  }
+ ],
+ "af-c18-0012": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(D('ab','ab'), D('a','ab'))",
+   "expect": "0 1"
+  }
+ ],
+ "af-c18-0014": [
+  {
+   "expr": "c=edit('abcdef','wxyz'); print(sum(map(len,c)))",
+   "expect": "35"
+  }
+ ],
+ "af-c18-0015": [
+  {
+   "expr": "round((3*10**5+1)**2/(10**5+1)**2)",
+   "expect": "9"
+  }
+ ],
+ "af-c18-0016": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(D('abcdefghijkl','abcdefg'), all(D(a,b)>=abs(len(a)-len(b)) for a in W for b in W))",
+   "expect": "5 True"
+  }
+ ],
+ "af-c18-0017": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(all(D(a,b)==D(b,a) for a in W for b in W))",
+   "expect": "True"
+  }
+ ],
+ "af-c18-0018": [
+  {
+   "expr": "[(ins,6-1-ins) for ins in range(6) if 6-1+ins==9]",
+   "expect": "[(4, 1)]"
+  },
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n\ndef paths(a,b):\n    c=edit(a,b)\n    def go(i,j):\n        if i==j==0: return [[]]\n        r=[]\n        if i and j and a[i-1]==b[j-1]: r+=[p+['='+a[i-1]] for p in go(i-1,j-1)]\n        elif i and j and c[i][j]==1+c[i-1][j-1]: r+=[p+[a[i-1]+'>'+b[j-1]] for p in go(i-1,j-1)]\n        if i and c[i][j]==1+c[i-1][j]: r+=[p+['-'+a[i-1]] for p in go(i-1,j)]\n        if j and c[i][j]==1+c[i][j-1]: r+=[p+['+'+b[j-1]] for p in go(i,j-1)]\n        return r\n    return go(len(a),len(b))\n",
+   "expr": "print(D('qabcdx','abcdyzuvw'), any(sum(o[0]=='-' for o in p)==1 and sum('>' in o for o in p)==1 for p in paths('qabcdx','abcdyzuvw')))",
+   "expect": "6 True"
+  }
+ ],
+ "af-c18-0019": [
+  {
+   "expr": "s={tuple(edit(a,b)[2]) for a in map(''.join,product('abcdx',repeat=2)) for b in ['abcd','aabb','xxxx','abab']}; print([r in s for r in ((2,2,1,3,4),(2,1,2,3,4),(2,2,2,3,4),(2,1,0,1,2))], edit('xa','abcd')[2], all(abs(r[j]-r[j+1])<=1 for a in ['abca','aabc','cbab'] for b in ['abcd','ccba','bbaa'] for r in edit(a,b) for j in range(4)))",
+   "expect": "[False, True, True, True] [2, 1, 2, 3, 4] True"
+  }
+ ],
+ "af-c18-0020": [
+  {
+   "lang": "cpp",
+   "decl": "template<class F> int f(string s1,string s2,F g){int n=s1.size(),m=s2.size();vector<int> prev(m+1),cur(m+1);for(int j=0;j<=m;++j)prev[j]=j;\nfor(int i=1;i<=n;++i){g(cur,prev,i,m);for(int j=1;j<=m;++j) if(s1[i-1]==s2[j-1])cur[j]=prev[j-1];else cur[j]=1+min({prev[j],cur[j-1],prev[j-1]});swap(prev,cur);}return prev[m];}",
+   "expr": "for(auto [a,b]:vector<pair<string,string>>{{\"care\",\"antet\"},{\"ba\",\"a\"},{\"xyzab\",\"ab\"}}){cout<<f(a,b,[](auto&c,auto&p,int i,int m){c[0]=i;})<<f(a,b,[](auto&c,auto&p,int i,int m){c[0]=0;})<<f(a,b,[](auto&c,auto&p,int i,int m){c[0]=p[1];})<<f(a,b,[](auto&c,auto&p,int i,int m){c[m]=i;})<<\" \";}",
+   "expect": "4343 1010 3020"
+  }
+ ],
+ "af-c18-0021": [
+  {
+   "expr": "edit('casa','masa',1,1,9)[-1][-1], edit('casa','masa')[-1][-1]",
+   "expect": "(2, 1)"
+  }
+ ],
+ "af-c18-0022": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(all(edit(a,b)[len(a)][j]==D(a,b[:j]) for a in W for b in W for j in range(len(b)+1)))",
+   "expect": "True"
+  }
+ ],
+ "af-c18-0023": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print([D('mancre',w) for w in ('mancare','mare','cancer','lacre')])",
+   "expect": "[1, 2, 3, 2]"
+  }
+ ],
+ "af-c18-0024": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(all(D(a[::-1],b[::-1])==D(a,b) for a in W for b in W), D('ba','ab'), D('ab','aa'))",
+   "expect": "True 2 1"
+  }
+ ],
+ "af-c18-0025": [
+  {
+   "decl": "from random import Random\nW=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "t='abcdefgh'; s='XYZdefgh'; r=set()\nU=['XYZWVfgh','XYZUVfgh','abcUVWTS','aUVWTSgh','XUVWTfgh','XYUVWfgh','XYQUVfgh','QRSUVfgh','QRcUVWgh','QbcUVWTh','abUVWTSh','aQUVWThh']\nfor u in U:\n    if D(t,u)==5: r.add(D(s,u))\nprint(D(s,t), sorted(r))",
+   "expect": "3 [2, 3, 4, 5, 6, 7, 8]"
+  },
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\nW=W+[''.join(w) for w in product('AB',repeat=4)]",
+   "expr": "print(all(abs(D(a,b)-D(b,c))<=D(a,c)<=D(a,b)+D(b,c) for a in W[:15] for b in W[:15] for c in W[:15]))",
+   "expect": "True"
+  }
+ ],
+ "af-c18-0026": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print(all(D(a+'A',b+'A')==D(a,b) for a in W for b in W))",
+   "expect": "True"
+  }
+ ],
+ "af-c18-0027": [
+  {
+   "decl": "W=[''.join(w) for n in range(4) for w in product('AB',repeat=n)]\nD=lambda a,b: edit(a,b)[-1][-1]\n",
+   "expr": "print([D('mare',w) for w in ('mere','are','rame','mareea')])",
+   "expect": "[1, 1, 2, 2]"
+  }
+ ],
+ "af-c18-0028": [
+  {
+   "decl": "n=5\nc=[[max(i,j) if i*j==0 else 0 for j in range(6)] for i in range(6)]",
+   "expr": "for i in range(1,6):\n    for j in range(1,6): c[i][j]=1+min(c[i-1][j],c[i][j-1],c[i-1][j-1])\nprint([c[i][i] for i in range(6)])",
+   "expect": "[0, 1, 2, 3, 4, 5]"
+  }
+ ]
+}

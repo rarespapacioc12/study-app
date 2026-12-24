@@ -11,7 +11,7 @@
 | Materie | Validate | Țintă |
 |---|---|---|
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
-| AF | 0 | ghidul și exercițiile sunt gata; urmează întrebările, în loturi pe capitole |
+| AF | 106 | capitolele 16–18 gata; 01–15 în lucru |
 | SO, SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
