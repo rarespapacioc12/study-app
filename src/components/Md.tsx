@@ -1,4 +1,5 @@
-import { isValidElement, type ReactNode } from 'react'
+import { isValidElement, useState, type ReactNode } from 'react'
+import { Check, Copy, FlaskConical, Info, TriangleAlert } from 'lucide-react'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
 import haskell from 'highlight.js/lib/languages/haskell'
 import rehypeHighlight from 'rehype-highlight'
@@ -41,6 +42,12 @@ function Tree({ src }: { src: string }) {
   </svg>
 }
 
+function Code({ src, children }: { src: string; children: ReactNode }) {
+  const [done, setDone] = useState(false)
+  return <div className="code"><pre tabIndex={0}>{children}</pre>
+    {navigator.clipboard && src.trim().includes('\n') && <button type="button" aria-label={done ? 'Copiat' : 'Copiază codul'} title="Copiază codul" onClick={() => navigator.clipboard.writeText(src.trimEnd()).then(() => { setDone(true); setTimeout(() => setDone(false), 1500) }, () => {})}>{done ? <Check size={16} /> : <Copy size={16} />}</button>}</div>
+}
+
 export function Md({ children, subject = '', inline }: { children: string; subject?: string; inline?: boolean }) {
   const Box = inline ? 'span' : 'div'
   return <Box className={inline ? 'md inline' : 'md'}><Markdown
@@ -55,7 +62,8 @@ export function Md({ children, subject = '', inline }: { children: string; subje
       table: ({ children }) => <div className="scroll" tabIndex={0}><table>{children}</table></div>,
       blockquote: ({ children }) => {
         const t = textOf(children).trim()
-        return <div className={'note ' + (t.startsWith('Greșeală') ? 'err' : t.startsWith('Completare') ? 'add' : t.startsWith('Doar în') ? 'lab' : '')}>{children}</div>
+        const [cls, Icon] = t.startsWith('Greșeală') ? ['err', TriangleAlert] as const : t.startsWith('Doar în') ? ['lab', FlaskConical] as const : ['add', Info] as const
+        return <div className={'note ' + cls}><Icon size={19} aria-hidden /><div>{children}</div></div>
       },
       pre: ({ children }) => {
         const cls = isValidElement<{ className?: string }>(children) ? children.props.className ?? '' : ''
@@ -65,7 +73,7 @@ export function Md({ children, subject = '', inline }: { children: string; subje
           const [q, a] = x.split(/^A: /m)
           return <details className="qa" key={q}><summary><Md inline subject={subject}>{q.trim()}</Md></summary><div><Md subject={subject}>{a.trim()}</Md></div></details>
         })}</>
-        return <pre tabIndex={0}>{children}</pre>
+        return <Code src={src}>{children}</Code>
       },
     }}>{refs(children, subject)}</Markdown></Box>
 }

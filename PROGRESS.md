@@ -3,7 +3,7 @@
 ## Stare
 - [x] Faza 0: inventar (confirmat)
 - [x] Faza 1: plan (`docs/PLAN.md`)
-- [ ] Faza 2: pilot PF: gata și verificat, **așteaptă testarea utilizatorului**
+- [x] Faza 2: pilot PF, testat și acceptat de utilizator; interfața a fost apoi modernizată la cererea lui
 - [ ] Faza 3: scalare
 - [ ] Faza 4: verificare finală
 

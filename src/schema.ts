@@ -10,6 +10,7 @@ export const Subject = z.strictObject({
   short: z.string(),
   language: z.string(),
   order: z.number(),
+  accent: z.string().regex(/^#[0-9a-f]{6}$/),
   sources: z.record(z.string(), z.strictObject({
     label: z.string(), unit: z.enum(['slide', 'pag.']), pages: z.number().int().positive(), title: z.string(),
   })),

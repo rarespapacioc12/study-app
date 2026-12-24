@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { DIFF, Loading, Page, pct, useProgress, useSubject } from '../components/ui'
+import { ArrowRight } from 'lucide-react'
+import { DIFF, Loading, Page, pct, Ring, useProgress, useSubject } from '../components/ui'
 import { Md } from '../components/Md'
 import { loadQuestions, refText, useLoad } from '../lib/content'
 import { saveAnswer } from '../lib/db'
@@ -92,6 +93,7 @@ export default function Quiz() {
   useEffect(() => { keys.current = e => {
     if (!active || !item || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
     const el = e.target as HTMLElement
+    if (document.querySelector('dialog[open]') || el.closest('input, select')) return
     if (/^[1-4]$/.test(e.key)) { choose(item.q.options[+e.key - 1].id); e.preventDefault() }
     // Enter pe alt buton sau pe un link își păstrează rolul obișnuit
     else if (e.key === 'Enter' && (!el.closest('a, button, input, select') || el.closest('.option'))) { confirm(); e.preventDefault() }
@@ -112,7 +114,7 @@ export default function Quiz() {
   if (run && finished) {
     const done = run.exam ? run.items : run.items.filter(i => i.checked), good = done.filter(i => isCorrect(i.q, i.chosen)), wrong = done.filter(i => !good.includes(i)), blank = done.filter(i => !i.chosen.length).length
     return <Page title="Rezultat">
-      <div className="stats"><div><b>{good.length} din {done.length}</b><span>răspunsuri corecte</span></div><div><b>{done.length ? pct(good.length / done.length) : '–'}</b><span>scor</span></div></div>
+      <div className="score"><Ring value={done.length ? good.length / done.length : 0} label={`Scor ${done.length ? pct(good.length / done.length) : '–'}`}><b>{done.length ? pct(good.length / done.length) : '–'}</b></Ring><p className="big">{good.length} din {done.length} răspunsuri corecte</p></div>
       {failure && <p role="alert" className="note err">{failure}</p>}
       {blank > 0 && <p>{plural(blank, 'întrebare a rămas', 'întrebări au rămas')} fără răspuns. În scorul simulării contează ca greșite, dar nu intră în progres.</p>}
       <div className="row">{wrong.length > 0 && <button className="btn main" onClick={() => start(wrong.map(i => i.q), false, 0)}>Repetă greșelile</button>}
@@ -123,17 +125,17 @@ export default function Quiz() {
 
   if (run && item) {
     const answered = run.items.filter(i => i.chosen.length).length, last = at + 1 === run.items.length
-    return <div className="wrap">
-      <div className="row between"><h1 style={{ fontSize: '1.1rem', margin: 0 }}>Întrebarea {at + 1} din {run.items.length}</h1>
+    return <div className="wrap quiz">
+      <div className="row between"><h1>Întrebarea {at + 1} din {run.items.length}</h1>
         {run.exam ? <span className="timer" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span> : <button className="link" onClick={() => void finish()}>Încheie testul</button>}</div>
       <div className="bar" style={{ margin: '12px 0 20px' }}><i style={{ width: `${(run.exam ? answered : at + (item.checked ? 1 : 0)) / run.items.length * 100}%` }} /></div>
       {failure && <p role="alert" className="note err">{failure}</p>}
-      <Prompt q={item.q} s={s} />
+      <div className="ask" key={item.q.id}><Prompt q={item.q} s={s} />
       {item.q.answerType === 'multiple' && <p className="muted">Alege toate variantele corecte.</p>}
-      <Options item={item} onChoose={choose} reveal={item.checked} />
-      <div role="status">{item.checked && <p><b>{isCorrect(item.q, item.chosen) ? 'Răspuns corect.' : 'Răspuns greșit.'}</b></p>}</div>
+      <Options item={item} onChoose={choose} reveal={item.checked} /></div>
+      <div role="status">{item.checked && <p className={'verdictline ' + (isCorrect(item.q, item.chosen) ? 'bine' : 'slab')}>{isCorrect(item.q, item.chosen) ? 'Răspuns corect.' : 'Răspuns greșit.'}</p>}</div>
       {item.checked && <Source q={item.q} s={s} />}
-      <div className="row">
+      <div className="row actions">
         {run.exam ? <>
           <button className="btn" disabled={!at} onClick={() => move(at - 1)}>Înapoi</button>
           {!last && <button className="btn main" onClick={() => move(at + 1)}>Înainte</button>}
@@ -148,7 +150,8 @@ export default function Quiz() {
   const flip = (xs: string[], x: string) => xs.includes(x) ? xs.filter(y => y !== x) : [...xs, x]
   const topics = chapters.length === 1 ? s.chapters.find(c => c.id === chapters[0])!.topics : []
   return <Page title="Teste">
-    <fieldset><legend>Mod</legend><div className="chips">
+    <div className="setup"><div>
+    <fieldset><legend>Mod</legend><div className="seg">
       <button className="btn" aria-pressed={!exam} onClick={() => setExam(false)}>Antrenament</button><button className="btn" aria-pressed={exam} onClick={() => setExam(true)}>Simulare de examen</button></div>
       <p className="muted small">{exam ? 'Cu timp limitat; corectarea apare la final.' : 'Vezi explicația după fiecare răspuns.'}</p></fieldset>
     <fieldset><legend>Întrebări</legend><div className="chips">{POOLS.map(([k, t]) => <button key={k} className="btn" aria-pressed={pool === k} onClick={() => setPool(k)}>{t}</button>)}</div>
@@ -158,11 +161,13 @@ export default function Quiz() {
     {topics.length > 1 && <fieldset><legend>Subiect</legend><div className="chips"><button className="btn" aria-pressed={!topic} onClick={() => setTopic('')}>Toate</button>{topics.map(t => <button key={t.id} className="btn" aria-pressed={topic === t.id} onClick={() => setTopic(t.id)}>{t.title}</button>)}</div></fieldset>}
     <fieldset><legend>Dificultate</legend><div className="chips"><button className="btn" aria-pressed={!difficulty.length} onClick={() => setDifficulty([])}>Toate</button>
       {Object.entries(DIFF).map(([k, t]) => <button key={k} className="btn" aria-pressed={difficulty.includes(k)} onClick={() => setDifficulty(flip(difficulty, k))}>{t}</button>)}</div></fieldset>
-    <div className="fields" style={{ marginBottom: 22 }}>
+    </div><aside className="panel">
+    <div className="fields">
       <label>Număr de întrebări<input type="number" min={1} max={200} value={count || ''} onChange={e => setCount(Math.min(200, Math.max(0, Math.floor(+e.target.value))))} /></label>
       {exam && <label>Minute<input type="number" min={1} max={300} value={minutes ?? time} onChange={e => setMinutes(Math.min(300, Math.max(0, Math.floor(+e.target.value))) || undefined)} /></label>}
     </div>
     <p role="status">{found.length ? `${plural(found.length, 'întrebare corespunde', 'întrebări corespund')} filtrelor.` : pool === 'greseli' ? 'Nu ai greșeli necorectate pentru aceste filtre.' : 'Nicio întrebare nu corespunde. Schimbă filtrele.'}</p>
-    <button className="btn main" disabled={!size} onClick={() => start(found.slice(0, size), exam, time)}>Începe{size ? ` (${plural(size, 'întrebare', 'întrebări')})` : ''}</button>
+    <button className="btn main" disabled={!size} onClick={() => start(found.slice(0, size), exam, time)}>Începe{size ? ` (${plural(size, 'întrebare', 'întrebări')})` : ''}<ArrowRight size={18} aria-hidden /></button>
+    </aside></div>
   </Page>
 }

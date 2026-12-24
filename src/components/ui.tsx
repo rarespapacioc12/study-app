@@ -32,8 +32,12 @@ export function Status({ score }: { score: Score }) {
 export const Bar = ({ value }: { value: number }) => <div className="bar" aria-hidden><i style={{ width: `${Math.round(value * 100)}%` }} /></div>
 export const pct = (x: number | null) => x === null ? '–' : `${Math.round(x * 100)}%`
 export const Loading = ({ error }: { error?: string }) => <p role="status" className="muted">{error ?? 'Se încarcă…'}</p>
-export const Page = ({ title, children }: { title: string; children: ReactNode }) => {
+export function Ring({ value, label, children }: { value: number; label: string; children: ReactNode }) {
+  const C = 2 * Math.PI * 44
+  return <div className="ring" role="img" aria-label={label}><svg viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r="44" />{value > 0 && <circle className="on" cx="50" cy="50" r="44" strokeDasharray={`${C * Math.min(1, value)} ${C}`} />}</svg><div aria-hidden>{children}</div></div>
+}
+export const Page = ({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) => {
   useEffect(() => { document.title = `${title} · Învățare FMI` }, [title])
-  return <div className="wrap"><h1>{title}</h1>{children}</div>
+  return <div className={wide ? 'wrap wide' : 'wrap'}><h1>{title}</h1>{children}</div>
 }
 export const DIFF = { usor: 'ușor', mediu: 'mediu', greu: 'greu' } as const

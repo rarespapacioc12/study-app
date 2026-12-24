@@ -13,7 +13,7 @@ export default function LabMap() {
     : s.chapters.map(c => ({ k: c.id, name: `${+c.id}. ${c.title}`, xs: map.filter(m => m.chapter === c.id) }))
   return <Page title="Curs ↔ laborator">
     <p className="muted">Unde apare fiecare noțiune din curs în laborator și invers.</p>
-    <div className="chips"><button className="btn" aria-pressed={!byLab} onClick={() => setQ({})}>După capitol</button><button className="btn" aria-pressed={byLab} onClick={() => setQ({ dupa: 'lab' })}>După laborator</button></div>
+    <div className="seg"><button className="btn" aria-pressed={!byLab} onClick={() => setQ({})}>După capitol</button><button className="btn" aria-pressed={byLab} onClick={() => setQ({ dupa: 'lab' })}>După laborator</button></div>
     {groups.map(g => <section key={g.k}><h2>{g.name}</h2>
       {!g.xs.length && <p className="muted">Niciun laborator din materiale nu exersează direct acest capitol.</p>}
       {g.xs.length > 0 && <ul className="list">{g.xs.map(m => <li key={m.concept}><div className="grow">

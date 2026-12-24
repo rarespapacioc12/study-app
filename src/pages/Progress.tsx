@@ -39,15 +39,15 @@ export default function Progress() {
   const topics = chapters.flatMap(x => x.topics).filter(x => x.score.value !== null).sort((a, b) => a.score.value! - b.score.value!)
   const weak = topics.filter(x => level(x.score) === 'slab').slice(0, 5), strong = topics.filter(x => level(x.score) === 'bine').reverse().slice(0, 5)
   const test = (c: string, t?: string) => `/${s.id}/test?cap=${c}${t ? `&subiect=${t}` : ''}&start=1`
-  return <Page title="Progres">
-    <div className="stats"><div><b>{answers.length}</b><span>răspunsuri date</span></div><div><b>{answers.length ? pct(answers.filter(a => a.correct).length / answers.length) : '–'}</b><span>corecte în total</span></div><div><b>{due}</b><span>de repetat azi</span></div></div>
+  return <Page title="Progres" wide>
+    <div className="stats"><div><b>{answers.length}</b><span>{answers.length === 1 ? 'răspuns dat' : 'răspunsuri date'}</span></div><div><b>{answers.length ? pct(answers.filter(a => a.correct).length / answers.length) : '–'}</b><span>corecte în total</span></div><div><b>{due}</b><span>de repetat azi</span></div></div>
     {due > 0 && <p><Link className="btn" to={`/${s.id}/test?mod=recapitulare&start=1`}>Repetă acum</Link></p>}
     <Next s={s} p={p} />
-    <h2>Puncte slabe</h2>
+    <div className="duo"><section><h2>Puncte slabe</h2>
     {weak.length ? <ul className="list">{weak.map(x => <li key={x.c.id + x.t.id}><div className="grow"><b>{x.t.title}</b><div className="muted small">{x.c.title}, {pct(x.score.value)}</div></div><Link to={`/${s.id}/ghid/${x.c.id}`}>Ghid</Link><Link to={test(x.c.id, x.t.id)}>Test țintit</Link></li>)}</ul>
       : <p className="muted">{topics.length ? 'Niciun subiect sub 60%.' : 'Răspunde la cel puțin 5 întrebări dintr-un subiect ca să apară aici.'}</p>}
-    <h2>Puncte forte</h2>
-    {strong.length ? <ul className="list">{strong.map(x => <li key={x.c.id + x.t.id}><div className="grow"><b>{x.t.title}</b><div className="muted small">{x.c.title}</div></div>{pct(x.score.value)}</li>)}</ul> : <p className="muted">Niciun subiect peste 80% încă.</p>}
+    </section><section><h2>Puncte forte</h2>
+    {strong.length ? <ul className="list">{strong.map(x => <li key={x.c.id + x.t.id}><div className="grow"><b>{x.t.title}</b><div className="muted small">{x.c.title}</div></div>{pct(x.score.value)}</li>)}</ul> : <p className="muted">Niciun subiect peste 80% încă.</p>}</section></div>
     {answers.length > 0 && <Evolution rows={daily(answers)} />}
     <h2>Pe capitole</h2>
     <p className="muted small">Răspunsurile recente și întrebările grele cântăresc mai mult. Un capitol are scor după 10 răspunsuri, un subiect după 5.</p>

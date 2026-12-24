@@ -15,6 +15,8 @@ După prima încărcare, paginile se păstrează în browser și merg și offlin
 
 **Pe telefon**, în aceeași rețea: `npx vite preview --host`, apoi deschide adresa „Network” afișată. Prin această adresă nu merge modul offline (browserele îl permit doar pe `localhost` sau HTTPS). Progresul de pe telefon este separat de cel de pe laptop.
 
+**Căutare rapidă**: `Ctrl+K` sau `/`, de oriunde.
+
 ## Progresul și backup-ul
 Progresul stă în IndexedDB, în browserul folosit, legat de adresa `localhost:5173`. Se pierde dacă ștergi datele browserului.
 
@@ -32,7 +34,7 @@ Progresul stă în IndexedDB, în browserul folosit, legat de adresa `localhost:
 ## Structura
 ```
 content/<materie>/
-  subject.json      capitole, subiecte, surse (cu numărul de pagini)
+  subject.json      culoarea de accent, capitole, subiecte, surse (cu numărul de pagini)
   guide/NN.md       ghidul fiecărui capitol
   questions/NN.json întrebările fiecărui capitol
   exercises/*.json  exercițiile, pe laboratoare

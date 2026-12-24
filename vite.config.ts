@@ -12,7 +12,7 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,woff2,svg}'], maximumFileSizeToCacheInBytes: 5_000_000 },
       manifest: {
         name: 'Învățare FMI', short_name: 'Învățare', lang: 'ro', display: 'standalone',
-        background_color: '#11110f', theme_color: '#11110f',
+        background_color: '#0e0f13', theme_color: '#0e0f13',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
     }),
