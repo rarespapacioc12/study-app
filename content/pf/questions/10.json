@@ -1370,5 +1370,201 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c10-0029",
+  "subject": "pf",
+  "chapter": "10",
+  "topic": "aplicativ",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `pure \"gol\" :: Either String String`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Left \"gol\"`",
+    "correct": false,
+    "explanation": "`Left` reprezintă o eroare. `pure` dă un calcul reușit, chiar dacă valoarea este tot un `String`."
+   },
+   {
+    "id": "b",
+    "text": "`\"gol\"`",
+    "correct": false,
+    "explanation": "Rezultatul trebuie să aibă tipul `Either String String`, deci valoarea este împachetată."
+   },
+   {
+    "id": "c",
+    "text": "`Right \"gol\"`",
+    "correct": true,
+    "explanation": "Corect. În instanța pentru `Either`, `pure = Right`, indiferent de tipul valorii."
+   },
+   {
+    "id": "d",
+    "text": "`Right (Left \"gol\")`",
+    "correct": false,
+    "explanation": "Are un nivel în plus: `pure` împachetează valoarea o singură dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 29
+   },
+   {
+    "source": "C07",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c10-0030",
+  "subject": "pf",
+  "chapter": "10",
+  "topic": "aplicativ",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(+) <$> [1,2] <*> []`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. Se aplică fiecare funcție pe fiecare argument, iar argumente nu există: 2 · 0 = 0 rezultate."
+   },
+   {
+    "id": "b",
+    "text": "`[1,2]`",
+    "correct": false,
+    "explanation": "Lista vidă nu se comportă ca un zero la adunare. Fără un al doilea argument nu se poate calcula nicio sumă."
+   },
+   {
+    "id": "c",
+    "text": "`[[],[]]`",
+    "correct": false,
+    "explanation": "Rezultatele nu sunt grupate pe funcții; `<*>` întoarce o singură listă."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: `(+)` nu primește al doilea argument",
+    "correct": false,
+    "explanation": "Nu este o eroare: dintr-o listă fără elemente rezultă pur și simplu o listă fără rezultate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c10-0031",
+  "subject": "pf",
+  "chapter": "10",
+  "topic": "aplicativ",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care definiție prin șabloane este echivalentă cu cea de mai jos? Ecuațiile sunt separate prin `;`.\n\n```haskell\ncombina :: (a -> b -> c) -> Maybe a -> Maybe b -> Maybe c\ncombina f mx my = f <$> mx <*> my\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`combina _ Nothing Nothing = Nothing; combina f (Just x) (Just y) = Just (f x y)`",
+    "correct": false,
+    "explanation": "Lipsesc cazurile în care doar un argument este `Nothing`; acolo definiția aceasta dă eroare la rulare."
+   },
+   {
+    "id": "b",
+    "text": "`combina f (Just x) (Just y) = f x y; combina _ _ _ = Nothing`",
+    "correct": false,
+    "explanation": "`f x y` are tipul `c`, dar rezultatul trebuie să fie `Maybe c`."
+   },
+   {
+    "id": "c",
+    "text": "`combina f (Just x) (Just y) = Just (f x y); combina _ _ _ = Nothing`",
+    "correct": true,
+    "explanation": "Corect. Funcția se aplică doar când există ambele valori; în toate celelalte cazuri rezultatul este `Nothing`."
+   },
+   {
+    "id": "d",
+    "text": "`combina f (Just x) my = Just (f x my); combina _ Nothing _ = Nothing`",
+    "correct": false,
+    "explanation": "`my` are tipul `Maybe b`, iar `f` cere o valoare de tip `b`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 26
+   },
+   {
+    "source": "C07",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c10-0032",
+  "subject": "pf",
+  "chapter": "10",
+  "topic": "aplicativ",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `(+) <$> Pair 1 2 <*> Pair 10 20`?\n\n```haskell\ndata Pair a = Pair a a deriving Show\n\ninstance Functor Pair where\n  fmap f (Pair x y) = Pair (f x) (f y)\n\ninstance Applicative Pair where\n  pure x = Pair x x\n  Pair f g <*> Pair x y = Pair (f x) (g y)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Pair 11 21`",
+    "correct": false,
+    "explanation": "Folosește prima funcție, `(1+)`, pentru ambele câmpuri. Al doilea câmp folosește funcția `g`, adică `(2+)`."
+   },
+   {
+    "id": "b",
+    "text": "`Pair 3 30`",
+    "correct": false,
+    "explanation": "Adună câmpurile aceleiași perechi. `(+)` primește câte un argument din fiecare pereche."
+   },
+   {
+    "id": "c",
+    "text": "`[11,21,12,22]`",
+    "correct": false,
+    "explanation": "Aceasta este regula de la liste, cu toate combinațiile. Instanța pentru `Pair` leagă pozițiile între ele."
+   },
+   {
+    "id": "d",
+    "text": "`Pair 11 22`",
+    "correct": true,
+    "explanation": "Corect. `(+) <$> Pair 1 2` este `Pair (1+) (2+)`, apoi fiecare funcție se aplică pe câmpul de pe aceeași poziție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 24
+   },
+   {
+    "source": "L11",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

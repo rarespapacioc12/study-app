@@ -66,6 +66,8 @@ PF (pilot), apoi AF, SO, SABD, DAW, PS. PS e ultima, pentru că toate cursurile 
 
 Verificare la 500 de întrebări: dacă lotul nou produce prea multe cvasi-duplicate, ne oprim și propunem un total mai mic.
 
+Rezultat: la 501 întrebări, ideile distincte rămase erau estimate la 70–110. Lotul final a adus totalul la 608.
+
 ## Greșeli găsite în materialele PF (confirmate; lista actuală este în `content/pf/issues.json`)
 | Referință | Problemă |
 |---|---|

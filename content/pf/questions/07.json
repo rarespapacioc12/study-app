@@ -2172,5 +2172,565 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c07-0046",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`verifica` ar trebui să spună dacă fiecare linie are suma `n`. De ce nu compilează?\n\n```haskell\ndata Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\n\nverifica :: Matrice -> Int -> Bool\nverifica (M ls) n = foldr (\\xs acc -> sum xs == n && acc) True ls\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Parametrii lambdei sunt inversați: la `foldr`, acumulatorul este primul",
+    "correct": false,
+    "explanation": "La `foldr`, funcția primește întâi elementul, apoi acumulatorul. Ordinea inversă este la `foldl`."
+   },
+   {
+    "id": "b",
+    "text": "Șablonul `M ls` trebuie scris `M [ls]`, fiindcă `M` conține o listă de linii",
+    "correct": false,
+    "explanation": "`[ls]` s-ar potrivi doar cu matricele de exact o linie. `M ls` leagă corect toată lista de linii."
+   },
+   {
+    "id": "c",
+    "text": "Elementele lui `ls` au tipul `Linie`; lambda trebuie scrisă `\\(L xs) acc -> …`",
+    "correct": true,
+    "explanation": "Corect. `sum` are nevoie de lista din interior, iar șablonul `L xs` o scoate din constructor."
+   },
+   {
+    "id": "d",
+    "text": "Valoarea inițială trebuie să fie `0`, fiindcă funcția adună elemente",
+    "correct": false,
+    "explanation": "Acumulatorul este un `Bool`, folosit cu `&&`. Suma se face separat, pe fiecare linie, cu `sum`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0047",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`doarPozN (M ls) n` trebuie să verifice că liniile de lungime `n` au numai elemente strict pozitive; liniile de altă lungime nu contează. Ce scrii în partea dreaptă?\n\n```haskell\ndata Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\n\ndoarPozN :: Matrice -> Int -> Bool\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`and [length xs == n && x > 0 | L xs <- ls, x <- xs]`",
+    "correct": false,
+    "explanation": "Aici lungimea este o condiție impusă, nu un filtru: orice linie nevidă de altă lungime face rezultatul `False`."
+   },
+   {
+    "id": "b",
+    "text": "`or [x > 0 | L xs <- ls, length xs == n, x <- xs]`",
+    "correct": false,
+    "explanation": "`or` cere un singur element pozitiv, deci `L [1,2,-3]` ar fi acceptată pentru `n = 3`."
+   },
+   {
+    "id": "c",
+    "text": "`and [x > 0 | xs <- ls, length xs == n, x <- xs]`",
+    "correct": false,
+    "explanation": "`xs` ar avea tipul `Linie`, nu listă, deci `length xs` nu are tip corect. Lipsește șablonul `L xs`."
+   },
+   {
+    "id": "d",
+    "text": "`and [x > 0 | L xs <- ls, length xs == n, x <- xs]`",
+    "correct": true,
+    "explanation": "Corect. Filtrul sare peste liniile de altă lungime, iar `and` cere ca toate elementele rămase să fie pozitive."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0048",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care șablon se potrivește cu valoarea `M [L [1,2], L [3]]` și îl leagă pe `x` la numărul `3`?\n\n```haskell\ndata Linie   = L [Int]\ndata Matrice = M [Linie]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`M (_ : x : _)`",
+    "correct": false,
+    "explanation": "Se potrivește, dar `x` este a doua linie întreagă, `L [3]`, nu numărul din ea."
+   },
+   {
+    "id": "b",
+    "text": "`M [_, L [x]]`",
+    "correct": true,
+    "explanation": "Corect. Matricea are exact două linii, iar a doua are exact un element, `x`."
+   },
+   {
+    "id": "c",
+    "text": "`M [L [_, x], _]`",
+    "correct": false,
+    "explanation": "Se potrivește, dar `x` este al doilea element din prima linie, adică `2`."
+   },
+   {
+    "id": "d",
+    "text": "`M [_, [x]]`",
+    "correct": false,
+    "explanation": "Liniile au tipul `Linie`, deci șablonul lor trebuie să conțină constructorul `L`. Așa apare o eroare de tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0049",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Înmulțirea de mai jos are cazul de bază greșit: `m` în loc de `Zero`. Ce număr natural reprezintă rezultatul lui `Succ (Succ Zero) *** Succ (Succ (Succ Zero))`, adică „2 ori 3”?\n\n```haskell\ndata Nat = Zero | Succ Nat\n\n(+++) :: Nat -> Nat -> Nat\nm +++ Zero     = m\nm +++ (Succ n) = Succ (m +++ n)\n\n(***) :: Nat -> Nat -> Nat\nm *** Zero     = m\nm *** (Succ n) = (m *** n) +++ m\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "5 este suma 2 + 3. Aici `m` se adună de trei ori, peste valoarea din cazul de bază."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "2 este doar valoarea din cazul de bază. La întoarcerea din fiecare apel recursiv se mai adună câte 2."
+   },
+   {
+    "id": "c",
+    "text": "8",
+    "correct": true,
+    "explanation": "Corect. Cazul de bază dă 2 în loc de 0, apoi se mai adună 2 de trei ori: 2 + 2 + 2 + 2."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Acesta ar fi rezultatul cu `m *** Zero = Zero`. Cazul de bază greșit mai adaugă un 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0050",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce verifică `f m n`, dacă `m` și `n` reprezintă numere naturale?\n\n```haskell\ndata Nat = Zero | Succ Nat\n\nf :: Nat -> Nat -> Bool\nf Zero     _        = True\nf (Succ _) Zero     = False\nf (Succ m) (Succ n) = f m n\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dacă `m` este egal cu `n`",
+    "correct": false,
+    "explanation": "Prima ecuație acceptă orice al doilea argument: `f Zero (Succ Zero)` este `True`, deși numerele diferă."
+   },
+   {
+    "id": "b",
+    "text": "Dacă `m` este mai mic sau egal cu `n`",
+    "correct": true,
+    "explanation": "Corect. Se scoate câte un `Succ` din ambele; dacă `m` ajunge primul la `Zero` sau deodată cu `n`, rezultatul este `True`."
+   },
+   {
+    "id": "c",
+    "text": "Dacă `m` este strict mai mic decât `n`",
+    "correct": false,
+    "explanation": "La numere egale se ajunge la `f Zero Zero`, unde prima ecuație dă `True`, deci egalitatea este acceptată."
+   },
+   {
+    "id": "d",
+    "text": "Dacă `m` este mai mare sau egal cu `n`",
+    "correct": false,
+    "explanation": "Sensul este inversat: când `n` se termină primul, a doua ecuație dă `False`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0051",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Înălțimea este numărul de niveluri de pe cel mai lung drum de la rădăcină în jos. Ce scrii în partea dreaptă a ecuației pentru `Branch l r`?\n\n```haskell\ndata Tree a = Empty | Leaf a | Branch (Tree a) (Tree a)\n\ninaltime :: Tree a -> Int\ninaltime Empty    = 0\ninaltime (Leaf _) = 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`max (inaltime l) (inaltime r)`",
+    "correct": false,
+    "explanation": "Lipsește nivelul nodului curent: orice arbore cu frunze ar avea înălțimea 1."
+   },
+   {
+    "id": "b",
+    "text": "`1 + max l r`",
+    "correct": false,
+    "explanation": "`l` și `r` sunt arbori, nu numere. Trebuie comparate înălțimile lor."
+   },
+   {
+    "id": "c",
+    "text": "`1 + max (inaltime l) (inaltime r)`",
+    "correct": true,
+    "explanation": "Corect. Contează doar subarborele mai înalt, iar nodul curent adaugă un nivel."
+   },
+   {
+    "id": "d",
+    "text": "`1 + inaltime l + inaltime r`",
+    "correct": false,
+    "explanation": "Așa numeri toate nodurile și frunzele, nu nivelurile de pe un singur drum."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0052",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respinsă declarația `data Point = Pt a b`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Constructorul de date trebuie să aibă același nume ca tipul: `data Point = Point a b`",
+    "correct": false,
+    "explanation": "Numele pot coincide, dar nu sunt obligate. Și în această formă `a` și `b` ar rămâne nedeclarate."
+   },
+   {
+    "id": "b",
+    "text": "Un tip cu un singur constructor se declară cu `type`, nu cu `data`",
+    "correct": false,
+    "explanation": "`type` doar redenumește un tip existent. `data` acceptă oricâți constructori, inclusiv unul."
+   },
+   {
+    "id": "c",
+    "text": "Câmpurile se scriu ca tuplu, între paranteze: `data Point = Pt (a, b)`",
+    "correct": false,
+    "explanation": "Câmpurile se scriu unul după altul. Cu un tuplu, `a` și `b` ar fi în continuare nedeclarate."
+   },
+   {
+    "id": "d",
+    "text": "Variabilele de tip `a` și `b` nu apar și în stânga: `data Point a b = Pt a b`",
+    "correct": true,
+    "explanation": "Corect. Orice variabilă de tip folosită în câmpuri trebuie să fie parametru al tipului declarat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C05",
+    "page": 7
+   },
+   {
+    "source": "C05",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0053",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează funcția?\n\n```haskell\ndata Fruct = Mar String Bool | Portocala String Int\n\neDeSicilia :: Fruct -> Bool\neDeSicilia (Portocala soi _) = soi == \"Moro\" || \"Tarocco\"\neDeSicilia _                 = False\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Șirurile nu se pot compara cu `==`, ci doar prin șabloane",
+    "correct": false,
+    "explanation": "Șirurile sunt liste de caractere și se pot compara cu `==`."
+   },
+   {
+    "id": "b",
+    "text": "Al doilea operand al lui `||` este un șir; trebuie `soi == \"Tarocco\"`",
+    "correct": true,
+    "explanation": "Corect. `||` cere două valori `Bool`, deci comparația trebuie scrisă din nou pentru fiecare soi."
+   },
+   {
+    "id": "c",
+    "text": "Numărul de felii trebuie să primească un nume, chiar dacă nu este folosit",
+    "correct": false,
+    "explanation": "`_` este permis pentru orice câmp de care nu ai nevoie."
+   },
+   {
+    "id": "d",
+    "text": "Șablonul `_` nu poate ține locul constructorului `Mar`",
+    "correct": false,
+    "explanation": "`_` se potrivește cu orice valoare, deci acoperă și merele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0054",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează funcția care evaluează un arbore de expresie?\n\n```haskell\ndata Operation = Add | Mult\ndata Tree = Lf Int | Node Operation Tree Tree\n\nevalArb :: Tree -> Int\nevalArb (Lf n)        = n\nevalArb (Node op l r) = evalArb l `op` evalArb r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apostrofurile inverse merg doar cu funcții definite cu nume, nu cu un parametru",
+    "correct": false,
+    "explanation": "Orice variabilă care ține o funcție de două argumente poate fi scrisă infix așa."
+   },
+   {
+    "id": "b",
+    "text": "Lipsesc parantezele: trebuie `(evalArb l) op (evalArb r)`",
+    "correct": false,
+    "explanation": "Aplicarea funcției leagă oricum mai tare. Scris așa, `op` ar deveni un argument, iar eroarea rămâne."
+   },
+   {
+    "id": "c",
+    "text": "`op` este o valoare de tip `Operation`, nu o funcție; `Add` și `Mult` trebuie tratate separat",
+    "correct": true,
+    "explanation": "Corect. `Add` este doar o etichetă. Legătura cu `+` o scrii tu, de exemplu printr-o ecuație pentru `Node Add l r`."
+   },
+   {
+    "id": "d",
+    "text": "`Add` și `Mult` nu au câmpuri, deci nu pot fi puse într-un nod",
+    "correct": false,
+    "explanation": "Un constructor fără câmpuri este o valoare obișnuită și poate fi câmp al altui constructor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0055",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Cele două tipuri se definesc unul prin celălalt. Care expresie are tipul `Command`?\n\n```haskell\ndata Action  = Step | Turn | Seq Command Command\ndata Command = Do Action | Repeat Int Action | Wait\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Repeat 2 (Do Step)`",
+    "correct": false,
+    "explanation": "`Do Step` este deja `Command`, iar `Repeat` cere o `Action`. Corect ar fi `Repeat 2 Step`."
+   },
+   {
+    "id": "b",
+    "text": "`Do (Seq Step Turn)`",
+    "correct": false,
+    "explanation": "`Seq` cere două valori de tip `Command`, iar `Step` și `Turn` sunt de tip `Action`."
+   },
+   {
+    "id": "c",
+    "text": "`Seq (Do Step) (Repeat 2 Turn)`",
+    "correct": false,
+    "explanation": "Expresia este corectă, dar `Seq` este constructor al tipului `Action`, deci acesta este tipul ei."
+   },
+   {
+    "id": "d",
+    "text": "`Repeat 2 (Seq (Do Step) (Do Turn))`",
+    "correct": true,
+    "explanation": "Corect. `Seq` primește două comenzi și dă o `Action`, exact ce cere al doilea câmp al lui `Repeat`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0056",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tipul `Prop` primește un constructor nou, `:->:`, pentru implicația logică „dacă p, atunci q”. `eval :: Prop -> Env -> Bool` calculează valoarea de adevăr a unei formule. Ce scrii în partea dreaptă a ecuației `eval (p :->: q) env`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`eval p env || not (eval q env)`",
+    "correct": false,
+    "explanation": "Aceasta este implicația inversă, de la `q` la `p`."
+   },
+   {
+    "id": "b",
+    "text": "`not (eval p env) || eval q env`",
+    "correct": true,
+    "explanation": "Corect. Implicația este falsă doar când `p` este adevărată și `q` este falsă."
+   },
+   {
+    "id": "c",
+    "text": "`not (eval p env) && eval q env`",
+    "correct": false,
+    "explanation": "Cu `&&` ar trebui ca `p` să fie falsă, deci implicația dintre două formule adevărate ar ieși falsă."
+   },
+   {
+    "id": "d",
+    "text": "`eval p env && eval q env`",
+    "correct": false,
+    "explanation": "Aceasta este conjuncția. Implicația este adevărată și atunci când `p` este falsă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c07-0057",
+  "subject": "pf",
+  "chapter": "07",
+  "topic": "adt",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`envs` trebuie să genereze toate atribuirile pentru o listă de variabile, dar cazul de bază este greșit. `eval` și `variabile` sunt corecte. Ce efect are greșeala?\n\n```haskell\nenvs :: [String] -> [[(String, Bool)]]\nenvs []     = []\nenvs (n:ns) = [(n, b) : e | b <- [False, True], e <- envs ns]\n\nsatisfiabila p = or [eval p e | e <- envs (variabile p)]\nvalida p       = not (satisfiabila (Not p))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Din fiecare atribuire lipsește ultima variabilă, deci `eval` nu o găsește",
+    "correct": false,
+    "explanation": "Nu se pierde o variabilă, ci toate atribuirile: fără niciun `e` din `envs ns`, lista rezultat este vidă."
+   },
+   {
+    "id": "b",
+    "text": "Ambele funcții dau mereu `False`, fiindcă nu se testează nicio atribuire",
+    "correct": false,
+    "explanation": "Este adevărat pentru `satisfiabila`, dar `valida` neagă rezultatul ei, deci dă `True`."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatele sunt greșite doar pentru formulele fără variabile",
+    "correct": false,
+    "explanation": "Orice apel recursiv ajunge la lista vidă, iar un generator peste `[]` nu produce nimic, oricâte variabile sunt."
+   },
+   {
+    "id": "d",
+    "text": "`satisfiabila` dă mereu `False`, iar `valida` dă mereu `True`",
+    "correct": true,
+    "explanation": "Corect. `envs` dă mereu `[]`, deci `or []` este `False`, iar negația din `valida` dă `True`. Cazul de bază corect este `[[]]`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 3
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

@@ -15,6 +15,7 @@ La începutul fiecărei sesiuni citește acest fișier, `PROGRESS.md` și `docs/
 ## Calitate
 - Corectitudinea e criteriul principal. O întrebare greșită e mai rea decât una lipsă.
 - Loturi de 50–100 de întrebări, pe capitol. După fiecare lot: schemă și referințe, duplicate, rezolvare independentă fără cheie, rularea codului și a calculelor.
+- Loturile se verifică și se importă cu `scripts/lot.ts`; a doua rezolvare, cu `scripts/blind.ts`. Rezolvitorul nu vede cheia.
 - Fiecare variantă greșită are explicație. Fără „toate de mai sus”; răspunsul corect nu se ghicește după lungime.
 - Nu umple cu repetări ca să atingi 1000. Raportează câte întrebări bune se pot face.
 - Codul se rulează înainte să fie inclus. Altfel: „neverificat”, cu motivul.

@@ -1676,5 +1676,259 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c09-0036",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ecuațiile de mai jos sunt corecte. Ce antet trebuie să aibă instanța?\n\n```haskell\ndata GoatLord a = NoGoat | OneGoat a\n                | MoreGoats (GoatLord a) (GoatLord a) (GoatLord a)\n\n-- antetul instanței\n  fmap _ NoGoat            = NoGoat\n  fmap f (OneGoat x)       = OneGoat (f x)\n  fmap f (MoreGoats x y z) = MoreGoats (fmap f x) (fmap f y) (fmap f z)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`instance Functor a => Functor GoatLord where`",
+    "correct": false,
+    "explanation": "`a` este tipul valorilor, de exemplu `Int`, nu un constructor de tip. Pe valori se aplică doar `f`, deci nu trebuie să fie functor."
+   },
+   {
+    "id": "b",
+    "text": "`instance Functor (GoatLord a) where`",
+    "correct": false,
+    "explanation": "`GoatLord a` este deja un tip complet, fără parametru liber. Clasa cere constructorul `GoatLord`."
+   },
+   {
+    "id": "c",
+    "text": "`instance Functor GoatLord where`",
+    "correct": true,
+    "explanation": "Corect. `fmap` din ultima ecuație este chiar cel definit aici, aplicat recursiv, deci nu este nevoie de nicio constrângere."
+   },
+   {
+    "id": "d",
+    "text": "`instance Functor GoatLord a where`",
+    "correct": false,
+    "explanation": "Clasa `Functor` primește un singur argument, iar aici are două."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   },
+   {
+    "source": "C07",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0037",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Presupunem că instanța `Functor (Quant a)` este scrisă corect. Ce rezultat are `fmap show q`?\n\n```haskell\ndata Quant a b = Finance | Desk a | Bloor b\n\nq :: Quant Int Bool\nq = Desk 3\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Desk 3`, de tip `Quant Int Bool`",
+    "correct": false,
+    "explanation": "Valoarea arată la fel, dar tipul se schimbă: `fmap` cu `show :: Bool -> String` duce din `Quant Int Bool` în `Quant Int String`."
+   },
+   {
+    "id": "b",
+    "text": "`Desk 3`, de tip `Quant Int String`",
+    "correct": true,
+    "explanation": "Corect. `Desk` conține primul parametru, deci valoarea rămâne, dar al doilea parametru de tip devine `String`."
+   },
+   {
+    "id": "c",
+    "text": "`Desk \"3\"`, de tip `Quant String Bool`",
+    "correct": false,
+    "explanation": "`fmap` nu poate schimba primul parametru: el este fixat în `Functor (Quant a)`."
+   },
+   {
+    "id": "d",
+    "text": "`Desk \"3\"`, de tip `Quant Int String`",
+    "correct": false,
+    "explanation": "`Desk \"3\"` ar avea primul parametru `String`, nu `Int`. Funcția se aplică doar pe valoarea din `Bloor`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   },
+   {
+    "source": "C07",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0038",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce scrii în locul semnelor `???`, în această ordine?\n\n```haskell\ndata Constant a b = Constant b\ndata Marcat a b   = Marcat a\n\ninstance Functor (Constant a) where\n  fmap f (Constant x) = ???\n\ninstance Functor (Marcat a) where\n  fmap f (Marcat x) = ???\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Constant (f x)` și `Marcat x`",
+    "correct": true,
+    "explanation": "Corect. Contează tipul câmpului: în `Constant` este `b`, ultimul parametru, iar în `Marcat` este `a`, parametrul fixat."
+   },
+   {
+    "id": "b",
+    "text": "`Constant x` și `Marcat (f x)`",
+    "correct": false,
+    "explanation": "Este invers: numele `Constant` nu înseamnă că valoarea rămâne neschimbată. Câmpul lui are tipul `b`, cel transformat."
+   },
+   {
+    "id": "c",
+    "text": "`Constant (f x)` și `Marcat (f x)`",
+    "correct": false,
+    "explanation": "Câmpul din `Marcat` are tipul `a`, iar `f` așteaptă o valoare de tip `b`."
+   },
+   {
+    "id": "d",
+    "text": "`Constant x` și `Marcat x`",
+    "correct": false,
+    "explanation": "`x` din `Constant` are tipul `b`, dar rezultatul trebuie să conțină o valoare de tipul nou, dat de `f`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   },
+   {
+    "source": "C07",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0039",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "fmap",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Lui `fmap` îi dai doar primul argument. Ce tip are expresia `fmap show`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Functor f, Show a) => f a -> String`",
+    "correct": false,
+    "explanation": "Rezultatul rămâne în structură: `show` se aplică pe fiecare valoare, nu pe structura întreagă."
+   },
+   {
+    "id": "b",
+    "text": "`(Functor f, Show a) => a -> f String`",
+    "correct": false,
+    "explanation": "Al doilea argument al lui `fmap` este o structură `f a`, nu o valoare simplă."
+   },
+   {
+    "id": "c",
+    "text": "`(Functor f, Show (f a)) => f a -> f String`",
+    "correct": false,
+    "explanation": "`show` primește valorile din interior, deci se cere `Show a`. Structura `f a` nu trebuie să se poată afișa."
+   },
+   {
+    "id": "d",
+    "text": "`(Functor f, Show a) => f a -> f String`",
+    "correct": true,
+    "explanation": "Corect. Din `(a -> b) -> f a -> f b` rămâne `f a -> f b`, cu `b` egal cu `String`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 4
+   },
+   {
+    "source": "C07",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c09-0040",
+  "subject": "pf",
+  "chapter": "09",
+  "topic": "legi-functor",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care listă **nu** poate fi rezultatul lui `fmap f [1,2,3]`, oricum ai alege funcția pură `f`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[3,2,1]`",
+    "correct": false,
+    "explanation": "Se obține cu `f x = 4 - x`. Ordinea pozițiilor nu s-a schimbat, doar valorile."
+   },
+   {
+    "id": "b",
+    "text": "`[2,3]`",
+    "correct": true,
+    "explanation": "Corect. `fmap` schimbă valorile, nu structura, deci rezultatul are mereu exact trei elemente."
+   },
+   {
+    "id": "c",
+    "text": "`[0,0,0]`",
+    "correct": false,
+    "explanation": "Se obține cu funcția constantă `f x = 0`. Valorile pot deveni egale, dar rămân trei."
+   },
+   {
+    "id": "d",
+    "text": "`[[],[],[]]`",
+    "correct": false,
+    "explanation": "Se obține cu `f x = []`. Tipul elementelor se poate schimba, iar lista are tot trei elemente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C07",
+    "page": 4
+   },
+   {
+    "source": "C07",
+    "page": 5
+   },
+   {
+    "source": "C07",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

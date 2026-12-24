@@ -10,7 +10,7 @@
 ## Întrebări
 | Materie | Validate | Țintă |
 |---|---|---|
-| PF | 501 | cât permite materialul, fără repetări (estimat 580–600) |
+| PF | 608 | lot final; materialul nu permite 1000 fără repetări (așteaptă acordul utilizatorului pentru total) |
 | AF, SO, SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -21,8 +21,16 @@
 - Browser (Chrome): 160 de pagini pe desktop, 37 pe ecran de telefon, teste, examen, backup, resetare, offline.
 - Neverificat prin rulare: `pf-l0-2` (sesiune GHCi interactivă).
 
+## PF, loturile 2 și 3: ce s-a verificat
+- 508 întrebări noi (401 + 107). Total: 183 ușoare, 300 medii, 125 grele.
+- Pe capitole: 01: 28, 02: 51, 03: 61, 04: 42, 05: 44, 06: 52, 07: 57, 08: 57, 09: 40, 10: 32, 11: 37, 12: 28, 13: 36, 14: 43.
+- Toate au fost citite integral și rezolvate a doua oară fără cheie. O singură nepotrivire (`pf-c07-0055`): greșeala rezolvitorului, confirmată cu GHC și de o rezolvare nouă.
+- 1216 verificări GHC pentru întrebări și ghid. Browser: 33/33.
+- Autorii lotului 3 estimează că ar mai fi loc de cel mult 10–20 de întrebări distincte pe toată materia.
+- Perechile semnalate ca asemănătoare la validare au fost comparate: folosesc același cod, dar testează idei diferite.
+
 ## Urmează
-După acordul utilizatorului: restul PF până la 1000 (sau cât permite materialul), apoi AF, SO, SABD, DAW, PS.
+AF, apoi SO, SABD, DAW, PS. Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - Mediile de rulare pentru SABD (Oracle), SO (Linux) și DAW (.NET 10) nu sunt pregătite.

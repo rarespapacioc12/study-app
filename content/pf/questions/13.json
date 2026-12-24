@@ -1462,5 +1462,301 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c13-0031",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fie `f :: Int -> m Int`, unde `m` este o monadă care respectă legile. Cu ce este egală expresia `return 5 >>= \\x -> f (x + 1)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`return (f 6)`",
+    "correct": false,
+    "explanation": "Are un nivel în plus, tipul `m (m Int)`. `>>=` întoarce direct rezultatul continuării."
+   },
+   {
+    "id": "b",
+    "text": "`f 6`",
+    "correct": true,
+    "explanation": "Corect. `return` este neutru la stânga: `return 5 >>= g` este `g 5`, iar aici `g 5` este `f (5 + 1)`."
+   },
+   {
+    "id": "c",
+    "text": "`return 6`",
+    "correct": false,
+    "explanation": "Funcția `f` nu dispare: continuarea este `f (x + 1)`, nu `return (x + 1)`."
+   },
+   {
+    "id": "d",
+    "text": "`f 5`",
+    "correct": false,
+    "explanation": "Continuarea adună 1 înainte de a apela `f`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0032",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "do",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care bloc `do` este echivalent cu `c1 >> c2 >>= \\x -> c3 >> c4 x`? Liniile blocului sunt separate prin `;`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`do { x <- c1; c2; c3; c4 x }`",
+    "correct": false,
+    "explanation": "Rezultatul lui `c1` este ignorat de `>>`. `x` vine de la comanda aflată chiar înainte de `>>=`."
+   },
+   {
+    "id": "b",
+    "text": "`do { c1; c2; x <- c3; c4 x }`",
+    "correct": false,
+    "explanation": "`c3` este urmată de `>>`, deci rezultatul ei se ignoră. `\\x` stă după `c2 >>=`."
+   },
+   {
+    "id": "c",
+    "text": "`do { c1; x <- c2; c3; c4 x }`",
+    "correct": true,
+    "explanation": "Corect. `>>` devine trecere la linia următoare, iar `c2 >>= \\x ->` devine `x <- c2`."
+   },
+   {
+    "id": "d",
+    "text": "`do { c1; x <- c2; x <- c3; c4 x }`",
+    "correct": false,
+    "explanation": "Aici `c4` ar primi rezultatul lui `c3`, dar în expresie primește rezultatul lui `c2`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 16
+   },
+   {
+    "source": "C09",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0033",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce tip are `getLine >>= \\x -> return (x, x)` și ce se întâmplă la executare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IO (String, String)`; se citește o singură linie",
+    "correct": true,
+    "explanation": "Corect. `getLine` apare o dată, deci se execută o dată; `x` este textul citit și poate fi folosit de oricâte ori."
+   },
+   {
+    "id": "b",
+    "text": "`IO (String, String)`; se citesc două linii, pe rând",
+    "correct": false,
+    "explanation": "`x` este textul deja citit, nu comanda `getLine`. Folosirea lui de două ori nu repetă citirea."
+   },
+   {
+    "id": "c",
+    "text": "`(IO String, IO String)`; se citesc două linii, pe rând",
+    "correct": false,
+    "explanation": "Rezultatul lui `>>=` este o singură comandă din `IO`, nu o pereche de comenzi."
+   },
+   {
+    "id": "d",
+    "text": "`IO (IO String, IO String)`; se citește o singură linie",
+    "correct": false,
+    "explanation": "`x` are tipul `String`: `>>=` dă continuării rezultatul comenzii, fără `IO`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 9
+   },
+   {
+    "source": "C09",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0034",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "do",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează programul?\n\n```haskell\nmain :: IO ()\nmain = do\n  nume <- getLine\n  putStrLn \"Salut, \" ++ nume\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`nume` are tipul `IO String`, deci nu poate fi lipit cu `++`",
+    "correct": false,
+    "explanation": "După `nume <- getLine`, `nume` este un `String` obișnuit."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `return ()` pe ultima linie, după afișare",
+    "correct": false,
+    "explanation": "Nu este nevoie: `putStrLn` întoarce deja `IO ()`, tipul cerut pentru `main`."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul lui `putStrLn` trebuie păstrat cu `<-`",
+    "correct": false,
+    "explanation": "O comandă al cărei rezultat nu interesează se scrie simplu, iar ultima linie nici nu poate fi o legare."
+   },
+   {
+    "id": "d",
+    "text": "Se citește `(putStrLn \"Salut, \") ++ nume`; lipsesc paranteze",
+    "correct": true,
+    "explanation": "Corect. Aplicarea funcției leagă mai strâns decât `++`, deci s-ar lipi o comandă cu un text. Trebuie `putStrLn (\"Salut, \" ++ nume)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0035",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă când evaluezi în GHCi expresia `length [putStr \"a\", putStr \"b\"]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `ab`, apoi `2`",
+    "correct": false,
+    "explanation": "Comenzile din listă nu se execută: `length` doar numără elementele."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează doar `2`",
+    "correct": true,
+    "explanation": "Corect. Elementele sunt comenzi, adică valori obișnuite. Nimeni nu le execută, deci textele nu apar."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează doar `ab`",
+    "correct": false,
+    "explanation": "Rezultatul expresiei este un număr, iar comenzile din listă nu ajung să fie executate."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: o listă nu poate conține comenzi",
+    "correct": false,
+    "explanation": "`IO ()` este un tip ca oricare altul, deci lista are tipul `[IO ()]`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 3
+   },
+   {
+    "source": "C09",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c13-0036",
+  "subject": "pf",
+  "chapter": "13",
+  "topic": "monada",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Fie `ma, mb :: Maybe Int` și `g :: Int -> Maybe Int`. Ai voie să folosești doar `pure`, `<$>`, `<*>`, `g` și funcții pure cu argumente de tip `Int`, fără șabloane pe `Maybe`. Care rezultat **nu** se poate obține așa, dar se obține cu `>>=`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Suma valorilor din `ma` și `mb`, ca `Maybe Int`",
+    "correct": false,
+    "explanation": "Se obține cu `(+) <$> ma <*> mb`."
+   },
+   {
+    "id": "b",
+    "text": "Perechea valorilor din `ma` și `mb`, ca `Maybe (Int, Int)`",
+    "correct": false,
+    "explanation": "Se obține cu `(,) <$> ma <*> mb`."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul lui `g` pe valoarea din `ma`, ca `Maybe Int`",
+    "correct": true,
+    "explanation": "Corect. `g <$> ma` are tipul `Maybe (Maybe Int)`, iar operatorii permiși nu unesc nivelurile. `ma >>= g` o face."
+   },
+   {
+    "id": "d",
+    "text": "Dublul valorii din `ma`, ca `Maybe Int`",
+    "correct": false,
+    "explanation": "Se obține cu `(* 2) <$> ma`; funcția este pură, deci ajunge `<$>`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C09",
+    "page": 9
+   },
+   {
+    "source": "C09",
+    "page": 13
+   },
+   {
+    "source": "C07",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

@@ -1719,7 +1719,7 @@
    }
   ],
   "verification": {
-   "blind": false,
+   "blind": true,
    "executed": true
   }
  },
@@ -2163,6 +2163,574 @@
   "verification": {
    "blind": true,
    "executed": false
+  }
+ },
+ {
+  "id": "pf-c08-0046",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `nrFrunze (Node 4 (Node 5 Empty Empty Empty) (Node 3 Empty Empty Empty) Empty)`?\n\n```haskell\ndata Tree = Empty | Node Int Tree Tree Tree\n\nclass ArbInfo t where\n  nrFrunze :: t -> Int\n\ninstance ArbInfo Tree where\n  nrFrunze Empty                      = 0\n  nrFrunze (Node _ a b c)             = nrFrunze a + nrFrunze b + nrFrunze c\n  nrFrunze (Node _ Empty Empty Empty) = 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Ecuația cu `1` nu este atinsă nici măcar o dată, fiindcă ecuația generală este încercată înaintea ei."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Trei este numărul de noduri nevide. Funcția nu adaugă nimic pentru nodul curent."
+   },
+   {
+    "id": "c",
+    "text": "0",
+    "correct": true,
+    "explanation": "Corect. Ecuația generală se potrivește și cu o frunză, deci cea cu `1` nu este folosită niciodată și se adună doar zerouri."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Atât ar da funcția dacă ecuația pentru frunză ar fi înaintea celei generale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0047",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În instanța `ToFromArb Punct`, `fromArb` trebuie să adune, de la stânga la dreapta, numerele din frunze. Ce scrii în partea dreaptă a ecuației `fromArb (N l r)`?\n\n```haskell\ndata Punct = Pt [Int]\ndata Arb = Vid | F Int | N Arb Arb\n\nclass ToFromArb a where\n  toArb   :: a -> Arb\n  fromArb :: Arb -> a\n\ncoord :: Punct -> [Int]\ncoord (Pt xs) = xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Pt (fromArb l ++ fromArb r)`",
+    "correct": false,
+    "explanation": "`fromArb l` trebuie să fie aici o listă, ca să meargă `++`, dar în `Pt` ar trebui liste de `Int`, iar `[Int]` nu are instanță `ToFromArb`."
+   },
+   {
+    "id": "b",
+    "text": "`Pt (coord l ++ coord r)`",
+    "correct": false,
+    "explanation": "`l` și `r` sunt de tip `Arb`, iar `coord` cere un `Punct`. Lipsește apelul recursiv."
+   },
+   {
+    "id": "c",
+    "text": "`Pt (coord (fromArb l) ++ coord (fromArb r))`",
+    "correct": true,
+    "explanation": "Corect. Apelurile recursive dau valori `Punct`; scoți listele din ele, le lipești și refaci punctul."
+   },
+   {
+    "id": "d",
+    "text": "`Pt (coord (fromArb r) ++ coord (fromArb l))`",
+    "correct": false,
+    "explanation": "Are tipul corect, dar pune frunzele din dreapta înaintea celor din stânga, deci ordinea coordonatelor se schimbă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0048",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează GHCi pentru `Pt [1,2]`?\n\n```haskell\ndata Punct = Pt [Int]\n\ninstance Show Punct where\n  show (Pt xs) = \"(\" ++ concat [show x ++ \", \" | x <- xs] ++ \")\"\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(1, 2)`",
+    "correct": false,
+    "explanation": "Acesta este probabil rezultatul dorit, dar pentru el separatorul trebuie pus doar între elemente."
+   },
+   {
+    "id": "b",
+    "text": "`Pt [1,2]`",
+    "correct": false,
+    "explanation": "Așa ar arăta varianta obținută cu `deriving Show`. Aici instanța este scrisă de mână."
+   },
+   {
+    "id": "c",
+    "text": "`\"(1, 2, )\"`",
+    "correct": false,
+    "explanation": "GHCi afișează direct textul dat de `show`. Ghilimele ar apărea doar dacă ai cere `show (Pt [1,2])`, care este un `String`."
+   },
+   {
+    "id": "d",
+    "text": "`(1, 2, )`",
+    "correct": true,
+    "explanation": "Corect. Separatorul este adăugat după fiecare element, deci și după ultimul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0049",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Transformi un punct în arbore și înapoi, apoi un arbore în punct și înapoi. Ce este adevărat pentru orice `p :: Punct` și `t :: Arb` finite?\n\n```haskell\ndata Punct = Pt [Int]\ndata Arb = Vid | F Int | N Arb Arb\n\ntoArb :: Punct -> Arb\ntoArb (Pt [])     = Vid\ntoArb (Pt (x:xs)) = N (F x) (toArb (Pt xs))\n\nfromArb :: Arb -> Punct\nfromArb t = Pt (frunze t)\n\nfrunze :: Arb -> [Int]\nfrunze Vid     = []\nfrunze (F x)   = [x]\nfrunze (N l r) = frunze l ++ frunze r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`fromArb (toArb p)` este mereu `p`, dar `toArb (fromArb t)` poate avea altă formă decât `t`",
+    "correct": true,
+    "explanation": "Corect. Lista de coordonate se păstrează, dar forma arborelui se pierde: `F 1` devine `N (F 1) Vid`."
+   },
+   {
+    "id": "b",
+    "text": "`toArb (fromArb t)` este mereu `t`, dar `fromArb (toArb p)` poate pierde din coordonatele lui `p`",
+    "correct": false,
+    "explanation": "Este invers: coordonatele rămân toate, iar forma arborelui se pierde, fiindcă `fromArb` reține doar frunzele."
+   },
+   {
+    "id": "c",
+    "text": "Ambele dau mereu valoarea inițială, fiindcă `toArb` și `fromArb` sunt funcții inverse",
+    "correct": false,
+    "explanation": "Arbori diferiți pot avea aceleași frunze: din `F 1` și din `N (F 1) Vid` se obține același punct, deci nu se poate reface oricare."
+   },
+   {
+    "id": "d",
+    "text": "Ambele pot da altceva decât valoarea inițială, fiindcă `Vid` adaugă o coordonată la final",
+    "correct": false,
+    "explanation": "`Vid` nu are nicio valoare, iar `frunze Vid` este lista vidă, deci punctul rămâne neschimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 2
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0050",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Pentru un scalar nenul `x`, `mult x (recips x)` ar trebui să fie `one`. Ce valoare are `mult 4 (recips 4) :: Int`?\n\n```haskell\nclass Scalar a where\n  one    :: a\n  mult   :: a -> a -> a\n  recips :: a -> a   -- inversul la înmulțire\n\ninstance Scalar Int where\n  one      = 1\n  mult     = (*)\n  recips x = 1 `div` x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0`",
+    "correct": true,
+    "explanation": "Corect. ``1 `div` 4`` este 0, deci produsul este 0. Întregii nu au inverse la înmulțire, deci `Int` nu este potrivit aici."
+   },
+   {
+    "id": "b",
+    "text": "Eroare de tip: `recips` nu poate fi definit pentru `Int`",
+    "correct": false,
+    "explanation": "Definiția are tipul cerut, `Int -> Int`, deci compilează. Compilatorul nu verifică proprietățile matematice."
+   },
+   {
+    "id": "c",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Așa ar fi cu `Double` și `recip`. Pentru `Int`, împărțirea întreagă pierde partea zecimală."
+   },
+   {
+    "id": "d",
+    "text": "`4`",
+    "correct": false,
+    "explanation": "Ar rezulta dacă ``1 `div` 4`` ar fi 1, dar împărțirea întreagă rotunjește în jos, la 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 1
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0051",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Opusul lui `x` trebuie să respecte `adds x (negates x) == zero`, pentru orice `x`. Ce definiție completează instanța?\n\n```haskell\nclass Scalar a where\n  zero    :: a\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\ninstance Scalar Bool where\n  zero = False\n  one  = True\n  adds = (/=)\n  mult = (&&)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`negates _ = True`",
+    "correct": false,
+    "explanation": "Merge pentru `True`, dar `False /= True` este `True`, nu `zero`."
+   },
+   {
+    "id": "b",
+    "text": "`negates x = x`",
+    "correct": true,
+    "explanation": "Corect. `x /= x` este mereu `False`, adică `zero`, deci fiecare element este propriul opus."
+   },
+   {
+    "id": "c",
+    "text": "`negates x = not x`",
+    "correct": false,
+    "explanation": "`x /= not x` este mereu `True`, adică `one`, nu `zero`. Opusul la adunare nu este negația logică."
+   },
+   {
+    "id": "d",
+    "text": "`negates _ = False`",
+    "correct": false,
+    "explanation": "Merge pentru `False`, dar `True /= False` este `True`, nu `zero`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 1
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0052",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Vrei o implementare implicită pentru `negatev`, bună pentru orice instanță. Ce scrii în partea dreaptă a lui `negatev v = …`? (Extensia pentru clase cu doi parametri este activă.)\n\n```haskell\nclass Scalar a where\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\nclass Scalar a => Vector v a where\n  zerov   :: v a\n  addv    :: v a -> v a -> v a\n  smult   :: a -> v a -> v a   -- înmulțire cu un scalar\n  negatev :: v a -> v a        -- opusul unui vector\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`addv zerov v`",
+    "correct": false,
+    "explanation": "Are tipul corect, dar adunarea cu vectorul zero dă înapoi `v`, nu opusul lui."
+   },
+   {
+    "id": "b",
+    "text": "`smult (negates one) v`",
+    "correct": true,
+    "explanation": "Corect. Înmulțești vectorul cu opusul lui `one`, adică cu „minus unu”, folosind doar funcții din cele două clase."
+   },
+   {
+    "id": "c",
+    "text": "`smult (negates v) v`",
+    "correct": false,
+    "explanation": "Primul argument al lui `smult` este un scalar, dar `negates v` ar trebui să fie un vector."
+   },
+   {
+    "id": "d",
+    "text": "`negates v`",
+    "correct": false,
+    "explanation": "`negates` lucrează pe scalari, iar `v` este un vector. Nu se știe că `v a` ar fi în clasa `Scalar`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0053",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Arborele `t` are cheia 5 în rădăcină și cheia 8 în dreapta ei. Cu definiția greșită de mai jos, ce chei conține `insert 9 'c' t`?\n\n```haskell\ndata SearchTree key value\n  = Empty\n  | BNode (SearchTree key value) key (Maybe value) (SearchTree key value)\n\ninsert :: Ord key => key -> value -> SearchTree key value -> SearchTree key value\ninsert k v Empty = BNode Empty k (Just v) Empty\ninsert k v (BNode l k' v' r)\n  | k < k'    = insert k v l\n  | k > k'    = insert k v r\n  | otherwise = BNode l k (Just v) r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "5 și 8, fiindcă arborele inițial nu se modifică",
+    "correct": false,
+    "explanation": "`t` rămâne într-adevăr neschimbat, dar întrebarea este despre rezultatul lui `insert`, care este alt arbore."
+   },
+   {
+    "id": "b",
+    "text": "5, 8 și 9",
+    "correct": false,
+    "explanation": "Așa ar fi dacă ramurile ar reface nodul, de exemplu `BNode l k' v' (insert k v r)`."
+   },
+   {
+    "id": "c",
+    "text": "8 și 9",
+    "correct": false,
+    "explanation": "Se pierde și 8: la nodul lui se face din nou `insert` în dreapta, iar nodul nu este refăcut."
+   },
+   {
+    "id": "d",
+    "text": "Doar 9",
+    "correct": true,
+    "explanation": "Corect. Fiecare apel întoarce doar rezultatul din subarbore, fără să refacă nodul, deci 5 și 8 se pierd."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0054",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un nod șters se marchează de obicei cu valoarea `Nothing`. Ce se schimbă dacă ultima ramură din `delete` este, ca mai jos, `Empty` în loc de `BNode l k' Nothing r`?\n\n```haskell\ndata SearchTree key value\n  = Empty\n  | BNode (SearchTree key value) key (Maybe value) (SearchTree key value)\n\ndelete :: Ord key => key -> SearchTree key value -> SearchTree key value\ndelete _ Empty = Empty\ndelete k (BNode l k' v r)\n  | k < k'    = BNode (delete k l) k' v r\n  | k > k'    = BNode l k' v (delete k r)\n  | otherwise = Empty\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Odată cu nodul dispar și toate cheile din subarborii lui",
+    "correct": true,
+    "explanation": "Corect. `Empty` înlocuiește tot nodul, inclusiv `l` și `r`, deci se pierd și elemente care nu trebuiau șterse."
+   },
+   {
+    "id": "b",
+    "text": "Codul nu mai compilează, fiindcă ramurile au tipuri diferite",
+    "correct": false,
+    "explanation": "`Empty` este tot o valoare de tip `SearchTree key value`, deci tipurile se potrivesc."
+   },
+   {
+    "id": "c",
+    "text": "Nimic important: dispare doar cheia ștearsă, iar arborele ocupă mai puțin",
+    "correct": false,
+    "explanation": "Este adevărat doar pentru un nod fără copii. Altfel, `l` și `r` nu mai apar în rezultat."
+   },
+   {
+    "id": "d",
+    "text": "Cheia rămâne în arbore, dar fără valoare",
+    "correct": false,
+    "explanation": "Așa se întâmplă în varianta cu `Nothing`, nu în cea cu `Empty`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0055",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respinsă expresia `perimeter (Square (2 :: Int))`?\n\n```haskell\ndata Geo a = Square a | Circle a\n\nclass GeoOps g where\n  perimeter :: Floating a => g a -> a\n\ninstance GeoOps Geo where\n  perimeter (Square l) = 4 * l\n  perimeter (Circle r) = 2 * pi * r\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește o instanță `GeoOps (Geo Int)`",
+    "correct": false,
+    "explanation": "Instanța `GeoOps Geo` acoperă toate tipurile `Geo a`. Problema este tipul laturii."
+   },
+   {
+    "id": "b",
+    "text": "`Int` nu este în clasa `Floating`, cerută de tipul lui `perimeter`",
+    "correct": true,
+    "explanation": "Corect. Constrângerea din signatură se aplică la orice apel, chiar dacă pentru pătrat ar ajunge `Num`."
+   },
+   {
+    "id": "c",
+    "text": "`Square` acceptă doar numere cu zecimale",
+    "correct": false,
+    "explanation": "`Square 2 :: Geo Int` este o valoare corectă: `data Geo a` nu pune nicio condiție pe `a`."
+   },
+   {
+    "id": "d",
+    "text": "`4 * l` amestecă tipul lui `4` cu tipul `Int`",
+    "correct": false,
+    "explanation": "Literalul `4` se adaptează la orice tip numeric, deci `4 * l` este corect și pentru `Int`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0056",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "clase",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respinsă implementarea implicită a lui `singleton`?\n\n```haskell\nclass Collection c where\n  empty     :: c key value\n  insert    :: Ord key => key -> value -> c key value -> c key value\n  singleton :: key -> value -> c key value\n  singleton k v = insert k v empty\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tipul lui `empty` este ambiguu, fiindcă nu se știe ce colecție se creează",
+    "correct": false,
+    "explanation": "Colecția este stabilită de rezultatul lui `singleton`, `c key value`, deci tipul lui `empty` este cunoscut."
+   },
+   {
+    "id": "b",
+    "text": "O implementare implicită nu poate folosi alte funcții din aceeași clasă",
+    "correct": false,
+    "explanation": "Tocmai acesta este rolul obișnuit al implementărilor implicite, ca la `/=`, definit prin `==`."
+   },
+   {
+    "id": "c",
+    "text": "`empty` nu are încă o definiție, deci nu poate fi folosită în clasă",
+    "correct": false,
+    "explanation": "Este suficient ca `empty` să fie declarată în clasă. Definiția vine din fiecare instanță."
+   },
+   {
+    "id": "d",
+    "text": "`insert` cere `Ord key`, dar signatura lui `singleton` nu promite această constrângere",
+    "correct": true,
+    "explanation": "Corect. `singleton` trebuie să meargă pentru orice tip de cheie, deci corpul ei nu poate folosi o funcție care cere `Ord key`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c08-0057",
+  "subject": "pf",
+  "chapter": "08",
+  "topic": "instante",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează funcția?\n\n```haskell\nnewtype PairList k v = PairList { getPairList :: [(k, v)] }\n\ndelete :: Eq k => k -> PairList k v -> PairList k v\ndelete k (PairList xs) = filter ((/= k) . fst) xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Condiția este inversată; trebuie `(== k)` în loc de `(/= k)`",
+    "correct": false,
+    "explanation": "`(/= k)` păstrează corect perechile cu altă cheie. În plus, o condiție inversată nu ar da o eroare de compilare."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatul este o listă; trebuie pus înapoi în constructorul `PairList`",
+    "correct": true,
+    "explanation": "Corect. `PairList k v` și `[(k, v)]` sunt tipuri diferite, deci trebuie `PairList (filter … xs)`."
+   },
+   {
+    "id": "c",
+    "text": "Pentru chei este nevoie de `Ord k`, nu doar de `Eq k`",
+    "correct": false,
+    "explanation": "Se folosește doar `/=`, care face parte din clasa `Eq`."
+   },
+   {
+    "id": "d",
+    "text": "`xs` este o valoare `PairList`; trebuie folosit `getPairList xs`",
+    "correct": false,
+    "explanation": "Șablonul `PairList xs` a scos deja lista din constructor, deci `xs` este o listă obișnuită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
   }
  }
 ]

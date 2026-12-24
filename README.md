@@ -2,7 +2,7 @@
 
 Aplicație de învățare pentru Anul 2, Semestrul 1, construită din cursurile și laboratoarele de la facultate. Are, pentru fiecare materie: ghid pe capitole cu referințe, teste grilă, exerciții rezolvate cu cod rulat și urmărirea progresului.
 
-Rulează local, fără cont, fără server și fără chei API. Acum conține pilotul pentru **Programare funcțională**: 14 capitole, 100 de întrebări, 135 de exerciții.
+Rulează local, fără cont, fără server și fără chei API. Acum conține **Programare funcțională**: 14 capitole, 608 întrebări, 135 de exerciții.
 
 ## Pornire pe Windows
 1. Instalează [Node.js](https://nodejs.org) 22 sau mai nou.
@@ -61,12 +61,17 @@ Schema completă este în `src/schema.ts`. Pe scurt:
 1. Creează `content/<id>/subject.json` cu sursele și capitolele. Aplicația găsește singură folderul.
 2. Adaugă celelalte fișiere din structura de mai sus.
 3. Rulează `npm run validate` și repară erorile.
-4. Verifică întrebările fără cheie:
+4. Adaugă întrebările pe loturi. Formatul compact este descris la începutul lui `scripts/lot.ts`:
+   ```
+   npx tsx scripts/lot.ts pf 06 lot.json            # verifică schema, referințele, asemănările, codul
+   npx tsx scripts/lot.ts pf 06 lot.json --scrie    # verifică și adaugă în aplicație
+   ```
+5. Verifică întrebările fără cheie:
    ```
    npx tsx scripts/blind.ts export pf intrebari.json
    npx tsx scripts/blind.ts check pf intrebari.json raspunsuri.json
    ```
    Exportul conține doar întrebările fără a doua rezolvare. Dacă modifici sensul unei întrebări, pune `verification.blind` pe `false`.
-5. Pentru alt limbaj decât Haskell: adaugă limbajul în `src/components/Md.tsx` și mediul de rulare în `scripts/run-code.ts`.
+6. Pentru alt limbaj decât Haskell: adaugă limbajul în `src/components/Md.tsx` și mediul de rulare lângă `scripts/ghc.ts`.
 
 Nu schimba id-urile întrebărilor existente: progresul este legat de ele.

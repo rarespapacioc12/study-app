@@ -1155,7 +1155,7 @@
    }
   ],
   "verification": {
-   "blind": false,
+   "blind": true,
    "executed": true
   }
  },
@@ -1448,6 +1448,344 @@
    {
     "source": "C08",
     "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0031",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `mempty :: Maybe (Sum Int)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Just (Sum {getSum = 0})`",
+    "correct": false,
+    "explanation": "`Sum 0` este neutru pentru `Sum Int`, dar la `Maybe` elementul neutru este altul, același pentru orice tip din interior."
+   },
+   {
+    "id": "b",
+    "text": "`Sum {getSum = 0}`",
+    "correct": false,
+    "explanation": "Aceasta este valoarea pentru tipul `Sum Int`. Aici tipul cerut este `Maybe (Sum Int)`."
+   },
+   {
+    "id": "c",
+    "text": "`Nothing`",
+    "correct": true,
+    "explanation": "Corect. În instanța pentru `Maybe a`, `Nothing <> m = m` și `m <> Nothing = m`, deci `mempty = Nothing`."
+   },
+   {
+    "id": "d",
+    "text": "`Just Nothing`",
+    "correct": false,
+    "explanation": "Ar avea tipul `Maybe (Maybe b)`, nu `Maybe (Sum Int)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0032",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai o listă de temperaturi măsurate, de tip `Int`. Vrei să afli cea mai mică temperatură și dacă a existat vreo temperatură peste 40. În ce tipuri împachetezi valorile, ca să le combini cu `<>`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Min` pentru temperaturi, `All` pentru teste",
+    "correct": false,
+    "explanation": "`All` combină cu `&&`, deci ar spune dacă **toate** temperaturile sunt peste 40."
+   },
+   {
+    "id": "b",
+    "text": "`Max` pentru temperaturi, `Any` pentru teste",
+    "correct": false,
+    "explanation": "`Max` păstrează la fiecare `<>` valoarea mai mare, deci ar rezulta cea mai mare temperatură."
+   },
+   {
+    "id": "c",
+    "text": "`Sum` pentru temperaturi, `Any` pentru teste",
+    "correct": false,
+    "explanation": "`Sum` adună temperaturile, nu o alege pe cea mai mică."
+   },
+   {
+    "id": "d",
+    "text": "`Min` pentru temperaturi, `Any` pentru teste",
+    "correct": true,
+    "explanation": "Corect. `Min` păstrează valoarea mai mică, iar `Any` combină cu `||`, deci dă `True` dacă cel puțin un test reușește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 11
+   },
+   {
+    "source": "C08",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0033",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce rezultat are expresia? `Max` este cel din `Data.Semigroup`, iar `:|` construiește liste nevide.\n\n```haskell\ngetMax (sconcat (Max 3 :| [Max 5, Max 4])) :: Integer\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: `Integer` nu are un cel mai mic element",
+    "correct": false,
+    "explanation": "Acesta ar fi un obstacol la `mempty`, deci la `mconcat`. `sconcat` nu folosește `mempty`."
+   },
+   {
+    "id": "b",
+    "text": "`5`",
+    "correct": true,
+    "explanation": "Corect. `sconcat` cere doar `Semigroup (Max Integer)`, adică doar `Ord Integer`. Elementele se combină cu `max`."
+   },
+   {
+    "id": "c",
+    "text": "`4`",
+    "correct": false,
+    "explanation": "`<>` pe `Max` păstrează valoarea mai mare, nu ultima valoare."
+   },
+   {
+    "id": "d",
+    "text": "`12`",
+    "correct": false,
+    "explanation": "Suma s-ar obține cu `Sum`. Pe `Max`, `<>` înseamnă `max`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 13
+   },
+   {
+    "source": "C08",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0034",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce constrângere trebuie pusă în locul semnelor `???`, astfel încât instanța să compileze și să fie cât mai generală?\n\n```haskell\ndata Duo a b = Duo a b\n\ninstance ??? => Semigroup (Duo a b) where\n  Duo x y <> Duo z t = Duo (x <> z) (y <> t)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Semigroup a, Semigroup b)`",
+    "correct": true,
+    "explanation": "Corect. `x <> z` cere `Semigroup a`, iar `y <> t` cere `Semigroup b`. Nimic altceva nu este folosit."
+   },
+   {
+    "id": "b",
+    "text": "`Semigroup a`",
+    "correct": false,
+    "explanation": "Ajunge pentru `x <> z`, dar `y <> t` folosește `<>` pe valori de tip `b`."
+   },
+   {
+    "id": "c",
+    "text": "`(Monoid a, Monoid b)`",
+    "correct": false,
+    "explanation": "Compilează, dar cere mai mult decât este nevoie: `mempty` nu apare nicăieri, iar tipurile care sunt doar semigrupuri ar fi excluse."
+   },
+   {
+    "id": "d",
+    "text": "`Semigroup (Duo a b)`",
+    "correct": false,
+    "explanation": "Aceasta este chiar instanța pe care o definim. Ea nu spune că `<>` există pe `a` și pe `b`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 8
+   },
+   {
+    "source": "C08",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0035",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`Max Integer` este semigrup, dar nu și monoid, fiindcă `Integer` nu are un cel mai mic element. Ai o listă `xs :: [Integer]`, **posibil vidă**, și vrei maximul ei folosind `mconcat`. Ce expresie folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mconcat (map Max xs)`",
+    "correct": false,
+    "explanation": "`mconcat` cere `Monoid (Max Integer)`, instanță care nu există."
+   },
+   {
+    "id": "b",
+    "text": "`Just (mconcat (map Max xs))`",
+    "correct": false,
+    "explanation": "`Just` este aplicat după `mconcat`, care lucrează tot pe `Max Integer` și cere instanța lipsă."
+   },
+   {
+    "id": "c",
+    "text": "`mconcat (map (Just . Max) xs)`",
+    "correct": true,
+    "explanation": "Corect. `Maybe a` este monoid chiar dacă `a` este doar semigrup: `Nothing` devine elementul neutru. Pentru lista vidă rezultatul este `Nothing`."
+   },
+   {
+    "id": "d",
+    "text": "`mconcat (map Just xs)`",
+    "correct": false,
+    "explanation": "`Maybe Integer` nu este monoid, fiindcă `Integer` nu are instanță `Semigroup`. Lipsește `Max`, care spune cum se combină numerele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 13
+   },
+   {
+    "source": "C08",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0036",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "newtype",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pui codul într-un fișier și îl compilezi. De ce este respins?\n\n```haskell\ntype SumaI = Integer\ntype ProdI = Integer\n\ninstance Semigroup SumaI where\n  x <> y = x + y\n\ninstance Semigroup ProdI where\n  x <> y = x * y\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`type` nu creează tipuri noi: `Integer` are două instanțe",
+    "correct": true,
+    "explanation": "Corect. `SumaI` și `ProdI` sunt doar alte nume pentru `Integer`. Cu `newtype` ar fi două tipuri diferite, fiecare cu instanța lui."
+   },
+   {
+    "id": "b",
+    "text": "Lipsesc instanțele `Monoid`, obligatorii pentru orice semigrup",
+    "correct": false,
+    "explanation": "Este invers: `Monoid` cere `Semigroup`. Un semigrup poate exista fără instanță `Monoid`."
+   },
+   {
+    "id": "c",
+    "text": "Înmulțirea întregilor nu este asociativă",
+    "correct": false,
+    "explanation": "Este asociativă. Oricum, compilatorul nu verifică legile."
+   },
+   {
+    "id": "d",
+    "text": "`<>` nu poate fi definit prin operații aritmetice",
+    "correct": false,
+    "explanation": "Poate: chiar `Sum` și `Product` îl definesc prin `+` și `*`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c11-0037",
+  "subject": "pf",
+  "chapter": "11",
+  "topic": "monoid",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Cu definiția `mconcat = foldr (<>) mempty`, în ce se desfășoară `mconcat [x, y]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mempty <> (x <> y)`",
+    "correct": false,
+    "explanation": "`foldr` pune valoarea inițială la capătul din dreapta, nu în față."
+   },
+   {
+    "id": "b",
+    "text": "`(mempty <> x) <> y`",
+    "correct": false,
+    "explanation": "Așa s-ar desfășura cu `foldl`, care pornește de la stânga."
+   },
+   {
+    "id": "c",
+    "text": "`x <> (y <> mempty)`",
+    "correct": true,
+    "explanation": "Corect. `foldr` înlocuiește `:` cu `<>` și `[]` cu `mempty`. Într-un monoid corect, rezultatul este egal cu `x <> y`."
+   },
+   {
+    "id": "d",
+    "text": "`(x <> mempty) <> (y <> mempty)`",
+    "correct": false,
+    "explanation": "`mempty` apare o singură dată, pentru lista vidă de la capăt, nu la fiecare element."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C08",
+    "page": 6
    }
   ],
   "verification": {

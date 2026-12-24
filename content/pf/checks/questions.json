@@ -5063,5 +5063,1362 @@
    "expr": "1",
    "error": "error"
   }
+ ],
+ "pf-c01-0024": [
+  {
+   "decl": "x = 2",
+   "expr": "x + y",
+   "error": "not in scope"
+  },
+  {
+   "decl": "x = 2\ny = 3",
+   "expr": "x + y",
+   "expect": "5"
+  }
+ ],
+ "pf-c01-0025": [
+  {
+   "expr": "let a = 1; b = 2 in a + b",
+   "expect": "3"
+  },
+  {
+   "expr": "let a = 1, b = 2 in a + b",
+   "error": "parse error"
+  },
+  {
+   "expr": "let a = 1 in b = 2 in a + b",
+   "error": "error"
+  },
+  {
+   "expr": "let (a = 1; b = 2) in a + b",
+   "error": "error"
+  }
+ ],
+ "pf-c01-0026": [
+  {
+   "expr": "head \"abcd\"",
+   "expect": "'a'"
+  },
+  {
+   "expr": "tail \"abcd\"",
+   "expect": "\"bcd\""
+  }
+ ],
+ "pf-c01-0027": [
+  {
+   "expr": "let xs = [1,2,3]; ys = tail xs in (head xs, head ys)",
+   "expect": "(1,2)"
+  }
+ ],
+ "pf-c01-0028": [
+  {
+   "expr": ":t head \"\"",
+   "expect": "head \"\" :: Char"
+  },
+  {
+   "expr": "head \"\"",
+   "error": "empty list"
+  }
+ ],
+ "pf-c02-0041": [
+  {
+   "expr": "let s = \"unu doi\\n\\ntrei patru\" in (length (lines s), length (words s))",
+   "expect": "(3,4)"
+  },
+  {
+   "expr": "lines \"unu doi\\n\\ntrei patru\"",
+   "expect": "[\"unu doi\",\"\",\"trei patru\"]"
+  }
+ ],
+ "pf-c02-0042": [
+  {
+   "decl": "add :: Integer -> Integer -> Integer\nadd x y = x + y\ndouble :: Integer -> Integer\ndouble x = x + x",
+   "expr": "add 3 double 4",
+   "error": "error"
+  },
+  {
+   "decl": "add :: Integer -> Integer -> Integer\nadd x y = x + y\ndouble :: Integer -> Integer\ndouble x = x + x",
+   "expr": "add 3 (double 4)",
+   "expect": "11"
+  },
+  {
+   "decl": "add :: Integer -> Integer -> Integer\nadd x y = x + y\ndouble :: Integer -> Integer\ndouble x = x + x",
+   "expr": "add (3, double 4)",
+   "error": "error"
+  }
+ ],
+ "pf-c02-0043": [
+  {
+   "decl": "f :: Int -> Int\nf x = if x > 0 then x else \"negativ\"",
+   "expr": "f 1",
+   "error": "match"
+  }
+ ],
+ "pf-c02-0044": [
+  {
+   "decl": "f x = if x > 100 then \"mare\" else if x > 10 then \"mediu\" else \"mic\"\ng x | x <= 10 = \"mic\" | x <= 100 = \"mediu\" | otherwise = \"mare\"",
+   "expr": "all (\\x -> f x == g x) [-5..200]",
+   "expect": "True"
+  },
+  {
+   "decl": "a x | x > 10 = \"mediu\" | x > 100 = \"mare\" | otherwise = \"mic\"\nb x | x < 10 = \"mic\" | x < 100 = \"mediu\" | otherwise = \"mare\"\nc x | x > 100 = \"mare\" | x <= 100 = \"mediu\" | otherwise = \"mic\"",
+   "expr": "(a 200, b 10, c 5)",
+   "expect": "(\"mediu\",\"mediu\",\"mediu\")"
+  }
+ ],
+ "pf-c02-0045": [
+  {
+   "decl": "f :: Integer -> String -> Integer\nf n s = n + length s",
+   "expr": "f 1 \"ab\"",
+   "error": "match"
+  },
+  {
+   "decl": "f :: Integer -> String -> Integer\nf n s = n + (length s)",
+   "expr": "f 1 \"ab\"",
+   "error": "match"
+  },
+  {
+   "decl": "f :: Integer -> String -> Integer\nf n s = n + fromIntegral (length s)",
+   "expr": "f 1 \"ab\"",
+   "expect": "3"
+  }
+ ],
+ "pf-c02-0046": [
+  {
+   "decl": "prim n = go 2\n  where go d\n          | mod n d == 0 = False\n          | d * d > n    = True\n          | otherwise    = go (d + 1)",
+   "expr": "map prim [2,3,4,9]",
+   "expect": "[False,True,False,False]"
+  }
+ ],
+ "pf-c02-0047": [
+  {
+   "decl": "ap c 0 = 0\nap c n = if mod n 10 == c then 1 else 0 + ap c (div n 10)",
+   "expr": "ap 1 1211",
+   "expect": "1"
+  },
+  {
+   "decl": "ap c 0 = 0\nap c n = (if mod n 10 == c then 1 else 0) + ap c (div n 10)",
+   "expr": "ap 1 1211",
+   "expect": "3"
+  }
+ ],
+ "pf-c02-0048": [
+  {
+   "decl": "sterge c 0 = 0\nsterge c n | mod n 10 == c = sterge c (div n 10) | otherwise = sterge c (div n 10) * 10 + mod n 10",
+   "expr": "sterge 2 1253",
+   "expect": "153"
+  },
+  {
+   "decl": "sterge c 0 = 0\nsterge c n | mod n 10 == c = sterge c (div n 10) | otherwise = sterge c (div n 10) + mod n 10",
+   "expr": "sterge 2 1253",
+   "expect": "9"
+  },
+  {
+   "decl": "sterge c 0 = 0\nsterge c n | mod n 10 == c = sterge c (div n 10) | otherwise = mod n 10 * 10 + sterge c (div n 10)",
+   "expr": "sterge 2 1253",
+   "expect": "90"
+  },
+  {
+   "decl": "sterge c 0 = 0\nsterge c n | mod n 10 == c = sterge c (div n 10) | otherwise = sterge c (div n 10)",
+   "expr": "sterge 2 1253",
+   "expect": "0"
+  }
+ ],
+ "pf-c02-0049": [
+  {
+   "decl": "dublu :: Int -> Int\ndublu c\n  | c > 9     = error \"nu e cifra\"\n  | otherwise = 2 * c",
+   "expr": "dublu 12",
+   "error": "nu e cifra"
+  },
+  {
+   "decl": "dublu :: Int -> Int\ndublu c\n  | c > 9     = error \"nu e cifra\"\n  | otherwise = 2 * c",
+   "expr": "dublu 4",
+   "expect": "8"
+  }
+ ],
+ "pf-c02-0050": [
+  {
+   "decl": "import Data.List (sort, nub)\ncate xs = length (permutations (nub xs))",
+   "expr": "cate [1,2]",
+   "error": "not in scope"
+  },
+  {
+   "decl": "import Data.List (sort, nub, permutations)\ncate xs = length (permutations (nub xs))",
+   "expr": "cate [1,2,1]",
+   "expect": "2"
+  }
+ ],
+ "pf-c02-0051": [
+  {
+   "decl": "m, a, b, c :: Integer\nm = 3\na = 1\nb = 5\nc = 2",
+   "expr": "(m >= a && m >= b && m >= c, m >= a || m >= b || m >= c)",
+   "expect": "(False,True)"
+  },
+  {
+   "decl": "m, a, b, c :: Integer\nm = 3\na = 1\nb = 5\nc = 2",
+   "expr": "m >= a && b && c",
+   "error": "match"
+  },
+  {
+   "decl": "m, a, b, c :: Integer\nm = 3\na = 1\nb = 5\nc = 2",
+   "expr": "m >= (a, b, c)",
+   "error": "match"
+  }
+ ],
+ "pf-c03-0051": [
+  {
+   "decl": "import Data.Char",
+   "expr": "product [digitToInt c | c <- \"fara cifre\", isDigit c]",
+   "expect": "1"
+  },
+  {
+   "decl": "import Data.Char",
+   "expr": "product [digitToInt c | c <- \"ora 4:25\", isDigit c]",
+   "expect": "40"
+  }
+ ],
+ "pf-c03-0052": [
+  {
+   "expr": "length [c | s <- [\"civic\",\"palton\",\"sos\"], s == reverse s, c <- s, c `elem` \"aeiou\"]",
+   "expect": "3"
+  },
+  {
+   "expr": "[c | s <- [\"civic\",\"palton\",\"sos\"], s == reverse s, c <- s, c `elem` \"aeiou\"]",
+   "expect": "\"iio\""
+  }
+ ],
+ "pf-c03-0053": [
+  {
+   "decl": "a = 5\nb = 10\nl = [8,3,5,8]",
+   "expr": "([x | x <- l, a <= x, x <= b], [x | x <- [a..b], x `elem` l], length [x | x <- l, x <- [a..b]])",
+   "expect": "([8,5,8],[5,8],24)"
+  },
+  {
+   "decl": "a = 5\nb = 10\nl = [8,3,5,8]",
+   "expr": "[x | x <- l, a <= x <= b]",
+   "error": "cannot mix"
+  }
+ ],
+ "pf-c03-0054": [
+  {
+   "decl": "comb :: Int -> [a] -> [[a]]\ncomb 0 _ = []\ncomb _ [] = []\ncomb k (x:xs) = [x : c | c <- comb (k-1) xs] ++ comb k xs",
+   "expr": "comb 2 [1,2,3]",
+   "expect": "[]"
+  },
+  {
+   "decl": "comb :: Int -> [a] -> [[a]]\ncomb 0 _ = [[]]\ncomb _ [] = []\ncomb k (x:xs) = [x : c | c <- comb (k-1) xs] ++ comb k xs",
+   "expr": "comb 2 [1,2,3]",
+   "expect": "[[1,2],[1,3],[2,3]]"
+  }
+ ],
+ "pf-c03-0055": [
+  {
+   "decl": "ar :: Int -> [Int] -> [[Int]]\nar 0 _  = [[]]\nar k xs = [x : p | x <- xs, p <- ar (k-1) [y | y <- xs, y /= x]]",
+   "expr": "ar 2 [1,1,2]",
+   "expect": "[[1,2],[1,2],[2,1],[2,1]]"
+  }
+ ],
+ "pf-c03-0056": [
+  {
+   "expr": "[x | (x:_) <- [\"ab\",\"\",\"cd\"]]",
+   "expect": "\"ac\""
+  }
+ ],
+ "pf-c03-0057": [
+  {
+   "expr": "let xs = [\"Ana\", \"\", \"Ion\"] in sum [length s | s <- xs, head s == 'A']",
+   "error": "empty list"
+  },
+  {
+   "expr": "let xs = [] in sum [length s | s <- xs, head s == 'A']",
+   "expect": "0"
+  },
+  {
+   "expr": "let xs = [\"ion\", \"dan\"] in sum [length s | s <- xs, head s == 'A']",
+   "expect": "0"
+  },
+  {
+   "expr": "let xs = [\"A\", \"B\"] in sum [length s | s <- xs, head s == 'A']",
+   "expect": "1"
+  }
+ ],
+ "pf-c03-0058": [
+  {
+   "decl": "poz :: [Int] -> [Int]\npoz l = go 0 l\n  where go _ [] = []\n        go i (x:xs)\n          | odd x     = i : go (i + 1) xs\n          | otherwise = go i xs",
+   "expr": "poz [0,1,-3,8]",
+   "expect": "[0,1]"
+  }
+ ],
+ "pf-c03-0059": [
+  {
+   "expr": "[x | x <- \"Ion si Ana\", x `elem` ['A'..'Z']]",
+   "expect": "\"IA\""
+  }
+ ],
+ "pf-c03-0060": [
+  {
+   "expr": "\"ab\" ++ [\"cd\",\"ef\"] !! 1",
+   "expect": "\"abef\""
+  },
+  {
+   "expr": "(\"ab\" ++ [\"cd\",\"ef\"]) !! 1",
+   "error": "match"
+  }
+ ],
+ "pf-c03-0061": [
+  {
+   "expr": "take 3 [1,1..]",
+   "expect": "[1,1,1]"
+  }
+ ],
+ "pf-c04-0036": [
+  {
+   "decl": "f :: Int -> Int -> Int\nf x = negate . (x +)",
+   "expr": "f 3 4",
+   "expect": "-7"
+  },
+  {
+   "expr": "(negate . (+)) (3 :: Int) (4 :: Int) :: Int",
+   "error": "error"
+  },
+  {
+   "expr": "(\\x y -> negate . x + y) (3 :: Int) (4 :: Int) :: Int",
+   "error": "error"
+  },
+  {
+   "expr": "(\\x -> negate (x +)) (3 :: Int) (4 :: Int) :: Int",
+   "error": "error"
+  }
+ ],
+ "pf-c04-0037": [
+  {
+   "decl": "f :: Int -> Char -> Bool -> String\nf n c b = replicate n c ++ show b",
+   "expr": ":t flip f",
+   "expect": "flip f :: Char -> Int -> Bool -> String"
+  }
+ ],
+ "pf-c04-0038": [
+  {
+   "decl": "myCurry :: ((a, b) -> c) -> a -> b -> c\nmyCurry f x y = f (x, y)",
+   "expr": "myCurry fst 'a' True",
+   "expect": "'a'"
+  },
+  {
+   "expr": "(\\f (x, y) -> f x y) :: ((a, b) -> c) -> a -> b -> c",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": "(\\f x y -> f x y) :: ((a, b) -> c) -> a -> b -> c",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": "(\\(x, y) f -> f x y) :: ((a, b) -> c) -> a -> b -> c",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c04-0039": [
+  {
+   "expr": "map ($ [1,2,3,4,5]) [reverse . take 3 . reverse, take 3 . reverse, reverse . take 3, take 3 . reverse . reverse]",
+   "expect": "[[3,4,5],[5,4,3],[3,2,1],[1,2,3]]"
+  }
+ ],
+ "pf-c04-0040": [
+  {
+   "decl": "aplica2 :: (a -> a) -> a -> a\naplica2 f x = f (f x)",
+   "expr": "aplica2 length \"abcd\"",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "aplica2 :: (a -> a) -> a -> a\naplica2 f x = f (f x)",
+   "expr": "(aplica2 tail \"abcd\", aplica2 not True, aplica2 ('x' :) \"a\")",
+   "expect": "(\"cd\",True,\"xxa\")"
+  }
+ ],
+ "pf-c04-0041": [
+  {
+   "expr": "((\\f x -> f x) (+1) 3, ($) (+1) 3)",
+   "expect": "(4,4)"
+  },
+  {
+   "expr": "(.) (+ (1 :: Int)) (3 :: Int) :: Int",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": "flip not True",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": "uncurry not True",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c04-0042": [
+  {
+   "expr": "length [not, (&&)]",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": "(length [not, (&& True)], length [(&&), (||)], length [\\x -> x, not])",
+   "expect": "(2,2,2)"
+  }
+ ],
+ "pf-c05-0039": [
+  {
+   "decl": "sorteaza :: [Int] -> [Int]\nsorteaza [] = []\nsorteaza (p:xs) = sorteaza mici ++ [p] ++ sorteaza mari\n  where mici = filter (< p) xs\n        mari = filter (> p) xs",
+   "expr": "sorteaza [3,1,3,2,1]",
+   "expect": "[1,2,3]"
+  },
+  {
+   "decl": "sorteaza :: [Int] -> [Int]\nsorteaza [] = []\nsorteaza (p:xs) = sorteaza mici ++ [p] ++ sorteaza mari\n  where mici = filter (< p) xs\n        mari = filter (>= p) xs",
+   "expr": "sorteaza [3,1,3,2,1]",
+   "expect": "[1,1,2,3,3]"
+  }
+ ],
+ "pf-c05-0040": [
+  {
+   "decl": "step :: Char -> String -> [String]\nstep p t = [take i t ++ [p] ++ drop (i + 1) t | (i, c) <- zip [0..] t, c == ' ']\np = 'X'\ncs = [\"X \", \" 0\"]",
+   "expr": "concat (map (step p) cs)",
+   "expect": "[\"XX\",\"X0\"]"
+  },
+  {
+   "decl": "step :: Char -> String -> [String]\nstep p t = [take i t ++ [p] ++ drop (i + 1) t | (i, c) <- zip [0..] t, c == ' ']\np = 'X'\ncs = [\"X \", \" 0\"]",
+   "expr": "map (step p) cs",
+   "expect": "[[\"XX\"],[\"X0\"]]"
+  },
+  {
+   "decl": "step :: Char -> String -> [String]\nstep p t = [take i t ++ [p] ++ drop (i + 1) t | (i, c) <- zip [0..] t, c == ' ']\np = 'X'\ncs = [\"X \", \" 0\"]",
+   "expr": "step p (concat cs)",
+   "expect": "[\"XX 0\",\"X X0\"]"
+  },
+  {
+   "decl": "step :: Char -> String -> [String]\nstep p t = [take i t ++ [p] ++ drop (i + 1) t | (i, c) <- zip [0..] t, c == ' ']\np = 'X'\ncs = [\"X \", \" 0\"]",
+   "expr": "concat (map step p cs)",
+   "error": "error"
+  }
+ ],
+ "pf-c05-0041": [
+  {
+   "decl": "import Data.Char",
+   "expr": "filter isDigit (map digitToInt \"a2c3\")",
+   "error": "match"
+  },
+  {
+   "decl": "import Data.Char",
+   "expr": "map digitToInt (filter isDigit \"a2c3\")",
+   "expect": "[2,3]"
+  },
+  {
+   "decl": "import Data.Char",
+   "expr": "filter even (map digitToInt \"23\")",
+   "expect": "[2]"
+  },
+  {
+   "decl": "import Data.Char",
+   "expr": "digitToInt 'c'",
+   "expect": "12"
+  }
+ ],
+ "pf-c05-0042": [
+  {
+   "decl": "f :: [Int] -> Bool\nf xs = length (filter even xs) == length xs",
+   "expr": "map f [[2,4],[],[1,2],[1,3],[2]]",
+   "expect": "[True,True,False,False,True]"
+  }
+ ],
+ "pf-c05-0043": [
+  {
+   "expr": "map (filter even) [[1,3],[2,5],[7]]",
+   "expect": "[[],[2],[]]"
+  },
+  {
+   "expr": "map (map even) [[1,3],[2,5],[7]]",
+   "expect": "[[False,False],[True,False],[False]]"
+  }
+ ],
+ "pf-c05-0044": [
+  {
+   "expr": "take 3 (map (^2) [1..])",
+   "expect": "[1,4,9]"
+  }
+ ],
+ "pf-c06-0044": [
+  {
+   "expr": "map (\\f -> f [4,5,9]) [foldr (\\x (s, n) -> (s + x, n + 1)) (0, 0), foldr (\\x (s, n) -> (s + 1, n + x)) (0, 0), foldr (\\x (s, n) -> (s + x, n + 1)) (0, 1)]",
+   "expect": "[(18,3),(3,18),(18,4)]"
+  },
+  {
+   "expr": "foldr (\\(s, n) x -> (s + x, n + 1)) (0, 0) [4 :: Int, 5, 9]",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c06-0045": [
+  {
+   "decl": "ins :: Int -> [Int] -> [Int]\nins x ys = foldr (\\y r -> if x <= y then x : y : r else y : r) [] ys",
+   "expr": "ins 2 [1,3,4]",
+   "expect": "[1,2,3,2,4]"
+  }
+ ],
+ "pf-c06-0046": [
+  {
+   "decl": "ins :: Int -> [Int] -> [Int]\nins x [] = [x]\nins x (y:ys)\n  | x <= y    = x : y : ys\n  | otherwise = y : ins x ys",
+   "expr": "(foldr ins [] [3,1,2], foldr ins [] [5,4,4,1])",
+   "expect": "([1,2,3],[1,4,4,5])"
+  }
+ ],
+ "pf-c06-0047": [
+  {
+   "decl": "inter :: [Int] -> [Int] -> [Int]\ninter xs ys = foldr (\\x r -> if x `elem` r then x : r else r) [] xs",
+   "expr": "inter [1,2,3] [2,3]",
+   "expect": "[]"
+  },
+  {
+   "expr": "foldr (\\x r -> if x `elem` [2,3] then x : r else r) [] [1,2,3]",
+   "expect": "[2,3]"
+  }
+ ],
+ "pf-c06-0048": [
+  {
+   "decl": "peste :: Int -> [Int] -> [[Int]]\npeste x []     = [[x]]\npeste x (y:ys) = (x : y : ys) : map (y :) (peste x ys)\n\nperm :: [Int] -> [[Int]]\nperm xs = foldr (\\x r -> concat (map (peste x) r)) [] xs",
+   "expr": "perm [1,2,3]",
+   "expect": "[]"
+  },
+  {
+   "decl": "peste :: Int -> [Int] -> [[Int]]\npeste x []     = [[x]]\npeste x (y:ys) = (x : y : ys) : map (y :) (peste x ys)\n\nperm :: [Int] -> [[Int]]\nperm xs = foldr (\\x r -> concat (map (peste x) r)) [[]] xs",
+   "expr": "perm [1,2,3]",
+   "expect": "[[1,2,3],[2,1,3],[2,3,1],[1,3,2],[3,1,2],[3,2,1]]"
+  }
+ ],
+ "pf-c06-0049": [
+  {
+   "decl": "toate :: (Int -> Bool) -> [Int] -> Bool\ntoate p xs = foldl (\\r x -> p x) True xs",
+   "expr": "map (toate even) [[2,4],[],[1,2],[2,1]]",
+   "expect": "[True,True,True,False]"
+  }
+ ],
+ "pf-c06-0050": [
+  {
+   "expr": "foldr (\\x r -> show x ++ \",\" ++ r) \"\" [1,2,3]",
+   "expect": "\"1,2,3,\""
+  }
+ ],
+ "pf-c06-0051": [
+  {
+   "decl": "f :: [[a]] -> Int\nf xs = foldr (\\x r -> length x + r) 0 xs",
+   "expr": "f [\"ab\",\"\",\"c\"]",
+   "expect": "3"
+  },
+  {
+   "expr": "(\\xs -> foldr (\\x r -> length x + r) 0 xs) :: [a] -> Int",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": "(\\xs -> foldr (\\x r -> length x + r) 0 xs) :: [[a]] -> [Int]",
+   "error": "Couldn't match"
+  },
+  {
+   "expr": "(\\xs -> foldr (\\x r -> length x + r) 0 xs) :: [Int] -> Int",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c06-0052": [
+  {
+   "expr": "foldr (\\c r -> c + 10 * r) 0 [2,3,4]",
+   "expect": "432"
+  }
+ ],
+ "pf-c07-0046": [
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\n\nverifica :: Matrice -> Int -> Bool\nverifica (M ls) n = foldr (\\xs acc -> sum xs == n && acc) True ls",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\n\nverifica :: Matrice -> Int -> Bool\nverifica (M ls) n = foldr (\\(L xs) acc -> sum xs == n && acc) True ls",
+   "expr": "(verifica (M [L [2,3], L [5]]) 5, verifica (M [L [2,3], L [4]]) 5)",
+   "expect": "(True,False)"
+  }
+ ],
+ "pf-c07-0047": [
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\ndoarPozN :: Matrice -> Int -> Bool\ndoarPozN (M ls) n = and [x > 0 | L xs <- ls, length xs == n, x <- xs]",
+   "expr": "(doarPozN (M [L [1,2,3], L [4,-5]]) 3, doarPozN (M [L [1,2,-3], L [4]]) 3)",
+   "expect": "(True,False)"
+  },
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\ndoarPozN :: Matrice -> Int -> Bool\ndoarPozN (M ls) n = and [length xs == n && x > 0 | L xs <- ls, x <- xs]",
+   "expr": "doarPozN (M [L [1,2,3], L [4,-5]]) 3",
+   "expect": "False"
+  },
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\ndoarPozN :: Matrice -> Int -> Bool\ndoarPozN (M ls) n = or [x > 0 | L xs <- ls, length xs == n, x <- xs]",
+   "expr": "doarPozN (M [L [1,2,-3], L [4]]) 3",
+   "expect": "True"
+  },
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\ndoarPozN :: Matrice -> Int -> Bool\ndoarPozN (M ls) n = and [x > 0 | xs <- ls, length xs == n, x <- xs]",
+   "expr": "1",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c07-0048": [
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\nf :: Matrice -> Int\nf (M [_, L [x]]) = x\nf _ = 0",
+   "expr": "f (M [L [1,2], L [3]])",
+   "expect": "3"
+  },
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\nf :: Matrice -> Int\nf (M [L [_, x], _]) = x\nf _ = 0",
+   "expr": "f (M [L [1,2], L [3]])",
+   "expect": "2"
+  },
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show\nf :: Matrice -> Int\nf (M [_, [x]]) = x\nf _ = 0",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Linie = L [Int] deriving Show\ndata Matrice = M [Linie] deriving Show",
+   "expr": "case M [L [1,2], L [3]] of M (_ : x : _) -> x",
+   "expect": "L [3]"
+  }
+ ],
+ "pf-c07-0049": [
+  {
+   "decl": "data Nat = Zero | Succ Nat\n\n(+++) :: Nat -> Nat -> Nat\nm +++ Zero     = m\nm +++ (Succ n) = Succ (m +++ n)\n\n(***) :: Nat -> Nat -> Nat\nm *** Zero     = m\nm *** (Succ n) = (m *** n) +++ m\naInt :: Nat -> Int\naInt Zero = 0\naInt (Succ n) = 1 + aInt n",
+   "expr": "aInt (Succ (Succ Zero) *** Succ (Succ (Succ Zero)))",
+   "expect": "8"
+  },
+  {
+   "decl": "data Nat = Zero | Succ Nat\n\n(+++) :: Nat -> Nat -> Nat\nm +++ Zero     = m\nm +++ (Succ n) = Succ (m +++ n)\n\n(***) :: Nat -> Nat -> Nat\nm *** Zero     = Zero\nm *** (Succ n) = (m *** n) +++ m\naInt :: Nat -> Int\naInt Zero = 0\naInt (Succ n) = 1 + aInt n",
+   "expr": "aInt (Succ (Succ Zero) *** Succ (Succ (Succ Zero)))",
+   "expect": "6"
+  }
+ ],
+ "pf-c07-0050": [
+  {
+   "decl": "data Nat = Zero | Succ Nat\n\nf :: Nat -> Nat -> Bool\nf Zero     _        = True\nf (Succ _) Zero     = False\nf (Succ m) (Succ n) = f m n",
+   "expr": "let z = Zero; u = Succ Zero; d = Succ u in [f z u, f u u, f d u, f u d]",
+   "expect": "[True,True,False,True]"
+  }
+ ],
+ "pf-c07-0051": [
+  {
+   "decl": "data Tree a = Empty | Leaf a | Branch (Tree a) (Tree a)\n\ninaltime :: Tree a -> Int\ninaltime Empty    = 0\ninaltime (Leaf _) = 1\ninaltime (Branch l r) = 1 + max (inaltime l) (inaltime r)",
+   "expr": "(inaltime (Branch (Leaf 'a') (Branch (Leaf 'b') (Leaf 'c'))))",
+   "expect": "3"
+  },
+  {
+   "decl": "data Tree a = Empty | Leaf a | Branch (Tree a) (Tree a)\n\ninaltime :: Tree a -> Int\ninaltime Empty    = 0\ninaltime (Leaf _) = 1\ninaltime (Branch l r) = 1 + inaltime l + inaltime r",
+   "expr": "(inaltime (Branch (Leaf 'a') (Branch (Leaf 'b') (Leaf 'c'))))",
+   "expect": "5"
+  },
+  {
+   "decl": "data Tree a = Empty | Leaf a | Branch (Tree a) (Tree a)\n\ninaltime :: Tree a -> Int\ninaltime Empty    = 0\ninaltime (Leaf _) = 1\ninaltime (Branch l r) = max (inaltime l) (inaltime r)",
+   "expr": "(inaltime (Branch (Leaf 'a') (Branch (Leaf 'b') (Leaf 'c'))))",
+   "expect": "1"
+  },
+  {
+   "decl": "data Tree a = Empty | Leaf a | Branch (Tree a) (Tree a)\n\ninaltime :: Tree a -> Int\ninaltime Empty    = 0\ninaltime (Leaf _) = 1\ninaltime (Branch l r) = 1 + max l r",
+   "expr": "1",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c07-0052": [
+  {
+   "decl": "data Point = Pt a b",
+   "expr": "1",
+   "error": "Not in scope: type variable"
+  },
+  {
+   "decl": "data Point = Point a b",
+   "expr": "1",
+   "error": "Not in scope: type variable"
+  },
+  {
+   "decl": "data Point a b = Pt a b",
+   "expr": ":t Pt",
+   "expect": "Pt :: a -> b -> Point a b"
+  }
+ ],
+ "pf-c07-0053": [
+  {
+   "decl": "data Fruct = Mar String Bool | Portocala String Int\n\neDeSicilia :: Fruct -> Bool\neDeSicilia (Portocala soi _) = soi == \"Moro\" || \"Tarocco\"\neDeSicilia _                 = False",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Fruct = Mar String Bool | Portocala String Int\n\neDeSicilia :: Fruct -> Bool\neDeSicilia (Portocala soi _) = soi == \"Moro\" || soi == \"Tarocco\"\neDeSicilia _                 = False",
+   "expr": "(eDeSicilia (Portocala \"Tarocco\" 3), eDeSicilia (Mar \"Moro\" True))",
+   "expect": "(True,False)"
+  }
+ ],
+ "pf-c07-0054": [
+  {
+   "decl": "data Operation = Add | Mult\ndata Tree = Lf Int | Node Operation Tree Tree\n\nevalArb :: Tree -> Int\nevalArb (Lf n)        = n\nevalArb (Node op l r) = evalArb l `op` evalArb r",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Operation = Add | Mult\ndata Tree = Lf Int | Node Operation Tree Tree\n\nevalArb :: Tree -> Int\nevalArb (Lf n)        = n\nevalArb (Node Add l r) = evalArb l + evalArb r\nevalArb (Node Mult l r) = evalArb l * evalArb r",
+   "expr": "evalArb (Node Mult (Lf 2) (Node Add (Lf 3) (Lf 4)))",
+   "expect": "14"
+  }
+ ],
+ "pf-c07-0055": [
+  {
+   "decl": "data Action  = Step | Turn | Seq Command Command\ndata Command = Do Action | Repeat Int Action | Wait",
+   "expr": ":t Repeat 2 (Seq (Do Step) (Do Turn))",
+   "expect": "Repeat 2 (Seq (Do Step) (Do Turn)) :: Command"
+  },
+  {
+   "decl": "data Action  = Step | Turn | Seq Command Command\ndata Command = Do Action | Repeat Int Action | Wait",
+   "expr": ":t Repeat 2 (Do Step)",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Action  = Step | Turn | Seq Command Command\ndata Command = Do Action | Repeat Int Action | Wait",
+   "expr": ":t Seq (Do Step) (Repeat 2 Turn)",
+   "expect": "Seq (Do Step) (Repeat 2 Turn) :: Action"
+  },
+  {
+   "decl": "data Action  = Step | Turn | Seq Command Command\ndata Command = Do Action | Repeat Int Action | Wait",
+   "expr": ":t Do (Seq Step Turn)",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c07-0056": [
+  {
+   "decl": "data Prop = T | F | Prop :->: Prop\neval :: Prop -> [(String, Bool)] -> Bool\neval T _ = True\neval F _ = False\neval (p :->: q) env = not (eval p env) || eval q env",
+   "expr": "[eval (a :->: b) [] | a <- [T, F], b <- [T, F]]",
+   "expect": "[True,False,True,True]"
+  },
+  {
+   "decl": "data Prop = T | F | Prop :->: Prop\neval :: Prop -> [(String, Bool)] -> Bool\neval T _ = True\neval F _ = False\neval (p :->: q) env = not (eval p env) && eval q env",
+   "expr": "[eval (a :->: b) [] | a <- [T, F], b <- [T, F]]",
+   "expect": "[False,False,True,False]"
+  },
+  {
+   "decl": "data Prop = T | F | Prop :->: Prop\neval :: Prop -> [(String, Bool)] -> Bool\neval T _ = True\neval F _ = False\neval (p :->: q) env = eval p env && eval q env",
+   "expr": "[eval (a :->: b) [] | a <- [T, F], b <- [T, F]]",
+   "expect": "[True,False,False,False]"
+  },
+  {
+   "decl": "data Prop = T | F | Prop :->: Prop\neval :: Prop -> [(String, Bool)] -> Bool\neval T _ = True\neval F _ = False\neval (p :->: q) env = eval p env || not (eval q env)",
+   "expr": "[eval (a :->: b) [] | a <- [T, F], b <- [T, F]]",
+   "expect": "[True,True,False,True]"
+  }
+ ],
+ "pf-c07-0057": [
+  {
+   "decl": "import Data.List (nub)\ndata Prop = Var String | Not Prop | Prop :&: Prop\neval :: Prop -> [(String, Bool)] -> Bool\neval (Var n) e = lookup n e == Just True\neval (Not p) e = not (eval p e)\neval (p :&: q) e = eval p e && eval q e\nvariabile :: Prop -> [String]\nvariabile (Var n) = [n]\nvariabile (Not p) = variabile p\nvariabile (p :&: q) = nub (variabile p ++ variabile q)\nsatisfiabila, valida :: Prop -> Bool\nenvs :: [String] -> [[(String, Bool)]]\nenvs []     = []\nenvs (n:ns) = [(n, b) : e | b <- [False, True], e <- envs ns]\n\nsatisfiabila p = or [eval p e | e <- envs (variabile p)]\nvalida p       = not (satisfiabila (Not p))",
+   "expr": "envs [\"P\",\"Q\"]",
+   "expect": "[]"
+  },
+  {
+   "decl": "import Data.List (nub)\ndata Prop = Var String | Not Prop | Prop :&: Prop\neval :: Prop -> [(String, Bool)] -> Bool\neval (Var n) e = lookup n e == Just True\neval (Not p) e = not (eval p e)\neval (p :&: q) e = eval p e && eval q e\nvariabile :: Prop -> [String]\nvariabile (Var n) = [n]\nvariabile (Not p) = variabile p\nvariabile (p :&: q) = nub (variabile p ++ variabile q)\nsatisfiabila, valida :: Prop -> Bool\nenvs :: [String] -> [[(String, Bool)]]\nenvs []     = []\nenvs (n:ns) = [(n, b) : e | b <- [False, True], e <- envs ns]\n\nsatisfiabila p = or [eval p e | e <- envs (variabile p)]\nvalida p       = not (satisfiabila (Not p))",
+   "expr": "let ps = [Var \"P\", Var \"P\" :&: Not (Var \"P\"), Not (Var \"P\" :&: Not (Var \"P\"))] in (map satisfiabila ps, map valida ps)",
+   "expect": "([False,False,False],[True,True,True])"
+  },
+  {
+   "decl": "import Data.List (nub)\ndata Prop = Var String | Not Prop | Prop :&: Prop\neval :: Prop -> [(String, Bool)] -> Bool\neval (Var n) e = lookup n e == Just True\neval (Not p) e = not (eval p e)\neval (p :&: q) e = eval p e && eval q e\nvariabile :: Prop -> [String]\nvariabile (Var n) = [n]\nvariabile (Not p) = variabile p\nvariabile (p :&: q) = nub (variabile p ++ variabile q)\nsatisfiabila, valida :: Prop -> Bool\nenvs :: [String] -> [[(String, Bool)]]\nenvs []     = [[]]\nenvs (n:ns) = [(n, b) : e | b <- [False, True], e <- envs ns]\n\nsatisfiabila p = or [eval p e | e <- envs (variabile p)]\nvalida p       = not (satisfiabila (Not p))",
+   "expr": "let ps = [Var \"P\", Var \"P\" :&: Not (Var \"P\"), Not (Var \"P\" :&: Not (Var \"P\"))] in (map satisfiabila ps, map valida ps)",
+   "expect": "([True,False,True],[False,False,True])"
+  }
+ ],
+ "pf-c08-0046": [
+  {
+   "decl": "data Tree = Empty | Node Int Tree Tree Tree\n\nclass ArbInfo t where\n  nrFrunze :: t -> Int\n\ninstance ArbInfo Tree where\n  nrFrunze Empty                      = 0\n  nrFrunze (Node _ a b c)             = nrFrunze a + nrFrunze b + nrFrunze c\n  nrFrunze (Node _ Empty Empty Empty) = 1",
+   "expr": "nrFrunze (Node 4 (Node 5 Empty Empty Empty) (Node 3 Empty Empty Empty) Empty)",
+   "expect": "0"
+  },
+  {
+   "decl": "data Tree = Empty | Node Int Tree Tree Tree\n\nclass ArbInfo t where\n  nrFrunze :: t -> Int\n\ninstance ArbInfo Tree where\n  nrFrunze Empty                      = 0\n  nrFrunze (Node _ Empty Empty Empty) = 1\n  nrFrunze (Node _ a b c)             = nrFrunze a + nrFrunze b + nrFrunze c",
+   "expr": "nrFrunze (Node 4 (Node 5 Empty Empty Empty) (Node 3 Empty Empty Empty) Empty)",
+   "expect": "2"
+  }
+ ],
+ "pf-c08-0047": [
+  {
+   "decl": "data Punct = Pt [Int] deriving Show\ndata Arb = Vid | F Int | N Arb Arb\nclass ToFromArb a where\n  toArb   :: a -> Arb\n  fromArb :: Arb -> a\ncoord :: Punct -> [Int]\ncoord (Pt xs) = xs\ninstance ToFromArb Punct where\n  toArb (Pt xs) = foldr (\\x t -> N (F x) t) Vid xs\n  fromArb Vid = Pt []\n  fromArb (F x) = Pt [x]\n  fromArb (N l r) = Pt (coord (fromArb l) ++ coord (fromArb r))",
+   "expr": "fromArb (N (N (F 1) (F 2)) (N (F 3) Vid)) :: Punct",
+   "expect": "Pt [1,2,3]"
+  },
+  {
+   "decl": "data Punct = Pt [Int] deriving Show\ndata Arb = Vid | F Int | N Arb Arb\nclass ToFromArb a where\n  toArb   :: a -> Arb\n  fromArb :: Arb -> a\ncoord :: Punct -> [Int]\ncoord (Pt xs) = xs\ninstance ToFromArb Punct where\n  toArb (Pt xs) = foldr (\\x t -> N (F x) t) Vid xs\n  fromArb Vid = Pt []\n  fromArb (F x) = Pt [x]\n  fromArb (N l r) = Pt (fromArb l ++ fromArb r)",
+   "expr": "1",
+   "error": "No instance for ‘ToFromArb [Int]’"
+  },
+  {
+   "decl": "data Punct = Pt [Int] deriving Show\ndata Arb = Vid | F Int | N Arb Arb\nclass ToFromArb a where\n  toArb   :: a -> Arb\n  fromArb :: Arb -> a\ncoord :: Punct -> [Int]\ncoord (Pt xs) = xs\ninstance ToFromArb Punct where\n  toArb (Pt xs) = foldr (\\x t -> N (F x) t) Vid xs\n  fromArb Vid = Pt []\n  fromArb (F x) = Pt [x]\n  fromArb (N l r) = Pt (coord (fromArb r) ++ coord (fromArb l))",
+   "expr": "fromArb (N (N (F 1) (F 2)) (N (F 3) Vid)) :: Punct",
+   "expect": "Pt [3,2,1]"
+  },
+  {
+   "decl": "data Punct = Pt [Int] deriving Show\ndata Arb = Vid | F Int | N Arb Arb\nclass ToFromArb a where\n  toArb   :: a -> Arb\n  fromArb :: Arb -> a\ncoord :: Punct -> [Int]\ncoord (Pt xs) = xs\ninstance ToFromArb Punct where\n  toArb (Pt xs) = foldr (\\x t -> N (F x) t) Vid xs\n  fromArb Vid = Pt []\n  fromArb (F x) = Pt [x]\n  fromArb (N l r) = Pt (coord l ++ coord r)",
+   "expr": "1",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c08-0048": [
+  {
+   "decl": "data Punct = Pt [Int]\n\ninstance Show Punct where\n  show (Pt xs) = \"(\" ++ concat [show x ++ \", \" | x <- xs] ++ \")\"",
+   "expr": "Pt [1,2]",
+   "expect": "(1, 2, )"
+  },
+  {
+   "decl": "data Punct = Pt [Int]\n\ninstance Show Punct where\n  show (Pt xs) = \"(\" ++ concat [show x ++ \", \" | x <- xs] ++ \")\"",
+   "expr": "show (Pt [1,2])",
+   "expect": "\"(1, 2, )\""
+  }
+ ],
+ "pf-c08-0049": [
+  {
+   "decl": "data Punct = Pt [Int] deriving (Eq, Show)\ndata Arb = Vid | F Int | N Arb Arb deriving (Eq, Show)\n\ntoArb :: Punct -> Arb\ntoArb (Pt [])     = Vid\ntoArb (Pt (x:xs)) = N (F x) (toArb (Pt xs))\n\nfromArb :: Arb -> Punct\nfromArb t = Pt (frunze t)\n\nfrunze :: Arb -> [Int]\nfrunze Vid     = []\nfrunze (F x)   = [x]\nfrunze (N l r) = frunze l ++ frunze r",
+   "expr": "[fromArb (toArb p) == p | p <- [Pt [], Pt [1], Pt [1,2,3]]]",
+   "expect": "[True,True,True]"
+  },
+  {
+   "decl": "data Punct = Pt [Int] deriving (Eq, Show)\ndata Arb = Vid | F Int | N Arb Arb deriving (Eq, Show)\n\ntoArb :: Punct -> Arb\ntoArb (Pt [])     = Vid\ntoArb (Pt (x:xs)) = N (F x) (toArb (Pt xs))\n\nfromArb :: Arb -> Punct\nfromArb t = Pt (frunze t)\n\nfrunze :: Arb -> [Int]\nfrunze Vid     = []\nfrunze (F x)   = [x]\nfrunze (N l r) = frunze l ++ frunze r",
+   "expr": "toArb (fromArb (F 1))",
+   "expect": "N (F 1) Vid"
+  }
+ ],
+ "pf-c08-0050": [
+  {
+   "decl": "class Scalar a where\n  one    :: a\n  mult   :: a -> a -> a\n  recips :: a -> a   -- inversul la înmulțire\n\ninstance Scalar Int where\n  one      = 1\n  mult     = (*)\n  recips x = 1 `div` x",
+   "expr": "mult 4 (recips 4) :: Int",
+   "expect": "0"
+  }
+ ],
+ "pf-c08-0051": [
+  {
+   "decl": "class Scalar a where\n  zero    :: a\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\ninstance Scalar Bool where\n  zero = False\n  one  = True\n  adds = (/=)\n  mult = (&&)\n  negates x = x",
+   "expr": "[adds x (negates x) == zero | x <- [False, True]]",
+   "expect": "[True,True]"
+  },
+  {
+   "decl": "class Scalar a where\n  zero    :: a\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\ninstance Scalar Bool where\n  zero = False\n  one  = True\n  adds = (/=)\n  mult = (&&)\n  negates x = not x",
+   "expr": "[adds x (negates x) == zero | x <- [False, True]]",
+   "expect": "[False,False]"
+  },
+  {
+   "decl": "class Scalar a where\n  zero    :: a\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\ninstance Scalar Bool where\n  zero = False\n  one  = True\n  adds = (/=)\n  mult = (&&)\n  negates _ = False",
+   "expr": "[adds x (negates x) == zero | x <- [False, True]]",
+   "expect": "[True,False]"
+  },
+  {
+   "decl": "class Scalar a where\n  zero    :: a\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\ninstance Scalar Bool where\n  zero = False\n  one  = True\n  adds = (/=)\n  mult = (&&)\n  negates _ = True",
+   "expr": "[adds x (negates x) == zero | x <- [False, True]]",
+   "expect": "[False,True]"
+  }
+ ],
+ "pf-c08-0052": [
+  {
+   "decl": "class Scalar a where\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\nclass Scalar a => Vector v a where\n  zerov   :: v a\n  addv    :: v a -> v a -> v a\n  smult   :: a -> v a -> v a   -- înmulțire cu un scalar\n  negatev :: v a -> v a        -- opusul unui vector\n  negatev v = smult (negates one) v\ninstance Scalar Double where\n  one = 1\n  adds = (+)\n  mult = (*)\n  negates = negate\ndata V2 a = V2 a a deriving Show\ninstance Scalar a => Vector V2 a where\n  zerov = V2 (adds one (negates one)) (adds one (negates one))\n  addv (V2 a b) (V2 c d) = V2 (adds a c) (adds b d)\n  smult k (V2 a b) = V2 (mult k a) (mult k b)",
+   "expr": "negatev (V2 1 2 :: V2 Double)",
+   "expect": "V2 (-1.0) (-2.0)"
+  },
+  {
+   "decl": "class Scalar a where\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\nclass Scalar a => Vector v a where\n  zerov   :: v a\n  addv    :: v a -> v a -> v a\n  smult   :: a -> v a -> v a   -- înmulțire cu un scalar\n  negatev :: v a -> v a        -- opusul unui vector\n  negatev v = addv zerov v\ninstance Scalar Double where\n  one = 1\n  adds = (+)\n  mult = (*)\n  negates = negate\ndata V2 a = V2 a a deriving Show\ninstance Scalar a => Vector V2 a where\n  zerov = V2 (adds one (negates one)) (adds one (negates one))\n  addv (V2 a b) (V2 c d) = V2 (adds a c) (adds b d)\n  smult k (V2 a b) = V2 (mult k a) (mult k b)",
+   "expr": "negatev (V2 1 2 :: V2 Double)",
+   "expect": "V2 1.0 2.0"
+  },
+  {
+   "decl": "class Scalar a where\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\nclass Scalar a => Vector v a where\n  zerov   :: v a\n  addv    :: v a -> v a -> v a\n  smult   :: a -> v a -> v a   -- înmulțire cu un scalar\n  negatev :: v a -> v a        -- opusul unui vector\n  negatev v = negates v\ninstance Scalar Double where\n  one = 1\n  adds = (+)\n  mult = (*)\n  negates = negate\ndata V2 a = V2 a a deriving Show\ninstance Scalar a => Vector V2 a where\n  zerov = V2 (adds one (negates one)) (adds one (negates one))\n  addv (V2 a b) (V2 c d) = V2 (adds a c) (adds b d)\n  smult k (V2 a b) = V2 (mult k a) (mult k b)",
+   "expr": "1",
+   "error": "Could not deduce"
+  },
+  {
+   "decl": "class Scalar a where\n  one     :: a\n  adds    :: a -> a -> a\n  mult    :: a -> a -> a\n  negates :: a -> a\n\nclass Scalar a => Vector v a where\n  zerov   :: v a\n  addv    :: v a -> v a -> v a\n  smult   :: a -> v a -> v a   -- înmulțire cu un scalar\n  negatev :: v a -> v a        -- opusul unui vector\n  negatev v = smult (negates v) v\ninstance Scalar Double where\n  one = 1\n  adds = (+)\n  mult = (*)\n  negates = negate\ndata V2 a = V2 a a deriving Show\ninstance Scalar a => Vector V2 a where\n  zerov = V2 (adds one (negates one)) (adds one (negates one))\n  addv (V2 a b) (V2 c d) = V2 (adds a c) (adds b d)\n  smult k (V2 a b) = V2 (mult k a) (mult k b)",
+   "expr": "1",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c08-0053": [
+  {
+   "decl": "data SearchTree key value\n  = Empty\n  | BNode (SearchTree key value) key (Maybe value) (SearchTree key value)\n\ninsert :: Ord key => key -> value -> SearchTree key value -> SearchTree key value\ninsert k v Empty = BNode Empty k (Just v) Empty\ninsert k v (BNode l k' v' r)\n  | k < k'    = insert k v l\n  | k > k'    = insert k v r\n  | otherwise = BNode l k (Just v) r\nchei :: SearchTree k v -> [k]\nchei Empty = []\nchei (BNode l k _ r) = chei l ++ [k] ++ chei r\nt :: SearchTree Int Char\nt = BNode Empty 5 (Just 'a') (BNode Empty 8 (Just 'b') Empty)",
+   "expr": "chei (insert 9 'c' t)",
+   "expect": "[9]"
+  },
+  {
+   "decl": "data SearchTree key value\n  = Empty\n  | BNode (SearchTree key value) key (Maybe value) (SearchTree key value)\n\ninsert :: Ord key => key -> value -> SearchTree key value -> SearchTree key value\ninsert k v Empty = BNode Empty k (Just v) Empty\ninsert k v (BNode l k' v' r)\n  | k < k'    = BNode (insert k v l) k' v' r\n  | k > k'    = BNode l k' v' (insert k v r)\n  | otherwise = BNode l k (Just v) r\nchei :: SearchTree k v -> [k]\nchei Empty = []\nchei (BNode l k _ r) = chei l ++ [k] ++ chei r\nt :: SearchTree Int Char\nt = BNode Empty 5 (Just 'a') (BNode Empty 8 (Just 'b') Empty)",
+   "expr": "chei (insert 9 'c' t)",
+   "expect": "[5,8,9]"
+  }
+ ],
+ "pf-c08-0054": [
+  {
+   "decl": "data SearchTree key value\n  = Empty\n  | BNode (SearchTree key value) key (Maybe value) (SearchTree key value)\n\ndelete :: Ord key => key -> SearchTree key value -> SearchTree key value\ndelete _ Empty = Empty\ndelete k (BNode l k' v r)\n  | k < k'    = BNode (delete k l) k' v r\n  | k > k'    = BNode l k' v (delete k r)\n  | otherwise = Empty\nchei :: SearchTree k v -> [k]\nchei Empty = []\nchei (BNode l k v r) = chei l ++ [k | Just _ <- [v]] ++ chei r\nt :: SearchTree Int Char\nt = BNode (BNode Empty 2 (Just 'a') Empty) 5 (Just 'b') (BNode Empty 8 (Just 'c') Empty)",
+   "expr": "chei (delete 5 t)",
+   "expect": "[]"
+  },
+  {
+   "decl": "data SearchTree key value\n  = Empty\n  | BNode (SearchTree key value) key (Maybe value) (SearchTree key value)\n\ndelete :: Ord key => key -> SearchTree key value -> SearchTree key value\ndelete _ Empty = Empty\ndelete k (BNode l k' v r)\n  | k < k'    = BNode (delete k l) k' v r\n  | k > k'    = BNode l k' v (delete k r)\n  | otherwise = BNode l k' Nothing r\nchei :: SearchTree k v -> [k]\nchei Empty = []\nchei (BNode l k v r) = chei l ++ [k | Just _ <- [v]] ++ chei r\nt :: SearchTree Int Char\nt = BNode (BNode Empty 2 (Just 'a') Empty) 5 (Just 'b') (BNode Empty 8 (Just 'c') Empty)",
+   "expr": "chei (delete 5 t)",
+   "expect": "[2,8]"
+  }
+ ],
+ "pf-c08-0055": [
+  {
+   "decl": "data Geo a = Square a | Circle a\n\nclass GeoOps g where\n  perimeter :: Floating a => g a -> a\n\ninstance GeoOps Geo where\n  perimeter (Square l) = 4 * l\n  perimeter (Circle r) = 2 * pi * r",
+   "expr": "perimeter (Square (2 :: Int))",
+   "error": "No instance for ‘Floating Int’"
+  },
+  {
+   "decl": "data Geo a = Square a | Circle a\n\nclass GeoOps g where\n  perimeter :: Floating a => g a -> a\n\ninstance GeoOps Geo where\n  perimeter (Square l) = 4 * l\n  perimeter (Circle r) = 2 * pi * r",
+   "expr": "perimeter (Square 2)",
+   "expect": "8.0"
+  },
+  {
+   "decl": "data Geo a = Square a | Circle a\n\nclass GeoOps g where\n  perimeter :: Floating a => g a -> a\n\ninstance GeoOps Geo where\n  perimeter (Square l) = 4 * l\n  perimeter (Circle r) = 2 * pi * r",
+   "expr": ":t Square (2 :: Int)",
+   "expect": "Square (2 :: Int) :: Geo Int"
+  }
+ ],
+ "pf-c08-0056": [
+  {
+   "decl": "class Collection c where\n  empty     :: c key value\n  insert    :: Ord key => key -> value -> c key value -> c key value\n  singleton :: key -> value -> c key value\n  singleton k v = insert k v empty",
+   "expr": "1",
+   "error": "Could not deduce ‘Ord key’"
+  },
+  {
+   "decl": "class Collection c where\n  empty     :: c key value\n  insert    :: Ord key => key -> value -> c key value -> c key value\n  singleton :: Ord key => key -> value -> c key value\n  singleton k v = insert k v empty",
+   "expr": "1",
+   "expect": "1"
+  }
+ ],
+ "pf-c08-0057": [
+  {
+   "decl": "newtype PairList k v = PairList { getPairList :: [(k, v)] }\n\ndelete :: Eq k => k -> PairList k v -> PairList k v\ndelete k (PairList xs) = filter ((/= k) . fst) xs",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "newtype PairList k v = PairList { getPairList :: [(k, v)] }\n\ndelete :: Eq k => k -> PairList k v -> PairList k v\ndelete k (PairList xs) = PairList (filter ((/= k) . fst) xs)",
+   "expr": "getPairList (delete 1 (PairList [(1,'a'),(2,'b')]))",
+   "expect": "[(2,'b')]"
+  }
+ ],
+ "pf-c09-0036": [
+  {
+   "decl": "data GoatLord a = NoGoat | OneGoat a | MoreGoats (GoatLord a) (GoatLord a) (GoatLord a) deriving Show\ninstance Functor GoatLord where\n  fmap _ NoGoat            = NoGoat\n  fmap f (OneGoat x)       = OneGoat (f x)\n  fmap f (MoreGoats x y z) = MoreGoats (fmap f x) (fmap f y) (fmap f z)",
+   "expr": "fmap (+1) (MoreGoats (OneGoat 1) NoGoat (OneGoat 5))",
+   "expect": "MoreGoats (OneGoat 2) NoGoat (OneGoat 6)"
+  },
+  {
+   "decl": "data GoatLord a = NoGoat | OneGoat a | MoreGoats (GoatLord a) (GoatLord a) (GoatLord a) deriving Show\ninstance Functor a => Functor GoatLord where\n  fmap _ NoGoat            = NoGoat\n  fmap f (OneGoat x)       = OneGoat (f x)\n  fmap f (MoreGoats x y z) = MoreGoats (fmap f x) (fmap f y) (fmap f z)",
+   "expr": "1",
+   "error": "Functor a"
+  },
+  {
+   "decl": "data GoatLord a = NoGoat | OneGoat a | MoreGoats (GoatLord a) (GoatLord a) (GoatLord a) deriving Show\ninstance Functor (GoatLord a) where\n  fmap _ NoGoat            = NoGoat\n  fmap f (OneGoat x)       = OneGoat (f x)\n  fmap f (MoreGoats x y z) = MoreGoats (fmap f x) (fmap f y) (fmap f z)",
+   "expr": "1",
+   "error": "Expected kind"
+  },
+  {
+   "decl": "data GoatLord a = NoGoat | OneGoat a | MoreGoats (GoatLord a) (GoatLord a) (GoatLord a) deriving Show\ninstance Functor GoatLord a where\n  fmap _ NoGoat            = NoGoat\n  fmap f (OneGoat x)       = OneGoat (f x)\n  fmap f (MoreGoats x y z) = MoreGoats (fmap f x) (fmap f y) (fmap f z)",
+   "expr": "1",
+   "error": "Functor"
+  }
+ ],
+ "pf-c09-0037": [
+  {
+   "decl": "data Quant a b = Finance | Desk a | Bloor b deriving Show\ninstance Functor (Quant a) where { fmap _ Finance = Finance; fmap _ (Desk x) = Desk x; fmap f (Bloor y) = Bloor (f y) }\nq :: Quant Int Bool\nq = Desk 3",
+   "expr": "fmap show q",
+   "expect": "Desk 3"
+  },
+  {
+   "decl": "data Quant a b = Finance | Desk a | Bloor b deriving Show\ninstance Functor (Quant a) where { fmap _ Finance = Finance; fmap _ (Desk x) = Desk x; fmap f (Bloor y) = Bloor (f y) }\nq :: Quant Int Bool\nq = Desk 3",
+   "expr": ":t fmap show q",
+   "expect": "fmap show q :: Quant Int String"
+  }
+ ],
+ "pf-c09-0038": [
+  {
+   "decl": "data Constant a b = Constant b deriving Show\ndata Marcat a b = Marcat a deriving Show\ninstance Functor (Constant a) where fmap f (Constant x) = Constant (f x)\ninstance Functor (Marcat a) where fmap f (Marcat x) = Marcat x",
+   "expr": "(fmap (+1) (Constant 3), fmap (+1) (Marcat 3))",
+   "expect": "(Constant 4,Marcat 3)"
+  },
+  {
+   "decl": "data Constant a b = Constant b deriving Show\ndata Marcat a b = Marcat a deriving Show\ninstance Functor (Constant a) where fmap f (Constant x) = Constant x",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Constant a b = Constant b deriving Show\ndata Marcat a b = Marcat a deriving Show\ninstance Functor (Marcat a) where fmap f (Marcat x) = Marcat (f x)",
+   "expr": "1",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c09-0039": [
+  {
+   "expr": ":t fmap show",
+   "expect": "fmap show :: (Functor f, Show a) => f a -> f String"
+  }
+ ],
+ "pf-c09-0040": [
+  {
+   "expr": "(fmap (\\x -> 4 - x) [1,2,3], fmap (\\x -> 0) [1,2,3])",
+   "expect": "([3,2,1],[0,0,0])"
+  },
+  {
+   "expr": "fmap (\\x -> \"\") [1,2,3] == [[],[],[]]",
+   "expect": "True"
+  }
+ ],
+ "pf-c10-0029": [
+  {
+   "expr": "pure \"gol\" :: Either String String",
+   "expect": "Right \"gol\""
+  }
+ ],
+ "pf-c10-0030": [
+  {
+   "expr": "(+) <$> [1,2] <*> []",
+   "expect": "[]"
+  }
+ ],
+ "pf-c10-0031": [
+  {
+   "decl": "combina :: (a -> b -> c) -> Maybe a -> Maybe b -> Maybe c\ncombina f (Just x) (Just y) = Just (f x y); combina _ _ _ = Nothing",
+   "expr": "(combina (+) (Just 1) (Just 2), combina (+) (Just 1) Nothing, combina (+) Nothing (Just 2), combina (+) Nothing Nothing)",
+   "expect": "(Just 3,Nothing,Nothing,Nothing)"
+  },
+  {
+   "expr": "((+) <$> Just 1 <*> Just 2, (+) <$> Just 1 <*> Nothing, (+) <$> Nothing <*> Just 2)",
+   "expect": "(Just 3,Nothing,Nothing)"
+  },
+  {
+   "decl": "combina :: (a -> b -> c) -> Maybe a -> Maybe b -> Maybe c\ncombina f (Just x) (Just y) = f x y; combina _ _ _ = Nothing",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "combina :: (a -> b -> c) -> Maybe a -> Maybe b -> Maybe c\ncombina f (Just x) my = Just (f x my); combina _ Nothing _ = Nothing",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "combina :: (a -> b -> c) -> Maybe a -> Maybe b -> Maybe c\ncombina _ Nothing Nothing = Nothing; combina f (Just x) (Just y) = Just (f x y)",
+   "expr": "combina (+) (Just 1) Nothing",
+   "error": "Non-exhaustive"
+  }
+ ],
+ "pf-c10-0032": [
+  {
+   "decl": "data Pair a = Pair a a deriving Show\ninstance Functor Pair where fmap f (Pair x y) = Pair (f x) (f y)\ninstance Applicative Pair where { pure x = Pair x x; Pair f g <*> Pair x y = Pair (f x) (g y) }",
+   "expr": "(+) <$> Pair 1 2 <*> Pair 10 20",
+   "expect": "Pair 11 22"
+  }
+ ],
+ "pf-c11-0031": [
+  {
+   "decl": "import Data.Monoid",
+   "expr": "mempty :: Maybe (Sum Int)",
+   "expect": "Nothing"
+  }
+ ],
+ "pf-c11-0032": [
+  {
+   "decl": "import Data.Semigroup\n\nts :: [Int]\nts = [30,12,41]",
+   "expr": "(getMin (mconcat (map Min ts)), getAny (mconcat (map (Any . (> 40)) ts)), getAll (mconcat (map (All . (> 40)) ts)))",
+   "expect": "(12,True,False)"
+  }
+ ],
+ "pf-c11-0033": [
+  {
+   "decl": "import Data.Semigroup\nimport Data.List.NonEmpty (NonEmpty(..))",
+   "expr": "getMax (sconcat (Max 3 :| [Max 5, Max 4])) :: Integer",
+   "expect": "5"
+  },
+  {
+   "decl": "import Data.Semigroup",
+   "expr": "getMax (mconcat [Max 3, Max 5, Max 4]) :: Integer",
+   "error": "Bounded"
+  }
+ ],
+ "pf-c11-0034": [
+  {
+   "decl": "data Duo a b = Duo a b\n\ninstance (Semigroup a, Semigroup b) => Semigroup (Duo a b) where\n  Duo x y <> Duo z t = Duo (x <> z) (y <> t)",
+   "expr": "case Duo \"a\" [1] <> Duo \"b\" [2] of Duo x y -> (x, y)",
+   "expect": "(\"ab\",[1,2])"
+  },
+  {
+   "expr": "(\\_ y t -> y <> t) :: Semigroup a => a -> b -> b -> b",
+   "error": "Could not deduce"
+  }
+ ],
+ "pf-c11-0035": [
+  {
+   "decl": "import Data.Semigroup\n\nr :: [Integer] -> Maybe (Max Integer)\nr xs = mconcat (map (Just . Max) xs)",
+   "expr": "(fmap getMax (r [3,5,4]), fmap getMax (r []))",
+   "expect": "(Just 5,Nothing)"
+  },
+  {
+   "decl": "import Data.Semigroup",
+   "expr": "mconcat (map Max [3 :: Integer, 5])",
+   "error": "Bounded"
+  },
+  {
+   "decl": "import Data.Semigroup",
+   "expr": "Just (mconcat (map Max [3 :: Integer, 5]))",
+   "error": "Bounded"
+  },
+  {
+   "expr": "mconcat (map Just [3 :: Integer, 5])",
+   "error": "No instance for"
+  }
+ ],
+ "pf-c11-0036": [
+  {
+   "decl": "type SumaI = Integer\ntype ProdI = Integer\n\ninstance Semigroup SumaI where\n  x <> y = x + y\n\ninstance Semigroup ProdI where\n  x <> y = x * y",
+   "expr": "(2 :: SumaI) <> 3",
+   "error": "Overlapping instances for Semigroup"
+  }
+ ],
+ "pf-c11-0037": [
+  {
+   "expr": "foldr (\\a b -> \"(\" ++ a ++ \" <> \" ++ b ++ \")\") \"mempty\" [\"x\",\"y\"]",
+   "expect": "\"(x <> (y <> mempty))\""
+  }
+ ],
+ "pf-c12-0023": [
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\nt :: BinaryTree Int\nt = Node (Node (Leaf 5) (Leaf 2)) (Leaf 8)",
+   "expr": "(foldr (\\x n -> x + n) 0 t, foldr (\\n _ -> n + 1) 0 t, foldr (\\_ n -> 1) 0 t, foldr (\\_ n -> n + 1) 0 t)",
+   "expect": "(15,6,1,3)"
+  }
+ ],
+ "pf-c12-0024": [
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\nt :: BinaryTree Int\nt = Node (Node (Leaf 5) (Leaf 2)) (Leaf 8)",
+   "expr": "(foldMap (\\x -> if even x then [x] else []) t, foldMap (\\x -> [even x]) t)",
+   "expect": "([2,8],[False,True,True])"
+  },
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\nt :: BinaryTree Int\nt = Node (Node (Leaf 5) (Leaf 2)) (Leaf 8)",
+   "expr": "foldMap even t",
+   "error": "No instance for"
+  },
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\nt :: BinaryTree Int\nt = Node (Node (Leaf 5) (Leaf 2)) (Leaf 8)",
+   "expr": "foldMap (\\x -> if even x then x else []) t",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c12-0025": [
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable (BinaryTree a) where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r",
+   "expr": "sum (Leaf 1)",
+   "error": "kind"
+  },
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r",
+   "expr": "sum (Node (Leaf 1) (Leaf 2))",
+   "expect": "3"
+  }
+ ],
+ "pf-c12-0026": [
+  {
+   "decl": "data Arb e a = Frunza a | Ram e (Arb e a) (Arb e a)\n\ninstance Foldable (Arb e) where\n  foldMap f (Frunza x)  = f x\n  foldMap f (Ram e l r) = foldMap f l <> foldMap f r",
+   "expr": "foldr (:) [] (Ram \"a\" (Frunza 1) (Ram \"b\" (Frunza 2) (Frunza 3)))",
+   "expect": "[1,2,3]"
+  },
+  {
+   "decl": "data Arb e a = Frunza a | Ram e (Arb e a) (Arb e a)\n\ninstance Foldable (Arb e) where\n  foldMap f (Frunza x)  = f x\n  foldMap f (Ram e l r) = f e <> foldMap f l <> foldMap f r",
+   "expr": "sum (Frunza 1)",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Arb e a = Frunza a | Ram e (Arb e a) (Arb e a)\n\ninstance Foldable (Arb e) where\n  foldMap f (Frunza x)  = f x\n  foldMap f (Ram e l r) = e <> foldMap f l <> foldMap f r",
+   "expr": "sum (Frunza 1)",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data Arb e a = Frunza a | Ram e (Arb e a) (Arb e a)\n\ninstance Foldable (Arb e) where\n  foldMap f (Frunza x)  = f x\n  foldMap f (Ram e l r) = Ram e (foldMap f l) (foldMap f r)",
+   "expr": "sum (Frunza 1)",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c12-0027": [
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\nt :: BinaryTree Int\nt = Node (Node (Leaf 5) (Leaf 2)) (Leaf 8)",
+   "expr": "sum (fmap (+ 1) t)",
+   "error": "No instance for"
+  },
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\ninstance Foldable BinaryTree where\n  foldMap f (Leaf x)   = f x\n  foldMap f (Node l r) = foldMap f l <> foldMap f r\n\nt :: BinaryTree Int\nt = Node (Node (Leaf 5) (Leaf 2)) (Leaf 8)",
+   "expr": "(maximum t, foldl (+) 0 t, foldr (:) [] t)",
+   "expect": "(8,15,[5,2,8])"
+  }
+ ],
+ "pf-c12-0028": [
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\nfoldTree :: (a -> b -> b) -> b -> BinaryTree a -> b\nfoldTree f i (Leaf x)   = f x i\nfoldTree f i (Node l r) = f (foldTree f i l) (foldTree f i r)",
+   "expr": "foldTree (+) 0 (Leaf 1)",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\nfoldTree :: (a -> b -> b) -> b -> BinaryTree a -> b\nfoldTree f i (Leaf x)   = f x i\nfoldTree f i (Node l r) = f (foldTree f i r) (foldTree f i l)",
+   "expr": "foldTree (+) 0 (Leaf 1)",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "data BinaryTree a = Leaf a | Node (BinaryTree a) (BinaryTree a)\n\nfoldTree :: (a -> b -> b) -> b -> BinaryTree a -> b\nfoldTree f i (Leaf x)   = f x i\nfoldTree f i (Node l r) = foldTree f (foldTree f i r) l",
+   "expr": "foldTree (+) 0 (Node (Leaf 1) (Leaf 2))",
+   "expect": "3"
+  }
+ ],
+ "pf-c13-0031": [
+  {
+   "decl": "f :: Int -> [Int]\nf x = [x, x * 10]",
+   "expr": "(return 5 >>= \\x -> f (x + 1), f 6)",
+   "expect": "([6,60],[6,60])"
+  },
+  {
+   "decl": "f :: Int -> Maybe Int\nf x = Just (x * 2)",
+   "expr": "(return 5 >>= \\x -> f (x + 1), f 6)",
+   "expect": "(Just 12,Just 12)"
+  }
+ ],
+ "pf-c13-0032": [
+  {
+   "decl": "c1, c2, c3 :: [Int]\nc1 = [1]\nc2 = [2,3]\nc3 = [4,5]\nc4 :: Int -> [Int]\nc4 x = [x * 10, x * 10 + 1]",
+   "expr": "(c1 >> c2 >>= \\x -> c3 >> c4 x, do { c1; x <- c2; c3; c4 x })",
+   "expect": "([20,21,20,21,30,31,30,31],[20,21,20,21,30,31,30,31])"
+  },
+  {
+   "decl": "c1, c2, c3 :: [Int]\nc1 = [1]\nc2 = [2,3]\nc3 = [4,5]\nc4 :: Int -> [Int]\nc4 x = [x * 10, x * 10 + 1]",
+   "expr": "(do { x <- c1; c2; c3; c4 x }, do { c1; c2; x <- c3; c4 x }, do { c1; x <- c2; x <- c3; c4 x })",
+   "expect": "([10,11,10,11,10,11,10,11],[40,41,50,51,40,41,50,51],[40,41,50,51,40,41,50,51])"
+  }
+ ],
+ "pf-c13-0033": [
+  {
+   "expr": ":t getLine >>= \\x -> return (x, x)",
+   "expect": "getLine >>= \\x -> return (x, x) :: IO (String, String)"
+  },
+  {
+   "expr": "(putStr \"citit \" >> return 1) >>= \\x -> return (x, x)",
+   "expect": "citit (1,1)"
+  }
+ ],
+ "pf-c13-0034": [
+  {
+   "decl": "prog :: IO ()\nprog = do\n  nume <- getLine\n  putStrLn \"Salut, \" ++ nume",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "prog :: IO ()\nprog = do\n  nume <- return \"Ana\"\n  putStrLn (\"Salut, \" ++ nume)",
+   "expr": "prog",
+   "expect": "Salut, Ana"
+  }
+ ],
+ "pf-c13-0035": [
+  {
+   "expr": "length [putStr \"a\", putStr \"b\"]",
+   "expect": "2"
+  },
+  {
+   "expr": ":t [putStr \"a\", putStr \"b\"]",
+   "expect": "[putStr \"a\", putStr \"b\"] :: [IO ()]"
+  }
+ ],
+ "pf-c13-0036": [
+  {
+   "decl": "ma :: Maybe Int\nma = Just 3\ng :: Int -> Maybe Int\ng x = Just (x + 1)",
+   "expr": ":t g <$> ma",
+   "expect": "g <$> ma :: Maybe (Maybe Int)"
+  },
+  {
+   "decl": "ma, mb :: Maybe Int\nma = Just 3\nmb = Just 4\ng :: Int -> Maybe Int\ng x = Just (x + 1)",
+   "expr": "(ma >>= g, (+) <$> ma <*> mb, (,) <$> ma <*> mb, (* 2) <$> ma)",
+   "expect": "(Just 4,Just 7,Just (3,4),Just 6)"
+  }
+ ],
+ "pf-c14-0038": [
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer log) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Monoid log => Applicative (Writer log) where { pure a = Writer (a, mempty); Writer (f, l) <*> Writer (a, m) = Writer (f a, l <> m) }\ninstance Monoid log => Monad (Writer log) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 <> l2)\ntell :: log -> Writer log ()\ntell s = Writer ((), s)\njurnal :: Writer String a -> String\njurnal = snd . runWriter",
+   "expr": "jurnal (tell \"a\" >> tell \"b\" >> return 7)",
+   "expect": "\"ab\""
+  },
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer log) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Monoid log => Applicative (Writer log) where { pure a = Writer (a, mempty); Writer (f, l) <*> Writer (a, m) = Writer (f a, l <> m) }\ninstance Monoid log => Monad (Writer log) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 <> l2)\ntell :: log -> Writer log ()\ntell s = Writer ((), s)\njurnal :: Writer String a -> String\njurnal = runWriter . snd",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer log) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Monoid log => Applicative (Writer log) where { pure a = Writer (a, mempty); Writer (f, l) <*> Writer (a, m) = Writer (f a, l <> m) }\ninstance Monoid log => Monad (Writer log) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 <> l2)\ntell :: log -> Writer log ()\ntell s = Writer ((), s)\njurnal :: Writer String a -> String\njurnal = fst . runWriter",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer log) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Monoid log => Applicative (Writer log) where { pure a = Writer (a, mempty); Writer (f, l) <*> Writer (a, m) = Writer (f a, l <> m) }\ninstance Monoid log => Monad (Writer log) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 <> l2)\ntell :: log -> Writer log ()\ntell s = Writer ((), s)\njurnal :: Writer String a -> String\njurnal = snd",
+   "expr": "1",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c14-0039": [
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer log) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Monoid log => Applicative (Writer log) where { pure a = Writer (a, mempty); Writer (f, l) <*> Writer (a, m) = Writer (f a, l <> m) }\ninstance Monoid log => Monad (Writer log) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 <> l2)\ntell :: log -> Writer log ()\ntell s = Writer ((), s)\ninc :: Int -> Writer String Int\ninc x = do\n  tell (show x ++ \";\")\n  return (x + 1)",
+   "expr": "runWriter (inc 5 >> inc 5)",
+   "expect": "(6,\"5;5;\")"
+  },
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer log) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Monoid log => Applicative (Writer log) where { pure a = Writer (a, mempty); Writer (f, l) <*> Writer (a, m) = Writer (f a, l <> m) }\ninstance Monoid log => Monad (Writer log) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 <> l2)\ntell :: log -> Writer log ()\ntell s = Writer ((), s)\ninc :: Int -> Writer String Int\ninc x = do\n  tell (show x ++ \";\")\n  return (x + 1)",
+   "expr": "runWriter (inc 5 >>= inc)",
+   "expect": "(7,\"5;6;\")"
+  }
+ ],
+ "pf-c14-0040": [
+  {
+   "expr": "do { a <- [1..5]; b <- [a..5]; c <- [b..5]; if a * a + b * b == c * c then return (a, b, c) else [] }",
+   "expect": "[(3,4,5)]"
+  },
+  {
+   "expr": "do { a <- [1..5]; b <- [1..5]; c <- [b..5]; if a * a + b * b == c * c then return (a, b, c) else [] }",
+   "expect": "[(3,4,5),(4,3,5)]"
+  }
+ ],
+ "pf-c14-0041": [
+  {
+   "decl": "radical :: Float -> Maybe Float\nradical x\n  | x >= 0 = return (sqrt x)\n  | x < 0  = Nothing\nsol :: Float -> Float -> Float -> Maybe Float\nsol a b c = (\\r -> (negate b + r) / (2 * a)) <$> radical (b * b - 4 * a * c)",
+   "expr": "(sol 1 (-3) 2, sol 1 0 1)",
+   "expect": "(Just 2.0,Nothing)"
+  },
+  {
+   "decl": "radical :: Float -> Maybe Float\nradical x\n  | x >= 0 = return (sqrt x)\n  | x < 0  = Nothing\nsol :: Float -> Float -> Float -> Maybe Float\nsol a b c = (\\r -> (negate b + r) / (2 * a)) $ radical (b * b - 4 * a * c)",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "radical :: Float -> Maybe Float\nradical x\n  | x >= 0 = return (sqrt x)\n  | x < 0  = Nothing\nsol :: Float -> Float -> Float -> Maybe Float\nsol a b c = radical (b * b - 4 * a * c) >>= \\r -> (negate b + r) / (2 * a)",
+   "expr": "1",
+   "error": "Couldn't match"
+  },
+  {
+   "decl": "radical :: Float -> Maybe Float\nradical x\n  | x >= 0 = return (sqrt x)\n  | x < 0  = Nothing\nsol :: Float -> Float -> Float -> Maybe Float\nsol a b c = return ((negate b + radical (b * b - 4 * a * c)) / (2 * a))",
+   "expr": "1",
+   "error": "Couldn't match"
+  }
+ ],
+ "pf-c14-0042": [
+  {
+   "decl": "radical :: Float -> Maybe Float\nradical x\n  | x >= 0 = return (sqrt x)\n  | x < 0  = Nothing\nsolEq2All :: Float -> Float -> Float -> Maybe [Float]\nsolEq2All 0 0 0 = return [0]\nsolEq2All 0 0 c = Nothing\nsolEq2All 0 b c = return [negate c / b]\nsolEq2All a b c = do\n  rDelta <- radical (b * b - 4 * a * c)\n  let s1 = (negate b + rDelta) / (2 * a)\n  let s2 = (negate b - rDelta) / (2 * a)\n  return [s1, s2]",
+   "expr": "(solEq2All 0 0 3, solEq2All 0 2 4)",
+   "expect": "(Nothing,Just [-2.0])"
+  }
+ ],
+ "pf-c14-0043": [
+  {
+   "decl": "newtype Writer log a = Writer { runWriter :: (a, log) }\ninstance Functor (Writer log) where fmap f (Writer (a, l)) = Writer (f a, l)\ninstance Monoid log => Applicative (Writer log) where { pure a = Writer (a, mempty); Writer (f, l) <*> Writer (a, m) = Writer (f a, l <> m) }\ninstance Monoid log => Monad (Writer log) where ma >>= k = let { (va, l1) = runWriter ma; (vb, l2) = runWriter (k va) } in Writer (vb, l1 <> l2)\ntell :: log -> Writer log ()\ntell s = Writer ((), s)",
+   "expr": "runWriter (do { tell [\"nume gol\"]; tell [\"varsta negativa\"]; return 0 })",
+   "expect": "(0,[\"nume gol\",\"varsta negativa\"])"
+  },
+  {
+   "expr": "do { Left [\"nume gol\"]; Left [\"varsta negativa\"]; return 0 } :: Either [String] Int",
+   "expect": "Left [\"nume gol\"]"
+  }
  ]
 }

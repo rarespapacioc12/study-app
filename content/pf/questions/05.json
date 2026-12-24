@@ -1902,5 +1902,301 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c05-0039",
+  "subject": "pf",
+  "chapter": "05",
+  "topic": "filter",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un student sortează după modelul quicksort, dar scrie `(> p)` în loc de `(>= p)`. Ce valoare are `sorteaza [3,1,3,2,1]`?\n\n```haskell\nsorteaza :: [Int] -> [Int]\nsorteaza []     = []\nsorteaza (p:xs) = sorteaza mici ++ [p] ++ sorteaza mari\n  where mici = filter (< p) xs\n        mari = filter (> p) xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[1,1,2,3,3]`",
+    "correct": false,
+    "explanation": "Acesta ar fi rezultatul cu `(>= p)`. Aici elementele egale cu `p` nu ajung în niciuna dintre cele două liste."
+   },
+   {
+    "id": "b",
+    "text": "`[3,2,1]`",
+    "correct": false,
+    "explanation": "Elementele mai mici sunt puse înaintea lui `p`, deci ordinea este crescătoare."
+   },
+   {
+    "id": "c",
+    "text": "`[1,2,3]`",
+    "correct": true,
+    "explanation": "Corect. Copiile lui `p` din `xs` nu trec de niciun filtru, deci fiecare valoare rămâne o singură dată."
+   },
+   {
+    "id": "d",
+    "text": "`[1,2,1,3]`",
+    "correct": false,
+    "explanation": "`mici` este la rândul ei sortată, iar acolo a doua valoare 1 se pierde și ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C01",
+    "page": 25
+   },
+   {
+    "source": "C03",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c05-0040",
+  "subject": "pf",
+  "chapter": "05",
+  "topic": "map",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "La X și 0, o tablă este un `String`, iar `step :: Char -> String -> [String]` întoarce toate tablele obținute dintr-o tablă printr-o mutare a jucătorului dat. Ai mai multe table, `cs :: [String]`, și vrei tablele obținute din **oricare** dintre ele printr-o mutare a lui `p`, ca `[String]`. Ce expresie folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`map (step p) cs`",
+    "correct": false,
+    "explanation": "Pentru fiecare tablă iese o listă de table, deci rezultatul are tipul `[[String]]`, nu `[String]`."
+   },
+   {
+    "id": "b",
+    "text": "`concat (map (step p) cs)`",
+    "correct": true,
+    "explanation": "Corect. `map` dă câte o listă de table pentru fiecare element din `cs`, iar `concat` le unește."
+   },
+   {
+    "id": "c",
+    "text": "`step p (concat cs)`",
+    "correct": false,
+    "explanation": "Tipul se potrivește, dar `concat cs` lipește toate tablele într-una singură, mai lungă."
+   },
+   {
+    "id": "d",
+    "text": "`concat (map step p cs)`",
+    "correct": false,
+    "explanation": "`map` primește o funcție și o listă. Aplicarea parțială trebuie pusă în paranteze: `(step p)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c05-0041",
+  "subject": "pf",
+  "chapter": "05",
+  "topic": "filter",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Din `\"a2c3\"` vrei cifrele ca numere, `[2,3]`. De ce este respinsă expresia `filter isDigit (map digitToInt \"a2c3\")`? Funcțiile `isDigit` și `digitToInt` sunt din `Data.Char`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`isDigit` cere un `Char`, dar primește un `Int`",
+    "correct": true,
+    "explanation": "Corect. După `map digitToInt` elementele sunt numere. Se filtrează întâi: `map digitToInt (filter isDigit \"a2c3\")`."
+   },
+   {
+    "id": "b",
+    "text": "`map` nu poate schimba tipul elementelor listei",
+    "correct": false,
+    "explanation": "Tocmai `map` îl poate schimba: aici `[Char]` devine `[Int]`. `filter` este cel care îl păstrează."
+   },
+   {
+    "id": "c",
+    "text": "`digitToInt` nu este definită pentru `'c'`",
+    "correct": false,
+    "explanation": "`'c'` este acceptat, ca cifră hexazecimală. Oricum, o valoare nepotrivită ar da excepție la rulare, nu respingere la compilare."
+   },
+   {
+    "id": "d",
+    "text": "`filter` nu se poate aplica pe rezultatul lui `map`",
+    "correct": false,
+    "explanation": "Se poate, dacă predicatul acceptă tipul elementelor: `filter even (map digitToInt \"23\")` este corect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 32
+   },
+   {
+    "source": "C03",
+    "page": 30
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c05-0042",
+  "subject": "pf",
+  "chapter": "05",
+  "topic": "filter",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Fie `xs` o listă finită de numere întregi. Când are valoarea `True` expresia `length (filter even xs) == length xs`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Când `xs` are un număr par de elemente",
+    "correct": false,
+    "explanation": "Predicatul `even` se aplică elementelor, nu lungimii listei."
+   },
+   {
+    "id": "b",
+    "text": "Când cel puțin un element din `xs` este par",
+    "correct": false,
+    "explanation": "Pentru asta ar ajunge ca lista filtrată să fie nevidă. Aici trebuie să aibă aceeași lungime ca `xs`."
+   },
+   {
+    "id": "c",
+    "text": "Când jumătate dintre elementele lui `xs` sunt pare",
+    "correct": false,
+    "explanation": "Expresia compară elementele păstrate cu toate elementele, nu cu cele eliminate."
+   },
+   {
+    "id": "d",
+    "text": "Când toate elementele din `xs` sunt pare",
+    "correct": true,
+    "explanation": "Corect. Lungimile sunt egale doar dacă `filter` nu elimină nimic. Pe lista vidă rezultatul este tot `True`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c05-0043",
+  "subject": "pf",
+  "chapter": "05",
+  "topic": "map",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `map (filter even) [[1,3],[2,5],[7]]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[[2]]`",
+    "correct": false,
+    "explanation": "`filter` lucrează în interiorul fiecărei liste. Listele rămase goale nu sunt eliminate de `map`."
+   },
+   {
+    "id": "b",
+    "text": "`[[],[2],[]]`",
+    "correct": true,
+    "explanation": "Corect. `map` păstrează numărul de elemente, deci fiecare listă rămâne, chiar dacă devine vidă."
+   },
+   {
+    "id": "c",
+    "text": "`[2]`",
+    "correct": false,
+    "explanation": "`map` nu lipește listele între ele. Pentru asta ar mai trebui `concat`."
+   },
+   {
+    "id": "d",
+    "text": "`[[False,False],[True,False],[False]]`",
+    "correct": false,
+    "explanation": "Acesta este rezultatul pentru `map (map even)`. `filter` întoarce elemente, nu valori `Bool`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 4
+   },
+   {
+    "source": "C03",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c05-0044",
+  "subject": "pf",
+  "chapter": "05",
+  "topic": "map",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la evaluarea `take 3 (map (^2) [1..])`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu se termină, fiindcă `map` parcurge toată lista",
+    "correct": false,
+    "explanation": "`map` produce elementele pe rând, la cerere. `take` cere doar trei."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatul este `[1,2,3]`",
+    "correct": false,
+    "explanation": "`take` ia primele elemente din lista deja transformată, deci ele sunt ridicate la pătrat."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul este `[1,4,9]`",
+    "correct": true,
+    "explanation": "Corect. Se calculează doar primele trei pătrate, restul listei rămâne neevaluat."
+   },
+   {
+    "id": "d",
+    "text": "Rezultatul este `[2,4,8]`",
+    "correct": false,
+    "explanation": "`(^2)` ridică argumentul la puterea a doua. Puterile lui 2 s-ar obține cu `(2^)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 19
+   },
+   {
+    "source": "C02",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

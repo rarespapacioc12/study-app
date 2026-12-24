@@ -913,7 +913,7 @@
    }
   ],
   "verification": {
-   "blind": false,
+   "blind": true,
    "executed": true
   }
  },
@@ -963,7 +963,7 @@
    }
   ],
   "verification": {
-   "blind": false,
+   "blind": true,
    "executed": true
   }
  },
@@ -1209,7 +1209,7 @@
    }
   ],
   "verification": {
-   "blind": false,
+   "blind": true,
    "executed": true
   }
  },
@@ -1255,7 +1255,7 @@
    }
   ],
   "verification": {
-   "blind": false,
+   "blind": true,
    "executed": true
   }
  },
@@ -2066,6 +2066,436 @@
    {
     "source": "C04",
     "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0044",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei suma și numărul de elemente ale listei `xs`, ca pereche `(suma, numar)`, dintr-o singură parcurgere. De exemplu, din `[4,5,9]` să rezulte `(18,3)`. Care expresie este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`foldr (\\x (s, n) -> (s + 1, n + x)) (0, 0) xs`",
+    "correct": false,
+    "explanation": "Componentele sunt inversate: prima ar număra, iar a doua ar aduna."
+   },
+   {
+    "id": "b",
+    "text": "`foldr (\\x (s, n) -> (s + x, n + 1)) (0, 0) xs`",
+    "correct": true,
+    "explanation": "Corect. Rezultatul pentru rest este o pereche: la sumă se adaugă elementul, iar la număr se adaugă 1."
+   },
+   {
+    "id": "c",
+    "text": "`foldr (\\x (s, n) -> (s + x, n + 1)) (0, 1) xs`",
+    "correct": false,
+    "explanation": "Numărarea pornește de la 1, deci rezultatul are un element în plus."
+   },
+   {
+    "id": "d",
+    "text": "`foldr (\\(s, n) x -> (s + x, n + 1)) (0, 0) xs`",
+    "correct": false,
+    "explanation": "Este ordinea parametrilor de la `foldl`. La `foldr`, elementul vine primul, iar acumulatorul al doilea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C04",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0045",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția ar trebui să insereze `x` într-o listă ordonată crescător. Ce valoare are de fapt `ins 2 [1,3,4]`?\n\n```haskell\nins :: Int -> [Int] -> [Int]\nins x ys = foldr (\\y r -> if x <= y then x : y : r else y : r) [] ys\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[1,2,3,4]`",
+    "correct": false,
+    "explanation": "Este rezultatul dorit. Dar condiția `x <= y` este verificată pentru fiecare element, nu doar pentru primul mai mare."
+   },
+   {
+    "id": "b",
+    "text": "`[2,1,3,4]`",
+    "correct": false,
+    "explanation": "Pentru elementul 1 condiția `2 <= 1` este falsă, deci 2 nu ajunge în fața lui."
+   },
+   {
+    "id": "c",
+    "text": "`[1,3,4]`",
+    "correct": false,
+    "explanation": "Condiția este adevărată pentru 3 și pentru 4, deci `x` este adăugat."
+   },
+   {
+    "id": "d",
+    "text": "`[1,2,3,2,4]`",
+    "correct": true,
+    "explanation": "Corect. `foldr` aplică funcția la fiecare element, iar `2 <= y` este adevărat și pentru 3, și pentru 4, deci 2 apare de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C04",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0046",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`ins` pune un număr la locul lui într-o listă ordonată crescător. Ce calculează `foldr ins [] xs`, pentru o listă finită `xs`?\n\n```haskell\nins :: Int -> [Int] -> [Int]\nins x [] = [x]\nins x (y:ys)\n  | x <= y    = x : y : ys\n  | otherwise = y : ins x ys\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lista `xs` ordonată crescător",
+    "correct": true,
+    "explanation": "Corect. Se pornește de la `[]`, iar fiecare element este inserat într-un rest deja ordonat."
+   },
+   {
+    "id": "b",
+    "text": "Lista `xs` ordonată descrescător",
+    "correct": false,
+    "explanation": "`foldr` ia elementele de la dreapta, dar asta nu schimbă ordinea: `ins` pune mereu numărul mai mic în față."
+   },
+   {
+    "id": "c",
+    "text": "Lista `xs` în ordine inversă",
+    "correct": false,
+    "explanation": "Asta s-ar obține dacă elementul ar fi pus mereu la sfârșit. `ins` alege locul după valoare."
+   },
+   {
+    "id": "d",
+    "text": "Lista `xs` neschimbată",
+    "correct": false,
+    "explanation": "Asta face `foldr (:) [] xs`, care pune elementul mereu în față, fără să compare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C04",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0047",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția ar trebui să dea elementele comune ale celor două liste. Ce întoarce de fapt `inter [1,2,3] [2,3]`?\n\n```haskell\ninter :: [Int] -> [Int] -> [Int]\ninter xs ys = foldr (\\x r -> if x `elem` r then x : r else r) [] xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[2,3]`",
+    "correct": false,
+    "explanation": "Este rezultatul dorit, care s-ar obține dacă s-ar căuta `x` în `ys`, nu în `r`."
+   },
+   {
+    "id": "b",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. `x` este căutat în rezultatul parțial `r`. Acesta pornește de la `[]`, deci condiția nu este niciodată adevărată și nu se adaugă nimic."
+   },
+   {
+    "id": "c",
+    "text": "`[1,2,3]`",
+    "correct": false,
+    "explanation": "Ar însemna că fiecare element trece testul. Dar niciunul nu se află într-un rezultat încă gol."
+   },
+   {
+    "id": "d",
+    "text": "`[1]`",
+    "correct": false,
+    "explanation": "Ar fi diferența celor două liste, dar `ys` nici nu este folosită în definiție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0048",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`peste x l` dă toate listele obținute punând `x` pe câte o poziție din `l`. Funcția `perm` ar trebui să dea toate permutările, dar întoarce mereu `[]`. Ce trebuie schimbat?\n\n```haskell\npeste :: Int -> [Int] -> [[Int]]\npeste x []     = [[x]]\npeste x (y:ys) = (x : y : ys) : map (y :) (peste x ys)\n\nperm :: [Int] -> [[Int]]\nperm xs = foldr (\\x r -> concat (map (peste x) r)) [] xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Valoarea inițială trebuie să fie `[[]]`",
+    "correct": true,
+    "explanation": "Corect. Lista vidă are o permutare, pe ea însăși. Cu `[]`, `map` nu are pe ce să aplice `peste x`, deci rezultatul rămâne gol la fiecare pas."
+   },
+   {
+    "id": "b",
+    "text": "`foldr` trebuie înlocuit cu `foldl`",
+    "correct": false,
+    "explanation": "Orice parcurgere care pornește de la „nicio permutare” rămâne goală. În plus, parametrii funcției ar fi în ordinea greșită."
+   },
+   {
+    "id": "c",
+    "text": "`concat` trebuie eliminat",
+    "correct": false,
+    "explanation": "`map (peste x) r` dă o listă de liste de permutări, deci fără `concat` tipurile nu se mai potrivesc."
+   },
+   {
+    "id": "d",
+    "text": "`peste x []` trebuie să fie `[]`",
+    "correct": false,
+    "explanation": "Ecuația este corectă: `x` se poate pune într-un singur fel în lista vidă. Cu `[]` s-ar pierde poziția de la sfârșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   },
+   {
+    "source": "C04",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0049",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldl",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția ar trebui să verifice dacă toate elementele satisfac `p`. Pentru care apel dă un rezultat greșit?\n\n```haskell\ntoate :: (Int -> Bool) -> [Int] -> Bool\ntoate p xs = foldl (\\r x -> p x) True xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`toate even [2,4]`",
+    "correct": false,
+    "explanation": "Ultimul element este par, deci rezultatul este `True`, adică cel corect."
+   },
+   {
+    "id": "b",
+    "text": "`toate even []`",
+    "correct": false,
+    "explanation": "Pentru lista vidă rezultatul este valoarea inițială, `True`, adică cel corect."
+   },
+   {
+    "id": "c",
+    "text": "`toate even [1,2]`",
+    "correct": true,
+    "explanation": "Corect. Funcția ignoră acumulatorul `r`, deci contează doar ultimul element. Dă `True`, deși 1 este impar."
+   },
+   {
+    "id": "d",
+    "text": "`toate even [2,1]`",
+    "correct": false,
+    "explanation": "Ultimul element este impar, deci rezultatul este `False`, adică cel corect. Greșeala există, dar aici nu se vede."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C04",
+    "page": 18
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0050",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\nfoldr (\\x r -> show x ++ \",\" ++ r) \"\" [1,2,3]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`\"1,2,3\"`",
+    "correct": false,
+    "explanation": "Virgula este adăugată după fiecare element, deci și după ultimul."
+   },
+   {
+    "id": "b",
+    "text": "`\",1,2,3\"`",
+    "correct": false,
+    "explanation": "Virgula este pusă după `show x`, nu înaintea lui."
+   },
+   {
+    "id": "c",
+    "text": "`\"3,2,1,\"`",
+    "correct": false,
+    "explanation": "Elementul curent este pus în fața rezultatului pentru rest, deci ordinea din listă se păstrează."
+   },
+   {
+    "id": "d",
+    "text": "`\"1,2,3,\"`",
+    "correct": true,
+    "explanation": "Corect. Se desfășoară în `\"1,\" ++ (\"2,\" ++ (\"3,\" ++ \"\"))`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C04",
+    "page": 8
+   },
+   {
+    "source": "C04",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0051",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care signatură este corectă pentru `f`, dacă o folosim pe liste?\n\n```haskell\nf xs = foldr (\\x r -> length x + r) 0 xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`f :: [a] -> Int`",
+    "correct": false,
+    "explanation": "Elementul `x` este dat lui `length`, deci nu poate fi de orice tip, ci trebuie să fie o listă."
+   },
+   {
+    "id": "b",
+    "text": "`f :: [[a]] -> Int`",
+    "correct": true,
+    "explanation": "Corect. Fiecare `x` este o listă, deci `xs` este o listă de liste. Rezultatul are tipul valorii inițiale și al sumei, `Int`."
+   },
+   {
+    "id": "c",
+    "text": "`f :: [[a]] -> [Int]`",
+    "correct": false,
+    "explanation": "Lungimile sunt adunate într-un singur număr. O listă de lungimi ar da `map length xs`."
+   },
+   {
+    "id": "d",
+    "text": "`f :: [Int] -> Int`",
+    "correct": false,
+    "explanation": "`Int` este tipul rezultatului `r`, nu al elementelor. `length` nu se poate aplica unui `Int`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C04",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c06-0052",
+  "subject": "pf",
+  "chapter": "06",
+  "topic": "foldr",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `foldr (\\c r -> c + 10 * r) 0 [2,3,4]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "432",
+    "correct": true,
+    "explanation": "Corect. Se calculează `2 + 10 * (3 + 10 * (4 + 10 * 0))`, deci prima cifră ajunge la unități."
+   },
+   {
+    "id": "b",
+    "text": "234",
+    "correct": false,
+    "explanation": "Acest număr se obține cu `foldl (\\r c -> 10 * r + c) 0`. La `foldr`, ultima cifră este înmulțită de cele mai multe ori cu 10."
+   },
+   {
+    "id": "c",
+    "text": "90",
+    "correct": false,
+    "explanation": "Ar însemna că se adună cifrele și suma se înmulțește o dată cu 10. Dar înmulțirea se face la fiecare pas."
+   },
+   {
+    "id": "d",
+    "text": "4320",
+    "correct": false,
+    "explanation": "Ultima cifră se adună la `10 * 0`, deci nu apare încă un zero la sfârșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C04",
+    "page": 8
+   },
+   {
+    "source": "L5",
+    "page": 2
    }
   ],
   "verification": {

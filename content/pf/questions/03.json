@@ -1075,7 +1075,7 @@
    }
   ],
   "verification": {
-   "blind": false,
+   "blind": true,
    "executed": true
   }
  },
@@ -2476,6 +2476,528 @@
    {
     "source": "C02",
     "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0051",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "selectie",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Expresia calculează produsul cifrelor dintr-un șir. Ce se întâmplă când șirul nu conține nicio cifră? Funcțiile `isDigit` și `digitToInt` sunt importate din `Data.Char`.\n\n```haskell\nproduct [digitToInt c | c <- \"fara cifre\", isDigit c]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul este 0",
+    "correct": false,
+    "explanation": "0 este suma listei vide. Produsul pornește de la 1, altfel orice produs ar ieși 0."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatul este 1",
+    "correct": true,
+    "explanation": "Corect. Filtrul elimină toate caracterele, iar produsul listei vide este 1."
+   },
+   {
+    "id": "c",
+    "text": "Excepție: `digitToInt` nu acceptă litere",
+    "correct": false,
+    "explanation": "Filtrul `isDigit c` elimină literele, deci `digitToInt` nu ajunge să fie aplicată pe ele."
+   },
+   {
+    "id": "d",
+    "text": "Excepție: lista este vidă",
+    "correct": false,
+    "explanation": "`product` este definit și pe lista vidă, spre deosebire de `head`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0052",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "selectie",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\nlength [c | s <- [\"civic\",\"palton\",\"sos\"], s == reverse s, c <- s, c `elem` \"aeiou\"]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "Atâtea vocale sunt în toate cele trei șiruri. Filtrul `s == reverse s` elimină însă `\"palton\"`."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Atâtea palindromuri sunt. Lista conține însă câte un element pentru fiecare vocală `c`, nu pentru fiecare șir."
+   },
+   {
+    "id": "c",
+    "text": "8",
+    "correct": false,
+    "explanation": "Atâtea litere au cele două palindromuri. Ultimul filtru păstrează doar vocalele."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Palindromurile sunt `\"civic\"`, cu două vocale, și `\"sos\"`, cu una."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   },
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0053",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "selectie",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Vrei elementele listei `l` aflate în intervalul închis dintre `a` și `b`, în ordinea din `l` și cu tot cu repetiții. Pentru `a = 5`, `b = 10` și `l = [8,3,5,8]`, rezultatul este `[8,5,8]`. Ce expresie folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[x | x <- l, a <= x, x <= b]`",
+    "correct": true,
+    "explanation": "Corect. Se parcurge `l`, iar cele două filtre trebuie să fie adevărate împreună."
+   },
+   {
+    "id": "b",
+    "text": "`[x | x <- l, a <= x <= b]`",
+    "correct": false,
+    "explanation": "Comparațiile nu se pot înlănțui ca în matematică: `<=` nu are asociere, deci expresia este respinsă."
+   },
+   {
+    "id": "c",
+    "text": "``[x | x <- [a..b], x `elem` l]``",
+    "correct": false,
+    "explanation": "Se parcurge intervalul, nu lista: rezultatul iese crescător și fără repetiții, aici `[5,8]`."
+   },
+   {
+    "id": "d",
+    "text": "`[x | x <- l, x <- [a..b]]`",
+    "correct": false,
+    "explanation": "Al doilea `x` îl ascunde pe primul. Rezultatul repetă tot intervalul pentru fiecare element din `l`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0054",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "liste",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția ar trebui să întoarcă toate combinările de `k` elemente dintr-o listă, dar un caz de bază este greșit. Ce valoare are de fapt `comb 2 [1,2,3]`?\n\n```haskell\ncomb :: Int -> [a] -> [[a]]\ncomb 0 _      = []\ncomb _ []     = []\ncomb k (x:xs) = [x : c | c <- comb (k-1) xs] ++ comb k xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[[1,2],[1,3],[2,3]]`",
+    "correct": false,
+    "explanation": "Acesta ar fi rezultatul cu primul caz corect, `comb 0 _ = [[]]`: există o singură alegere de zero elemente."
+   },
+   {
+    "id": "b",
+    "text": "`[[1],[1],[2]]`",
+    "correct": false,
+    "explanation": "Ar însemna că pasul cu `k = 1` produce ceva. Și el selectează din `comb 0 _`, care este vidă."
+   },
+   {
+    "id": "c",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. Dacă `comb 0 _` este vidă, `c` nu are de unde lua valori, deci nu se construiește nicio combinare."
+   },
+   {
+    "id": "d",
+    "text": "`[[],[],[]]`",
+    "correct": false,
+    "explanation": "Listele vide ar trebui să fie elemente ale rezultatului, dar niciun caz nu produce vreun element."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0055",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "selectie",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția construiește aranjamentele de `k` elemente. Ce valoare are `ar 2 [1,1,2]`, pentru o listă cu un element repetat?\n\n```haskell\nar :: Int -> [Int] -> [[Int]]\nar 0 _  = [[]]\nar k xs = [x : p | x <- xs, p <- ar (k-1) [y | y <- xs, y /= x]]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[[1,2],[2,1]]`",
+    "correct": false,
+    "explanation": "Primul generator trece prin ambele valori 1, deci fiecare aranjament apare de două ori."
+   },
+   {
+    "id": "b",
+    "text": "`[[1,2],[1,2],[2,1],[2,1]]`",
+    "correct": true,
+    "explanation": "Corect. Filtrul `y /= x` elimină **ambele** valori 1, deci `[1,1]` nu apare. Generatorii trec însă prin fiecare 1 separat."
+   },
+   {
+    "id": "c",
+    "text": "`[[1,1],[1,2],[1,1],[1,2],[2,1],[2,1]]`",
+    "correct": false,
+    "explanation": "Așa ar fi dacă s-ar elimina doar o apariție a lui `x`. Filtrul le elimină pe toate cele egale cu `x`."
+   },
+   {
+    "id": "d",
+    "text": "`[[1,1],[1,2],[2,1],[2,2]]`",
+    "correct": false,
+    "explanation": "`x` este eliminat înainte de pasul următor, deci nu poate apărea de două ori în același aranjament."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0056",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "selectie",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În stânga lui `<-` poate sta și un șablon. Ce se întâmplă la evaluarea expresiei?\n\n```haskell\n[x | (x:_) <- [\"ab\",\"\",\"cd\"]]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Excepție, fiindcă `\"\"` nu are prim element",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla cu `head s`. Într-un generator, elementele care nu se potrivesc cu șablonul sunt sărite."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatul este `\"a\"`",
+    "correct": false,
+    "explanation": "Parcurgerea nu se oprește la prima nepotrivire, ci continuă cu următorul element."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul este `[\"a\",\"c\"]`",
+    "correct": false,
+    "explanation": "În `(x:_)`, `x` este un element al șirului, deci un `Char`. Lista de caractere se afișează ca șir."
+   },
+   {
+    "id": "d",
+    "text": "Rezultatul este `\"ac\"`",
+    "correct": true,
+    "explanation": "Corect. `\"\"` nu se potrivește cu `(x:_)` și este sărit, iar din celelalte se ia primul caracter."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0057",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "selectie",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Expresia adună lungimile șirurilor care încep cu `'A'`. Pentru care listă `xs` evaluarea ei aruncă excepție?\n\n```haskell\nsum [length s | s <- xs, head s == 'A']\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[\"Ana\", \"\", \"Ion\"]`",
+    "correct": true,
+    "explanation": "Corect. Filtrul calculează `head \"\"` pentru al doilea șir, iar `head` nu este definit pe lista vidă."
+   },
+   {
+    "id": "b",
+    "text": "`[]`",
+    "correct": false,
+    "explanation": "Nu există niciun `s` de verificat, deci `head` nu se aplică. Suma listei vide este 0."
+   },
+   {
+    "id": "c",
+    "text": "`[\"ion\", \"dan\"]`",
+    "correct": false,
+    "explanation": "Niciun șir nu trece de filtru, deci se adună o listă vidă și rezultatul este 0."
+   },
+   {
+    "id": "d",
+    "text": "`[\"A\", \"B\"]`",
+    "correct": false,
+    "explanation": "Un șir cu un singur caracter are prim element, deci `head` funcționează. Rezultatul este 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   },
+   {
+    "source": "C02",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0058",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "liste",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția ar trebui să întoarcă pozițiile elementelor impare, numărate de la 0. Ce valoare are de fapt `poz [0,1,-3,8]`?\n\n```haskell\npoz :: [Int] -> [Int]\npoz l = go 0 l\n  where go _ [] = []\n        go i (x:xs)\n          | odd x     = i : go (i + 1) xs\n          | otherwise = go i xs\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[1,2]`",
+    "correct": false,
+    "explanation": "Acestea sunt pozițiile corecte. S-ar obține dacă și ramura `otherwise` ar avansa cu `go (i + 1) xs`."
+   },
+   {
+    "id": "b",
+    "text": "`[1,-3]`",
+    "correct": false,
+    "explanation": "Acestea sunt elementele impare. Funcția pune în rezultat contorul `i`, nu elementul `x`."
+   },
+   {
+    "id": "c",
+    "text": "`[0,1]`",
+    "correct": true,
+    "explanation": "Corect. La elementele pare, `i` nu crește. Contorul numără deci doar elementele impare găsite până atunci."
+   },
+   {
+    "id": "d",
+    "text": "`[0,0]`",
+    "correct": false,
+    "explanation": "La fiecare element impar contorul crește, deci al doilea primește 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0059",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "selectie",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are ``[x | x <- \"Ion si Ana\", x `elem` ['A'..'Z']]``?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[\"I\",\"A\"]`",
+    "correct": false,
+    "explanation": "`x` parcurge caracterele șirului, deci rezultatul este o listă de `Char`, nu o listă de șiruri."
+   },
+   {
+    "id": "b",
+    "text": "`\"IA\"`",
+    "correct": true,
+    "explanation": "Corect. Se păstrează doar literele mari. O listă de caractere se afișează ca șir."
+   },
+   {
+    "id": "c",
+    "text": "`[\"Ion\",\"Ana\"]`",
+    "correct": false,
+    "explanation": "Generatorul ia câte un caracter, nu câte un cuvânt."
+   },
+   {
+    "id": "d",
+    "text": "`\"on si na\"`",
+    "correct": false,
+    "explanation": "Filtrul păstrează elementele care îndeplinesc condiția, deci rămân literele mari, nu celelalte caractere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0060",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "operatori",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la evaluarea expresiei `\"ab\" ++ [\"cd\",\"ef\"] !! 1`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul este `'b'`",
+    "correct": false,
+    "explanation": "Ar însemna că `++` se aplică întâi. Atunci expresia ar fi greșită ca tip: s-ar lipi un șir cu o listă de șiruri."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatul este `\"abcd\"`",
+    "correct": false,
+    "explanation": "Indexarea cu `!!` începe de la 0, deci poziția 1 este `\"ef\"`."
+   },
+   {
+    "id": "c",
+    "text": "Eroare de tip: `++` lipește un șir cu o listă de șiruri",
+    "correct": false,
+    "explanation": "Așa ar fi pentru `(\"ab\" ++ [\"cd\",\"ef\"]) !! 1`. Fără paranteze, `!!` se aplică primul."
+   },
+   {
+    "id": "d",
+    "text": "Rezultatul este `\"abef\"`",
+    "correct": true,
+    "explanation": "Corect. `!!` leagă mai tare decât `++`, deci întâi se alege `\"ef\"`, apoi se lipesc două șiruri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C02",
+    "page": 37
+   },
+   {
+    "source": "C02",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c03-0061",
+  "subject": "pf",
+  "chapter": "03",
+  "topic": "lazy",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la evaluarea `take 3 [1,1..]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul este `[1,1,1]`",
+    "correct": true,
+    "explanation": "Corect. Pasul este 0, deci lista repetă 1 la infinit, iar `take` cere doar trei elemente."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatul este `[1,1,2]`",
+    "correct": false,
+    "explanation": "Pasul este diferența dintre primele două elemente, adică 0. Valoarea nu crește."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul este `[1,1]`",
+    "correct": false,
+    "explanation": "Lista nu se termină după elementele scrise: `..` o continuă cu același pas."
+   },
+   {
+    "id": "d",
+    "text": "Nu se termină, fiindcă lista este infinită",
+    "correct": false,
+    "explanation": "Evaluarea este lazy: se construiesc doar elementele cerute de `take`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C02",
+    "page": 30
    }
   ],
   "verification": {

@@ -1804,5 +1804,309 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c14-0038",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Vrei o funcție care execută un calcul `Writer` și păstrează doar jurnalul. Ce scrii în locul semnelor `???`?\n\n```haskell\nnewtype Writer log a = Writer { runWriter :: (a, log) }\n\njurnal :: Writer String a -> String\njurnal = ???\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`runWriter . snd`",
+    "correct": false,
+    "explanation": "Ordinea este inversă: `snd` ar primi o valoare `Writer`, care nu este o pereche."
+   },
+   {
+    "id": "b",
+    "text": "`fst . runWriter`",
+    "correct": false,
+    "explanation": "Prima componentă a perechii este rezultatul de tip `a`, nu jurnalul."
+   },
+   {
+    "id": "c",
+    "text": "`snd . runWriter`",
+    "correct": true,
+    "explanation": "Corect. `runWriter` scoate perechea `(rezultat, jurnal)`, apoi `snd` ia jurnalul."
+   },
+   {
+    "id": "d",
+    "text": "`snd`",
+    "correct": false,
+    "explanation": "O valoare `Writer` conține o pereche, dar nu este ea însăși o pereche. Trebuie despachetată cu `runWriter`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   },
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0039",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "writer-reader",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `runWriter (inc 5 >> inc 5)`?\n\n```haskell\ninc :: Int -> Writer String Int\ninc x = do\n  tell (show x ++ \";\")\n  return (x + 1)\n```\n\n`Writer` și `tell` sunt cele obișnuite, cu `newtype Writer log a = Writer { runWriter :: (a, log) }`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(6,\"5;5;\")`",
+    "correct": true,
+    "explanation": "Corect. `>>` ignoră rezultatul primului calcul, dar îi păstrează jurnalul. Al doilea `inc 5` pornește tot de la 5."
+   },
+   {
+    "id": "b",
+    "text": "`(7,\"5;6;\")`",
+    "correct": false,
+    "explanation": "Așa ar fi `inc 5 >>= inc`, unde rezultatul 6 ajunge la al doilea calcul."
+   },
+   {
+    "id": "c",
+    "text": "`(6,\"5;\")`",
+    "correct": false,
+    "explanation": "`>>` ignoră doar rezultatul primului calcul, nu și mesajul scris de el."
+   },
+   {
+    "id": "d",
+    "text": "`(7,\"5;5;\")`",
+    "correct": false,
+    "explanation": "Rezultatele nu se adună de la un calcul la altul: `Writer` nu ține o stare, iar `inc 5` întoarce mereu 6."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   },
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0040",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```haskell\ndo a <- [1..5]\n   b <- [a..5]\n   c <- [b..5]\n   if a * a + b * b == c * c then return (a, b, c) else []\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[(3,4,5),(4,3,5)]`",
+    "correct": false,
+    "explanation": "`b` pornește de la `a`, deci pentru `a = 4` nu se mai încearcă `b = 3`."
+   },
+   {
+    "id": "b",
+    "text": "`[(3,4,5)]`",
+    "correct": true,
+    "explanation": "Corect. Se încearcă toate tripletele cu `a <= b <= c`, iar cele nepotrivite dau `[]`, care dispare la concatenare."
+   },
+   {
+    "id": "c",
+    "text": "`(3,4,5)`",
+    "correct": false,
+    "explanation": "Blocul este în monada listă, deci rezultatul este o listă, chiar dacă are o singură soluție."
+   },
+   {
+    "id": "d",
+    "text": "`[]`",
+    "correct": false,
+    "explanation": "O încercare nereușită dă `[]` doar pentru acel triplet. Nu oprește căutarea, cum ar face `Nothing` în `Maybe`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   },
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0041",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care expresie poate înlocui tot blocul `do`, fără să schimbe rezultatul?\n\n```haskell\nradical :: Float -> Maybe Float\n\nsol :: Float -> Float -> Float -> Maybe Float\nsol a b c = do\n  r <- radical (b * b - 4 * a * c)\n  return ((negate b + r) / (2 * a))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(\\r -> (negate b + r) / (2 * a)) $ radical (b * b - 4 * a * c)`",
+    "correct": false,
+    "explanation": "`$` este aplicare obișnuită: `r` ar fi `Maybe Float`, dar formula cere un `Float`."
+   },
+   {
+    "id": "b",
+    "text": "`radical (b * b - 4 * a * c) >>= \\r -> (negate b + r) / (2 * a)`",
+    "correct": false,
+    "explanation": "Funcția de după `>>=` trebuie să întoarcă `Maybe Float`. Lipsește `return`."
+   },
+   {
+    "id": "c",
+    "text": "`return ((negate b + radical (b * b - 4 * a * c)) / (2 * a))`",
+    "correct": false,
+    "explanation": "`radical …` are tipul `Maybe Float`, deci nu se poate aduna cu `negate b`."
+   },
+   {
+    "id": "d",
+    "text": "`(\\r -> (negate b + r) / (2 * a)) <$> radical (b * b - 4 * a * c)`",
+    "correct": true,
+    "explanation": "Corect. Formula este o funcție pură aplicată pe valoarea din `Maybe`, iar `<$>` lasă `Nothing` neschimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   },
+   {
+    "source": "C09",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0042",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`radical x` întoarce `Just (sqrt x)` pentru `x >= 0`, altfel `Nothing`. Ce valoare are `(solEq2All 0 0 3, solEq2All 0 2 4)`?\n\n```haskell\nsolEq2All :: Float -> Float -> Float -> Maybe [Float]\nsolEq2All 0 0 0 = return [0]\nsolEq2All 0 0 c = Nothing\nsolEq2All 0 b c = return [negate c / b]\nsolEq2All a b c = do\n  rDelta <- radical (b * b - 4 * a * c)\n  let s1 = (negate b + rDelta) / (2 * a)\n  let s2 = (negate b - rDelta) / (2 * a)\n  return [s1, s2]\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(Just [], Just [-2.0])`",
+    "correct": false,
+    "explanation": "Lipsa soluției este dată aici de `Nothing`, prin a doua ecuație, nu de o listă vidă."
+   },
+   {
+    "id": "b",
+    "text": "`(Just [0.0], Just [-2.0])`",
+    "correct": false,
+    "explanation": "Prima ecuație se potrivește doar când și `c` este 0. Aici `c` este 3."
+   },
+   {
+    "id": "c",
+    "text": "`(Nothing, Just [-2.0])`",
+    "correct": true,
+    "explanation": "Corect. Primul apel se potrivește cu a doua ecuație, iar al doilea cu a treia: `-4 / 2`, o singură soluție."
+   },
+   {
+    "id": "d",
+    "text": "`(Nothing, Just [-2.0,-2.0])`",
+    "correct": false,
+    "explanation": "Două soluții se calculează doar în ultima ecuație, pentru `a` nenul. La `a = 0` lista are un singur element."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c14-0043",
+  "subject": "pf",
+  "chapter": "14",
+  "topic": "monade-date",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc `do` verifică pe rând câmpurile unui formular. Vrei ca toate verificările să se facă și la final să ai **toate** mesajele de eroare, nu doar primul. Ce monadă alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Either [String]`, pentru că lista din `Left` crește la fiecare eroare",
+    "correct": false,
+    "explanation": "La primul `Left`, `>>=` se oprește, deci restul verificărilor nu se mai fac și lista nu mai crește."
+   },
+   {
+    "id": "b",
+    "text": "`Maybe`, pentru că fiecare problemă produce un `Nothing`",
+    "correct": false,
+    "explanation": "Primul `Nothing` oprește calculul și nici nu poartă vreun mesaj."
+   },
+   {
+    "id": "c",
+    "text": "`Reader [String]`, pentru că toate verificările văd aceeași listă",
+    "correct": false,
+    "explanation": "Mediul din `Reader` se poate doar citi, deci verificările nu pot adăuga mesaje."
+   },
+   {
+    "id": "d",
+    "text": "`Writer [String]`, pentru că mesajele se adună fără să oprească blocul",
+    "correct": true,
+    "explanation": "Corect. Fiecare `tell` adaugă la jurnal, iar calculul continuă cu linia următoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 16
+   },
+   {
+    "source": "C10",
+    "page": 20
+   },
+   {
+    "source": "C09",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]

@@ -1684,5 +1684,335 @@
    "blind": true,
    "executed": true
   }
+ },
+ {
+  "id": "pf-c04-0036",
+  "subject": "pf",
+  "chapter": "04",
+  "topic": "compunere",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Vrei `f :: Int -> Int -> Int` astfel încât `f x y` să fie `negate (x + y)`, unde `negate` schimbă semnul unui număr. Care definiție este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`f = negate . (+)`",
+    "correct": false,
+    "explanation": "`(+)` primește primul număr și întoarce o funcție. Compunerea ar da lui `negate` acea funcție, nu suma."
+   },
+   {
+    "id": "b",
+    "text": "`f x = negate . (x +)`",
+    "correct": true,
+    "explanation": "Corect. `(x +)` așteaptă un singur număr, `y`, și întoarce suma, pe care o preia `negate`."
+   },
+   {
+    "id": "c",
+    "text": "`f x y = negate . x + y`",
+    "correct": false,
+    "explanation": "`.` leagă mai strâns decât `+`, deci s-ar compune `negate` cu numărul `x`, care nu este funcție."
+   },
+   {
+    "id": "d",
+    "text": "`f x = negate (x +)`",
+    "correct": false,
+    "explanation": "Aici `negate` este aplicată direct funcției `(x +)`. Lipsește compunerea, care așteaptă întâi rezultatul sumei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c04-0037",
+  "subject": "pf",
+  "chapter": "04",
+  "topic": "currying",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fie `f :: Int -> Char -> Bool -> String`. Ce tip are `flip f`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Bool -> Char -> Int -> String`",
+    "correct": false,
+    "explanation": "`flip` nu inversează toate argumentele, ci doar primele două."
+   },
+   {
+    "id": "b",
+    "text": "`Int -> Bool -> Char -> String`",
+    "correct": false,
+    "explanation": "Sunt schimbate ultimele două argumente, dar `flip` le schimbă pe primele două."
+   },
+   {
+    "id": "c",
+    "text": "`Char -> Int -> Bool -> String`",
+    "correct": true,
+    "explanation": "Corect. În `flip :: (a -> b -> c) -> (b -> a -> c)`, `c` devine aici `Bool -> String`, deci al treilea argument rămâne pe loc."
+   },
+   {
+    "id": "d",
+    "text": "Niciun tip: `flip` cere o funcție cu exact două argumente",
+    "correct": false,
+    "explanation": "Tipul rezultat `c` poate fi el însuși o funcție, deci `f` se potrivește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c04-0038",
+  "subject": "pf",
+  "chapter": "04",
+  "topic": "currying",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Rescrii funcția `curry` sub numele `myCurry`:\n\n```haskell\nmyCurry :: ((a, b) -> c) -> a -> b -> c\n```\n\nCare ecuație este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`myCurry f (x, y) = f x y`",
+    "correct": false,
+    "explanation": "Aceasta este definiția lui `uncurry`: primește o pereche și dă argumentele pe rând."
+   },
+   {
+    "id": "b",
+    "text": "`myCurry f x y = f x y`",
+    "correct": false,
+    "explanation": "`f` primește o singură pereche, nu două argumente pe rând."
+   },
+   {
+    "id": "c",
+    "text": "`myCurry (x, y) f = f x y`",
+    "correct": false,
+    "explanation": "Primul argument trebuie să fie funcția, nu perechea."
+   },
+   {
+    "id": "d",
+    "text": "`myCurry f x y = f (x, y)`",
+    "correct": true,
+    "explanation": "Corect. Argumentele vin pe rând și sunt puse într-o pereche, așa cum le cere `f`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c04-0039",
+  "subject": "pf",
+  "chapter": "04",
+  "topic": "compunere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Care funcție întoarce ultimele 3 elemente ale unei liste, **în ordinea lor din listă**? De exemplu, din `[1,2,3,4,5]` să rezulte `[3,4,5]`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`reverse . take 3 . reverse`",
+    "correct": true,
+    "explanation": "Corect. Prima inversare aduce ultimele elemente în față, `take 3` le ia, iar a doua inversare reface ordinea."
+   },
+   {
+    "id": "b",
+    "text": "`take 3 . reverse`",
+    "correct": false,
+    "explanation": "Ia elementele potrivite, dar în ordine inversă: `[5,4,3]`."
+   },
+   {
+    "id": "c",
+    "text": "`reverse . take 3`",
+    "correct": false,
+    "explanation": "Compunerea se aplică de la dreapta: întâi se iau primele 3 elemente, apoi se inversează, deci `[3,2,1]`."
+   },
+   {
+    "id": "d",
+    "text": "`take 3 . reverse . reverse`",
+    "correct": false,
+    "explanation": "Cele două inversări consecutive se anulează, deci rămân primele 3 elemente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c04-0040",
+  "subject": "pf",
+  "chapter": "04",
+  "topic": "currying",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fie funcția:\n\n```haskell\naplica2 :: (a -> a) -> a -> a\naplica2 f x = f (f x)\n```\n\nCare apel este respins la verificarea tipurilor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`aplica2 tail \"abcd\"`",
+    "correct": false,
+    "explanation": "`tail` duce un șir într-un șir, deci se poate aplica de două ori: `\"cd\"`."
+   },
+   {
+    "id": "b",
+    "text": "`aplica2 not True`",
+    "correct": false,
+    "explanation": "`not :: Bool -> Bool` are forma `a -> a`. Rezultatul este `True`."
+   },
+   {
+    "id": "c",
+    "text": "`aplica2 ('x' :) \"a\"`",
+    "correct": false,
+    "explanation": "Secțiunea `('x' :)` duce un șir într-un șir. Rezultatul este `\"xxa\"`."
+   },
+   {
+    "id": "d",
+    "text": "`aplica2 length \"abcd\"`",
+    "correct": true,
+    "explanation": "Corect. `length` întoarce un `Int`, iar a doua aplicare ar avea nevoie tot de o listă. Tipul `a -> a` cere același tip la intrare și la ieșire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c04-0041",
+  "subject": "pf",
+  "chapter": "04",
+  "topic": "compunere",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Cu ce operator sau funcție predefinită este echivalentă `aplic = \\f x -> f x`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(.)`",
+    "correct": false,
+    "explanation": "`(.)` primește două funcții și le compune. Aici `x` este argumentul, nu o a doua funcție."
+   },
+   {
+    "id": "b",
+    "text": "`($)`",
+    "correct": true,
+    "explanation": "Corect. `f $ x = f x`: ambele primesc o funcție și un argument și aplică funcția."
+   },
+   {
+    "id": "c",
+    "text": "`flip`",
+    "correct": false,
+    "explanation": "`flip f x y = f y x` schimbă ordinea a două argumente, iar aici nu se schimbă nicio ordine."
+   },
+   {
+    "id": "d",
+    "text": "`uncurry`",
+    "correct": false,
+    "explanation": "`uncurry` cere o funcție de două argumente și o pereche, dar `aplic` merge cu orice funcție și argumentul ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 3
+   },
+   {
+    "source": "C03",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "pf-c04-0042",
+  "subject": "pf",
+  "chapter": "04",
+  "topic": "currying",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Funcțiile sunt valori, deci pot fi puse într-o listă. Care listă este totuși greșită ca tip?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[not, (&& True)]`",
+    "correct": false,
+    "explanation": "Ambele au tipul `Bool -> Bool`: secțiunea mai așteaptă un singur argument."
+   },
+   {
+    "id": "b",
+    "text": "`[(&&), (||)]`",
+    "correct": false,
+    "explanation": "Ambele au tipul `Bool -> Bool -> Bool`."
+   },
+   {
+    "id": "c",
+    "text": "`[not, (&&)]`",
+    "correct": true,
+    "explanation": "Corect. `not` are tipul `Bool -> Bool`, iar `(&&)` are tipul `Bool -> Bool -> Bool`. Elementele unei liste trebuie să aibă același tip."
+   },
+   {
+    "id": "d",
+    "text": "`[\\x -> x, not]`",
+    "correct": false,
+    "explanation": "Funcția anonimă merge pe orice tip, deci și ca `Bool -> Bool`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C03",
+    "page": 3
+   },
+   {
+    "source": "C03",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
  }
 ]
