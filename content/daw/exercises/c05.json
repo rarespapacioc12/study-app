@@ -1,0 +1,660 @@
+[
+ {
+  "id": "daw-l3-concatenare",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Ex. 1.1: ruta Concatenare",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Adaugă o rută numită `Concatenare`, care răspunde la `/concatenare` urmat de 2 parametri de tip string. Afișează valorile lor concatenate.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Pattern-ul are un text fix și doi parametri.",
+   "Controller-ul și acțiunea nu apar în URL, deci se dau prin defaults."
+  ],
+  "approach": "O rută cu text fix, legată de o singură acțiune.",
+  "steps": [
+   {
+    "text": "În Program.cs, înaintea rutei default: `concatenare/{param1}/{param2}`.",
+    "why": "Textul fix concatenare deosebește ruta de celelalte."
+   },
+   {
+    "text": "defaults: controller = Examples, action = Concatenare.",
+    "why": "Pattern-ul nu conține `{controller}` și `{action}`."
+   },
+   {
+    "text": "Acțiunea primește `string param1, string param2`.",
+    "why": "Legarea se face după nume, deci numele sunt aceleași ca în pattern."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab3/Program.cs",
+    "region": "concatenare"
+   },
+   {
+    "file": "lab3/Controllers/ExamplesController.cs",
+    "region": "concatenare"
+   }
+  ],
+  "result": "`/concatenare/abc/def` → abcdef; `/concatenare/12/34` → 1234 (text, nu sumă).",
+  "check": "Cu un singur parametru, `/concatenare/abc` dă 404: ambii sunt obligatorii.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l3-produs",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Ex. 1.2: ruta Produs, cu al doilea parametru opțional",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Adaugă o rută numită `Produs`, care primește 2 parametri întregi; al doilea este opțional. Afișează produsul lor. Dacă al doilea lipsește, afișează „Introduceți ambele valori”. Pagina se accesează prin `/produs/param1/param2`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Cum se scrie un parametru opțional în pattern? Dar un tip care poate lipsi în C#?",
+   "Ce primește un int dacă valoarea lipsește?"
+  ],
+  "approach": "Semnul ? apare în două locuri: în rută și în tipul parametrului.",
+  "steps": [
+   {
+    "text": "Pattern: `produs/{param1:int}/{param2:int?}`.",
+    "why": "`:int` respinge textul cu 404; ? permite absența."
+   },
+   {
+    "text": "Acțiunea primește `int param1, int? param2`.",
+    "why": "Cu int simplu, valoarea lipsă ar deveni 0 și nu ai putea-o deosebi de un 0 scris de utilizator."
+   },
+   {
+    "text": "Dacă param2 este null, întorci mesajul.",
+    "why": "Cererea a ajuns în acțiune, deci poți explica ce lipsește."
+   },
+   {
+    "text": "Calculezi produsul ca long.",
+    "why": "Produsul a două valori int poate depăși tipul int."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab3/Program.cs",
+    "region": "produs"
+   },
+   {
+    "file": "lab3/Controllers/ExamplesController.cs",
+    "region": "produs"
+   }
+  ],
+  "result": "`/produs/6/7` → 42; `/produs/6` → Introduceți ambele valori; `/produs/100000/100000` → 10000000000.",
+  "check": "`/produs`, `/produs/abc/2` și `/produs/2/abc` dau 404.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l3-operatie",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Ex. 1.3: ruta Operație, cu trei parametri opționali",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Adaugă o rută numită `Operație`, cu 3 parametri: doi întregi și un string care reprezintă operația (`plus`, `minus`, `ori`, `div`). Afișează toți parametrii, operația și rezultatul. Toți parametrii sunt opționali; dacă unul lipsește, afișează „Introduceți parametrul 1/2/3”, în funcție de cel care lipsește. URL: `/operatie/param1/param2/op`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Trei segmente cu ? la final.",
+   "Verifică parametrii în ordine și oprește-te la primul care lipsește.",
+   "Ce se întâmplă la împărțirea la 0?"
+  ],
+  "approach": "Întâi verifici absența, apoi alegi operația cu switch.",
+  "steps": [
+   {
+    "text": "Pattern: `operatie/{param1?}/{param2?}/{op?}`.",
+    "why": "Segmentele pot lipsi doar de la dreapta la stânga."
+   },
+   {
+    "text": "`int? param1, int? param2, string? op`; câte un if pentru fiecare null.",
+    "why": "Mesajul spune exact care parametru lipsește."
+   },
+   {
+    "text": "Verifici separat `b == 0` la div.",
+    "why": "Altfel apare DivideByZeroException, adică un răspuns 500."
+   },
+   {
+    "text": "switch pe op, cu default pentru o operație necunoscută.",
+    "why": "Utilizatorul poate scrie orice în URL."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab3/Program.cs",
+    "region": "operatie"
+   },
+   {
+    "file": "lab3/Controllers/ExamplesController.cs",
+    "region": "operatie"
+   }
+  ],
+  "result": "`/operatie/7/2/plus` → 7 plus 2 = 9; minus → 5; ori → 14; div → 3 (câtul întreg). `/operatie` → Introduceți parametrul 1; `/operatie/7` → parametrul 2; `/operatie/7/2` → parametrul 3.",
+  "check": "`/operatie/7/plus` cere parametrul 2: „plus” a ocupat locul lui și nu este număr. Parametrul 1 poate lipsi singur doar cu query string: `/operatie?param2=2&op=plus`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l3-studentsindex",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Ex. 2: două rute pentru Index",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Adaugă `StudentsController`, cu acțiunea `Index`, care afișează toți studenții. Definește două rute către ea:\n\n- `StudentsIndex`, cu URL-ul `/Students/Index`;\n- `StudentsAll`, cu URL-ul `students/all`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Două rute pot avea aceleași defaults."
+  ],
+  "approach": "Două pattern-uri fixe, aceeași acțiune.",
+  "steps": [
+   {
+    "text": "Pattern-uri fără parametri: Students/Index și students/all.",
+    "why": "Un pattern fix se potrivește cu un singur URL."
+   },
+   {
+    "text": "Aceleași defaults: controller = Students, action = Index.",
+    "why": "Ruta alege acțiunea; mai multe adrese pot duce la aceeași pagină."
+   },
+   {
+    "text": "Le scrii înaintea rutei `students/{id?}`.",
+    "why": "Altfel, o rută fără constrângere ar lua „all” drept id."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab3/Program.cs",
+    "region": "studentsindex"
+   },
+   {
+    "file": "lab3/Controllers/StudentsController.cs",
+    "region": "index"
+   }
+  ],
+  "result": "Ambele adrese afișează „Afișarea tuturor studenților”.",
+  "check": "`/Students/Index` ar merge și prin ruta default; `/students/all` merge doar datorită rutei StudentsAll.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l3-studentscrud",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Ex. 2: rutele Show și Create",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "În `StudentsController` adaugă:\n\n- `Show`: ruta `StudentShow`, URL `students/{id}`, id opțional, mesajul „Afișare student cu ID: ” urmat de id;\n- `Create`: ruta `StudentCreate`, URL `students/new`, mesajul „Creare student în baza de date”.\n\nAi grijă să nu existe conflict între rute.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Cu ce rute se potrivește /students/new?",
+   "Poți schimba ordinea sau poți pune o constrângere."
+  ],
+  "approach": "Textul fix înaintea parametrului, plus constrângerea `:int`.",
+  "steps": [
+   {
+    "text": "StudentCreate, cu students/new, înaintea lui StudentShow.",
+    "why": "Rutele convenționale se încearcă de sus în jos."
+   },
+   {
+    "text": "StudentShow: `students/{id:int?}`.",
+    "why": "new nu este număr, deci conflictul dispare chiar dacă ordinea se schimbă."
+   },
+   {
+    "text": "Show primește `int? id`.",
+    "why": "La `/students` id-ul lipsește și mesajul se termină după „ID: ”."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab3/Program.cs",
+    "region": "studentscerut"
+   },
+   {
+    "file": "lab3/Controllers/StudentsController.cs",
+    "region": "crud"
+   }
+  ],
+  "result": "`/students/new` → Creare student în baza de date; `/students/7` → Afișare student cu ID: 7; `/students` → Afișare student cu ID: (fără număr).",
+  "check": "`/students/abc` dă 404.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l3-conflict",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Ex. 2: Edit și Delete cu același URL. Ce observați?",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Adaugă rutele `StudentEdit` și `StudentDelete`, ambele cu URL-ul `students/{id}` (id opțional), cu mesajele „Editare student cu ID: ” și „Ștergere student cu ID: ”. **Ce observați în acest caz?** Cum se rezolvă?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Deschide `/students/7`. Care dintre cele trei mesaje apare?",
+   "Ce ar trebui să difere ca serverul să știe ce vrei?"
+  ],
+  "approach": "Observi conflictul, apoi dai fiecărei operații adresa ei.",
+  "steps": [
+   {
+    "text": "Adaugi rutele exact cum cere enunțul și deschizi `/students/7`.",
+    "why": "Apare mereu „Afișare student”: StudentShow este prima care se potrivește."
+   },
+   {
+    "text": "Constați că nu apare nicio eroare, nici la compilare, nici la rulare.",
+    "why": "Pentru rute convenționale identice, ordinea decide în tăcere. StudentEdit și StudentDelete nu sunt folosite niciodată."
+   },
+   {
+    "text": "Schimbi adresele: `students/{id:int}/edit` și `students/{id:int}/delete`.",
+    "why": "URL-uri diferite, deci nicio ambiguitate."
+   },
+   {
+    "text": "Alternativa: același URL, dar verbe HTTP diferite.",
+    "why": "Așa lucrează API-urile REST. În MVC, ștergerea se face cu POST."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab3/Program.cs",
+    "region": "studentscerut"
+   },
+   {
+    "file": "lab3/Program.cs",
+    "region": "studentsreparat"
+   },
+   {
+    "file": "lab3/Controllers/StudentsController.cs",
+    "region": "crud"
+   }
+  ],
+  "result": "`/students/7` → Afișare student cu ID: 7, oricâte rute identice ar urma. După reparare, `/students/7/edit` → Editare student cu ID: 7, iar `/students/7/delete` → Ștergere student cu ID: 7.",
+  "check": "Edit rămâne accesibil și prin ruta default: `/Students/Edit/7`. Problema este doar URL-ul comun.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l3-search",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Ex. 3: căutarea după numărul de telefon",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Creează `SearchController`, cu metoda `NumarTelefon`, accesată prin `search/telefon/{telef}`. Parametrul are exact 10 caractere, toate cifre, iar prima este 0.\n\n**Ce observați dacă numărul lipsește sau are altă lungime?** Verificările de lungime se fac în Controller.\n\nNotează întâi ce crezi că afișează, apoi verifică: `/search/telefon/0722123456`, `/search/telefon/07221`, `/search/telefon/072212345678`, `/search/telefon`, `/search/telefon/07a2123456`, `/search/telefon/1722123456`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Expresia: începe cu 0, apoi exact 9 cifre. Nu uita `^` și `$`.",
+   "Acoladele din expresie se dublează în pattern.",
+   "Dacă ruta respinge deja numerele scurte, unde mai apare mesajul din Controller?"
+  ],
+  "approach": "O rută strictă și una permisivă, cu verificarea lungimii în Controller.",
+  "steps": [
+   {
+    "text": "NrTelefon: `{telef:regex(^0[0-9]{{9}}$)?}`.",
+    "why": "Acceptă numai numere corecte sau absența parametrului."
+   },
+   {
+    "text": "Cu ea singură, `/search/telefon/07221` dă 404.",
+    "why": "Ruta nu se potrivește, deci metoda nu este apelată și mesajul ei nu apare."
+   },
+   {
+    "text": "Adaugi NrTelefon2: `{telef:regex(^0[0-9]*$)?}`.",
+    "why": "Acceptă orice șir de cifre care începe cu 0."
+   },
+   {
+    "text": "În metodă verifici null, sub 10 și peste 10 caractere.",
+    "why": "Aici poți da un mesaj clar."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab3/Program.cs",
+    "region": "search"
+   },
+   {
+    "file": "lab3/Controllers/SearchController.cs",
+    "region": "search"
+   }
+  ],
+  "result": "1: Căutare pentru nr de telefon: 0722123456. 2: Numărul de telefon nu are suficiente cifre. 3: Numărul de telefon are prea multe cifre. 4: Introduceți numărul de telefon. 5 și 6: 404, metoda nu este apelată.",
+  "check": "Dacă numărul lipsește, răspunde tot metoda, fiindcă parametrul este opțional. `/Search/NumarTelefon?telef=abc` ajunge și el în metodă, prin ruta default, care nu are constrângeri.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l3-atribute",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Exemplu rezolvat: rutele CRUD prin atribute",
+  "source": {
+   "source": "L3",
+   "page": 6
+  },
+  "statement": "Rezolvă cerințele de la exercițiul 2 cu rute definite prin atribute, într-un `StudentsAttrController` cu prefixul `studenti`. Adaugă și `/studenti/an/{an}`, cu anul între 1 și 4 și valoarea implicită 1. Rutele din Program.cs rămân neschimbate.\n\nTestează: `/studenti`, `/studenti/7`, `/studenti/new`, `/studenti/7/edit`, `/studenti/7/delete`, `/studenti/an/2`, `/studenti/an`, `/studenti/an/5`, `/studenti/abc`, `/StudentsAttr/Index`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Prefixul comun se scrie o singură dată, deasupra clasei.",
+   "Constrângerea și valoarea implicită se pot combina: `{x:range(a,b)=v}`."
+  ],
+  "approach": "`[Route]` pe clasă, `[HttpGet]` pe metode.",
+  "steps": [
+   {
+    "text": "`[Route(\"studenti\")]` deasupra clasei.",
+    "why": "Se combină cu ruta fiecărei metode."
+   },
+   {
+    "text": "`[HttpGet(\"{id:int}\")]` pentru Show, `[HttpGet(\"new\")]` pentru Create.",
+    "why": "`:int` face ca `/studenti/abc` să dea 404."
+   },
+   {
+    "text": "`[HttpGet(\"{id:int}/edit\")]` și `[HttpGet(\"{id:int}/delete\")]`.",
+    "why": "Adrese diferite: conflictul de la exercițiul 2 dispare."
+   },
+   {
+    "text": "`[HttpGet(\"an/{year:range(1,4)=1}\")]`.",
+    "why": "Fără an se folosește 1; anul 5 este în afara intervalului."
+   }
+  ],
+  "code": {
+   "file": "lab3/Controllers/StudentsAttrController.cs",
+   "region": "atribute"
+  },
+  "result": "Primele șapte adrese dau mesajele cerute (`/studenti/an` → Studenții din anul 1). `/studenti/an/5`, `/studenti/abc` și `/StudentsAttr/Index` dau 404.",
+  "check": "`/StudentsAttr/Index` dă 404 fiindcă rutele convenționale nu se aplică unui Controller cu `[Route]`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-helloeveryone",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Exemplele 1 și 2: de la Hello World la Hello Everyone",
+  "source": {
+   "source": "C3",
+   "page": 35
+  },
+  "statement": "1. Creează `StudentsController`, cu `Index` care întoarce un text, și accesează-l prin ruta default.\n2. Definește ruta `HelloEveryone`, cu parametrii `name` (implicit `Everyone`) și `id` (opțional). `Index` afișează „Hello ” și numele, apoi, dacă există, „id = ” și valoarea.\n3. Ce afișează `/`, `/Students/Index/students`, `/Students/Index/students/123`, `/Students/Index?id=7`?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "`{name=Everyone}` este valoarea implicită, `{id?}` este opțional.",
+   "Numele parametrilor metodei sunt cele din pattern."
+  ],
+  "approach": "Adaugi ruta înaintea celei default și trimiți valorile în toate felurile posibile.",
+  "steps": [
+   {
+    "text": "Ruta `{controller=Students}/{action=Index}/{name=Everyone}/{id?}`, înaintea rutei default.",
+    "why": "Prima rută potrivită câștigă."
+   },
+   {
+    "text": "`Index(string? name, int? id)`.",
+    "why": "id poate lipsi, deci `int?`; altfel ar fi 0."
+   },
+   {
+    "text": "Verifici `id != null` înainte să-l adaugi la text.",
+    "why": "Textul „id = ” apare doar când există o valoare."
+   },
+   {
+    "text": "Încerci `?id=7`.",
+    "why": "Query string-ul nu alege ruta, dar completează parametrii care lipsesc."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs3/Program.cs",
+    "region": "helloeveryone"
+   },
+   {
+    "file": "curs3/Controllers/StudentsController.cs",
+    "region": "index"
+   }
+  ],
+  "result": "`/` → Hello Everyone; `/Students/Index/students` → Hello students; cu `/123` → Hello students id = 123; `?id=7` → Hello Everyone id = 7.",
+  "check": "`/Students/Index/ana/3?id=7&name=dan` dă Hello ana id = 3: valorile din rută au prioritate.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-ordine",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Ruta default înaintea rutei HelloEveryone",
+  "source": {
+   "source": "C3",
+   "page": 39
+  },
+  "statement": "Mută ruta default înaintea rutei `HelloEveryone`. Ce afișează acum `/Students/Index`? Dar `/Students/Index/ana` și `/Students/Index/ana/3`? Explică.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Pentru fiecare URL, întreabă întâi: se potrivește ruta default?",
+   "Câte segmente acceptă ruta default?"
+  ],
+  "approach": "Parcurgi rutele de sus în jos pentru fiecare URL.",
+  "steps": [
+   {
+    "text": "`/Students/Index` se potrivește cu ruta default.",
+    "why": "Ea nu are parametrul name, deci name este null și apare doar „Hello”."
+   },
+   {
+    "text": "`/Students/Index/ana` se potrivește tot cu ruta default.",
+    "why": "„ana” devine id, dar nu este număr; name rămâne null, id rămâne null."
+   },
+   {
+    "text": "`/Students/Index/ana/3` are patru segmente.",
+    "why": "Ruta default acceptă cel mult trei, deci se ajunge la HelloEveryone."
+   }
+  ],
+  "code": {
+   "file": "curs3ordine/Program.cs",
+   "region": "rute"
+  },
+  "result": "„Hello”, „Hello”, apoi „Hello ana id = 3”. Pagina `/` este din nou Home.",
+  "check": "Mută HelloEveryone prima: `/Students/Index` afișează iar Hello Everyone.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-implicite",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Ruta default fără valori implicite",
+  "source": {
+   "source": "C3",
+   "page": 34
+  },
+  "statement": "Înlocuiește ruta default cu `pattern: \"{controller}/{action}\"`. Ce se întâmplă la `/`, `/Home`, `/Home/Index` și `/Home/Index/5`? De ce?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Câte segmente cere acum pattern-ul?"
+  ],
+  "approach": "Numeri segmentele din URL și le compari cu pattern-ul.",
+  "steps": [
+   {
+    "text": "`/` și `/Home` dau 404.",
+    "why": "Lipsesc segmente, iar pattern-ul nu are valori cu care să le completeze."
+   },
+   {
+    "text": "`/Home/Index` funcționează.",
+    "why": "Ambele segmente sunt prezente."
+   },
+   {
+    "text": "`/Home/Index/5` dă 404.",
+    "why": "Pattern-ul nu mai are `{id?}`, deci al treilea segment este în plus."
+   }
+  ],
+  "code": {
+   "file": "curs3implicite/Program.cs",
+   "region": "rute"
+  },
+  "result": "404, 404, 200, 404.",
+  "check": "Adaugă înapoi `=Home` și `=Index`: `/` funcționează din nou.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-custom",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Rutele /users și /Home/Page",
+  "source": {
+   "source": "C3",
+   "page": 39
+  },
+  "statement": "1. Definește ruta `Users`: `users/{controller=Students}/{action=Index}/{name=world!!!}`. Ce afișează `/users` și `/users/Students/Index/abc`?\n2. Definește ruta `HomePage`: `Home/Page/{controller=Home}/{action=Index}`. Ce răspund `/Home/Page`, `/Home/Page/Home/Privacy` și `/Home/Page/Users/Read`?\n3. Definește ruta `Users2`, care duce numai la Students/Index și acceptă `/users/{name?}/{id?}`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "La punctul 3, pattern-ul nu conține `{controller}`: de unde îl află ruta?"
+  ],
+  "approach": "Compari un prefix cu restul configurabil și o rută legată de o singură acțiune.",
+  "steps": [
+   {
+    "text": "Users: textul fix users, apoi valori implicite pentru tot restul.",
+    "why": "`/users` este scurt, dar pentru alt nume trebuie scris tot URL-ul."
+   },
+   {
+    "text": "HomePage: orice Controller și acțiune existente după Home/Page.",
+    "why": "UsersController nu există, deci 404."
+   },
+   {
+    "text": "Users2: controller și action date prin defaults.",
+    "why": "URL-ul nu mai poate schimba acțiunea, doar parametrii."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs3/Program.cs",
+    "region": "users"
+   },
+   {
+    "file": "curs3/Program.cs",
+    "region": "users2"
+   },
+   {
+    "file": "curs3/Program.cs",
+    "region": "homepage"
+   }
+  ],
+  "result": "`/users` → Hello world!!!; `/users/Students/Index/abc` → Hello abc; `/users/Ana/5` → Hello Ana id = 5; `/Home/Page` → Welcome; `/Home/Page/Home/Privacy` → Privacy Policy; `/Home/Page/Users/Read` → 404.",
+  "check": "La `/users/Ana/5`, ruta Users încearcă Controller-ul Ana; nu există, deci se trece la Users2.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-verify",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Constrângerile range și regex",
+  "source": {
+   "source": "C3",
+   "page": 45
+  },
+  "statement": "1. Definește ruta `Verify/{id:range(10,100)}` către acțiunea `Verify` din HomeController, care întoarce id-ul. Ce răspund `/Verify/10`, `/Verify/100`, `/Verify/101`?\n2. Definește ruta `VerifyDigits`, care acceptă doar cifre, printr-o expresie regulată. Ce răspund `/VerifyDigits/123` și `/VerifyDigits/12abc`? Ce s-ar întâmpla fără `^` și `$`?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Intervalul de la range este închis.",
+   "Într-un string C#, `\\d` se scrie `\\\\d`."
+  ],
+  "approach": "Testezi valorile de la capete și o valoare amestecată.",
+  "steps": [
+   {
+    "text": "`range(10,100)` acceptă și capetele.",
+    "why": "10 și 100 trec, 101 dă 404 fără apelarea metodei."
+   },
+   {
+    "text": "`regex(^\\\\d+$)` cere ca toată valoarea să fie din cifre.",
+    "why": "12abc este respins."
+   },
+   {
+    "text": "Fără ancore, 12abc este acceptat.",
+    "why": "Expresia găsește „12”, dar conversia la int eșuează și metoda primește 0."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs3/Program.cs",
+    "region": "verify"
+   },
+   {
+    "file": "curs3/Program.cs",
+    "region": "verifydigits"
+   },
+   {
+    "file": "curs3/Controllers/HomeController.cs",
+    "region": "verify"
+   },
+   {
+    "file": "curs3/Controllers/HomeController.cs",
+    "region": "verifydigits"
+   }
+  ],
+  "result": "10, 100, 404; VerifyDigits 123, 404. Fără `^` și `$`: id = 0.",
+  "check": "Răspunsul de la Verify are tipul application/json, fiindcă metoda întoarce int.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-atribute",
+  "group": "curs",
+  "chapter": "05",
+  "title": "EventsController cu rute prin atribute",
+  "source": {
+   "source": "C3",
+   "page": 42
+  },
+  "statement": "Scrie `EventsController` cu prefixul `evenimente`: Index (`/evenimente`), Show (`/evenimente/5`, doar numere), New (`/evenimente/new`), ByCategory (`/evenimente/categorie/concert`) și Calendar, la `/calendar`. Ce răspund `/evenimente/abc`, `/evenimente/calendar` și `/Events/Index`?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "O rută care începe cu `/` nu se combină cu prefixul clasei."
+  ],
+  "approach": "Prefix pe clasă, rute relative pe metode, o rută absolută.",
+  "steps": [
+   {
+    "text": "`[Route(\"evenimente\")]` pe clasă și `[HttpGet(\"…\")]` pe metode.",
+    "why": "Cele două părți se combină."
+   },
+   {
+    "text": "`[Route(\"/calendar\")]` pe Calendar.",
+    "why": "Bara de la început ignoră prefixul."
+   },
+   {
+    "text": "Încerci `/Events/Index`.",
+    "why": "404: rutele din Program.cs nu se mai aplică acestui Controller."
+   }
+  ],
+  "code": {
+   "file": "curs3/Controllers/EventsController.cs",
+   "region": "atribute"
+  },
+  "result": "Primele cinci adrese funcționează; `/evenimente/abc`, `/evenimente/calendar` și `/Events/Index` dau 404.",
+  "check": "POST la `/calendar` dă 200 (`[Route]` acceptă orice verb), POST la `/evenimente` dă 405.",
+  "status": "verificat"
+ }
+]

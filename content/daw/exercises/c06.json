@@ -1,0 +1,839 @@
+[
+ {
+  "id": "daw-l4-model",
+  "group": "l4",
+  "chapter": "06",
+  "title": "1. Modelul Event",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Creează proiectul `Laborator4` și un `EventsController`. Adaugă în Models clasa `Event`, cu Id, Title, Description, Date (data și ora) și Location.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Date este DateTime.",
+   "Proprietățile string au nevoie de o valoare inițială."
+  ],
+  "approach": "O clasă simplă, doar cu proprietăți.",
+  "steps": [
+   {
+    "text": "Models → Add → Class → Event.cs.",
+    "why": "Modelul nu știe nimic despre Controller sau View."
+   },
+   {
+    "text": "Proprietăți cu get și set; string.Empty la texte.",
+    "why": "Evită avertismentul CS8618."
+   }
+  ],
+  "code": {
+   "file": "lab4/Models/Event.cs",
+   "region": "model"
+  },
+  "result": "Proiectul se compilează fără avertismente.",
+  "check": "În Controller, `new Event { Id = 0 }` este recunoscut după `using Laborator4.Models;`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-nonaction",
+  "group": "l4",
+  "chapter": "06",
+  "title": "2. GetEvents: ce este o metodă NonAction?",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Adaugă în `EventsController` metoda `GetEvents()`, care întoarce un array de cinci obiecte `Event`, folosit în locul bazei de date. Id-ul fiecăruia este egal cu poziția în array.\n\n**Cum se poate implementa o metodă NonAction? Ce reprezintă o metodă NonAction?**",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Orice metodă publică a unui Controller este, implicit, o acțiune."
+  ],
+  "approach": "Metodă publică, exclusă din rutare prin atribut.",
+  "steps": [
+   {
+    "text": "Scrii `[NonAction]` deasupra metodei.",
+    "why": "Așa se implementează: metoda rămâne publică, dar framework-ul nu o tratează ca acțiune."
+   },
+   {
+    "text": "Întorci un array creat cu `[ … ]`.",
+    "why": "Este apelată din Index, Show și Edit, ca o metodă C# obișnuită."
+   },
+   {
+    "text": "Deschizi `/Events/GetEvents`.",
+    "why": "404. Fără atribut, URL-ul ar trimite toate evenimentele, în format JSON."
+   }
+  ],
+  "code": {
+   "file": "lab4/Controllers/EventsController.cs",
+   "region": "nonaction"
+  },
+  "result": "Metoda se poate apela din cod; `/Events/GetEvents` dă 404.",
+  "check": "Aceeași protecție o are și o metodă private, dar aceea nu poate fi apelată din alte clase.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-verbe",
+  "group": "l4",
+  "chapter": "06",
+  "title": "3. Acțiunile CRUD și verbele potrivite",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Adaugă metodele pentru operațiile CRUD: Index, Show, New, Edit, Delete. **Ce verb HTTP se potrivește fiecăreia?**",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Pagina doar citește sau modifică ceva?",
+   "New și Edit au două etape."
+  ],
+  "approach": "GET pentru afișare, POST pentru orice modificare.",
+  "steps": [
+   {
+    "text": "Index și Show: `[HttpGet]`.",
+    "why": "Doar afișează."
+   },
+   {
+    "text": "New și Edit: câte o metodă `[HttpGet]`, pentru formular, și una `[HttpPost]`, pentru date.",
+    "why": "Aceeași adresă, verbe diferite, parametri diferiți."
+   },
+   {
+    "text": "Delete: doar `[HttpPost]`.",
+    "why": "Ștergerea modifică date, iar formularele HTML pot trimite doar GET sau POST."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "newget"
+   },
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "newpost"
+   },
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "delete"
+   }
+  ],
+  "result": "GET: Index, Show, New, Edit. POST: New, Edit, Delete. `/Events/Delete/2` scris în browser nu șterge nimic: răspunsul este 404.",
+  "check": "O cerere POST la `/Events/Index` dă 405.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-index",
+  "group": "l4",
+  "chapter": "06",
+  "title": "4. Index: lista evenimentelor",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Creează metoda `Index`, care ia evenimentele cu `GetEvents()` și le trimite în View prin ViewBag, și View-ul `Views/Events/Index.cshtml`, care le afișează. Pentru fiecare eveniment trebuie să existe linkuri de afișare și de editare; pagina are și un link către crearea unui eveniment.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Folderul View-ului se numește Events.",
+   "În href poți combina text cu `@ev.Id`."
+  ],
+  "approach": "Controller-ul pregătește array-ul, View-ul îl parcurge.",
+  "steps": [
+   {
+    "text": "`ViewBag.Events = GetEvents(); return View();`",
+    "why": "`View()` caută Views/Events/Index.cshtml."
+   },
+   {
+    "text": "`@foreach (var ev in ViewBag.Events)`, cu titlu, descriere, dată și locație.",
+    "why": "Bucla rulează pe server."
+   },
+   {
+    "text": "Linkuri `/Events/Show/@ev.Id` și `/Events/Edit/@ev.Id`.",
+    "why": "Id-ul din URL spune acțiunii despre ce eveniment este vorba."
+   },
+   {
+    "text": "Data: `@ev.Date.ToString(\"dd.MM.yyyy HH:mm\")`.",
+    "why": "Fără format, afișarea depinde de setările regionale ale serverului."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "lab4/Views/Events/Index.cshtml",
+    "region": "index"
+   }
+  ],
+  "result": "Cinci evenimente, fiecare cu două linkuri. Primul: Hackathon FMI 2026, 14.11.2026 10:00.",
+  "check": "În sursa paginii, linkurile sunt `/Events/Show/0` … `/Events/Show/4`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-default",
+  "group": "l4",
+  "chapter": "06",
+  "title": "5. Ruta default către lista de evenimente",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Modifică ruta default din Program.cs, astfel încât, la rularea proiectului, să apară pagina cu lista tuturor evenimentelor.",
+  "concepts": [
+   "05",
+   "06"
+  ],
+  "hints": [
+   "Ce valori implicite au `{controller}` și `{action}`?"
+  ],
+  "approach": "Schimbi valoarea implicită a Controller-ului.",
+  "steps": [
+   {
+    "text": "`{controller=Events}/{action=Index}/{id?}`.",
+    "why": "La `/` lipsesc toate segmentele, deci se folosesc valorile implicite."
+   },
+   {
+    "text": "Nu ștergi `{id?}`.",
+    "why": "Show, Edit și Delete au nevoie de el."
+   }
+  ],
+  "code": {
+   "file": "lab4/Program.cs",
+   "region": "rutedefault"
+  },
+  "result": "`/` afișează lista. Pagina veche rămâne la `/Home`.",
+  "check": "Nu este o redirecționare: adresa din browser rămâne `/`, iar răspunsul are codul 200.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-show",
+  "group": "l4",
+  "chapter": "06",
+  "title": "6. Show și View-ul de eroare",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Metoda `Show` afișează detaliile unui eveniment, după id. Dacă evenimentul nu există, afișează un View de eroare cu id-ul căutat și textul „Evenimentul căutat nu poate fi găsit!”, cu codul de stare 404. Același View apare și când URL-ul nu conține id-ul. Lipsa se detectează prin verificare explicită, nu prin prinderea unei excepții. View-ul `Show` are și un link către lista evenimentelor.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "`int? id` deosebește „lipsește” de id-ul 0.",
+   "Response.StatusCode se setează înainte de `return View(\"Error\")`."
+  ],
+  "approach": "Trei cazuri: fără id, id inexistent, id găsit.",
+  "steps": [
+   {
+    "text": "id null: mesaj și `View(\"Error\")`.",
+    "why": "Evenimentul cu id 0 există, deci int simplu ar afișa Hackathon în loc de eroare."
+   },
+   {
+    "text": "Cauți evenimentul cu foreach și păstrezi rezultatul într-un `Event?`.",
+    "why": "Verificarea explicită evită excepțiile, iar mesajul tehnic nu ajunge la utilizator."
+   },
+   {
+    "text": "Dacă nu există: `Response.StatusCode = 404`, apoi `View(\"Error\")`.",
+    "why": "`View()` singur ar trimite 200."
+   },
+   {
+    "text": "Creezi Views/Events/Error.cshtml.",
+    "why": "Altfel s-ar folosi Error.cshtml din Shared, care cere un model ErrorViewModel și aruncă NullReferenceException."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "lab4/Views/Events/Show.cshtml",
+    "region": "show"
+   },
+   {
+    "file": "lab4/Views/Events/Error.cshtml",
+    "region": "error"
+   }
+  ],
+  "result": "`/Events/Show/3` → Concert de toamnă, Arenele Romane. `/Events/Show/99` → 404, cu mesajul de eroare și id-ul 99. `/Events/Show` → „Nu a fost specificat id-ul evenimentului.”",
+  "check": "În unealta Network din browser, codul de la `/Events/Show/99` este 404, nu 200. Fără id, rezolvarea laboratorului trimite 200.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-ruta",
+  "group": "l4",
+  "chapter": "06",
+  "title": "6. Ruta /evenimente/show/{id?}",
+  "source": {
+   "source": "L4",
+   "page": 5
+  },
+  "statement": "Acțiunea Show este deja accesibilă la `/Events/Show/{id}`, prin ruta default. Definește ruta `EventsShow`, ca pagina să se deschidă și la `/evenimente/show/{id?}`.",
+  "concepts": [
+   "05",
+   "06"
+  ],
+  "hints": [
+   "Ruta se scrie înaintea rutei default.",
+   "URL-ul nu conține numele Controller-ului, deci folosești defaults."
+  ],
+  "approach": "O rută custom către aceeași acțiune.",
+  "steps": [
+   {
+    "text": "Pattern `evenimente/show/{id?}`.",
+    "why": "Id-ul opțional permite mesajul de eroare din Show; dacă ar fi obligatoriu, ai primi un 404 fără explicație."
+   },
+   {
+    "text": "defaults: controller = Events, action = Show.",
+    "why": "„evenimente” este doar text, nu un nume de Controller."
+   }
+  ],
+  "code": {
+   "file": "lab4/Program.cs",
+   "region": "ruteshow"
+  },
+  "result": "`/evenimente/show/3` și `/Events/Show/3` arată aceeași pagină.",
+  "check": "`/evenimente/show/99` dă 404, cu View-ul de eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-new",
+  "group": "l4",
+  "chapter": "06",
+  "title": "7. New: formular și trimitere",
+  "source": {
+   "source": "L4",
+   "page": 6
+  },
+  "statement": "Scrie cele două metode `New`: una cu `[HttpGet]`, care afișează formularul, și una cu `[HttpPost]`, care primește datele. Creează două View-uri: `New`, cu formularul, și `NewPostMethod`, cu mesajul „Evenimentul a fost adăugat cu succes!”. Linkul către formular se pune în Index.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Atributul name al fiecărui `<input>` trebuie să coincidă cu proprietatea din Event.",
+   "Al doilea View are alt nume decât acțiunea."
+  ],
+  "approach": "Aceeași adresă, două verbe.",
+  "steps": [
+   {
+    "text": "GET: `return View()`.",
+    "why": "Afișează formularul gol."
+   },
+   {
+    "text": "Formular cu `method=\"post\"` și `action=\"/Events/New\"`.",
+    "why": "Fără method, datele ar pleca prin GET, în URL."
+   },
+   {
+    "text": "POST: `New(Event ev)`.",
+    "why": "Câmpurile ajung în proprietățile cu același nume. Metodele au parametri diferiți, cum cere C#."
+   },
+   {
+    "text": "`return View(\"NewPostMethod\")`.",
+    "why": "`View()` ar afișa din nou formularul."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "newget"
+   },
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "newpost"
+   },
+   {
+    "file": "lab4/Views/Events/New.cshtml",
+    "region": "new"
+   },
+   {
+    "file": "lab4/Views/Events/NewPostMethod.cshtml",
+    "region": "newpost"
+   }
+  ],
+  "result": "După trimitere: „Evenimentul a fost adăugat cu succes!” și titlul primit. În lista din Index nu apare nimic nou: nu există bază de date.",
+  "check": "Apasă F5 după trimitere: browserul vrea să retrimită formularul. De aceea, din Laboratorul 5, după POST se face redirecționare. Câmpurile din formular sunt adăugate față de laborator, ca să se vadă datele primite.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-edit",
+  "group": "l4",
+  "chapter": "06",
+  "title": "8. Edit: formular completat și trimitere",
+  "source": {
+   "source": "L4",
+   "page": 8
+  },
+  "statement": "Scrie cele două metode `Edit`: `[HttpGet]` afișează formularul cu datele evenimentului existent, `[HttpPost]` primește datele modificate și afișează View-ul `EditMethod`, cu un mesaj.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Valoarea veche se pune în atributul value.",
+   "Un câmp datetime-local acceptă formatul `yyyy-MM-ddTHH:mm`."
+  ],
+  "approach": "Ca la New, dar pornești de la un eveniment găsit.",
+  "steps": [
+   {
+    "text": "GET: cauți evenimentul; dacă nu există, 404 cu View-ul Error.",
+    "why": "Nu poți edita ce nu există."
+   },
+   {
+    "text": "Formularul trimite la `/Events/Edit/@ViewBag.Event.Id`.",
+    "why": "Id-ul din URL ajunge în ev.Id, fiindcă legarea ia și valorile din rută."
+   },
+   {
+    "text": "`value=\"@ViewBag.Event.Title\"` și la fel pentru restul.",
+    "why": "Utilizatorul modifică doar ce vrea."
+   },
+   {
+    "text": "POST: `Edit(Event ev)`, apoi `View(\"EditMethod\")`.",
+    "why": "Laboratorul permite și redirecționarea către lista evenimentelor."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "editget"
+   },
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "editpost"
+   },
+   {
+    "file": "lab4/Views/Events/Edit.cshtml",
+    "region": "edit"
+   },
+   {
+    "file": "lab4/Views/Events/EditMethod.cshtml",
+    "region": "editpost"
+   }
+  ],
+  "result": "`/Events/Edit/1` arată formularul completat (Romexpo). După trimitere, cu titlul Tech Week: „Id primit: 1, titlul nou: Tech Week”.",
+  "check": "`/Events/Edit/99` dă 404.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-delete",
+  "group": "l4",
+  "chapter": "06",
+  "title": "9. Delete: formular în pagina Show",
+  "source": {
+   "source": "L4",
+   "page": 9
+  },
+  "statement": "Adaugă în pagina `Show` formularul de ștergere, cu un buton, trimis prin POST, și acțiunea `Delete` cu `[HttpPost]`. De ce nu `[HttpDelete]` și de ce nu un simplu link?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Un formular poate avea doar un buton, fără câmpuri.",
+   "Id-ul poate sta în action."
+  ],
+  "approach": "Formular minim, acțiune care redirecționează.",
+  "steps": [
+   {
+    "text": "`<form method=\"post\" action=\"/Events/Delete/@ViewBag.Event.Id\">`.",
+    "why": "Formularele HTML pot trimite doar GET sau POST, deci `[HttpDelete]` nu ar fi apelată niciodată."
+   },
+   {
+    "text": "`[HttpPost]` `Delete(int id)`.",
+    "why": "Un link trimite GET, deci nu poate șterge din greșeală."
+   },
+   {
+    "text": "`return RedirectToAction(\"Index\")`.",
+    "why": "După modificare, browserul cere lista cu GET (PRG)."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab4/Controllers/EventsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "lab4/Views/Events/Show.cshtml",
+    "region": "formdelete"
+   }
+  ],
+  "result": "Butonul trimite POST, iar răspunsul este 302 către `/` (adresa listei, calculată din ruta default). Evenimentul reapare: nu avem bază de date.",
+  "check": "`/Events/Delete/2` scris în bara de adrese dă 404.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l4-listare",
+  "group": "l4",
+  "chapter": "06",
+  "title": "10. Index redenumit în listare",
+  "source": {
+   "source": "L4",
+   "page": 9
+  },
+  "statement": "Redenumește acțiunea `Index` în `listare`, folosind selectori. **Ce observați după redenumire? Ce modificări trebuie realizate?**",
+  "concepts": [
+   "05",
+   "06"
+  ],
+  "hints": [
+   "Ce nume de fișier caută acum `View()`?",
+   "Unde mai apare numele Index: linkuri, rute, redirecționări?"
+  ],
+  "approach": "Schimbi numele acțiunii, apoi repari tot ce depindea de el.",
+  "steps": [
+   {
+    "text": "`[ActionName(\"listare\")]` peste Index.",
+    "why": "`/Events/Index` dă 404. Adresa nouă este `/Events/listare`."
+   },
+   {
+    "text": "Prima eroare: The view 'listare' was not found.",
+    "why": "`View()` caută după numele acțiunii, nu al metodei. Scrii `View(\"Index\")` sau redenumești fișierul."
+   },
+   {
+    "text": "Ruta default: `{controller=Events}/{action=listare}/{id?}`.",
+    "why": "Altfel `/` caută o acțiune Index care nu mai există."
+   },
+   {
+    "text": "Linkul din Show: `/Events/listare`. Redirecționarea din Delete: `RedirectToAction(\"listare\")`.",
+    "why": "Adresele scrise de mână nu se actualizează singure."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab4listare/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "lab4listare/Controllers/EventsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "lab4listare/Program.cs",
+    "region": "rutedefault"
+   },
+   {
+    "file": "lab4listare/Views/Events/Show.cshtml",
+    "region": "show"
+   }
+  ],
+  "result": "`/`, `/Events` și `/Events/listare` afișează lista; `/Events/Index` dă 404.",
+  "check": "Efect secundar: `/Home` dă 404, fiindcă acțiunea implicită este acum listare. `/Home/Index` funcționează.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-viewbag",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Trimiterea datelor cu ViewBag",
+  "source": {
+   "source": "C4",
+   "page": 11
+  },
+  "statement": "În `StudentsController`, acțiunea `Index` trimite în View un mesaj și numărul de studenți. Afișează-le. Ce se întâmplă dacă scrii greșit numele proprietății în View, de exemplu `ViewBag.Mesage`?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Același nume în ambele părți, precedat de @ în View."
+  ],
+  "approach": "O proprietate pusă în Controller, citită în View.",
+  "steps": [
+   {
+    "text": "ViewBag.Message și ViewBag.StudentsCount în acțiune.",
+    "why": "ViewBag acceptă orice nume."
+   },
+   {
+    "text": "`@ViewBag.Message` în Index.cshtml.",
+    "why": "@ trece de la HTML la C#."
+   },
+   {
+    "text": "Scrii greșit numele.",
+    "why": "Nicio eroare la compilare sau la rulare: valoarea este null și nu se afișează nimic."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs4/Controllers/StudentsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "curs4/Views/Students/Index.cshtml",
+    "region": "index"
+   }
+  ],
+  "result": "„Lista studenților” și „Număr de studenți: 25”.",
+  "check": "Dacă în pagină lipsește doar o valoare, compară întâi numele din cele două fișiere.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-raspunsuri",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Text, JSON, răspuns gol, parțial",
+  "source": {
+   "source": "C4",
+   "page": 13
+  },
+  "statement": "Scrie câte o acțiune care întoarce: un `string`, un text cu `Content()`, un obiect cu `Json()`, un răspuns gol și un fragment cu `PartialView()`. Ce tip de conținut trimite serverul la fiecare?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Toate, în afară de string, pot avea tipul IActionResult."
+  ],
+  "approach": "Compari răspunsurile în unealta Network a browserului.",
+  "steps": [
+   {
+    "text": "string și `Content()`.",
+    "why": "Ambele trimit text/plain."
+   },
+   {
+    "text": "`Json(new { Id = 1, Name = \"Ana\" })`.",
+    "why": "Obiectul este serializat; numele încep cu literă mică."
+   },
+   {
+    "text": "`new EmptyResult()`.",
+    "why": "200, fără conținut."
+   },
+   {
+    "text": "`PartialView(\"_Fragment\")`.",
+    "why": "Doar HTML-ul fragmentului, fără layout."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs4/Controllers/RaspunsuriController.cs",
+    "region": "text"
+   },
+   {
+    "file": "curs4/Controllers/RaspunsuriController.cs",
+    "region": "tipuri"
+   }
+  ],
+  "result": "Text: „Răspuns de tip string” și „Răspuns folosind `Content()`”. JSON: `{\"id\":1,\"name\":\"Ana\"}`. Parțialul: `<p>Fragment fără layout</p>`.",
+  "check": "Un View obișnuit conține `<html>` și meniul; parțialul nu.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-download",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Descărcarea unui fișier",
+  "source": {
+   "source": "C4",
+   "page": 14
+  },
+  "statement": "Scrie acțiunea `Download`, care trimite browserului un fișier aflat pe server, în folderul `Files`. Dacă fișierul nu există, răspunde 404 cu un mesaj.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "În Controller, File este o metodă. Cum te referi la clasa din System.IO?",
+   "Al treilea parametru al lui `File()` este numele propus la salvare."
+  ],
+  "approach": "Verifici, citești octeții, îi trimiți.",
+  "steps": [
+   {
+    "text": "`Path.Combine(Directory.GetCurrentDirectory(), \"Files\", \"myfile.txt\")`.",
+    "why": "O cale ca `C:\\folder` ar funcționa doar pe un calculator."
+   },
+   {
+    "text": "System.IO.File.Exists, apoi `NotFound(\"…\")`.",
+    "why": "Fără verificare, lipsa fișierului ar produce o excepție și un răspuns 500."
+   },
+   {
+    "text": "`File(fileBytes, contentType, downloadName)`.",
+    "why": "Numele face ca browserul să salveze fișierul, nu să-l afișeze."
+   }
+  ],
+  "code": {
+   "file": "curs4/Controllers/RaspunsuriController.cs",
+   "region": "download"
+  },
+  "result": "200, application/octet-stream, cu antetul Content-Disposition: attachment; filename=myfile.txt.",
+  "check": "Fișierul descărcat are același conținut ca originalul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-selectori",
+  "group": "curs",
+  "chapter": "06",
+  "title": "ActionName, NonAction, AcceptVerbs",
+  "source": {
+   "source": "C4",
+   "page": 16
+  },
+  "statement": "Scrie o acțiune redenumită în `afisare`, o metodă publică fără URL și o acțiune care răspunde la GET și la POST. Verifică ce adrese funcționează.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Trei atribute: ActionName, NonAction, AcceptVerbs."
+  ],
+  "approach": "Câte un selector pentru fiecare cerință.",
+  "steps": [
+   {
+    "text": "`[ActionName(\"afisare\")]` peste `Lista()`.",
+    "why": "Funcționează numai numele nou; `/Raspunsuri/Lista` dă 404."
+   },
+   {
+    "text": "`[NonAction]` peste `Ajutor()`.",
+    "why": "Publică, dar fără URL."
+   },
+   {
+    "text": "`[AcceptVerbs(\"GET\", \"POST\")]` peste `Verb()`.",
+    "why": "Un PUT primește 405."
+   }
+  ],
+  "code": {
+   "file": "curs4/Controllers/RaspunsuriController.cs",
+   "region": "selectori"
+  },
+  "result": "`/Raspunsuri/afisare` → raspunsuri/afisare; Lista și Ajutor → 404; Verb → „Verbul cererii: GET” sau „POST”.",
+  "check": "Program.cs nu s-a schimbat.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-crud",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Acțiunile CRUD pentru studenți, cu redirecționare",
+  "source": {
+   "source": "C4",
+   "page": 19
+  },
+  "statement": "Definește acțiunile Index, Show, New, Edit și Delete pentru studenți, cu verbele potrivite. După New redirecționează cu `Redirect` la pagina studentului; după Edit și Delete folosește `RedirectToRoute`, cu rutele `students_show` și `students_index`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Rutele numite se definesc înaintea rutei default.",
+   "Parametrii rutei se dau într-un obiect anonim: `new { id = … }`."
+  ],
+  "approach": "GET afișează, POST modifică și redirecționează.",
+  "steps": [
+   {
+    "text": "Definești rutele students_index și students_show.",
+    "why": "RedirectToRoute le caută după parametrul name."
+   },
+   {
+    "text": "`New(Student)`: `Redirect(\"/students/show/\" + student.Id)`.",
+    "why": "PRG: F5 nu mai retrimite formularul. ID-ul este simulat, fără bază de date."
+   },
+   {
+    "text": "`Edit(Student)`: `RedirectToRoute(\"students_show\", new { id = student.Id })`.",
+    "why": "Utilizatorul vede studentul modificat."
+   },
+   {
+    "text": "`Delete(int id)`: `RedirectToRoute(\"students_index\")`.",
+    "why": "Studentul nu mai există, deci mergem la listă."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs4/Program.cs",
+    "region": "rute"
+   },
+   {
+    "file": "curs4/Controllers/StudentsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "curs4/Controllers/StudentsController.cs",
+    "region": "new"
+   },
+   {
+    "file": "curs4/Controllers/StudentsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "curs4/Controllers/StudentsController.cs",
+    "region": "delete"
+   }
+  ],
+  "result": "New → 302 către `/students/show/26`; Edit pentru 7 → `/students/show/7`; Delete → `/students/index`.",
+  "check": "În unealta Network apar două cereri: POST cu 302, apoi GET cu 200.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-redirect",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Toate felurile de redirecționare",
+  "source": {
+   "source": "C4",
+   "page": 22
+  },
+  "statement": "Scrie câte o acțiune care redirecționează: către un URL, către o rută numită cu parametru, după valori de rută, către o acțiune din același Controller, către o acțiune din alt Controller cu parametru și permanent. Ce cod de stare și ce adresă trimite fiecare?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Controller-ul se scrie fără sufix.",
+   "Temporar și permanent au coduri diferite."
+  ],
+  "approach": "Compari codul și antetul Location.",
+  "steps": [
+   {
+    "text": "Redirect, RedirectToRoute, RedirectToAction.",
+    "why": "Toate trimit 302."
+   },
+   {
+    "text": "`RedirectToAction(\"Edit\", \"Students\", new { id = 5 })`.",
+    "why": "Adresa `/Students/Edit/5` este calculată din rute."
+   },
+   {
+    "text": "RedirectPermanent.",
+    "why": "301: browserul reține noua adresă."
+   }
+  ],
+  "code": {
+   "file": "curs4/Controllers/RaspunsuriController.cs",
+   "region": "redirect"
+  },
+  "result": "302 către `/Home/Index`, `/students/show/5`, `/Home/Privacy`, `/Raspunsuri/Text`, `/Students/Edit/5`; 301 către `/Home/Index`.",
+  "check": "Bara de adrese arată adresa nouă: browserul a făcut o a doua cerere.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-status",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Returnarea codurilor de stare",
+  "source": {
+   "source": "C4",
+   "page": 24
+  },
+  "statement": "Scrie acțiuni care răspund cu 400, 401, 403 și 404. De ce au numele cu sufixul `Example` și nu se numesc, de exemplu, `NotFound`?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ce metode are deja clasa de bază Controller?"
+  ],
+  "approach": "`StatusCode()` cu o constantă sau metoda scurtă.",
+  "steps": [
+   {
+    "text": "`StatusCode(StatusCodes.Status400BadRequest)` și celelalte.",
+    "why": "Constantele au nume clar; nu trebuie să ții minte cifrele."
+   },
+   {
+    "text": "Pentru 404: `return NotFound()`.",
+    "why": "Metoda scurtă din clasa de bază."
+   },
+   {
+    "text": "Nu numești acțiunea NotFound.",
+    "why": "Ar ascunde metoda moștenită (avertisment CS0114), iar `return NotFound()` s-ar apela pe ea însăși la nesfârșit."
+   }
+  ],
+  "code": {
+   "file": "curs4/Controllers/RaspunsuriController.cs",
+   "region": "status"
+  },
+  "result": "400, 401, 403, 404, fără conținut.",
+  "check": "Browserul afișează propria pagină de eroare, fiindcă răspunsul nu are HTML.",
+  "status": "verificat"
+ }
+]

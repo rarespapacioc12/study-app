@@ -13,4 +13,6 @@ const sql = q => {
   return r.stdout.replace(/\r/g, '').split('\n').filter(l => l.trim())
 }
 try { await (await import(pathToFileURL(file).href)).default({ w: new Client(base), ok, egal, sql }) } catch (e) { ok('scenariul a rulat până la capăt', false, String(e.stack ?? e)) }
+// pe Windows, ieșirea imediat după fetch poate opri Node cu „UV_HANDLE_CLOSING”
+await new Promise(r => setTimeout(r, 500))
 process.exit(bad ? 1 : 0)

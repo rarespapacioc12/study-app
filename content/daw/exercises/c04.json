@@ -1,0 +1,141 @@
+[
+ {
+  "id": "daw-l3-proiect",
+  "group": "l3",
+  "chapter": "04",
+  "title": "Ex. 1: proiectul Laborator3 și ExamplesController",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Creează un proiect ASP.NET Core MVC nou, numit `Laborator3`. Adaugă în el un Controller numit `ExamplesController`, în care vei scrie acțiunile cerute la exercițiul 1 (Concatenare, Produs, Operație).",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Șablonul este ASP.NET Core Web App (Model-View-Controller), fără autentificare.",
+   "Numele clasei se termină în Controller, iar clasa este derivată din Controller."
+  ],
+  "approach": "Pornești de la șablon, verifici că pagina implicită merge, apoi adaugi Controller-ul.",
+  "steps": [
+   {
+    "text": "Creezi proiectul din Visual Studio sau cu `dotnet new mvc -o Laborator3`.",
+    "why": "Șablonul aduce structura de foldere, Program.cs și HomeController."
+   },
+   {
+    "text": "Rulezi aplicația înainte să modifici ceva.",
+    "why": "Dacă apare Welcome, orice problemă ulterioară vine din codul tău."
+   },
+   {
+    "text": "Adaugi ExamplesController în folderul Controllers (Add → Controller → MVC Controller - Empty).",
+    "why": "Numele fără sufix, Examples, este cel folosit de rute."
+   },
+   {
+    "text": "Lași ruta default ultima în Program.cs.",
+    "why": "Rutele cerute mai departe se scriu înaintea ei."
+   }
+  ],
+  "code": {
+   "file": "lab3/Program.cs",
+   "region": "rutadefault"
+  },
+  "result": "La `/` apare pagina Welcome a șablonului. Proiectul a fost creat și rulat din linia de comandă; ferestrele din Visual Studio nu au fost verificate.",
+  "check": "Aplicația pornește fără erori, iar `/Home/Index` și `/` arată aceeași pagină.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-produse",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Lista de produse: Model, Controller, View",
+  "source": {
+   "source": "C3",
+   "page": 12
+  },
+  "statement": "Un produs are id (codul unic), denumire, descriere și preț. Creează clasa `Product`, un `ProductsController` cu o listă (`List<Product>`) de trei produse și View-ul care le afișează pe toate, fără bază de date.\n\nLa final, privește adresa din browser: **ce se observă la rută?**",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Datele ajung în View prin ViewBag.",
+   "View-ul stă într-un folder cu numele Controller-ului, fără sufix.",
+   "În .cshtml, bucla începe cu `@foreach`."
+  ],
+  "approach": "Construiești pe rând cele trei componente, apoi urmărești cererea.",
+  "steps": [
+   {
+    "text": "Scrii clasa Product în Models, cu string.Empty la proprietățile string.",
+    "why": "Fără inițializare apare avertismentul CS8618."
+   },
+   {
+    "text": "În ProductsController declari lista și acțiunea Index, care pune lista în ViewBag.Products.",
+    "why": "Controller-ul alege View-ul și îi trimite datele."
+   },
+   {
+    "text": "Creezi Views/Products/Index.cshtml și parcurgi lista cu `@foreach`.",
+    "why": "`View()` caută fișierul după numele Controller-ului și al acțiunii."
+   },
+   {
+    "text": "Deschizi `/Products/Index`.",
+    "why": "Răspunsul la întrebare: URL-ul conține numele Controller-ului, fără sufix, și numele acțiunii. Nu este calea unui fișier."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs3/Models/Product.cs",
+    "region": "model"
+   },
+   {
+    "file": "curs3/Controllers/ProductsController.cs",
+    "region": "lista"
+   },
+   {
+    "file": "curs3/Views/Products/Index.cshtml",
+    "region": "index"
+   }
+  ],
+  "result": "Titlul „Lista de Produse”, apoi Produs1 (350), Produs2 (550), Produs3 (150), fiecare cu descrierea lui, în layout-ul aplicației.",
+  "check": "În sursa paginii (View Source) vezi doar HTML: nici `@foreach`, nici ViewBag.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-dispare",
+  "group": "curs",
+  "chapter": "04",
+  "title": "De ce dispare produsul adăugat?",
+  "extra": true,
+  "source": {
+   "source": "C3",
+   "page": 15
+  },
+  "statement": "Cursul observă că un produs adăugat în lista din Controller în timpul unei cereri nu se mai regăsește la cererea următoare. Verifică: scrie acțiunea `Adauga`, care adaugă al patrulea produs și întoarce numărul de produse, și acțiunea `Numar`, care întoarce doar numărul. Apelează-le pe rând și explică.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Câte obiecte ProductsController se creează pentru două cereri?"
+  ],
+  "approach": "Compari numărul de produse în două cereri consecutive.",
+  "steps": [
+   {
+    "text": "Adauga face products.Add și întoarce products.Count.",
+    "why": "În aceeași cerere, lista conține produsul nou: 4."
+   },
+   {
+    "text": "Numar întoarce products.Count.",
+    "why": "Este altă cerere, deci alt obiect Controller, cu lista inițială: 3."
+   },
+   {
+    "text": "Concluzia: datele care trebuie păstrate se salvează într-o bază de date.",
+    "why": "Un câmp al Controller-ului trăiește cât cererea."
+   }
+  ],
+  "code": {
+   "file": "curs3/Controllers/ProductsController.cs",
+   "region": "adauga"
+  },
+  "result": "`/Products/Adauga` → „Produse în listă: 4”; apoi `/Products/Numar` → „Produse în listă: 3”.",
+  "check": "Oricâte apeluri ai face la Adauga, rezultatul este mereu 4, nu 5.",
+  "status": "verificat"
+ }
+]
