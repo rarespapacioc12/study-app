@@ -1,0 +1,706 @@
+[
+ {
+  "id": "daw-l7-pregatire",
+  "group": "l7",
+  "chapter": "12",
+  "title": "1. Pregătirea proiectului",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Pornești de la aplicația EventHub cu modelele `Event`, `Category` și `Review` din Laboratorul 6.\n\na. În `appsettings.json`, stringul de conexiune `DefaultConnection` trebuie să conțină `Database=EventHubDB`.\nb. Adaugă migrația `AddUserEventCategoryReviewModels`. Proiectul de pornire nu conține migrații, deci ea creează toate tabelele: cele Identity, `Categories`, `Events` și `Reviews`.\nc. Aplică migrația.\nd. Rulează aplicația și adaugă 2–3 categorii (Concert, Workshop, Hackathon), din Evenimente → Afișare categorii → Adaugă categorie.\n\nDe ce nu se pot adăuga evenimente înainte de categorii?",
+  "concepts": [
+   "12",
+   "07"
+  ],
+  "hints": [
+   "Migrația se generează, apoi se aplică: sunt două comenzi.",
+   "Uită-te la proprietatea CategoryId din Event: poate lipsi?"
+  ],
+  "approach": "Configurare, migrație, actualizarea bazei, date de început.",
+  "steps": [
+   {
+    "text": "În appsettings.json schimbi numele bazei în EventHubDB.",
+    "why": "Fiecare proiect are nevoie de baza lui; altfel ai lucra peste tabelele altuia."
+   },
+   {
+    "text": "Add-Migration AddUserEventCategoryReviewModels, sau dotnet ef migrations add AddUserEventCategoryReviewModels.",
+    "why": "Generează codul care descrie tabelele. Baza nu este încă modificată."
+   },
+   {
+    "text": "Update-Database, sau dotnet ef database update.",
+    "why": "Abia acum se creează tabelele."
+   },
+   {
+    "text": "Adaugi categoriile din aplicație.",
+    "why": "Răspuns la întrebare: CategoryId este cheie externă obligatorie. Fără nicio categorie, dropdown-ul este gol, iar baza refuză evenimentul."
+   }
+  ],
+  "result": "Zece tabele: șapte AspNet… (utilizatori, roluri și legăturile lor), Categories, Events, Reviews. Lista a fost obținută generând migrația din model.",
+  "check": "În baza EventHubDB apar cele zece tabele și __EFMigrationsHistory, cu un rând pentru migrație.",
+  "status": "neverificat",
+  "reason": "Proiectul de pornire al laboratorului și Visual Studio nu sunt disponibile aici. Lista tabelelor și migrația au fost verificate pe același model."
+ },
+ {
+  "id": "daw-l7-index",
+  "group": "l7",
+  "chapter": "12",
+  "title": "2. Analiza listei de evenimente",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Analizează acțiunea `Index` și View-ul ei. Urmărește:\n- interogarea: `Include`, `OrderBy`, `await query.ToListAsync()`;\n- transmiterea listei prin `ViewBag.Events` și parcurgerea cu `@foreach`;\n- mesajul: `TempData[\"message\"]` este copiat în `ViewBag.Message` și afișat deasupra listei;\n- linkul scris manual, `href=\"/Events/Show/@ev.Id\"`, față de cel cu Tag Helpers, `asp-controller=\"Events\" asp-action=\"Show\" asp-route-id=\"@ev.Id\"`.\n\nCe HTML generează fiecare link?",
+  "concepts": [
+   "12",
+   "13",
+   "10"
+  ],
+  "hints": [
+   "Deschide sursa paginii în browser și caută href.",
+   "Cine scrie mesajul în TempData? Caută-l în celelalte acțiuni."
+  ],
+  "approach": "Urmezi datele de la bază până la HTML.",
+  "steps": [
+   {
+    "text": "Interogarea se construiește, apoi se execută la ToListAsync.",
+    "why": "Include aduce și categoria printr-un JOIN. Detalii în capitolul 10."
+   },
+   {
+    "text": "Lista ajunge în ViewBag.Events; @foreach repetă un card pentru fiecare eveniment.",
+    "why": "ViewBag este dynamic, deci un nume greșit s-ar vedea abia la rulare."
+   },
+   {
+    "text": "Dacă TempData conține „message”, valoarea trece în ViewBag.Message.",
+    "why": "Mesajul este scris de New, Edit sau Delete, în cererea precedentă. ContainsKey nu consumă valoarea; citirea da."
+   },
+   {
+    "text": "Compari linkurile.",
+    "why": "Ambele produc același HTML, dar al doilea ia adresa din ruta din Program.cs."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub7/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub7/Views/Events/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Ambele linkuri: <a class=\"btn btn-success\" href=\"/Events/Show/1\">Afișare eveniment</a>, cu id-ul fiecărui eveniment.",
+  "check": "În sursa paginii nu apare niciun atribut asp-…; evenimentele sunt în ordinea datei.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-showactiune",
+  "group": "l7",
+  "chapter": "12",
+  "title": "3a. Acțiunea Show",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Completează acțiunea `Show` din `EventsController`:\n- asincronă: `public async Task<IActionResult> Show(int id)`;\n- două apeluri `Include`: categoria și recenziile;\n- în `Where`, evenimentul cu id-ul primit;\n- dacă `FirstOrDefaultAsync()` întoarce `null`, acțiunea întoarce `NotFound()`;\n- trimite Modelul către View: `return View(ev);`.",
+  "concepts": [
+   "12",
+   "10"
+  ],
+  "hints": [
+   "Include primește o expresie lambda care indică proprietatea de navigare.",
+   "Condiția din Where folosește ==, nu =.",
+   "Tipul variabilei trebuie să accepte null."
+  ],
+  "approach": "O interogare cu două Include și un filtru, apoi verificarea lui null.",
+  "steps": [
+   {
+    "text": ".Include(e => e.Category) și .Include(e => e.Reviews).",
+    "why": "Pagina afișează numele categoriei și lista recenziilor. Fără Include, Category ar fi null, iar Reviews goală."
+   },
+   {
+    "text": ".Where(e => e.Id == id), apoi await … FirstOrDefaultAsync().",
+    "why": "Interogarea se execută aici și întoarce un obiect sau null."
+   },
+   {
+    "text": "if (ev is null) return NotFound();",
+    "why": "Un id inexistent primește 404, nu o eroare în View."
+   },
+   {
+    "text": "return View(ev);",
+    "why": "Obiectul devine Model. FindAsync nu se potrivește aici, fiindcă nu acceptă Include."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Controllers/EventsController.cs",
+   "region": "show"
+  },
+  "result": "GET /Events/Show/1 afișează evenimentul cu recenziile lui; GET /Events/Show/99 răspunde 404.",
+  "check": "Categoria apare în pagină, iar un id inventat dă 404, nu 500.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-showview",
+  "group": "l7",
+  "chapter": "12",
+  "title": "3b. View-ul Show",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "În `Views/Events/Show.cshtml`:\n- declară Modelul pe prima linie: `@model EventHub.Models.Event`;\n- completează descrierea și numele categoriei.\n\nTitlul, locația, data și butoanele Editează și Șterge sunt deja scrise. Analizează cum citesc datele din `Model` și ce face `asp-route-id=\"@Model.Id\"`.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Directiva este cu m mic, proprietatea cu M mare.",
+   "Numele categoriei se află în obiectul legat, nu în Event."
+  ],
+  "approach": "View tipizat: ViewBag.Event din Laboratorul 6 devine Model.",
+  "steps": [
+   {
+    "text": "@model EventHub.Models.Event pe prima linie.",
+    "why": "De acum numele proprietăților sunt verificate la compilare."
+   },
+   {
+    "text": "@Model.Description și @Model.Category.CategoryName.",
+    "why": "Category este încărcată datorită lui Include din acțiune."
+   },
+   {
+    "text": "asp-route-id=\"@Model.Id\" la Editează și Șterge.",
+    "why": "Adaugă id-ul în adresă: /Events/Edit/1, /Events/Delete/1."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Views/Events/Show.cshtml",
+   "region": "view"
+  },
+  "result": "Pagina conține <h3 class=\"card-title\">Hackathon FMI</h3>, descrierea, categoria, locația și data 14.11.2030 10:00.",
+  "check": "Scrie intenționat @Model.Titel: proiectul nu se mai compilează (CS1061). Corectează la loc.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-showanaliza",
+  "group": "l7",
+  "chapter": "12",
+  "title": "3c. Butoane, recenzii și câmpul ascuns",
+  "source": {
+   "source": "L7",
+   "page": 5
+  },
+  "statement": "Analizează restul paginii Show:\n- de ce butonul Șterge este un formular cu `method=\"post\"` și nu un link;\n- cum se parcurg recenziile și de ce este nevoie de `Include(e => e.Reviews)`;\n- linkul Editează și formularul Șterge ale fiecărei recenzii;\n- formularul de adăugare a unei recenzii și câmpul ascuns `<input type=\"hidden\" name=\"EventId\" value=\"@Model.Id\" />`;\n- ce se întâmplă după salvare.\n\nCe s-ar întâmpla fără câmpul ascuns?",
+  "concepts": [
+   "12",
+   "11"
+  ],
+  "hints": [
+   "Ce face un motor de căutare sau un preload al browserului cu linkurile dintr-o pagină?",
+   "Ce valoare are un int pe care formularul nu îl trimite?"
+  ],
+  "approach": "Citești pagina ca pe o listă de cereri posibile: fiecare link este un GET, fiecare formular un POST.",
+  "steps": [
+   {
+    "text": "Ștergerea este POST.",
+    "why": "Un link produce GET. GET nu trebuie să modifice date: poate fi repetat sau deschis automat."
+   },
+   {
+    "text": "@foreach (var rev in Model.Reviews).",
+    "why": "Recenziile au venit împreună cu evenimentul. Fără Include, lista este goală și nu apare nicio eroare."
+   },
+   {
+    "text": "Fiecare recenzie: link GET către Reviews/Edit și formular POST către Reviews/Delete, cu asp-route-id=\"@rev.Id\".",
+    "why": "Id-ul este al recenziei, nu al evenimentului."
+   },
+   {
+    "text": "Câmpul ascuns trimite EventId.",
+    "why": "Cererea conține EventId=1&Content=…; model binding completează cheia externă. Fără câmp, EventId rămâne 0 și baza refuză rândul."
+   },
+   {
+    "text": "Redirect(\"/Events/Show/\" + rev.EventId).",
+    "why": "Utilizatorul revine la același eveniment și vede recenzia; F5 nu o mai trimite o dată."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub7/Views/Events/Show.cshtml",
+    "region": "recenzii"
+   },
+   {
+    "file": "eventhub7/Controllers/ReviewsController.cs",
+    "region": "new"
+   }
+  ],
+  "result": "Cu EventId: recenzia apare în pagină. Fără EventId: niciun rând în Reviews, redirecționare la /Events/Show/0, care dă 404.",
+  "check": "În F12, la trimiterea recenziei, corpul cererii conține EventId.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-iconite",
+  "group": "l7",
+  "chapter": "12",
+  "title": "3d. Bootstrap Icons în Layout",
+  "source": {
+   "source": "L7",
+   "page": 5
+  },
+  "statement": "Iconițele din pagină (`bi bi-globe`, `bi bi-geo-alt`, `bi bi-pencil-square`, `bi bi-trash`) vin din biblioteca Bootstrap Icons. Verifică linkul din `Views/Shared/_Layout.cshtml`, secțiunea `<head>`:\n```html\n<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css\" />\n```\nDe ce se include o singură dată și cum se folosește o iconiță într-un View?",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Ce au în comun toate paginile aplicației?"
+  ],
+  "approach": "Fișierul CSS stă în layout, elementul <i> în orice View.",
+  "steps": [
+   {
+    "text": "Verifici linkul în <head> din _Layout.cshtml.",
+    "why": "Layout-ul este comun tuturor paginilor, deci CSS-ul se încarcă peste tot."
+   },
+   {
+    "text": "În View scrii <i class=\"bi bi-globe\"></i>.",
+    "why": "bi este clasa de bază, bi-globe alege iconița. Numele se copiază de pe icons.getbootstrap.com."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Views/Shared/_Layout.cshtml",
+    "region": "icons"
+   },
+   {
+    "file": "eventhub7/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Linkul apare în <head>, iar cardul conține <i class=\"bi bi-globe\"></i> înaintea categoriei. Desenul iconiței a rămas neverificat: ar cere o cerere către internet.",
+  "check": "Dacă iconițele nu se văd, caută în F12, la Network, fișierul bootstrap-icons.min.css: trebuie să aibă codul 200.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-f5",
+  "group": "l7",
+  "chapter": "12",
+  "title": "4f. De ce dispare mesajul la F5",
+  "source": {
+   "source": "L7",
+   "page": 10
+  },
+  "statement": "Adaugă un eveniment și verifică mesajul din lista de evenimente. Reîncarcă pagina (F5). **De ce dispare mesajul?**",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Câte cereri au loc între apăsarea butonului și afișarea listei?",
+   "Ce se întâmplă cu o valoare din TempData după ce a fost citită?"
+  ],
+  "approach": "Numeri cererile și urmărești valoarea din TempData.",
+  "steps": [
+   {
+    "text": "Cererea 1, POST /Events/New: salvează, scrie TempData[\"message\"], răspunde 302.",
+    "why": "Valoarea pleacă într-un cookie."
+   },
+   {
+    "text": "Cererea 2, GET /Events: Index citește mesajul și îl afișează.",
+    "why": "Citirea marchează valoarea pentru ștergere la sfârșitul cererii."
+   },
+   {
+    "text": "Cererea 3, F5, repetă doar GET /Events.",
+    "why": "Cheia nu mai există: ContainsKey întoarce false, ViewBag.Message rămâne null, iar @if nu afișează nimic. Acesta este răspunsul."
+   },
+   {
+    "text": "Observi și că evenimentul nu s-a adăugat din nou.",
+    "why": "După redirecționare, F5 repetă GET-ul, nu POST-ul."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub7/Controllers/EventsController.cs",
+    "region": "newpost"
+   },
+   {
+    "file": "eventhub7/Controllers/EventsController.cs",
+    "region": "index"
+   }
+  ],
+  "result": "Prima afișare conține „Evenimentul a fost adăugat”; a doua nu.",
+  "check": "Mesajul apare exact o dată după fiecare adăugare.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-stergere",
+  "group": "l7",
+  "chapter": "12",
+  "title": "6. Ștergerea unui eveniment",
+  "source": {
+   "source": "L7",
+   "page": 12
+  },
+  "statement": "Analizează ștergerea: formularul din Show și acțiunea `Delete`. Răspunde:\n1. Unde se află View-ul asociat acestei metode?\n2. Care sunt parametrii care se trimit în Controller?\n\nUrmărește și ce se întâmplă cu recenziile evenimentului.",
+  "concepts": [
+   "12",
+   "08",
+   "11"
+  ],
+  "hints": [
+   "Ce întoarce acțiunea: View() sau altceva?",
+   "Uită-te la adresa generată de asp-route-id."
+  ],
+  "approach": "Urmărești cererea POST de la buton până la listă.",
+  "steps": [
+   {
+    "text": "Întrebarea 1: nu există un View pentru Delete.",
+    "why": "Acțiunea nu întoarce View(), ci RedirectToAction(\"Index\"). Butonul se află în Show.cshtml, iar mesajul apare în Index.cshtml."
+   },
+   {
+    "text": "Întrebarea 2: un singur parametru, int id.",
+    "why": "Vine din rută: POST /Events/Delete/1, adresă generată de asp-route-id=\"@Model.Id\". În corpul cererii este doar tokenul antiforgery."
+   },
+   {
+    "text": "FindAsync(id), apoi NotFound() dacă lipsește.",
+    "why": "Evenimentul putea fi șters între timp din altă fereastră."
+   },
+   {
+    "text": "Remove marchează, SaveChangesAsync execută.",
+    "why": "Recenziile se șterg în cascadă, fiindcă EventId este cheie externă obligatorie."
+   },
+   {
+    "text": "TempData, apoi redirecționare.",
+    "why": "Mesajul „Evenimentul a fost șters” se afișează în cererea următoare."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub7/Controllers/EventsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub7/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Redirecționare la /Events, cu mesajul „Evenimentul a fost șters”. În bază nu mai rămâne nicio recenzie a lui. GET /Events/Delete/1 nu șterge nimic: răspunde 404 (405 în aplicația publicată).",
+  "check": "Un link obișnuit către /Events/Delete/1 nu trebuie să poată șterge evenimentul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-categorii",
+  "group": "l7",
+  "chapter": "12",
+  "title": "7. Categoriile: analiză și rulare",
+  "source": {
+   "source": "L7",
+   "page": 13
+  },
+  "statement": "Analizează `CategoriesController` și View-urile lui:\n- Index: mesajul din TempData, lista din ViewBag, linkurile cu `asp-route-id`;\n- Show: categoria trimisă ca Model și formularul de ștergere;\n- New și Edit: `asp-for=\"CategoryName\"`; la Edit câmpul este completat cu numele actual, iar pe ramura `catch` se întoarce `View(cat)`, respectiv `View(requestCategory)`.\n\nRulează: adaugă, modifică și șterge o categorie. Ce se întâmplă cu evenimentele unei categorii șterse?",
+  "concepts": [
+   "12",
+   "13",
+   "11"
+  ],
+  "hints": [
+   "Caută perechea: ce acțiune scrie mesajul și ce acțiune îl citește?",
+   "Ce fel de cheie externă are Event către Category?"
+  ],
+  "approach": "Același model ca la evenimente, mai mic: bun de recitit înainte de a scrie singur un CRUD.",
+  "steps": [
+   {
+    "text": "Adaugi o categorie.",
+    "why": "POST, salvare, TempData, redirecționare, mesaj."
+   },
+   {
+    "text": "Trimiți un nume gol.",
+    "why": "Baza refuză NULL, execuția ajunge în catch, iar View(cat) reafișează formularul."
+   },
+   {
+    "text": "Modifici numele.",
+    "why": "asp-for a completat câmpul cu valoarea actuală; acțiunea copiază noul nume în obiectul găsit în bază."
+   },
+   {
+    "text": "Ștergi o categorie care are evenimente.",
+    "why": "CategoryId este obligatoriu, deci ștergerea se face în cascadă: dispar și evenimentele, și recenziile lor."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub7/Controllers/CategoriesController.cs",
+    "region": "controller"
+   },
+   {
+    "file": "eventhub7/Views/Categories/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub7/Views/Categories/Show.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub7/Views/Categories/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub7/Views/Categories/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Mesajele: „Categoria a fost adăugată”, „Categoria a fost modificată”, „Categoria a fost ștearsă”. După ștergere, tabelul Events nu mai conține evenimentele categoriei.",
+  "check": "Numără evenimentele înainte și după ștergerea categoriei.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-recenzii",
+  "group": "l7",
+  "chapter": "12",
+  "title": "8. Recenziile: analiză",
+  "source": {
+   "source": "L7",
+   "page": 13
+  },
+  "statement": "Analizează `ReviewsController` și `Views/Reviews/Edit.cshtml`:\n- New: data se completează pe server, `EventId` vine din câmpul ascuns;\n- Delete: recenzia se șterge, apoi se revine la eveniment prin `rev.EventId`;\n- Edit: recenzia este trimisă ca Model; formularul folosește `asp-for=\"Content\"` și `asp-route-id=\"@Model.Id\"`, iar linkul Înapoi la eveniment `asp-route-id=\"@Model.EventId\"`.\n\nDe ce nu există o pagină de listare a recenziilor?",
+  "concepts": [
+   "12",
+   "13",
+   "11"
+  ],
+  "hints": [
+   "Unde sunt afișate recenziile?",
+   "Dacă data ar fi în formular, cine ar putea-o schimba?"
+  ],
+  "approach": "Toate operațiile se termină în pagina evenimentului.",
+  "steps": [
+   {
+    "text": "Recenziile apar în Show, lângă eveniment.",
+    "why": "O recenzie nu are sens fără evenimentul ei; de aceea nu are Index."
+   },
+   {
+    "text": "rev.Date = DateTime.Now, în Controller.",
+    "why": "Un câmp din formular poate fi modificat de utilizator, chiar dacă este ascuns."
+   },
+   {
+    "text": "La Delete, rev.EventId se citește din obiectul găsit.",
+    "why": "Obiectul rămâne în memorie și după ștergere, deci știi unde să revii."
+   },
+   {
+    "text": "La Edit, pe ramura catch, se copiază și EventId în requestReview.",
+    "why": "Formularul nu trimite EventId. Fără această linie, linkul Înapoi la eveniment ar duce la /Events/Show/0."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub7/Controllers/ReviewsController.cs",
+    "region": "new"
+   },
+   {
+    "file": "eventhub7/Controllers/ReviewsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "eventhub7/Controllers/ReviewsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub7/Views/Reviews/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Adăugarea, editarea și ștergerea redirecționează toate la /Events/Show/{id-ul evenimentului}.",
+  "check": "Golește conținutul unei recenzii la editare: formularul se reafișează, iar linkul Înapoi duce la evenimentul corect.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-razor",
+  "group": "curs",
+  "chapter": "12",
+  "title": "C7. Sintaxa Razor",
+  "source": {
+   "source": "C7",
+   "page": 4
+  },
+  "statement": "Scrie un View care folosește toate formele de sintaxă Razor din curs:\n- setează `ViewBag.Title` la „Index” într-un bloc `@{ }`;\n- afișează titlul unui eveniment din `ViewBag.Event`;\n- parcurge `ViewBag.Events` cu `@foreach`;\n- afișează „este adevărat” dacă `1 > 0` și „este fals” dacă `1 > 10`;\n- afișează numerele de la 0 la 9 cu `@for`;\n- generează un `<select>` din `ViewBag.Categories`.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Într-un bloc de cod, textul fără tag are nevoie de un semn special.",
+   "@ funcționează și în valoarea unui atribut."
+  ],
+  "approach": "Câte o construcție pentru fiecare cerință, apoi compari cu sursa paginii.",
+  "steps": [
+   {
+    "text": "@{ ViewBag.Title = \"Index\"; }",
+    "why": "Blocul execută cod și nu afișează nimic; titlul este folosit de layout."
+   },
+   {
+    "text": "@:este adevărat",
+    "why": "Fără @:, Razor ar căuta un tip C# numit „este”."
+   },
+   {
+    "text": "@for cu @i.ToString().",
+    "why": "@ trece înapoi de la text la C#."
+   },
+   {
+    "text": "<option value=\"@item.Id\">@item.CategoryName</option>",
+    "why": "Tag-ul din bloc este recunoscut ca HTML, deci nu are nevoie de @:."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "razor"
+   },
+   {
+    "file": "curs7/Views/Curs7/Razor.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Titlul ferestrei este „Index - EventHub”; în pagină: titlurile, „este adevărat”, 0123456789 și opțiunile. „este fals” nu apare. La compilare apare avertismentul CS0162, fiindcă 1 > 10 este mereu fals.",
+  "check": "Sursa paginii nu conține niciun @.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-indextyped",
+  "group": "curs",
+  "chapter": "12",
+  "title": "C7. Lista evenimentelor ca Model",
+  "source": {
+   "source": "C7",
+   "page": 11
+  },
+  "statement": "Scrie acțiunea `IndexTyped`, care trimite lista evenimentelor (cu categoria fiecăruia, ordonate după dată) ca Model, nu prin `ViewBag`. View-ul afișează pentru fiecare `Titlu – Categorie`.",
+  "concepts": [
+   "12",
+   "10"
+  ],
+  "hints": [
+   "Ce tip are o listă de evenimente, în directiva @model?",
+   "Categoria trebuie cerută explicit în interogare."
+  ],
+  "approach": "return View(events) și @model IEnumerable<Event>.",
+  "steps": [
+   {
+    "text": "Include, OrderBy, ToListAsync.",
+    "why": "Datele se citesc în Controller, asincron."
+   },
+   {
+    "text": "return View(events);",
+    "why": "Lista devine Model."
+   },
+   {
+    "text": "@model IEnumerable<EventHub.Models.Event>",
+    "why": "Acum ev din @foreach are tipul Event, deci greșelile se văd la compilare. Cu ViewBag, ev este dynamic."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "indextyped"
+   },
+   {
+    "file": "curs7/Views/Curs7/IndexTyped.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Tech Week – Concert, apoi Hackathon FMI 2026 – Atelier.",
+  "check": "Evenimentul cu data mai mică este primul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aceeasicheie",
+  "group": "curs",
+  "chapter": "12",
+  "title": "C7. ViewBag și ViewData cu același nume",
+  "source": {
+   "source": "C7",
+   "page": 13
+  },
+  "statement": "În Controller scrii `ViewBag.Title = \"Titlu\";` și apoi `ViewData[\"Title\"] = \"Titlu 2\";`. Ce afișează în View `@ViewBag.Title` și `@ViewData[\"Title\"]`? Explică.\n\nÎn plus: cu `ViewData[\"Numar\"] = 5`, afișează 6 prin `ViewBag` și prin `ViewData`.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Unde își păstrează ViewBag valorile?",
+   "Ce tip are o valoare scoasă din ViewData?"
+  ],
+  "approach": "Două moduri de acces la același dicționar.",
+  "steps": [
+   {
+    "text": "Ambele afișează „Titlu 2”.",
+    "why": "ViewBag.Title și ViewData[\"Title\"] sunt aceeași intrare; ultima atribuire câștigă."
+   },
+   {
+    "text": "@(ViewBag.Numar + 1)",
+    "why": "ViewBag este dynamic: tipul se stabilește la rulare."
+   },
+   {
+    "text": "@((int)ViewData[\"Numar\"]! + 1)",
+    "why": "Valoarea are tipul object, deci adunarea cere conversie; altfel CS0019."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "titluri"
+   },
+   {
+    "file": "curs7/Views/Curs7/Titluri.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Titlu 2, Titlu 2, 6, 6. Și titlul ferestrei devine „Titlu 2”.",
+  "check": "Inversează cele două atribuiri: apare „Titlu” de ambele ori.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-stergeremesaj",
+  "group": "curs",
+  "chapter": "12",
+  "title": "C7. Mesaj după ștergere, cu TempData",
+  "source": {
+   "source": "C7",
+   "page": 14
+  },
+  "statement": "Implementează ștergerea unui eveniment cu mesaj pentru utilizator:\n- View-ul Show afișează evenimentul și un buton care trimite POST către `Delete`;\n- `Delete` șterge evenimentul, scrie în `TempData[\"message\"]` textul „Evenimentul [titlu] a fost șters din baza de date” și redirecționează către `Index`;\n- `Index` trece mesajul în `ViewBag.Message`, iar View-ul îl afișează deasupra listei.\n\nCâte cereri HTTP au loc și ce face fiecare?",
+  "concepts": [
+   "12",
+   "06"
+  ],
+  "hints": [
+   "De ce nu ajunge ViewBag pentru mesaj?",
+   "Titlul se poate citi și după ștergere?"
+  ],
+  "approach": "Cererea 1 modifică și redirecționează, cererea 2 afișează.",
+  "steps": [
+   {
+    "text": "Formular cu method=\"post\" în Show.",
+    "why": "Ștergerea modifică date, deci nu este un link."
+   },
+   {
+    "text": "Delete: FindAsync, Remove, SaveChangesAsync, TempData, RedirectToAction.",
+    "why": "Obiectul ev rămâne în memorie, deci titlul este disponibil pentru mesaj."
+   },
+   {
+    "text": "Index: dacă există cheia, o copiază în ViewBag.Message.",
+    "why": "Citirea o consumă, deci mesajul apare o singură dată."
+   },
+   {
+    "text": "Răspuns: două cereri.",
+    "why": "POST Delete răspunde 302, apoi browserul cere singur GET Index."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "tempdata"
+   },
+   {
+    "file": "curs7/Views/Curs7/Show.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs7/Views/Curs7/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "După ștergere: „Evenimentul Tech Week a fost șters din baza de date”. La reîncărcare mesajul nu mai apare. Răspunsul 302 conține cookie-ul .AspNetCore.Mvc.CookieTempDataProvider.",
+  "check": "În F12, la Network, se văd două cereri: 302, apoi 200.",
+  "status": "verificat"
+ }
+]

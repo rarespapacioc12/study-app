@@ -1,0 +1,587 @@
+[
+ {
+  "id": "daw-l7-getallcategories",
+  "group": "l7",
+  "chapter": "13",
+  "title": "4a. Metoda GetAllCategories",
+  "source": {
+   "source": "L7",
+   "page": 7
+  },
+  "statement": "Analizează metoda `GetAllCategories()`, care pregătește opțiunile dropdown-ului de categorii:\n- ce face `[NonAction]`;\n- ce devine fiecare `SelectListItem`: `Value` și `Text`;\n- de ce tipul returnat este `Task<IEnumerable<SelectListItem>>` și cum se apelează.",
+  "concepts": [
+   "13",
+   "06"
+  ],
+  "hints": [
+   "Ce URL ar avea metoda fără atribut?",
+   "Care dintre Value și Text ajunge înapoi pe server?"
+  ],
+  "approach": "Transformi categoriile din bază în opțiuni.",
+  "steps": [
+   {
+    "text": "[NonAction]",
+    "why": "Metodele publice din Controller sunt acțiuni. Atributul o exclude, deci nu se poate apela din browser."
+   },
+   {
+    "text": "Citești categoriile, ordonate după nume.",
+    "why": "Ordinea din listă este ordinea din dropdown."
+   },
+   {
+    "text": "Value = Id.ToString(), Text = CategoryName.",
+    "why": "Value este string: este textul trimis de formular. Text este ce vede utilizatorul."
+   },
+   {
+    "text": "Apel: await GetAllCategories().",
+    "why": "Metoda citește din bază, deci este asincronă; fără await ai avea un Task, nu lista."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Controllers/EventsController.cs",
+   "region": "categorii"
+  },
+  "result": "Opțiunile apar alfabetic: Atelier (value 2), Concert (value 1). GET /Events/GetAllCategories dă 404.",
+  "check": "În sursa paginii New, fiecare option are id-ul categoriei în value.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-categ",
+  "group": "l7",
+  "chapter": "13",
+  "title": "4b. Proprietatea Categ",
+  "source": {
+   "source": "L7",
+   "page": 8
+  },
+  "statement": "Analizează proprietatea din `Event` care păstrează lista categoriilor:\n```csharp\n[NotMapped]\npublic IEnumerable<SelectListItem> Categ { get; set; } = Enumerable.Empty<SelectListItem>();\n```\nCe rol au `[NotMapped]` și inițializarea?",
+  "concepts": [
+   "13",
+   "07"
+  ],
+  "hints": [
+   "Ce face Entity Framework cu proprietățile unei entități?",
+   "Ce valoare are Categ la un Event construit din formular?"
+  ],
+  "approach": "O proprietate doar pentru View, ținută în afara bazei.",
+  "steps": [
+   {
+    "text": "[NotMapped]",
+    "why": "Lista nu devine coloană. Fără atribut, migrația eșuează: SelectListGroup nu are cheie primară."
+   },
+   {
+    "text": "= Enumerable.Empty<SelectListItem>()",
+    "why": "Formularul nu trimite lista, deci Categ ar fi null. Fără inițializare apare și avertismentul CS8618."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Models/Event.cs",
+   "region": "categ"
+  },
+  "result": "Tabelul Events nu are coloana Categ.",
+  "check": "Proiectul se compilează fără avertismentul CS8618 pentru Categ.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-newget",
+  "group": "l7",
+  "chapter": "13",
+  "title": "4c. New cu GET",
+  "source": {
+   "source": "L7",
+   "page": 8
+  },
+  "statement": "Rescrie acțiunea `New` cu GET: în locul lui `ViewBag.Categories` creezi un obiect `Event`, îi completezi lista de categorii și îl trimiți către View. De ce se instanțiază `Event`?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "View-ul are @model Event. Ce primește dacă scrii return View()?",
+   "Metoda care pregătește lista este asincronă."
+  ],
+  "approach": "Un Event gol, cu lista completată.",
+  "steps": [
+   {
+    "text": "Event ev = new Event();",
+    "why": "Formularul creează un eveniment, deci View-ul lucrează cu tipul Event. Acesta este răspunsul la întrebare."
+   },
+   {
+    "text": "ev.Categ = await GetAllCategories();",
+    "why": "Dropdown-ul are nevoie de opțiuni."
+   },
+   {
+    "text": "return View(ev);",
+    "why": "Fără obiect, Model ar fi null, iar Model.Categ ar da NullReferenceException."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Controllers/EventsController.cs",
+   "region": "newget"
+  },
+  "result": "GET /Events/New afișează formularul gol, cu toate categoriile în dropdown.",
+  "check": "Adaugă o categorie nouă și reîncarcă: apare în listă.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-newview",
+  "group": "l7",
+  "chapter": "13",
+  "title": "4d. View-ul New, cu Tag Helpers",
+  "source": {
+   "source": "L7",
+   "page": 9
+  },
+  "statement": "Analizează formularul din `Views/Events/New.cshtml`: `@model`, `asp-action`, `asp-controller`, `asp-for` pe label și input, `value=\"\"` la dată. Completează apoi:\n- descrierea, cu un `textarea`;\n- categoria, cu un `select` care folosește `asp-items` și are prima opțiune „Selectați categoria”.\n\nCompară cu varianta scrisă cu HTML Helpers.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "textarea nu are atribut value: conținutul stă între tag-uri.",
+   "Ai nevoie de două atribute la select: unul pentru proprietate, unul pentru opțiuni."
+  ],
+  "approach": "Fiecare câmp este legat cu asp-for de o proprietate din Event.",
+  "steps": [
+   {
+    "text": "<textarea asp-for=\"Description\" class=\"form-control\"></textarea>",
+    "why": "Generează id, name și, la reafișare, conținutul. Tag-ul de închidere este obligatoriu."
+   },
+   {
+    "text": "<select asp-for=\"CategoryId\" asp-items=\"Model.Categ\" class=\"form-select\">",
+    "why": "asp-for: unde ajunge alegerea. asp-items: din ce se alege. form-select este clasa Bootstrap 5 pentru select."
+   },
+   {
+    "text": "<option value=\"\">Selectați categoria</option>",
+    "why": "Rămâne prima; opțiunile din Categ se adaugă după ea."
+   },
+   {
+    "text": "<input asp-for=\"Date\" class=\"form-control\" value=\"\" />",
+    "why": "Tipul datetime-local este ales automat; value=\"\" ascunde data implicită 01.01.0001."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Views/Events/New.cshtml",
+   "region": "view"
+  },
+  "result": "<form method=\"post\" action=\"/Events/New\">, câmpuri cu name=\"Title\", \"Description\", \"Date\", \"Location\", \"CategoryId\", categoriile după opțiunea goală și tokenul antiforgery. Varianta cu HTML Helpers este în exercițiile din Curs 7.",
+  "check": "În sursa paginii, name-ul fiecărui câmp este identic cu o proprietate din Event.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-newpost",
+  "group": "l7",
+  "chapter": "13",
+  "title": "4e. New cu POST",
+  "source": {
+   "source": "L7",
+   "page": 10
+  },
+  "statement": "Completează acțiunea `New` cu POST:\n- după salvare, scrie în `TempData[\"message\"]` „Evenimentul a fost adăugat” și redirecționează către Index;\n- pe ramura `catch`, afișează din nou formularul, cu datele completate de utilizator și cu lista categoriilor.\n\nDe ce trebuie completată din nou proprietatea `Categ`?",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Ce trimite browserul pentru un select: opțiunea aleasă sau toată lista?",
+   "View(ev) sau RedirectToAction(\"New\")?"
+  ],
+  "approach": "try: salvare, mesaj, redirecționare. catch: lista din nou și View(ev).",
+  "steps": [
+   {
+    "text": "Add și await SaveChangesAsync, în try.",
+    "why": "INSERT-ul are loc la SaveChangesAsync; acolo apare excepția."
+   },
+   {
+    "text": "TempData, apoi RedirectToAction(\"Index\").",
+    "why": "Mesajul trebuie să treacă de redirecționare."
+   },
+   {
+    "text": "În catch: ev.Categ = await GetAllCategories();",
+    "why": "Browserul trimite doar CategoryId, nu și lista. Fără linie, dropdown-ul ar fi gol."
+   },
+   {
+    "text": "return View(ev);",
+    "why": "Aceeași cerere, deci textul scris de utilizator se păstrează."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Controllers/EventsController.cs",
+   "region": "newpost"
+  },
+  "result": "Date corecte: redirecționare la /Events și mesajul. Fără categorie: codul 200, formularul cu titlul scris și cu toate categoriile, niciun rând nou în bază. Data se golește, din cauza lui value=\"\" din View.",
+  "check": "Trimite formularul fără categorie: titlul trebuie să rămână completat.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-editget",
+  "group": "l7",
+  "chapter": "13",
+  "title": "5a. Edit cu GET",
+  "source": {
+   "source": "L7",
+   "page": 10
+  },
+  "statement": "Evenimentul este deja căutat în bază. După verificarea cu `NotFound()`, completează lista categoriilor și trimite evenimentul către View.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Compară cu New: ce este diferit la obiectul trimis?"
+  ],
+  "approach": "Același model ca la New, dar cu obiectul din bază.",
+  "steps": [
+   {
+    "text": "FindAsync(id) și NotFound() dacă este null.",
+    "why": "Un id inexistent primește 404."
+   },
+   {
+    "text": "ev.Categ = await GetAllCategories();",
+    "why": "Lista nu se află în bază lângă eveniment, deci FindAsync nu o completează."
+   },
+   {
+    "text": "return View(ev);",
+    "why": "Valorile din Model completează formularul."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Controllers/EventsController.cs",
+   "region": "editget"
+  },
+  "result": "GET /Events/Edit/1 afișează formularul completat.",
+  "check": "Dropdown-ul conține toate categoriile, nu doar pe cea curentă.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-editview",
+  "group": "l7",
+  "chapter": "13",
+  "title": "5b. View-ul Edit",
+  "source": {
+   "source": "L7",
+   "page": 11
+  },
+  "statement": "Activează formularul din `Views/Events/Edit.cshtml`: declară Modelul pe prima linie și elimină comentariul Razor `@* … *@` din jurul formularului. Analizează apoi:\n- ce adresă generează `asp-route-id=\"@Model.Id\"` pe formular;\n- cum se completează câmpurile;\n- formatul datei;\n- cum se selectează categoria curentă.\n\nCe a devenit inutil față de Laboratorul 6?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Uită-te în sursa paginii la value și la selected.",
+   "Fără @model, asp-for nu se compilează: de aceea formularul era în comentariu."
+  ],
+  "approach": "asp-for citește valoarea din Model și alege formatul potrivit.",
+  "steps": [
+   {
+    "text": "@model EventHub.Models.Event",
+    "why": "Abia acum asp-for poate verifica proprietățile."
+   },
+   {
+    "text": "asp-route-id=\"@Model.Id\"",
+    "why": "action=\"/Events/Edit/1\": id-ul devine parametrul acțiunii POST."
+   },
+   {
+    "text": "asp-for pe input, textarea, select.",
+    "why": "Completează value, conținutul și opțiunea selectată. Inutile acum: value=\"@ViewBag.Event.Title\", formatarea datei și if/else cu selected."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Views/Events/Edit.cshtml",
+   "region": "view"
+  },
+  "result": "value=\"2030-11-14T10:00:00.000\" la dată și <option selected=\"selected\" value=\"2\">Atelier</option> la categorie.",
+  "check": "Deschide editarea unui eveniment: toate câmpurile sunt completate, inclusiv data și categoria.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-editpost",
+  "group": "l7",
+  "chapter": "13",
+  "title": "5c și 5d. Edit cu POST",
+  "source": {
+   "source": "L7",
+   "page": 11
+  },
+  "statement": "Completează acțiunea `Edit` cu POST:\n- parametri: `id` din adresă și `Event requestEvent` din formular;\n- caută evenimentul cu `FindAsync(id)` și verifică dacă există;\n- copiază valorile noi și salvează;\n- scrie „Evenimentul a fost modificat” în TempData;\n- pe ramura `catch`, afișează din nou formularul, cu valorile introduse și cu lista categoriilor.\n\nTestează: modifică titlul și categoria unui eveniment.",
+  "concepts": [
+   "13",
+   "08"
+  ],
+  "hints": [
+   "Pe care dintre cele două obiecte îl urmărește Entity Framework?",
+   "Pe ramura catch, ce obiect conține ce a scris utilizatorul?"
+  ],
+  "approach": "Obiectul din bază primește valorile din formular, câmp cu câmp.",
+  "steps": [
+   {
+    "text": "FindAsync(id), apoi NotFound().",
+    "why": "Obținem obiectul urmărit de Change Tracker."
+   },
+   {
+    "text": "ev.Title = requestEvent.Title; la fel celelalte patru.",
+    "why": "Contextul vede ce s-a schimbat și generează UPDATE la salvare."
+   },
+   {
+    "text": "TempData și RedirectToAction(\"Index\").",
+    "why": "Același tipar ca la adăugare."
+   },
+   {
+    "text": "În catch: requestEvent.Categ = await GetAllCategories(); return View(requestEvent);",
+    "why": "requestEvent conține ce a scris utilizatorul; lista trebuie refăcută."
+   }
+  ],
+  "code": {
+   "file": "eventhub7/Controllers/EventsController.cs",
+   "region": "editpost"
+  },
+  "result": "Redirecționare la /Events, cu mesajul „Evenimentul a fost modificat”; în bază: Hackathon, categoria 1. Cu titlul gol, formularul se reafișează cu celelalte valori.",
+  "check": "În listă apar titlul și categoria noi.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-formularhtml",
+  "group": "curs",
+  "chapter": "13",
+  "title": "C7. Formularul de adăugare cu HTML Helpers",
+  "source": {
+   "source": "C7",
+   "page": 21
+  },
+  "statement": "Formularul următor adaugă un eveniment:\n```html\n<form method=\"post\" action=\"/Events/New\">\n    <label>Titlul evenimentului</label>\n    <input type=\"text\" name=\"Title\" />\n    <label>Descrierea evenimentului</label>\n    <input type=\"text\" name=\"Description\" />\n    <label>Locația</label>\n    <input type=\"text\" name=\"Location\" />\n    <button type=\"submit\">Adaugă evenimentul</button>\n</form>\n```\nRescrie-l cu HTML Helpers și clasa `form-control`. Ce HTML se generează și la ce se transformă fiecare parametru?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Primul parametru este numele proprietății.",
+   "class este cuvânt rezervat în C#."
+  ],
+  "approach": "Html.Label și Html.TextBox pentru fiecare câmp.",
+  "steps": [
+   {
+    "text": "@Html.Label(\"Title\", \"Titlul evenimentului\")",
+    "why": "Primul parametru devine for, al doilea este textul."
+   },
+   {
+    "text": "@Html.TextBox(\"Title\", null, new { @class = \"form-control\" })",
+    "why": "„Title” devine id și name, null dă valoarea inițială, obiectul devine atribute."
+   },
+   {
+    "text": "Repeți pentru Description și Location.",
+    "why": "name trebuie să fie identic cu proprietatea, pentru model binding."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Views/Curs7/NewManual.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs7/Views/Curs7/NewHtml.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "<label for=\"Title\">Titlul evenimentului</label> și <input class=\"form-control\" id=\"Title\" name=\"Title\" type=\"text\" value=\"\" />. Formularul din curs nu are categoria: trimis către EventHub, nu se salvează.",
+  "check": "for din label este identic cu id din input; un click pe etichetă mută cursorul în câmp.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-formulartag",
+  "group": "curs",
+  "chapter": "13",
+  "title": "C7. Același formular cu Tag Helpers",
+  "source": {
+   "source": "C7",
+   "page": 24
+  },
+  "statement": "Rescrie formularul de adăugare (titlu, descriere, locație) cu Tag Helpers. Ce apare în HTML în plus față de varianta cu HTML Helpers? De ce este necesară directiva `@model`?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Adresa se construiește din controller și acțiune.",
+   "Uită-te la finalul formularului generat."
+  ],
+  "approach": "asp-action și asp-controller pe form, asp-for pe label și input.",
+  "steps": [
+   {
+    "text": "@model EventHub.Models.Event",
+    "why": "asp-for verifică proprietatea la compilare; fără tip: CS1963."
+   },
+   {
+    "text": "<form method=\"post\" asp-action=\"New\" asp-controller=\"Events\">",
+    "why": "Generează action=\"/Events/New\" și tokenul antiforgery."
+   },
+   {
+    "text": "<input asp-for=\"Title\" class=\"form-control\" />",
+    "why": "Generează type, id, name, value și data-val-required, din [Required]."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Views/Curs7/NewTag.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "formulare"
+   }
+  ],
+  "result": "În plus: data-val=\"true\" data-val-required=\"Titlul este obligatoriu\" și câmpul ascuns __RequestVerificationToken. Pagina NewHtml nu are atributele data-val, fiindcă nu are Model.",
+  "check": "Sursa paginii nu mai conține atribute asp-….",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-editarehtml",
+  "group": "curs",
+  "chapter": "13",
+  "title": "C7. Formularul de editare cu Html.Editor",
+  "source": {
+   "source": "C7",
+   "page": 25
+  },
+  "statement": "Formularul de editare din Laboratorul 6 completează manual valorile: `value=\"@ViewBag.Event.Title\"`. Rescrie-l cu un View tipizat și `Html.Editor`, pentru titlu, descriere și locație. De unde vin valorile și atributele `data-val-required`?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Editor primește numele proprietății și atât.",
+   "Mesajele de eroare sunt scrise în Model."
+  ],
+  "approach": "@model, Html.Label și Html.Editor.",
+  "steps": [
+   {
+    "text": "@model EventHub.Models.Event și action=\"/Events/Edit/@Model.Id\".",
+    "why": "Id-ul ajunge în adresă."
+   },
+   {
+    "text": "@Html.Editor(\"Title\")",
+    "why": "Alege tipul câmpului după proprietate și scrie valoarea din Model."
+   },
+   {
+    "text": "Citești HTML-ul generat.",
+    "why": "data-val-required conține mesajul din [Required]; literele cu diacritice apar codificate, de exemplu &#xEE; pentru î."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Views/Curs7/EditHtml.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "formulare"
+   }
+  ],
+  "result": "<input class=\"text-box single-line\" data-val=\"true\" data-val-required=\"Titlul este obligatoriu\" id=\"Title\" name=\"Title\" type=\"text\" value=\"Hackathon FMI 2026\" />. Trimis către acțiunea din laborator, formularul nu salvează: lipsesc data și categoria.",
+  "check": "Câmpurile pornesc completate, fără niciun value scris de tine.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-helpere",
+  "group": "curs",
+  "chapter": "13",
+  "title": "C7. Toate helperele într-o singură pagină",
+  "source": {
+   "source": "C7",
+   "page": 18
+  },
+  "statement": "Scrie o pagină cu fiecare helper din listă, în ambele variante: ActionLink, TextBox, TextArea, CheckBox, RadioButton, DropDownList, ListBox, Hidden, Password, Display, Label, Editor. Compară HTML-ul generat și răspunde: care dintre ele nu are Tag Helper și ce tip de câmp alege `Editor` pentru `int`, `decimal`, `bool` și `DateTime`?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Butonul radio are nevoie de o valoare.",
+   "Pentru ListBox, proprietatea trebuie să fie o colecție."
+  ],
+  "approach": "Un model cu câte o proprietate pentru fiecare fel de câmp.",
+  "steps": [
+   {
+    "text": "Clasa Formular, cu proprietăți string, int, decimal, DateTime, bool, List<int>.",
+    "why": "Helperele aleg elementul după tip."
+   },
+   {
+    "text": "Secțiunea cu HTML Helpers, apoi cea cu Tag Helpers.",
+    "why": "Compari ușor id, name, type, value."
+   },
+   {
+    "text": "La radio adaugi value=\"online\" și value=\"sala\".",
+    "why": "Fără value, Tag Helper-ul aruncă InvalidOperationException; exemplul din curs nu îl are."
+   },
+   {
+    "text": "Pentru Display scrii @Model.Titlu.",
+    "why": "Este singurul fără Tag Helper."
+   },
+   {
+    "text": "Citești type în sursa paginii.",
+    "why": "int: number; decimal: text; bool: checkbox; DateTime: datetime-local."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Models/Formular.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "helpere"
+   },
+   {
+    "file": "curs7/Views/Curs7/Helpere.cshtml",
+    "region": "html"
+   },
+   {
+    "file": "curs7/Views/Curs7/Helpere.cshtml",
+    "region": "tag"
+   }
+  ],
+  "result": "id, name, type și value sunt aceleași în ambele secțiuni. Checkbox-ul are și un câmp ascuns cu false. Câmpul de parolă nu conține valoarea din Model.",
+  "check": "În sursa paginii, radio-ul „online” și opțiunile alese sunt marcate cu checked și selected.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-dropdown",
+  "group": "curs",
+  "chapter": "13",
+  "title": "C7. Variantele For și dropdown-ul",
+  "source": {
+   "source": "C7",
+   "page": 29
+  },
+  "statement": "Scrie în două variante, pentru modelul `Event` cu lista `Categ`:\n- eticheta titlului: `Html.LabelFor` și `<label asp-for>`;\n- câmpul titlului: `Html.TextBoxFor` și `<input asp-for>`;\n- dropdown-ul categoriei: `Html.DropDownListFor` și `<select asp-for asp-items>`, cu prima opțiune „Selectați categoria”.\n\nSunt etichetele identice?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Expresia lambda indică proprietatea: m => m.Title.",
+   "Ce text pune Tag Helper-ul într-un label gol?"
+  ],
+  "approach": "Sufixul For cere @model, la fel ca asp-for.",
+  "steps": [
+   {
+    "text": "LabelFor(m => m.Title, \"Titlul evenimentului\") față de <label asp-for=\"Title\"></label>.",
+    "why": "Nu sunt identice: a doua afișează „Title”, numele proprietății. Textul dorit se scrie între tag-uri."
+   },
+   {
+    "text": "TextBoxFor(m => m.Title, null, …) față de <input asp-for=\"Title\" />.",
+    "why": "Același câmp, cu valoarea din Model."
+   },
+   {
+    "text": "DropDownListFor(m => m.CategoryId, new SelectList(Model.Categ, \"Value\", \"Text\"), …).",
+    "why": "SelectList spune ce proprietate este valoarea și care este textul."
+   },
+   {
+    "text": "<option disabled selected value=\"\">",
+    "why": "Se vede la început, dar nu poate fi aleasă; nici nu se trimite."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs7/Views/Curs7/Alternative.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs7/Controllers/Curs7Controller.cs",
+    "region": "alternative"
+   }
+  ],
+  "result": "Ambele dropdown-uri au selected=\"selected\" la categoria curentă. Etichetele diferă: „Titlul evenimentului” și „Title”.",
+  "check": "Caută selected=\"selected\" în sursa paginii: apare la aceeași opțiune în ambele variante.",
+  "status": "verificat"
+ }
+]

@@ -59,6 +59,7 @@ public class ReviewsController : Controller
         }
         catch (Exception)
         {
+            requestReview.EventId = rev.EventId; // pentru linkul „Înapoi la eveniment”
             return View(requestReview);
         }
     }

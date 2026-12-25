@@ -39,4 +39,30 @@ export default async ({ w, ok, egal, sql }) => {
   egal('ștergere', (await w.post('/Events/Delete/1', {}, '/Events/Show/1')).la, '/Events')
   ok('mesajul de la ștergere', (await w.get('/Events')).text.includes('Evenimentul a fost șters'))
   egal('recenziile s-au șters în cascadă', sql('SELECT COUNT(*) FROM Reviews'), ['0'])
+
+  // recenzia fără câmpul ascuns EventId nu se salvează (cheia externă 0)
+  await w.post('/Events/New', ev, '/Events/New')
+  const id = sql('SELECT MAX(Id) FROM Events')[0]
+  egal('recenzie fără EventId', [(await w.post('/Reviews/New', { Content: 'x' })).la, sql('SELECT COUNT(*) FROM Reviews')], ['/Events/Show/0', ['0']])
+  await w.post('/Reviews/New', { Content: 'Bun' }, `/Events/Show/${id}`)
+  const rid = sql('SELECT MAX(Id) FROM Reviews')[0]
+  egal('data recenziei este pusă pe server', sql('SELECT CASE WHEN ABS(DATEDIFF(day, Date, GETDATE())) <= 1 THEN 1 ELSE 0 END FROM Reviews'), ['1'])
+  const er = await w.post(`/Reviews/Edit/${rid}`, { Content: '' }, `/Reviews/Edit/${rid}`)
+  ok('recenzie golită: din nou formularul, cu linkul către eveniment', er.status === 200 && er.html.includes(`href="/Events/Show/${id}">Înapoi`), er.html)
+  egal('ștergere recenzie', [(await w.post(`/Reviews/Delete/${rid}`, {}, `/Events/Show/${id}`)).la, sql('SELECT COUNT(*) FROM Reviews')], [`/Events/Show/${id}`, ['0']])
+
+  // eroare la New: textul scris rămâne, dar value="" golește data
+  const er2 = await w.post('/Events/New', { ...ev, CategoryId: '' }, '/Events/New')
+  ok('la New, data se pierde la reafișare', er2.html.includes('value="Hackathon FMI"') && /value="" type="datetime-local"/.test(er2.html), er2.html)
+  const er3 = await w.post(`/Events/Edit/${id}`, { ...ev, Title: '' }, `/Events/Edit/${id}`)
+  ok('la Edit, data rămâne', er3.status === 200 && er3.html.includes('value="2030-11-14T10:00"'), er3.html)
+
+  // categorii
+  const ce = await w.get('/Categories/Edit/2')
+  ok('Edit categorie: numele actual', ce.html.includes('value="Atelier"') && ce.html.includes('action="/Categories/Edit/2"'), ce.html)
+  egal('editare categorie', [(await w.post('/Categories/Edit/2', { CategoryName: 'Workshop' }, '/Categories/Edit/2')).la, (await w.get('/Categories')).text.includes('Categoria a fost modificată'), sql('SELECT CategoryName FROM Categories WHERE Id = 2')], ['/Categories', true, ['Workshop']])
+  const cg = await w.post('/Categories/New', { CategoryName: '' }, '/Categories/New')
+  ok('nume gol: din nou formularul', cg.status === 200 && cg.text.includes('Adăugare categorie') && sql('SELECT COUNT(*) FROM Categories')[0] === '2', cg.text)
+  egal('ștergere categorie', [(await w.post('/Categories/Delete/2', {}, '/Categories/Show/2')).la, (await w.get('/Categories')).text.includes('Categoria a fost ștearsă')], ['/Categories', true])
+  egal('evenimentele categoriei s-au șters', sql('SELECT COUNT(*) FROM Events'), ['0'])
 }
