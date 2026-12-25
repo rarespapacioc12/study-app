@@ -1,0 +1,447 @@
+[
+ {
+  "id": "daw-l8-partial",
+  "group": "l8",
+  "chapter": "15",
+  "title": "5. Partial View: _EventInfo",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "`Index` și `Show` afișează un eveniment cu același cod. Mută codul într-un Partial View numit `_EventInfo` și include-l în ambele. Butonul „Afișare eveniment” rămâne doar în Index.",
+  "concepts": [
+   "15",
+   "12"
+  ],
+  "hints": [
+   "Fișierul merge în `Views/Shared`.",
+   "În parțial, evenimentul se numește `Model`, indiferent cum se numea în buclă."
+  ],
+  "approach": "Tai codul repetat, îl pui în parțial, îl apelezi de două ori.",
+  "steps": [
+   {
+    "text": "Creezi `Views/Shared/_EventInfo.cshtml`, cu `@model EventHub.Models.Event`.",
+    "why": "`Shared` este căutat de toate View-urile."
+   },
+   {
+    "text": "Muți acolo titlul, descrierea, categoria, locația și data, scrise cu `@Model`.",
+    "why": "Butonul nu se mută: nu este comun."
+   },
+   {
+    "text": "În Index: `<partial name=\"_EventInfo\" model=\"ev\" />` în buclă.",
+    "why": "Fiecare eveniment devine, pe rând, modelul parțialului."
+   },
+   {
+    "text": "În Show: `<partial name=\"_EventInfo\" model=\"Model\" />`.",
+    "why": "Pagina are deja un `Event` ca model."
+   },
+   {
+    "text": "Păstrezi `Include(e => e.Category)` în ambele acțiuni.",
+    "why": "Parțialul doar afișează; fără Include, categoria ar fi goală, fără eroare."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Views/Shared/_EventInfo.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub8/Views/Events/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub8/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Paginile arată ca înainte, dar codul de afișare este într-un singur loc.",
+  "check": "Schimbă formatul datei în parțial: se schimbă în ambele pagini.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-layout",
+  "group": "l8",
+  "chapter": "15",
+  "title": "6. Layout",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "a. Analizează `Views/Shared/_Layout.cshtml`: bara de navigare are linkuri către lista evenimentelor, adăugarea unui eveniment și lista categoriilor, iar stilul ei este în `wwwroot/css/site.css`.\nb. Accesează `/Events/IndexNou`. View-ul `IndexNou.cshtml` folosește `_LayoutNou.cshtml`. De unde știu celelalte View-uri ce Layout să folosească?",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Caută în `Views` un fișier care rulează înaintea tuturor View-urilor.",
+   "Ce apare în locul lui `@RenderBody()`?"
+  ],
+  "approach": "Compari o pagină obișnuită cu una care își alege Layout-ul.",
+  "steps": [
+   {
+    "text": "În `_Layout.cshtml` urmărești ordinea: `<head>`, meniul, `@RenderBody()`, footer-ul, scripturile.",
+    "why": "Tot ce este în afara lui `@RenderBody()` apare pe fiecare pagină."
+   },
+   {
+    "text": "Linkurile din meniu folosesc `asp-area=\"\"`, `asp-controller`, `asp-action`.",
+    "why": "`asp-area=\"\"` este necesar fiindcă același meniu apare și în paginile Identity, care sunt într-un area."
+   },
+   {
+    "text": "Creezi `_LayoutNou.cshtml`, cu header, `@RenderBody()` și footer.",
+    "why": "`@RenderBody()` este obligatoriu; fără el, pagina dă eroare."
+   },
+   {
+    "text": "În `IndexNou.cshtml`: `Layout = \"~/Views/Shared/_LayoutNou.cshtml\";`, plus acțiunea `IndexNou`.",
+    "why": "`~` înseamnă rădăcina aplicației."
+   },
+   {
+    "text": "**Răspuns:** din `Views/_ViewStart.cshtml`, care conține `Layout = \"_Layout\";`.",
+    "why": "Valoarea setată în View este citită mai târziu, deci câștigă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Views/Shared/_Layout.cshtml",
+    "region": "meniu"
+   },
+   {
+    "file": "eventhub8/Views/Shared/_LayoutNou.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub8/Views/Events/IndexNou.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub8/Controllers/EventsController.cs",
+    "region": "indexnou"
+   }
+  ],
+  "result": "`/Events/IndexNou` afișează Header, textul paginii și Footer, fără meniul aplicației. Celelalte pagini rămân neschimbate.",
+  "check": "Șterge linia `Layout = ...` din IndexNou: revine meniul obișnuit.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-categorii",
+  "group": "l8",
+  "chapter": "15",
+  "title": "7 a. Validările pentru categorii",
+  "source": {
+   "source": "L8",
+   "page": 5
+  },
+  "statement": "Analizează `CategoriesController` și View-urile `New` și `Edit`. Ce se întâmplă la trimiterea unei categorii fără nume? De ce aici nu apare problema întâlnită la `Event`, cu `The Category field is required.`?",
+  "concepts": [
+   "14",
+   "15"
+  ],
+  "hints": [
+   "Ce proprietăți are `Category`? Care sunt completate de formular?",
+   "Uită-te la valoarea inițială a colecției `Events`."
+  ],
+  "approach": "Același tipar ca la evenimente, pe un model mai simplu.",
+  "steps": [
+   {
+    "text": "View-ul are `asp-validation-for=\"CategoryName\"`.",
+    "why": "Este singurul câmp al formularului."
+   },
+   {
+    "text": "`New` și `Edit` cu `[HttpPost]` verifică `ModelState.IsValid` și întorc View-ul la eroare.",
+    "why": "Nu există dropdown, deci nu este nimic de recompletat."
+   },
+   {
+    "text": "**Răspuns:** categoria fără nume nu se salvează; formularul revine cu mesajul din Model.",
+    "why": "Cu scripturile active, browserul oprește cererea înainte."
+   },
+   {
+    "text": "**Răspuns:** `Events` este o colecție inițializată cu `new List<Event>()`, deci nu este null.",
+    "why": "O colecție neinițializată ar fi dat și ea „field is required”."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Controllers/CategoriesController.cs",
+    "region": "controller"
+   },
+   {
+    "file": "eventhub8/Views/Categories/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub8/Views/Categories/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Numele gol: pagina revine, cu „Numele categoriei este obligatoriu”. Un nume corect duce la lista categoriilor, cu mesajul de succes.",
+  "check": "Încearcă și la `/Categories/Edit/1`: numele șters nu ajunge în bază, iar lista păstrează numele vechi.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-recenzii",
+  "group": "l8",
+  "chapter": "15",
+  "title": "7 b. Adăugarea recenziei din pagina evenimentului",
+  "source": {
+   "source": "L8",
+   "page": 5
+  },
+  "statement": "Formularul de recenzie este în `Show`-ul evenimentului. La o recenzie fără conținut, utilizatorul trebuie să vadă mesajul de validare și, în aceeași pagină, evenimentul cu toate recenziile.\n\nMută `New` cu `[HttpPost]` din `ReviewsController` în `EventsController`, cu numele `Show`. De ce nu se pot folosi Tag Helpers pentru câmpuri? De ce `Show`? De ce `[FromForm]`? De ce nu `Redirect` pe ramura `else`?",
+  "concepts": [
+   "15",
+   "14",
+   "11"
+  ],
+  "hints": [
+   "Un View are un singur `@model`: care este aici?",
+   "La ce adresă se trimite formularul și ce reprezintă id-ul din ea?",
+   "Unde se păstrează mesajul de validare între două cereri?"
+  ],
+  "approach": "Aceeași pagină, două verbe: GET afișează, POST adaugă și, la eroare, reafișează.",
+  "steps": [
+   {
+    "text": "**Răspuns, Tag Helpers:** modelul View-ului este `Event`, care nu are `Content`.",
+    "why": "Scrii `name=\"EventId\"` și `name=\"Content\"` de mână: binder-ul se uită doar la nume. Mesajul se afișează cu `@Html.ValidationMessage(\"Content\", ...)`."
+   },
+   {
+    "text": "**Răspuns, `Show`:** `return View(ev)` găsește `Show.cshtml`.",
+    "why": "Metodele cu același nume se disting prin `[HttpGet]` și `[HttpPost]`."
+   },
+   {
+    "text": "**Răspuns, `[FromForm]`:** formularul se trimite la `/Events/Show/5`, unde 5 este evenimentul.",
+    "why": "Fără atribut, 5 ar ajunge și în `Review.Id`, iar inserarea ar eșua."
+   },
+   {
+    "text": "Setezi `rev.Date = DateTime.Now`, verifici `ModelState.IsValid`, salvezi și redirecționezi.",
+    "why": "După succes, redirecționarea evită retrimiterea la reîncărcarea paginii."
+   },
+   {
+    "text": "Pe `else`, încarci evenimentul cu `Include` pentru Category și Reviews, apoi `return View(ev)`.",
+    "why": "View-ul are nevoie de un `Event` întreg, dar cererea a adus doar recenzia."
+   },
+   {
+    "text": "**Răspuns, `Redirect`:** ar fi o cerere nouă, cu `ModelState` gol.",
+    "why": "Mesajul s-ar pierde."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Controllers/EventsController.cs",
+    "region": "showpost"
+   },
+   {
+    "file": "eventhub8/Views/Events/Show.cshtml",
+    "region": "recenzie"
+   },
+   {
+    "file": "eventhub8/Models/Review.cs",
+    "region": "clasa"
+   }
+  ],
+  "result": "Recenzia goală: pagina evenimentului, cu „Conținutul recenziei este obligatoriu”. Recenzia „Bun”: redirecționare la `/Events/Show/1`, iar în bază apare `Bun` cu `EventId = 1`.",
+  "check": "Trimite o recenzie goală la un eveniment care are deja recenzii: toate trebuie să rămână vizibile.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-surse",
+  "group": "l8",
+  "chapter": "15",
+  "title": "7. Atributele From…",
+  "source": {
+   "source": "L8",
+   "page": 7
+  },
+  "statement": "Dacă sursa implicită nu este cea dorită, o specifici explicit. Scrie câte o acțiune pentru `[FromBody]`, `[FromForm]`, `[FromQuery]`, `[FromRoute]`, `[FromHeader]` și `[FromServices]` și arată de unde vine valoarea.",
+  "concepts": [
+   "15",
+   "06"
+  ],
+  "hints": [
+   "Cere aceeași adresă cu un id în rută și altul în query string.",
+   "Ce fel de conținut trebuie să aibă cererea pentru `[FromBody]`?"
+  ],
+  "approach": "Acțiuni mici, care întorc valoarea primită.",
+  "steps": [
+   {
+    "text": "`[FromQuery] int id` și `[FromRoute] int id`, la `/…/1?id=2`.",
+    "why": "Primesc 2, respectiv 1: aceeași adresă, surse diferite."
+   },
+   {
+    "text": "`[FromBody]` cu un corp JSON.",
+    "why": "Un formular trimis aici dă 415. Invers, JSON fără `[FromBody]` lasă obiectul necompletat."
+   },
+   {
+    "text": "`[FromForm]` și varianta fără atribut, la `/…/5`.",
+    "why": "Fără atribut, 5 ajunge în `Id`."
+   },
+   {
+    "text": "`[FromHeader(Name = \"X-Cheie\")]` și `[FromServices]`.",
+    "why": "Primul citește un antet; al doilea nu citește cererea, ci containerul de dependențe."
+   },
+   {
+    "text": "`[IgnoreAntiforgeryToken]` pe Controller-ul de probă.",
+    "why": "Cererile de test nu pornesc dintr-un formular al aplicației, deci nu au token. Nu îl folosi pe acțiuni reale bazate pe cookie."
+   }
+  ],
+  "code": {
+   "file": "curs8/Controllers/SurseController.cs",
+   "region": "controller"
+  },
+  "result": "Corp: Bun. Formular/5: Id = 0. Implicit/5: Id = 5. Interogare/1?id=2: 2. Ruta/1?id=2: 1. Antet: abc. Serviciu: Development.",
+  "check": "Trimite cererile cu `curl` sau din DevTools; browserul singur nu poate face POST cu JSON dintr-un formular.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-antiforgery",
+  "group": "l8",
+  "chapter": "15",
+  "title": "8. Tokenul antiforgery în EventHub",
+  "source": {
+   "source": "L8",
+   "page": 8
+  },
+  "statement": "a. Analizează în `Program.cs` filtrul global `AutoValidateAntiforgeryTokenAttribute`.\nb. Deschide `/Events/New`, afișează sursa paginii și caută câmpul ascuns `__RequestVerificationToken`. Cine l-a adăugat? Ce se întâmplă cu un POST fără el?",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Câmpul nu apare în codul tău Razor.",
+   "Încearcă un POST la `/Events/Delete/1` din afara aplicației."
+  ],
+  "approach": "Găsești cele două jumătăți ale protecției: generarea și verificarea.",
+  "steps": [
+   {
+    "text": "În `Program.cs`: `options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute())`.",
+    "why": "Se aplică tuturor Controller-elor; la GET nu verifică nimic."
+   },
+   {
+    "text": "În sursa paginii, la finalul formularului: `<input name=\"__RequestVerificationToken\" type=\"hidden\" value=\"...\" />`.",
+    "why": "**Răspuns:** l-a adăugat Tag Helper-ul `<form>`, fiindcă formularul are `method=\"post\"` și `asp-action`."
+   },
+   {
+    "text": "În DevTools, la Cookies, apare și `.AspNetCore.Antiforgery...`.",
+    "why": "Serverul compară câmpul cu acest cookie."
+   },
+   {
+    "text": "**Răspuns:** un POST fără token primește 400, iar acțiunea nu rulează.",
+    "why": "Filtrul oprește cererea înaintea acțiunii."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Program.cs",
+    "region": "antiforgery"
+   },
+   {
+    "file": "eventhub8/Views/Events/New.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "POST la `/Events/Delete/1` fără token: 400 Bad Request, evenimentul rămâne în bază.",
+  "check": "Reîncarcă pagina: valoarea tokenului din sursă se schimbă, dar formularul funcționează în continuare.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-csrf",
+  "group": "curs",
+  "chapter": "15",
+  "title": "C8. Atacul CSRF și formularele fără token",
+  "source": {
+   "source": "C8",
+   "page": 17
+  },
+  "statement": "Un site străin conține un formular ascuns, trimis automat cu JavaScript la `/Events/Delete/3`. Arată ce se întâmplă cu și fără protecția antiforgery. Stabilește apoi care dintre aceste formulare primesc tokenul: cu `asp-action`; cu `action` scris manual; cu `action` și `@Html.AntiForgeryToken()`; fără `action`; cu `method=\"get\"`.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Site-ul străin poate trimite cererea, dar poate citi pagina ta?",
+   "Tag Helper-ul adaugă tokenul doar când el a stabilit adresa."
+  ],
+  "approach": "Două acțiuni identice, una protejată; cinci formulare de comparat.",
+  "steps": [
+   {
+    "text": "Trimiți un POST fără token la acțiunea protejată și la cea cu `[IgnoreAntiforgeryToken]`.",
+    "why": "Simulezi cererea site-ului străin: 400, respectiv ștergere reușită."
+   },
+   {
+    "text": "Deschizi pagina cu cele cinci formulare și cauți câmpul ascuns.",
+    "why": "Îl au: cu `asp-action`, cu `@Html.AntiForgeryToken()` și cel fără `action`."
+   },
+   {
+    "text": "Trimiți formularul B, cu `action` scris manual.",
+    "why": "Primește 400: aplicația își respinge propriul formular. Adaugi tokenul sau folosești `asp-action`."
+   },
+   {
+    "text": "Formularul GET nu are token.",
+    "why": "Este corect: GET doar citește. De aceea ștergerea nu se face prin GET."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs8/Controllers/AtacController.cs",
+    "region": "controller"
+   },
+   {
+    "file": "curs8/Views/Atac/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Fără protecție: „Evenimentul 3 a fost șters”. Cu filtrul: 400. Au token formularele A, C și D.",
+  "check": "În sursa paginii cauți `__RequestVerificationToken`: apare de trei ori. Atacul cu două site-uri într-un browser nu a fost rulat; s-a trimis aceeași cerere HTTP, fără token.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-id",
+  "group": "curs",
+  "chapter": "15",
+  "title": "C8. Id-ul: în adresă sau câmp ascuns",
+  "source": {
+   "source": "C8",
+   "page": 19
+  },
+  "statement": "Scrie formularul de editare în cele două variante din curs: cu `asp-route-id` și cu un câmp ascuns. Ce adresă are fiecare în pagina `/Editare/Edit/10`? Este câmpul ascuns mai sigur?",
+  "concepts": [
+   "15",
+   "13"
+  ],
+  "hints": [
+   "Citește atributul `action` din HTML-ul generat, nu din Razor.",
+   "Ce valori din ruta curentă păstrează `asp-action`?"
+  ],
+  "approach": "Trei formulare în aceeași pagină, comparate după `action`.",
+  "steps": [
+   {
+    "text": "Varianta 1: `asp-route-id=\"@Model.Id\"`.",
+    "why": "Adresa: `/Editare/Edit/10`."
+   },
+   {
+    "text": "Varianta 2: `<input type=\"hidden\" asp-for=\"Id\" />`, fără `asp-route-id`.",
+    "why": "Adresa este tot `/Editare/Edit/10`: id-ul rutei curente se păstrează, contrar cursului."
+   },
+   {
+    "text": "Varianta 2 cu `asp-route-id=\"\"`.",
+    "why": "Abia acum adresa este `/Editare/Edit`, iar id-ul vine doar din corp."
+   },
+   {
+    "text": "Trimiți la `/Editare/Edit/10` un câmp `Id=7`.",
+    "why": "Acțiunea primește 7: formularul are prioritate față de rută."
+   },
+   {
+    "text": "**Răspuns:** nu este mai sigur.",
+    "why": "Oricine modifică un câmp ascuns din DevTools. Verifici pe server existența și dreptul asupra elementului."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs8/Views/Editare/Edit.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs8/Controllers/EditareController.cs",
+    "region": "controller"
+   }
+  ],
+  "result": "Adresele: `/Editare/Edit/10`, `/Editare/Edit/10`, `/Editare/Edit`. Cu `Id=7` în corp, răspunsul este „id = 7”.",
+  "check": "Caută `action=` în sursa paginii.",
+  "status": "verificat"
+ }
+]

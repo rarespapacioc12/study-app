@@ -201,12 +201,14 @@ public class EventsController : Controller
     }
     // #endregion
 
+    // #region indexnou
     // pagină cu alt Layout
     [HttpGet]
     public IActionResult IndexNou()
     {
         return View();
     }
+    // #endregion
 
     // #region categorii
     [NonAction]

@@ -30,10 +30,27 @@ export default async ({ w, ok, egal, sql }) => {
   ok('recenzie goală: pagina evenimentului, cu mesaj', r.status === 200 && r.text.includes('Conținutul recenziei este obligatoriu') && r.text.includes('Hackathon'), r.text)
   egal('recenzie corectă', (await w.post('/Events/Show/1', { Content: 'Bun' }, '/Events/Show/1')).la, '/Events/Show/1')
   egal('recenzia în bază', sql('SELECT Content, EventId FROM Reviews'), ['Bun|1'])
+  const rg = await w.post('/Reviews/Edit/1', { Content: '' }, '/Reviews/Edit/1')
+  ok('recenzie golită: din nou formularul, cu linkul către eveniment', rg.status === 200 && rg.html.includes('href="/Events/Show/1">Înapoi'), rg.html)
 
   // antiforgery și layout
   egal('POST fără token', (await w.post('/Events/Delete/1')).status, 400)
   ok('scripturile de validare sunt în pagină', (await w.get('/Events/New')).html.includes('jquery.validate.unobtrusive.min.js'))
+  const m = (await w.get('/Events')).html
+  ok('meniul din Layout', ['href="/Events">Evenimente<', 'href="/Events/New">Adaugă eveniment<', 'href="/Categories">Categorii<'].every(x => m.replace(/&#x103;/g, 'ă').includes(x)), m)
   const n = await w.get('/Events/IndexNou')
   ok('noul Layout', n.text === 'Index nou Header Pagină afișată cu noul Layout. Footer', n.text)
+
+  // data: regula Required ajunge în HTML, regula personalizată nu
+  const camp = (await w.get('/Events/New')).html.match(/<input[^>]*name="Date"[^>]*>/)[0]
+  egal('câmpul Date', camp, '<input class="form-control" type="datetime-local" data-val="true" data-val-required="Data evenimentului este obligatorie" id="Date" name="Date" value="" />')
+  egal('editare cu data din trecut: respinsă', (await w.post('/Events/Edit/1', { ...ev, Date: '2020-01-01T10:00' }, '/Events/Edit/1')).status, 200)
+
+  // over-posting: aceleași câmpuri în plus, la cele două variante de formular
+  const inPlus = { ...ev, Title: 'Over-posting', 'Reviews[0].Content': 'Excelent' }
+  await w.post('/Events/NewWithViewModel', inPlus, '/Events/New')
+  egal('ViewModel: recenzia în plus este ignorată', sql("SELECT COUNT(*) FROM Reviews WHERE Content='Excelent'"), ['0'])
+  await w.post('/Events/New', inPlus, '/Events/New')
+  egal('entitate: recenzia în plus s-a salvat', sql("SELECT COUNT(*) FROM Reviews WHERE Content='Excelent'"), ['1'])
+  egal('entitate: Id trimis de utilizator', (await w.post('/Events/New', { ...ev, Id: '77' }, '/Events/New')).status, 500)
 }

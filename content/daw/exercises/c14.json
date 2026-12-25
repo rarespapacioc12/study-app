@@ -1,0 +1,521 @@
+[
+ {
+  "id": "daw-l8-model",
+  "group": "l8",
+  "chapter": "14",
+  "title": "1. Validări la nivel de Model",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Pornești de la EventHub din Laboratorul 7, cu `[Required]` pe toate câmpurile din `Event` și atributul `[FutureDateValidation]` pe dată.\n\na. Analizează validările existente în `Models/Event.cs`; `Category` și `Review` au deja `[Required]` pentru nume, respectiv conținut.\nb. Adaugă pentru titlu lungimea maximă de 100 de caractere (`StringLength`) și minimă de 5 (`MinLength`), fiecare cu mesajul ei.\nc. `StringLength` modifică și coloana: adaugă migrația `AddValidations` și aplic-o.\nd. Trimite formularul de adăugare gol, apoi un eveniment cu titlul „Test” și o dată din trecut. Ce se observă?",
+  "concepts": [
+   "14",
+   "07"
+  ],
+  "hints": [
+   "Un atribut poate fi pus lângă altul, pe aceeași proprietate.",
+   "Compară ce face `New` cu [HttpPost] în Laboratorul 7: verifică undeva rezultatul validării?"
+  ],
+  "approach": "Adaugi regulile și constați că singure nu opresc nimic.",
+  "steps": [
+   {
+    "text": "Pui `[StringLength(100, ErrorMessage = ...)]` și `[MinLength(5, ErrorMessage = ...)]` pe `Title`.",
+    "why": "Mesajele sunt în Model, deci aceleași pentru toate formularele."
+   },
+   {
+    "text": "`Add-Migration AddValidations`, apoi `Update-Database`. Din linia de comandă: `dotnet ef migrations add AddValidations`, `dotnet ef database update`.",
+    "why": "`Title` devine `nvarchar(100)`. Minimul nu are corespondent în schemă."
+   },
+   {
+    "text": "**Răspuns, formularul gol:** pagina revine fără niciun mesaj.",
+    "why": "Baza de date respinge valorile NULL, `catch` afișează din nou formularul, dar View-ul nu are unde să pună mesajele."
+   },
+   {
+    "text": "**Răspuns, „Test”:** se salvează, deși încalcă două reguli.",
+    "why": "Validarea a rulat și a pus erorile în `ModelState`, dar acțiunea nu îl citește, iar baza nu cunoaște minimul sau data."
+   },
+   {
+    "text": "Concluzia: mesajele trebuie preluate în View, iar rezultatul verificat în Controller.",
+    "why": "Sunt exercițiile 2 și 3."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8pasi/Models/Event.cs",
+    "region": "proprietati"
+   },
+   {
+    "file": "eventhub8/Validations/FutureDateValidation.cs",
+    "region": "clasa"
+   }
+  ],
+  "result": "Coloana `Title` este `nvarchar(100)`; `Description` și `Location` rămân `nvarchar(max)`. Formularul gol nu salvează nimic și nu explică nimic. „Test”, din 2020, apare în lista evenimentelor.",
+  "check": "În fișierul migrației găsești un singur `AlterColumn`, pentru `Title`. Dacă tabelul are deja un titlu de peste 100 de caractere, scurtează-l înainte: altfel actualizarea eșuează cu „would be truncated”.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-mesaje",
+  "group": "l8",
+  "chapter": "14",
+  "title": "2 a, b. Mesajele de validare în View",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "a. În `Views/Events/New.cshtml`, adaugă sub fiecare câmp mesajul de validare (`asp-validation-for`) pentru Title, Description, Date, Location și CategoryId, iar la începutul formularului sumarul tuturor erorilor (`asp-validation-summary=\"All\"`).\nb. Trimite din nou formularul gol. Când apar mesajele și ce mesaj au data și categoria?",
+  "concepts": [
+   "14",
+   "13"
+  ],
+  "hints": [
+   "Mesajul stă într-un `<span>` gol, pe care îl completează serverul.",
+   "Ce tip are `CategoryId`? Poate un `int` să rețină un text gol?"
+  ],
+  "approach": "View-ul primește locuri pentru mesaje; acțiunea rămâne cea veche.",
+  "steps": [
+   {
+    "text": "Primul element din formular: `<div asp-validation-summary=\"All\" class=\"text-danger\"></div>`.",
+    "why": "`All` adună și mesajele câmpurilor."
+   },
+   {
+    "text": "Sub fiecare câmp: `<span asp-validation-for=\"Title\" class=\"text-danger\"></span>`.",
+    "why": "Numele trebuie să fie al proprietății, ca la `asp-for`."
+   },
+   {
+    "text": "**Răspuns:** mesajele apar după reîncărcarea paginii.",
+    "why": "Le pune serverul, în răspunsul la POST."
+   },
+   {
+    "text": "**Răspuns:** la dată și categorie apare `The value '' is invalid.`",
+    "why": "`DateTime` și `int` nu acceptă textul gol; conversia eșuează înaintea lui `[Required]`. Se rezolvă la [exercițiul 4](#/daw/exercitii/daw-l8-nullable)."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Views/Events/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub8pasi/Controllers/PasiController.cs",
+    "region": "mesaje"
+   }
+  ],
+  "result": "Titlul, descrierea și locația au mesajele din Model, data și categoria pe cel implicit. Fiecare mesaj apare de două ori: în sumar și lângă câmp. Un titlu „Test” încă s-ar salva: Controller-ul nu s-a schimbat.",
+  "check": "În sursa paginii, fiecare câmp are un `<span>` cu `data-valmsg-for`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-scripturi",
+  "group": "l8",
+  "chapter": "14",
+  "title": "2 c, d. Validarea în browser",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "c. Pentru afișarea mesajelor înainte de trimiterea formularului, adaugă în `Views/Shared/_Layout.cshtml`, sub linia care include jQuery, cele două scripturi: jQuery Validation și jQuery Unobtrusive Validation.\nd. Testează: mesajele apar imediat, cu textele din Model.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Fișierele există deja în `wwwroot/lib`.",
+   "Ordinea contează: ce librărie folosesc celelalte două?"
+  ],
+  "approach": "Incluzi librăriile care citesc atributele `data-val`.",
+  "steps": [
+   {
+    "text": "Sub `jquery.min.js` adaugi `jquery.validate.min.js`, apoi `jquery.validate.unobtrusive.min.js`.",
+    "why": "Prima depinde de jQuery, a doua de prima."
+   },
+   {
+    "text": "Trimiți formularul gol.",
+    "why": "Scripturile găsesc `data-val-required` pe inputuri și afișează textul fără cerere către server."
+   },
+   {
+    "text": "Observi că și data și categoria au acum mesajul din Model.",
+    "why": "Pentru browser, `[Required]` este un simplu atribut HTML; tipul `int` din C# nu îl deranjează. Problema de pe server este doar ascunsă."
+   }
+  ],
+  "code": {
+   "file": "eventhub8/Views/Shared/_Layout.cshtml",
+   "region": "scripturi"
+  },
+  "result": "Rulat într-un browser: formularul gol este oprit cu „Titlul este obligatoriu” și „Categoria este obligatorie”; titlul „Hack” este oprit de regula de minim 5 caractere; cu date corecte, formularul pleacă.",
+  "check": "În DevTools, fila Network: la trimiterea formularului gol nu apare niciun POST.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-modelstate",
+  "group": "l8",
+  "chapter": "14",
+  "title": "3. Validări la nivel de Controller",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "a. Adaugă un eveniment cu o dată din trecut. Ce se întâmplă?\nb. În `EventsController`, în `New` și `Edit` cu `[HttpPost]`, înlocuiește `try/catch` cu verificarea `ModelState.IsValid`. Pe `else` se trimite din nou modelul, cu toate datele lui.\nc. Testează din nou data din trecut. Completează apoi corect toate câmpurile: evenimentul nu se salvează, iar sumarul afișează `The Category field is required.` De ce?",
+  "concepts": [
+   "14",
+   "08"
+  ],
+  "hints": [
+   "`ModelState` este completat înainte ca acțiunea să înceapă.",
+   "Ce câmp din listă nu vine prin formular, deci trebuie recompletat înainte de `return View(ev)`?",
+   "Caută în `Event` o proprietate fără `?` pe care formularul nu o trimite."
+  ],
+  "approach": "Salvezi doar când `ModelState.IsValid`; altfel reafișezi formularul.",
+  "steps": [
+   {
+    "text": "**Răspuns a:** evenimentul se salvează.",
+    "why": "Regula datei există doar pe server, unde nimeni nu îi citește rezultatul."
+   },
+   {
+    "text": "În `New`: `if (ModelState.IsValid)` cu salvarea și redirecționarea, `else` cu `ev.Categ = await GetAllCategories(); return View(ev);`.",
+    "why": "Fără `Categ`, dropdown-ul ar fi gol după eroare."
+   },
+   {
+    "text": "În `Edit`: cauți întâi evenimentul, apoi copiezi câmpurile doar dacă modelul este valid. Pe `else` întorci `requestEvent`.",
+    "why": "Utilizatorul își revede valorile greșite, nu pe cele din bază."
+   },
+   {
+    "text": "**Răspuns c:** formularul trimite `CategoryId`, iar `Category` rămâne null.",
+    "why": "`Category` este declarată fără `?`, deci framework-ul o consideră obligatorie și `IsValid` este false."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Controllers/EventsController.cs",
+    "region": "newpost"
+   },
+   {
+    "file": "eventhub8/Controllers/EventsController.cs",
+    "region": "editpost"
+   },
+   {
+    "file": "eventhub8pasi/Controllers/PasiController.cs",
+    "region": "verificare"
+   }
+  ],
+  "result": "Data din trecut primește mesajul „Data evenimentului trebuie să fie în viitor” și nu se salvează. Până la exercițiul 4 nu se salvează nici evenimentele corecte.",
+  "check": "După exercițiul 4, `/Events/Edit/1` cu titlul „abc” revine cu mesaj, iar cu un titlu bun te duce la listă.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l8-nullable",
+  "group": "l8",
+  "chapter": "14",
+  "title": "4. Proprietăți nullable",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "a. Explică mesajul `The Category field is required.`\nb. Dezactivează temporar cele două scripturi din `_Layout.cshtml` (cu un comentariu `@* ... *@`) și trimite formularul gol: la dată și categorie apare `The value '' is invalid.`, nu mesajul din Model.\nc. Modifică modelele astfel încât să funcționeze toate validările.",
+  "concepts": [
+   "14",
+   "11"
+  ],
+  "hints": [
+   "Sunt două probleme: proprietăți de navigare și tipuri valoare.",
+   "Ce tip poate reține „necompletat”: `int` sau `int?`?",
+   "Verifică și modelul `Review`."
+  ],
+  "approach": "Semnul `?` pe ce poate lipsi din formular.",
+  "steps": [
+   {
+    "text": "**Răspuns a:** `Category` nu este trimisă de formular și nu acceptă null.",
+    "why": "Un tip referință fără `?` este tratat ca `[Required]`."
+   },
+   {
+    "text": "**Răspuns b:** fără scripturi, cererea ajunge la server, unde textul gol nu se poate transforma în `int` sau `DateTime`.",
+    "why": "Cu scripturile active, browserul oprea formularul și ascundea problema."
+   },
+   {
+    "text": "În `Event`: `DateTime? Date`, `int? CategoryId`, `Category? Category`.",
+    "why": "Câmpul gol devine null, iar `[Required]` își afișează mesajul."
+   },
+   {
+    "text": "În `Review`: `Event? Event`.",
+    "why": "Formularul recenziei trimite doar `EventId`."
+   },
+   {
+    "text": "În View-uri: `@Model.Category?.CategoryName` și `@Model.Date?.ToString(...)`.",
+    "why": "Proprietățile pot fi null, deci accesul direct dă avertisment la compilare și poate da excepție."
+   },
+   {
+    "text": "Reactivezi scripturile. Nu este nevoie de migrație.",
+    "why": "`[Required]` păstrează coloanele NOT NULL și ștergerea în cascadă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Models/Event.cs",
+    "region": "proprietati"
+   },
+   {
+    "file": "eventhub8/Models/Review.cs",
+    "region": "clasa"
+   }
+  ],
+  "result": "Formularul gol, trimis fără scripturi, afișează toate cele cinci mesaje din Model. Un eveniment corect se salvează.",
+  "check": "`Add-Migration Proba` generează o migrație goală; o ștergi cu `Remove-Migration`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-student",
+  "group": "curs",
+  "chapter": "14",
+  "title": "C8. Validări pentru modelul Student",
+  "source": {
+   "source": "C8",
+   "page": 5
+  },
+  "statement": "Adaugă modelului `Student` validările: numele este obligatoriu; e-mailul este obligatoriu și are format de adresă; CNP-ul este obligatoriu și are exact 13 caractere; adresa este obligatorie și are cel mult 50 de caractere. Fiecare regulă are mesajul ei. Testează cu un formular.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "„Exact 13” înseamnă minim 13 și maxim 13.",
+   "O proprietate poate avea mai multe atribute."
+  ],
+  "approach": "Câte un atribut pentru fiecare regulă, plus un formular care afișează mesajele.",
+  "steps": [
+   {
+    "text": "`[Required]` pe Name, Email, CNP, Address.",
+    "why": "Celelalte atribute acceptă null, deci nu îl înlocuiesc."
+   },
+   {
+    "text": "`[EmailAddress]` pe Email.",
+    "why": "Verifică doar forma: existența adresei nu se poate afla așa."
+   },
+   {
+    "text": "`[MinLength(13)]` și `[MaxLength(13)]` pe CNP.",
+    "why": "Două mesaje diferite, pentru prea scurt și prea lung."
+   },
+   {
+    "text": "`[StringLength(50)]` pe Address.",
+    "why": "Într-o aplicație cu bază de date, coloana ar deveni `nvarchar(50)`."
+   },
+   {
+    "text": "`= string.Empty` la fiecare text.",
+    "why": "Evită avertismentul CS8618."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs8/Models/Student.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "curs8/Controllers/StudentsController.cs",
+    "region": "controller"
+   },
+   {
+    "file": "curs8/Views/Students/New.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Formularul gol dă patru mesaje. E-mailul `ana`, CNP-ul `123` și o adresă de 51 de caractere dau câte un mesaj. Cu date corecte: „Studentul Ana este valid”.",
+  "check": "`1111111111111` trece: atributele verifică lungimea, nu dacă CNP-ul este real.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-sumar",
+  "group": "curs",
+  "chapter": "14",
+  "title": "C8. ModelOnly, All, None",
+  "source": {
+   "source": "C8",
+   "page": 21
+  },
+  "statement": "Proprietatea `Title` are `[Required(ErrorMessage = \"Titlul este obligatoriu\")]`. În Controller, la un titlu gol, adaugi și eroarea generală „Titlul trebuie completat”. Ce afișează `asp-validation-summary` cu fiecare dintre valorile ModelOnly, All și None?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "O eroare generală are cheia `string.Empty`.",
+   "Care dintre cele două mesaje aparține unei proprietăți?"
+  ],
+  "approach": "Trei sumare în aceeași pagină, pentru comparație.",
+  "steps": [
+   {
+    "text": "`ModelState.AddModelError(string.Empty, \"Titlul trebuie completat\")`.",
+    "why": "Cheia goală înseamnă „al modelului, nu al unui câmp”."
+   },
+   {
+    "text": "Pui trei `<div>`-uri, cu ModelOnly, All, None, și un `asp-validation-for=\"Title\"`.",
+    "why": "Vezi unde ajunge fiecare mesaj."
+   },
+   {
+    "text": "Trimiți titlul gol.",
+    "why": "Mesajul câmpului apare lângă câmp, indiferent de sumar."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs8/Controllers/SumarController.cs",
+    "region": "controller"
+   },
+   {
+    "file": "curs8/Views/Sumar/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "ModelOnly: „Titlul trebuie completat”. All: „Titlul este obligatoriu” și „Titlul trebuie completat”. None: nimic. Lângă câmp: „Titlul este obligatoriu”.",
+  "check": "Dacă pui cheia `\"Title\"` în loc de `string.Empty`, mesajul dispare din ModelOnly și apare lângă câmp.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-futuredate",
+  "group": "curs",
+  "chapter": "14",
+  "title": "C8. Atributul FutureDateValidation",
+  "source": {
+   "source": "C8",
+   "page": 24
+  },
+  "statement": "Creează în folderul `Validations` atributul `FutureDateValidation`, care acceptă doar date din viitor. Aplică-l pe `Event.Date`. De ce întoarce succes când valoarea lipsește? De ce mesajul nu apare instant, ca la titlu?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Clasa moștenește `ValidationAttribute` și suprascrie `IsValid`.",
+   "Caută în HTML-ul inputului ce atribute `data-val` există."
+  ],
+  "approach": "O clasă care decide între `ValidationResult.Success` și un mesaj.",
+  "steps": [
+   {
+    "text": "`if (value is null) return ValidationResult.Success;`",
+    "why": "**Răspuns:** lipsa valorii este treaba lui `[Required]`. Altfel, la câmp gol ar apărea două mesaje, iar atributul nu s-ar putea folosi pe un câmp opțional."
+   },
+   {
+    "text": "`if (value is DateTime date && date > DateTime.Now)` întoarce succes.",
+    "why": "`is` verifică tipul și dă valoarea într-o variabilă."
+   },
+   {
+    "text": "Altfel, `new ValidationResult(\"Data evenimentului trebuie să fie în viitor\")`.",
+    "why": "Mesajul ajunge în `ModelState`, la cheia `Date`."
+   },
+   {
+    "text": "**Răspuns:** pe input există doar `data-val-required`.",
+    "why": "Un atribut propriu nu generează reguli pentru browser, deci rulează doar pe server."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/Validations/FutureDateValidation.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub8/Models/Event.cs",
+    "region": "proprietati"
+   }
+  ],
+  "result": "Data din 2020 este respinsă la adăugare și la editare, cu mesajul atributului. Câmpul gol dă doar „Data evenimentului este obligatorie”.",
+  "check": "Un eveniment trecut nu mai poate fi editat fără o dată nouă: este comportarea descrisă în curs.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-online",
+  "group": "curs",
+  "chapter": "14",
+  "title": "C8. IValidatableObject: evenimentul online",
+  "source": {
+   "source": "C8",
+   "page": 26
+  },
+  "statement": "Un eveniment cu locația „Online” trebuie să aibă în descriere linkul de participare (`https://`). Implementează regula în `Event`, cu mesajul afișat lângă descriere. De ce nu ajunge un atribut pe `Location`? Când se execută regula?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Câte proprietăți citește regula?",
+   "Al doilea parametru al lui `ValidationResult` este lista proprietăților."
+  ],
+  "approach": "Modelul implementează `IValidatableObject`, iar `Validate` întoarce erorile.",
+  "steps": [
+   {
+    "text": "`public class Event : IValidatableObject` și metoda `Validate`.",
+    "why": "**Răspuns:** regula compară două proprietăți; în `Validate` ai acces la tot obiectul."
+   },
+   {
+    "text": "`Location.Trim().Equals(\"Online\", StringComparison.OrdinalIgnoreCase)`.",
+    "why": "Acceptă și `online` sau spații în plus."
+   },
+   {
+    "text": "`yield return new ValidationResult(mesaj, new[] { nameof(Description) })`.",
+    "why": "Leagă mesajul de `Description`. Fără listă, ar apărea numai în sumar."
+   },
+   {
+    "text": "**Răspuns:** se execută după atribute, doar dacă toate au trecut.",
+    "why": "Cu un titlu prea scurt vezi întâi numai mesajul titlului."
+   }
+  ],
+  "code": {
+   "file": "eventhub8/Models/Event.cs",
+   "region": "validate"
+  },
+  "result": "Locația ` online ` cu descrierea „Concurs” este respinsă; cu descrierea `https://fmi.ro`, evenimentul se salvează.",
+  "check": "Greșește și titlul, și linkul: apare numai mesajul titlului. După ce îl corectezi, apare și celălalt.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-viewmodel",
+  "group": "curs",
+  "chapter": "14",
+  "title": "C8. Formularul cu ViewModel",
+  "source": {
+   "source": "C8",
+   "page": 28
+  },
+  "statement": "Creează `EventFormViewModel` în folderul `ViewModels`, doar cu câmpurile formularului de adăugare, validările lor și lista categoriilor. Adaugă acțiunile `NewWithViewModel` (GET și POST) și View-ul lor. Arată ce câștigi față de `New`, care primește entitatea.",
+  "concepts": [
+   "14",
+   "10"
+  ],
+  "hints": [
+   "Entitatea se construiește pe server, proprietate cu proprietate.",
+   "Încearcă să trimiți în cerere câmpul `Reviews[0].Content` la ambele acțiuni."
+  ],
+  "approach": "Formularul lucrează cu o clasă a lui; entitatea rămâne în spate.",
+  "steps": [
+   {
+    "text": "Clasa: Title, Description, Date, Location, CategoryId și `Categories`.",
+    "why": "Nu are Id, Reviews sau Category, deci nu pot fi completate din cerere."
+   },
+   {
+    "text": "GET: creezi modelul cu lista categoriilor.",
+    "why": "Lista nu mai stă în entitate, cu `[NotMapped]`."
+   },
+   {
+    "text": "POST: dacă modelul nu este valid, recompletezi `Categories` și întorci View-ul.",
+    "why": "La fel ca în `New`."
+   },
+   {
+    "text": "Altfel, `new Event { Title = model.Title, ... }`, apoi `Add` și `SaveChangesAsync`.",
+    "why": "Doar câmpurile enumerate ajung în bază."
+   },
+   {
+    "text": "Trimiți la ambele acțiuni un câmp în plus, `Reviews[0].Content=Excelent`.",
+    "why": "`New` salvează și recenzia falsă; `NewWithViewModel` o ignoră."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub8/ViewModels/EventFormViewModel.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub8/Controllers/EventsController.cs",
+    "region": "viewmodel"
+   },
+   {
+    "file": "eventhub8/Views/Events/NewWithViewModel.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Evenimentul se salvează la ambele. Cu `New`, în Reviews apare o recenzie care nu a fost scrisă în formularul ei. Cu ViewModel nu apare.",
+  "check": "Trimite și `Id=77`: ViewModel-ul îl ignoră, iar `New` primește eroare de la SQL Server, fiindcă Id este IDENTITY.",
+  "status": "verificat"
+ }
+]

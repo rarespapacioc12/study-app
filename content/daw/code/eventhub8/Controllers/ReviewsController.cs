@@ -41,6 +41,7 @@ public class ReviewsController : Controller
             await db.SaveChangesAsync();
             return Redirect("/Events/Show/" + rev.EventId);
         }
+        requestReview.EventId = rev.EventId; // pentru linkul „Înapoi la eveniment”
         return View(requestReview);
     }
     // #endregion
