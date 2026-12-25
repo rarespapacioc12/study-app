@@ -1,19 +1,22 @@
 // Rulează codul exercițiilor și verificările întrebărilor, în Docker.
-//   npx tsx scripts/run-code.ts <materie> [cod|intrebari] [nume programe…]
+//   npx tsx scripts/run-code.ts <materie> [cod|intrebari] [nume programe…] [--scrie]   (--scrie: doar SQL, salvează ieșirea ca așteptată)
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { runChecks as gcc, runPrograms } from './gcc'
 import { docker, runChecks as ghc, type C } from './ghc'
+import { runChecks as oracle, runPrograms as oracleProg } from './oracle'
 
 const subject = process.argv[2] ?? 'pf'
 const root = path.resolve('content', subject)
-const only = process.argv[3], haskell = JSON.parse(readFileSync(path.join(root, 'subject.json'), 'utf8')).language === 'haskell'
+const only = process.argv[3], language = JSON.parse(readFileSync(path.join(root, 'subject.json'), 'utf8')).language, haskell = language === 'haskell'
+const names = process.argv.slice(4).filter(x => x !== '--scrie'), write = process.argv.includes('--scrie')
 let failed = 0
 const fail = (m: string) => { failed++; console.log('FAIL ' + m) }
 
 if (only !== 'intrebari' && !haskell) {
-  const out = runPrograms(subject, process.argv.slice(4)), files = [...out.matchAll(/^== (\S+) exit=(\d)\n([\s\S]*?)(?=^== |$(?![\s\S]))/gm)]
+  const out = language === 'sql' ? oracleProg(subject, names, write) : runPrograms(subject, names), files = [...out.matchAll(/^== (\S+) exit=(\d)\n([\s\S]*?)(?=^== |$(?![\s\S]))/gm)]
   for (const [, f, code, text] of files) if (code !== '0') fail(`${f}: ${text}`)
+  if (write) console.log(out)
   if (!files.length) fail(out || 'niciun program')
   console.log(`cod: ${files.filter(f => f[2] === '0').length}/${files.length} programe, ${(out.match(/^ok /gm) ?? []).length} teste trecute`)
 }
@@ -32,7 +35,7 @@ if (only !== 'intrebari' && haskell) {
 const checksDir = path.join(root, 'checks')
 if (only !== 'cod' && existsSync(checksDir)) {
   const checks: Record<string, C[]> = Object.assign({}, ...readdirSync(checksDir).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(path.join(checksDir, f), 'utf8'))))
-  const r = haskell ? ghc(checks) : gcc(checks, subject)
+  const r = haskell ? ghc(checks) : language === 'sql' ? oracle(checks) : gcc(checks, subject)
   r.problems.forEach(fail)
   console.log(`întrebări și ghid: ${r.count} verificări rulate, din ${Object.keys(checks).length} întrebări sau capitole`)
 }

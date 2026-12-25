@@ -7,6 +7,7 @@ import { Check, Question, type Subject } from '../src/schema'
 import { checkSubject, similar } from './content'
 import { runChecks as gcc } from './gcc'
 import { runChecks as ghc, type C } from './ghc'
+import { runChecks as oracle } from './oracle'
 
 const [subject, chapter, file, flag] = process.argv.slice(2)
 const Lot = z.array(z.strictObject({
@@ -49,7 +50,7 @@ const longest = single.filter(q => { const c = q.options.find(o => o.correct)!; 
 if (longest > single.length * 0.35) problems.push(`răspunsul corect e cel mai lung la ${longest} din ${single.length} (maxim 35%)`)
 const mine = new Set(added.map(q => q.id))
 for (const x of similar([...old, ...added], 0.4)) if (mine.has(x.a) || mine.has(x.b)) warn.push(`asemănătoare: ${x.a} și ${x.b} (${x.score.toFixed(2)})`)
-const run = s.language === 'haskell' ? ghc(checks, 2) : gcc(checks, subject)
+const run = s.language === 'haskell' ? ghc(checks, 2) : s.language === 'sql' ? oracle(checks) : gcc(checks, subject)
 problems.push(...run.problems)
 const count = (d: string) => added.filter(q => q.difficulty === d).length
 console.log(`${added.length} întrebări (${count('usor')} ușor, ${count('mediu')} mediu, ${count('greu')} greu), ${run.count} verificări rulate`)

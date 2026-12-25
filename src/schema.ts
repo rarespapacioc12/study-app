@@ -70,9 +70,9 @@ export const Issue = z.strictObject({
   ref: Ref, chapter: z.string(), problem: z.string(), fix: z.string(), confirmed: z.enum(['rulat', 'raționament']),
 })
 
-/** Verificare automată a unei întrebări: expresia (GHCi, Python sau instrucțiuni C/C++) trebuie să dea exact rezultatul sau să fie respinsă. */
+/** Verificare automată a unei întrebări: expresia (GHCi, Python, instrucțiuni C/C++ sau comenzi SQL*Plus) trebuie să dea exact rezultatul sau să fie respinsă. */
 export const Check = z.strictObject({
-  lang: z.enum(['python', 'cpp', 'c']).optional(),
+  lang: z.enum(['python', 'cpp', 'c', 'sql']).optional(),
   decl: z.string().optional(), expr: z.string(), expect: z.string().optional(), error: z.string().optional(),
 }).refine(c => (c.expect === undefined) !== (c.error === undefined), 'expect sau error')
 

@@ -31,6 +31,7 @@ Progresul stă în IndexedDB, în browserul folosit, legat de adresa `localhost:
 | `npm run validate` | verifică schema, referințele, linkurile, duplicatele |
 | `npx tsx scripts/run-code.ts pf` | rulează codul exercițiilor și verificările întrebărilor cu GHC 9.6.7; cere Docker pornit |
 | `npx tsx scripts/run-code.ts af` | la fel pentru AF, în C++ și Python (imaginea `gcc:14`); `af cod <nume…>` rulează doar programele numite |
+| `npx tsx scripts/run-code.ts sabd` | SQL și PL/SQL în Oracle Database Free (imaginea `database/free:latest-lite`, circa 6 GB pe disc); pornește singur containerul local `study-oracle`, fără porturi publicate. `sabd cod <nume…> --scrie` salvează ieșirea ca așteptată, după ce o citești |
 | `npx tsx scripts/run-code.ts so` | la fel pentru SO, în C și Python, pe Linux (aceeași imagine) |
 
 ## Structura

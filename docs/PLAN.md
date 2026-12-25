@@ -102,6 +102,27 @@ Cursul începe cu capitolul 2 (capitolul 1 lipsește din materiale). Programele 
 | 15 | Memoria virtuală și înlocuirea paginilor | 10: 1–47, 82–83 | – |
 | 16 | Alocarea cadrelor, thrashing, memoria kernelului | 10: 48–81, 84–86 | – |
 
+## SABD
+Cursurile 0–2 sunt doar imagini, citite vizual. Scripturile SQL ale laboratoarelor lipsesc: schema HR și copiile `_pnu` sunt reconstituite în `content/sabd/db/` și verificate cu valorile de control din laboratoare (107 angajați, totalul 684400 etc.); rândurile din `projects` și `works_on` sunt date de exemplu. Rularea se face în Oracle Database Free (23ai/26ai), iar materialele descriu 19c: diferențele se marchează.
+
+| Cap. | Conținut | Curs: slide-uri | Laborator (exerciții) |
+|---|---|---|---|
+| 1 | Oracle 19c și mediul de lucru | 0; 1: 4–8 | Lab 1 (1) |
+| 2 | Recapitulare SQL: interogări | 1: 9–13 | Lab 1 (2, 3) |
+| 3 | LMD, tranzacții și constrângeri | 1: 14 | Lab 1 (4) |
+| 4 | PL/SQL: blocuri și variabile | 1: 15; 2: 3–11 | Lab 1 (5), Lab 2 (1, 2) |
+| 5 | SQL în PL/SQL și structuri de control | 2: 12–17 | Lab 2 (3, 4, 5) |
+| 6 | RECORD și colecții | 3 | Lab 3 |
+| 7 | Colecții stocate, multinivel, operatori pe mulțimi | 4: 3–9 | Lab 4 (1, 2, 3, 5) |
+| 8 | Operații în bloc și tabele temporare | 4: 10–16 | Lab 4 (4) |
+| 9 | Cursoare implicite și explicite | 5 | Lab 5 |
+| 10 | Cursoare dinamice și SQL dinamic | 6 | Lab 6 |
+| 11 | Proceduri și funcții | 7: 3–9 | Lab 7 (1, 2, 3) |
+| 12 | Subprograme: aspecte avansate | 7: 10–17 | Lab 7 (4, 5) |
+| 13 | Tratarea erorilor | 8 | Lab 8 |
+| 14 | Triggeri LMD | 9 | Lab 9 |
+| 15 | Pachete | 10 | Lab 10 |
+
 ## Fișiere excluse
 - `DAW/Laboratoare/Laborator_5.pdf` (duplicat al `Laborator_5-1.pdf`)
 - `PS/Proiect/` (proiect personal și copii ale cursurilor)

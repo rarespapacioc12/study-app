@@ -6,6 +6,8 @@ import c from 'highlight.js/lib/languages/c'
 import cpp from 'highlight.js/lib/languages/cpp'
 import haskell from 'highlight.js/lib/languages/haskell'
 import java from 'highlight.js/lib/languages/java'
+import sqlBase from 'highlight.js/lib/languages/sql'
+import type { HLJSApi, Language } from 'highlight.js'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
@@ -13,6 +15,12 @@ import remarkMath from 'remark-math'
 import 'katex/dist/katex.min.css'
 import { getSubject, refLabel } from '../lib/content'
 import { displayMath, parseGantt, parseGraph, parseTree, slug, type Node } from '../lib/text'
+
+// SQL și cuvintele PL/SQL care lipsesc din definiția generală.
+const sql = (h: HLJSApi): Language => {
+  const l = sqlBase(h), k = l.keywords as { keyword: string[] }
+  return { ...l, keywords: { ...k, keyword: [...k.keyword, ...'if elsif loop while exit continue goto exception raise pragma package body constant bulk collect forall record varray ref cursor rowtype type is replace procedure immediate minus returning pipe pipelined savepoint trigger before after instead dbms_output'.split(' ')] } }
+}
 
 const textOf = (n: ReactNode): string =>
   typeof n === 'string' || typeof n === 'number' ? String(n) : Array.isArray(n) ? n.map(textOf).join('') : isValidElement<{ children?: ReactNode }>(n) ? textOf(n.props.children) : ''
@@ -111,7 +119,7 @@ export function Md({ children, subject = '', inline }: { children: string; subje
   const Box = inline ? 'span' : 'div'
   return <Box className={inline ? 'md inline' : 'md'}><Markdown
     remarkPlugins={[remarkGfm, remarkMath]}
-    rehypePlugins={[rehypeKatex, [rehypeHighlight, { languages: { haskell, cpp, c, java, bash }, plainText: ['quiz', 'tree', 'graf', 'gantt', 'text'] }]]}
+    rehypePlugins={[rehypeKatex, [rehypeHighlight, { languages: { haskell, cpp, c, java, bash, sql }, plainText: ['quiz', 'tree', 'graf', 'gantt', 'text'] }]]}
     urlTransform={u => u.startsWith('ref:') ? u : defaultUrlTransform(u)}
     components={{
       a: ({ href, children }) => href?.startsWith('ref:') ? <span className="ref">{children}</span> : <a href={href} {...(href?.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
