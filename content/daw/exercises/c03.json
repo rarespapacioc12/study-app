@@ -1,0 +1,458 @@
+[
+ {
+  "id": "daw-l2-control",
+  "group": "l2",
+  "chapter": "03",
+  "title": "2g. Exemple din curs: instrucțiuni de control",
+  "source": {
+   "source": "C2",
+   "page": 21
+  },
+  "statement": "Implementează în `Main`:\n1. operatorul ternar care spune dacă 10 este par sau impar;\n2. un `if`, `else if`, `else` care spune dacă numărul este negativ, zero sau pozitiv;\n3. câte o buclă `for`, `while` și `do...while`;\n4. un `switch` după operația `\"plus\"` sau `\"minus\"`, pentru 6 și 3, scris ca instrucțiune și ca expresie.\n\nÎn curs, 2 și 3 apar doar ca sintaxă; valorile de aici sunt alese de noi.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Fiecare ramură de switch se încheie cu break.",
+   "do...while verifică la sfârșit."
+  ],
+  "approach": "Câte un bloc pentru fiecare instrucțiune.",
+  "steps": [
+   {
+    "text": "`nr % 2 == 0`",
+    "why": "Restul la 2 este 0 pentru numerele pare."
+   },
+   {
+    "text": "`do...while` cu condiția falsă de la început.",
+    "why": "Corpul rulează totuși o dată: se afișează „do 0”."
+   },
+   {
+    "text": "`switch` cu `break` pe fiecare ramură.",
+    "why": "Fără `break`: eroarea CS0163."
+   },
+   {
+    "text": "Expresia `switch`, cu `_` pentru restul cazurilor.",
+    "why": "Întoarce direct valoarea, fără variabilă modificată în ramuri."
+   }
+  ],
+  "code": {
+   "file": "l2-control.cs",
+   "region": "solutie"
+  },
+  "result": "Numarul este par; pozitiv; for 1, 2, 3; while 3, 2, 1; do 0; 9; 9.",
+  "check": "Schimbă op în „minus”: ambele forme trebuie să dea 3. Cu „ori”, prima afișează „Operatie necunoscuta”, a doua 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-exceptii",
+  "group": "l2",
+  "chapter": "03",
+  "title": "2h. Exemple din curs: try, catch, finally, throw",
+  "source": {
+   "source": "C2",
+   "page": 25
+  },
+  "statement": "1. Încearcă să convertești `\"abc\"` cu `int.Parse`. Tratează separat `FormatException` și orice altă excepție; la final afișează „Conversia s-a incheiat”, indiferent de rezultat.\n2. Scrie metoda statică `Divide(int a, int b)` care aruncă `ArgumentException` cu mesajul „Impartitorul nu poate fi 0” când `b` este 0. Din `Main`, apelează `Divide(10, 2)` și `Divide(10, 0)` și tratează excepția.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Tipul mai general de excepție se prinde ultimul.",
+   "Mesajul dat la throw ajunge în ex.Message."
+  ],
+  "approach": "Un try pentru conversie, unul pentru împărțire.",
+  "steps": [
+   {
+    "text": "`catch (FormatException ex)` înainte de `catch (Exception ex)`.",
+    "why": "În ordinea inversă, al doilea nu ar fi atins niciodată: CS0160."
+   },
+   {
+    "text": "`finally` cu mesajul final.",
+    "why": "Rulează și la reușită, și la eroare."
+   },
+   {
+    "text": "`throw new ArgumentException(...)` în Divide.",
+    "why": "Metoda nu are un rezultat corect de întors."
+   },
+   {
+    "text": "Apelurile din Main stau în try.",
+    "why": "După excepție se sare direct la catch; primul rezultat, 5, a fost deja afișat."
+   }
+  ],
+  "code": {
+   "file": "l2-exceptii.cs",
+   "region": "solutie"
+  },
+  "result": "Format invalid: The input string 'abc' was not in a correct format. Conversia s-a incheiat. 5. Eroare: Impartitorul nu poate fi 0.",
+  "check": "Înlocuiește „abc” cu „12”: apar „Valoarea este: 12” și „Conversia s-a incheiat”.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-colectii",
+  "group": "l2",
+  "chapter": "03",
+  "title": "2i. Exemple din curs: array, List, Dictionary",
+  "source": {
+   "source": "C2",
+   "page": 26
+  },
+  "statement": "1. Completează un array de 10 întregi cu valorile 1..10 și afișează-l cu index.\n2. Inițializează un array cu 12, 53, 8, 73, 2; afișează numărul de elemente și elementele cu `foreach`.\n3. Pornește de la lista 1, 2, 3, adaugă 4, afișează câte elemente are și elementele.\n4. Creează un dicționar de stocuri: Laptop 5, Mouse 20, apoi Laptop 4. Afișează stocul pentru Laptop, dacă există cheia Tastatura și toate perechile.\n\nCâte perechi are dicționarul la final și de ce? Lucrează în `Main`, din proiectul Laborator2.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Array-ul are Length, lista are Count.",
+   "La parcurgerea dicționarului, fiecare element are Key și Value."
+  ],
+  "approach": "Câte un bloc pentru fiecare colecție.",
+  "steps": [
+   {
+    "text": "`new int[10]`, apoi `for` cu `i < 10`.",
+    "why": "Indexul merge de la 0 la 9."
+   },
+   {
+    "text": "`int[] v = [12, 53, 8, 73, 2];`",
+    "why": "Dimensiunea vine din numărul de valori."
+   },
+   {
+    "text": "`numbers.Add(4)`",
+    "why": "Lista crește; un array nu poate."
+   },
+   {
+    "text": "`stock[\"Laptop\"] = 4;` înlocuiește valoarea 5.",
+    "why": "O cheie apare o singură dată, deci sunt două perechi, nu trei."
+   },
+   {
+    "text": "`ContainsKey(\"Tastatura\")`",
+    "why": "Citirea directă a unei chei inexistente ar arunca KeyNotFoundException."
+   }
+  ],
+  "code": {
+   "file": "l2-colectii.cs",
+   "region": "solutie"
+  },
+  "result": "Element[0] = 1 ... Element[9] = 10; 5 elemente; lista cu 4 elemente; 4, False, Laptop: 4, Mouse: 20.",
+  "check": "Dicționarul are două perechi, iar Laptop are ultima valoare atribuită.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-angajat",
+  "group": "l2",
+  "chapter": "03",
+  "title": "2j. Exemple din curs: clasa Employee",
+  "source": {
+   "source": "C2",
+   "page": 29
+  },
+  "statement": "Scrie clasa `Employee` cu proprietățile `EmployeeId`, `FirstName`, `LastName`, `Salary`, un constructor cu patru parametri și metoda `Index()`, care afișează detaliile. În `Main`, creează angajatul Lucian Popescu, cu id 1 și salariul 2500, și afișează-l.\n\nCe afișează varianta din curs, `new Employee(1, \"Popescu\", \"Lucian\", 2500)`?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Constructorul are numele clasei și niciun tip returnat.",
+   "Verifică ordinea parametrilor înainte să scrii apelul."
+  ],
+  "approach": "Clasa, apoi obiectul, apoi apelul metodei.",
+  "steps": [
+   {
+    "text": "Proprietăți `{ get; set; }`.",
+    "why": "Salariul este `decimal`, potrivit pentru bani."
+   },
+   {
+    "text": "În constructor, `this.FirstName = firstName;` sau `LastName = lastName;`",
+    "why": "Ambele forme sunt corecte; `this` este obiectul curent."
+   },
+   {
+    "text": "`Employee emp = new Employee(1, \"Lucian\", \"Popescu\", 2500);`",
+    "why": "2500 este int și se convertește implicit în decimal."
+   },
+   {
+    "text": "`emp.Index();`",
+    "why": "Metoda nu este statică, deci se apelează prin obiect."
+   },
+   {
+    "text": "Varianta din curs afișează „First Name: Popescu”.",
+    "why": "Argumentele sunt inversate. Ambele sunt string, deci compilatorul nu observă."
+   }
+  ],
+  "code": {
+   "file": "l2-angajat.cs",
+   "region": "solutie"
+  },
+  "result": "Employee ID: 1, First Name: Lucian, Last Name: Popescu, Salary: 2500.",
+  "check": "Prenumele apare la First Name. `new Employee()` nu trebuie să se compileze (CS7036).",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-student",
+  "group": "l2",
+  "chapter": "03",
+  "title": "2k. Exemple din curs: constructor primar",
+  "source": {
+   "source": "C2",
+   "page": 31
+  },
+  "statement": "Scrie clasa `Student` cu un constructor primar care primește numele și anul, două proprietăți care se pot doar citi și metoda `Describe()`, care întoarce textul `Ana, anul 2` pentru studenta Ana din anul 2. Afișează rezultatul din `Main`.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Parametrii se scriu imediat după numele clasei.",
+   "O proprietate doar cu get se poate inițializa pe același rând."
+  ],
+  "approach": "Constructor primar și proprietăți inițializate din parametri.",
+  "steps": [
+   {
+    "text": "`public class Student(string name, int year)`",
+    "why": "Înlocuiește constructorul scris separat."
+   },
+   {
+    "text": "`public string Name { get; } = name;`",
+    "why": "Parametrul se folosește la inițializare; apoi valoarea nu se mai schimbă."
+   },
+   {
+    "text": "`Describe()` întoarce textul interpolat.",
+    "why": "Metoda doar construiește textul; Main hotărăște ce face cu el."
+   }
+  ],
+  "code": {
+   "file": "l2-student.cs",
+   "region": "solutie"
+  },
+  "result": "Ana, anul 2.",
+  "check": "`student.Year = 3;` trebuie să dea eroarea CS0200.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-calculator",
+  "group": "l2",
+  "chapter": "03",
+  "title": "2l. Exemple din curs: metode statice și supraîncărcare",
+  "source": {
+   "source": "C2",
+   "page": 33
+  },
+  "statement": "Scrie clasa `Calculator` cu două metode statice `Add`, una pentru `int` și una pentru `double`, și o proprietate statică `Count` care numără apelurile și poate fi modificată doar din clasă. Din `Main`, afișează `Add(2, 3)`, `Add(2.5, 1.5)` și numărul de apeluri.\n\nCum alege compilatorul metoda? De ce nu este nevoie de `new`?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "private set restrânge doar scrierea.",
+   "Tipul argumentelor hotărăște varianta apelată."
+  ],
+  "approach": "Două metode cu același nume și un contor comun.",
+  "steps": [
+   {
+    "text": "`public static int Count { get; private set; }`",
+    "why": "Aparține clasei: o singură valoare, comună. Din afară se poate doar citi (altfel CS0272)."
+   },
+   {
+    "text": "Două metode `Add`, cu liste diferite de parametri.",
+    "why": "Este supraîncărcare; compilatorul alege după tipul argumentelor: întregi sau reale."
+   },
+   {
+    "text": "`Calculator.Add(2, 3)`",
+    "why": "Metodele statice se apelează cu numele clasei; nu au nevoie de obiect."
+   }
+  ],
+  "code": {
+   "file": "l2-calculator.cs",
+   "region": "solutie"
+  },
+  "result": "5, 4, „Numar de apeluri: 2”.",
+  "check": "Al treilea apel al oricărei variante trebuie să ducă Count la 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-mostenire",
+  "group": "l2",
+  "chapter": "03",
+  "title": "2m. Exemple din curs: moștenire, virtual, override, base",
+  "source": {
+   "source": "C2",
+   "page": 35
+  },
+  "statement": "Scrie clasa `Person`, cu `Name` și metoda virtuală `Describe()`, care întoarce `Persoana: <nume>`. Derivă clasa `Organizer`, cu `Company`, care rescrie metoda și adaugă `, organizator la <companie>`. Creează un organizator (Ana, FMI), afișează descrierea, apoi pune-l într-o variabilă de tip `Person` și afișeaz-o din nou.\n\nDe ce apare același text de două ori?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "În clasa derivată, base.Describe() îți dă prima parte a textului.",
+   "Contează tipul obiectului sau tipul variabilei?"
+  ],
+  "approach": "Clasa de bază, clasa derivată, apoi apelul prin ambele tipuri.",
+  "steps": [
+   {
+    "text": "`public virtual string Describe()` în Person.",
+    "why": "Permite rescrierea; altfel override dă CS0506."
+   },
+   {
+    "text": "`public override string Describe()` în Organizer, cu `base.Describe()`.",
+    "why": "Refolosești textul din bază, nu îl copiezi."
+   },
+   {
+    "text": "`new Organizer { Name = \"Ana\", Company = \"FMI\" }`",
+    "why": "Inițializator de obiect; Name este moștenit."
+   },
+   {
+    "text": "`Person person = organizer;`",
+    "why": "Un Organizer este și o Person. Obiectul rămâne același."
+   },
+   {
+    "text": "`person.Describe()` execută varianta din Organizer.",
+    "why": "La metodele virtuale contează tipul obiectului, nu al variabilei."
+   }
+  ],
+  "code": {
+   "file": "l2-mostenire.cs",
+   "region": "solutie"
+  },
+  "result": "De două ori: „Persoana: Ana, organizator la FMI”.",
+  "check": "Cu `new Person { Name = \"Dan\" }` trebuie să apară doar „Persoana: Dan”.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-palindrom",
+  "group": "l2",
+  "chapter": "03",
+  "title": "3.1 Palindrom, direct în Main",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Se citește un număr întreg `n` de la tastatură. Verifică dacă numărul este palindrom și afișează un mesaj corespunzător („Numărul n este / nu este palindrom”). Tratează și cazurile particulare: toate numerele formate dintr-o singură cifră sunt palindrom; un număr negativ nu este palindrom, fiindcă semnul „-” apare doar la început. Mesajele se scriu fără diacritice.\n\nNumărul se citește cu `Console.ReadLine()` și se transformă cu `int.TryParse()`, nu cu `int.Parse()`: dacă nu se introduce nimic sau textul nu este număr, programul afișează un mesaj, nu se oprește cu o excepție.\n\nVarianta 1: rezolvă totul direct în `Main`.",
+  "concepts": [
+   "02",
+   "03"
+  ],
+  "hints": [
+   "Ultima cifră este n % 10, iar n / 10 o elimină.",
+   "Construiește numărul inversat și compară-l cu originalul, pe care nu trebuie să îl pierzi.",
+   "Cât de mare poate fi inversul unui int?"
+  ],
+  "approach": "Citești sigur, tratezi negativele, inversezi numărul, compari.",
+  "steps": [
+   {
+    "text": "`if (!int.TryParse(Console.ReadLine(), out int n))`, mesaj și `return`.",
+    "why": "Acoperă textul gol, literele și numerele prea mari pentru int. TryParse acceptă și null."
+   },
+   {
+    "text": "Dacă `n < 0`, afișezi „nu este palindrom” și ieși.",
+    "why": "Semnul nu are pereche la final."
+   },
+   {
+    "text": "Copiezi n în `rest` și construiești `reversed`, cifră cu cifră.",
+    "why": "Bucla distruge copia, nu numărul inițial."
+   },
+   {
+    "text": "`reversed` este `long`.",
+    "why": "Inversul lui 2147483647 este 7463847412, prea mare pentru int."
+   },
+   {
+    "text": "Compari `reversed` cu `n`.",
+    "why": "Numerele de o cifră și 0 ies corect, fără un caz separat."
+   }
+  ],
+  "code": {
+   "file": "l2-palindrom.cs",
+   "region": "solutie"
+  },
+  "result": "121, 1221, 7 și 0 sunt palindrom; 123, 10, -121 și 2147483647 nu sunt; „abc”, textul gol și 2147483648 dau „Nu ati introdus un numar intreg valid”.",
+  "check": "Testează toate valorile din rezultat, mai ales 10 (inversul este 1), 0 și un Enter simplu.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-palindrommetoda",
+  "group": "l2",
+  "chapter": "03",
+  "title": "3.2 Palindrom, cu metoda CheckPalindrome",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Se citește un număr întreg `n` de la tastatură. Verifică dacă numărul este palindrom și afișează un mesaj corespunzător („Numărul n este / nu este palindrom”). Tratează și cazurile particulare: toate numerele formate dintr-o singură cifră sunt palindrom; un număr negativ nu este palindrom, fiindcă semnul „-” apare doar la început. Mesajele se scriu fără diacritice.\n\nNumărul se citește cu `Console.ReadLine()` și se transformă cu `int.TryParse()`, nu cu `int.Parse()`: dacă nu se introduce nimic sau textul nu este număr, programul afișează un mesaj, nu se oprește cu o excepție.\n\nVarianta 2: creează metoda `static void CheckPalindrome(int n)`, apelată din `Main`.",
+  "concepts": [
+   "02",
+   "03"
+  ],
+  "hints": [
+   "Citirea rămâne în Main, verificarea se mută în metodă.",
+   "De ce trebuie metoda să fie statică?"
+  ],
+  "approach": "Aceeași logică, împărțită: Main citește, metoda verifică și afișează.",
+  "steps": [
+   {
+    "text": "Main citește și validează textul.",
+    "why": "Metoda primește direct un int, deci nu se ocupă de tastatură."
+   },
+   {
+    "text": "`static void CheckPalindrome(int n)`",
+    "why": "Este `static` ca să poată fi apelată direct din Main; altfel, CS0120. Este `void` fiindcă afișează, nu întoarce."
+   },
+   {
+    "text": "`return;` în metodă, la numere negative.",
+    "why": "Iese doar din metodă, nu din program."
+   },
+   {
+    "text": "`CheckPalindrome(n);`",
+    "why": "Metoda este în aceeași clasă cu Main, deci numele clasei se poate omite."
+   }
+  ],
+  "code": {
+   "file": "l2-palindrommetoda.cs",
+   "region": "solutie"
+  },
+  "result": "Aceleași rezultate ca la varianta 1, pe aceleași teste.",
+  "check": "Rulează ambele variante cu 121, 10, -121, 0 și un text gol: mesajele trebuie să fie identice.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l2-alternare",
+  "group": "l2",
+  "chapter": "03",
+  "title": "4. Elemente alăturate cu parități diferite",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Se citește un vector V cu n elemente numere naturale (1 <= n <= 100). Verifică dacă oricare două elemente alăturate alternează ca paritate, adică au paritate diferită. Afișează un mesaj corespunzător. Numărul n și elementele se citesc de la tastatură, câte unul pe linie.\n\nExemplu: n = 5 și V = [12, 53, 8, 73, 2] → Da.",
+  "concepts": [
+   "02",
+   "03"
+  ],
+  "hints": [
+   "Este mai ușor să cauți o pereche care strică regula.",
+   "Câte perechi alăturate are un vector cu n elemente?"
+  ],
+  "approach": "Citire validată, apoi o singură parcurgere a perechilor.",
+  "steps": [
+   {
+    "text": "Citești n cu TryParse și verifici 1..100.",
+    "why": "Condiția apare în enunț; în afara ei se afișează un mesaj."
+   },
+   {
+    "text": "`int[] v = new int[n];` și citești elementele, verificând că sunt naturale.",
+    "why": "Dimensiunea este cunoscută, deci un array este potrivit."
+   },
+   {
+    "text": "Pornești cu `alternate = true` și compari `v[i] % 2` cu `v[i + 1] % 2`, pentru `i < n - 1`.",
+    "why": "Cu `i < n`, ultimul pas ar ieși din vector."
+   },
+   {
+    "text": "La prima pereche cu aceeași paritate: `false` și `break`.",
+    "why": "Un singur contraexemplu ajunge."
+   },
+   {
+    "text": "Pentru n = 1 bucla nu rulează.",
+    "why": "Nu există perechi, deci condiția este îndeplinită: Da."
+   }
+  ],
+  "code": {
+   "file": "l2-alternare.cs",
+   "region": "solutie"
+  },
+  "result": "[12, 53, 8, 73, 2]: Da. [1, 2, 4, 5]: Nu. [2, 1, 3]: Nu. [8]: Da. Pentru n = 0, n = 101, text sau elemente negative se afișează un mesaj de eroare.",
+  "check": "Testează o pereche greșită la început, la mijloc și chiar la final: [2, 1, 3] prinde greșeala de index.",
+  "status": "verificat"
+ }
+]

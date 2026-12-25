@@ -1,0 +1,190 @@
+[
+ {
+  "id": "daw-curs-arhitectura",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Curs 1: ce este o aplicație web și cine ce face",
+  "source": {
+   "source": "C1",
+   "page": 2
+  },
+  "statement": "Ce este o aplicație web? Un utilizator deschide în browser adresa `https://www.xo.com/Products/Index`, iar pagina afișează produsele dintr-o bază de date.\n\n1. Descrie, în ordine, mesajele dintre browser, serverul web și baza de date.\n2. Pentru fiecare dintre HTML, CSS, JavaScript, C# și SQL spune unde se execută.\n3. De ce o modificare a aplicației ajunge la toți utilizatorii fără reinstalare?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Sunt trei participanți și patru mesaje.",
+   "Browserul nu cunoaște nici C#, nici SQL."
+  ],
+  "approach": "Urmărești cererea de la browser până la bază și înapoi.",
+  "steps": [
+   {
+    "text": "Definiția: o aplicație client-server, bazată pe HTTP, TCP/IP, un browser și un server web.",
+    "why": "Partea de client rulează în browser, partea de server pe serverul web."
+   },
+   {
+    "text": "Browserul trimite cererea HTTP către server.",
+    "why": "Adresa spune ce resursă se cere: `/Products/Index`."
+   },
+   {
+    "text": "Serverul trimite bazei o comandă SQL, de exemplu `SELECT * FROM ...`, și primește datele.",
+    "why": "Doar serverul are acces la baza de date."
+   },
+   {
+    "text": "Serverul construiește HTML-ul și îl trimite ca răspuns.",
+    "why": "Browserul primește un rezultat gata de afișat."
+   },
+   {
+    "text": "HTML, CSS și JavaScript: în browser. C#: pe serverul web. SQL: în serverul de baze de date.",
+    "why": "Serverul doar trimite textul comenzii SQL; baza o execută."
+   },
+   {
+    "text": "Codul aplicației stă într-un singur loc, pe server.",
+    "why": "Modificat acolo, este folosit la următoarea cerere a oricui."
+   }
+  ],
+  "result": "Cerere HTTP, comandă SQL, date, răspuns HTML. În browser nu ajung nici C#, nici SQL.",
+  "check": "Dacă în răspunsul tău apare o săgeată directă între browser și baza de date, ceva este greșit.",
+  "status": "neverificat",
+  "reason": "Întrebare de teorie, fără program propriu. Răspunsul urmează desenul și textul din curs."
+ },
+ {
+  "id": "daw-curs-clr",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Curs 1: ce este CLR",
+  "source": {
+   "source": "C1",
+   "page": 4
+  },
+  "statement": "Ce este CLR (Common Language Runtime)? Explică drumul unui program C# de la fișierul `.cs` la instrucțiunile executate de procesor: cine face fiecare transformare, când și ce fișiere apar. Ce alte servicii oferă CLR?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Sunt două compilări, în momente diferite.",
+   "Caută cele trei prescurtări: IL, CLR, JIT."
+  ],
+  "approach": "Separi ce se întâmplă la dezvoltare de ce se întâmplă la rulare.",
+  "steps": [
+   {
+    "text": "CLR este mediul care execută programele .NET.",
+    "why": "Împreună cu Base Class Library formează platforma .NET."
+   },
+   {
+    "text": "La dezvoltare: compilatorul C# (din .NET SDK) transformă sursa în IL.",
+    "why": "IL este independent de procesor. Rezultatul este un `.dll`, cu IL și metadate."
+   },
+   {
+    "text": "Pe Windows apare și un `.exe` mic.",
+    "why": "El doar pornește aplicația; codul tău este în `.dll`."
+   },
+   {
+    "text": "La rulare: JIT-ul din CLR transformă IL în cod nativ.",
+    "why": "Codul nativ este specific procesorului și sistemului de operare curente. Fiecare metodă se compilează la primul apel."
+   },
+   {
+    "text": "Celelalte servicii: Garbage Collector, tratarea unitară a excepțiilor, siguranța tipurilor și a memoriei.",
+    "why": "De exemplu, un index în afara array-ului produce o excepție, nu citește memorie străină."
+   }
+  ],
+  "result": "`.cs` → compilator C# → IL în `.dll` → JIT → cod mașină.",
+  "check": "Trebuie să poți spune pentru fiecare pas: cine, când, ce rezultă.",
+  "status": "neverificat",
+  "reason": "Întrebare de teorie, fără program propriu. Fișierele `.dll` și `.exe` și codul IL din ghid au fost observate la compilarea unui proiect."
+ },
+ {
+  "id": "daw-curs-compilat",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Curs 1: C# este compilat sau interpretat?",
+  "source": {
+   "source": "C1",
+   "page": 8
+  },
+  "statement": "Compară limbajele compilate cu cele interpretate (cum rulează, avantaje, dezavantaje, exemple). În care categorie intră C# și de ce? Este corect să spui că „C# este interpretat, fiindcă are un cod intermediar”?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Întreabă-te cine execută, la final, instrucțiunile: procesorul sau un interpretor?",
+   "Ce face JIT-ul cu o metodă apelată a doua oară?"
+  ],
+  "approach": "Compari cele două modele, apoi încadrezi C# după ce se întâmplă cu IL-ul.",
+  "steps": [
+   {
+    "text": "Compilat: sursa este tradusă înainte de rulare. C, C++, Rust, Go.",
+    "why": "Mai rapid la execuție, dar cere un pas de compilare."
+   },
+   {
+    "text": "Interpretat: un interpretor execută fiecare linie la rulare. PHP, Ruby, Python.",
+    "why": "Pornește imediat, dar este mai lent, iar erorile de tip apar la rulare."
+   },
+   {
+    "text": "C# este compilat: sursă în IL, apoi IL în cod mașină, prin JIT.",
+    "why": "Codul nu este interpretat linie cu linie; la al doilea apel al unei metode se folosește direct codul mașină."
+   },
+   {
+    "text": "Afirmația din enunț este greșită.",
+    "why": "Un cod intermediar nu înseamnă interpretare: aici este compilat și el."
+   },
+   {
+    "text": "Cursul numește C# și „hibrid”.",
+    "why": "Se referă la combinația: IL portabil plus compilare pentru procesorul curent."
+   }
+  ],
+  "result": "C# este compilat, în doi pași. Distincția ține de implementare: și Python își compilează codul în bytecode.",
+  "check": "Răspunsul trebuie să conțină cuvintele IL, JIT și „la primul apel”.",
+  "status": "neverificat",
+  "reason": "Întrebare de teorie, fără program propriu. Se bazează pe explicațiile din curs."
+ },
+ {
+  "id": "daw-curs-ciclu",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Curs 1: ciclul de viață al unei cereri",
+  "source": {
+   "source": "C1",
+   "page": 10
+  },
+  "statement": "Un utilizator trimite un formular cu numele și prețul unui produs. Pune în ordine pașii și explică pe scurt fiecare: (a) se execută acțiunea; (b) sunt eliberate serviciile create pentru cerere; (c) cererea trece prin middleware; (d) valorile din formular ajung în parametrii acțiunii; (e) View-ul Razor produce HTML; (f) rutarea alege Controller-ul și acțiunea, iar Controller-ul este creat; (g) datele sunt validate; (h) răspunsul pleacă la browser.\n\nCe se întâmplă cu acțiunea dacă datele nu sunt valide?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Nu poți valida date pe care nu le-ai citit încă.",
+   "Middleware-ul din Program.cs vede cererea înaintea Controller-ului."
+  ],
+  "approach": "Pentru fiecare pas întrebi de ce are nevoie de la cei dinainte.",
+  "steps": [
+   {
+    "text": "c: middleware.",
+    "why": "Aici există `HttpContext`, cu Request și Response, și se știe dacă este GET sau POST."
+   },
+   {
+    "text": "f: rutarea și crearea Controller-ului.",
+    "why": "Controller-ul își primește serviciile prin Dependency Injection."
+   },
+   {
+    "text": "d, apoi g: model binding, apoi validare.",
+    "why": "Rezultatul validării se găsește în `ModelState`."
+   },
+   {
+    "text": "a: acțiunea.",
+    "why": "Primește parametrii gata completați."
+   },
+   {
+    "text": "e, h, b: View, răspuns, eliberare.",
+    "why": "Serviciile de tip scoped trăiesc cât cererea."
+   },
+   {
+    "text": "Date nevalide: acțiunea rulează oricum.",
+    "why": "`ModelState.IsValid` este `false`; codul tău decide ce urmează."
+   }
+  ],
+  "result": "Ordinea: c, f, d, g, a, e, h, b.",
+  "check": "Compară cu jurnalul serverului din ghid: mesajele apar exact în această ordine.",
+  "status": "neverificat",
+  "reason": "Întrebare de teorie, fără program propriu. Ordinea a fost observată la rularea unei aplicații mici, prezentată în ghid."
+ }
+]
