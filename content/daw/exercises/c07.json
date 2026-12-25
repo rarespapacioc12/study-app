@@ -1,0 +1,579 @@
+[
+ {
+  "id": "daw-l5-proiect",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 1 (1, 2): proiectul și pachetele EF Core",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Creează un proiect nou, numit `Laborator5`, de tip ASP.NET Core Web App (Model-View-Controller), cu Framework .NET 10.0. Adaugă pachetele necesare pentru Entity Framework Core și SQL Server.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Sunt patru nume în curs, toate încep cu `Microsoft.EntityFrameworkCore`.",
+   "Ce trebuie să fie la fel la toate pachetele?"
+  ],
+  "approach": "Creezi proiectul din șablon, apoi adaugi pachetele cu aceeași versiune.",
+  "steps": [
+   {
+    "text": "În Visual Studio: Create a new project → ASP.NET Core Web App (Model-View-Controller). În linia de comandă: `dotnet new mvc -o Laborator5`.",
+    "why": "Numele proiectului devine și namespace-ul: `Laborator5.Models`."
+   },
+   {
+    "text": "Tools → NuGet Package Manager → Manage NuGet Packages for Solution → Browse. Instalezi `Microsoft.EntityFrameworkCore`, `.SqlServer`, `.Design` și `.Tools`.",
+    "why": "SqlServer vorbește cu baza, Design și Tools sunt pentru migrații."
+   },
+   {
+    "text": "Alegi aceeași versiune 10.0.x la toate.",
+    "why": "Versiunile amestecate pot da erori la restaurare sau la rulare."
+   },
+   {
+    "text": "Verifici în Solution Explorer → Dependencies → Packages.",
+    "why": "Aceleași pachete apar ca `PackageReference` în `Laborator5.csproj`."
+   }
+  ],
+  "result": "Un proiect care pornește și afișează pagina Home, cu pachetele EF Core la Dependencies → Packages.",
+  "check": "`dotnet build` se termină fără erori, iar `.csproj` conține pachetele cu aceeași versiune.",
+  "status": "neverificat",
+  "reason": "Pașii din Visual Studio țin de interfață. Au fost verificate doar rezultatele: proiectul din șablonul `mvc`, cu SqlServer, Design și Tools 10.0.16, se compilează și rulează."
+ },
+ {
+  "id": "daw-l5-modele",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 2 (3): modelele Event și Category",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Adaugă cele două modele, `Event` și `Category`, cu proprietățile:\n\n- `Event`: `Id` (int, cheie primară), `Title` (string), `Description` (string), `Date` (DateTime, data și ora la care are loc evenimentul), `Location` (string, locul în care are loc);\n- `Category`: `Id` (int, cheie primară), `CategoryName` (string).\n\nÎn proiectul-șablon al laboratorului, aici se completează atributul `[Key]`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Clasele stau în folderul `Models`.",
+   "Ce avertisment apare la un `string` neinițializat și cum îl eviți?"
+  ],
+  "approach": "Câte o clasă pentru fiecare entitate, câte o proprietate publică pentru fiecare coloană.",
+  "steps": [
+   {
+    "text": "Creezi `Models/Event.cs` și `Models/Category.cs`.",
+    "why": "O clasă corespunde unui tabel."
+   },
+   {
+    "text": "Pui `[Key]` pe `Id` și `using System.ComponentModel.DataAnnotations;`.",
+    "why": "Nu este obligatoriu, fiindcă `Id` respectă convenția, dar arată explicit cheia."
+   },
+   {
+    "text": "Inițializezi proprietățile string cu `string.Empty`.",
+    "why": "Altfel apare avertismentul CS8618."
+   },
+   {
+    "text": "Pentru dată folosești `DateTime`.",
+    "why": "Păstrează data și ora; coloana devine `datetime2`."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Models/Event.cs",
+    "region": "event"
+   },
+   {
+    "file": "lab5/Models/Category.cs",
+    "region": "category"
+   }
+  ],
+  "result": "În baza de date, după migrație: `Events` cu Id, Title, Description, Date, Location și `Categories` cu Id, CategoryName. Toate coloanele sunt NOT NULL.",
+  "check": "Proiectul se compilează fără CS8618. Cele două clase nu au nicio legătură între ele: relația vine în Laboratorul 6.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-context",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 3 (4): AppDbContext și Dependency Injection",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Realizează conexiunea cu baza de date utilizând Dependency Injection: scrie clasa `AppDbContext`, cu câte un DbSet pentru `Event` și `Category`, și înregistreaz-o în `Program.cs`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Constructorul contextului primește opțiunile și le dă mai departe clasei de bază.",
+   "Înregistrarea se face înainte de `builder.Build()`.",
+   "Ce primește `GetConnectionString`: stringul sau numele lui?"
+  ],
+  "approach": "Contextul nu știe unde este baza; află prin opțiunile configurate în `Program.cs`.",
+  "steps": [
+   {
+    "text": "În `Models/AppDbContext.cs` moștenești `DbContext` și scrii constructorul cu `DbContextOptions<AppDbContext>`.",
+    "why": "Prin el, containerul trimite providerul și stringul de conexiune."
+   },
+   {
+    "text": "Adaugi `DbSet<Event> Events` și `DbSet<Category> Categories`.",
+    "why": "Numele lor devin numele tabelelor."
+   },
+   {
+    "text": "În `Program.cs` citești stringul `EventsDB` și apelezi `AddDbContext` cu `UseSqlServer`.",
+    "why": "Contextul intră în containerul de servicii."
+   },
+   {
+    "text": "În fiecare Controller ceri `AppDbContext` prin constructor.",
+    "why": "Framework-ul îl furnizează la fiecare cerere."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Models/AppDbContext.cs",
+    "region": "context"
+   },
+   {
+    "file": "lab5/Program.cs",
+    "region": "context"
+   },
+   {
+    "file": "lab5/Controllers/EventsController.cs",
+    "region": "constructor"
+   }
+  ],
+  "result": "Aplicația pornește, iar Controller-ele primesc contextul fără niciun `new AppDbContext(...)`.",
+  "check": "Dacă ștergi `AddDbContext`, prima cerere către `/Events` dă eroarea „Unable to resolve service for type ... AppDbContext”.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-conexiune",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 3 (5): stringul de conexiune EventsDB",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Adaugă baza de date SQL Server. Stringul de conexiune se va numi `EventsDB`. În `Program.cs` se citește cu `GetConnectionString(\"EventsDB\")`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Secțiunea din `appsettings.json` are un nume fix.",
+   "În JSON, backslash-ul se scrie altfel decât într-un șir C# cu `@`."
+  ],
+  "approach": "Numele `EventsDB` apare în două fișiere și trebuie să fie identic.",
+  "steps": [
+   {
+    "text": "Obții stringul din Visual Studio (Connected Services → SQL Server Database) sau îl scrii tu.",
+    "why": "Pașii sunt în capitolul 7, la „Pașii din Visual Studio”."
+   },
+   {
+    "text": "În `appsettings.json` adaugi secțiunea `ConnectionStrings` cu cheia `EventsDB`.",
+    "why": "`GetConnectionString` caută exact în această secțiune."
+   },
+   {
+    "text": "Scrii `(localdb)\\\\mssqllocaldb`, cu două backslash-uri.",
+    "why": "În JSON, `\\` începe o secvență specială; `\\m` este o eroare."
+   },
+   {
+    "text": "Pe macOS și Linux nu există LocalDB: folosești adresa serverului din container, cu utilizator și parolă.",
+    "why": "Doar valoarea se schimbă; numele și codul rămân aceleași."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/appsettings.json",
+    "region": "conexiune"
+   },
+   {
+    "file": "lab5/Program.cs",
+    "region": "context"
+   }
+  ],
+  "result": "Aplicația găsește stringul și pornește. Baza în sine se creează la exercițiul 4, cu `Update-Database`. Numele `EventsDB` a fost verificat prin rulare; valoarea pentru LocalDB nu, fiindcă aici s-a folosit un server din container.",
+  "check": "Schimbă temporar numele în `appsettings.json`: la pornire apare `Connection string 'EventsDB' not found.`",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-sablon",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 1: de ce nu se compilează proiectul-șablon",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Proiectul-șablon al laboratorului conține deja pachetele, modelele, Controller-ele și View-urile, dar nu se compilează până la finalizarea Exercițiului 3. Compilatorul afișează `'AppDbContext' does not contain a definition for 'Events'`. De ce apare eroarea și ce o rezolvă?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Cine folosește `_db.Events`?",
+   "Ce tip are `_db` și ce proprietăți are el la început?"
+  ],
+  "approach": "Citești mesajul de la stânga la dreapta: tipul, apoi membrul care lipsește.",
+  "steps": [
+   {
+    "text": "`_db` este de tip `AppDbContext`. Clasa există, dar nu are încă DbSet-uri.",
+    "why": "Eroarea este CS1061: membru inexistent."
+   },
+   {
+    "text": "Controller-ele folosesc deja `_db.Events` și `_db.Categories`.",
+    "why": "C# verifică membrii la compilare, înainte de orice rulare."
+   },
+   {
+    "text": "Adaugi `DbSet<Event> Events` și `DbSet<Category> Categories`.",
+    "why": "Toate erorile de acest tip dispar odată."
+   },
+   {
+    "text": "Abia apoi rulezi `Add-Migration`.",
+    "why": "Comanda compilează întâi proiectul; cu erori, se oprește cu „Build failed”."
+   }
+  ],
+  "code": {
+   "file": "lab5/Models/AppDbContext.cs",
+   "region": "context"
+  },
+  "result": "Fără DbSet, codul dă CS1061; cu ele, se compilează. Restul locurilor de completat din șablon: `[Key]` (exercițiul 2), înregistrarea contextului și stringul (3), New, Edit și formularul de editare (5).",
+  "check": "Numele DbSet-urilor sunt exact cele folosite în Controller-e: `Events` și `Categories`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-migratii",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 4 (6): migrația InitialCreate",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Integrează sistemul de migrații: adaugă migrația `InitialCreate` (`Add-Migration InitialCreate`), apoi execută `Update-Database`. Pe macOS și Linux se folosesc `dotnet ef migrations add InitialCreate` și `dotnet ef database update`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Prima comandă scrie fișiere, a doua schimbă baza.",
+   "Ce trebuie să fie adevărat despre proiect înainte de prima comandă?"
+  ],
+  "approach": "Generezi migrația, o citești, apoi o aplici.",
+  "steps": [
+   {
+    "text": "Proiectul se compilează.",
+    "why": "Altfel: „Build failed”."
+   },
+   {
+    "text": "`Add-Migration InitialCreate` în Package Manager Console, cu Default project = Laborator5.",
+    "why": "Se creează folderul `Migrations` cu trei fișiere."
+   },
+   {
+    "text": "Citești `Up()`: două apeluri `CreateTable`, Categories și Events.",
+    "why": "Aici vezi tipurile coloanelor înainte să ajungă în bază."
+   },
+   {
+    "text": "`Update-Database`.",
+    "why": "Creează baza, dacă lipsește, apoi tabelele, și notează migrația în `__EFMigrationsHistory`."
+   }
+  ],
+  "code": {
+   "file": "lab5/Migrations/20261225210527_InitialCreate.cs",
+   "region": "migratie"
+  },
+  "result": "Baza conține `Categories`, `Events` și `__EFMigrationsHistory`, cu rândul `..._InitialCreate`. Între Events și Categories nu există nicio cheie externă. S-au rulat comenzile `dotnet ef`; cele din Package Manager Console țin de Visual Studio.",
+  "check": "În SQL Server Object Explorer vezi tabelele. `dotnet ef migrations list` nu mai arată `(Pending)`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-validareai",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 6: validarea modelului cu un asistent AI",
+  "source": {
+   "source": "L5",
+   "page": 5
+  },
+  "statement": "După crearea bazei de date, folosește un asistent AI pentru validarea codului, cu întrebările:\n\n1. Verifică dacă acest model EF Core respectă convențiile de denumire și bunele practici.\n2. Analizează relația dintre Category și Event și spune-mi dacă pot optimiza structura modelului.\n3. Identifică eventuale probleme de tipuri de date, chei externe sau denumiri care pot fi îmbunătățite.\n\nModelul nu conține încă relația dintre Category și Event (se implementează în Laboratorul 6). Observă dacă asistentul o semnalează ca lipsă. Pentru fiecare sugestie, verifică în documentația EF Core dacă este corectă și notează ce ai aplicat, ce nu și motivul.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Răspunde întâi tu la cele trei întrebări, apoi compară.",
+   "Uită-te la tipurile coloanelor din migrație: ce este `nvarchar(max)`?"
+  ],
+  "approach": "Trimiți codul claselor și al contextului, apoi judeci fiecare sugestie: corectă în general? potrivită acum?",
+  "steps": [
+   {
+    "text": "Denumiri: respectate. Clase la singular, DbSet la plural, PascalCase, cheie numită `Id`.",
+    "why": "`[Key]` pe `Id` este redundant, dar corect; laboratorul îl cere. Nu schimbi nimic."
+   },
+   {
+    "text": "Relația: lipsește, intenționat.",
+    "why": "Un răspuns bun o semnalează: Event ar trebui să aibă `CategoryId` și `Category`. Este corect, dar o amâni pentru Laboratorul 6."
+   },
+   {
+    "text": "Lungimi: textele devin `nvarchar(max)`.",
+    "why": "`[MaxLength(100)]` pe Title dă `nvarchar(100)`. Sugestie corectă; cere o migrație nouă."
+   },
+   {
+    "text": "`[Required]` pe string-uri: pentru coloană nu schimbă nimic.",
+    "why": "Tipul `string`, cu Nullable activat, dă deja NOT NULL. Este util la mesajele de validare, în Laboratorul 8."
+   },
+   {
+    "text": "Redenumirea `CategoryName` în `Name`: chestiune de gust.",
+    "why": "Enunțul cere `CategoryName`. Notezi „neaplicat” și motivul."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Models/Event.cs",
+    "region": "event"
+   },
+   {
+    "file": "lab5/Models/Category.cs",
+    "region": "category"
+   }
+  ],
+  "result": "Un tabel cu trei coloane: sugestia, aplicat sau nu, motivul. Răspunsul asistentului diferă de la o rulare la alta, deci lista de mai sus este un reper, nu un răspuns așteptat.",
+  "check": "Fiecare decizie are un motiv verificat în documentație sau în migrația generată, nu doar „așa a spus asistentul”.",
+  "status": "neverificat",
+  "reason": "Nu s-a apelat niciun asistent AI. Afirmațiile despre coloane (nvarchar(max), MaxLength, NOT NULL, lipsa cheii externe) au fost verificate din SQL-ul generat."
+ },
+ {
+  "id": "daw-l5-documentare",
+  "group": "l5",
+  "chapter": "07",
+  "title": "Exercițiul 7: documentarea automată",
+  "source": {
+   "source": "L5",
+   "page": 6
+  },
+  "statement": "Cere asistentului AI: „Generează o documentație Markdown pentru clasele Event și Category, explicând rolul fiecărui câmp și relația dintre entități. Include un scurt rezumat al modelului EF Core.” Documentația se poate salva ca fișier `.md` sau `.txt` și poate fi inclusă în proiect.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Compară fiecare câmp din text cu clasa.",
+   "Ce ar trebui să scrie despre relația dintre entități, în acest moment?"
+  ],
+  "approach": "Generezi textul, apoi îl corectezi ca pe codul altcuiva.",
+  "steps": [
+   {
+    "text": "Verifici câmpurile: nume, tip, rol. Pentru Event: Id, Title, Description, Date, Location. Pentru Category: Id, CategoryName.",
+    "why": "Asistentul poate inventa câmpuri, de exemplu `CategoryId`."
+   },
+   {
+    "text": "Relația: scrii „nu este implementată; în Laboratorul 6, o categorie va avea mai multe evenimente”.",
+    "why": "Promptul cere relația, deci asistentul tinde să o descrie ca existentă."
+   },
+   {
+    "text": "Rezumatul: contextul `AppDbContext`, cu `Events` și `Categories`, migrația `InitialCreate`.",
+    "why": "Este ce trebuie să afle cineva care deschide proiectul."
+   },
+   {
+    "text": "Salvezi ca `Documentatie.md` în proiect.",
+    "why": "Rămâne lângă cod și se actualizează odată cu el."
+   }
+  ],
+  "result": "Un fișier scurt, de exemplu:\n\n| Clasa | Câmpul | Tipul | Rolul |\n|---|---|---|---|\n| Event | Id | int | cheia primară |\n| Event | Title | string | titlul |\n| Event | Description | string | descrierea |\n| Event | Date | DateTime | data și ora |\n| Event | Location | string | locul |\n| Category | Id | int | cheia primară |\n| Category | CategoryName | string | denumirea |",
+  "check": "Niciun câmp în plus sau în minus față de clase; relația nu este prezentată ca existentă.",
+  "status": "neverificat",
+  "reason": "Nu s-a apelat niciun asistent AI; tabelul este scris după clasele din aplicația lab5."
+ },
+ {
+  "id": "daw-curs-cnp",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Curs 5: de ce este CNP un string?",
+  "source": {
+   "source": "C5",
+   "page": 10
+  },
+  "statement": "În clasa `Student`, CNP-ul este alcătuit exclusiv din cifre. De ce se declară `string` și nu `int`? Ce s-ar întâmpla cu `int`? Dar cu `long`?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Câte cifre are cea mai mare valoare `int`?",
+   "Ce calcule faci cu un CNP?"
+  ],
+  "approach": "Separi două motive: ce încape și ce înseamnă valoarea.",
+  "steps": [
+   {
+    "text": "`int` merge până la 2147483647, adică 10 cifre.",
+    "why": "Un CNP are 13; `int cnp = 6050101123456;` dă CS0266."
+   },
+   {
+    "text": "În `long` încape, dar tot nu este alegerea bună.",
+    "why": "Un identificator nu se adună. Ca număr s-ar pierde zerourile de la început (la telefoane, coduri poștale)."
+   },
+   {
+    "text": "Cu `string` poți verifica formatul: 13 caractere, doar cifre.",
+    "why": "Validarea se scrie cu atribute, în capitolul 14."
+   }
+  ],
+  "code": {
+   "file": "curs5/Models/Student.cs",
+   "region": "student"
+  },
+  "result": "`string`, fiindcă este un identificator. Aceeași regulă pentru telefon, cod poștal, număr matricol.",
+  "check": "Întreabă-te: are sens să calculez media acestor valori? Dacă nu, probabil este string.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-di",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Curs 5: AppDbContext cu și fără Dependency Injection",
+  "source": {
+   "source": "C5",
+   "page": 15
+  },
+  "statement": "Scrie clasa `AppDbContext` în cele două variante din curs: fără Dependency Injection și cu Dependency Injection. Pentru fiecare: unde se scrie stringul de conexiune, cum ajunge contextul în Controller și ce se scrie în `Program.cs`?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "O variantă suprascrie `OnConfiguring`, cealaltă primește `options` în constructor.",
+   "Cine apelează constructorul contextului în fiecare caz?"
+  ],
+  "approach": "Compari cine creează obiectul și cine îl configurează.",
+  "steps": [
+   {
+    "text": "Fără DI: constructor fără parametri și `OnConfiguring(DbContextOptionsBuilder options)` cu `options.UseSqlServer(@\"...\")`.",
+    "why": "Contextul se configurează singur; stringul este în cod."
+   },
+   {
+    "text": "În Controller: `private AppDbContext db = new AppDbContext();`.",
+    "why": "Controller-ul creează dependența. `AddDbContext` în `Program.cs` este opțional."
+   },
+   {
+    "text": "Cu DI: constructor cu `DbContextOptions<AppDbContext>`, fără `OnConfiguring`.",
+    "why": "Configurarea vine din afară. Codul de mai jos."
+   },
+   {
+    "text": "În `Program.cs`: `GetConnectionString` și `AddDbContext`; în Controller, parametru în constructor.",
+    "why": "Containerul creează contextul la fiecare cerere."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs5/Models/AppDbContext.cs",
+    "region": "context"
+   },
+   {
+    "file": "curs5/Program.cs",
+    "region": "context"
+   },
+   {
+    "file": "curs5/Controllers/StudentsController.cs",
+    "region": "constructor"
+   }
+  ],
+  "result": "Ambele variante funcționează. În varianta cu DI, `new AppDbContext()` nu se mai compilează (CS7036: lipsește parametrul options).",
+  "check": "În varianta cu DI, stringul de conexiune nu apare în niciun fișier `.cs`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-adresa",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Curs 5: o proprietate nouă și migrația ei",
+  "source": {
+   "source": "C5",
+   "page": 37
+  },
+  "statement": "În clasa `Student` se adaugă proprietatea `public string Address { get; set; } = string.Empty;`. Ce comenzi rulezi, ce conține migrația și ce valoare primesc studenții deja existenți?",
+  "concepts": [
+   "07",
+   "08"
+  ],
+  "hints": [
+   "Modificarea clasei nu schimbă singură baza.",
+   "Coloana este NOT NULL, dar tabelul are deja rânduri: ce trebuie să facă SQL Server cu ele?"
+  ],
+  "approach": "Schimbi modelul, generezi migrația, o citești, o aplici, apoi actualizezi paginile.",
+  "steps": [
+   {
+    "text": "Adaugi proprietatea în `Student`.",
+    "why": "Modelul diferă acum de snapshot."
+   },
+   {
+    "text": "`Add-Migration AddAddressToStudent`.",
+    "why": "În `Up()` apare un singur `AddColumn`; în `Down()`, `DropColumn`."
+   },
+   {
+    "text": "`Update-Database`.",
+    "why": "Trimite `ALTER TABLE [Students] ADD [Address] nvarchar(max) NOT NULL DEFAULT N''`."
+   },
+   {
+    "text": "Adaugi câmpul în New, Edit, Show și atribuirea `student.Address = requestStudent.Address` în Edit POST.",
+    "why": "Fără atribuire, adresa nu se modifică niciodată la editare."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs5adresa/Migrations/20261225210122_AddAddressToStudent.cs",
+    "region": "migratie"
+   },
+   {
+    "file": "curs5adresa/Models/Student.cs",
+    "region": "student"
+   },
+   {
+    "file": "curs5adresa/Controllers/StudentsController.cs",
+    "region": "edit"
+   }
+  ],
+  "result": "Coloana `Address` există, NOT NULL, cu valoarea implicită șir gol; studenții vechi au adresa goală. Istoricul conține `CreateStudent` și `AddAddressToStudent`.",
+  "check": "Încearcă `Update-Database` fără `Add-Migration`: EF Core 10 refuză cu „has pending changes”.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-coloana",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Curs 5: „Column name is specified more than once”",
+  "source": {
+   "source": "C5",
+   "page": 38
+  },
+  "statement": "La `Update-Database` apare eroarea `Column names in each table must be unique. Column name 'Address' in table 'Students' is specified more than once.` Cum s-a ajuns aici? Cum repari fără să pierzi datele? Dar dacă datele nu contează? Cum previi situația?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Cu ce compară `Add-Migration` clasele: cu baza sau cu un fișier?",
+   "Ce linie din migrație cere coloana a doua oară?"
+  ],
+  "approach": "Găsești diferența dintre snapshot și baza reală, apoi o elimini din migrația neaplicată.",
+  "steps": [
+   {
+    "text": "Cauza: baza are deja coloana, dar snapshot-ul nu știe de ea.",
+    "why": "De exemplu, cineva a adăugat coloana manual sau a șters migrația din folder."
+   },
+   {
+    "text": "`Get-Migration` (sau `dotnet ef migrations list`): vezi migrația nouă, neaplicată.",
+    "why": "Doar o migrație neaplicată se poate corecta."
+   },
+   {
+    "text": "Cu păstrarea datelor: ștergi `AddColumn` din `Up()` și `DropColumn` din `Down()`, apoi `Update-Database`.",
+    "why": "Migrația se notează în istoric fără să mai ceară coloana, iar snapshot-ul este din nou corect."
+   },
+   {
+    "text": "Fără date: `Drop-Database`, apoi `Update-Database`. Dacă migrațiile nu sunt corecte, ștergi și folderul `Migrations`, apoi `Add-Migration InitialCreate` și `Update-Database`.",
+    "why": "Baza se reconstruiește de la zero."
+   },
+   {
+    "text": "Prevenire: baza se modifică doar prin migrații, fișierele nu se șterg, folderul `Migrations` stă în Git.",
+    "why": "Astfel clasele, snapshot-ul și baza rămân la fel."
+   }
+  ],
+  "code": {
+   "file": "curs5adresa/Migrations/20261225210122_AddAddressToStudent.cs",
+   "region": "migratie"
+  },
+  "result": "Situația a fost reprodusă: după ștergerea migrației aplicate, noua migrație a dat exact această eroare. După golirea lui `Up()` și `Down()`, `dotnet ef database update` a reușit. În codul de mai jos, cele două apeluri din `Up` și `Down` sunt cele care se șterg.",
+  "check": "`dotnet ef migrations list` nu mai arată nimic `(Pending)`, iar datele din tabel sunt neatinse.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,497 @@
+[
+ {
+  "id": "daw-l5-eventsindex",
+  "group": "l5",
+  "chapter": "08",
+  "title": "Exercițiul 5 (7): Index și Show pentru Event",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "În `EventsController` implementează `Index`, pentru afișarea tuturor evenimentelor din baza de date, și `Show`, pentru afișarea unui singur eveniment. Data se afișează cu `@ev.Date.ToString(\"dd.MM.yyyy HH:mm\")`.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Index: o cerere LINQ pusă în ViewBag.",
+   "Show: ce întoarce `Find` dacă id-ul nu există?"
+  ],
+  "approach": "Contextul vine prin constructor; Index trimite o colecție, Show un singur obiect.",
+  "steps": [
+   {
+    "text": "Index: `from ev in _db.Events orderby ev.Date select ev`, pus în `ViewBag.Events`.",
+    "why": "Ordonarea o face baza de date."
+   },
+   {
+    "text": "View-ul parcurge cu `@foreach` și scrie linkuri cu `@ev.Id`.",
+    "why": "Fiecare rând duce la pagina lui."
+   },
+   {
+    "text": "Show: `Find(id)`, apoi verificarea null cu `NotFound()`.",
+    "why": "Un id inexistent dă 404, nu o eroare de server."
+   },
+   {
+    "text": "În Show pui și formularul de ștergere.",
+    "why": "Delete are nevoie de POST."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Controllers/EventsController.cs",
+    "region": "constructor"
+   },
+   {
+    "file": "lab5/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "lab5/Views/Events/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "lab5/Controllers/EventsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "lab5/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Cu două evenimente, lista le arată în ordinea datei: „Concert de toamnă”, 31.10.2030 19:00, apoi „Hackathon FMI”, 14.11.2030 10:00.",
+  "check": "`/Events/Show/1` arată evenimentul; `/Events/Show/99` răspunde cu 404.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-eventsnew",
+  "group": "l5",
+  "chapter": "08",
+  "title": "Exercițiul 5 (7): New pentru Event",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "În `EventsController` implementează `New`, pentru adăugarea unui eveniment în baza de date: metoda GET, metoda POST și formularul. Pentru dată se folosește `<input type=\"datetime-local\" name=\"Date\" />`.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Sunt două metode `New`; una are `[HttpPost]`.",
+   "Valorile atributelor `name` sunt numele proprietăților.",
+   "Ce metodă trimite efectiv INSERT-ul?"
+  ],
+  "approach": "GET întoarce formularul; POST primește un `Event` prin model binding, îl salvează și redirecționează.",
+  "steps": [
+   {
+    "text": "Formularul: `method=\"post\"`, `action=\"/Events/New\"`, câmpuri cu `name` Title, Description, Date, Location.",
+    "why": "Numele leagă câmpul de proprietate."
+   },
+   {
+    "text": "POST: `_db.Events.Add(ev)` și `_db.SaveChanges()`, în `try`.",
+    "why": "Add marchează, SaveChanges trimite INSERT."
+   },
+   {
+    "text": "La succes, `RedirectToAction(\"Index\")`.",
+    "why": "Un refresh nu mai trimite formularul a doua oară."
+   },
+   {
+    "text": "La excepție, `return View()`.",
+    "why": "Utilizatorul vede din nou formularul."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Controllers/EventsController.cs",
+    "region": "new"
+   },
+   {
+    "file": "lab5/Views/Events/New.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Evenimentul apare în tabel cu id generat, iar browserul ajunge la `/Events`. Cu titlul gol, `Title` devine null, SQL Server refuză rândul și revine formularul. Cu data goală, evenimentul **se salvează** cu 0001-01-01 00:00: validarea vine în Laboratorul 8.",
+  "check": "Numărul de rânduri crește cu unu la fiecare trimitere corectă și rămâne la fel la titlu gol.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-eventsedit",
+  "group": "l5",
+  "chapter": "08",
+  "title": "Exercițiul 5 (7): Edit pentru Event",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "În `EventsController` implementează `Edit`, pentru editarea unui eveniment existent: metoda GET, metoda POST și formularul din `Views/Events/Edit.cshtml` (`method`, `action`, `name`). La eroare, în `[HttpPost]`, redirectul către formular se face cu `RedirectToAction(\"Edit\", new { id })`.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Formularul seamănă cu cel de la New, dar are `value` și un id în `action`.",
+   "Pe care dintre cele două obiecte îl urmărește contextul?",
+   "Ce format cere `datetime-local` în `value`?"
+  ],
+  "approach": "Iei obiectul din context, copiezi valorile din formular, salvezi.",
+  "steps": [
+   {
+    "text": "GET: `Find(id)`, verificare null, `ViewBag.Event`.",
+    "why": "Formularul trebuie completat cu valorile vechi."
+   },
+   {
+    "text": "Formularul: `action=\"/Events/Edit/@ViewBag.Event.Id\"`; textul din `textarea` stă între taguri, nu în `value`.",
+    "why": "Id-ul ajunge în POST prin rută."
+   },
+   {
+    "text": "Data: `ToString(\"yyyy-MM-ddTHH:mm\")`.",
+    "why": "Cu formatul de afișare, `dd.MM.yyyy`, browserul ar lăsa câmpul gol."
+   },
+   {
+    "text": "POST: `Find(id)`, copierea celor patru proprietăți, `SaveChanges()`.",
+    "why": "Obiectul din context este urmărit, deci rezultă UPDATE."
+   },
+   {
+    "text": "`new { id }` la eroare.",
+    "why": "Este prescurtarea pentru `new { id = id }`: obiect anonim cu proprietatea id."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Controllers/EventsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "lab5/Views/Events/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Titlul și data se schimbă în tabel. Cu titlul gol, răspunsul este redirect la `/Events/Edit/1` și rândul rămâne neschimbat.",
+  "check": "Deschide formularul și apasă butonul fără să schimbi nimic: evenimentul trebuie să rămână identic, inclusiv data.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-eventsdelete",
+  "group": "l5",
+  "chapter": "08",
+  "title": "Exercițiul 5 (7): Delete pentru Event",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "În `EventsController` implementează `Delete`, pentru ștergerea unui eveniment.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Ce verb HTTP trebuie să accepte o acțiune care șterge?",
+   "`Remove` primește id-ul sau obiectul?"
+  ],
+  "approach": "Buton într-un formular POST, apoi Find, Remove, SaveChanges, redirect.",
+  "steps": [
+   {
+    "text": "În `Show.cshtml`: formular cu `method=\"post\"` și `action=\"/Events/Delete/@ViewBag.Event.Id\"`.",
+    "why": "Un link ar trimite GET."
+   },
+   {
+    "text": "Acțiunea are `[HttpPost]`.",
+    "why": "Adresa scrisă în browser nu șterge nimic."
+   },
+   {
+    "text": "`Find(id)`, verificare null.",
+    "why": "Evenimentul poate fi deja șters din alt tab."
+   },
+   {
+    "text": "`Remove(ev)`, `SaveChanges()`, `RedirectToAction(\"Index\")`.",
+    "why": "Remove doar marchează; DELETE pleacă la SaveChanges."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Controllers/EventsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "lab5/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Rândul dispare din tabel, iar browserul ajunge la listă. GET pe `/Events/Delete/1` dă 404 în aplicația rulată; POST cu un id inexistent dă tot 404.",
+  "check": "Scrie adresa `/Events/Delete/1` în browser: evenimentul trebuie să existe în continuare.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l5-categorii",
+  "group": "l5",
+  "chapter": "08",
+  "title": "Exercițiul 5 (8): CRUD pentru Category",
+  "source": {
+   "source": "L5",
+   "page": 5
+  },
+  "statement": "Adaugă `CategoriesController` și implementează operațiile CRUD asupra entității `Category`: `Index` (toate categoriile), `Show` (o categorie), `New` (adăugare), `Edit` (editare), `Delete` (ștergere).",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Este același tipar ca la Event, cu o singură proprietate.",
+   "Sunt șapte metode: New și Edit au câte două."
+  ],
+  "approach": "Refaci singur pașii de la Event, fără să copiezi codul.",
+  "steps": [
+   {
+    "text": "Constructorul cu `AppDbContext`.",
+    "why": "Fiecare Controller primește contextul separat."
+   },
+   {
+    "text": "Index și Show.",
+    "why": "Verifici întâi citirea, cu un rând adăugat din New."
+   },
+   {
+    "text": "New: GET și POST, cu `name=\"CategoryName\"`.",
+    "why": "Numele câmpului este numele proprietății."
+   },
+   {
+    "text": "Edit: GET și POST; copiezi doar `CategoryName`.",
+    "why": "Cheia primară nu se modifică."
+   },
+   {
+    "text": "Delete cu `[HttpPost]`, din Show.",
+    "why": "Evenimentele nu sunt afectate: tabelele nu sunt încă legate."
+   }
+  ],
+  "code": [
+   {
+    "file": "lab5/Controllers/CategoriesController.cs",
+    "region": "index"
+   },
+   {
+    "file": "lab5/Controllers/CategoriesController.cs",
+    "region": "show"
+   },
+   {
+    "file": "lab5/Controllers/CategoriesController.cs",
+    "region": "new"
+   },
+   {
+    "file": "lab5/Controllers/CategoriesController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "lab5/Controllers/CategoriesController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "lab5/Views/Categories/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "lab5/Views/Categories/Show.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "lab5/Views/Categories/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "lab5/Views/Categories/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "După adăugarea „Workshop” și „Concert”, lista le arată alfabetic. După editare și ștergere rămâne `1 | Atelier`. O categorie fără nume nu se salvează.",
+  "check": "Fiecare pagină se poate atinge doar prin linkuri, pornind de la `/Categories/Index`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-studenti",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Curs 5: CRUD complet pentru Student",
+  "source": {
+   "source": "C5",
+   "page": 27
+  },
+  "statement": "Implementează operațiile CRUD asupra entității `Student` (StudentId, Name, Email, CNP), utilizând Entity Framework: Index ordonat după nume, Show, New, Edit, Delete și View-urile lor.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Cheia se numește `StudentId`, dar parametrul rutei se numește `id`.",
+   "Butonul de ștergere stă în pagina Show."
+  ],
+  "approach": "Exemplul din curs, complet și rulat pe SQL Server.",
+  "steps": [
+   {
+    "text": "Index: LINQ cu `orderby student.Name`.",
+    "why": "SELECT-ul primește ORDER BY."
+   },
+   {
+    "text": "Show și Edit GET: `Find(id)` și verificarea null.",
+    "why": "404 pentru un student inexistent."
+   },
+   {
+    "text": "New POST: `Add`, `SaveChanges`, redirect.",
+    "why": "Post/Redirect/Get."
+   },
+   {
+    "text": "Edit POST: copierea proprietăților pe obiectul din context.",
+    "why": "Rezultă UPDATE doar pe coloanele schimbate."
+   },
+   {
+    "text": "Delete: POST, `Remove(student)`.",
+    "why": "Obiectul, nu id-ul."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs5/Controllers/StudentsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "curs5/Controllers/StudentsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "curs5/Controllers/StudentsController.cs",
+    "region": "new"
+   },
+   {
+    "file": "curs5/Controllers/StudentsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "curs5/Controllers/StudentsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "curs5/Views/Students/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs5/Views/Students/Show.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs5/Views/Students/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "curs5/Views/Students/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Doi studenți adăugați apar în ordinea numelui: Ionescu Dan, Popescu Ana. După editare și ștergere rămâne „Pop Ana”.",
+  "check": "Trimite New cu numele gol: revine formularul și nu apare niciun rând nou.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-redirectid",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Curs 5: RedirectToAction cu id",
+  "source": {
+   "source": "C5",
+   "page": 36
+  },
+  "statement": "De ce se scrie `RedirectToAction(\"Edit\", new { id = student.StudentId })` și nu `RedirectToAction(\"Edit\", student.StudentId)`? Ce adresă rezultă în fiecare caz, din acțiunea `Edit` și din altă acțiune?",
+  "concepts": [
+   "08",
+   "06"
+  ],
+  "hints": [
+   "Al doilea parametru este un obiect ale cărui **proprietăți** devin parametri de rută.",
+   "Ce proprietăți are numărul 5?",
+   "Ce valori sunt deja în adresa curentă?"
+  ],
+  "approach": "Separi ce trimiți tu de ce păstrează framework-ul din adresa curentă.",
+  "steps": [
+   {
+    "text": "`new { id = 5 }` are proprietatea `id`: rezultă `/Students/Edit/5`.",
+    "why": "Numele proprietății trebuie să fie cel din rută."
+   },
+   {
+    "text": "`5` nu are proprietăți, deci nu trimiți niciun parametru.",
+    "why": "Codul se compilează: parametrul este de tip `object`."
+   },
+   {
+    "text": "Din `POST /Students/Edit/5` către `Edit`, adresa iese totuși corectă.",
+    "why": "Aceeași acțiune: `id` din ruta curentă se păstrează."
+   },
+   {
+    "text": "Din altă acțiune, id-ul se pierde: `/Students/Edit`.",
+    "why": "Atunci `id` este 0, iar `Find(0)` duce la 404."
+   }
+  ],
+  "code": {
+   "file": "curs5/Controllers/StudentsController.cs",
+   "region": "edit"
+  },
+  "result": "Din aceeași acțiune ambele dau `/.../Edit/5`; din altă acțiune, varianta fără obiect anonim dă `/.../Edit`. Explicația din curs este deci incompletă, dar recomandarea este bună.",
+  "check": "Trimite Edit cu numele gol: trebuie să ajungi înapoi la formularul aceluiași student.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-async",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Curs 5: StudentsController în varianta asincronă",
+  "source": {
+   "source": "C5",
+   "page": 30
+  },
+  "statement": "Rescrie acțiunile Index, Show, New, Edit și Delete din `StudentsController` în varianta asincronă. Ce se schimbă și ce rămâne la fel? Ce se întâmplă dacă omiți `await` la `SaveChangesAsync()`?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Caută toate apelurile care ajung în baza de date.",
+   "`New` GET nu atinge baza: are nevoie de `async`?"
+  ],
+  "approach": "Schimbi semnătura și apelurile către bază; logica rămâne.",
+  "steps": [
+   {
+    "text": "`IActionResult` devine `async Task<IActionResult>`.",
+    "why": "Rezultatul vine mai târziu."
+   },
+   {
+    "text": "`await query.ToListAsync()`, cu `using Microsoft.EntityFrameworkCore;`.",
+    "why": "ToListAsync este metodă de extensie."
+   },
+   {
+    "text": "`await db.Students.FindAsync(id)` și `await db.SaveChangesAsync()`.",
+    "why": "Aici se așteaptă baza, cu firul liber."
+   },
+   {
+    "text": "`Add`, `Remove` și `New` GET rămân sincrone.",
+    "why": "Doar marchează obiecte sau afișează o pagină."
+   },
+   {
+    "text": "Fără `await`: avertismentul CS4014, iar acțiunea continuă înainte de terminarea salvării.",
+    "why": "Redirectul poate pleca înainte de INSERT, iar o excepție nu mai ajunge în `catch`."
+   }
+  ],
+  "code": [
+   {
+    "file": "curs5async/Controllers/StudentsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "curs5async/Controllers/StudentsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "curs5async/Controllers/StudentsController.cs",
+    "region": "new"
+   },
+   {
+    "file": "curs5async/Controllers/StudentsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "curs5async/Controllers/StudentsController.cs",
+    "region": "delete"
+   }
+  ],
+  "result": "Același comportament ca varianta sincronă: scenariul de test al aplicației `curs5` trece neschimbat.",
+  "check": "Fiecare metodă cu sufixul `Async` are `await` în față.",
+  "status": "verificat"
+ }
+]
