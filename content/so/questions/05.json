@@ -1,0 +1,1392 @@
+[
+ {
+  "id": "so-c05-0001",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Fiecare apel de sistem are un număr. La ce îi folosește interfeței de apeluri de sistem?",
+  "options": [
+   {
+    "id": "a",
+    "text": "ca index într-o tabelă, din care află ce funcție din kernel să apeleze",
+    "correct": true,
+    "explanation": "Corect. Interfața ține o tabelă indexată după numerele apelurilor și cheamă implementarea găsită acolo."
+   },
+   {
+    "id": "b",
+    "text": "ca prioritate, după care hotărăște ce apel se execută primul",
+    "correct": false,
+    "explanation": "Numărul identifică apelul. Ordinea în care rulează procesele o hotărăște planificatorul."
+   },
+   {
+    "id": "c",
+    "text": "ca adresă din memoria programului, la care se află parametrii",
+    "correct": false,
+    "explanation": "Parametrii se transmit separat, prin registre, bloc sau stivă. Numărul nu este o adresă."
+   },
+   {
+    "id": "d",
+    "text": "ca număr de parametri pe care kernelul trebuie să îi citească",
+    "correct": false,
+    "explanation": "Fiecare apel are numărul lui de parametri, dar numărul apelului nu îl exprimă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0002",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Fragmentul imită tabela de apeluri de sistem a unui kernel:\n```c\nint suma(int a, int b) { return a + b; }\nint dif(int a, int b)  { return a - b; }\nint prod(int a, int b) { return a * b; }\nint (*tabela[])(int, int) = { dif, suma, prod };\n\nint apel(int nr, int a, int b) { return tabela[nr](a, b); }\n```\nCe întoarce `apel(1, 7, 2)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ai numărat de la 1. Indexul 0 este `dif`, iar 1 este `suma`."
+   },
+   {
+    "id": "b",
+    "text": "14",
+    "correct": false,
+    "explanation": "`prod` are indexul 2 în tabelă."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Primul argument este numărul apelului și nu ajunge la funcție. Ea primește 7 și 2."
+   },
+   {
+    "id": "d",
+    "text": "9",
+    "correct": true,
+    "explanation": "Corect. Elementul cu indexul 1 din tabelă este `suma`, deci 7 + 2 = 9."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 16
+   },
+   {
+    "source": "C2",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0003",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un apel de sistem primește parametrii prin metoda cu bloc în memorie. Programul i-a pus într-un tabel care începe la adresa X. Ce se pune în registru pentru parametri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "suma dimensiunilor parametrilor",
+    "correct": false,
+    "explanation": "Dimensiunea nu îi spune kernelului unde se află tabelul."
+   },
+   {
+    "id": "b",
+    "text": "adresa funcției din kernel",
+    "correct": false,
+    "explanation": "Programul nu alege adresa din kernel. Implementarea este găsită după numărul apelului."
+   },
+   {
+    "id": "c",
+    "text": "adresa X",
+    "correct": true,
+    "explanation": "Corect. Registrul conține numai adresa, iar codul din kernel ia parametrii din tabelul de la X."
+   },
+   {
+    "id": "d",
+    "text": "primul parametru din tabel",
+    "correct": false,
+    "explanation": "La această metodă parametrii rămân în memorie. În registru ajung direct doar la metoda cu registre."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 18
+   },
+   {
+    "source": "C2",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0004",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Parametrii unui apel de sistem pot fi trecuți prin stivă. Cine îi pune pe stivă și cine îi ia de acolo?",
+  "options": [
+   {
+    "id": "a",
+    "text": "îi pune compilatorul, îi ia linkerul",
+    "correct": false,
+    "explanation": "Ele lucrează înainte de rulare. Parametrii apar abia când programul face apelul."
+   },
+   {
+    "id": "b",
+    "text": "îi pune programul, îi ia sistemul de operare",
+    "correct": true,
+    "explanation": "Corect. Programul face push, apoi sistemul de operare face pop. Numărul lor nu este limitat de registre."
+   },
+   {
+    "id": "c",
+    "text": "îi pune sistemul de operare, îi ia programul",
+    "correct": false,
+    "explanation": "Sensul este invers: programul este cel care cere serviciul și are de transmis date."
+   },
+   {
+    "id": "d",
+    "text": "îi pune și îi ia programul, iar kernelul primește o copie în registre",
+    "correct": false,
+    "explanation": "Atunci ar fi metoda cu registre, limitată de numărul lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0005",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student a compilat un kernel OpenBSD modificat și rulează, în ordine:\n```bash\n# make install\n# cp /bsd /bsd.1\n# reboot\n```\nNoul kernel se blochează la pornire. De ce nu îl ajută `/bsd.1`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Copia s-a făcut după instalare, deci conține tot kernelul nou.",
+    "correct": true,
+    "explanation": "Corect. `make install` înlocuise deja `/bsd`. Copia de siguranță trebuie făcută înainte."
+   },
+   {
+    "id": "b",
+    "text": "Copia trebuia făcută după `reboot`, când kernelul nou rulează.",
+    "correct": false,
+    "explanation": "Atunci kernelul vechi ar fi fost demult înlocuit, iar cel nou nici nu pornește."
+   },
+   {
+    "id": "c",
+    "text": "Un kernel nu poate fi copiat cu `cp`, ci numai cu `make`.",
+    "correct": false,
+    "explanation": "Kernelul este un fișier obișnuit, iar `cp` este chiar comanda folosită pentru copie."
+   },
+   {
+    "id": "d",
+    "text": "`/bsd.1` conține sursele, care trebuie întâi compilate.",
+    "correct": false,
+    "explanation": "`/bsd` este kernelul compilat. Sursele sunt în `/sys`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 1
+   },
+   {
+    "source": "L3",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0006",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ultimul rând din `syscalls.master` are numărul 331. Adaugi un apel de sistem numit `kpow`, cu doi parametri întregi și rezultat întreg. Ce rând scrii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`331 STD { int sys_kpow(int a, int b); }`",
+    "correct": false,
+    "explanation": "Numărul 331 este deja folosit. Numărul identifică apelul, deci trebuie să fie nou."
+   },
+   {
+    "id": "b",
+    "text": "`332 STD { int kpow(int a, int b); }`",
+    "correct": false,
+    "explanation": "Lipsește prefixul `sys_`, cerut pentru numele funcției din acest fișier."
+   },
+   {
+    "id": "c",
+    "text": "`332 STD { int sys_kpow(struct proc *p, void *v, register_t *retval); }`",
+    "correct": false,
+    "explanation": "Aici se scriu parametrii văzuți de program. Semnătura cu `p`, `v` și `retval` este generată pentru funcția din kernel."
+   },
+   {
+    "id": "d",
+    "text": "`332 STD { int sys_kpow(int a, int b); }`",
+    "correct": true,
+    "explanation": "Corect. Rândul are numărul imediat următor, tipul `STD` și definiția C a funcției, cu prefixul `sys_`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0007",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Cineva adaugă de mână `#define SYS_kpow 332` în `/sys/sys/syscall.h`, fără să modifice `syscalls.master`. Ce se întâmplă la următorul `make syscalls`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se generează implementarea lui `kpow` în `sys_generic.c`.",
+    "correct": false,
+    "explanation": "Implementarea o scrie programatorul. `make syscalls` generează doar numele, numerele și declarațiile."
+   },
+   {
+    "id": "b",
+    "text": "Linia rămâne, iar apelul 332 poate fi folosit din programe.",
+    "correct": false,
+    "explanation": "O constantă nu adaugă nicio funcție în kernel, iar fișierul este rescris la generare."
+   },
+   {
+    "id": "c",
+    "text": "Linia dispare, fiindcă fișierul este generat din nou din `syscalls.master`.",
+    "correct": true,
+    "explanation": "Corect. Antetul este un rezultat, nu o sursă. Apelul trebuie declarat în `syscalls.master`."
+   },
+   {
+    "id": "d",
+    "text": "Linia este copiată automat în `syscalls.master`.",
+    "correct": false,
+    "explanation": "Generarea merge într-un singur sens, de la `syscalls.master` spre fișierele C."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0008",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai adăugat rândul 331 în `syscalls.master`, ai rulat `make syscalls`, ai scris funcția și ai compilat kernelul fără erori. Imediat după compilare, `syscall(331, \"foo\")` se comportă ca un apel inexistent. Care este explicația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabela de apeluri este refăcută abia la următorul `make syscalls`.",
+    "correct": false,
+    "explanation": "Comanda a fost deja rulată. Ea generează surse și nu schimbă kernelul care rulează."
+   },
+   {
+    "id": "b",
+    "text": "Rulează încă vechiul kernel: noul kernel trebuie instalat, apoi sistemul repornit.",
+    "correct": true,
+    "explanation": "Corect. Compilarea produce doar un fișier. Tabela de apeluri folosită este cea a kernelului aflat în memorie."
+   },
+   {
+    "id": "c",
+    "text": "Programul trebuie legat cu fișierul obiect al lui `sys_generic.c`.",
+    "correct": false,
+    "explanation": "Funcția rulează în kernel. Programul ajunge la ea prin număr, nu prin legare."
+   },
+   {
+    "id": "d",
+    "text": "`syscall` merge numai pentru apeluri declarate în `unistd.h`.",
+    "correct": false,
+    "explanation": "`syscall` primește direct numărul, tocmai ca să poată folosi un apel fără funcție proprie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0009",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "După `make syscalls`, în ce fișier generat se află structura cu argumentele noului apel, de exemplu `struct sys_khello_args`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`syscallargs.h`",
+    "correct": true,
+    "explanation": "Corect. Aici se află structura argumentelor și declarația funcției `sys_khello`."
+   },
+   {
+    "id": "b",
+    "text": "`syscall.h`",
+    "correct": false,
+    "explanation": "Aici sunt constantele cu numerele apelurilor, de exemplu `SYS_khello`."
+   },
+   {
+    "id": "c",
+    "text": "`syscalls.c`",
+    "correct": false,
+    "explanation": "Aici se află tabela cu numele apelurilor, `syscallnames`."
+   },
+   {
+    "id": "d",
+    "text": "`syscalls.master`",
+    "correct": false,
+    "explanation": "Acesta este fișierul modificat de tine, din care se generează celelalte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   },
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0010",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care ordine a pașilor face disponibil un apel de sistem nou în OpenBSD?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`make syscalls`, rând în `syscalls.master`, compilarea kernelului, `make install`, `reboot`",
+    "correct": false,
+    "explanation": "Generarea citește `syscalls.master`. Făcută înainte de modificare, nu știe de noul apel."
+   },
+   {
+    "id": "b",
+    "text": "rând în `syscalls.master`, compilarea kernelului, `make syscalls`, `make install`, `reboot`",
+    "correct": false,
+    "explanation": "Kernelul a fost compilat cu vechile fișiere generate, deci nu conține noul apel în tabelă."
+   },
+   {
+    "id": "c",
+    "text": "rând în `syscalls.master`, `make syscalls`, `make install`, compilarea kernelului, `reboot`",
+    "correct": false,
+    "explanation": "Se instalează un kernel compilat înainte de modificare. Cel nou rămâne necopiat."
+   },
+   {
+    "id": "d",
+    "text": "rând în `syscalls.master`, `make syscalls`, compilarea kernelului, `make install`, `reboot`",
+    "correct": true,
+    "explanation": "Corect. Declarația generează fișierele C, care intră apoi în kernelul compilat, instalat și pornit. Implementarea se scrie înainte de compilare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0011",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Apelul `kpow` este declarat prin `332 STD { int sys_kpow(int a, int b); }`. Ce antet are funcția pe care o scrii în kernel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`int sys_kpow(int a, int b, register_t *retval)`",
+    "correct": false,
+    "explanation": "Parametrii nu sunt dați unul câte unul; sunt adunați într-o structură."
+   },
+   {
+    "id": "b",
+    "text": "`register_t sys_kpow(struct proc *p, int a, int b)`",
+    "correct": false,
+    "explanation": "Funcția întoarce un `int`, codul de eroare. Rezultatul se pune la adresa din `retval`."
+   },
+   {
+    "id": "c",
+    "text": "`int sys_kpow(struct proc *p, void *v, register_t *retval)`",
+    "correct": true,
+    "explanation": "Corect. Toate apelurile au aceeași semnătură în kernel. `a` și `b` se găsesc în structura indicată de `v`."
+   },
+   {
+    "id": "d",
+    "text": "`int sys_kpow(int a, int b)`",
+    "correct": false,
+    "explanation": "Așa arată declarația din `syscalls.master`. Kernelul apelează funcția cu procesul, argumentele și locul rezultatului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0012",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "declarare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "O funcție de sistem din kernelul OpenBSD are antetul `int sys_x(struct proc *p, void *v, register_t *retval)`. Selectează toate afirmațiile corecte.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Valoarea `int` întoarsă este rezultatul văzut de program.",
+    "correct": false,
+    "explanation": "Valoarea întoarsă este un cod de eroare de tip `errno`; 0 înseamnă succes."
+   },
+   {
+    "id": "b",
+    "text": "`p` descrie procesul care a făcut apelul.",
+    "correct": true,
+    "explanation": "Corect. Kernelul lucrează în numele acestui proces."
+   },
+   {
+    "id": "c",
+    "text": "La adresa din `retval` se pune rezultatul văzut de program.",
+    "correct": true,
+    "explanation": "Corect. Rezultatul este separat de codul de eroare."
+   },
+   {
+    "id": "d",
+    "text": "`v` este valoarea primului argument dat de program.",
+    "correct": false,
+    "explanation": "`v` este un pointer către structura cu toate argumentele, nu valoarea unuia."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0013",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În kernel, apelul `kpow` are parametrii `a` și `b`, iar funcția începe cu:\n```c\nstruct sys_kpow_args *uap = v;\n```\nCum obții valoarea parametrului `b`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SCARG(uap, b)`",
+    "correct": true,
+    "explanation": "Corect. Macroul primește pointerul la structură și numele câmpului și dă valoarea argumentului."
+   },
+   {
+    "id": "b",
+    "text": "`uap->b`",
+    "correct": false,
+    "explanation": "Câmpul nu este direct valoarea: conține variantele `le` și `be`, fiecare cu un membru `datum`."
+   },
+   {
+    "id": "c",
+    "text": "`SCARG(b, uap)`",
+    "correct": false,
+    "explanation": "Argumentele sunt inversate: întâi structura, apoi câmpul."
+   },
+   {
+    "id": "d",
+    "text": "`retval[1]`",
+    "correct": false,
+    "explanation": "`retval` este locul rezultatului, nu al argumentelor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0014",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Definiția lui `SCARG` are două variante: `(p)->k.be.datum` și `(p)->k.le.datum`. După ce se alege una dintre ele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "după sensul copierii: din program în kernel sau invers",
+    "correct": false,
+    "explanation": "Sensul îl dau `copyin` și `copyout`. `SCARG` doar citește un argument."
+   },
+   {
+    "id": "b",
+    "text": "după tipul argumentului: întreg sau pointer",
+    "correct": false,
+    "explanation": "Tipul este stabilit de câmpul din structură. Aceeași variantă se folosește pentru toate argumentele."
+   },
+   {
+    "id": "c",
+    "text": "după cum argumentul a venit prin registru sau prin stivă",
+    "correct": false,
+    "explanation": "Macroul nu știe de unde au venit argumentele. Ele sunt deja în structură."
+   },
+   {
+    "id": "d",
+    "text": "după ordinea octeților pe arhitectura pentru care se compilează",
+    "correct": true,
+    "explanation": "Corect. Alegerea se face la compilare, după `_BYTE_ORDER`: big-endian sau little-endian. Codul care folosește macroul rămâne același."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0015",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O funcție de sistem copiază 13 octeți din `src` în `dst`, apoi se termină cu `return 13;`. În program, datele ajung corect în `dst`, dar apelul întoarce -1, iar `perror` afișează „Permission denied” (codul 13, `EACCES`). Care este corectura?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`errno = 0; return 13;`",
+    "correct": false,
+    "explanation": "`errno` este o variabilă a programului, setată după întoarcerea din kernel. Valoarea 13 ar rămâne eroare."
+   },
+   {
+    "id": "b",
+    "text": "rularea programului ca root, ca să aibă drepturi",
+    "correct": false,
+    "explanation": "Copierea a reușit, deci nu lipsesc drepturi. Mesajul vine din confuzia dintre rezultat și codul de eroare."
+   },
+   {
+    "id": "c",
+    "text": "`*retval = 13; return 0;`",
+    "correct": true,
+    "explanation": "Corect. `return` transmite codul de eroare, iar 13 a fost luat drept `EACCES`. Numărul de octeți se pune în `*retval`."
+   },
+   {
+    "id": "d",
+    "text": "`return -13;`",
+    "correct": false,
+    "explanation": "Orice valoare diferită de 0 este tratată drept cod de eroare. Rezultatul nu trece prin `return`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0016",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția ta de sistem primește o lungime negativă și vrei ca programul să vadă -1, cu `errno` egal cu `EINVAL`. Ce scrii în kernel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`*retval = -1; return 0;`",
+    "correct": false,
+    "explanation": "Programul ar vedea -1, dar apelul ar fi considerat reușit, deci `errno` nu ar fi setat."
+   },
+   {
+    "id": "b",
+    "text": "`return EINVAL;`",
+    "correct": true,
+    "explanation": "Corect. Funcția întoarce codul de eroare, iar programul primește -1 și `errno`."
+   },
+   {
+    "id": "c",
+    "text": "`errno = EINVAL; return -1;`",
+    "correct": false,
+    "explanation": "Așa se procedează în bibliotecă, în user mode. În kernel codul se dă direct prin `return`."
+   },
+   {
+    "id": "d",
+    "text": "`*retval = EINVAL; return 0;`",
+    "correct": false,
+    "explanation": "0 înseamnă succes, deci programul ar primi numărul 22 ca rezultat obișnuit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   },
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0017",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția de mai jos trebuie să copieze `len` octeți între două buffere ale programului și să îi spună câți a copiat.\n```c\nkbuf = malloc(len, M_TEMP, M_WAITOK);\nerror = copyin(SCARG(uap, src), kbuf, len);\nif (error == 0)\n    error = copyout(kbuf, SCARG(uap, dst), len);\nfree(kbuf, M_TEMP, len);\n/* aici lipsește ceva */\nreturn error;\n```\nCe lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`if (error == 0) *retval = len;`",
+    "correct": true,
+    "explanation": "Corect. Numărul de octeți ajunge la program numai prin `retval`, iar `return` rămâne pentru eroare."
+   },
+   {
+    "id": "b",
+    "text": "`if (error == 0) error = len;`",
+    "correct": false,
+    "explanation": "Atunci un apel reușit ar întoarce un cod diferit de 0, deci programul ar vedea o eroare."
+   },
+   {
+    "id": "c",
+    "text": "`if (error == 0) SCARG(uap, len) = len;`",
+    "correct": false,
+    "explanation": "Structura cu argumente este intrarea funcției. Programul nu primește rezultatul din ea."
+   },
+   {
+    "id": "d",
+    "text": "`if (error == 0) copyout(&len, retval, sizeof len);`",
+    "correct": false,
+    "explanation": "`retval` este o adresă din kernel, nu din program. `copyout` copiază spre spațiul utilizatorului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0018",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția de sistem `khello` primește un șir de la program, iar cineva scrie în kernel:\n```c\nprintf(\"%s\\n\", SCARG(uap, msg));\n```\nCe trebuie schimbat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Șirul se aduce întâi într-un buffer din kernel, cu `copyout`, și se verifică rezultatul.",
+    "correct": false,
+    "explanation": "Sensul este greșit: `copyout` duce date din kernel în program."
+   },
+   {
+    "id": "b",
+    "text": "`SCARG(uap, msg)` se înlocuiește cu `v`, care conține chiar textul mesajului.",
+    "correct": false,
+    "explanation": "`v` indică structura cu argumente, în care se află adresa mesajului, nu textul."
+   },
+   {
+    "id": "c",
+    "text": "`printf` se înlocuiește cu `syscall(4, 1, ...)`, fiindcă în kernel nu se poate afișa.",
+    "correct": false,
+    "explanation": "Kernelul are propriul `printf`. Problema este folosirea directă a unei adrese primite de la program."
+   },
+   {
+    "id": "d",
+    "text": "Șirul se aduce întâi într-un buffer din kernel, cu `copyinstr`, și se verifică rezultatul.",
+    "correct": true,
+    "explanation": "Corect. `SCARG` dă doar o adresă din spațiul programului. Poate fi invalidă, deci datele se aduc printr-o funcție care o verifică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0019",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un apel de sistem completează în kernel structura `kt` și trebuie să o trimită programului, la adresa primită în parametrul `out`. Ce apel folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`copyin(SCARG(uap, out), &kt, sizeof(kt))`",
+    "correct": false,
+    "explanation": "`copyin` aduce date din program în kernel, deci ar suprascrie structura completată."
+   },
+   {
+    "id": "b",
+    "text": "`copyoutstr(&kt, SCARG(uap, out), sizeof(kt), NULL)`",
+    "correct": false,
+    "explanation": "Varianta pentru șiruri se oprește la primul octet 0, iar o structură poate avea asemenea octeți oriunde."
+   },
+   {
+    "id": "c",
+    "text": "`copyout(&kt, SCARG(uap, out), sizeof(kt))`",
+    "correct": true,
+    "explanation": "Corect. Datele pleacă din kernel spre program, iar ordinea este sursă, destinație, lungime."
+   },
+   {
+    "id": "d",
+    "text": "`copyout(SCARG(uap, out), &kt, sizeof(kt))`",
+    "correct": false,
+    "explanation": "Ordinea este cea de la `memcpy`, cu destinația prima. La `copyout`, prima este sursa."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0020",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Selectează toate funcțiile care **citesc din spațiul programului** și scriu în kernel.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`kcopy`",
+    "correct": false,
+    "explanation": "Ambele adrese sunt în kernel."
+   },
+   {
+    "id": "b",
+    "text": "`copyin`",
+    "correct": true,
+    "explanation": "Corect. Copiază un buffer de lungime dată, din program în kernel."
+   },
+   {
+    "id": "c",
+    "text": "`copyinstr`",
+    "correct": true,
+    "explanation": "Corect. Copiază un șir, până la `\\0`, din program în kernel."
+   },
+   {
+    "id": "d",
+    "text": "`copyout`",
+    "correct": false,
+    "explanation": "Sensul este invers: din kernel în program."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0021",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "În kernel, `copyinstr(ubuf, kbuf, len, &done)` copiază un șir cu tot cu `\\0`; dacă nu încape în `len` octeți, întoarce o eroare. Programul trimite șirul `password`. Care este cea mai mică valoare a lui `len` pentru care apelul reușește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "9",
+    "correct": true,
+    "explanation": "Corect. Șirul are 8 caractere, plus terminatorul `\\0`."
+   },
+   {
+    "id": "b",
+    "text": "8",
+    "correct": false,
+    "explanation": "Încap literele, dar nu și `\\0`, deci apelul întoarce o eroare."
+   },
+   {
+    "id": "c",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ai scăzut terminatorul în loc să îl aduni."
+   },
+   {
+    "id": "d",
+    "text": "10",
+    "correct": false,
+    "explanation": "Reușește și cu 10, dar nu este cea mai mică valoare. Ai numărat, probabil, doi terminatori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0022",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`kconcat(s1, s2, dst, len)` lipește în kernel cele două șiruri, scrie în `dst` rezultatul cu un singur `\\0` la sfârșit și întoarce lungimea lui, fără `\\0`. Pentru `s1` = `\"sistem\"` și `s2` = `\"operare\"`, ce valoare întoarce și cât trebuie să fie `len`, cel puțin?",
+  "options": [
+   {
+    "id": "a",
+    "text": "întoarce 13, iar `len` este cel puțin 13",
+    "correct": false,
+    "explanation": "Rezultatul este bun, dar în 13 octeți nu mai încape terminatorul."
+   },
+   {
+    "id": "b",
+    "text": "întoarce 14, iar `len` este cel puțin 14",
+    "correct": false,
+    "explanation": "Dimensiunea este bună, dar lungimea întoarsă nu include `\\0`."
+   },
+   {
+    "id": "c",
+    "text": "întoarce 15, iar `len` este cel puțin 15",
+    "correct": false,
+    "explanation": "Ai numărat câte un `\\0` pentru fiecare șir. Al doilea începe peste terminatorul primului."
+   },
+   {
+    "id": "d",
+    "text": "întoarce 13, iar `len` este cel puțin 14",
+    "correct": true,
+    "explanation": "Corect. 6 + 7 = 13 caractere, iar bufferul are nevoie și de locul pentru `\\0`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 1
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0023",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ca să lipească `\"foo\"` și `\"bar\"`, cineva scrie în kernel codul de mai jos. `n1` și `n2` primesc numărul de octeți copiați, inclusiv `\\0`, iar toate apelurile reușesc.\n```c\ncopyinstr(s1, kbuf, len, &n1);\ncopyinstr(s2, kbuf + n1, len - n1, &n2);\ncopyout(kbuf, dst, n1 + n2);\n```\nCe afișează programul cu `printf(\"%s\", dst)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`bar`",
+    "correct": false,
+    "explanation": "Al doilea șir nu îl suprascrie pe primul: este pus după el."
+   },
+   {
+    "id": "b",
+    "text": "`foo bar`",
+    "correct": false,
+    "explanation": "Între cele două șiruri este un octet 0, nu un spațiu, iar 0 încheie afișarea."
+   },
+   {
+    "id": "c",
+    "text": "`foo`",
+    "correct": true,
+    "explanation": "Corect. `n1` este 4, deci `bar` începe după `\\0`-ul primului șir. În `dst` ajunge `foo\\0bar\\0`, iar `%s` se oprește la primul `\\0`. Trebuia `kbuf + n1 - 1`."
+   },
+   {
+    "id": "d",
+    "text": "`foobar`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă al doilea șir ar începe peste terminatorul primului, la `kbuf + n1 - 1`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0024",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce problemă are această parte dintr-o funcție de sistem?\n```c\nkbuf = malloc(len, M_TEMP, M_WAITOK);\nerror = copyin(SCARG(uap, src), kbuf, len);\nif (error)\n    return error;\nerror = copyout(kbuf, SCARG(uap, dst), len);\nfree(kbuf, M_TEMP, len);\nif (error == 0)\n    *retval = len;\nreturn error;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "La o adresă `dst` invalidă, `free` nu se mai execută.",
+    "correct": false,
+    "explanation": "După `copyout` nu există un `return` înainte de `free`, deci bufferul este eliberat și la această eroare."
+   },
+   {
+    "id": "b",
+    "text": "La o adresă `src` invalidă, bufferul din kernel nu mai este eliberat.",
+    "correct": true,
+    "explanation": "Corect. Primul `return` sare peste `free`. Un program care repetă apelul greșit consumă tot mai multă memorie a kernelului."
+   },
+   {
+    "id": "c",
+    "text": "La o adresă `src` invalidă, programul nu află că a apărut o eroare.",
+    "correct": false,
+    "explanation": "Codul de eroare este întors, deci programul primește -1 și `errno`."
+   },
+   {
+    "id": "d",
+    "text": "La un apel reușit, `kbuf` este folosit după ce a fost eliberat.",
+    "correct": false,
+    "explanation": "Ultima folosire a lui `kbuf` este în `copyout`, înainte de `free`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0025",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Într-o funcție de sistem care copiază `len` octeți, cineva ignoră rezultatul primei copieri:\n```c\ncopyin(SCARG(uap, src), kbuf, len);\nerror = copyout(kbuf, SCARG(uap, dst), len);\nif (error == 0)\n    *retval = len;\n```\n`kbuf` tocmai a fost alocat și nu a fost inițializat. Programul dă un `src` invalid și un `dst` bun. Ce vede el, dacă funcția întoarce `error`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "apelul întoarce `len`, dar în `dst` ajung date fără legătură cu sursa",
+    "correct": true,
+    "explanation": "Corect. Eroarea lui `copyin` se pierde, iar `copyout` reușește și trimite conținutul neinițializat al bufferului din kernel."
+   },
+   {
+    "id": "b",
+    "text": "apelul întoarce -1, cu `errno` = `EFAULT`",
+    "correct": false,
+    "explanation": "Așa ar fi dacă rezultatul lui `copyin` ar fi verificat. Aici `error` este numai rezultatul lui `copyout`."
+   },
+   {
+    "id": "c",
+    "text": "apelul întoarce 0, iar `dst` rămâne neschimbat",
+    "correct": false,
+    "explanation": "`copyout` se execută oricum și scrie în `dst`, apoi `*retval` devine `len`."
+   },
+   {
+    "id": "d",
+    "text": "programul este oprit la `copyin`, înainte de orice altă copiere",
+    "correct": false,
+    "explanation": "`copyin` nu oprește programul. Întoarce un cod de eroare, pe care funcția trebuie să îl verifice."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0026",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În kernelul OpenBSD ai alocat memorie astfel:\n```c\nbuf = malloc(256, M_TEMP, M_WAITOK);\n```\nCum o eliberezi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`free(buf);`",
+    "correct": false,
+    "explanation": "Așa este în biblioteca C. Varianta din kernel are trei argumente."
+   },
+   {
+    "id": "b",
+    "text": "`free(buf, M_WAITOK, 256);`",
+    "correct": false,
+    "explanation": "`M_WAITOK` spune cum se face alocarea. La eliberare se dă tipul memoriei, `M_TEMP`."
+   },
+   {
+    "id": "c",
+    "text": "nu trebuie eliberată, fiindcă `M_TEMP` se eliberează singură",
+    "correct": false,
+    "explanation": "`M_TEMP` arată doar că bufferul este temporar. Eliberarea rămâne sarcina funcției."
+   },
+   {
+    "id": "d",
+    "text": "`free(buf, M_TEMP, 256);`",
+    "correct": true,
+    "explanation": "Corect. În kernel, `free` cere și tipul memoriei, și dimensiunea alocată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0027",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Funcția ta de sistem apelează `printf` în kernel. Rulezi programul de test din mediul grafic: apelul întoarce 0, dar mesajul nu apare în fereastra de terminal. Unde îl cauți?",
+  "options": [
+   {
+    "id": "a",
+    "text": "în stderr, deci trebuie redirectat descriptorul 2",
+    "correct": false,
+    "explanation": "Și stderr este un descriptor al programului. Kernelul nu scrie mesajul prin descriptorii lui."
+   },
+   {
+    "id": "b",
+    "text": "în bufferul bibliotecii C, până la `fflush`",
+    "correct": false,
+    "explanation": "În kernel nu există biblioteca C. Este alt `printf`, cu altă destinație."
+   },
+   {
+    "id": "c",
+    "text": "în consola principală sau în `/var/log/messages`",
+    "correct": true,
+    "explanation": "Corect. `printf` din kernel scrie în consola sistemului și în jurnal, nu în ieșirea standard a programului."
+   },
+   {
+    "id": "d",
+    "text": "în valoarea întoarsă de apel, prin `retval`",
+    "correct": false,
+    "explanation": "`retval` transmite rezultatul apelului, un număr, nu textul afișat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c05-0028",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pe OpenBSD, `write` are numărul 4. Ce scrie pe ecran apelul următor, dacă reușește?\n```c\nsyscall(4, 1, \"Hello!\", 3);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`lo!`",
+    "correct": false,
+    "explanation": "Ultimul argument este o lungime, nu poziția de la care începe scrierea."
+   },
+   {
+    "id": "b",
+    "text": "`Hel`",
+    "correct": true,
+    "explanation": "Corect. 4 alege apelul `write`, 1 este ieșirea standard, iar 3 este numărul de octeți scriși."
+   },
+   {
+    "id": "c",
+    "text": "`Hell`",
+    "correct": false,
+    "explanation": "4 este numărul apelului, nu lungimea. Lungimea este ultimul argument."
+   },
+   {
+    "id": "d",
+    "text": "`Hello!`",
+    "correct": false,
+    "explanation": "`write` scrie numai câți octeți i se cer, nu până la sfârșitul șirului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c05-0029",
+  "subject": "so",
+  "chapter": "05",
+  "topic": "implementare",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "`kcp(src, dst, len)` copiază date între două buffere ale aceluiași program. De ce trece implementarea printr-un buffer din kernel, în loc să apeleze o singură funcție de copiere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`copyin` și `copyout` au fiecare un capăt în kernel, deci copierea cere doi pași.",
+    "correct": true,
+    "explanation": "Corect. Prima aduce datele în kernel, a doua le duce înapoi. Fiecare verifică adresa primită de la program."
+   },
+   {
+    "id": "b",
+    "text": "Două buffere ale aceluiași program se află în spații de adrese diferite.",
+    "correct": false,
+    "explanation": "Se află în același spațiu, cel al procesului. Kernelul este cel care are spațiul separat."
+   },
+   {
+    "id": "c",
+    "text": "`kcopy` ar face totul într-un pas, dar merge numai pentru șiruri.",
+    "correct": false,
+    "explanation": "`kcopy` copiază buffere, dar cu ambele adrese în kernel. Pentru șiruri este `copystr`."
+   },
+   {
+    "id": "d",
+    "text": "Fără buffer, `retval` nu ar ști câți octeți au fost copiați.",
+    "correct": false,
+    "explanation": "Lungimea este cunoscută din argumente. Bufferul nu are rol în transmiterea rezultatului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

@@ -1,0 +1,2926 @@
+[
+ {
+  "id": "so-c04-0001",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Două procese comunică printr-o zonă de memorie partajată deja creată și mapată. Cine se ocupă ca ele să nu scrie simultan în același loc?",
+  "options": [
+   {
+    "id": "a",
+    "text": "nimeni, pentru că două scrieri simultane nu se pot strica reciproc",
+    "correct": false,
+    "explanation": "Ba da: rezultatul poate depinde de ordinea pașilor, adică apare o race condition."
+   },
+   {
+    "id": "b",
+    "text": "procesele înseși, prin sincronizarea scrisă de programator",
+    "correct": true,
+    "explanation": "Corect. La memoria partajată, comunicarea este sub controlul proceselor, nu al sistemului de operare."
+   },
+   {
+    "id": "c",
+    "text": "`mmap`, care blochează zona cât timp scrie un proces",
+    "correct": false,
+    "explanation": "`mmap` doar leagă obiectul de spațiul de adrese. Nu urmărește accesările."
+   },
+   {
+    "id": "d",
+    "text": "sistemul de operare, care pune scrierile într-o coadă",
+    "correct": false,
+    "explanation": "O coadă în kernel există la schimbul de mesaje. Accesul la memoria partajată este o scriere obișnuită în memorie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 30
+   },
+   {
+    "source": "C3",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0002",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În problema producător-consumator cu buffer **nelimitat** (unbounded buffer), cine poate fi nevoit să aștepte?",
+  "options": [
+   {
+    "id": "a",
+    "text": "numai producătorul, când bufferul este plin",
+    "correct": false,
+    "explanation": "Un buffer nelimitat nu se umple niciodată. Situația apare la bufferul limitat."
+   },
+   {
+    "id": "b",
+    "text": "numai consumatorul, când bufferul este gol",
+    "correct": true,
+    "explanation": "Corect. Producătorul are mereu loc, dar nu se poate consuma ceva ce nu a fost produs."
+   },
+   {
+    "id": "c",
+    "text": "ambii: unul la plin, celălalt la gol",
+    "correct": false,
+    "explanation": "Aceasta este descrierea bufferului limitat."
+   },
+   {
+    "id": "d",
+    "text": "niciunul, pentru că spațiul nu se termină",
+    "correct": false,
+    "explanation": "Spațiul infinit îl ajută doar pe producător. Consumatorul tot depinde de existența datelor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0003",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un buffer circular folosește indicii `in` (următorul loc de scris) și `out` (următorul loc de citit). Este gol când `in == out` și plin când `(in + 1) % N == out`. Cu $N = 10$, `in = 2` și `out = 6`, câte elemente mai pot fi adăugate până când producătorul trebuie să aștepte?",
+  "options": [
+   {
+    "id": "a",
+    "text": "6",
+    "correct": false,
+    "explanation": "Acesta este numărul elementelor deja aflate în buffer, nu al locurilor libere."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Vine din 9 - 4, unde 4 este diferența 6 - 2. Ea numără locurile de la `in` la `out`, nu elementele ocupate."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": false,
+    "explanation": "Se obține din 10 - 6, adică uitând că un loc rămâne mereu nefolosit."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Elemente ocupate: (2 - 6 + 10) % 10 = 6. Capacitatea utilă este 9, deci mai încap 3."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 33
+   },
+   {
+    "source": "C3",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0004",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un buffer circular folosește indicii `in` (următorul loc de scris) și `out` (următorul loc de citit). Este gol când `in == out` și plin când `(in + 1) % N == out`. Un student înlocuiește testul producătorului cu unul „mai simplu”:\n```c\nwhile (in == out)\n    ;               // plin: așteaptă\nbuffer[in] = x;\nin = (in + 1) % N;\n```\nConsumatorul așteaptă și el cât timp `in == out`. Inițial `in = out = 0`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "producătorul suprascrie elemente necitite",
+    "correct": false,
+    "explanation": "Pentru asta ar trebui să ajungă la scriere, dar el nu trece nici de primul test."
+   },
+   {
+    "id": "b",
+    "text": "ambele procese așteaptă la nesfârșit, încă de la început",
+    "correct": true,
+    "explanation": "Corect. Starea inițială, gol, este luată de producător drept plin. Nimeni nu modifică indicii, deci nimeni nu trece mai departe."
+   },
+   {
+    "id": "c",
+    "text": "programul merge corect și folosește toate cele N locuri",
+    "correct": false,
+    "explanation": "Același test nu poate însemna și gol, și plin. Tocmai de aceea varianta corectă lasă un loc nefolosit."
+   },
+   {
+    "id": "d",
+    "text": "consumatorul citește elemente care nu au fost scrise",
+    "correct": false,
+    "explanation": "Consumatorul așteaptă corect cât timp bufferul este gol, iar aici rămâne gol mereu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 33
+   },
+   {
+    "source": "C3",
+    "page": 34
+   },
+   {
+    "source": "C3",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0005",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un buffer circular folosește indicii `in` (următorul loc de scris) și `out` (următorul loc de citit). Este gol când `in == out` și plin când `(in + 1) % N == out`. Producătorul este scris așa:\n```c\nwhile (((in + 1) % N) == out)\n    ;\nin = (in + 1) % N;\nbuffer[(in + N - 1) % N] = x;\n```\nFiecare instrucțiune devine vizibilă imediat celuilalt proces. Ce poate merge greșit cu un singur consumator?",
+  "options": [
+   {
+    "id": "a",
+    "text": "consumatorul poate citi locul înainte ca `x` să fie scris în el",
+    "correct": true,
+    "explanation": "Corect. `in` este semnalul că există un element nou. Dacă se schimbă înaintea scrierii, consumatorul vede `in != out` prea devreme."
+   },
+   {
+    "id": "b",
+    "text": "producătorul se blochează, pentru că `in` ajunge mai repede la `out`",
+    "correct": false,
+    "explanation": "Testul este făcut înainte de modificarea lui `in`, exact ca în varianta corectă."
+   },
+   {
+    "id": "c",
+    "text": "nimic: indicele la care se scrie este același ca în varianta obișnuită",
+    "correct": false,
+    "explanation": "Locul este bun, dar ordinea nu. Între cele două instrucțiuni poate rula consumatorul."
+   },
+   {
+    "id": "d",
+    "text": "producătorul scrie peste un element care nu a fost încă citit",
+    "correct": false,
+    "explanation": "Testul de plin a rămas la început, deci locul în care scrie este liber."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 34
+   },
+   {
+    "source": "C3",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0006",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Bufferul circular cu indicii `in` și `out` funcționează corect cu un producător și un consumator. Se adaugă un al doilea producător, cu același cod: scrie în `buffer[in]`, apoi avansează `in`. Bufferul are destul loc. Ce poate apărea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "consumatorul citește de două ori un element pe care l-a consumat deja",
+    "correct": false,
+    "explanation": "Consumatorul avansează singur `out`, deci nu revine la un loc deja citit."
+   },
+   {
+    "id": "b",
+    "text": "nimic nou: `out` este tot modificat de un singur proces",
+    "correct": false,
+    "explanation": "Problema este la `in`, care are acum doi scriitori."
+   },
+   {
+    "id": "c",
+    "text": "ambii producători scriu în același loc, iar un element se pierde",
+    "correct": true,
+    "explanation": "Corect. Amândoi pot citi aceeași valoare a lui `in` înainte ca unul să o avanseze. Nu mai este adevărat că `in` este modificat de un singur proces."
+   },
+   {
+    "id": "d",
+    "text": "producătorii se blochează reciproc, chiar dacă bufferul are loc",
+    "correct": false,
+    "explanation": "Testul de plin depinde doar de indici. Cu loc liber, niciunul nu așteaptă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 34
+   },
+   {
+    "source": "C3",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0007",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`counter` este în memoria partajată și are valoarea 5. Producătorul execută de **două** ori `counter++`, iar consumatorul o dată `counter--`. Fiecare operație are trei pași: citire în registru, modificare, scriere înapoi. Pașii celor două procese se pot intercala oricum. Care este mulțimea valorilor finale posibile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "{5, 6, 7}",
+    "correct": false,
+    "explanation": "Lipsește 4: consumatorul poate citi 5 la început și poate scrie 4 după ambele creșteri."
+   },
+   {
+    "id": "b",
+    "text": "{4, 6, 7}",
+    "correct": false,
+    "explanation": "Lipsește 5: consumatorul citește 5, producătorul scrie 6, consumatorul scrie 4, iar a doua creștere dă 5."
+   },
+   {
+    "id": "c",
+    "text": "{4, 5, 6, 7}",
+    "correct": true,
+    "explanation": "Corect. 6 este valoarea corectă. 4 apare când scrierea lui 5 - 1 acoperă ambele creșteri, 7 când se pierde scăderea, iar 5 când se pierde o singură creștere."
+   },
+   {
+    "id": "d",
+    "text": "{6}",
+    "correct": false,
+    "explanation": "Ar fi așa dacă `counter++` și `counter--` ar fi indivizibile. Cei trei pași permit pierderea unor modificări."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0008",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Șase procese comunică **direct**, fiecare cu fiecare: `send(P, mesaj)`, `receive(Q, mesaj)`. Câte legături de comunicare există?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "O legătură folosită de toate procesele este posibilă la comunicarea indirectă, printr-o căsuță poștală comună."
+   },
+   {
+    "id": "b",
+    "text": "30",
+    "correct": false,
+    "explanation": "Numără separat fiecare sens. O legătură directă este de obicei bidirecțională, deci perechea are una singură."
+   },
+   {
+    "id": "c",
+    "text": "15",
+    "correct": true,
+    "explanation": "Corect. La comunicarea directă, fiecare pereche are exact o legătură, iar din 6 procese se formează 6 · 5 / 2 = 15 perechi."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ar fi câte o legătură pentru fiecare proces. Legătura aparține însă unei perechi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0009",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce proprietate are comunicarea **indirectă**, prin căsuțe poștale, dar nu și cea directă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "o legătură poate fi asociată cu mai mult de două procese",
+    "correct": true,
+    "explanation": "Corect. Toate procesele care au în comun căsuța folosesc aceeași legătură."
+   },
+   {
+    "id": "b",
+    "text": "legătura apare automat, fără nimic în comun",
+    "correct": false,
+    "explanation": "La cea directă legătura se stabilește automat. Aici procesele au nevoie de o căsuță comună."
+   },
+   {
+    "id": "c",
+    "text": "procesele trebuie să se numească explicit unul pe altul",
+    "correct": false,
+    "explanation": "Aceasta este caracteristica celei directe. Aici se numește căsuța."
+   },
+   {
+    "id": "d",
+    "text": "între două procese există exact o legătură",
+    "correct": false,
+    "explanation": "Aceasta este regula comunicării directe. Cu mai multe căsuțe comune pot exista mai multe legături."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 44
+   },
+   {
+    "source": "C3",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0010",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "P1 trimite un mesaj în căsuța A, iar P2 și P3 execută amândouă `receive(A, …)`. Ce regulă **nu** clarifică cine primește mesajul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "sistemul alege un destinatar și îl anunță pe expeditor",
+    "correct": false,
+    "explanation": "Alegerea este arbitrară, dar mesajul are un singur destinatar, iar expeditorul știe care."
+   },
+   {
+    "id": "b",
+    "text": "`receive` este blocant pentru ambele procese",
+    "correct": true,
+    "explanation": "Corect. Blocarea spune ce fac procesele până vine mesajul, nu care dintre ele îl ia."
+   },
+   {
+    "id": "c",
+    "text": "un singur proces execută `receive` la un moment dat",
+    "correct": false,
+    "explanation": "Atunci primește mesajul procesul care are voie să execute operația."
+   },
+   {
+    "id": "d",
+    "text": "o legătură poate fi asociată cu cel mult două procese",
+    "correct": false,
+    "explanation": "Cu această regulă, P2 și P3 nu ar putea folosi împreună căsuța cu P1, deci destinatarul ar fi unic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 47
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0011",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un proces apelează un `receive` **neblocant**, dar nu există niciun mesaj. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "expeditorul este obligat să trimită ceva",
+    "correct": false,
+    "explanation": "`receive` nu poate forța alt proces să trimită."
+   },
+   {
+    "id": "b",
+    "text": "legătura de comunicare este închisă",
+    "correct": false,
+    "explanation": "Lipsa unui mesaj este o situație normală și nu afectează legătura."
+   },
+   {
+    "id": "c",
+    "text": "primește un mesaj nul și continuă",
+    "correct": true,
+    "explanation": "Corect. Operația neblocantă revine imediat, fie cu un mesaj valid, fie cu unul nul."
+   },
+   {
+    "id": "d",
+    "text": "așteaptă până sosește un mesaj",
+    "correct": false,
+    "explanation": "Așa se comportă varianta blocantă, numită și sincronă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 48
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0012",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O legătură are capacitate zero. P apelează `send` la momentul 3 ms, iar Q apelează `receive` la momentul 8 ms. Transferul în sine durează neglijabil. Cine așteaptă și cât?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P așteaptă 5 ms",
+    "correct": true,
+    "explanation": "Corect. Fără coadă, mesajul nu are unde să stea. Expeditorul rămâne blocat până la întâlnirea cu destinatarul (rendezvous)."
+   },
+   {
+    "id": "b",
+    "text": "P așteaptă 8 ms",
+    "correct": false,
+    "explanation": "8 ms este momentul întâlnirii. P a început să aștepte la 3 ms."
+   },
+   {
+    "id": "c",
+    "text": "nimeni: mesajul așteaptă în legătură",
+    "correct": false,
+    "explanation": "Aceasta presupune o coadă de cel puțin un mesaj. Capacitatea zero înseamnă că ea nu există."
+   },
+   {
+    "id": "d",
+    "text": "Q așteaptă 5 ms",
+    "correct": false,
+    "explanation": "Q a venit al doilea și găsește expeditorul pregătit, deci nu are ce aștepta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 48
+   },
+   {
+    "source": "C3",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0013",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O legătură are capacitatea de 2 mesaje și este goală. Expeditorul trimite câte un mesaj la 0, 1, 2 și 3 ms, dacă nu este blocat. Destinatarul preia câte un mesaj la 5 ms și la 9 ms. La ce moment reușește al **patrulea** `send`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "6 ms",
+    "correct": false,
+    "explanation": "Presupune că după deblocare mai există un loc liber pentru mesajul următor. Coada este însă din nou plină."
+   },
+   {
+    "id": "b",
+    "text": "9 ms",
+    "correct": true,
+    "explanation": "Corect. La 0 și 1 ms coada se umple. Al treilea `send` așteaptă până la 5 ms, când se eliberează un loc, iar al patrulea până la 9 ms."
+   },
+   {
+    "id": "c",
+    "text": "3 ms",
+    "correct": false,
+    "explanation": "Ar fi așa la capacitate nelimitată. Aici expeditorul este deja blocat din momentul 2 ms."
+   },
+   {
+    "id": "d",
+    "text": "5 ms",
+    "correct": false,
+    "explanation": "La 5 ms se eliberează un singur loc, ocupat imediat de al treilea mesaj."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0014",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În Mach, un client vrea să trimită un mesaj unui server, cu `mach_msg()`. Portul propriu este `client`, iar al serverului este `server`. Cum completează antetul mesajului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`msgh_remote_port = client`, `msgh_local_port = server`",
+    "correct": false,
+    "explanation": "Porturile sunt inversate: mesajul ar fi îndreptat spre propriul port al clientului."
+   },
+   {
+    "id": "b",
+    "text": "niciun port: `mach_msg()` alege singur destinatarul",
+    "correct": false,
+    "explanation": "Mesajele Mach se trimit la porturi, care funcționează ca niște căsuțe poștale. Destinația trebuie indicată."
+   },
+   {
+    "id": "c",
+    "text": "`msgh_remote_port = server`, `msgh_local_port = client`",
+    "correct": true,
+    "explanation": "Corect. Portul „remote” este destinația, iar cel „local” este al expeditorului, unde poate primi răspunsul."
+   },
+   {
+    "id": "d",
+    "text": "`msgh_remote_port = server`, `msgh_local_port = server`",
+    "correct": false,
+    "explanation": "Atunci portul clientului nu mai apare nicăieri, deci serverul nu știe unde să răspundă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 54
+   },
+   {
+    "source": "C3",
+    "page": 56
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0015",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pe Windows, un client și un server comunică prin ALPC. Clientul vrea să trimită 10 KB de date. Cum se transmit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "printr-un socket TCP deschis automat",
+    "correct": false,
+    "explanation": "ALPC funcționează numai între procese de pe același sistem și nu folosește rețeaua."
+   },
+   {
+    "id": "b",
+    "text": "prin portul de conectare, în bucăți",
+    "correct": false,
+    "explanation": "Portul de conectare servește doar la stabilirea legăturii."
+   },
+   {
+    "id": "c",
+    "text": "printr-un section object, adică memorie partajată",
+    "correct": true,
+    "explanation": "Corect. Mesajele prin port sunt pentru date mici. Peste 256 de octeți se folosește o zonă partajată de client și server."
+   },
+   {
+    "id": "d",
+    "text": "direct prin portul de comunicare, ca un singur mesaj",
+    "correct": false,
+    "explanation": "Portul de comunicare este folosit direct doar pentru mesaje mici, de cel mult 256 de octeți."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 58
+   },
+   {
+    "source": "C3",
+    "page": 59
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0016",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un proces creează un obiect nou de memorie partajată POSIX și vrea să scrie în el. În ce ordine face apelurile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mmap`, `shm_open`, `ftruncate`",
+    "correct": false,
+    "explanation": "`mmap` are nevoie de descriptorul întors de `shm_open`."
+   },
+   {
+    "id": "b",
+    "text": "`shm_open`, `ftruncate`, `mmap`",
+    "correct": true,
+    "explanation": "Corect. Întâi se obține descriptorul, apoi obiectul primește o dimensiune, apoi este mapat și folosit prin pointer."
+   },
+   {
+    "id": "c",
+    "text": "`ftruncate`, `shm_open`, `mmap`",
+    "correct": false,
+    "explanation": "`ftruncate` primește tot descriptorul, deci nu poate fi primul."
+   },
+   {
+    "id": "d",
+    "text": "`shm_open`, `mmap`, `shm_unlink`",
+    "correct": false,
+    "explanation": "Obiectul nou are 0 octeți. Fără `ftruncate`, nu există memorie în care să scrii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 51
+   },
+   {
+    "source": "L6",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0017",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Obiectul nu exista înainte, iar `shm_open` și `mmap` reușesc. Pe Linux, programul este oprit de semnalul `SIGBUS` la ultima linie. De ce?\n```c\nint fd = shm_open(\"/date\", O_CREAT | O_RDWR, 0600);\nint *p = mmap(0, 4096, PROT_READ | PROT_WRITE,\n              MAP_SHARED, fd, 0);\np[0] = 1;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`p` trebuia inițializat cu `malloc`",
+    "correct": false,
+    "explanation": "`p` primește adresa de la `mmap`. `malloc` ar da memorie privată a procesului."
+   },
+   {
+    "id": "b",
+    "text": "lungimea 4096 nu este permisă de `mmap`",
+    "correct": false,
+    "explanation": "Lungimea poate fi oricât. În plus, `mmap` a reușit."
+   },
+   {
+    "id": "c",
+    "text": "obiectul are 0 octeți, pentru că lipsește `ftruncate`",
+    "correct": true,
+    "explanation": "Corect. `mmap` rezervă adrese, dar în spatele lor nu există date ale obiectului. Un obiect nou trebuie întâi mărit."
+   },
+   {
+    "id": "d",
+    "text": "memoria a fost mapată doar pentru citire",
+    "correct": false,
+    "explanation": "`PROT_WRITE` este prezent, iar obiectul este deschis cu `O_RDWR`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 1
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0018",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce trebuie corectat?\n```c\nchar *p = mmap(0, len, PROT_READ, MAP_SHARED, fd, 0);\nif (p == NULL) {\n    perror(\"mmap\");\n    return errno;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`MAP_SHARED`: la citire trebuie `MAP_PRIVATE`",
+    "correct": false,
+    "explanation": "Cititorul folosește tot `MAP_SHARED`, ca să vadă modificările făcute de celelalte procese."
+   },
+   {
+    "id": "b",
+    "text": "comparația: la eroare `mmap` întoarce `MAP_FAILED`",
+    "correct": true,
+    "explanation": "Corect. `MAP_FAILED` este diferit de `NULL`, deci testul de aici nu prinde nicio eroare."
+   },
+   {
+    "id": "c",
+    "text": "primul argument: 0 nu este o adresă validă",
+    "correct": false,
+    "explanation": "0 înseamnă că adresa este aleasă de kernel. Este varianta obișnuită."
+   },
+   {
+    "id": "d",
+    "text": "`perror`: `mmap` nu setează `errno`",
+    "correct": false,
+    "explanation": "La eroare, `errno` este setat, deci `perror` este potrivit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0019",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`s` indică spre o zonă mapată cu `MAP_SHARED` înainte de `fork`, iar `*s` este inițial 0. Toate apelurile de sistem reușesc. Ce se afișează?\n```c\nint x = 0;\nif (fork() == 0) {\n    x = 7;\n    *s = 7;\n    _exit(0);\n}\nwait(NULL);\nprintf(\"%d %d\\n\", x, *s);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`7 7`",
+    "correct": false,
+    "explanation": "`x` este o variabilă obișnuită. Faptul că are același nume în ambele procese nu o face comună."
+   },
+   {
+    "id": "b",
+    "text": "`0 0`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă și zona ar fi privată. `MAP_SHARED` face scrierea copilului vizibilă în părinte."
+   },
+   {
+    "id": "c",
+    "text": "`0 7`",
+    "correct": true,
+    "explanation": "Corect. `x` este în memoria copiată la `fork`, deci modificarea rămâne în copil. Zona partajată este aceeași pentru ambele procese."
+   },
+   {
+    "id": "d",
+    "text": "`7 0`",
+    "correct": false,
+    "explanation": "Este exact invers: se păstrează modificarea din zona partajată, nu cea din variabila obișnuită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "C3",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0020",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un copil scrie rezultatul printr-un pointer obținut cu `mmap`, înainte de `fork`, din descriptorul unui obiect plin cu zerouri. Scrierea reușește, dar părintele, după `wait`, citește tot 0 prin pointerul lui. Apelul `mmap` este singurul suspect. Care este cauza probabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "adresa a fost lăsată la alegerea kernelului",
+    "correct": false,
+    "explanation": "Este practica obișnuită și nu influențează vizibilitatea modificărilor."
+   },
+   {
+    "id": "b",
+    "text": "a fost folosit `PROT_READ` în loc de `PROT_WRITE`",
+    "correct": false,
+    "explanation": "Atunci scrierea ar fi oprit copilul cu o eroare de acces, dar în enunț ea reușește."
+   },
+   {
+    "id": "c",
+    "text": "offset-ul a fost 0 în loc de dimensiunea paginii",
+    "correct": false,
+    "explanation": "Offset-ul 0 înseamnă începutul obiectului și este același pentru ambele procese."
+   },
+   {
+    "id": "d",
+    "text": "a fost folosit `MAP_PRIVATE` în loc de `MAP_SHARED`",
+    "correct": true,
+    "explanation": "Corect. Cu `MAP_PRIVATE`, scrierea se face într-o copie a procesului. Doar `MAP_SHARED` o face vizibilă celorlalți."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0021",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pagina are 4096 de octeți. Patru copii, cu `i` de la 0 la 3, își mapează fiecare zona proprie dintr-un obiect destul de mare:\n```c\nmmap(0, 1000, PROT_WRITE, MAP_SHARED, fd, i * 1000);\n```\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "eșuează pentru toți, fiindcă lungimea nu este multiplu de pagină",
+    "correct": false,
+    "explanation": "Lungimea poate fi oricât. Restricția privește offset-ul, iar 0 este multiplu de 4096."
+   },
+   {
+    "id": "b",
+    "text": "reușește doar pentru `i = 0`",
+    "correct": true,
+    "explanation": "Corect. Offset-ul trebuie să fie multiplu de pagină. 1000, 2000 și 3000 nu sunt, deci apelurile eșuează cu `EINVAL`."
+   },
+   {
+    "id": "c",
+    "text": "reușește pentru toți copiii",
+    "correct": false,
+    "explanation": "Zonele nu se suprapun, dar împărțirea la nivel de octet nu este permisă de `mmap`."
+   },
+   {
+    "id": "d",
+    "text": "reușește pentru toți, dar zonele se suprapun",
+    "correct": false,
+    "explanation": "Suprapunerea ar cere mapări reușite de la începutul unei pagini. Kernelul nu rotunjește offset-ul, ci respinge apelul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0022",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Pagina are 4096 de octeți. Fiecare dintre cei 3 copii are nevoie de 5000 de octeți într-o zonă proprie, pe care o mapează separat cu offset-ul potrivit. Zonele sunt egale și așezate una după alta. Care este cea mai mică dimensiune potrivită pentru `ftruncate`, dacă fiecare zonă ocupă un număr întreg de pagini?",
+  "options": [
+   {
+    "id": "a",
+    "text": "16384 de octeți",
+    "correct": false,
+    "explanation": "Este 15000 rotunjit la pagini. Trebuie rotunjită fiecare zonă, nu suma lor."
+   },
+   {
+    "id": "b",
+    "text": "15000 de octeți",
+    "correct": false,
+    "explanation": "Este 3 · 5000. A doua zonă ar începe la 5000, care nu este multiplu de pagină."
+   },
+   {
+    "id": "c",
+    "text": "12288 de octeți",
+    "correct": false,
+    "explanation": "Este 3 · 4096, adică o singură pagină pentru fiecare copil. 5000 de octeți nu încap într-o pagină."
+   },
+   {
+    "id": "d",
+    "text": "24576 de octeți",
+    "correct": true,
+    "explanation": "Corect. 5000 de octeți ocupă 2 pagini, adică 8192 de octeți pe zonă. Pentru trei copii: 3 · 8192 = 24576."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "L6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0023",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pagina are 4096 de octeți, iar obiectul `fd` are 8192 de octeți, toți 0. Toate apelurile de sistem reușesc. Ce se afișează?\n```c\nchar *p = mmap(0, 8192, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);\nchar *q = mmap(0, 4096, PROT_READ, MAP_SHARED, fd, 4096);\np[4097] = 'Z';\nprintf(\"%d %d\\n\", q[1] == 'Z', q[0] == 'Z');\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0 1`",
+    "correct": false,
+    "explanation": "`q[0]` corespunde lui `p[4096]`. Greșeala apare dacă numeri octeții de la 1."
+   },
+   {
+    "id": "b",
+    "text": "`0 0`",
+    "correct": false,
+    "explanation": "Ambele mapări sunt `MAP_SHARED` ale aceluiași obiect, deci scrierea prin `p` se vede prin `q`, deși adresele diferă."
+   },
+   {
+    "id": "c",
+    "text": "`1 1`",
+    "correct": false,
+    "explanation": "A fost scris un singur octet. `q[0]` a rămas 0."
+   },
+   {
+    "id": "d",
+    "text": "`1 0`",
+    "correct": true,
+    "explanation": "Corect. `q` începe la octetul 4096 al obiectului, deci `q[1]` și `p[4097]` sunt același octet."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0024",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Consumatorul trebuie să citească mesajul din memoria partajată și apoi să îl marcheze drept citit, scriind în aceeași zonă. Obiectul există și drepturile utilizatorului sunt suficiente.\n```c\nint fd = shm_open(\"/m\", O_RDONLY, 0);\nchar *p = mmap(0, 4096, PROT_READ | PROT_WRITE,\n               MAP_SHARED, fd, 0);\n```\nCe se întâmplă pe Linux?",
+  "options": [
+   {
+    "id": "a",
+    "text": "scrierile reușesc, dar rămân vizibile doar în consumator",
+    "correct": false,
+    "explanation": "Așa se comportă `MAP_PRIVATE`. Cu `MAP_SHARED`, cererea este refuzată de la început."
+   },
+   {
+    "id": "b",
+    "text": "`mmap` eșuează, pentru că descriptorul permite doar citirea",
+    "correct": true,
+    "explanation": "Corect. O mapare partajată pentru scriere cere un descriptor deschis cu `O_RDWR`. Eroarea este `EACCES`."
+   },
+   {
+    "id": "c",
+    "text": "`shm_open` eșuează, pentru că lipsește `O_CREAT`",
+    "correct": false,
+    "explanation": "`O_CREAT` este necesar doar dacă obiectul trebuie creat, iar aici există deja."
+   },
+   {
+    "id": "d",
+    "text": "totul funcționează, pentru că decide `PROT_WRITE`",
+    "correct": false,
+    "explanation": "`PROT_WRITE` cere dreptul de scriere, dar nu îl poate da peste ce permite descriptorul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 53
+   },
+   {
+    "source": "L6",
+    "page": 1
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0025",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`p` indică începutul unei zone partajate pline cu 0. Toate apelurile de sistem reușesc. Apoi alt proces mapează aceeași zonă de la offset-ul 0 și o afișează cu `printf(\"%s\", …)`. Ce apare?\n```c\nchar *p = mmap(0, 4096, PROT_WRITE, MAP_SHARED, fd, 0);\nsprintf(p, \"%s\", \"Hello\");\nsprintf(p, \"%s\", \"World!\");\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`World!`",
+    "correct": true,
+    "explanation": "Corect. Pointerul nu a fost avansat cu lungimea primului text, deci al doilea a fost scris peste el."
+   },
+   {
+    "id": "b",
+    "text": "`HelloWorld!`",
+    "correct": false,
+    "explanation": "Ar trebui `p += strlen(\"Hello\")` între cele două scrieri. `sprintf` scrie mereu la adresa primită."
+   },
+   {
+    "id": "c",
+    "text": "`World!Hello`",
+    "correct": false,
+    "explanation": "Nimic nu mută textul vechi mai departe. El este pur și simplu acoperit."
+   },
+   {
+    "id": "d",
+    "text": "`Hello`",
+    "correct": false,
+    "explanation": "Prima scriere nu este protejată: a doua începe de la aceeași adresă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 52
+   },
+   {
+    "source": "C3",
+    "page": 53
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0026",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Un proces are mapat obiectul `\"/a\"` și apelează `shm_unlink(\"/a\")`, care reușește. Nimeni nu creează din nou obiectul. Selectează toate afirmațiile adevărate pe Linux.",
+  "options": [
+   {
+    "id": "a",
+    "text": "pointerul devine invalid imediat",
+    "correct": false,
+    "explanation": "Maparea se desface cu `munmap` sau la terminarea procesului, nu cu `shm_unlink`."
+   },
+   {
+    "id": "b",
+    "text": "procesul poate citi în continuare prin pointerul obținut de la `mmap`",
+    "correct": true,
+    "explanation": "Corect. `shm_unlink` șterge numele, nu și mapările existente."
+   },
+   {
+    "id": "c",
+    "text": "apelul are efect numai dacă obiectul nu este mapat de nimeni",
+    "correct": false,
+    "explanation": "Numele dispare imediat. Memoria este eliberată când nu mai este folosită."
+   },
+   {
+    "id": "d",
+    "text": "un `shm_open(\"/a\", O_RDWR, 0)` ulterior eșuează",
+    "correct": true,
+    "explanation": "Corect. Numele a fost șters, iar fără `O_CREAT` nu se creează alt obiect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "L6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0027",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un program și-a terminat lucrul cu memoria partajată. Prin ce diferă `munmap` de `shm_unlink`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "sunt echivalente, dar `munmap` primește o adresă, iar `shm_unlink` primește un nume",
+    "correct": false,
+    "explanation": "Argumentele diferă tocmai pentru că efectele sunt diferite."
+   },
+   {
+    "id": "b",
+    "text": "`munmap` desface maparea procesului, `shm_unlink` șterge obiectul după nume",
+    "correct": true,
+    "explanation": "Corect. Primul primește adresa și lungimea și privește doar procesul curent. Al doilea primește numele obiectului."
+   },
+   {
+    "id": "c",
+    "text": "`munmap` se apelează în copii, iar `shm_unlink` numai în părinte, cu același efect",
+    "correct": false,
+    "explanation": "Nu relația dintre procese contează. Orice proces care a mapat zona o poate demapa."
+   },
+   {
+    "id": "d",
+    "text": "`munmap` șterge obiectul din sistem, `shm_unlink` închide descriptorul procesului",
+    "correct": false,
+    "explanation": "Descriptorul se închide cu `close`. După `munmap`, obiectul există în continuare și poate fi deschis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0028",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un program împarte numerele de la 1 la 50 între 6 copii, în intervale consecutive. Fiecare primește câtul împărțirii, iar **primii** copii primesc câte un număr în plus, până se epuizează restul. Ce interval are al treilea copil?",
+  "options": [
+   {
+    "id": "a",
+    "text": "[27, 34]",
+    "correct": false,
+    "explanation": "Acesta este intervalul copilului următor: numărarea a pornit de la 0."
+   },
+   {
+    "id": "b",
+    "text": "[19, 26]",
+    "correct": true,
+    "explanation": "Corect. Câtul este 8, restul 2. Primii doi copii au câte 9 numere, [1, 9] și [10, 18], iar al treilea are 8."
+   },
+   {
+    "id": "c",
+    "text": "[19, 27]",
+    "correct": false,
+    "explanation": "Începutul este bun, dar restul este 2, deci al treilea copil nu mai primește un număr în plus."
+   },
+   {
+    "id": "d",
+    "text": "[17, 24]",
+    "correct": false,
+    "explanation": "Presupune câte 8 numere pentru toți și uită numerele în plus ale primilor doi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0029",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Programul numără primele din $[1, 20]$ cu 3 copii. Copilul `i` (0, 1, 2) lucrează pe intervalul de mai jos, cu `N = 20`, `K = 3`. Părintele adună rezultatele.\n```c\nint a = i * (N / K) + 1;\nint b = (i + 1) * (N / K);\n```\nCe total afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "7",
+    "correct": true,
+    "explanation": "Corect. `N / K` este 6, deci ultimul interval se termină la 18. Numerele 19 și 20 nu sunt verificate, iar 19 este prim."
+   },
+   {
+    "id": "b",
+    "text": "8",
+    "correct": false,
+    "explanation": "Atâtea numere prime sunt în [1, 20]. Pentru asta, ultimul interval ar trebui prelungit până la N."
+   },
+   {
+    "id": "c",
+    "text": "9",
+    "correct": false,
+    "explanation": "Ar rezulta dacă și 1 ar fi socotit prim, iar toate numerele ar fi verificate."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ar rezulta dacă s-ar pierde încă un prim. Până la 18 sunt 2, 3, 5, 7, 11, 13 și 17."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0030",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "$K$ copii numără prime și transmit rezultatul părintelui prin memorie partajată. Se compară două soluții:\n\n- **separat**: fiecare copil `i` scrie numai în `rez[i]`;\n- **comun**: fiecare copil execută `total++` pentru fiecare prim găsit, pe aceeași variabilă partajată.\n\nNu se folosește nicio altă sincronizare între copii, iar părintele citește după ce i-a așteptat pe toți. Ce soluție dă sigur rezultatul corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciuna dintre ele",
+    "correct": false,
+    "explanation": "Soluția cu locuri separate ar avea nevoie de sincronizare doar dacă doi copii ar scrie în același loc."
+   },
+   {
+    "id": "b",
+    "text": "doar cea cu locuri separate",
+    "correct": true,
+    "explanation": "Corect. Fiecare loc este scris de un singur proces, iar `wait` asigură că scrierile s-au încheiat. La variabila comună, creșterile simultane se pot pierde."
+   },
+   {
+    "id": "c",
+    "text": "doar cea cu variabilă comună",
+    "correct": false,
+    "explanation": "`total++` are pași separați de citire și scriere. Doi copii pot citi aceeași valoare."
+   },
+   {
+    "id": "d",
+    "text": "ambele soluții",
+    "correct": false,
+    "explanation": "Așteptarea copiilor rezolvă citirea făcută de părinte, nu și conflictele dintre copii pe `total`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 39
+   },
+   {
+    "source": "L6",
+    "page": 4
+   },
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0031",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un program pornește mai mulți copii care numără prime și scriu rezultate parțiale în memoria partajată. La primirea lui `SIGINT`, un copil marchează întreruperea și se oprește curat. Apăsarea Ctrl-C în terminal trimite `SIGINT` tuturor proceselor programului. Copiii reacționează corect, dar nu se mai afișează niciun rezultat. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "rezultatele parțiale nu pot fi scrise în memoria partajată",
+    "correct": false,
+    "explanation": "Pot fi scrise oricând prin pointer, cu tot cu poziția la care a ajuns copilul."
+   },
+   {
+    "id": "b",
+    "text": "copiii întrerupți nu mai pot fi așteptați cu `wait`",
+    "correct": false,
+    "explanation": "Un copil care se termină după un semnal este cules la fel ca oricare altul."
+   },
+   {
+    "id": "c",
+    "text": "memoria partajată este golită când un copil primește un semnal",
+    "correct": false,
+    "explanation": "Datele rămân în obiect. Un semnal nu șterge memoria partajată."
+   },
+   {
+    "id": "d",
+    "text": "părintele nu tratează `SIGINT`, deci este oprit înainte să afișeze",
+    "correct": true,
+    "explanation": "Corect. Semnalul ajunge și la el, iar efectul implicit este terminarea. Părintele trebuie să trateze sau să ignore `SIGINT`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0032",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Programul măsoară durata unei comenzi. Toate apelurile de sistem reușesc. Durata afișată este uriașă, de ordinul miliardelor de secunde. De ce?\n```c\nstruct timeval start = {0, 0}, stop;\nif (fork() == 0) {\n    gettimeofday(&start, NULL);\n    execve(cale, argv, envp);\n    _exit(127);\n}\nwait(NULL);\ngettimeofday(&stop, NULL);\nprintf(\"%ld s\\n\", stop.tv_sec - start.tv_sec);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`start` este modificat doar în copil; în părinte a rămas 0",
+    "correct": true,
+    "explanation": "Corect. Copilul scrie în copia lui. Momentul de start trebuie pus într-o zonă de memorie partajată."
+   },
+   {
+    "id": "b",
+    "text": "`execve` șterge valoarea lui `start` din părinte",
+    "correct": false,
+    "explanation": "`execve` înlocuiește memoria procesului care o apelează, adică a copilului. Părintele nu este afectat."
+   },
+   {
+    "id": "c",
+    "text": "`gettimeofday` trebuie apelat după `execve`, nu înainte",
+    "correct": false,
+    "explanation": "După un `execve` reușit, codul copilului nu mai există, deci apelul nu s-ar executa."
+   },
+   {
+    "id": "d",
+    "text": "`wait` revine înainte ca programul să se termine",
+    "correct": false,
+    "explanation": "`wait` așteaptă terminarea procesului copil, care acum execută comanda."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 2
+   },
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0033",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`gettimeofday` dă secunde (`tv_sec`) și microsecunde (`tv_usec`). La start s-a obținut `tv_sec = 10`, `tv_usec = 900000`, iar la final `tv_sec = 12`, `tv_usec = 150000`. Cât a durat comanda?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2,15 s",
+    "correct": false,
+    "explanation": "Au fost ignorate microsecundele de la start: 12,15 - 10."
+   },
+   {
+    "id": "b",
+    "text": "2,00 s",
+    "correct": false,
+    "explanation": "S-au scăzut doar secundele întregi. Microsecundele schimbă rezultatul."
+   },
+   {
+    "id": "c",
+    "text": "2,75 s",
+    "correct": false,
+    "explanation": "A fost adunată diferența de microsecunde în valoare absolută. Ea este negativă, deci se scade."
+   },
+   {
+    "id": "d",
+    "text": "1,25 s",
+    "correct": true,
+    "explanation": "Corect. Diferența este (12 - 10) + (150000 - 900000) / 1000000 = 2 - 0,75 = 1,25 s."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0034",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "shm",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un program rulează o comandă într-un copil, măsoară durata din momentul pornirii și păstrează ieșirea ei standard într-un fișier mapat în memorie. Momentul de start se scrie într-o zonă partajată. Ce ordine a pașilor din **copil** este potrivită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "redirectarea ieșirii, scrierea startului, `exec`",
+    "correct": true,
+    "explanation": "Corect. Descriptorii redirectați se păstrează după `exec`, iar startul este luat chiar înainte de pornirea comenzii."
+   },
+   {
+    "id": "b",
+    "text": "scrierea startului, `exec`, redirectarea ieșirii",
+    "correct": false,
+    "explanation": "După un `exec` reușit, codul copilului este înlocuit, deci redirectarea nu s-ar mai executa."
+   },
+   {
+    "id": "c",
+    "text": "redirectarea ieșirii, `exec`, scrierea startului",
+    "correct": false,
+    "explanation": "Ieșirea ar fi redirectată corect, dar momentul de start nu ar mai fi scris niciodată."
+   },
+   {
+    "id": "d",
+    "text": "`exec`, redirectarea ieșirii, scrierea startului",
+    "correct": false,
+    "explanation": "Niciunul dintre pașii de după `exec` nu se execută dacă acesta reușește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 2
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0035",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "După `pipe(fd)` și `fork()`, părintele trimite date copilului. Ce capete închide fiecare la început?",
+  "options": [
+   {
+    "id": "a",
+    "text": "părintele închide `fd[1]`, copilul închide `fd[0]`",
+    "correct": false,
+    "explanation": "Așa s-ar închide exact capetele necesare. Varianta este bună pentru sensul copil spre părinte."
+   },
+   {
+    "id": "b",
+    "text": "ambele procese închid `fd[0]`",
+    "correct": false,
+    "explanation": "Atunci copilul nu mai are de unde citi."
+   },
+   {
+    "id": "c",
+    "text": "doar părintele închide `fd[1]`, imediat după `fork`",
+    "correct": false,
+    "explanation": "Părintele are nevoie de `fd[1]` ca să trimită. Îl închide abia după ce a terminat de scris."
+   },
+   {
+    "id": "d",
+    "text": "părintele închide `fd[0]`, copilul închide `fd[1]`",
+    "correct": true,
+    "explanation": "Corect. `fd[0]` este capătul de citire, nefolosit de cel care scrie. `fd[1]` este capătul de scriere, nefolosit de cel care citește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 1
+   },
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0036",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Copilul nu primește niciodată mesajul părintelui, deși niciun apel nu întoarce eroare. De ce?\n```c\nint fd[2];\npid_t pid = fork();\npipe(fd);\nif (pid == 0) read(fd[0], buf, 5);\nelse          write(fd[1], \"salut\", 5);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`read` și `write` folosesc capetele inversate",
+    "correct": false,
+    "explanation": "Capetele sunt corecte: se citește din `fd[0]` și se scrie în `fd[1]`."
+   },
+   {
+    "id": "b",
+    "text": "mesajul nu are terminatorul `\\0`",
+    "correct": false,
+    "explanation": "Lipsa lui ar conta la afișarea cu `%s`. `read` primește orice octeți."
+   },
+   {
+    "id": "c",
+    "text": "fiecare proces și-a creat propriul pipe",
+    "correct": true,
+    "explanation": "Corect. `pipe` este după `fork`, deci se execută de două ori. Pipe-ul comun trebuie creat înainte, ca să fie moștenit."
+   },
+   {
+    "id": "d",
+    "text": "părintele trebuia să scrie înainte de `fork`",
+    "correct": false,
+    "explanation": "Scrierea se poate face după `fork`, dacă pipe-ul este comun. `read` așteaptă datele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0037",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile de sistem reușesc. Ce valori primesc `n1` și `n2`?\n```c\nchar buf[100];\nwrite(fd[1], \"abc\", 3);     // fd vine din pipe(fd)\nwrite(fd[1], \"de\", 2);\nint n1 = read(fd[0], buf, 4);\nint n2 = read(fd[0], buf, 100);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`n1 = 4`, `n2 = 100`",
+    "correct": false,
+    "explanation": "`read` întoarce câți octeți a citit efectiv, nu câți au fost ceruți."
+   },
+   {
+    "id": "b",
+    "text": "`n1 = 3`, `n2 = 2`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă fiecare `read` ar primi exact un `write`. Pipe-ul nu păstrează granițele dintre scrieri."
+   },
+   {
+    "id": "c",
+    "text": "`n1 = 4`, iar al doilea `read` se blochează",
+    "correct": false,
+    "explanation": "`read` așteaptă doar dacă pipe-ul este gol. Un singur octet disponibil este de ajuns ca să revină."
+   },
+   {
+    "id": "d",
+    "text": "`n1 = 4`, `n2 = 1`",
+    "correct": true,
+    "explanation": "Corect. Pipe-ul este un flux de octeți: primul `read` ia „abcd”, din ambele scrieri, iar al doilea ia ce a rămas."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0038",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Programul se blochează. Toate apelurile de sistem reușesc. Ce linie, adăugată singură, îl repară?\n```c\nint fd[2], n = 0; char c;\npipe(fd);\nif (fork() == 0) {              // primul copil\n    write(fd[1], \"abc\", 3);\n    _exit(0);\n}\nif (fork() == 0) {              // al doilea copil\n    close(fd[1]);\n    while (read(fd[0], &c, 1) > 0) n++;\n    printf(\"%d\\n\", n);\n    exit(0);\n}\nwait(NULL);\nwait(NULL);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`close(fd[1]);` în părinte, înainte de primul `wait`",
+    "correct": true,
+    "explanation": "Corect. Părintele păstrează un capăt de scriere deschis, deci `read` nu poate întoarce 0. Al doilea copil așteaptă date, iar părintele așteaptă copilul."
+   },
+   {
+    "id": "b",
+    "text": "`close(fd[1]);` în primul copil, după `write`",
+    "correct": false,
+    "explanation": "Primul copil se termină imediat, iar descriptorii lui se închid oricum. Rămâne deschis capătul din părinte."
+   },
+   {
+    "id": "c",
+    "text": "încă un `wait(NULL);` la sfârșit",
+    "correct": false,
+    "explanation": "Programul nu ajunge acolo: se blochează la al doilea `wait`, așteptând un copil care nu se termină."
+   },
+   {
+    "id": "d",
+    "text": "`close(fd[0]);` în părinte, înainte de primul `wait`",
+    "correct": false,
+    "explanation": "Este o măsură bună, dar capătul de citire nu influențează sfârșitul datelor. Contează capetele de scriere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 1
+   },
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0039",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Câte descriptoare, numărate în **ambele** procese, indică spre capătul de scriere al pipe-ului când ambele au ajuns la punctul marcat? Toate apelurile de sistem reușesc.\n```c\npipe(fd);\nif (fork() == 0) {\n    close(fd[0]);\n    dup2(fd[1], STDOUT_FILENO);\n    /* aici */\n} else {\n    close(fd[0]);\n    /* aici */\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Un singur capăt există în kernel, dar mai multe descriptoare pot indica spre el. `fork` le copiază."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar presupune că și în părinte ieșirea standard a fost redirectată. `dup2` se execută numai în copil."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Părintele are `fd[1]`, iar copilul are `fd[1]` și ieșirea standard, care după `dup2` indică același capăt."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Numără câte unul pentru fiecare proces și uită copia făcută de `dup2`. Descriptorul original rămâne deschis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 1
+   },
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0040",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Shell-ul execută `cat date.txt | grep abc`. Cum sunt legate cele două procese de pipe-ul `fd`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "ieșirea standard a ambelor procese este `fd[1]`, iar shell-ul citește din `fd[0]`",
+    "correct": false,
+    "explanation": "Rezultatul lui `grep` trebuie să ajungă pe ecran, deci ieșirea lui nu se redirectează."
+   },
+   {
+    "id": "b",
+    "text": "ieșirea standard a lui `cat` este `fd[1]`, intrarea standard a lui `grep` este `fd[0]`",
+    "correct": true,
+    "explanation": "Corect. `cat` scrie în capătul de scriere, iar `grep` citește din cel de citire, ca de la tastatură."
+   },
+   {
+    "id": "c",
+    "text": "ieșirea standard a lui `cat` este `fd[0]`, intrarea standard a lui `grep` este `fd[1]`",
+    "correct": false,
+    "explanation": "Capetele sunt inversate: 0 este pentru citire, 1 pentru scriere."
+   },
+   {
+    "id": "d",
+    "text": "intrarea standard a lui `cat` este `fd[0]`, ieșirea standard a lui `grep` este `fd[1]`",
+    "correct": false,
+    "explanation": "Așa datele ar merge de la `grep` spre `cat`, adică invers față de comandă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0041",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Copilul trebuie să execute `ls`, iar textul afișat de acesta să ajungă în pipe. Pe ecran apare însă lista de fișiere, iar pipe-ul rămâne gol. Ce linie este greșită?\n```c\nclose(fd[0]);\ndup2(STDOUT_FILENO, fd[1]);\nclose(fd[1]);\nexecve(\"/bin/ls\", argv, envp);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`execve`: programul nou pierde orice redirectare",
+    "correct": false,
+    "explanation": "Descriptorii deschiși se păstrează la `execve`. Pe asta se bazează redirectarea din shell."
+   },
+   {
+    "id": "b",
+    "text": "`close(fd[1])`: după ea nu se mai poate scrie în pipe",
+    "correct": false,
+    "explanation": "Cu un `dup2` corect, ieșirea standard ar păstra legătura cu pipe-ul, iar originalul s-ar putea închide."
+   },
+   {
+    "id": "c",
+    "text": "`close(fd[0])`: copilul are nevoie de capătul de citire",
+    "correct": false,
+    "explanation": "Copilul doar scrie în pipe, deci închiderea capătului de citire este corectă."
+   },
+   {
+    "id": "d",
+    "text": "`dup2`: argumentele trebuie inversate",
+    "correct": true,
+    "explanation": "Corect. `dup2(vechi, nou)` face ca `nou` să indice ce indică `vechi`. Corect: `dup2(fd[1], STDOUT_FILENO)`. Aici a fost înlocuit capătul pipe-ului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0042",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Două programe independente, pornite din terminale diferite, pe același calculator UNIX, trebuie să comunice printr-un pipe. Ce tip aleg?",
+  "options": [
+   {
+    "id": "a",
+    "text": "un pipe obișnuit, după ce își comunică numerele descriptorilor",
+    "correct": false,
+    "explanation": "Numărul unui descriptor are sens doar în tabela procesului său. În alt proces indică altceva sau nimic."
+   },
+   {
+    "id": "b",
+    "text": "un pipe cu nume (FIFO), pe care îl deschid după cale",
+    "correct": true,
+    "explanation": "Corect. Nu cere relație părinte-copil: orice proces care știe numele și are drepturi îl poate deschide."
+   },
+   {
+    "id": "c",
+    "text": "câte un pipe obișnuit în fiecare program",
+    "correct": false,
+    "explanation": "Ar fi două pipe-uri fără legătură între ele."
+   },
+   {
+    "id": "d",
+    "text": "un pipe obișnuit, creat de primul program",
+    "correct": false,
+    "explanation": "Capetele lui sunt cunoscute doar de procesul creator și de copiii care le moștenesc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 60
+   },
+   {
+    "source": "C3",
+    "page": 62
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0043",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "FIFO-ul `canal` este gol și nimeni altcineva nu îl folosește încă. Pe Linux, toate apelurile de sistem reușesc. Ce se întâmplă?\n```c\nint fd = open(\"canal\", O_RDWR);\nwrite(fd, \"Ping\", 5);\nread(fd, buf, sizeof(buf));\nprintf(\"Raspuns: %s\\n\", buf);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "afișează „Raspuns: Ping”, adică propriul mesaj",
+    "correct": true,
+    "explanation": "Corect. FIFO-ul are o singură coadă. Cu `O_RDWR`, procesul este și cititor, deci poate lua ce tocmai a scris."
+   },
+   {
+    "id": "b",
+    "text": "`write` eșuează, pentru că nu există un cititor",
+    "correct": false,
+    "explanation": "Chiar procesul care scrie are FIFO-ul deschis și pentru citire."
+   },
+   {
+    "id": "c",
+    "text": "afișează „Raspuns: ” urmat de nimic",
+    "correct": false,
+    "explanation": "`read` întoarce octeții scriși, inclusiv terminatorul `\\0`, deci textul este complet."
+   },
+   {
+    "id": "d",
+    "text": "`read` așteaptă până când alt proces răspunde",
+    "correct": false,
+    "explanation": "Ar aștepta dacă FIFO-ul ar fi gol. În el se află deja mesajul scris cu o linie mai sus."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 3
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0044",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un chat folosește două FIFO-uri. Pe un FIFO, `open` pentru citire așteaptă până când cineva îl deschide pentru scriere, și invers. Programele încep așa:\n\n| A | B |\n|---|---|\n| `open(\"f2\", O_RDONLY)` | `open(\"f1\", O_RDONLY)` |\n| `open(\"f1\", O_WRONLY)` | `open(\"f2\", O_WRONLY)` |\n\nCe se întâmplă și cum se repară?",
+  "options": [
+   {
+    "id": "a",
+    "text": "nu se blochează, pentru că fiecare FIFO are un cititor și un scriitor",
+    "correct": false,
+    "explanation": "Aceștia există în cod, dar al doilea `open` nu este atins niciodată."
+   },
+   {
+    "id": "b",
+    "text": "se blochează; unul dintre programe trebuie să deschidă întâi pentru scriere",
+    "correct": true,
+    "explanation": "Corect. A așteaptă ca B să deschidă f2 pentru scriere, iar B așteaptă ca A să deschidă f1. Dacă unul inversează ordinea, primele două apeluri se potrivesc pe același FIFO."
+   },
+   {
+    "id": "c",
+    "text": "se blochează; trebuie folosit un singur FIFO, deschis de ambele pentru citire",
+    "correct": false,
+    "explanation": "Fără niciun scriitor, ambele apeluri ar aștepta în continuare."
+   },
+   {
+    "id": "d",
+    "text": "se blochează; ambele programe trebuie să deschidă întâi pentru scriere",
+    "correct": false,
+    "explanation": "Blocajul ar rămâne: A ar aștepta un cititor pe f1, iar B un cititor pe f2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 3
+   },
+   {
+    "source": "L7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0045",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un părinte și un copil vor să își trimită date simultan, în ambele sensuri, folosind numai pipe-uri obișnuite. De câte pipe-uri au nevoie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "patru, câte unul pentru fiecare capăt folosit",
+    "correct": false,
+    "explanation": "Fiecare pipe are deja un capăt de citire și unul de scriere."
+   },
+   {
+    "id": "b",
+    "text": "două, câte unul pentru fiecare sens",
+    "correct": true,
+    "explanation": "Corect. Un pipe obișnuit este unidirecțional: se scrie la un capăt și se citește de la celălalt."
+   },
+   {
+    "id": "c",
+    "text": "unul, dacă ambele procese păstrează toate capetele deschise",
+    "correct": false,
+    "explanation": "Datele ar ajunge în aceeași coadă, iar un proces și-ar putea citi propriile mesaje."
+   },
+   {
+    "id": "d",
+    "text": "unul, pentru că are două capete",
+    "correct": false,
+    "explanation": "Capetele au roluri diferite, citire și scriere. Nu înseamnă două sensuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 61
+   },
+   {
+    "source": "L7",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0046",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "pipes",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Copilul afișează uneori caractere ciudate după „Salut”. Părintele execută:\n```c\nchar msg[] = \"Salut\";\nwrite(fd[1], msg, strlen(msg));\n```\nCopilul citește cu `read` într-un vector local neinițializat, apoi apelează `printf(\"%s\\n\", buf)`. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "copilul citește înainte ca părintele să fi scris",
+    "correct": false,
+    "explanation": "`read` așteaptă până există date, cât timp capătul de scriere este deschis."
+   },
+   {
+    "id": "b",
+    "text": "pipe-ul adaugă octeți de control după fiecare scriere",
+    "correct": false,
+    "explanation": "Pipe-ul transmite exact octeții scriși, fără nimic în plus."
+   },
+   {
+    "id": "c",
+    "text": "`msg` se află în memoria părintelui, iar copilul nu o poate citi",
+    "correct": false,
+    "explanation": "Copilul primește octeții prin pipe, nu accesează `msg` din părinte."
+   },
+   {
+    "id": "d",
+    "text": "terminatorul `\\0` nu este trimis, iar copilul nu îl adaugă",
+    "correct": true,
+    "explanation": "Corect. `strlen` nu numără terminatorul, deci `printf` continuă dincolo de octeții primiți. Se trimit `strlen(msg) + 1` octeți sau copilul pune `\\0` după ce a citit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0047",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe calculatorul 146.86.5.20, două file de browser au câte o conexiune TCP cu același server web, 161.25.19.8:80. Cum știe sistemul cărei conexiuni îi aparține un pachet primit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "fiecare filă primește o altă adresă IP",
+    "correct": false,
+    "explanation": "Adresa IP este a calculatorului, comună tuturor programelor de pe el."
+   },
+   {
+    "id": "b",
+    "text": "conexiunile folosesc porturi diferite pe calculatorul clientului",
+    "correct": true,
+    "explanation": "Corect. O conexiune este identificată de perechea de socket-uri. Serverul este același, deci trebuie să difere portul clientului."
+   },
+   {
+    "id": "c",
+    "text": "pachetele conțin pid-ul procesului căruia îi sunt destinate",
+    "correct": false,
+    "explanation": "Pid-ul are sens doar pe calculatorul lui. În rețea, serviciile se deosebesc prin porturi."
+   },
+   {
+    "id": "d",
+    "text": "serverul folosește câte un port diferit pentru fiecare filă",
+    "correct": false,
+    "explanation": "Ambele conexiuni sunt cu portul 80 al serverului, cel bine cunoscut pentru web."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 64
+   },
+   {
+    "source": "C3",
+    "page": 65
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0048",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Serverul rulează pe calculatorul S, iar clientul pe calculatorul C. Clientul se conectează la `127.0.0.1`, pe portul corect, și primește eroare. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "adresa loopback funcționează doar cu socket-uri UDP",
+    "correct": false,
+    "explanation": "Loopback merge atât cu TCP, cât și cu UDP."
+   },
+   {
+    "id": "b",
+    "text": "`127.0.0.1` poate fi folosită numai de servere",
+    "correct": false,
+    "explanation": "Și clienții o folosesc, când serverul este pe același calculator."
+   },
+   {
+    "id": "c",
+    "text": "portul trebuie să fie sub 1024 pentru legături între calculatoare",
+    "correct": false,
+    "explanation": "Porturile sub 1024 sunt pentru servicii standard. Orice port poate fi folosit între calculatoare."
+   },
+   {
+    "id": "d",
+    "text": "`127.0.0.1` înseamnă calculatorul C, unde serverul nu rulează",
+    "correct": true,
+    "explanation": "Corect. Adresa loopback indică mereu calculatorul pe care se află procesul. Clientul trebuie să folosească adresa lui S."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 64
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0049",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un senzor trimite temperatura de 20 de ori pe secundă unui alt calculator. O valoare pierdută nu contează, pentru că următoarea vine imediat, dar datele trebuie să ajungă cu întârziere mică. Ce tip de socket este potrivit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SOCK_STREAM`, cu `AF_INET`",
+    "correct": false,
+    "explanation": "Garantează livrarea în ordine, dar cu un cost și o latență inutile aici. O valoare retransmisă ar fi oricum depășită."
+   },
+   {
+    "id": "b",
+    "text": "`SOCK_DGRAM`, cu `AF_UNIX`",
+    "correct": false,
+    "explanation": "Tipul este potrivit, dar domeniul local nu poate ajunge la alt calculator."
+   },
+   {
+    "id": "c",
+    "text": "`SOCK_DGRAM`, cu `AF_INET`",
+    "correct": true,
+    "explanation": "Corect. Mesajele sunt scurte și independente, pierderile sunt acceptate, iar latența mică este prioritară."
+   },
+   {
+    "id": "d",
+    "text": "`SOCK_STREAM`, cu `AF_UNIX`",
+    "correct": false,
+    "explanation": "`AF_UNIX` este pentru procese de pe același calculator."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 2
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0050",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În ce ordine apelează un server TCP funcțiile, până poate vorbi cu primul client?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`socket`, `bind`, `listen`, `accept`",
+    "correct": true,
+    "explanation": "Corect. Creează socket-ul, îi dă adresă și port, îl face pasiv, apoi preia o conexiune."
+   },
+   {
+    "id": "b",
+    "text": "`socket`, `accept`, `bind`, `listen`",
+    "correct": false,
+    "explanation": "`accept` preia conexiuni din coada creată de `listen`, deci vine ultimul."
+   },
+   {
+    "id": "c",
+    "text": "`socket`, `listen`, `bind`, `accept`",
+    "correct": false,
+    "explanation": "Adresa și portul se stabilesc înainte de a asculta. Altfel clienții nu știu unde să se conecteze."
+   },
+   {
+    "id": "d",
+    "text": "`socket`, `bind`, `connect`, `accept`",
+    "correct": false,
+    "explanation": "`connect` este apelat de client, ca să ceară conexiunea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 4
+   },
+   {
+    "source": "L8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0051",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un client s-a conectat, dar `recv` întoarce eroare. Ce este greșit în server?\n```c\nlisten(server_fd, 5);\nint client_fd = accept(server_fd, NULL, NULL);\nssize_t n = recv(server_fd, buf, sizeof(buf), 0);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`recv` funcționează doar pentru UDP; la TCP trebuie `read`",
+    "correct": false,
+    "explanation": "La un socket TCP conectat merg ambele."
+   },
+   {
+    "id": "b",
+    "text": "datele clientului se citesc din `client_fd`",
+    "correct": true,
+    "explanation": "Corect. `accept` întoarce un descriptor nou, legat de client. `server_fd` rămâne doar pentru preluarea altor conexiuni."
+   },
+   {
+    "id": "c",
+    "text": "`accept` trebuie apelat înaintea lui `listen`",
+    "correct": false,
+    "explanation": "`listen` creează coada din care `accept` ia conexiunea, deci ordinea este bună."
+   },
+   {
+    "id": "d",
+    "text": "serverul trebuie să apeleze `connect` înainte de `recv`",
+    "correct": false,
+    "explanation": "`connect` este treaba clientului. După `accept`, conexiunea există deja."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 4
+   },
+   {
+    "source": "L8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0052",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "După ce clientul închide conexiunea, serverul intră într-o buclă infinită care consumă procesorul. Ce lipsește?\n```c\nwhile (1) {\n    ssize_t n = recv(client_fd, buf, sizeof(buf), 0);\n    if (n < 0) { perror(\"recv\"); break; }\n    send(client_fd, buf, n, 0);\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "compararea lui `n` cu `sizeof(buf)`",
+    "correct": false,
+    "explanation": "`recv` poate întoarce mai puțin decât s-a cerut și într-o conexiune normală."
+   },
+   {
+    "id": "b",
+    "text": "un nou `accept` la începutul fiecărei iterații",
+    "correct": false,
+    "explanation": "Ar aștepta alt client după fiecare mesaj. Problema este nedetectarea plecării celui curent."
+   },
+   {
+    "id": "c",
+    "text": "ieșirea din buclă când `n == 0`",
+    "correct": true,
+    "explanation": "Corect. `recv` întoarce 0 când celălalt a închis conexiunea. Nu este eroare, așa că testul `n < 0` nu o prinde."
+   },
+   {
+    "id": "d",
+    "text": "un apel `close(client_fd)` înainte de `recv`",
+    "correct": false,
+    "explanation": "Atunci nu s-ar mai putea citi nimic. Închiderea urmează după ieșirea din buclă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0053",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un server TCP cu un singur proces și un singur fir face `accept`, apoi vorbește cu acel client într-o buclă până când acesta pleacă, și abia apoi revine la `accept`. A apelat `listen(fd, 5)`. Cât timp primul client este conectat, un al doilea apelează `connect` și trimite un mesaj. Ce observă, pe Linux?",
+  "options": [
+   {
+    "id": "a",
+    "text": "primește imediat răspuns, pentru că serverul are doi descriptori",
+    "correct": false,
+    "explanation": "Descriptorul de ascultare și cel al clientului sunt folosiți de același fir, care acum stă în bucla primului client."
+   },
+   {
+    "id": "b",
+    "text": "`connect` eșuează, pentru că serverul este ocupat",
+    "correct": false,
+    "explanation": "Coada are loc pentru conexiuni în așteptare, deci cererea nu este respinsă."
+   },
+   {
+    "id": "c",
+    "text": "conexiunea reușește, dar răspunsul nu vine până pleacă primul client",
+    "correct": true,
+    "explanation": "Corect. Kernelul pune conexiunea în coada creată de `listen`. Serverul o preia abia la următorul `accept`."
+   },
+   {
+    "id": "d",
+    "text": "primul client este deconectat, iar serverul trece la al doilea",
+    "correct": false,
+    "explanation": "Nimic din server nu întrerupe conexiunea curentă la sosirea altei cereri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 4
+   },
+   {
+    "source": "L8",
+    "page": 6
+   },
+   {
+    "source": "L8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0054",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pe o pereche de socket-uri locale legate între ele, un proces trimite „ab”, apoi „cd”, cu două apeluri `send`. După ambele trimiteri, celălalt proces apelează o singură dată `recv` cu un buffer de 10 octeți. Câți octeți primește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 la ambele tipuri",
+    "correct": false,
+    "explanation": "La flux nu se păstrează perechea dintre un `send` și un `recv`: se iau toți octeții disponibili care încap."
+   },
+   {
+    "id": "b",
+    "text": "2 la `SOCK_STREAM`, 4 la `SOCK_DGRAM`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: mesajele separate se păstrează la datagrame."
+   },
+   {
+    "id": "c",
+    "text": "4 la `SOCK_STREAM`, 2 la `SOCK_DGRAM`",
+    "correct": true,
+    "explanation": "Corect. `SOCK_STREAM` este un flux de octeți, fără granițe între trimiteri. `SOCK_DGRAM` livrează câte un mesaj la fiecare `recv`."
+   },
+   {
+    "id": "d",
+    "text": "4 la ambele tipuri",
+    "correct": false,
+    "explanation": "La datagrame, un `recv` nu lipește două mesaje, chiar dacă bufferul are loc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0055",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Prin ce diferă perechea de descriptori creată cu `socketpair` de cea creată cu `pipe`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "la `socketpair`, procesele pot fi pe calculatoare diferite, prin rețea",
+    "correct": false,
+    "explanation": "De obicei perechea este `AF_UNIX`, deci pentru comunicare locală."
+   },
+   {
+    "id": "b",
+    "text": "la `socketpair`, descriptorii nu se moștenesc prin `fork`",
+    "correct": false,
+    "explanation": "Se moștenesc, ca orice descriptori deschiși. De aceea pot fi folosiți între părinte și copil."
+   },
+   {
+    "id": "c",
+    "text": "la `socketpair`, prin fiecare descriptor se poate și citi, și scrie",
+    "correct": true,
+    "explanation": "Corect. Se comportă ca un pipe bidirecțional. La `pipe`, un capăt este doar pentru citire, iar celălalt doar pentru scriere."
+   },
+   {
+    "id": "d",
+    "text": "la `socketpair`, trebuie apelate `bind` și `connect` înainte de folosire",
+    "correct": false,
+    "explanation": "Cele două socket-uri sunt create deja legate între ele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0056",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un client TCP a trimis toată cererea și vrea ca serverul să afle că nu mai urmează date. Clientul trebuie însă să poată primi răspunsul pe aceeași conexiune. Ce apelează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`close` pe socket, apoi `recv`",
+    "correct": false,
+    "explanation": "Descriptorul este eliberat cu totul, deci clientul nu ar mai putea citi răspunsul."
+   },
+   {
+    "id": "b",
+    "text": "`shutdown` pentru scriere, apoi `recv`",
+    "correct": true,
+    "explanation": "Corect. Conexiunea se închide parțial: serverul vede sfârșitul datelor, iar clientul poate citi în continuare."
+   },
+   {
+    "id": "c",
+    "text": "`listen` pe socket, apoi `recv`",
+    "correct": false,
+    "explanation": "`listen` face un socket pasiv, pentru acceptarea de conexiuni. Este apelat de server."
+   },
+   {
+    "id": "d",
+    "text": "`send` cu 0 octeți, apoi `recv`",
+    "correct": false,
+    "explanation": "La un socket TCP, trimiterea a 0 octeți nu anunță nimic celuilalt capăt."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0057",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Porturile se trec în adresă cu octeții în ordinea rețelei, big-endian. Un server rulează pe un procesor little-endian și uită conversia:\n```c\naddr.sin_port = 5000;        // corect: htons(5000)\n```\nÎn hexazecimal, 5000 este `0x1388`. Pe ce port ascultă, de fapt, serverul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5000",
+    "correct": false,
+    "explanation": "Ar fi corect numai pe un procesor big-endian, unde ordinea din memorie coincide cu cea din rețea."
+   },
+   {
+    "id": "b",
+    "text": "60536",
+    "correct": false,
+    "explanation": "Este 65536 - 5000. Inversarea octeților nu înseamnă schimbarea semnului."
+   },
+   {
+    "id": "c",
+    "text": "34835",
+    "correct": true,
+    "explanation": "Corect. În memorie octeții sunt 88 13, iar rețeaua îi citește ca `0x8813`, adică 34835."
+   },
+   {
+    "id": "d",
+    "text": "33073",
+    "correct": false,
+    "explanation": "Este `0x8131`, obținut inversând cifrele hexazecimale. Se inversează octeții, adică perechi de cifre."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 6
+   },
+   {
+    "source": "C3",
+    "page": 69
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0058",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un întreg pe 4 octeți are valoarea hexazecimală `0A0B0C0D`. Cum sunt așezați octeții lui în memorie, de la adresa mică la cea mare, pe un procesor **little-endian**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0B 0A 0D 0C`",
+    "correct": false,
+    "explanation": "Au fost inversați octeții în perechi. Inversarea se face pe toți cei patru octeți."
+   },
+   {
+    "id": "b",
+    "text": "`0D 0C 0B 0A`",
+    "correct": true,
+    "explanation": "Corect. Little-endian pune întâi octetul cel mai puțin semnificativ, adică `0D`."
+   },
+   {
+    "id": "c",
+    "text": "`0A 0B 0C 0D`",
+    "correct": false,
+    "explanation": "Aceasta este ordinea big-endian, cu octetul cel mai semnificativ primul."
+   },
+   {
+    "id": "d",
+    "text": "`D0 C0 B0 A0`",
+    "correct": false,
+    "explanation": "Au fost inversate cifrele hexazecimale. În interiorul unui octet, ordinea cifrelor nu se schimbă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 69
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c04-0059",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "La un apel RPC, ce face stub-ul de pe **client**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "execută procedura și întoarce rezultatul",
+    "correct": false,
+    "explanation": "Procedura se execută pe server, după ce stub-ul de acolo despachetează parametrii."
+   },
+   {
+    "id": "b",
+    "text": "copiază codul procedurii de pe server",
+    "correct": false,
+    "explanation": "Codul rămâne pe server. Prin rețea circulă doar parametrii și rezultatul."
+   },
+   {
+    "id": "c",
+    "text": "despachetează parametrii primiți",
+    "correct": false,
+    "explanation": "Aceasta face stub-ul de pe server, la primirea mesajului."
+   },
+   {
+    "id": "d",
+    "text": "găsește serverul și împachetează parametrii",
+    "correct": true,
+    "explanation": "Corect. Pentru program, stub-ul ține locul procedurii aflate la distanță și transformă apelul într-un mesaj."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 68
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c04-0060",
+  "subject": "so",
+  "chapter": "04",
+  "topic": "socketuri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un apel RPC adaugă 100 de lei într-un cont. Clientul nu primește răspuns, pentru că rețeaua a pierdut confirmarea, și retrimite cererea. Contul ajunge să fie creditat de două ori. Ce garanție de livrare lipsea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "un format comun de date",
+    "correct": false,
+    "explanation": "Suma a fost înțeleasă corect. Formatul comun rezolvă diferențele de reprezentare dintre calculatoare."
+   },
+   {
+    "id": "b",
+    "text": "livrarea în ordine",
+    "correct": false,
+    "explanation": "Cererile au ajuns în ordine. Problema este că aceeași cerere a fost executată de două ori."
+   },
+   {
+    "id": "c",
+    "text": "cel mult o dată",
+    "correct": true,
+    "explanation": "Corect. Cererea retrimisă ar fi trebuit recunoscută de server drept duplicat și ignorată, nu executată din nou."
+   },
+   {
+    "id": "d",
+    "text": "cel puțin o dată",
+    "correct": false,
+    "explanation": "Această garanție a fost respectată: cererea a ajuns, ba chiar de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 69
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

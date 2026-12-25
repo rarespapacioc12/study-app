@@ -1,0 +1,646 @@
+[
+ {
+  "id": "so-l10-count",
+  "group": "l10",
+  "chapter": "10",
+  "title": "Resurse numărate, protejate cu mutex",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "Mai multe fire cer concomitent o parte din resurse și le dau înapoi când nu le mai folosesc. Există `MAX_RESOURCES` = 5 resurse, iar `available_resources` pornește de la 5.\n\n```c\nint decrease_count(int count)\n{\n    if (available_resources < count)\n        return -1;\n    else\n        available_resources -= count;\n    return 0;\n}\nint increase_count(int count)\n{\n    available_resources += count;\n    return 0;\n}\n```\n\n1. Unde este race condition-ul? Dă o intercalare în care se dau mai multe resurse decât există.\n2. Repară funcțiile cu un mutex.\n3. Arată că sunt corecte cu un program care pornește mai multe fire, fiecare cu alt număr de resurse.\n\n```text\n$ ./count\nMAX_RESOURCES=5\nGot 2 resources 3 remaining\nReleased 2 resources 5 remaining\n...\n```\n\nProgramul nostru acceptă și alte cereri ca argumente: `./count 1 4 2`.",
+  "concepts": [
+   "09",
+   "10"
+  ],
+  "hints": [
+   "Testul `available_resources < count` și scăderea sunt doi pași. Ce se întâmplă dacă alt fir intră între ei?",
+   "Același mutex trebuie să protejeze ambele funcții și ambii pași din `decrease_count`.",
+   "Atenție la `return -1`: pe drumul acela mutexul trebuie eliberat."
+  ],
+  "approach": "Test, scădere și afișare într-o singură secțiune critică; firul care primește -1 mai încearcă.",
+  "steps": [
+   {
+    "text": "Intercalarea: două fire cer câte 3. Amândouă testează 5 < 3 (fals), apoi amândouă scad. S-au dat 6 resurse din 5.",
+    "why": "Testul primului fir nu mai este valabil când scade al doilea."
+   },
+   {
+    "text": "Rezultatul final poate fi -1 (ambele scăderi se văd) sau 2 (o scădere se pierde).",
+    "why": "Și `-=` înseamnă citire, calcul, scriere."
+   },
+   {
+    "text": "Pune `pthread_mutex_lock` înainte de test și un singur `pthread_mutex_unlock` înainte de `return rez`.",
+    "why": "Un `return` din mijlocul secțiunii critice ar lăsa mutexul blocat pentru totdeauna."
+   },
+   {
+    "text": "Afișează cu mutexul luat.",
+    "why": "Altfel liniile „remaining” pot apărea în altă ordine decât modificările."
+   },
+   {
+    "text": "Dacă funcția întoarce -1, firul așteaptă puțin și încearcă iar.",
+    "why": "Funcția nu blochează: apelantul decide ce face. Cu o variabilă condiție nu ar mai fi nevoie de reîncercare."
+   },
+   {
+    "text": "Refuză de la început cererile peste 5 și verifică la eliberare să nu depășești maximul.",
+    "why": "O cerere de 6 nu ar fi satisfăcută niciodată, iar o eliberare în plus ar inventa resurse."
+   }
+  ],
+  "code": {
+   "file": "l10-count.c",
+   "region": "solutie"
+  },
+  "result": "Orice rulare începe și se termină cu 5 resurse; numărul rămas nu este niciodată negativ. Ordinea liniilor diferă de la o rulare la alta.",
+  "check": "Refă calculul pe ieșire: pornești de la 5, scazi la „Got”, aduni la „Released” și compari cu „remaining” pe fiecare linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l10-bariera",
+  "group": "l10",
+  "chapter": "10",
+  "title": "Barieră cu mutex și semafor",
+  "source": {
+   "source": "L10",
+   "page": 5
+  },
+  "statement": "Sincronizează N fire printr-o barieră. `init(N)` o inițializează, iar fiecare fir apelează `barrier_point()` când ajunge la ea. Al N-lea apel pornește toate firele aflate în așteptare.\n\n```c\nprintf(\"%d reached the barrier\\n\", *tid);\nbarrier_point();\nprintf(\"%d passed the barrier\\n\", *tid);\n```\n\n```text\n$ ./barrier\nNTHRS=5\n0 reached the barrier\n...\n4 reached the barrier\n4 passed the barrier\n0 passed the barrier\n...\n```\n\nIndiciul din laborator: un mutex pentru numărarea firelor ajunse și un semafor pentru așteptare. După ce o scrii, răspunde: ce se strică dacă folosești bariera de două ori și doar resetezi contorul?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Cu ce valoare inițială se oprește orice fir la `sem_wait`?",
+   "Câte `sem_post` trebuie să facă ultimul fir?",
+   "Mutexul se eliberează înainte de `sem_wait`."
+  ],
+  "approach": "Numeri sosirile sub mutex. Ultimul dă N - 1 permisiuni, ceilalți iau câte una.",
+  "steps": [
+   {
+    "text": "Semaforul pornește de la 0.",
+    "why": "Primele N - 1 fire trebuie să se oprească."
+   },
+   {
+    "text": "Sub mutex, crește contorul și reține într-o variabilă locală dacă ești ultimul.",
+    "why": "Contorul este comun. Dacă l-ai citi din nou după `unlock`, l-ar fi putut schimba altcineva."
+   },
+   {
+    "text": "Eliberează mutexul, apoi `sem_wait`.",
+    "why": "Dacă adormi cu mutexul luat, nimeni nu mai poate ajunge la barieră: deadlock."
+   },
+   {
+    "text": "Ultimul face N - 1 `sem_post` și nu așteaptă.",
+    "why": "Permisiunile rămân în contor chiar dacă unele fire nu au ajuns încă la `sem_wait`, deci nu se pierde nimic."
+   },
+   {
+    "text": "A doua folosire: un fir rapid din runda 2 poate lua permisiunea unui fir care încă nu a plecat din runda 1.",
+    "why": "Toate permisiunile sunt în același semafor. Firul rapid trece prea devreme, iar celălalt rămâne blocat."
+   }
+  ],
+  "code": {
+   "file": "l10-bariera.c",
+   "region": "solutie"
+  },
+  "result": "Toate liniile „reached” apar înaintea oricărei linii „passed”. Ordinea în fiecare grup poate fi oricare.",
+  "check": "Rulează de multe ori cu N diferit: prima linie „passed” trebuie să vină după N linii „reached”. Cazul N = 1 nu trebuie să se blocheze.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l10-proprietar",
+  "group": "l10",
+  "chapter": "10",
+  "title": "Cine are voie să deblocheze?",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "Laboratorul spune că un mutex este „un caz particular de semafor în care S = 1” [L10:3], dar tabelul comparativ arată diferențe [L10:4].\n\n1. Firul main blochează un mutex. Alt fir încearcă să îl deblocheze. Ce se întâmplă?\n2. Aceeași întrebare pentru un semafor cu S = 1: main face `sem_wait`, alt fir face `sem_post`.\n3. Un semafor are valoarea 1 și cineva mai face un `sem_post`. Rămâne 1?\n\nScrie un program care arată răspunsurile.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Un mutex obișnuit nu raportează greșeala. Caută tipul `PTHREAD_MUTEX_ERRORCHECK`.",
+   "`sem_getvalue` citește valoarea curentă."
+  ],
+  "approach": "Folosești un mutex care își verifică proprietarul și un semafor, fiecare eliberat din alt fir.",
+  "steps": [
+   {
+    "text": "Creează mutexul cu atributul `PTHREAD_MUTEX_ERRORCHECK`.",
+    "why": "La tipul implicit, `unlock` din alt fir este comportament nedefinit, deci nu poți trage nicio concluzie din rulare."
+   },
+   {
+    "text": "`pthread_mutex_unlock` din alt fir întoarce `EPERM`.",
+    "why": "Mutexul are proprietar: firul care a făcut `lock`."
+   },
+   {
+    "text": "`sem_post` din alt fir reușește.",
+    "why": "Semaforul este un contor; nu ține minte cine a făcut `wait`. De aceea este bun la semnalizare."
+   },
+   {
+    "text": "După un `sem_post` în plus valoarea este 2.",
+    "why": "POSIX nu are semafor binar: limita 1 este doar o convenție a programatorului."
+   }
+  ],
+  "code": {
+   "file": "l10-proprietar.c",
+   "region": "solutie"
+  },
+  "result": "`refuzat (EPERM)`, apoi `reușit`, apoi valoarea 2.",
+  "check": "Dacă valoarea 2 ar apărea într-un program real, două fire ar intra simultan în secțiunea critică.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l11-bariera",
+  "group": "l11",
+  "chapter": "10",
+  "title": "Barieră cu variabilă condiție, refolosibilă",
+  "source": {
+   "source": "L11",
+   "page": 4
+  },
+  "statement": "Rescrie bariera din Laboratorul 10 cu o variabilă condiție (și mutexul ei). Fă-o refolosibilă: aceleași fire trec de ea de mai multe ori. Trebuie să reziste și la trezirile false.\n\nUtilizare: `./barrier [N] [repetări]`, implicit 5 fire și o singură trecere. Ieșirea este ca în Laboratorul 10.\n\nDe ce nu merge condiția `while (ajunse < total)`, dacă ultimul fir pune `ajunse = 0`?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ultimul fir trezește toate firele. Ce funcție folosește?",
+   "Ai nevoie de o condiție care rămâne adevărată și după ce contorul a fost resetat.",
+   "Numără rundele: fiecare fir reține runda în care a sosit."
+  ],
+  "approach": "Condiția așteptată este „runda în care am sosit s-a încheiat”.",
+  "steps": [
+   {
+    "text": "Sub mutex, reține `mea = runda` și crește `ajunse`.",
+    "why": "Ambele descriu sosirea ta și trebuie citite împreună."
+   },
+   {
+    "text": "Ultimul pune `ajunse = 0`, crește `runda` și face `pthread_cond_broadcast`.",
+    "why": "`signal` ar trezi un singur fir; aici trebuie treziți toți."
+   },
+   {
+    "text": "Ceilalți: `while (mea == runda) pthread_cond_wait(&cond, &mtx);`",
+    "why": "La o trezire falsă runda este neschimbată, deci firul adoarme la loc."
+   },
+   {
+    "text": "Condiția `ajunse < total` nu merge.",
+    "why": "Când firul trezit apucă mutexul, `ajunse` este deja 0 sau numără runda următoare, deci ar adormi din nou, pentru totdeauna."
+   }
+  ],
+  "code": {
+   "file": "l11-bariera.c",
+   "region": "solutie"
+  },
+  "result": "În fiecare rundă, niciun fir nu trece înainte să fi ajuns toate.",
+  "check": "La orice linie „passed”, firul respectiv a trecut de r ori numai dacă toate firele au ajuns de cel puțin r ori. Testează cu 2 fire și sute de repetări.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l11-while",
+  "group": "l11",
+  "chapter": "10",
+  "title": "if sau while în jurul lui pthread_cond_wait",
+  "source": {
+   "source": "L11",
+   "page": 2
+  },
+  "statement": "Două fire așteaptă o resursă:\n\n```c\npthread_mutex_lock(&mtx);\nif (disponibile == 0)\n    pthread_cond_wait(&cond, &mtx);\ndisponibile--;\npthread_mutex_unlock(&mtx);\n```\n\nMain adaugă **o singură** resursă și face `pthread_cond_broadcast`.\n\n1. Ce valoare are la final `disponibile`?\n2. Laboratorul spune că, după trezire, găsim condiția „în starea în care era când am fost semnalizați” [L11:2]. Este adevărat aici?\n3. Repară codul și scrie un program care arată ambele variante: `./prog if` și `./prog while`.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce fac cele două fire după `broadcast`? Mutexul îl ia unul singur la un moment dat.",
+   "Al doilea fir care ia mutexul nu mai verifică nimic."
+  ],
+  "approach": "Urmărești cele două fire după trezire, apoi înlocuiești `if` cu `while`.",
+  "steps": [
+   {
+    "text": "Primul fir trezit ia mutexul și scade: `disponibile` = 0.",
+    "why": "Este corect: resursa exista."
+   },
+   {
+    "text": "Al doilea fir ia mutexul după el și scade fără să testeze: `disponibile` = -1.",
+    "why": "La semnalizare valoarea era 1, dar până a primit el mutexul a devenit 0. Deci afirmația din laborator nu este garantată."
+   },
+   {
+    "text": "Cu `while`, al doilea fir testează din nou, vede 0 și adoarme.",
+    "why": "Mutexul garantează doar că nimeni nu schimbă condiția **după** ce ai testat-o, cât timp îl ții."
+   },
+   {
+    "text": "În varianta corectă, main mai adaugă o resursă.",
+    "why": "Altfel al doilea fir ar aștepta, pe bună dreptate, la nesfârșit."
+   }
+  ],
+  "code": {
+   "file": "l11-while.c",
+   "region": "solutie"
+  },
+  "result": "Cu `if`: `disponibile = -1`. Cu `while`: `disponibile = 0`.",
+  "check": "Invariantul „`disponibile` nu este negativ” trebuie să fie adevărat ori de câte ori mutexul este liber.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l11-pierdut",
+  "group": "l11",
+  "chapter": "10",
+  "title": "Semnalul pierdut",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Compară ce se întâmplă când anunțul vine **înainte** de așteptare:\n\n1. `sem_post(&sem)`, apoi `sem_wait(&sem)`;\n2. `pthread_cond_signal(&cond)`, apoi `pthread_cond_wait(&cond, &mtx)`;\n3. ca la 2, dar cu o variabilă `ready`, setată și testată sub mutex.\n\nScrie un program care le arată pe toate trei fără să se blocheze.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Unde s-ar putea păstra informația că semnalul a avut loc?",
+   "`pthread_cond_timedwait` așteaptă cel mult până la un moment dat și întoarce `ETIMEDOUT`."
+  ],
+  "approach": "Anunți întâi, aștepți apoi, cu limită de timp acolo unde ar urma blocarea.",
+  "steps": [
+   {
+    "text": "Semaforul: `sem_wait` trece imediat.",
+    "why": "`sem_post` a făcut contorul 1. Semnalul este păstrat."
+   },
+   {
+    "text": "Variabila condiție: așteptarea nu se mai termină.",
+    "why": "Nu are stare internă; un semnal fără nimeni în așteptare nu lasă nicio urmă."
+   },
+   {
+    "text": "În program folosește `pthread_cond_timedwait` în buclă, cât timp întoarce 0.",
+    "why": "O trezire falsă ar întoarce tot 0 și ar arăta ca un semnal."
+   },
+   {
+    "text": "Cu `ready`, firul vede că evenimentul a avut loc și nu mai așteaptă.",
+    "why": "Starea o ții tu. Variabila condiție doar trezește."
+   }
+  ],
+  "code": {
+   "file": "l11-pierdut.c",
+   "region": "solutie"
+  },
+  "result": "Semaforul trece, semnalul fără stare se pierde, varianta cu `ready` nu mai așteaptă.",
+  "check": "La orice `pthread_cond_wait` din codul tău, întreabă-te ce variabilă a schimbat cel care semnalizează. Dacă nu există, codul este greșit.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-ordine",
+  "group": "curs",
+  "chapter": "10",
+  "title": "S1 înainte de S2, cu semafor",
+  "source": {
+   "source": "C6",
+   "page": 36
+  },
+  "statement": "P1 execută S1, iar P2 execută S2. Vrem ca S1 să se termine înainte de S2, oricare ar porni primul.\n\n1. Rezolvă cu un semafor. Ce valoare inițială are?\n2. Ce se strică dacă pornește de la 1?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Care dintre procese trebuie să poată aștepta?",
+   "Valoarea inițială spune câte `wait` trec înainte de primul `signal`."
+  ],
+  "approach": "P1 anunță după S1, P2 așteaptă anunțul înainte de S2.",
+  "steps": [
+   {
+    "text": "`synch` = 0.",
+    "why": "Evenimentul nu a avut loc încă."
+   },
+   {
+    "text": "P1: `S1; signal(synch);`",
+    "why": "`signal` vine după S1: altfel P2 ar putea porni prea devreme."
+   },
+   {
+    "text": "P2: `wait(synch); S2;`",
+    "why": "Dacă P2 ajunge primul, se oprește. Dacă ajunge al doilea, găsește valoarea 1 și trece."
+   },
+   {
+    "text": "Cu valoarea inițială 1, P2 trece imediat, deci S2 poate fi prima.",
+    "why": "Există deja o permisiune, fără ca S1 să fi avut loc."
+   }
+  ],
+  "code": {
+   "file": "curs-ordine.c",
+   "region": "solutie"
+  },
+  "result": "Mereu `S1`, apoi `S2`.",
+  "check": "Verifică ambele ordini de sosire: P1 primul și P2 primul. Programul îl pornește intenționat pe P2 întâi.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-ordinemonitor",
+  "group": "curs",
+  "chapter": "10",
+  "title": "S1 înainte de S2, cu variabilă condiție",
+  "source": {
+   "source": "C6",
+   "page": 47
+  },
+  "statement": "Aceeași cerință ca la semafor, dar cu un monitor: procedurile F1 și F2, variabila condiție x și variabila `done`.\n\n1. De ce este nevoie de `done`?\n2. Tradu soluția în C, cu un mutex și `pthread_cond_t`. Ce se schimbă față de pseudocod?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce se întâmplă cu `x.signal()` dacă F2 nu a început încă?",
+   "În POSIX, un fir se poate trezi fără motiv."
+  ],
+  "approach": "Mutexul ține locul monitorului, iar `done` păstrează evenimentul.",
+  "steps": [
+   {
+    "text": "F1, sub mutex: S1, `done = 1`, `signal`.",
+    "why": "Starea se schimbă înainte de anunț și sub același mutex."
+   },
+   {
+    "text": "F2, sub mutex: `while (!done) wait`, apoi S2.",
+    "why": "Dacă S1 s-a terminat deja, F2 nu mai așteaptă. Fără `done`, semnalul dat prea devreme s-ar pierde."
+   },
+   {
+    "text": "`if` din pseudocod devine `while`.",
+    "why": "POSIX permite treziri false și nu predă direct mutexul firului trezit."
+   }
+  ],
+  "code": {
+   "file": "curs-ordinemonitor.c",
+   "region": "solutie"
+  },
+  "result": "Mereu `S1`, apoi `S2`.",
+  "check": "Șterge în minte linia cu `done`: dacă F1 termină primul, F2 rămâne blocat.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-semafor",
+  "group": "curs",
+  "chapter": "10",
+  "title": "Un semafor fără busy waiting",
+  "source": {
+   "source": "C6",
+   "page": 40
+  },
+  "statement": "1. Un semafor cu coadă are `value` = 1. Completează un tabel cu `value` și coada după fiecare pas: P1 wait, P2 wait, P3 wait, P1 signal, P2 signal, P3 signal.\n2. De ce este testul din `signal` `value <= 0` și nu `value < 0`?\n3. Implementează semaforul în C, fără `sem_t`, după structura din curs: `value` și o coadă de fire care așteaptă. Folosește un mutex pentru cod și câte o variabilă condiție pentru fiecare fir din coadă.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Valoarea scade și când procesul urmează să se blocheze.",
+   "Elementul din coadă poate sta pe stiva firului care așteaptă: funcția nu se întoarce cât timp este în coadă.",
+   "Firul trezit are nevoie de un steag propriu, pentru trezirile false."
+  ],
+  "approach": "`wait` scade și, dacă rezultatul este negativ, intră în coadă. `signal` crește și, dacă mai era cineva, îl trezește pe primul.",
+  "steps": [
+   {
+    "text": "Valorile: 0, -1, -2, -1, 0, 1. Coada: goală; P2; P2 P3; P3; goală; goală.",
+    "why": "O valoare negativă, în modul, este lungimea cozii."
+   },
+   {
+    "text": "Dacă după incrementare valoarea este 0, înainte era -1, deci un proces așteaptă și trebuie trezit.",
+    "why": "Cu `< 0`, el ar rămâne blocat."
+   },
+   {
+    "text": "Codul lui `wait` și `signal` se execută cu mutexul `garda` luat.",
+    "why": "Modifică împreună `value` și coada; este o secțiune critică, dar scurtă."
+   },
+   {
+    "text": "`block()`: adaugă elementul la coadă și așteaptă `while (!eu.gata)`.",
+    "why": "`pthread_cond_wait` eliberează `garda` cât doarme, deci alții pot lucra cu semaforul. Nu există busy waiting."
+   },
+   {
+    "text": "`wakeup(P)`: scoate primul element, pune `gata = 1` și semnalizează condiția lui.",
+    "why": "Este trezit exact procesul ales, în ordinea sosirii."
+   }
+  ],
+  "code": {
+   "file": "curs-semafor.c",
+   "region": "solutie"
+  },
+  "result": "Pentru 3 fire care sosesc cât timp main ține semaforul: `value` = -1, -2, -3, apoi intră în ordinea 0, 1, 2, iar la final `value` = 1.",
+  "check": "La final valoarea trebuie să revină la cea inițială. Contorul incrementat de toate firele trebuie să fie exact fire × repetări.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-gresit",
+  "group": "curs",
+  "chapter": "10",
+  "title": "Patru folosiri greșite ale semaforului",
+  "source": {
+   "source": "C6",
+   "page": 41
+  },
+  "statement": "Semaforul `mutex` pornește de la 1 și ar trebui să protejeze o secțiune critică. Spune ce se întâmplă dacă un proces A greșește astfel, iar restul scriu corect:\n\n1. `signal(mutex); CS; wait(mutex);`\n2. `wait(mutex); CS; wait(mutex);`\n3. omite `signal(mutex)`;\n4. omite `wait(mutex)`.\n\nCare greșeli strică excluderea mutuală și care produc blocare?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Scrie valoarea semaforului după fiecare pas al lui A.",
+   "`sem_trywait` îți spune dacă un `wait` ar trece, fără să te blocheze."
+  ],
+  "approach": "Urmărești valoarea și te întrebi dacă un `wait` făcut acum de B ar trece.",
+  "steps": [
+   {
+    "text": "Cazul 1: `signal` face valoarea 2. A este înăuntru, iar B și C trec și ei.",
+    "why": "Trei procese în secțiunea critică: excluderea mutuală este pierdută."
+   },
+   {
+    "text": "Cazul 2: primul `wait` face valoarea 0, al doilea blochează chiar pe A.",
+    "why": "Singurul care ar fi putut face `signal` este A: se așteaptă pe sine."
+   },
+   {
+    "text": "Cazul 3: A iese, dar valoarea rămâne 0. B și toți cei care urmează se blochează.",
+    "why": "Permisiunea nu a fost dată înapoi."
+   },
+   {
+    "text": "Cazul 4: A intră fără să scadă, iar B găsește valoarea 1 și intră și el.",
+    "why": "Excluderea mutuală este pierdută. Dacă A face totuși `signal` la ieșire, valoarea crește peste 1 și greșeala se agravează."
+   }
+  ],
+  "code": {
+   "file": "curs-gresit.c",
+   "region": "solutie"
+  },
+  "result": "1 și 4 strică excluderea mutuală. 2 și 3 produc blocare.",
+  "check": "Pentru fiecare variantă, numără `wait` și `signal`: la final valoarea trebuie să fie din nou 1, iar între ele să nu depășească 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-monitor",
+  "group": "curs",
+  "chapter": "10",
+  "title": "Un monitor construit din semafoare",
+  "source": {
+   "source": "C6",
+   "page": 48
+  },
+  "statement": "Construiește un monitor cu variabile condiție folosind numai semafoare, după schema din curs: `mutex`, `next`, `next_count`, iar pentru fiecare condiție `x_sem` și `x_count`.\n\n1. La ce folosește `next`? De ce `x.signal()` nu face și `signal(mutex)`?\n2. Folosește monitorul pentru un buffer cu un singur loc, cu mai mulți producători și consumatori, și verifică în program că este activ un singur fir.\n3. De ce ajunge aici `if` în loc de `while`?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Imaginează-ți că „dreptul de a fi activ” este o ștafetă. Cine o dă cui?",
+   "La ieșirea din monitor, întâi verifici `next_count`."
+  ],
+  "approach": "Fiecare proces care se oprește sau pleacă predă ștafeta exact unui alt proces.",
+  "steps": [
+   {
+    "text": "Intrarea: `wait(mutex)`. Ieșirea: `signal(next)` dacă `next_count > 0`, altfel `signal(mutex)`.",
+    "why": "Cei care au dat `signal` sunt deja în monitor și au prioritate față de cei de la intrare."
+   },
+   {
+    "text": "`x.wait()`: crește `x_count`, predă ștafeta ca la ieșire, apoi `wait(x_sem)`.",
+    "why": "Altfel monitorul ar rămâne ocupat de un proces adormit."
+   },
+   {
+    "text": "`x.signal()`: dacă `x_count > 0`, `signal(x_sem)` și apoi `wait(next)`.",
+    "why": "Procesul trezit devine activ, deci cel care semnalizează trebuie să se oprească. Cu `signal(mutex)` ar mai intra și un al treilea."
+   },
+   {
+    "text": "`next_count` crește înainte de `signal(x_sem)`.",
+    "why": "Cel trezit trebuie să știe, când pleacă, că cineva așteaptă la `next`."
+   },
+   {
+    "text": "Ajunge `if`.",
+    "why": "Cel trezit pornește imediat, iar nimeni nu a putut schimba bufferul între timp."
+   }
+  ],
+  "code": {
+   "file": "curs-monitor.c",
+   "region": "solutie"
+  },
+  "result": "Suma consumată este cea produsă, 0 greșeli, cel mult un fir activ.",
+  "check": "Variabila `activ` crește ori de câte ori un fir primește ștafeta și scade când o predă. Maximul ei trebuie să fie 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-alocator",
+  "group": "curs",
+  "chapter": "10",
+  "title": "O resursă, cu prioritate după timp",
+  "source": {
+   "source": "C6",
+   "page": 53
+  },
+  "statement": "O singură resursă este cerută cu `R.acquire(t)`, unde t este timpul maxim de folosire, și eliberată cu `R.release()`. Dacă așteaptă mai multe procese, o primește cel cu t **minim**.\n\n1. Resursa este ocupată și sosesc, în ordine, cereri cu t = 8, 3, 5. În ce ordine o primesc? Dar cu FCFS?\n2. Implementează în C monitorul `ResourceAllocator`. `pthread_cond_t` nu are prioritate la așteptare.\n3. Ce problemă are politica?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ține tu coada, ordonată după t.",
+   "O variabilă condiție pentru fiecare cerere îți permite să trezești exact procesul ales."
+  ],
+  "approach": "Coadă ordonată plus câte o condiție pentru fiecare cerere. La eliberare, resursa trece direct la prima.",
+  "steps": [
+   {
+    "text": "Ordinea este 3, 5, 8. Cu FCFS ar fi 8, 3, 5.",
+    "why": "`x.wait(t)` reia procesul cu numărul cel mai mic."
+   },
+   {
+    "text": "`acquire`: dacă `busy`, inserează cererea în ordine și așteaptă `while (!eu.primit)`.",
+    "why": "Așa construiești conditional-wait din unelte POSIX."
+   },
+   {
+    "text": "`release`: dacă există cereri, scoate-o pe prima, pune `primit = 1` și lasă `busy` pe 1.",
+    "why": "Dacă ai pune `busy = 0`, un fir nou s-ar putea strecura înaintea celui ales."
+   },
+   {
+    "text": "Fără cereri în așteptare, `busy = 0`.",
+    "why": "Resursa este liberă."
+   },
+   {
+    "text": "Problema: starvation.",
+    "why": "Un proces cu t mare poate aștepta la nesfârșit dacă sosesc mereu cereri mai scurte."
+   }
+  ],
+  "code": {
+   "file": "curs-alocator.c",
+   "region": "solutie"
+  },
+  "result": "Pentru 8, 3, 5 resursa merge la t = 3, 5, 8.",
+  "check": "Cât timp main ține resursa, toate cererile ajung în coadă; după eliberare, ordinea este cea sortată.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-blocaj",
+  "group": "curs",
+  "chapter": "10",
+  "title": "Deadlock cu două semafoare",
+  "source": {
+   "source": "C6",
+   "page": 57
+  },
+  "statement": "S și Q pornesc de la 1.\n\n```text\nP0: wait(S); wait(Q); ... signal(S); signal(Q);\nP1: wait(Q); wait(S); ... signal(Q); signal(S);\n```\n\n1. Dă o execuție în care ambele termină și una în care se blochează.\n2. Repară programele fără să adaugi semafoare.\n3. Scrie un program care forțează varianta rea și o detectează în loc să se blocheze.\n\nAceeași situație apare la începutul capitolului despre deadlock [C8:5].",
+  "concepts": [
+   "10",
+   "12"
+  ],
+  "hints": [
+   "Ce se întâmplă dacă fiecare execută doar prima linie?",
+   "Contează ordinea lui `wait`, nu a lui `signal`.",
+   "`sem_timedwait` renunță după un timp."
+  ],
+  "approach": "Cauți intercalarea în care fiecare ține ce îi trebuie celuilalt, apoi impui aceeași ordine.",
+  "steps": [
+   {
+    "text": "Execuție bună: P0 execută tot, apoi P1.",
+    "why": "Deadlock-ul este posibil, nu obligatoriu; de aceea testele îl pot rata."
+   },
+   {
+    "text": "Execuție rea: P0 `wait(S)`, P1 `wait(Q)`, apoi P0 `wait(Q)` și P1 `wait(S)`.",
+    "why": "Fiecare așteaptă un `signal` pe care doar celălalt, blocat și el, îl poate face."
+   },
+   {
+    "text": "Reparație: P1 cere și el întâi S, apoi Q.",
+    "why": "Cine ia S poate lua sigur și Q, deci nu mai există așteptare în cerc."
+   },
+   {
+    "text": "În program, o barieră între cei doi `wait` forțează intercalarea rea.",
+    "why": "Fără ea, deadlock-ul ar apărea doar uneori."
+   }
+  ],
+  "code": {
+   "file": "curs-blocaj.c",
+   "region": "solutie"
+  },
+  "result": "Cu ordine inversă: deadlock. Cu aceeași ordine: ambele termină mereu.",
+  "check": "Desenează cine după cine așteaptă: P0, Q, P1, S, P0 este un circuit.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-inversare",
+  "group": "curs",
+  "chapter": "10",
+  "title": "Inversarea priorității",
+  "source": {
+   "source": "C6",
+   "page": 58
+  },
+  "statement": "Un procesor, planificare preemptivă după prioritate. H are prioritate mare, M medie, L mică.\n\n| Proces | Sosire | Lucru |\n|---|---|---|\n| L | 0 | 1 unitate, apoi 3 cu lock-ul X, apoi 1 |\n| M | 3 | 4 unități, fără lock |\n| H | 2 | 2 unități, toate cu lock-ul X |\n\n1. Desenează planificarea fără moștenirea priorității. Când termină H?\n2. Aceeași întrebare cu moștenirea priorității.\n3. De ce este mai gravă întârzierea provocată de M decât cea provocată de L?",
+  "concepts": [
+   "10",
+   "07"
+  ],
+  "hints": [
+   "La momentul 2, H cere X. Cine îl ține?",
+   "La momentul 3 sosește M. Pe cine întrerupe, în fiecare variantă?"
+  ],
+  "approach": "Mergi unitate cu unitate: dintre procesele care nu sunt blocate, rulează cel cu prioritatea cea mai mare.",
+  "steps": [
+   {
+    "text": "0-2: L lucrează și ia X la momentul 1. La 2 sosește H, cere X și se blochează. L continuă.",
+    "why": "H are nevoie de lock de la început."
+   },
+   {
+    "text": "Fără moștenire: la 3, M îl întrerupe pe L. M rulează 3-7, L 7-8 și eliberează X, H 8-10, L 10-11.",
+    "why": "M are prioritate mai mare decât L. H așteaptă indirect după M."
+   },
+   {
+    "text": "Cu moștenire: de la 2, L are prioritatea lui H. M nu îl poate întrerupe. L 0-4, H 4-6, M 6-10, L 10-11.",
+    "why": "Când eliberează X, L revine la prioritatea lui."
+   },
+   {
+    "text": "După L, H trebuia oricum să aștepte: L ținea lock-ul. M nu are nicio legătură cu lock-ul.",
+    "why": "Fără moștenire, așteptarea lui H depinde de câte procese medii apar, deci nu are limită."
+   }
+  ],
+  "code": {
+   "file": "curs-inversare.c",
+   "region": "solutie"
+  },
+  "result": "Fără moștenire: `L:0-3 M:3-7 L:7-8 H:8-10 L:10-11`, H termină la 10. Cu moștenire: `L:0-4 H:4-6 M:6-10 L:10-11`, H termină la 6.",
+  "check": "În ambele variante totalul este 11 unități: 5 + 4 + 2.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,2660 @@
+[
+ {
+  "id": "so-c06-0001",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un proces are trei thread-uri. Ce are fiecare thread separat de celelalte două?",
+  "options": [
+   {
+    "id": "a",
+    "text": "codul programului",
+    "correct": false,
+    "explanation": "Codul este comun; diferă doar locul din cod la care a ajuns fiecare thread, adică PC-ul."
+   },
+   {
+    "id": "b",
+    "text": "tabela fișierelor deschise",
+    "correct": false,
+    "explanation": "Fișierele deschise sunt o resursă a procesului, comună thread-urilor."
+   },
+   {
+    "id": "c",
+    "text": "variabilele globale",
+    "correct": false,
+    "explanation": "Zona de date aparține procesului: toate thread-urile văd aceleași variabile globale."
+   },
+   {
+    "id": "d",
+    "text": "contorul de program (PC)",
+    "correct": true,
+    "explanation": "Corect. Fiecare thread execută propriul loc din cod, deci are propriul PC, plus registre și stivă proprii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0002",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Fișierul `date.txt` conține `abcdef`. Toate apelurile reușesc. Ce afișează programul?\n\n```c\nint fd;\nvoid *f(void *p) {\n    char b[2];\n    read(fd, b, 2);\n    return NULL;\n}\nint main(void) {\n    pthread_t t; char b[2];\n    fd = open(\"date.txt\", O_RDONLY);\n    pthread_create(&t, NULL, f, NULL);\n    pthread_join(t, NULL);\n    read(fd, b, 2);\n    write(STDOUT_FILENO, b, 2);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "ab",
+    "correct": false,
+    "explanation": "Ar fi așa dacă thread-ul ar avea propriul fișier deschis, cu poziția lui. Thread-urile împart fișierele procesului."
+   },
+   {
+    "id": "b",
+    "text": "abcd",
+    "correct": false,
+    "explanation": "`main` cere și scrie doar 2 octeți. Ce a citit thread-ul a rămas în vectorul lui local."
+   },
+   {
+    "id": "c",
+    "text": "ef",
+    "correct": false,
+    "explanation": "Ar trebui să se fi citit deja 4 octeți, dar thread-ul a citit doar 2."
+   },
+   {
+    "id": "d",
+    "text": "cd",
+    "correct": true,
+    "explanation": "Corect. Fișierul deschis este comun, cu tot cu poziția curentă. Thread-ul a citit `ab`, deci `main` continuă de la `c`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   },
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0003",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\nint x = 1;\nvoid *f(void *p) { x += 5; return NULL; }\nint main(void) {\n    pthread_t t;\n    if (fork() == 0) { x += 10; exit(0); }\n    wait(NULL);\n    pthread_create(&t, NULL, f, NULL);\n    pthread_join(t, NULL);\n    printf(\"%d\\n\", x);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Copilul modifică propria copie a lui `x`, iar thread-ul modifică variabila procesului: 1 + 5 = 6."
+   },
+   {
+    "id": "b",
+    "text": "16",
+    "correct": false,
+    "explanation": "Ai adunat și modificarea copilului. După `fork`, copilul are memorie separată, deci părintele nu vede `x += 10`."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": false,
+    "explanation": "Ai tratat și thread-ul ca pe un proces separat. Thread-ul lucrează direct pe variabila globală a procesului."
+   },
+   {
+    "id": "d",
+    "text": "11",
+    "correct": false,
+    "explanation": "Ai inversat cazurile: ai păstrat modificarea copilului și ai pierdut-o pe a thread-ului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   },
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0004",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe un calculator cu un singur nucleu, un editor încarcă un fișier mare de pe disc. După ce încărcarea este mutată într-un thread separat, butoanele răspund și în timpul ei, deși încărcarea durează la fel. Ce avantaj al thread-urilor se vede aici?",
+  "options": [
+   {
+    "id": "a",
+    "text": "paralelismul de date (data parallelism)",
+    "correct": false,
+    "explanation": "Nu se aplică aceeași operație pe bucăți de date, iar pe un nucleu nu există execuție simultană."
+   },
+   {
+    "id": "b",
+    "text": "scalabilitatea (scalability)",
+    "correct": false,
+    "explanation": "Scalabilitatea înseamnă folosirea mai multor nuclee. Aici există unul singur, iar încărcarea nu s-a scurtat."
+   },
+   {
+    "id": "c",
+    "text": "reacția rapidă (responsiveness)",
+    "correct": true,
+    "explanation": "Corect. O parte a programului este blocată în citire, dar restul continuă și răspunde utilizatorului."
+   },
+   {
+    "id": "d",
+    "text": "economia (economy)",
+    "correct": false,
+    "explanation": "Economia se referă la costul mic de creare și de comutare față de procese, nu la interfața care răspunde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0005",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O aplicație cu mai multe procese ține un tabel comun într-o zonă de memorie partajată. Este rescrisă cu mai multe thread-uri într-un singur proces, iar tabelul devine o variabilă globală. Ce se schimbă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fiecare thread primește propria copie a tabelului, deci modificările trebuie trimise prin mesaje.",
+    "correct": false,
+    "explanation": "Așa stau lucrurile la procesele create cu `fork`. Variabilele globale sunt comune thread-urilor."
+   },
+   {
+    "id": "b",
+    "text": "Dispare și nevoia de coordonare, fiindcă un proces execută o singură instrucțiune la un moment dat.",
+    "correct": false,
+    "explanation": "Un proces cu mai multe thread-uri poate executa simultan pe mai multe nuclee, iar pe unul singur thread-urile pot fi întrerupte oricând."
+   },
+   {
+    "id": "c",
+    "text": "Dispare crearea zonei partajate, dar accesele simultane la tabel trebuie tot coordonate.",
+    "correct": true,
+    "explanation": "Corect. Memoria procesului este deja comună thread-urilor, însă două scrieri simultane pot strica tabelul la fel ca înainte."
+   },
+   {
+    "id": "d",
+    "text": "Zona partajată trebuie creată în continuare, fiindcă fiecare thread are propriul spațiu de adrese.",
+    "correct": false,
+    "explanation": "Spațiul de adrese este al procesului. Doar stiva, registrele și PC-ul sunt separate pentru fiecare thread."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   },
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0006",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Patru thread-uri rulează astfel pe un calculator:\n\n```gantt\nT1:0-1 T2:1-2 T3:2-3 T4:3-4 T1:4-5 T2:5-6 T3:6-7 T4:7-8\n```\n\nCe se poate spune despre execuție?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este și concurentă, și paralelă.",
+    "correct": false,
+    "explanation": "Alternarea rapidă dă impresia de simultaneitate, dar pe un singur nucleu nu există paralelism."
+   },
+   {
+    "id": "b",
+    "text": "Este paralelă, dar nu concurentă.",
+    "correct": false,
+    "explanation": "Paralelismul cere cel puțin două thread-uri care rulează în același moment, iar aici intervalele nu se suprapun."
+   },
+   {
+    "id": "c",
+    "text": "Este secvențială, deci nici concurentă.",
+    "correct": false,
+    "explanation": "Secvențial ar însemna ca T1 să termine înainte să înceapă T2. Aici fiecare este reluat după ce au rulat celelalte."
+   },
+   {
+    "id": "d",
+    "text": "Este concurentă, dar nu paralelă.",
+    "correct": true,
+    "explanation": "Corect. Toate thread-urile avansează, însă în fiecare moment rulează unul singur."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   },
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0007",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Trei thread-uri primesc același vector: primul îi calculează minimul, al doilea media, al treilea numără valorile pare. Fiecare parcurge tot vectorul, pe alt nucleu. Ce fel de paralelism este?",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciunul: este doar concurență, fiindcă datele sunt comune",
+    "correct": false,
+    "explanation": "Thread-urile rulează în același moment pe nuclee diferite, deci este paralelism. Datele comune nu îl exclud."
+   },
+   {
+    "id": "b",
+    "text": "de date, pentru că vectorul este citit din trei nuclee deodată",
+    "correct": false,
+    "explanation": "Citirea simultană apare la ambele feluri. Aici vectorul nu este împărțit."
+   },
+   {
+    "id": "c",
+    "text": "de date, pentru că toate thread-urile lucrează pe același vector",
+    "correct": false,
+    "explanation": "Contează cum se împarte lucrul. La paralelismul de date, fiecare thread primește altă bucată și face aceeași operație."
+   },
+   {
+    "id": "d",
+    "text": "de sarcini, pentru că fiecare thread face altă operație",
+    "correct": true,
+    "explanation": "Corect. La paralelismul de sarcini diferă operația; datele pot fi aceleași."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 10
+   },
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0008",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un program are 20% parte serială, iar restul se paralelizează perfect. Ce speedup maxim dă legea lui Amdahl pe 8 nuclee?",
+  "options": [
+   {
+    "id": "a",
+    "text": "6,4",
+    "correct": false,
+    "explanation": "Ai înmulțit 8 cu 0,8. Partea serială nu se scade din numărul de nuclee, ci rămâne la numitor."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Aceasta este limita $1/S$, pentru oricâte nuclee, nu valoarea pentru 8."
+   },
+   {
+    "id": "c",
+    "text": "aproximativ 1,21",
+    "correct": false,
+    "explanation": "Ai luat $S = 0{,}8$: $1/(0{,}8 + 0{,}2/8) \\approx 1{,}21$. $S$ este partea serială."
+   },
+   {
+    "id": "d",
+    "text": "aproximativ 3,33",
+    "correct": true,
+    "explanation": "Corect. $1/(0{,}2 + 0{,}8/8) = 1/0{,}3 \\approx 3{,}33$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0009",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Partea serială a unui program este 10%. Care este cel mai mic număr de nuclee pentru care legea lui Amdahl permite un speedup de cel puțin 5?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu se poate, oricâte nuclee ar fi.",
+    "correct": false,
+    "explanation": "Limita pentru oricâte nuclee este $1/0{,}1 = 10$, iar 5 este sub ea."
+   },
+   {
+    "id": "b",
+    "text": "9",
+    "correct": true,
+    "explanation": "Corect. Condiția este $0{,}1 + 0{,}9/N \\le 0{,}2$, deci $0{,}9/N \\le 0{,}1$ și $N \\ge 9$."
+   },
+   {
+    "id": "c",
+    "text": "5",
+    "correct": false,
+    "explanation": "Pe 5 nuclee, speedup 5 ar cere un program fără parte serială. Aici se obține doar $1/(0{,}1 + 0{,}18) \\approx 3{,}57$."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ai împărțit 5 la 0,9 și ai rotunjit în sus. Partea serială nu se accelerează deloc: pe 6 nuclee se obține doar 4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0010",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "fire",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O prelucrare de 100 ms este împărțită între 4 thread-uri care primesc 10, 10, 10 și 70 ms de lucru. Fiecare rulează neîntrerupt pe propriul nucleu, pornesc simultan, iar celelalte costuri sunt neglijabile. Care este speedup-ul față de un singur thread?",
+  "options": [
+   {
+    "id": "a",
+    "text": "aproximativ 1,43",
+    "correct": true,
+    "explanation": "Corect. Programul se termină odată cu cel mai lent thread, după 70 ms: $100/70 \\approx 1{,}43$. Lipsește echilibrul între sarcini."
+   },
+   {
+    "id": "b",
+    "text": "1, adică niciun câștig",
+    "correct": false,
+    "explanation": "Cele trei thread-uri scurte rulează în paralel cu cel lung, deci se câștigă cele 30 ms ale lor."
+   },
+   {
+    "id": "c",
+    "text": "10",
+    "correct": false,
+    "explanation": "Ai împărțit la durata celor mai scurte thread-uri. Rezultatul este gata abia când termină toate."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Patru nuclee ar da 4 doar dacă fiecare thread ar primi 25 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0011",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O aplicație are mii de thread-uri utilizator și trebuie să folosească mai multe nuclee fără să creeze mii de thread-uri kernel. În plus, un thread critic trebuie să aibă mereu propriul thread kernel. Ce model i se potrivește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "many-to-many",
+    "correct": false,
+    "explanation": "Rezolvă primele două cerințe, dar nu permite legarea unui thread utilizator de un anumit thread kernel."
+   },
+   {
+    "id": "b",
+    "text": "one-to-one",
+    "correct": false,
+    "explanation": "Thread-ul critic ar avea thread kernel propriu, dar la fel ar avea toate celelalte mii, ceea ce se dorea evitat."
+   },
+   {
+    "id": "c",
+    "text": "many-to-one",
+    "correct": false,
+    "explanation": "Toate thread-urile ar împărți un singur thread kernel, deci nu ar putea rula pe mai multe nuclee."
+   },
+   {
+    "id": "d",
+    "text": "two-level",
+    "correct": true,
+    "explanation": "Corect. Distribuie multe thread-uri utilizator pe mai puține thread-uri kernel și permite legarea (bound) unuia dintre ele de un thread kernel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 20
+   },
+   {
+    "source": "C4",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0012",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 10 thread-uri utilizator, toate gata de rulare, singure pe un calculator cu 4 nuclee. Câte pot rula în același moment în modelul one-to-one, în many-to-many cu exact 3 thread-uri kernel și în many-to-one?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4, 3 și 4",
+    "correct": false,
+    "explanation": "În many-to-one kernelul are un singur thread de planificat, indiferent de numărul nucleelor."
+   },
+   {
+    "id": "b",
+    "text": "4, 3 și 1",
+    "correct": true,
+    "explanation": "Corect. Limita este minimul dintre numărul de nuclee și cel de thread-uri kernel: min(4, 10), min(4, 3) și min(4, 1)."
+   },
+   {
+    "id": "c",
+    "text": "10, 3 și 1",
+    "correct": false,
+    "explanation": "La one-to-one există 10 thread-uri kernel, dar numai 4 nuclee, deci cel mult 4 rulează simultan."
+   },
+   {
+    "id": "d",
+    "text": "4, 4 și 1",
+    "correct": false,
+    "explanation": "În many-to-many, cu numai 3 thread-uri kernel, un nucleu rămâne nefolosit de acest proces."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 17
+   },
+   {
+    "source": "C4",
+    "page": 18
+   },
+   {
+    "source": "C4",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0013",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce limitează unele sisteme one-to-one numărul de thread-uri ale unui proces?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numărul de thread-uri nu poate depăși numărul de nuclee ale calculatorului.",
+    "correct": false,
+    "explanation": "Thread-urile kernel sunt planificate pe rând pe nuclee, deci pot fi mult mai multe decât ele."
+   },
+   {
+    "id": "b",
+    "text": "Un thread blocat le blochează pe toate celelalte, deci multe thread-uri măresc riscul.",
+    "correct": false,
+    "explanation": "Acesta este neajunsul modelului many-to-one. La one-to-one, celelalte continuă."
+   },
+   {
+    "id": "c",
+    "text": "Biblioteca poate planifica pe un thread kernel doar un număr fix de thread-uri utilizator.",
+    "correct": false,
+    "explanation": "La one-to-one nu se înghesuie mai multe thread-uri utilizator pe același thread kernel."
+   },
+   {
+    "id": "d",
+    "text": "Fiecare thread utilizator cere și un thread kernel, ceea ce costă resurse.",
+    "correct": true,
+    "explanation": "Corect. Crearea unui thread utilizator creează unul în kernel, iar un număr mare încarcă sistemul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0014",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce înseamnă că Pthreads este o specificație, nu o implementare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Standardul fixează comportamentul funcțiilor, iar fiecare sistem alege cum le realizează.",
+    "correct": true,
+    "explanation": "Corect. De aceea Pthreads poate fi oferit atât la nivel de utilizator, cât și la nivel de kernel."
+   },
+   {
+    "id": "b",
+    "text": "Același executabil rulează neschimbat pe orice sistem care respectă standardul Pthreads.",
+    "correct": false,
+    "explanation": "Se standardizează interfața, deci codul sursă este portabil. Executabilul depinde de sistem și de procesor."
+   },
+   {
+    "id": "c",
+    "text": "Thread-urile sunt gestionate mereu în spațiul utilizator, fără nicio participare a kernelului.",
+    "correct": false,
+    "explanation": "Specificația nu impune locul implementării. Pe Linux, de exemplu, fiecare thread are unul corespunzător în kernel."
+   },
+   {
+    "id": "d",
+    "text": "Funcțiile sunt doar declarate în antet, iar programatorul trebuie să le scrie singur codul.",
+    "correct": false,
+    "explanation": "Codul vine cu biblioteca sistemului. Specificația se adresează celor care scriu biblioteca."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 22
+   },
+   {
+    "source": "C4",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0015",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "La scheduler activations, cine trimite un upcall și cine îl tratează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Îl trimite hardware-ul și îl tratează rutina de întreruperi.",
+    "correct": false,
+    "explanation": "Aceea este o întrerupere, tratată în kernel. Upcall-ul ajunge în spațiul utilizator."
+   },
+   {
+    "id": "b",
+    "text": "Îl trimite kernelul și îl tratează biblioteca de thread-uri.",
+    "correct": true,
+    "explanation": "Corect. Upcall-ul merge de jos în sus: kernelul anunță un handler din bibliotecă, iar aceasta își poate reorganiza thread-urile."
+   },
+   {
+    "id": "c",
+    "text": "Îl trimite biblioteca de thread-uri și îl tratează kernelul.",
+    "correct": false,
+    "explanation": "Acesta este sensul unui apel de sistem obișnuit, de la aplicație spre kernel."
+   },
+   {
+    "id": "d",
+    "text": "Îl trimite un thread utilizator și îl tratează alt thread utilizator.",
+    "correct": false,
+    "explanation": "O comunicare între thread-uri nu are nevoie de kernel și nu ajustează numărul de thread-uri kernel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 57
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0016",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe Linux, un task creează un copil cu `clone()`, cu flag-ul `CLONE_FILES`, dar fără `CLONE_VM`. Copilul execută `x = 5; close(fd);`, unde `x` este o variabilă globală egală cu 1, iar `fd` un fișier deschis de părinte înainte de `clone`. Ce constată părintele după terminarea copilului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`x` este 5, iar `fd` este închis.",
+    "correct": false,
+    "explanation": "Așa ar fi la un thread, creat și cu `CLONE_VM`. Aici memoria nu este comună."
+   },
+   {
+    "id": "b",
+    "text": "`x` este 5, iar `fd` este încă deschis.",
+    "correct": false,
+    "explanation": "Ai inversat flag-urile: așa ar fi cu `CLONE_VM` și fără `CLONE_FILES`."
+   },
+   {
+    "id": "c",
+    "text": "`x` este tot 1, iar `fd` este încă deschis.",
+    "correct": false,
+    "explanation": "Așa ar fi după `fork`, care dă copilului o copie a tabelei de fișiere. `CLONE_FILES` o face comună."
+   },
+   {
+    "id": "d",
+    "text": "`x` este tot 1, iar `fd` este închis.",
+    "correct": true,
+    "explanation": "Corect. Fără `CLONE_VM`, copilul are propria memorie. Cu `CLONE_FILES`, fișierele deschise sunt comune, deci închiderea se vede."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 62
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0017",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\nvoid *f(void *p) {\n    int *v = p;\n    *v = *v * 2;\n    return NULL;\n}\nint main(void) {\n    pthread_t t1, t2;\n    int a = 3, b = 4;\n    pthread_create(&t1, NULL, f, &a);\n    pthread_create(&t2, NULL, f, &b);\n    pthread_join(t1, NULL);\n    pthread_join(t2, NULL);\n    printf(\"%d\\n\", a + b);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Programul nu este corect, fiindcă `a` și `b` sunt pe stiva lui `main`.",
+    "correct": false,
+    "explanation": "Stiva este separată ca rol, dar se află în memoria comună. `main` nu iese din funcție până nu termină thread-urile, deci adresele sunt valide."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ai presupus că thread-urile lucrează pe copii. Primesc adresele și scriu direct în `a` și `b`."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul depinde de ordinea în care rulează thread-urile.",
+    "correct": false,
+    "explanation": "Thread-urile modifică variabile diferite, iar `main` le așteaptă pe ambele, deci ordinea nu contează."
+   },
+   {
+    "id": "d",
+    "text": "14",
+    "correct": true,
+    "explanation": "Corect. Fiecare thread dublează variabila a cărei adresă a primit-o: 6 + 8 = 14."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   },
+   {
+    "source": "L9",
+    "page": 2
+   },
+   {
+    "source": "C4",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0018",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Thread-urile trebuie să afișeze 0, 1, 2, 3 (în orice ordine), dar uneori apar valori repetate sau 4:\n\n```c\nvoid *f(void *p) { printf(\"%d\\n\", *(int *)p); return NULL; }\n/* în main: */\nfor (i = 0; i < 4; i++)\n    pthread_create(&t[i], NULL, f, &i);\nfor (j = 0; j < 4; j++)\n    pthread_join(t[j], NULL);\n```\n\nCe modificare repară programul și lasă thread-urile să ruleze în continuare în paralel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "muți `pthread_join(t[i], NULL)` în bucla de creare",
+    "correct": false,
+    "explanation": "Valorile ar fi corecte, dar fiecare thread s-ar termina înainte să fie creat următorul, deci s-ar pierde paralelismul."
+   },
+   {
+    "id": "b",
+    "text": "un vector `id[4]`: pui `id[i] = i` și dai `&id[i]`",
+    "correct": true,
+    "explanation": "Corect. Fiecare thread primește adresa unei locații numai a lui, pe care nu o mai schimbă nimeni."
+   },
+   {
+    "id": "c",
+    "text": "o variabilă `static int k`: pui `k = i` și dai `&k`",
+    "correct": false,
+    "explanation": "Este tot o singură locație comună, rescrisă la fiecare pas al buclei."
+   },
+   {
+    "id": "d",
+    "text": "declari `i` variabilă globală și dai tot `&i`",
+    "correct": false,
+    "explanation": "Toate thread-urile ar citi în continuare aceeași locație, pe care `main` o modifică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 25
+   },
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0019",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Pe un calculator liber cu 8 nuclee, funcția `f` execută doar `usleep(100000)` (100 ms). Celelalte costuri sunt neglijabile.\n\n```c\nfor (int i = 0; i < 5; i++) {\n    pthread_create(&t, NULL, f, NULL);\n    pthread_join(t, NULL);\n}\n```\n\nCât durează aproximativ bucla?",
+  "options": [
+   {
+    "id": "a",
+    "text": "200 ms",
+    "correct": false,
+    "explanation": "Nu există două tranșe de thread-uri: în fiecare moment rulează cel mult unul dintre cele 5."
+   },
+   {
+    "id": "b",
+    "text": "500 ms",
+    "correct": true,
+    "explanation": "Corect. `pthread_join` așteaptă thread-ul abia creat, deci următorul pornește după terminarea lui: 5 × 100 ms."
+   },
+   {
+    "id": "c",
+    "text": "100 ms",
+    "correct": false,
+    "explanation": "Așa ar fi dacă toate thread-urile ar fi create întâi, iar așteptarea s-ar face într-o a doua buclă."
+   },
+   {
+    "id": "d",
+    "text": "aproape 0 ms",
+    "correct": false,
+    "explanation": "Așa ar fi fără `pthread_join`. Cu el, `main` este blocat până la terminarea fiecărui thread."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 25
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0020",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "multiple",
+  "prompt": "Toate apelurile reușesc, iar fiecare `write` se execută întreg, fără să se amestece cu altul.\n\n```c\nvoid *f(void *p) { write(1, \"A\", 1); return NULL; }\nint main(void) {\n    pthread_t t;\n    pthread_create(&t, NULL, f, NULL);\n    write(1, \"B\", 1);\n    return 0;\n}\n```\n\nSelectează toate ieșirile posibile.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A",
+    "correct": false,
+    "explanation": "`main` scrie mereu `B` înainte de `return`. Terminarea thread-ului nu oprește procesul."
+   },
+   {
+    "id": "b",
+    "text": "AB",
+    "correct": true,
+    "explanation": "Corect. Thread-ul poate rula imediat după creare, înainte ca `main` să scrie."
+   },
+   {
+    "id": "c",
+    "text": "B",
+    "correct": true,
+    "explanation": "Corect. `return` din `main` termină tot procesul. Fără `pthread_join`, thread-ul poate să nu apuce să scrie."
+   },
+   {
+    "id": "d",
+    "text": "BA",
+    "correct": true,
+    "explanation": "Corect. Thread-ul poate scrie după `main`, în scurtul interval dinainte ca procesul să se termine."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 23
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0021",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\nvoid *f(void *p) {\n    usleep(100000);\n    printf(\"T\");\n    return NULL;\n}\nint main(void) {\n    pthread_t t;\n    pthread_create(&t, NULL, f, NULL);\n    pthread_exit(NULL);\n    printf(\"M\");\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "nimic",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla, de regulă, cu `return` sau `exit` în locul lui `pthread_exit`, fiindcă ele termină tot procesul."
+   },
+   {
+    "id": "b",
+    "text": "TM",
+    "correct": false,
+    "explanation": "`pthread_exit` nu așteaptă alt thread, cum face `pthread_join`, și nu se mai întoarce în `main`."
+   },
+   {
+    "id": "c",
+    "text": "MT",
+    "correct": false,
+    "explanation": "Instrucțiunile de după `pthread_exit` nu se execută, deci `M` nu apare niciodată."
+   },
+   {
+    "id": "d",
+    "text": "T",
+    "correct": true,
+    "explanation": "Corect. `pthread_exit` termină doar thread-ul lui `main`. Celălalt continuă, iar procesul se încheie după el. `printf(\"M\")` nu se mai execută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0022",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un thread calculează o sumă și o trimite lui `main` prin `pthread_join`:\n\n```c\nvoid *f(void *p) {\n    int s = 0;\n    for (int i = 1; i <= 10; i++) s += i;\n    return &s;\n}\n```\n\n`main` citește uneori altceva decât 55. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prin `pthread_join` se pot primi doar numere întregi, nu și adrese de memorie.",
+    "correct": false,
+    "explanation": "Funcția întoarce tocmai un `void *`, adică o adresă."
+   },
+   {
+    "id": "b",
+    "text": "`pthread_join` poate reveni înainte ca thread-ul să termine bucla de calcul.",
+    "correct": false,
+    "explanation": "`pthread_join` revine numai după terminarea thread-ului, deci suma era deja calculată."
+   },
+   {
+    "id": "c",
+    "text": "Thread-ul și `main` au spații de adrese diferite, deci pointerul nu poate fi folosit.",
+    "correct": false,
+    "explanation": "Spațiul de adrese este comun. Un pointer obținut cu `malloc` în thread ar fi valabil în `main`."
+   },
+   {
+    "id": "d",
+    "text": "`s` se află pe stiva thread-ului, care nu mai este valabilă după terminarea lui.",
+    "correct": true,
+    "explanation": "Corect. Pointerul întors arată spre o variabilă care nu mai există. Rezultatul trebuie pus în memorie alocată cu `malloc` sau dată de apelant."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0023",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student tratează eroarea astfel:\n\n```c\nif (pthread_create(&t, NULL, f, NULL)) {\n    perror(\"pthread_create\");\n    return 1;\n}\n```\n\nCând crearea eșuează, mesajul afișat se poate termina cu `Success`. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul erorii este valoarea întoarsă, iar `errno` poate rămâne neschimbat.",
+    "correct": true,
+    "explanation": "Corect. Funcțiile `pthread_*` întorc direct codul. Corect: păstrezi valoarea întoarsă și o afișezi cu `strerror`."
+   },
+   {
+    "id": "b",
+    "text": "`perror` poate fi folosit doar după funcții care lucrează cu fișiere, nu cu thread-uri.",
+    "correct": false,
+    "explanation": "`perror` descrie valoarea lui `errno`, oricine ar fi setat-o. Problema este că aici nu este setată."
+   },
+   {
+    "id": "c",
+    "text": "Condiția este inversată: `pthread_create` întoarce 0 la eroare și altceva la succes.",
+    "correct": false,
+    "explanation": "Este invers: 0 înseamnă succes, deci ramura se execută într-adevăr la eroare."
+   },
+   {
+    "id": "d",
+    "text": "Eroarea apare în thread-ul nou, iar `perror` rulează în thread-ul lui `main`.",
+    "correct": false,
+    "explanation": "Dacă crearea a eșuat, nu există niciun thread nou. Eroarea aparține apelului din `main`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0024",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce formă trebuie să aibă funcția executată de un thread creat cu `pthread_create`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`int f(int argc, char **argv)`",
+    "correct": false,
+    "explanation": "Aceasta este forma lui `main`. Un thread nu primește argumentele programului, ci un singur pointer."
+   },
+   {
+    "id": "b",
+    "text": "`void *f(void *arg)`",
+    "correct": true,
+    "explanation": "Corect. Primește un singur pointer generic și întoarce un pointer generic, pe care îl poate prelua `pthread_join`."
+   },
+   {
+    "id": "c",
+    "text": "`void f(void *arg)`",
+    "correct": false,
+    "explanation": "Lipsește valoarea întoarsă: `pthread_join` trebuie să poată obține un `void *`."
+   },
+   {
+    "id": "d",
+    "text": "`void *f(void)`",
+    "correct": false,
+    "explanation": "Lipsește parametrul prin care se transmite argumentul dat ca al patrulea parametru al lui `pthread_create`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0025",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Thread-ul `t1` lucrează 5 secunde, iar `t2` o secundă și întoarce un pointer spre rezultatul lui, alocat cu `malloc`. `main` le creează unul după altul, apoi execută:\n\n```c\npthread_join(t1, &r1);\npthread_join(t2, &r2);\n```\n\nCe se întâmplă la al doilea apel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se blochează pentru totdeauna, fiindcă `t2` s-a terminat înainte de apel.",
+    "correct": false,
+    "explanation": "`pthread_join` nu cere ca thread-ul să mai ruleze. Dacă s-a terminat deja, revine imediat."
+   },
+   {
+    "id": "b",
+    "text": "Revine imediat, dar `r2` este `NULL`, fiindcă rezultatul s-a pierdut.",
+    "correct": false,
+    "explanation": "Rezultatul nu se pierde la terminare. Este păstrat tocmai pentru `pthread_join`."
+   },
+   {
+    "id": "c",
+    "text": "Revine imediat și pune în `r2` pointerul întors de `t2`.",
+    "correct": true,
+    "explanation": "Corect. `t2` s-a terminat de mult, dar rezultatul lui se păstrează până când este preluat cu `pthread_join`."
+   },
+   {
+    "id": "d",
+    "text": "Nu se mai execută: primul apel a preluat deja `t2`, care a terminat primul.",
+    "correct": false,
+    "explanation": "Aceasta este confuzia cu `wait`, care ia orice copil. `pthread_join` așteaptă exact thread-ul indicat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0026",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "modele",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În Java, o sarcină trimisă unui executor trebuie să întoarcă un număr, pe care programul principal îl așteaptă și îl afișează. Ce combinație folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "un `Callable`, trimis cu `submit`, apoi `get()` pe obiectul `Future`",
+    "correct": true,
+    "explanation": "Corect. `call()` întoarce o valoare, iar `get()` așteaptă până când ea este disponibilă."
+   },
+   {
+    "id": "b",
+    "text": "un `Runnable`, trimis cu `execute`, apoi `get()` pe obiectul `Runnable`",
+    "correct": false,
+    "explanation": "Metoda `run()` nu întoarce nimic, iar `Runnable` nu are o metodă `get()`."
+   },
+   {
+    "id": "c",
+    "text": "un `Runnable`, trimis cu `execute`, apoi `shutdown()`, care întoarce numărul",
+    "correct": false,
+    "explanation": "`shutdown()` închide pool-ul și nu transmite rezultatele sarcinilor."
+   },
+   {
+    "id": "d",
+    "text": "un `Callable`, pornit cu `start()`, apoi `interrupt()` pentru a prelua valoarea",
+    "correct": false,
+    "explanation": "`start()` aparține clasei `Thread`, iar `interrupt()` cere oprirea unui thread, nu preia rezultate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 31
+   },
+   {
+    "source": "C4",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0027",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Iterațiile unei bucle `for (i = 1; i < n; i++)` vor fi împărțite între thread-uri cu `#pragma omp parallel for`. Vectorii `a`, `b`, `c` nu se suprapun. Pentru care corp de buclă rezultatul rămâne corect fără alte modificări?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`a[i-1] = a[i] * 2;`",
+    "correct": false,
+    "explanation": "Iterația `i` trebuie să citească `a[i]` înainte ca iterația `i+1` să îl rescrie. În paralel, ordinea se pierde."
+   },
+   {
+    "id": "b",
+    "text": "`c[0] = c[0] + a[i];`",
+    "correct": false,
+    "explanation": "Toate iterațiile citesc și scriu `c[0]`, deci se pot pierde adunări."
+   },
+   {
+    "id": "c",
+    "text": "`a[i] = a[i-1] + b[i];`",
+    "correct": false,
+    "explanation": "Iterația `i` are nevoie de rezultatul iterației `i-1`, care poate fi la alt thread și încă necalculat."
+   },
+   {
+    "id": "d",
+    "text": "`c[i] = a[i] + a[i-1];`",
+    "correct": true,
+    "explanation": "Corect. Fiecare iterație scrie doar propriul `c[i]` și citește din `a`, pe care nu îl modifică nimeni."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   },
+   {
+    "source": "C4",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0028",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un server creează câte un thread pentru fiecare cerere. La un val de zeci de mii de cereri simultane rămâne fără memorie. Ce soluție limitează direct numărul de thread-uri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "anularea fiecărui thread cu `pthread_cancel` imediat după ce a fost creat",
+    "correct": false,
+    "explanation": "Cererile nu ar mai fi rezolvate. Anularea nu este un mecanism de limitare."
+   },
+   {
+    "id": "b",
+    "text": "un proces nou pentru fiecare cerere, creat cu `fork`, în locul unui thread",
+    "correct": false,
+    "explanation": "Procesele costă și mai mult decât thread-urile, iar numărul lor ar fi la fel de nelimitat."
+   },
+   {
+    "id": "c",
+    "text": "trecerea la modelul one-to-one, ca fiecare cerere să aibă thread kernel propriu",
+    "correct": false,
+    "explanation": "Tot zeci de mii de thread-uri ar exista, fiecare cu costul lui în kernel."
+   },
+   {
+    "id": "d",
+    "text": "un thread pool de mărime fixă, din care thread-urile iau cererile pe rând",
+    "correct": true,
+    "explanation": "Corect. Numărul de thread-uri este cel mult mărimea pool-ului, iar restul cererilor așteaptă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0029",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un thread pool are 3 thread-uri și primește deodată 8 sarcini independente, fiecare de 2 secunde de calcul. Calculatorul are 4 nuclee libere, iar celelalte costuri sunt neglijabile. După cât timp sunt gata toate?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 secunde",
+    "correct": false,
+    "explanation": "Ar fi nevoie de 8 thread-uri și 8 nuclee. Pool-ul nu creează thread-uri noi."
+   },
+   {
+    "id": "b",
+    "text": "6 secunde",
+    "correct": true,
+    "explanation": "Corect. Rulează cel mult 3 deodată, deci în tranșe de 3, 3 și 2: trei tranșe a câte 2 secunde."
+   },
+   {
+    "id": "c",
+    "text": "4 secunde",
+    "correct": false,
+    "explanation": "Ai folosit numărul de nuclee: 8/4 = 2 tranșe. Pool-ul are doar 3 thread-uri, deci un nucleu rămâne liber."
+   },
+   {
+    "id": "d",
+    "text": "16 secunde",
+    "correct": false,
+    "explanation": "Aceasta este durata cu un singur thread, care execută sarcinile una după alta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 34
+   },
+   {
+    "source": "C4",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0030",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O sarcină fork-join adună un vector: dacă are mai puțin sau exact 1000 de elemente, le adună direct; altfel îl împarte în două jumătăți egale și creează câte o sarcină pentru fiecare. Câte sarcini apar în total pentru 10000 de elemente, cu tot cu cea inițială?",
+  "options": [
+   {
+    "id": "a",
+    "text": "31",
+    "correct": true,
+    "explanation": "Corect. Dimensiunile sunt 10000, 5000, 2500, 1250, 625, deci 1 + 2 + 4 + 8 + 16 = 31 de sarcini."
+   },
+   {
+    "id": "b",
+    "text": "10",
+    "correct": false,
+    "explanation": "Ai împărțit 10000 la 1000. Împărțirea se face însă mereu în două, până când bucata scade sub prag."
+   },
+   {
+    "id": "c",
+    "text": "16",
+    "correct": false,
+    "explanation": "Acestea sunt doar sarcinile care adună direct, cu câte 625 de elemente. Există și 15 care împart."
+   },
+   {
+    "id": "d",
+    "text": "15",
+    "correct": false,
+    "explanation": "Te-ai oprit la 1250 de elemente (sau ai numărat doar sarcinile care împart). 1250 depășește pragul, deci se mai împarte o dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 38
+   },
+   {
+    "source": "C4",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0031",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "O sarcină fork-join corectă ca rezultat rulează la fel de lent ca varianta secvențială, chiar și pe 8 nuclee:\n\n```text\ns1 = fork(jumătatea stângă)\nr1 = join(s1)\ns2 = fork(jumătatea dreaptă)\nr2 = join(s2)\nreturnează r1 + r2\n```\n\nCare este problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește un `join` final, care să aștepte sarcina părinte.",
+    "correct": false,
+    "explanation": "Sarcina părinte este cea care execută codul. Ea este așteptată de cel care a creat-o."
+   },
+   {
+    "id": "b",
+    "text": "Rezultatele trebuie combinate de sarcinile copil, nu de părinte.",
+    "correct": false,
+    "explanation": "Combinarea după `join` este treaba părintelui și durează foarte puțin."
+   },
+   {
+    "id": "c",
+    "text": "A doua jumătate pornește abia după ce s-a terminat prima.",
+    "correct": true,
+    "explanation": "Corect. `join(s1)` blochează înainte de al doilea `fork`. Corect: ambele `fork`, apoi ambele `join`."
+   },
+   {
+    "id": "d",
+    "text": "`fork` copiază tot vectorul, iar copierea anulează orice câștig.",
+    "correct": false,
+    "explanation": "Aici `fork` creează o sarcină în același proces. Datele sunt comune, nu se copiază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 38
+   },
+   {
+    "source": "C4",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0032",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Programul este compilat cu suport OpenMP și folosește 4 thread-uri în fiecare regiune paralelă. De câte ori se afișează în total `x`?\n\n```c\n#pragma omp parallel\n{\n    for (int i = 0; i < 8; i++)\n        printf(\"x\");\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "32",
+    "correct": true,
+    "explanation": "Corect. `parallel` pune fiecare thread să execute tot blocul, deci fiecare parcurge toate cele 8 iterații: 4 × 8."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Atâtea iterații ar reveni fiecărui thread cu `parallel for` (8/4), nu totalul de afișări."
+   },
+   {
+    "id": "c",
+    "text": "8",
+    "correct": false,
+    "explanation": "Așa ar fi cu `#pragma omp parallel for`, care împarte iterațiile între thread-uri."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ai numărat o afișare pentru fiecare thread, dar blocul conține o buclă cu 8 afișări."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 43
+   },
+   {
+    "source": "C4",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0033",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Blocurile A, B și C sunt puse, în această ordine, într-o coadă **concurentă** Grand Central Dispatch. Ce este garantat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pornesc exact în același moment, fiindcă fiecare bloc primește un nucleu propriu.",
+    "correct": false,
+    "explanation": "Blocurile sunt preluate de thread-urile disponibile din pool. Nu există garanția unui nucleu pentru fiecare."
+   },
+   {
+    "id": "b",
+    "text": "Sunt scoase din coadă într-o ordine aleasă de sistem, dar se termină mereu în ordinea A, B, C.",
+    "correct": false,
+    "explanation": "Este invers: ordinea scoaterii este FIFO, iar cea a terminării depinde de durată și de planificare."
+   },
+   {
+    "id": "c",
+    "text": "Sunt scoase din coadă în ordinea A, B, C, dar se pot termina în altă ordine.",
+    "correct": true,
+    "explanation": "Corect. Și coada concurentă este FIFO la scoatere, însă mai multe blocuri pot rula deodată, pe thread-uri diferite din pool."
+   },
+   {
+    "id": "d",
+    "text": "Se termină în ordinea A, B, C, fiindcă B este scos din coadă abia după terminarea lui A.",
+    "correct": false,
+    "explanation": "Aceasta este coada serială, din care blocurile sunt executate unul câte unul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 46
+   },
+   {
+    "source": "C4",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0034",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Mai multe thread-uri ale unei aplicații macOS modifică aceeași listă, iar uneori lista se strică. Fiecare modificare este deja scrisă ca un bloc Grand Central Dispatch. Ce schimbare elimină suprapunerea modificărilor, fără alt mecanism de sincronizare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "blocurile sunt trimise în coada globală cu cea mai mare calitate a serviciului",
+    "correct": false,
+    "explanation": "Clasa serviciului influențează prioritatea, nu excluderea reciprocă. Cozile globale sunt concurente."
+   },
+   {
+    "id": "b",
+    "text": "fiecare thread își creează propria coadă serială și trimite acolo blocurile lui",
+    "correct": false,
+    "explanation": "Blocurile din aceeași coadă nu se suprapun, dar cele din cozi diferite pot rula simultan."
+   },
+   {
+    "id": "c",
+    "text": "toate blocurile care modifică lista sunt trimise în aceeași coadă concurentă",
+    "correct": false,
+    "explanation": "Ordinea scoaterii este FIFO, dar pot fi scoase mai multe blocuri deodată, deci modificările se pot suprapune."
+   },
+   {
+    "id": "d",
+    "text": "toate blocurile care modifică lista sunt trimise în aceeași coadă serială",
+    "correct": true,
+    "explanation": "Corect. Dintr-o coadă serială blocurile se execută unul câte unul, deci două modificări nu se suprapun."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0035",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce rămâne în sarcina programatorului când folosește implicit threading?",
+  "options": [
+   {
+    "id": "a",
+    "text": "să identifice sarcinile care se pot executa în paralel",
+    "correct": true,
+    "explanation": "Corect. Crearea și gestionarea thread-urilor trec la compilator și la bibliotecă, dar ele nu ghicesc ce poate rula în paralel."
+   },
+   {
+    "id": "b",
+    "text": "să asocieze fiecare thread utilizator cu un thread kernel",
+    "correct": false,
+    "explanation": "Asocierea este treaba bibliotecii și a sistemului de operare în orice variantă."
+   },
+   {
+    "id": "c",
+    "text": "să aleagă nucleul pe care rulează fiecare thread din pool",
+    "correct": false,
+    "explanation": "Repartizarea pe nuclee este făcută de planificator, iar sarcinile sunt distribuite de bibliotecă."
+   },
+   {
+    "id": "d",
+    "text": "să creeze thread-urile și să le aștepte cu `pthread_join`",
+    "correct": false,
+    "explanation": "Aceasta este varianta explicită. La cea implicită, thread-urile sunt create de compilator și de bibliotecă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0036",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "implicit",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În Java, sarcinile trimise unui pool trebuie să se execute una câte una, în ordinea trimiterii, pe un thread care se refolosește. Ce alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`newSingleThreadExecutor()`",
+    "correct": true,
+    "explanation": "Corect. Pool-ul are un singur thread, deci două sarcini nu se pot suprapune."
+   },
+   {
+    "id": "b",
+    "text": "`newFixedThreadPool(4)`",
+    "correct": false,
+    "explanation": "Pot rula patru sarcini deodată, deci execuția una câte una nu este garantată."
+   },
+   {
+    "id": "c",
+    "text": "`new ForkJoinPool()`",
+    "correct": false,
+    "explanation": "Este făcut pentru sarcini care se împart și rulează în paralel, pe mai multe thread-uri."
+   },
+   {
+    "id": "d",
+    "text": "`newCachedThreadPool()`",
+    "correct": false,
+    "explanation": "Creează thread-uri după nevoie, deci sarcinile trimise repede una după alta se pot suprapune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0037",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un proces oprit temporar cu Ctrl-Z trebuie să își reia execuția. Ce faci din alt proces, care are dreptul să îi trimită semnale?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`kill(pid, SIGCONT)`",
+    "correct": true,
+    "explanation": "Corect. `kill` trimite orice semnal, iar `SIGCONT` reia un proces oprit."
+   },
+   {
+    "id": "b",
+    "text": "`waitpid(pid, NULL, 0)`",
+    "correct": false,
+    "explanation": "Așteaptă terminarea unui copil și nu trimite niciun semnal."
+   },
+   {
+    "id": "c",
+    "text": "`raise(SIGCONT)`",
+    "correct": false,
+    "explanation": "`raise` trimite semnalul chiar procesului care face apelul, nu celui oprit."
+   },
+   {
+    "id": "d",
+    "text": "Nu se poate: `kill` termină mereu procesul țintă.",
+    "correct": false,
+    "explanation": "Numele induce în eroare. Efectul depinde de semnalul trimis, iar `SIGCONT` nu termină procesul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 1
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0038",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`sigaction` întoarce 0 la succes și -1 la eroare. Ce afișează programul pe Linux?\n\n```c\nvoid h(int s) { }\nint main(void) {\n    struct sigaction sa = { 0 };\n    sa.sa_handler = h;\n    printf(\"%d \", sigaction(SIGTERM, &sa, NULL));\n    printf(\"%d\\n\", sigaction(SIGKILL, &sa, NULL));\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0 -1",
+    "correct": true,
+    "explanation": "Corect. Acțiunea pentru `SIGTERM` se poate schimba, dar cea pentru `SIGKILL` (și `SIGSTOP`) rămâne mereu cea implicită."
+   },
+   {
+    "id": "b",
+    "text": "0 0",
+    "correct": false,
+    "explanation": "Ar însemna că `SIGKILL` poate fi tratat. Apelul eșuează, ca un proces să poată fi oricând oprit."
+   },
+   {
+    "id": "c",
+    "text": "-1 0",
+    "correct": false,
+    "explanation": "Ai inversat semnalele: `SIGKILL` este cel care nu poate fi tratat."
+   },
+   {
+    "id": "d",
+    "text": "-1 -1",
+    "correct": false,
+    "explanation": "Ambele semnale termină implicit procesul, dar pentru `SIGTERM` este permis un handler propriu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0039",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează programul pe Linux?\n\n```c\nvolatile sig_atomic_t a = 0, b = 0;\nvoid h(int s) { if (s == SIGUSR1) a++; else b++; }\nint main(void) {\n    struct sigaction sa = { 0 };\n    sigset_t m;\n    sa.sa_handler = h;\n    sigaction(SIGUSR1, &sa, NULL);\n    sigaction(SIGUSR2, &sa, NULL);\n    sigemptyset(&m); sigaddset(&m, SIGUSR1); sigaddset(&m, SIGUSR2);\n    sigprocmask(SIG_BLOCK, &m, NULL);    /* livrarea lor se amână */\n    raise(SIGUSR1); raise(SIGUSR1); raise(SIGUSR1);\n    raise(SIGUSR2); raise(SIGUSR2);\n    sigprocmask(SIG_UNBLOCK, &m, NULL);  /* se livrează acum */\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 0",
+    "correct": false,
+    "explanation": "Contopirea se face pe tip. `SIGUSR2` este alt semnal și se păstrează separat."
+   },
+   {
+    "id": "b",
+    "text": "1 1",
+    "correct": true,
+    "explanation": "Corect. Pentru fiecare tip de semnal în așteptare se păstrează o singură instanță, deci handler-ul rulează o dată pentru `SIGUSR1` și o dată pentru `SIGUSR2`."
+   },
+   {
+    "id": "c",
+    "text": "3 2",
+    "correct": false,
+    "explanation": "Ai presupus că semnalele se numără. Cele identice, sosite înainte de tratare, se contopesc."
+   },
+   {
+    "id": "d",
+    "text": "0 0",
+    "correct": false,
+    "explanation": "Blocarea amână livrarea, nu aruncă semnalele. Ele sunt tratate la deblocare, înainte de `printf`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0040",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un server cu un singur thread are 3 copii. Doi se termină acum, al treilea mai lucrează o oră. Handler-ul de `SIGCHLD` este:\n\n```c\nvoid h(int s) {\n    while (waitpid(-1, NULL, 0) > 0) ;\n}\n```\n\nCe se întâmplă cu fluxul principal al serverului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Stă întrerupt aproximativ o oră, până se termină și al treilea copil.",
+    "correct": true,
+    "explanation": "Corect. După ce eliberează copiii terminați, `waitpid` fără `WNOHANG` se blochează chiar în handler, cât timp mai există un copil."
+   },
+   {
+    "id": "b",
+    "text": "Continuă imediat, dar cei doi copii terminați rămân zombie.",
+    "correct": false,
+    "explanation": "Bucla îi eliberează pe amândoi. Problema este al treilea apel, care nu mai revine."
+   },
+   {
+    "id": "c",
+    "text": "Continuă imediat, fiindcă `waitpid` întoarce 0 când copilul rămas încă rulează.",
+    "correct": false,
+    "explanation": "Valoarea 0 apare numai cu `WNOHANG`. Cu opțiunea 0, apelul așteaptă."
+   },
+   {
+    "id": "d",
+    "text": "Se termină cu eroare, fiindcă `waitpid` nu poate fi apelat dintr-un handler.",
+    "correct": false,
+    "explanation": "`waitpid` este permis într-un handler. Greșeala este că apelul se poate bloca."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 4
+   },
+   {
+    "source": "L5",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0041",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`fork` și `kill` reușesc. Ce afișează părintele?\n\n```c\nint main(void) {\n    pid_t p = fork();\n    if (p == 0) { pause(); exit(0); }      /* copilul așteaptă un semnal */\n    printf(\"%d \", waitpid(p, NULL, WNOHANG));\n    kill(p, SIGKILL);\n    printf(\"%d \", waitpid(p, NULL, 0) == p);\n    printf(\"%d\\n\", waitpid(p, NULL, WNOHANG));\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0 1 -1",
+    "correct": true,
+    "explanation": "Corect. Copilul rulează, deci primul apel întoarce 0. Al doilea îl așteaptă și îl eliberează. La al treilea nu mai există copilul, deci eroare."
+   },
+   {
+    "id": "b",
+    "text": "0 1 0",
+    "correct": false,
+    "explanation": "După ce a fost eliberat, copilul nu mai există pentru părinte, deci ultimul apel dă eroare, nu 0."
+   },
+   {
+    "id": "c",
+    "text": "-1 1 0",
+    "correct": false,
+    "explanation": "Ai inversat semnificațiile: 0 înseamnă „există, dar nu s-a terminat”, iar -1 înseamnă eroare, de exemplu niciun astfel de copil."
+   },
+   {
+    "id": "d",
+    "text": "0 0 -1",
+    "correct": false,
+    "explanation": "Al doilea apel nu are `WNOHANG`: așteaptă terminarea și întoarce pid-ul copilului, deci comparația dă 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0042",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\nvolatile sig_atomic_t n = 0;\nvoid h(int s) { n++; }\nint main(void) {\n    struct sigaction sa = { 0 };\n    sa.sa_handler = h;\n    sigaction(SIGUSR1, &sa, NULL);\n    if (fork() == 0) {\n        raise(SIGUSR1);\n        printf(\"%d \", n);\n        exit(0);\n    }\n    wait(NULL);\n    printf(\"%d\\n\", n);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 0",
+    "correct": true,
+    "explanation": "Corect. Copilul moștenește handler-ul, dar are propria copie a lui `n`. Părintele nu a primit `SIGUSR1`, deci al lui rămâne 0."
+   },
+   {
+    "id": "b",
+    "text": "Copilul este terminat de semnal și se afișează doar 0.",
+    "correct": false,
+    "explanation": "Așa ar fi dacă acțiunile s-ar reseta la `fork`. Ele se moștenesc, deci copilul are handler-ul."
+   },
+   {
+    "id": "c",
+    "text": "0 1",
+    "correct": false,
+    "explanation": "`raise` trimite semnalul procesului care îl apelează, adică aici copilului, nu părintelui."
+   },
+   {
+    "id": "d",
+    "text": "1 1",
+    "correct": false,
+    "explanation": "Handler-ul este moștenit, dar memoria nu este comună: incrementarea din copil nu se vede în părinte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0043",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile `sigaction` și `write` reușesc. Ce scrie acest fragment din `main`?\n\n```c\n    struct sigaction sa = { 0 };\n    sa.sa_handler = SIG_IGN;\n    sigaction(SIGINT, &sa, NULL);\n    raise(SIGINT);\n    write(1, \"A\", 1);\n    sa.sa_handler = SIG_DFL;\n    sigaction(SIGINT, &sa, NULL);\n    write(1, \"B\", 1);\n    raise(SIGINT);\n    write(1, \"C\", 1);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "AB",
+    "correct": true,
+    "explanation": "Corect. Primul `SIGINT` este ignorat. După revenirea la acțiunea implicită, al doilea termină procesul înainte de `C`."
+   },
+   {
+    "id": "b",
+    "text": "nimic",
+    "correct": false,
+    "explanation": "Primul `raise` găsește semnalul deja ignorat, deci programul continuă."
+   },
+   {
+    "id": "c",
+    "text": "ABC",
+    "correct": false,
+    "explanation": "Ar fi așa dacă `SIGINT` ar rămâne ignorat. `SIG_DFL` readuce acțiunea implicită, adică terminarea."
+   },
+   {
+    "id": "d",
+    "text": "A",
+    "correct": false,
+    "explanation": "Schimbarea acțiunii nu livrează din nou primul semnal: a fost ignorat, nu amânat. Procesul ajunge și la `B`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 2
+   },
+   {
+    "source": "L5",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0044",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\nvoid h(int s) { write(1, \"H\", 1); }\nvoid *f(void *p) {\n    struct sigaction sa = { 0 };\n    sa.sa_handler = h;\n    sigaction(SIGUSR1, &sa, NULL);\n    return NULL;\n}\nint main(void) {\n    pthread_t t;\n    pthread_create(&t, NULL, f, NULL);\n    pthread_join(t, NULL);\n    raise(SIGUSR1);\n    write(1, \"M\", 1);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "M",
+    "correct": false,
+    "explanation": "Semnalul nu este ignorat: a fost înregistrat un handler, iar el rămâne valabil după terminarea thread-ului."
+   },
+   {
+    "id": "b",
+    "text": "HM",
+    "correct": true,
+    "explanation": "Corect. Acțiunea unui semnal este un atribut al procesului. Handler-ul pus de un thread este valabil și pentru `main`."
+   },
+   {
+    "id": "c",
+    "text": "nimic, fiindcă semnalul termină procesul",
+    "correct": false,
+    "explanation": "Ar fi așa dacă handler-ul ar aparține doar thread-ului care l-a înregistrat, iar `main` ar avea acțiunea implicită."
+   },
+   {
+    "id": "d",
+    "text": "HHM",
+    "correct": false,
+    "explanation": "Handler-ul nu rulează câte o dată în fiecare thread. Un `raise` înseamnă o singură tratare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0045",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Într-un proces cu un singur thread, ce apel are același efect ca `raise(sig)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`kill(getppid(), sig)`",
+    "correct": false,
+    "explanation": "`getppid()` dă pid-ul părintelui, deci semnalul ar ajunge la el."
+   },
+   {
+    "id": "b",
+    "text": "`kill(getpid(), sig)`",
+    "correct": true,
+    "explanation": "Corect. `raise` trimite semnalul propriului proces, iar `getpid()` este chiar pid-ul lui."
+   },
+   {
+    "id": "c",
+    "text": "`kill(sig, getpid())`",
+    "correct": false,
+    "explanation": "Argumentele sunt inversate: primul este pid-ul țintă, al doilea semnalul."
+   },
+   {
+    "id": "d",
+    "text": "`kill(1, sig)`",
+    "correct": false,
+    "explanation": "1 este pid-ul primului proces din sistem, nu al celui care face apelul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0046",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "multiple",
+  "prompt": "Un proces rulează o buclă infinită și are pentru `SIGINT` un handler care doar scrie un mesaj. Pentru celelalte semnale are acțiunile implicite. Selectează toate acțiunile care îl termină.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`kill -TERM pid`",
+    "correct": true,
+    "explanation": "Corect. Acțiunea implicită a lui `SIGTERM` este terminarea, iar programul nu a schimbat-o."
+   },
+   {
+    "id": "b",
+    "text": "Ctrl-C în terminalul lui",
+    "correct": false,
+    "explanation": "Trimite `SIGINT`: handler-ul scrie mesajul, apoi bucla continuă."
+   },
+   {
+    "id": "c",
+    "text": "`kill -KILL pid`",
+    "correct": true,
+    "explanation": "Corect. `SIGKILL` termină procesul și nu poate fi tratat sau ignorat."
+   },
+   {
+    "id": "d",
+    "text": "Ctrl-Z în terminalul lui",
+    "correct": false,
+    "explanation": "Procesul este doar oprit temporar. Există în continuare și poate fi reluat cu `SIGCONT`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   },
+   {
+    "source": "L5",
+    "page": 4
+   },
+   {
+    "source": "L5",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0047",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "semnale",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un părinte trimite `SIGUSR1` unui copil care rulează o buclă infinită și nu a schimbat acțiunea niciunui semnal; nici părintele nu a făcut-o înainte de `fork`. Ce se întâmplă cu copilul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu se întâmplă nimic, fiindcă `SIGUSR1` nu are nicio semnificație predefinită.",
+    "correct": false,
+    "explanation": "Lipsa unei semnificații nu înseamnă că este ignorat. Implicit este ignorat, de exemplu, `SIGCHLD`."
+   },
+   {
+    "id": "b",
+    "text": "Semnalul rămâne în așteptare până când copilul înregistrează un handler.",
+    "correct": false,
+    "explanation": "Un semnal rămâne în așteptare dacă este blocat, nu dacă îi lipsește handler-ul. Fără handler se aplică acțiunea implicită."
+   },
+   {
+    "id": "c",
+    "text": "Este oprit temporar, până când primește de la părinte un `SIGCONT`.",
+    "correct": false,
+    "explanation": "Acesta este efectul lui `SIGSTOP` sau `SIGTSTP`."
+   },
+   {
+    "id": "d",
+    "text": "Este terminat, fiindcă aceasta este acțiunea implicită pentru `SIGUSR1`.",
+    "correct": true,
+    "explanation": "Corect. Semnalul nu are o semnificație predefinită, dar are o acțiune implicită: terminarea. Copilul trebuie să pună întâi un handler."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 1
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0048",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\nvoid *f(void *p) {\n    execlp(\"echo\", \"echo\", \"X\", NULL);\n    return NULL;\n}\nint main(void) {\n    pthread_t t;\n    pthread_create(&t, NULL, f, NULL);\n    pthread_join(t, NULL);\n    printf(\"M\\n\");\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "doar X",
+    "correct": true,
+    "explanation": "Corect. `exec` înlocuiește întregul proces, cu toate thread-urile, deci `main` nu mai ajunge la `printf`."
+   },
+   {
+    "id": "b",
+    "text": "X și M, în orice ordine",
+    "correct": false,
+    "explanation": "`main` nu poate trece de `pthread_join` înainte de `exec`, iar după `exec` programul vechi nu mai există."
+   },
+   {
+    "id": "c",
+    "text": "X, apoi M",
+    "correct": false,
+    "explanation": "Ar însemna că `exec` înlocuiește doar thread-ul care l-a apelat, iar `main` continuă."
+   },
+   {
+    "id": "d",
+    "text": "doar M",
+    "correct": false,
+    "explanation": "`exec` este permis din orice thread, iar enunțul spune că reușește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0049",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un sistem UNIX are două versiuni de `fork`: una copiază toate thread-urile, cealaltă doar thread-ul care face apelul. Când este potrivită a doua?",
+  "options": [
+   {
+    "id": "a",
+    "text": "când copilul continuă lucrul tuturor thread-urilor părintelui",
+    "correct": false,
+    "explanation": "Atunci copilul are nevoie de toate, deci se potrivește versiunea care le copiază."
+   },
+   {
+    "id": "b",
+    "text": "când thread-urile părintelui trebuie oprite după `fork`",
+    "correct": false,
+    "explanation": "`fork` nu oprește thread-urile părintelui în nicio versiune. Diferența este doar în copil."
+   },
+   {
+    "id": "c",
+    "text": "când părintele și copilul trebuie să aibă variabile globale comune",
+    "correct": false,
+    "explanation": "După `fork`, memoria este separată în ambele versiuni."
+   },
+   {
+    "id": "d",
+    "text": "când copilul apelează imediat `exec`",
+    "correct": true,
+    "explanation": "Corect. `exec` înlocuiește oricum tot procesul, deci copierea celorlalte thread-uri ar fi inutilă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0050",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tipul anulării este cel implicit (deferred), iar toate apelurile reușesc. Ce afișează programul?\n\n```c\natomic_int gata = 0;\nvoid *f(void *p) {\n    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL);\n    while (!gata) ;\n    printf(\"A\");\n    pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);\n    pthread_testcancel();\n    printf(\"B\");\n    return NULL;\n}\nint main(void) {\n    pthread_t t;\n    pthread_create(&t, NULL, f, NULL);\n    pthread_cancel(t);\n    gata = 1;\n    pthread_join(t, NULL);\n    printf(\"J\\n\");\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "J",
+    "correct": false,
+    "explanation": "Cât timp anularea este dezactivată, cererea nu are efect, deci thread-ul ajunge la `A`."
+   },
+   {
+    "id": "b",
+    "text": "AJ",
+    "correct": true,
+    "explanation": "Corect. Cererea sosește înainte ca thread-ul să reactiveze anularea și rămâne în așteptare. Este îndeplinită la `pthread_testcancel()`, după `A` și înainte de `B`."
+   },
+   {
+    "id": "c",
+    "text": "A, apoi programul se blochează în `pthread_join`",
+    "correct": false,
+    "explanation": "Un thread anulat este terminat, deci `pthread_join` revine normal."
+   },
+   {
+    "id": "d",
+    "text": "ABJ",
+    "correct": false,
+    "explanation": "Cererea nu se pierde când anularea este dezactivată: așteaptă până la reactivare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 54
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0051",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un thread cu anulare amânată alocă un buffer cu `malloc` și poate fi anulat înainte să ajungă la `free`. Cum te asiguri că bufferul este eliberat și în acest caz?",
+  "options": [
+   {
+    "id": "a",
+    "text": "înregistrezi un cleanup handler care apelează `free`",
+    "correct": true,
+    "explanation": "Corect. Când anularea are loc, la un punct de anulare, se execută cleanup handler-ul thread-ului."
+   },
+   {
+    "id": "b",
+    "text": "apelezi `pthread_join`, care eliberează și memoria alocată de thread",
+    "correct": false,
+    "explanation": "`pthread_join` eliberează resursele thread-ului, dar nu și memoria cerută cu `malloc`."
+   },
+   {
+    "id": "c",
+    "text": "pui `free` imediat după `pthread_testcancel()` în codul thread-ului",
+    "correct": false,
+    "explanation": "Dacă există o cerere în așteptare, thread-ul se oprește chiar în `pthread_testcancel()` și nu mai ajunge la `free`."
+   },
+   {
+    "id": "d",
+    "text": "nu faci nimic, fiindcă memoria dispare odată cu stiva thread-ului",
+    "correct": false,
+    "explanation": "Memoria din `malloc` este în heap, comun procesului. Rămâne ocupată după terminarea thread-ului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 54
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0052",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un thread actualizează o listă înlănțuită folosită și de alte thread-uri și trebuie să poată fi anulat. De ce este preferată anularea amânată celei asincrone?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu mai este nevoie de `pthread_join` după trimiterea cererii de anulare.",
+    "correct": false,
+    "explanation": "Thread-ul anulat trebuie așteptat în ambele cazuri."
+   },
+   {
+    "id": "b",
+    "text": "Modificările făcute deja în listă sunt anulate automat la oprirea thread-ului.",
+    "correct": false,
+    "explanation": "Anularea oprește execuția, nu desface scrierile în memorie."
+   },
+   {
+    "id": "c",
+    "text": "Este mai rapidă, fiindcă thread-ul se oprește chiar în momentul cererii.",
+    "correct": false,
+    "explanation": "Aceasta descrie anularea asincronă. Cea amânată poate întârzia până la un punct de anulare."
+   },
+   {
+    "id": "d",
+    "text": "Thread-ul se oprește doar în puncte alese, când lista este într-o stare corectă.",
+    "correct": true,
+    "explanation": "Corect. Anularea asincronă îl poate opri imediat, cu legăturile pe jumătate modificate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 53
+   },
+   {
+    "source": "C4",
+    "page": 54
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c06-0053",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\nstatic _Thread_local int t = 0;     /* thread-local storage */\nstatic int s = 0;\nvoid f(void) { t++; s++; }\nvoid *lucru(void *p) { f(); f(); f(); return NULL; }\nint main(void) {\n    pthread_t thr;\n    pthread_create(&thr, NULL, lucru, NULL);\n    pthread_join(thr, NULL);\n    f(); f();\n    printf(\"%d %d\\n\", t, s);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 5",
+    "correct": false,
+    "explanation": "Ai tratat `t` ca pe o variabilă locală, care pornește de la 0 la fiecare apel. Datele TLS se păstrează între apeluri."
+   },
+   {
+    "id": "b",
+    "text": "2 2",
+    "correct": false,
+    "explanation": "`s` este `static`, dar nu thread-local: incrementările celuilalt thread se văd și în `main`."
+   },
+   {
+    "id": "c",
+    "text": "5 5",
+    "correct": false,
+    "explanation": "Ai tratat `t` ca pe o variabilă `static` obișnuită. Fiecare thread are însă propria copie."
+   },
+   {
+    "id": "d",
+    "text": "2 5",
+    "correct": true,
+    "explanation": "Corect. `main` are propriul `t`, incrementat de două ori. `s` este comună, deci adună toate cele 5 apeluri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 56
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0054",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un thread pool are un singur thread. Fiecare sarcină folosește un contor aflat în thread-local storage, inițializat cu 0 la declarare: îl crește cu 1 și îl afișează. Se trimit două sarcini, care se execută una după alta. Ce se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, apoi 1",
+    "correct": false,
+    "explanation": "Ai presupus afișarea înaintea incrementării. Enunțul cere întâi creșterea, apoi afișarea."
+   },
+   {
+    "id": "b",
+    "text": "1, apoi 2",
+    "correct": true,
+    "explanation": "Corect. TLS aparține thread-ului, nu sarcinii. Thread-ul din pool este refolosit, deci a doua sarcină găsește valoarea lăsată de prima."
+   },
+   {
+    "id": "c",
+    "text": "0, apoi 0",
+    "correct": false,
+    "explanation": "Contorul este crescut înainte de afișare, deci prima valoare este cel puțin 1."
+   },
+   {
+    "id": "d",
+    "text": "1, apoi 1",
+    "correct": false,
+    "explanation": "Ar fi așa dacă fiecare sarcină ar rula într-un thread nou sau dacă ar folosi o variabilă locală."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 56
+   },
+   {
+    "source": "C4",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c06-0055",
+  "subject": "so",
+  "chapter": "06",
+  "topic": "probleme",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În Java, un thread `worker` execută o buclă infinită care doar calculează. Alt thread apelează `worker.interrupt()`, dar bucla continuă. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`interrupt()` oprește thread-ul abia după ce este apelat și `worker.join()`.",
+    "correct": false,
+    "explanation": "`join()` doar așteaptă. Apelat aici, ar aștepta la nesfârșit."
+   },
+   {
+    "id": "b",
+    "text": "`interrupt()` întrerupe bucla, dar planificatorul pornește thread-ul de la început.",
+    "correct": false,
+    "explanation": "Planificatorul nu repornește thread-uri, iar bucla nu a fost întreruptă deloc."
+   },
+   {
+    "id": "c",
+    "text": "`interrupt()` doar marchează cererea, iar bucla nu verifică `isInterrupted()`.",
+    "correct": true,
+    "explanation": "Corect. Este anulare amânată: thread-ul trebuie să verifice singur starea și să iasă din buclă."
+   },
+   {
+    "id": "d",
+    "text": "`interrupt()` are efect doar dacă este apelat chiar din thread-ul `worker`.",
+    "correct": false,
+    "explanation": "Este făcut tocmai ca alt thread să ceară oprirea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 55
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

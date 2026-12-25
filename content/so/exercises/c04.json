@@ -1,0 +1,1140 @@
+[
+ {
+  "id": "so-l6-shmcollatz",
+  "group": "l6",
+  "chapter": "04",
+  "title": "shmcollatz: rezultate prin memorie partajată",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Testează ipoteza Collatz ($n \\mapsto n/2$ pentru $n$ par, $3n + 1$ pentru $n$ impar, până la 1) pentru mai multe numere, folosind memorie partajată:\n- părintele creează obiectul cu `shm_open(3)` și `ftruncate(2)`, apoi câte un copil pentru fiecare număr;\n- fiecare copil mapează **doar zona lui**, cu un deplasament în `mmap(2)`, și scrie acolo șirul;\n- părintele așteaptă toți copiii, apoi afișează rezultatele din memoria partajată;\n- resursele se eliberează cu `munmap(2)` și `shm_unlink(3)`.\n\n```bash\n$ ./shmcollatz 9 16 25 36\nStarting parent 75383\nDone Parent 75383 Me 59702\nDone Parent 75383 Me 3281\nDone Parent 75383 Me 33946\nDone Parent 75383 Me 85263\n9: 9 28 14 7 22 11 34 17 52 26 13 40 20 10 5 16 8 4 2 1.\n16: 16 8 4 2 1.\n...\nDone Parent 96028 Me 75383\n```",
+  "concepts": [
+   "04",
+   "03"
+  ],
+  "hints": [
+   "Ce condiție trebuie să îndeplinească offset-ul din `mmap`? De aici rezultă dimensiunea unei zone.",
+   "Copilul `i` folosește offset-ul `i * zona`, cu `zona` multiplu de `getpagesize()`.",
+   "Folosește `snprintf`, care nu scrie peste limita dată."
+  ],
+  "approach": "Împarți obiectul în zone egale, câte una de copil; părintele le citește după `wait`.",
+  "steps": [
+   {
+    "text": "Alege `zona = 4 * getpagesize()` și `total = zona * numar_copii`.",
+    "why": "Offset-ul fiecărui copil este astfel multiplu de pagină."
+   },
+   {
+    "text": "`shm_open`, apoi `ftruncate(fd, total)`, înainte de `fork`.",
+    "why": "Copiii moștenesc descriptorul, iar obiectul are deja dimensiunea finală."
+   },
+   {
+    "text": "Copilul: `mmap(NULL, zona, ..., fd, i * zona)`, scrie șirul, `munmap`, iese.",
+    "why": "Fiecare are zona lui, deci nu este nevoie de sincronizare între copii."
+   },
+   {
+    "text": "Părintele: `wait` pentru toți, apoi `mmap` pe tot obiectul, cu `PROT_READ`.",
+    "why": "După `wait`, șirurile sunt scrise complet."
+   },
+   {
+    "text": "`munmap`, `close`, `shm_unlink`.",
+    "why": "Fără `shm_unlink`, obiectul rămâne în sistem după terminarea programului."
+   }
+  ],
+  "code": {
+   "file": "l6-shmcollatz.c",
+   "region": "solutie"
+  },
+  "result": "Întâi liniile `Done` ale copiilor, apoi șirurile **în ordinea argumentelor**, apoi linia părintelui.",
+  "check": "Spre deosebire de `ncollatz`, ordinea șirurilor nu mai variază, pentru că le afișează părintele. După rulare, în `/dev/shm` nu rămâne niciun obiect.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l6-offset",
+  "group": "l6",
+  "chapter": "04",
+  "title": "mmap: offset 500 și lungime 100",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Laboratorul dă exemplul `mmap(0, 100, PROT_WRITE, MAP_SHARED, shm_fd, 500)` și avertizează că „dimensiunea trebuie să fie multiplu al dimensiunii paginii”.\n\n1. Reușește apelul?\n2. Care dintre `len` și `offset` trebuie să fie multiplu de pagină?\n3. Cum ajungi totuși la octeții 500–599?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Memoria se mapează pagină cu pagină.",
+   "Verifică `errno` după eșec."
+  ],
+  "approach": "Încerci mai multe combinații de lungime și offset.",
+  "steps": [
+   {
+    "text": "Offset 500, lungime 100: eșuează cu `EINVAL`.",
+    "why": "O pagină virtuală trebuie să corespundă unei pagini întregi din obiect, deci maparea începe la o limită de pagină."
+   },
+   {
+    "text": "Offset 0 sau o pagină, lungime 100: reușește.",
+    "why": "Lungimea se rotunjește în sus de către sistem."
+   },
+   {
+    "text": "Mapează 600 de octeți de la offset 0 și folosește `baza + 500`.",
+    "why": "Deplasarea în interiorul paginii se face din pointer."
+   },
+   {
+    "text": "`munmap(baza, 600)`.",
+    "why": "Se dă adresa întoarsă de `mmap`, nu adresa deplasată."
+   }
+  ],
+  "code": {
+   "file": "l6-offset.c",
+   "region": "solutie"
+  },
+  "result": "1. Nu, `EINVAL`. 2. `offset`. 3. Mapezi de la începutul paginii și aduni 500 la pointer.",
+  "check": "Programul afișează `Invalid argument` pentru offset 500 și `ok` pentru celelalte două.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l6-eliberare",
+  "group": "l6",
+  "chapter": "04",
+  "title": "munmap și shm_unlink: ce se eliberează și când",
+  "source": {
+   "source": "L6",
+   "page": 4
+  },
+  "statement": "A doua sarcină cere eliberarea resurselor cu `shm_unlink(3)` și `munmap(2)`.\n\n1. Dacă apelezi `shm_unlink` cât timp memoria este mapată, mai poți folosi pointerul?\n2. Ce întoarce un nou `shm_open` cu același nume, fără `O_CREAT`?\n3. Ce se întâmplă dacă uiți `shm_unlink`? Dar `munmap`?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "`shm_unlink` seamănă cu ștergerea unui fișier încă deschis.",
+   "Ce se eliberează automat la terminarea unui proces?"
+  ],
+  "approach": "Ștergi numele devreme și verifici ce mai funcționează.",
+  "steps": [
+   {
+    "text": "Creează, dimensionează, mapează, apoi `shm_unlink`.",
+    "why": "Se șterge doar numele."
+   },
+   {
+    "text": "`shm_open` cu același nume eșuează cu `ENOENT`.",
+    "why": "Numele nu mai există."
+   },
+   {
+    "text": "Un copil scrie prin mapare, părintele citește.",
+    "why": "Obiectul există cât timp cineva îl are mapat sau deschis."
+   },
+   {
+    "text": "`munmap`: acum memoria se eliberează.",
+    "why": "A dispărut ultima referință."
+   }
+  ],
+  "code": {
+   "file": "l6-eliberare.c",
+   "region": "solutie"
+  },
+  "result": "1. Da. 2. Eroare `ENOENT`. 3. Fără `shm_unlink`, obiectul rămâne până la repornirea sistemului sau până îl șterge cineva. Fără `munmap`, maparea se desface oricum la terminarea procesului.",
+  "check": "Programul afișează textul scris de copil și după ștergerea numelui.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l7-mesaj",
+  "group": "l7",
+  "chapter": "04",
+  "title": "Pipe anonim: mesaj de la părinte la copil",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Părintele trimite copilului mesajul „Hello from parent” printr-un pipe, iar copilul îl afișează.\n\nÎn plus față de exemplul din laborator: tratează toate erorile, citește corect chiar dacă datele vin în bucăți și așteaptă copilul. De ce trebuie închis `fd[1]` în copil?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "`fd[0]` este pentru citire, `fd[1]` pentru scriere.",
+   "`read` întoarce 0 când nu mai există niciun capăt de scriere deschis."
+  ],
+  "approach": "Un singur sens: părintele păstrează `fd[1]`, copilul păstrează `fd[0]`.",
+  "steps": [
+   {
+    "text": "`pipe`, apoi `fork`.",
+    "why": "Copilul moștenește descriptorii numai dacă pipe-ul există deja."
+   },
+   {
+    "text": "Fiecare proces închide capătul nefolosit.",
+    "why": "Dacă un capăt de scriere rămâne deschis, cititorul nu află că s-au terminat datele."
+   },
+   {
+    "text": "Copilul citește în buclă până când `read` întoarce 0.",
+    "why": "Un singur `read` poate întoarce doar o parte."
+   },
+   {
+    "text": "Copilul adaugă `\\0` și afișează.",
+    "why": "Prin pipe trec octeți; terminatorul nu a fost trimis."
+   },
+   {
+    "text": "Părintele închide `fd[1]`, apoi `wait`.",
+    "why": "În ordinea inversă, copilul ar aștepta sfârșitul datelor și părintele ar aștepta copilul: blocaj."
+   }
+  ],
+  "code": {
+   "file": "l7-mesaj.c",
+   "region": "solutie"
+  },
+  "result": "`Child received: Hello from parent`",
+  "check": "Programul se termină de fiecare dată. Dacă scoți `close(fd[1])` din copil, rămâne blocat.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l7-redirectare",
+  "group": "l7",
+  "chapter": "04",
+  "title": "dup2: ieșirea părintelui devine intrarea copilului",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Părintele afișează „Salut” cu `printf`, iar copilul îl citește cu `scanf`. Leagă-le printr-un pipe și `dup2`, fără să modifici aceste apeluri.\n\nCe riscuri are varianta din laborator, cu `scanf(\"%s\", buf)` și fără `wait`?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "`dup2(vechi, nou)`: care este ordinea argumentelor?",
+   "`printf` scrie într-un buffer. Când ajunge textul în pipe?"
+  ],
+  "approach": "Înlocuiești descriptorul 1 în părinte și descriptorul 0 în copil.",
+  "steps": [
+   {
+    "text": "Copil: `dup2(fd[0], STDIN_FILENO)`, apoi închide `fd[0]` și `fd[1]`.",
+    "why": "`scanf` citește mereu de la descriptorul 0."
+   },
+   {
+    "text": "Părinte: `dup2(fd[1], STDOUT_FILENO)`, apoi închide `fd[0]` și `fd[1]`.",
+    "why": "`printf` scrie mereu la descriptorul 1."
+   },
+   {
+    "text": "După `printf`, `fclose(stdout)`.",
+    "why": "Golește bufferul și închide ultimul capăt de scriere, deci `scanf` vede sfârșitul cuvântului."
+   },
+   {
+    "text": "`wait`, apoi ieșire.",
+    "why": "În varianta din laborator părintele se poate termina primul și copilul rămâne orfan."
+   },
+   {
+    "text": "`scanf(\"%99s\", buf)`.",
+    "why": "Fără limită, un text lung ar scrie în afara vectorului de 100 de caractere."
+   }
+  ],
+  "code": {
+   "file": "l7-redirectare.c",
+   "region": "solutie"
+  },
+  "result": "`Copilul a primit: Salut`",
+  "check": "Textul „Salut” al părintelui nu apare direct pe ecran, ci doar în linia afișată de copil.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l7-catgrep",
+  "group": "l7",
+  "chapter": "04",
+  "title": "Ce face shell-ul la cat fișier | grep șir",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Scrie un program care primește un fișier și un șir și face același lucru ca `cat fisier | grep sir`: două procese copil, legate printr-un pipe.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Câți copii sunt și ce capăt folosește fiecare?",
+   "Descriptorii redirectați se păstrează după `exec`.",
+   "Câte copii ale lui `fd[1]` există după cele două `fork`?"
+  ],
+  "approach": "Un copil devine `cat` cu ieșirea în pipe, celălalt devine `grep` cu intrarea din pipe.",
+  "steps": [
+   {
+    "text": "`pipe` în părinte, înainte de ambele `fork`.",
+    "why": "Ambii copii trebuie să moștenească același pipe."
+   },
+   {
+    "text": "Copilul 1: `dup2(fd[1], 1)`, închide `fd[0]` și `fd[1]`, `execlp(\"cat\", ...)`.",
+    "why": "După `dup2`, originalele nu mai sunt necesare."
+   },
+   {
+    "text": "Copilul 2: `dup2(fd[0], 0)`, închide `fd[0]` și `fd[1]`, `execlp(\"grep\", ...)`.",
+    "why": "Dacă `grep` ar păstra `fd[1]`, nu ar vedea niciodată sfârșitul datelor."
+   },
+   {
+    "text": "Părintele închide ambele capete, apoi așteaptă ambii copii.",
+    "why": "Și copia lui `fd[1]` din părinte l-ar ține pe `grep` blocat."
+   }
+  ],
+  "code": {
+   "file": "l7-catgrep.c",
+   "region": "solutie"
+  },
+  "result": "Aceeași ieșire ca în shell. Codul de ieșire este cel al lui `grep`: 0 dacă a găsit, 1 dacă nu.",
+  "check": "Compară cu `cat f | grep s`, inclusiv pe un fișier mai mare decât capacitatea pipe-ului: cele două procese trebuie să ruleze în același timp.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l7-suma",
+  "group": "l7",
+  "chapter": "04",
+  "title": "Suma numerelor, prin pipe",
+  "source": {
+   "source": "L7",
+   "page": 5
+  },
+  "statement": "Scrie un program în care părintele trimite o listă de numere, iar copilul calculează suma lor și o afișează, folosind un pipe anonim.\n\n```bash\n$ ./suma 1 2 3 4\nSuma: 10\n```",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Cum află copilul câte numere sunt? Sunt două variante: trimiți întâi numărul lor sau folosești sfârșitul datelor.",
+   "Poți trimite direct reprezentarea binară: `write(fd[1], &x, sizeof x)`."
+  ],
+  "approach": "Părintele scrie numerele unul după altul și închide capătul; copilul adună până la sfârșit.",
+  "steps": [
+   {
+    "text": "`pipe`, `fork`, închide capetele nefolosite.",
+    "why": "Copilul trebuie să poată primi sfârșitul datelor."
+   },
+   {
+    "text": "Părintele trimite fiecare număr ca `long`.",
+    "why": "Toate mesajele au aceeași dimensiune, deci nu trebuie separatori."
+   },
+   {
+    "text": "Copilul citește câte `sizeof x` octeți și adună.",
+    "why": "Scrierile mici într-un pipe sunt atomice, deci numerele nu se amestecă."
+   },
+   {
+    "text": "Părintele închide `fd[1]`; `read` întoarce 0 și copilul afișează suma.",
+    "why": "Nu trebuie transmis câte numere sunt."
+   },
+   {
+    "text": "Părintele face `wait`.",
+    "why": "Copilul nu rămâne orfan sau zombie."
+   }
+  ],
+  "code": {
+   "file": "l7-suma.c",
+   "region": "solutie"
+  },
+  "result": "`Suma: 10` pentru 1 2 3 4; `Suma: 0` pentru lista goală.",
+  "check": "Merge și cu 20000 de numere, adică mai mult decât încape în pipe: părintele așteaptă până când copilul face loc.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l7-fifogresit",
+  "group": "l7",
+  "chapter": "04",
+  "title": "Un singur FIFO: de ce apar probleme",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Programul 1 din laborator (`writer.c`) face:\n\n```c\nint fd = open(\"myfifo\", O_RDWR);\nwrite(fd, msg, strlen(msg) + 1);   // \"Ping from process 1\"\nread(fd, buf, sizeof(buf));\nprintf(\"Process1 received: %s\\n\", buf);\n```\n\nProgramul 2 (`reader.c`) citește și apoi răspunde „Pong from process 2”, pe același FIFO. Îl pornești pe primul într-un terminal, apoi pe al doilea în alt terminal. Ce se afișează?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Câte cozi de date are un FIFO?",
+   "Cine ajunge primul la `read`?"
+  ],
+  "approach": "Urmărești cine poate lua mesajul din FIFO.",
+  "steps": [
+   {
+    "text": "`open` cu `O_RDWR` reușește imediat, pe Linux.",
+    "why": "Procesul este și cititor, și scriitor, deci nu mai așteaptă pe nimeni."
+   },
+   {
+    "text": "`write` pune mesajul în FIFO.",
+    "why": "Încape, deci nu se blochează."
+   },
+   {
+    "text": "`read` găsește date și le ia: chiar mesajul propriu.",
+    "why": "FIFO-ul nu ține minte cine a scris."
+   },
+   {
+    "text": "Al doilea program găsește FIFO-ul gol și așteaptă.",
+    "why": "Mesajul a fost deja consumat, iar un FIFO deschis `O_RDWR` nu ajunge la sfârșitul datelor."
+   }
+  ],
+  "code": {
+   "file": "l7-fifogresit.c",
+   "region": "solutie"
+  },
+  "result": "`Process1 received: Ping from process 1`, iar al doilea program rămâne blocat.",
+  "check": "Testul confirmă de fiecare dată mesajul propriu când primul program rulează singur. Soluții: două FIFO-uri sau alternarea strictă din exercițiul următor.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l7-pingpong",
+  "group": "l7",
+  "chapter": "04",
+  "title": "Dialog pe un singur FIFO, pe rând",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "„Putem folosi unul singur dacă trimitem date pe rând.” Corectează programele `writer.c` și `reader.c`: procesul `ping` trimite și apoi primește, procesul `pong` primește și apoi răspunde, pe **același** FIFO, indiferent care pornește primul.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Deschide FIFO-ul separat pentru fiecare sens.",
+   "`open` cu `O_WRONLY` așteaptă un cititor, iar cu `O_RDONLY` așteaptă un scriitor."
+  ],
+  "approach": "Fiecare proces are deschis, la un moment dat, un singur sens.",
+  "steps": [
+   {
+    "text": "`ping`: `open(O_WRONLY)`, scrie, `close`.",
+    "why": "`open` revine abia când `pong` a deschis pentru citire."
+   },
+   {
+    "text": "`pong`: `open(O_RDONLY)`, citește până la 0, `close`.",
+    "why": "Sfârșitul datelor apare când `ping` a închis."
+   },
+   {
+    "text": "Rolurile se inversează: `pong` deschide pentru scriere, `ping` pentru citire.",
+    "why": "`ping` nu își poate citi mesajul: `open` pentru citire așteaptă un scriitor, iar acesta apare după ce `pong` a citit tot."
+   },
+   {
+    "text": "`mkfifo` se apelează în ambele, acceptând `EEXIST`.",
+    "why": "Astfel nu contează cine pornește primul."
+   }
+  ],
+  "code": {
+   "file": "l7-pingpong.c",
+   "region": "solutie"
+  },
+  "result": "`Process2 received: Ping from process 1` și `Process1 received: Pong from process 2`.",
+  "check": "Testul pornește perechea de 100 de ori, alternând ordinea.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l7-chat",
+  "group": "l7",
+  "chapter": "04",
+  "title": "Chat cu două FIFO-uri",
+  "source": {
+   "source": "L7",
+   "page": 5
+  },
+  "statement": "Folosește două terminale pentru un mic program de chat cu două FIFO-uri:\n- `fifo1`: A → B;\n- `fifo2`: B → A.\n\nFiecare utilizator trebuie să poată scrie oricând, nu doar pe rând. Ctrl-D încheie partea lui de conversație.\n\n```bash\n$ ./chat A          # în alt terminal: ./chat B\n```",
+  "concepts": [
+   "04",
+   "03"
+  ],
+  "hints": [
+   "Un proces blocat în `fgets` nu poate citi în același timp din FIFO. Ce faci?",
+   "Împarte munca: un proces pentru trimis, unul pentru primit.",
+   "Ce se întâmplă dacă și A, și B deschid întâi FIFO-ul de citire, în același proces?"
+  ],
+  "approach": "Fiecare parte are două procese: copilul primește, părintele trimite.",
+  "steps": [
+   {
+    "text": "Creează ambele FIFO-uri, acceptând `EEXIST`.",
+    "why": "Oricare dintre parteneri poate porni primul."
+   },
+   {
+    "text": "`fork`: copilul deschide FIFO-ul de citire și afișează tot ce vine.",
+    "why": "Astfel mesajele apar și cât timp utilizatorul scrie."
+   },
+   {
+    "text": "Părintele deschide celălalt FIFO pentru scriere și trimite liniile de la tastatură.",
+    "why": "Fiecare proces deschide un singur FIFO, deci nu poate apărea blocajul la `open`."
+   },
+   {
+    "text": "La Ctrl-D, părintele închide FIFO-ul și face `wait`.",
+    "why": "Partenerul vede sfârșitul datelor; mesajele lui încă pot sosi până iese și el."
+   },
+   {
+    "text": "Ignoră `SIGPIPE`.",
+    "why": "Dacă partenerul a dispărut, `write` întoarce eroare în loc să oprească programul."
+   }
+  ],
+  "code": {
+   "file": "l7-chat.c",
+   "region": "solutie"
+  },
+  "result": "Ce scrie A apare la B ca `A: ...` și invers. După Ctrl-D, celălalt vede `A a iesit`.",
+  "check": "Trimite două mesaje la rând din A fără să răspundă B: ambele trebuie să apară imediat.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l8-socketpair",
+  "group": "l8",
+  "chapter": "04",
+  "title": "socketpair: dialog între părinte și copil",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "Creează cu `socketpair(2)` doi socket-i locali `AF_UNIX`, de tip `SOCK_STREAM`, și realizează o comunicare bidirecțională între părinte și copil:\n- copilul începe: citește un mesaj din `mesaj_copil.txt` și îl trimite părintelui;\n- părintele îl afișează, apoi citește un mesaj din `mesaj_parinte.txt` și îl trimite copilului;\n- continuă la fel, pe rând, câte o linie.",
+  "concepts": [
+   "04",
+   "03"
+  ],
+  "hints": [
+   "`socketpair` se apelează înainte de `fork`, ca `pipe`. Fiecare proces păstrează un singur capăt.",
+   "Cum știe cititorul unde se termină un mesaj, dacă socket-ul este un flux de octeți?",
+   "Ce faci dacă un fișier are mai multe linii decât celălalt?"
+  ],
+  "approach": "Un mesaj este o linie terminată cu `\\n`; procesele alternează trimiterea și primirea.",
+  "steps": [
+   {
+    "text": "`socketpair(AF_UNIX, SOCK_STREAM, 0, s)`, apoi `fork`.",
+    "why": "Copilul moștenește descriptorii."
+   },
+   {
+    "text": "Părintele păstrează `s[0]`, copilul `s[1]`.",
+    "why": "Spre deosebire de pipe, același descriptor este folosit și la citire, și la scriere."
+   },
+   {
+    "text": "Trimite o linie, apoi citește până la `\\n`.",
+    "why": "Fluxul nu păstrează limitele mesajelor, deci le marchezi tu."
+   },
+   {
+    "text": "Când fișierul se termină: `shutdown(fd, SHUT_WR)`.",
+    "why": "Celălalt află că nu mai vin mesaje, dar poate trimite în continuare."
+   },
+   {
+    "text": "La final: `close`, iar părintele `wait`.",
+    "why": "Se eliberează resursele."
+   }
+  ],
+  "code": {
+   "file": "l8-socketpair.c",
+   "region": "solutie"
+  },
+  "result": "`Parintele a primit: ...`, apoi `Copilul a primit: ...`, alternativ.",
+  "check": "Cu un singur mesaj în fiecare fișier apar exact două linii, mereu în ordinea aceasta. Testul acoperă și fișiere goale sau de lungimi diferite.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l8-client",
+  "group": "l8",
+  "chapter": "04",
+  "title": "Client TCP pentru serverul dat",
+  "source": {
+   "source": "L8",
+   "page": 5
+  },
+  "statement": "Scrie `client.c` pentru serverul din anexă, fără să modifici serverul. Clientul:\n- creează un socket TCP (`AF_INET`, `SOCK_STREAM`) și se conectează la 127.0.0.1, pe portul serverului;\n- citește linii de la tastatură și le trimite;\n- primește răspunsul și îl afișează;\n- tratează erorile pentru `socket`, `connect`, `read`/`recv`, `write`/`send` cu `perror`;\n- închide socket-ul la final.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Portul este în codul serverului: 5000.",
+   "`htons` pentru port, `inet_pton` pentru adresă.",
+   "Serverul trimite înapoi exact octeții primiți. De câte ori trebuie apelat `recv`?"
+  ],
+  "approach": "`socket`, `connect`, apoi o buclă: citește linia, trimite tot, primește la fel de mulți octeți.",
+  "steps": [
+   {
+    "text": "Completează `sockaddr_in`: familie, port, adresă.",
+    "why": "Portul trebuie să fie în ordinea octeților din rețea."
+   },
+   {
+    "text": "`socket`, apoi `connect`.",
+    "why": "Clientul nu are nevoie de `bind`: sistemul îi alege un port liber."
+   },
+   {
+    "text": "Trimite linia în buclă, până pleacă toți octeții.",
+    "why": "`send` poate accepta doar o parte."
+   },
+   {
+    "text": "Primește în buclă, până vin tot atâția octeți.",
+    "why": "TCP poate livra ecoul în mai multe bucăți."
+   },
+   {
+    "text": "Dacă `recv` întoarce 0, serverul a închis.",
+    "why": "Fără această verificare bucla nu s-ar termina."
+   },
+   {
+    "text": "La sfârșitul intrării, `close`.",
+    "why": "Serverul primește 0 la `recv` și trece la următorul client."
+   }
+  ],
+  "code": {
+   "file": "l8-client.c",
+   "region": "solutie"
+  },
+  "result": "Fiecare linie scrisă apare încă o dată, trimisă înapoi de server.",
+  "check": "Dacă serverul nu rulează: `connect: Connection refused` și cod de ieșire 1. Testul folosește serverul din anexă, compilat fără modificări.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l8-server",
+  "group": "l8",
+  "chapter": "04",
+  "title": "Serverul din anexă, pas cu pas",
+  "source": {
+   "source": "L8",
+   "page": 5
+  },
+  "statement": "Citește `server.c` din anexă.\n\n1. Ce rol are fiecare dintre apelurile `socket`, `bind`, `listen`, `accept`?\n2. De ce sunt doi descriptori, `server_fd` și `client_fd`?\n3. Ce vede al doilea client dacă primul este încă legat?\n4. Ce se întâmplă dacă pornești serverul de două ori?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "`accept` întoarce un descriptor nou.",
+   "Unde se află programul cât timp servește primul client?"
+  ],
+  "approach": "Urmărești bucla exterioară (clienți) și bucla interioară (mesaje).",
+  "steps": [
+   {
+    "text": "`socket` creează, `bind` leagă de portul 5000, `listen` pornește coada de conexiuni, `accept` ia prima conexiune.",
+    "why": "Un socket care ascultă nu transportă date."
+   },
+   {
+    "text": "`server_fd` rămâne pentru conexiuni noi, `client_fd` este pentru clientul curent.",
+    "why": "Astfel serverul poate continua după plecarea unui client."
+   },
+   {
+    "text": "Al doilea client se conectează, iar datele lui așteaptă.",
+    "why": "Conexiunea intră în coada de la `listen`, dar serverul este în bucla interioară a primului."
+   },
+   {
+    "text": "La a doua pornire, `bind` eșuează.",
+    "why": "Portul este deja folosit de primul server."
+   }
+  ],
+  "code": {
+   "file": "l8-server.c",
+   "region": "solutie"
+  },
+  "result": "3. Se poate conecta și trimite, dar primește răspunsul abia după ce primul închide. 4. `bind: Address already in use`.",
+  "check": "Pentru mai mulți clienți simultan, serverul ar face `fork` sau ar crea un fir după fiecare `accept`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l8-alegere",
+  "group": "l8",
+  "chapter": "04",
+  "title": "Ce tip de socket alegi",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Alege între TCP (`SOCK_STREAM`), UDP (`SOCK_DGRAM`) și `AF_UNIX` și justifică:\n\n1. transferul unui fișier între două calculatoare;\n2. poziția jucătorilor într-un joc online, trimisă de 30 de ori pe secundă;\n3. un daemon de sistem folosit numai de programe de pe același calculator;\n4. o întrebare scurtă către un server DNS;\n5. o sesiune SSH.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Ce se întâmplă dacă se pierde un mesaj?",
+   "Procesele sunt pe același calculator?"
+  ],
+  "approach": "Pui trei întrebări: același calculator, ce se întâmplă la pierderi, cât contează latența.",
+  "steps": [
+   {
+    "text": "1 și 5: TCP.",
+    "why": "Toți octeții trebuie să ajungă, în ordine."
+   },
+   {
+    "text": "2: UDP.",
+    "why": "O poziție pierdută este înlocuită imediat de următoarea; retransmiterea ar aduce date vechi."
+   },
+   {
+    "text": "3: `AF_UNIX`.",
+    "why": "Este rapid și serviciul nu este expus în rețea."
+   },
+   {
+    "text": "4: UDP.",
+    "why": "Mesajele sunt scurte și independente; aplicația poate repeta întrebarea."
+   }
+  ],
+  "result": "1. TCP. 2. UDP. 3. `AF_UNIX`. 4. UDP. 5. TCP.",
+  "check": "Compară cu tabelul din laborator: HTTP, FTP, SSH la TCP; jocuri, streaming, DNS la UDP; daemoni la local.",
+  "status": "neverificat",
+  "reason": "Întrebare de alegere și justificare; nu se verifică prin rulare."
+ },
+ {
+  "id": "so-m1-primes",
+  "group": "m1",
+  "chapter": "04",
+  "title": "Model, problema 4: primes.c",
+  "source": {
+   "source": "M1",
+   "page": 1
+  },
+  "statement": "Scrie `primes.c`, care afișează câte numere prime sunt în $[1, N]$, folosind $K$ procese copil.\n- Împarte intervalul în $K$ subintervale consecutive. Rezultatele ajung la părinte prin memorie partajată.\n- Dacă un copil primește `SIGINT`, își marchează în memoria partajată faptul că a fost întrerupt și se termină.\n- După ce toți copiii au terminat, părintele afișează pentru fiecare intervalul și numărul de prime. Dacă un copil a fost întrerupt, afișează și numărul la care a rămas.\n\n```text\n./primes 20000000 10\nCOPIL: 11935, PARINTE: 11934\n...\ncopil 0: [1, 2000000] a gasit 148933 numere prime\n...\ncopil 5: [10000001, 12000000] a gasit 61938 numere prime\nsi a fost oprit la 11000000\n...\nin total 1209064 de numere prime\n```",
+  "concepts": [
+   "04",
+   "03",
+   "06"
+  ],
+  "hints": [
+   "Câte numere primește fiecare copil dacă $N$ nu se împarte la $K$?",
+   "Handler-ul să schimbe doar o variabilă `volatile sig_atomic_t`. Cine scrie rezultatele?",
+   "Ctrl-C trimite `SIGINT` și părintelui. Ce trebuie să facă el?"
+  ],
+  "approach": "Fiecare copil are locul lui într-un vector partajat; handler-ul doar cere oprirea.",
+  "steps": [
+   {
+    "text": "Mapează un vector de $K$ structuri `{prime, oprit_la}`, cu `MAP_SHARED | MAP_ANONYMOUS`.",
+    "why": "Fiecare copil scrie numai în elementul lui, deci nu apare race condition. Merge la fel cu `shm_open`."
+   },
+   {
+    "text": "Instalează handler-ul cu `sigaction` **înainte** de `fork`.",
+    "why": "Copiii îl moștenesc. Dacă l-ar instala singuri, un semnal sosit înainte i-ar opri fără să scrie nimic."
+   },
+   {
+    "text": "Intervalul $i$: $q = N / K$, $r = N \\bmod K$, $a = iq + \\min(i, r) + 1$, iar primele $r$ intervale au un număr în plus.",
+    "why": "Intervalele rămân consecutive și diferă prin cel mult un număr."
+   },
+   {
+    "text": "Copilul: `for (x = a; x <= b && !stop; x++)`, apoi scrie numărul găsit și, dacă `x <= b`, poziția `x`.",
+    "why": "Verifică semnalul între două numere, deci numărul de prime corespunde exact intervalului $[a, x - 1]$."
+   },
+   {
+    "text": "Părintele: `waitpid` pentru toți, apoi afișează.",
+    "why": "`SA_RESTART` reia `waitpid` după semnal. Cu handler-ul instalat, Ctrl-C nu oprește părintele."
+   }
+  ],
+  "code": {
+   "file": "m1-primes.c",
+   "region": "solutie"
+  },
+  "result": "Pentru $N = 100$, $K = 10$: fiecare interval are 10 numere, în total 25 de prime. La întrerupere apare linia `si a fost oprit la x`, unde `x` este primul număr neverificat.",
+  "check": "Intervalele încep la 1, se termină la $N$ și nu au goluri. Suma pe intervale este totalul. În exemplul din model, suma celor 10 valori este 1209064. Un singur copil se întrerupe din alt terminal cu `kill -INT <pid>`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-m1-time",
+  "group": "m1",
+  "chapter": "04",
+  "title": "Model, problema 5: time.c",
+  "source": {
+   "source": "M1",
+   "page": 2
+  },
+  "statement": "Scrie `time.c`, un program care primește un fișier cu o comandă pe fiecare linie (`./time <fișier>`). Fiecare comandă rulează într-un proces copil, care înregistrează momentul de start cu `gettimeofday` și scrie ieșirea standard într-un fișier mapat în memorie partajată. După terminarea fiecărui copil, părintele afișează durata în secunde și codul de ieșire sau semnalul de terminare.\n\nExemplu (completat, pentru că în model este tăiat la început de rând), cu fișierul `comenzi.txt` care conține `echo Salut` și `echo Test`:\n\n```text\n$ ./time comenzi.txt\nSalut\nTimp de executie: 0.000789 s\nCod de iesire: 0\n\nTest\nTimp de executie: 0.000654 s\nCod de iesire: 0\n```",
+  "concepts": [
+   "04",
+   "03"
+  ],
+  "hints": [
+   "Startul este înregistrat de copil, dar îl folosește părintele. Cum ajunge la el?",
+   "Cum faci ca `echo` să scrie într-un obiect creat cu `shm_open`, fără să știe?",
+   "`mmap` cu lungimea 0 dă eroare. Ce faci cu o comandă care nu afișează nimic?"
+  ],
+  "approach": "Două zone partajate: una pentru momentul de start, una pentru ieșirea comenzii.",
+  "steps": [
+   {
+    "text": "Citește linia și o împarte în cuvinte cu `strtok`.",
+    "why": "`execvp` primește un vector de argumente încheiat cu `NULL`."
+   },
+   {
+    "text": "Creează cu `shm_open` obiectul pentru ieșire; `start` stă într-o mapare partajată.",
+    "why": "O variabilă obișnuită scrisă de copil nu ar fi văzută de părinte."
+   },
+   {
+    "text": "Copilul: `dup2(fd, STDOUT_FILENO)`, `gettimeofday(start)`, `execvp`.",
+    "why": "Redirectarea se păstrează după `exec`, iar startul se ia chiar înaintea lui."
+   },
+   {
+    "text": "Dacă `execvp` eșuează: `perror`, `_exit(127)`.",
+    "why": "Părintele va afișa codul 127, ca shell-ul."
+   },
+   {
+    "text": "Părintele: `waitpid`, `gettimeofday`, află dimensiunea cu `fstat`, mapează și afișează.",
+    "why": "Comanda a mărit obiectul scriind în el, deci dimensiunea se află la final."
+   },
+   {
+    "text": "Durata: diferența secundelor plus diferența microsecundelor / $10^6$.",
+    "why": "Diferența microsecundelor poate fi negativă, dar suma este corectă."
+   },
+   {
+    "text": "Afișează `WEXITSTATUS` sau `WTERMSIG`.",
+    "why": "Un proces oprit de un semnal nu are cod de ieșire."
+   }
+  ],
+  "code": {
+   "file": "m1-time.c",
+   "region": "solutie"
+  },
+  "result": "Pentru fiecare comandă: ieșirea ei, durata, codul de ieșire sau semnalul.",
+  "check": "`sleep 0.3` durează cel puțin 0,3 s; `false` are codul 1; o comandă inexistentă are 127; un proces oprit cu `SIGKILL` afișează semnalul 9. Limită: `strtok` nu înțelege ghilimele, redirectări sau `|`; pentru ele ai executa `/bin/sh -c linie`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-bufferinel",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Buffer circular pe hârtie",
+  "source": {
+   "source": "C3",
+   "page": 33
+  },
+  "statement": "Un buffer circular are `BUFFER_SIZE = 4`, cu `in = out = 0`. Se fac, în ordine, operațiile: P, P, P, P, C, P (P = produce, C = consumă).\n\n1. Completează valorile lui `in` și `out` după fiecare pas. La ce pas trebuie să aștepte producătorul?\n2. De ce încap doar 3 elemente?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Plin: `(in + 1) % 4 == out`. Gol: `in == out`.",
+   "Dacă ai folosi și ultimul loc, cum ar arăta `in` și `out`?"
+  ],
+  "approach": "Verifici condiția, apoi avansezi indicele modulo 4.",
+  "steps": [
+   {
+    "text": "P, P, P: `in` devine 1, 2, 3.",
+    "why": "De fiecare dată `(in + 1) % 4` este diferit de `out = 0`."
+   },
+   {
+    "text": "Al patrulea P: `(3 + 1) % 4 = 0 = out`, deci așteaptă.",
+    "why": "Bufferul este considerat plin."
+   },
+   {
+    "text": "C: `out` devine 1.",
+    "why": "S-a eliberat locul 0."
+   },
+   {
+    "text": "P: scrie pe locul 3, `in` devine 0.",
+    "why": "Indicele se întoarce la început."
+   }
+  ],
+  "code": {
+   "file": "curs-bufferinel.c",
+   "region": "solutie"
+  },
+  "result": "1. (1,0), (2,0), (3,0), așteaptă, (3,1), (0,1). 2. Cu 4 elemente ar fi `in == out`, la fel ca la bufferul gol.",
+  "check": "Numărul de elemente este `(in - out + 4) % 4`: la final (0 - 1 + 4) % 4 = 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-prodcons",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Producător și consumator, fără race condition",
+  "source": {
+   "source": "C3",
+   "page": 40
+  },
+  "statement": "1. De ce nu apare o race condition în prima soluție din curs, cea care folosește cel mult `BUFFER_SIZE - 1` locuri?\n2. Scrie soluția cu două procese și memorie partajată: producătorul trimite 1, 2, ..., n, consumatorul verifică ordinea.\n3. Mai este corectă cu doi producători?",
+  "concepts": [
+   "04",
+   "09"
+  ],
+  "hints": [
+   "Cine modifică `in`? Dar `out`?",
+   "Compară cu `counter`, modificat de ambele procese."
+  ],
+  "approach": "Fiecare variabilă comună are un singur proces care o scrie.",
+  "steps": [
+   {
+    "text": "`in` este scris doar de producător, `out` doar de consumator.",
+    "why": "O modificare se poate pierde numai când două procese scriu aceeași variabilă."
+   },
+   {
+    "text": "Producătorul scrie elementul, apoi avansează `in`.",
+    "why": "Consumatorul vede `in` schimbat abia după ce elementul este gata."
+   },
+   {
+    "text": "În C, `in` și `out` sunt `atomic_int`.",
+    "why": "Altfel compilatorul poate scoate citirea din bucla de așteptare, iar scrierile pot fi văzute în altă ordine."
+   },
+   {
+    "text": "Cu doi producători, ambii pot citi același `in` și scrie în același loc.",
+    "why": "Apare o race condition pe `in`."
+   }
+  ],
+  "code": {
+   "file": "curs-prodcons.c",
+   "region": "solutie"
+  },
+  "result": "1. Nicio variabilă nu este modificată de ambele procese. 2. `n elemente, toate in ordine`. 3. Nu.",
+  "check": "Programul verifică fiecare element primit. Funcționează și pentru $n$ mai mare decât bufferul.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-race",
+  "group": "curs",
+  "chapter": "04",
+  "title": "counter++ și counter--: toate ordinile",
+  "source": {
+   "source": "C3",
+   "page": 39
+  },
+  "statement": "Inițial `counter = 5`. Producătorul execută `counter++`, consumatorul `counter--`, fiecare în trei pași: citire în registru, modificare, scriere.\n\n1. Ce valoare finală rezultă din ordinea S0–S5 din curs?\n2. Câte ordini de execuție există în total?\n3. Ce valori finale sunt posibile și care este corectă?",
+  "concepts": [
+   "04",
+   "09"
+  ],
+  "hints": [
+   "Pașii aceluiași proces rămân în ordine. În câte feluri poți amesteca două șiruri de câte 3?",
+   "Când iese 5? Compară momentul citirii cu cel al scrierii celuilalt."
+  ],
+  "approach": "Contează cine citește înainte ca celălalt să scrie și cine scrie ultimul.",
+  "steps": [
+   {
+    "text": "S0–S5: ambii citesc 5; producătorul scrie 6, consumatorul scrie 4.",
+    "why": "Ultima scriere rămâne: 4."
+   },
+   {
+    "text": "Alegi cele 3 poziții ale producătorului din 6: $\\binom{6}{3} = 20$.",
+    "why": "Restul pozițiilor sunt ale consumatorului."
+   },
+   {
+    "text": "Rezultă 5 numai dacă unul termină înainte ca al doilea să citească: 2 ordini.",
+    "why": "Atunci al doilea vede modificarea primului."
+   },
+   {
+    "text": "În celelalte 18, ambii citesc 5: iese 4 dacă scrie ultimul consumatorul, 6 dacă scrie ultimul producătorul, câte 9.",
+    "why": "Una dintre modificări se pierde."
+   }
+  ],
+  "code": {
+   "file": "curs-race.c",
+   "region": "solutie"
+  },
+  "result": "1. 4. 2. 20. 3. 4, 5 sau 6; corect este 5.",
+  "check": "2 + 9 + 9 = 20. Numărul de ordini nu este o probabilitate: în practică, unele sunt mult mai rare.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-shmposix",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Producător și consumator prin memorie partajată POSIX",
+  "source": {
+   "source": "C3",
+   "page": 52
+  },
+  "statement": "Pornind de la programele din curs, scrie un producător care pune „Hello” și „World!” într-un obiect de 4096 de octeți și un consumator care le afișează și șterge obiectul.\n\n1. Ce afișează consumatorul?\n2. De ce mai există datele după terminarea producătorului?\n3. Ce se întâmplă dacă rulezi consumatorul de două ori?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Al doilea text se scrie imediat după primul: ce adresă are?",
+   "Cine apelează `shm_unlink`?"
+  ],
+  "approach": "Producătorul creează și scrie, consumatorul deschide, citește și șterge.",
+  "steps": [
+   {
+    "text": "Producător: `shm_open` cu `O_CREAT | O_RDWR`, `ftruncate`, `mmap`.",
+    "why": "Obiectul nou are 0 octeți până la `ftruncate`."
+   },
+   {
+    "text": "Scrie „Hello”, avansează pointerul cu 5, scrie „World!”.",
+    "why": "Al doilea text începe peste terminatorul primului, deci rezultă un singur șir."
+   },
+   {
+    "text": "Consumator: `shm_open` cu `O_RDONLY`, `mmap` cu `PROT_READ`, `printf`.",
+    "why": "Drepturile mapării trebuie să fie permise de modul de deschidere."
+   },
+   {
+    "text": "Consumatorul apelează `shm_unlink`.",
+    "why": "Obiectul nu mai este necesar."
+   }
+  ],
+  "code": {
+   "file": "curs-shmposix.c",
+   "region": "solutie"
+  },
+  "result": "1. `HelloWorld!`. 2. Obiectul aparține sistemului, nu procesului, și există până la `shm_unlink`. 3. A doua oară `shm_open` eșuează: numele nu mai există.",
+  "check": "Între cele două rulări, pe Linux, obiectul se vede ca `/dev/shm/OS`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-mailbox",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Cine primește mesajul?",
+  "source": {
+   "source": "C3",
+   "page": 47
+  },
+  "statement": "P1, P2 și P3 folosesc aceeași căsuță poștală A. P1 trimite un mesaj, iar P2 și P3 execută amândouă `receive`.\n\n1. Cine primește mesajul?\n2. Ce soluții propune cursul?\n3. Simulează situația cu un pipe citit de doi copii.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Un mesaj luat din coadă mai este acolo pentru al doilea?",
+   "Un pipe are o singură coadă, comună tuturor cititorilor."
+  ],
+  "approach": "Folosești un pipe drept căsuță și numeri ce primește fiecare.",
+  "steps": [
+   {
+    "text": "Doi copii citesc din același pipe, părintele scrie $n$ mesaje de aceeași dimensiune.",
+    "why": "Copiii moștenesc capătul de citire."
+   },
+   {
+    "text": "Fiecare mesaj este primit de un singur copil.",
+    "why": "`read` scoate datele din pipe."
+   },
+   {
+    "text": "Care dintre ei îl primește depinde de planificare.",
+    "why": "Este varianta în care sistemul alege arbitrar destinatarul."
+   }
+  ],
+  "code": {
+   "file": "curs-mailbox.c",
+   "region": "solutie"
+  },
+  "result": "1. Exact unul dintre P2 și P3, dar nu se știe care. 2. Cel mult două procese pe legătură; un singur `receive` la un moment dat; sistemul alege și anunță expeditorul.",
+  "check": "Suma mesajelor primite de P2 și P3 este mereu $n$, dar împărțirea diferă de la o rulare la alta. Spre deosebire de a treia soluție din curs, pipe-ul nu îl anunță pe expeditor.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-capacitate",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Capacitatea unei legături",
+  "source": {
+   "source": "C3",
+   "page": 50
+  },
+  "statement": "1. Când așteaptă expeditorul, pentru capacitate zero, limitată și nelimitată?\n2. În ce categorie intră un pipe?\n3. Măsoară capacitatea unui pipe pe Linux, folosind operații neblocante. Ce întoarce un `read` neblocant pe un pipe gol?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Cu `O_NONBLOCK`, apelul care ar trebui să aștepte întoarce -1 și `errno` este `EAGAIN`.",
+   "Scrie câte un octet până când nu mai încape."
+  ],
+  "approach": "Umpli pipe-ul fără să citești din el.",
+  "steps": [
+   {
+    "text": "Zero: mereu, până la primire. Limitată: când este plin. Nelimitată: niciodată.",
+    "why": "Capacitatea spune câte mesaje pot aștepta pe legătură."
+   },
+   {
+    "text": "Deschide pipe-ul cu `O_NONBLOCK` și citește din el.",
+    "why": "`EAGAIN` corespunde mesajului nul de la `receive` neblocant."
+   },
+   {
+    "text": "Scrie octeți până la `EAGAIN`.",
+    "why": "Numărul scris este capacitatea."
+   }
+  ],
+  "code": {
+   "file": "curs-capacitate.c",
+   "region": "solutie"
+  },
+  "result": "2. Capacitate limitată. 3. 65536 de octeți (valoarea implicită pe Linux); `read` întoarce -1 cu `EAGAIN`.",
+  "check": "Fără `O_NONBLOCK`, același program s-ar bloca la octetul 65537, pentru că nu citește nimeni.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-marshal",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Împachetarea unui întreg: big-endian și little-endian",
+  "source": {
+   "source": "C3",
+   "page": 69
+  },
+  "statement": "Un client little-endian trimite întregul 1000 (32 de biți) unui server.\n\n1. Cum arată octeții în memorie la client? Dar în format big-endian?\n2. Ce număr obține un calculator little-endian care citește direct cei patru octeți big-endian, fără conversie?\n3. Cine face conversia la RPC?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Scrie 1000 în baza 16.",
+   "Little-endian: octetul cel mai puțin semnificativ este primul."
+  ],
+  "approach": "Scrii numărul în baza 16 și așezi octeții în cele două ordini.",
+  "steps": [
+   {
+    "text": "$1000 = 3 \\cdot 256 + 232$, adică `0x000003e8`.",
+    "why": "232 este `e8` în baza 16."
+   },
+   {
+    "text": "Big-endian: 00 00 03 e8. Little-endian: e8 03 00 00.",
+    "why": "Diferă doar ordinea octeților."
+   },
+   {
+    "text": "Citit greșit: `0xe8030000` = 3892510720.",
+    "why": "Octetul `e8` ajunge pe poziția cea mai semnificativă."
+   },
+   {
+    "text": "Stub-ul clientului convertește în formatul comun, cel de pe server convertește înapoi.",
+    "why": "Programele nu trebuie să știe cu ce arhitectură vorbesc."
+   }
+  ],
+  "code": {
+   "file": "curs-marshal.c",
+   "region": "solutie"
+  },
+  "result": "1. e8 03 00 00, respectiv 00 00 03 e8. 2. 3892510720. 3. Stub-urile, prin formatul comun (XDR).",
+  "check": "$232 \\cdot 2^{24} + 3 \\cdot 2^{16} = 3892510720$. În C, conversia o fac `htonl` și `ntohl`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-legaturi",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Întrebările despre legătura de comunicare",
+  "source": {
+   "source": "C3",
+   "page": 42
+  },
+  "statement": "Răspunde la întrebările din curs, pentru comunicarea directă și pentru cea indirectă:\n\n1. Cum se stabilesc legăturile?\n2. Poate fi asociată o legătură cu mai mult de două procese?\n3. Câte legături pot exista între două procese?\n4. Este legătura unidirecțională sau bidirecțională?\n\nApoi răspunde pentru un pipe anonim din UNIX: ce capacitate are și mesajele au dimensiune fixă sau variabilă?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "La comunicarea directă, procesele se numesc unul pe altul.",
+   "La cea indirectă, legătura există prin căsuța comună."
+  ],
+  "approach": "Compari cele două modele, întrebare cu întrebare.",
+  "steps": [
+   {
+    "text": "Directă: automat; exact două procese; exact o legătură; de obicei bidirecțională.",
+    "why": "Este suficient să știi numele celuilalt proces."
+   },
+   {
+    "text": "Indirectă: numai cu o căsuță comună; oricâte procese; mai multe legături; oricare sens.",
+    "why": "Două procese pot avea mai multe căsuțe comune."
+   },
+   {
+    "text": "Pipe: capacitate limitată, dimensiune variabilă, un sens.",
+    "why": "Transportă un șir de octeți, fără limite între mesaje."
+   }
+  ],
+  "result": "Directă: automat, nu, una, de obicei bidirecțională. Indirectă: prin căsuță comună, da, mai multe, oricare. Pipe: limitată, variabilă.",
+  "check": "Test de memorie: la directă apare peste tot „exact unu”, la indirectă „mai multe”.",
+  "status": "neverificat",
+  "reason": "Întrebări teoretice; nu se verifică prin rulare."
+ },
+ {
+  "id": "so-curs-pipes",
+  "group": "curs",
+  "chapter": "04",
+  "title": "Patru întrebări despre pipe-uri",
+  "source": {
+   "source": "C3",
+   "page": 60
+  },
+  "statement": "Pentru pipe-ul obișnuit și pentru FIFO-ul din UNIX, răspunde la întrebările din curs:\n\n1. Comunicarea este unidirecțională sau bidirecțională?\n2. Dacă este bidirecțională, este half-duplex sau full-duplex?\n3. Trebuie să existe o relație părinte-copil?\n4. Se poate folosi prin rețea?\n\nCe alegi pentru: a) `ls | wc -l`; b) două programe pornite separat, care își scriu simultan; c) două programe de pe calculatoare diferite?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Cum ajunge un proces la descriptorii unui pipe fără nume?",
+   "Un FIFO are o singură coadă de date."
+  ],
+  "approach": "Răspunzi separat pentru fiecare mecanism, apoi alegi.",
+  "steps": [
+   {
+    "text": "Pipe obișnuit: un sens; relație de rudenie necesară; doar local.",
+    "why": "Descriptorii se obțin numai prin moștenire la `fork`."
+   },
+   {
+    "text": "FIFO: ambele sensuri, dar pe rând (half-duplex); fără relație; doar local.",
+    "why": "Orice proces îl poate deschide după nume, dar datele ambelor sensuri ar sta în aceeași coadă."
+   },
+   {
+    "text": "a) pipe obișnuit; b) două FIFO-uri; c) socket-uri.",
+    "why": "Shell-ul creează ambele procese; pentru transmitere simultană trebuie câte o coadă pe sens; pipe-urile UNIX nu merg prin rețea."
+   }
+  ],
+  "result": "Obișnuit: unidirecțional, cu rudenie, local. FIFO: bidirecțional half-duplex, fără rudenie, local. a) pipe, b) două FIFO-uri, c) socket-uri.",
+  "check": "Observațiile despre half-duplex și rețea sunt pentru UNIX. În Windows, un named pipe poate fi full-duplex și poate fi folosit prin rețea.",
+  "status": "neverificat",
+  "reason": "Întrebări teoretice; comportamentul FIFO-urilor este verificat în exercițiile de la laboratorul 7."
+ }
+]

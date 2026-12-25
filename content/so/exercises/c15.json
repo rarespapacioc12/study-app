@@ -1,0 +1,948 @@
+[
+ {
+  "id": "so-curs-cerere",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Paginare la cerere, măsurată",
+  "source": {
+   "source": "C10",
+   "page": 17
+  },
+  "statement": "Un tablou global neinițializat are 256 de pagini de 4096 de octeți. Programul citește câte un octet din primele 10 pagini, de două ori.\n\n1. Câte page fault-uri produce fiecare trecere?\n2. Ce valoare are fiecare octet citit și de ce?\n3. Scrie un program C care primește numărul de pagini atinse și măsoară page fault-urile cu `getrusage` (câmpul `ru_minflt`).\n\n```bash\n$ ./prog 10\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Când primește o pagină un cadru: la pornirea programului sau la primul acces?",
+   "`ru_minflt` numără page fault-urile rezolvate fără citire de pe disc. Ia diferența dintre două citiri."
+  ],
+  "approach": "Citești contorul înainte și după fiecare trecere; diferența este numărul de page fault-uri.",
+  "steps": [
+   {
+    "text": "Prima trecere: 10 page fault-uri.",
+    "why": "Tabloul nu ocupă cadre până la prima atingere, iar cele 10 accesuri sunt în pagini diferite."
+   },
+   {
+    "text": "A doua trecere: 0.",
+    "why": "Intrările din tabela de pagini au acum bitul `v`."
+   },
+   {
+    "text": "Octeții sunt 0.",
+    "why": "Cadrele se dau prin zero-fill-on-demand, ca un proces să nu vadă datele altuia."
+   },
+   {
+    "text": "În program, tabloul este citit printr-un pointer `volatile`.",
+    "why": "Altfel compilatorul poate elimina citirile al căror rezultat îl cunoaște."
+   }
+  ],
+  "code": {
+   "file": "curs-cerere.c",
+   "region": "solutie"
+  },
+  "result": "`prima trecere: 10 page fault-uri`, `a doua trecere: 0 page fault-uri`, `octeți nenuli: 0`.",
+  "check": "Încearcă 1, 100 și 256: prima trecere dă mereu numărul de pagini (cel mult unul sau două în plus, de la restul programului).",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-tabelacerere",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Traducere cu bit valid/invalid",
+  "source": {
+   "source": "C10",
+   "page": 14
+  },
+  "statement": "Procesul are 8 pagini de 4096 de octeți. Tabela din curs:\n\n| Pagina | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n|---|---|---|---|---|---|---|---|---|\n| Cadru | 4 |  | 6 |  |  | 9 |  |  |\n| Bit | v | i | v | i | i | v | i | i |\n\nLista de cadre libere este 7, 8, 10. Se accesează, în ordine, adresele logice 100, 8200, 4100, 4200, 20480. Pentru fiecare: pagina, deplasamentul, dacă este page fault și adresa fizică. Ce se întâmplă la adresa 32768?\n\n```bash\n$ ./prog 100 8200 4100 4200 20480\n```",
+  "concepts": [
+   "15",
+   "13"
+  ],
+  "hints": [
+   "Pagina = adresa / 4096, deplasamentul = restul.",
+   "După un page fault, tabela se schimbă pentru accesurile următoare."
+  ],
+  "approach": "Împarți adresa în pagină și deplasament, verifici bitul, iar la `i` aduci pagina în primul cadru liber.",
+  "steps": [
+   {
+    "text": "100: pagina 0, deplasament 100, cadrul 4: 4 × 4096 + 100 = 16484.",
+    "why": "Bitul este `v`."
+   },
+   {
+    "text": "8200: pagina 2, deplasament 8, cadrul 6: 24584.",
+    "why": "Bitul este `v`."
+   },
+   {
+    "text": "4100: pagina 1, deplasament 4, bit `i`: page fault. Pagina primește cadrul 7: 28676.",
+    "why": "Pagina aparține procesului, dar nu era în memorie."
+   },
+   {
+    "text": "4200: pagina 1, deplasament 104: 28776, fără page fault.",
+    "why": "Bitul paginii 1 este acum `v`."
+   },
+   {
+    "text": "20480: pagina 5, deplasament 0, cadrul 9: 36864.",
+    "why": "Bitul este `v`."
+   },
+   {
+    "text": "32768: pagina 8 nu există, deci referința este invalidă și procesul este oprit.",
+    "why": "Paginile valide sunt 0…7. Nu orice acces nereușit se rezolvă aducând o pagină."
+   }
+  ],
+  "code": {
+   "file": "curs-tabelacerere.c",
+   "region": "solutie"
+  },
+  "result": "Un singur page fault, la adresa 4100. Adrese fizice: 16484, 24584, 28676, 28776, 36864.",
+  "check": "Deplasamentul nu se schimbă niciodată la traducere: adresa fizică și cea logică au același rest la 4096.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-etape",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Etapele unui page fault",
+  "source": {
+   "source": "C10",
+   "page": 20
+  },
+  "statement": "Pune în ordine etapele și spune la care dintre ele CPU execută alt proces:\n\na) se corectează tabela de pagini\nb) trap către sistemul de operare\nc) vine întreruperea de la disc\nd) se lansează citirea într-un cadru liber\ne) se verifică dacă referința este legală\nf) procesul așteaptă să primească din nou CPU\ng) se salvează registrele și starea procesului\nh) CPU se dă altui proces\ni) se refac registrele și se reia instrucțiunea\nj) se stabilește că întreruperea este un page fault\nk) se salvează starea celuilalt proces\nl) se stabilește că întreruperea vine de la disc",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Sunt două intrări în kernel: una prin trap, una prin întreruperea discului.",
+   "Ce trebuie făcut imediat după orice intrare în kernel, înainte de orice altceva?"
+  ],
+  "approach": "Împarți în trei părți: de la trap până la lansarea citirii, așteptarea discului, de la întreruperea discului până la reluare.",
+  "steps": [
+   {
+    "text": "Prima parte: b, g, j, e, d.",
+    "why": "Starea se salvează înainte de orice; apoi se află cauza, se verifică legalitatea și abia apoi se citește."
+   },
+   {
+    "text": "Așteptarea: h.",
+    "why": "Citirea durează milisecunde; ar fi irosire ca CPU să stea."
+   },
+   {
+    "text": "A doua intrare în kernel: c, k, l, a.",
+    "why": "Tabela se corectează doar după ce pagina a ajuns în cadru."
+   },
+   {
+    "text": "Reluarea: f, i.",
+    "why": "Procesul este gata, dar trebuie ales de planificator."
+   }
+  ],
+  "result": "b, g, j, e, d, h, c, k, l, a, f, i. Alt proces poate rula la h și la f.",
+  "check": "Compară cu cele 12 etape din slide-urile 20 și 21. Greșeala tipică: a înainte de c, adică o pagină marcată validă înainte să existe în memorie.",
+  "status": "neverificat",
+  "reason": "Întrebare de explicat pe hârtie; răspunsul se compară cu slide-urile, nu cu un program."
+ },
+ {
+  "id": "so-curs-repornire",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Repornirea unei instrucțiuni la mijloc",
+  "source": {
+   "source": "C10",
+   "page": 18
+  },
+  "statement": "1. Câte page fault-uri poate produce cel mult instrucțiunea C = A + B, dacă instrucțiunea și fiecare operand stau fiecare într-o singură pagină și nimic nu este în memorie?\n2. Memoria conține `ABCDEFGH`, iar paginile au 4 octeți. O instrucțiune mută 6 octeți de la adresa 1 la adresa 0, de la stânga la dreapta. Pagina 1 lipsește. Ce conține memoria când apare page fault-ul? Ce iese dacă operația se reia de la capăt? Ce ar fi corect?\n3. Cum se evită problema?\n\n```bash\n$ ./prog ABCDEFGH 1 0 6 4 1\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Pagina 1 conține adresele 4…7. La al câtelea octet se ajunge la ea?",
+   "Ce octeți ai sursei au fost deja modificați?"
+  ],
+  "approach": "Execuți copierea octet cu octet până la pagina absentă, apoi o iei de la capăt pe memoria deja modificată.",
+  "steps": [
+   {
+    "text": "Punctul 1: cel mult 4 page fault-uri.",
+    "why": "Aducerea instrucțiunii, citirea lui A, citirea lui B, scrierea lui C, toate în pagini diferite."
+   },
+   {
+    "text": "Se copiază B, C, D pe pozițiile 0, 1, 2: `BCDDEFGH`. Următorul octet se citește de la adresa 4: page fault.",
+    "why": "Adresa 4 este prima din pagina 1."
+   },
+   {
+    "text": "La reluare, de la adresa 1 se citește C, nu B: `CDDEFGGH`.",
+    "why": "Prima încercare a scris peste sursă, fiindcă blocurile se suprapun."
+   },
+   {
+    "text": "Corect: `BCDEFGGH`.",
+    "why": "Este rezultatul fără page fault."
+   },
+   {
+    "text": "Soluție: se ating ambele capete ale celor două blocuri înainte de prima scriere.",
+    "why": "Page fault-ul apare când încă nu s-a modificat nimic. Altă soluție: valorile suprascrise se păstrează în registre și se refac."
+   }
+  ],
+  "code": {
+   "file": "curs-repornire.c",
+   "region": "solutie"
+  },
+  "result": "4 page fault-uri. `BCDDEFGH` la page fault, `CDDEFGGH` după reluare (greșit), `BCDEFGGH` corect.",
+  "check": "Încearcă blocuri care nu se suprapun, de exemplu `./prog ABCDEFGH 4 0 4 4 1`: reluarea este corectă.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cow",
+  "group": "curs",
+  "chapter": "15",
+  "title": "fork și copy-on-write",
+  "source": {
+   "source": "C10",
+   "page": 26
+  },
+  "statement": "Un tablou de 64 de pagini este umplut de părinte cu `P`. După `fork()`, copilul citește toate paginile, apoi scrie `C` în primele 7.\n\n1. Câte pagini se copiază la `fork()`, câte la citire, câte la scriere?\n2. Ce valoare vede părintele în prima pagină după ce copilul se termină?\n3. Adresa tabloului este aceeași în ambele procese. Cum pot fi valorile diferite?\n\nScrie programul C care arată asta. Page fault-urile se numără cu `getrusage`.\n\n```bash\n$ ./prog 7\n```",
+  "concepts": [
+   "15",
+   "03"
+  ],
+  "hints": [
+   "Ce fac în comun părintele și copilul imediat după `fork()`?",
+   "O adresă virtuală identică nu înseamnă același cadru.",
+   "Părintele trebuie să aștepte copilul cu `waitpid` înainte să afișeze."
+  ],
+  "approach": "Copilul măsoară separat page fault-urile la citire și la scriere, iar părintele afișează valoarea lui după `waitpid`.",
+  "steps": [
+   {
+    "text": "La `fork()`: 0 pagini ale tabloului copiate.",
+    "why": "Cele două procese împart aceleași cadre."
+   },
+   {
+    "text": "La citire: 0 page fault-uri.",
+    "why": "Citirea unei pagini comune nu strică nimic, deci nu se copiază."
+   },
+   {
+    "text": "La scriere: 7 page fault-uri, câte unul pe pagină modificată.",
+    "why": "Pagina comună este protejată la scriere; kernelul o copiază și reia instrucțiunea."
+   },
+   {
+    "text": "Părintele vede tot `P`.",
+    "why": "Procesul care scrie primește copia, celălalt rămâne cu originalul."
+   },
+   {
+    "text": "Aceeași adresă virtuală, cadre diferite.",
+    "why": "Fiecare proces are tabela lui de pagini."
+   }
+  ],
+  "code": {
+   "file": "curs-cow.c",
+   "region": "solutie"
+  },
+  "result": "Copilul: 0 page fault-uri la citire, 7 la scriere, valoarea `C`. Părintele: aceeași adresă, valoarea `P`.",
+  "check": "Cu argumentul 0 copilul nu scrie nimic și nu apar page fault-uri la scriere. Cu 64, apar 64.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-eatcurs",
+  "group": "curs",
+  "chapter": "15",
+  "title": "EAT cu datele din curs",
+  "source": {
+   "source": "C10",
+   "page": 23
+  },
+  "statement": "Accesul la memorie durează 200 ns, iar tratarea unui page fault 8 ms.\n\n1. Scrie EAT în funcție de $p$.\n2. Cât este EAT dacă un acces din 1000 produce page fault? De câte ori este mai lent accesul?\n3. Ce rată de page fault-uri păstrează degradarea sub 10%?\n\n```bash\n$ ./prog 200 8000000 8000000 0 0.001 10\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Transformă 8 ms în nanosecunde.",
+   "Degradare sub 10% înseamnă EAT < 1,1 × 200."
+  ],
+  "approach": "Aplici formula EAT, apoi rezolvi inegalitatea în $p$.",
+  "steps": [
+   {
+    "text": "EAT = (1 - p) × 200 + p × 8 000 000 = 200 + 7 999 800 p.",
+    "why": "1 ms = 1 000 000 ns."
+   },
+   {
+    "text": "p = 0,001: EAT = 200 + 7999,8 = 8199,8 ns ≈ 8,2 µs.",
+    "why": "Un singur acces din 1000 domină complet media."
+   },
+   {
+    "text": "8199,8 / 200 = 40,999, deci de 41 de ori mai lent.",
+    "why": "Slide-ul rotunjește la 40, care este timpul adăugat raportat la cel inițial."
+   },
+   {
+    "text": "220 > 200 + 7 999 800 p ⇒ p < 20 / 7 999 800 ≈ 0,0000025.",
+    "why": "Cel mult 20 ns în plus la fiecare acces, în medie."
+   }
+  ],
+  "code": {
+   "file": "curs-eatfault.c",
+   "region": "solutie"
+  },
+  "result": "EAT = 8,2 µs, de 41 de ori mai lent. p < 0,0000025, adică sub un page fault la aproximativ 400 000 de accesuri (exact 399 990).",
+  "check": "Pune $p = 0{,}0000025$ în formulă: 200 + 19,9995 = 219,9995 ns, chiar sub 220.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-eatmurdar",
+  "group": "curs",
+  "chapter": "15",
+  "title": "EAT cu victime modificate",
+  "source": {
+   "source": "C10",
+   "page": 31
+  },
+  "statement": "Accesul la memorie durează 100 ns. Tratarea unui page fault durează 6 ms dacă victima este curată și 12 ms dacă trebuie întâi scrisă pe disc. 30% dintre victime sunt modificate, iar un acces din 10 000 produce page fault.\n\n1. Cât este EAT?\n2. Ce rată păstrează degradarea sub 5%?\n\n```bash\n$ ./prog 100 6000000 12000000 0.3 0.0001 5\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Calculează întâi timpul mediu de tratare a unui page fault.",
+   "La punctul 2, EAT trebuie să fie sub 105 ns."
+  ],
+  "approach": "Media ponderată a celor două cazuri intră în formula obișnuită.",
+  "steps": [
+   {
+    "text": "Tratarea medie: 0,7 × 6 + 0,3 × 12 = 7,8 ms = 7 800 000 ns.",
+    "why": "O victimă modificată cere două transferuri de pagină."
+   },
+   {
+    "text": "EAT = 0,9999 × 100 + 0,0001 × 7 800 000 = 99,99 + 780 = 879,99 ns.",
+    "why": "Este formula EAT cu timpul mediu de tratare."
+   },
+   {
+    "text": "879,99 / 100 = 8,8 ori mai lent.",
+    "why": "Raportul față de accesul fără page fault."
+   },
+   {
+    "text": "p < 5 / (7 800 000 - 100) ≈ 6,41 × 10⁻⁷.",
+    "why": "Din 100 + p × 7 799 900 < 105."
+   }
+  ],
+  "code": {
+   "file": "curs-eatfault.c",
+   "region": "solutie"
+  },
+  "result": "EAT = 879,99 ns. Pragul: un page fault la peste 1 559 980 de accesuri.",
+  "check": "Fără bit de modificare, toate victimele s-ar scrie: 12 ms la fiecare page fault și EAT ≈ 1300 ns.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-tabelevictima",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Ce se schimbă la înlocuirea unei pagini",
+  "source": {
+   "source": "C10",
+   "page": 30
+  },
+  "statement": "Memoria are 8 cadre, iar 0 și 1 sunt ale kernelului.\n\n| Cadru | 2 | 3 | 4 | 5 | 6 | 7 |\n|---|---|---|---|---|---|---|\n| Conținut | D | C | F | H | A | E |\n\nProcesul 1: paginile 0…3 = A, B, C, D. Procesul 2: paginile 0…3 = E, F, G, H. B și G sunt doar pe disc. Procesul 1 face referință la B.\n\n1. Scrie tabelele de pagini înainte.\n2. Victima este D, care a fost modificată. Scrie pașii și tabelele după. Câte transferuri cu discul se fac?\n3. Ce se schimbă dacă victima este F, nemodificată?",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Victima poate aparține și altui proces.",
+   "Care bit decide dacă victima se scrie pe disc?"
+  ],
+  "approach": "Urmărești cadrul victimei: ce iese, ce intră și ce intrare de tabelă se modifică pentru fiecare.",
+  "steps": [
+   {
+    "text": "Înainte: P1 = 6 v, i, 3 v, 2 v; P2 = 7 v, 4 v, i, 5 v.",
+    "why": "Se citesc din conținutul cadrelor."
+   },
+   {
+    "text": "Se scrie D pe disc, apoi intrarea 3 a lui P1 devine `i`.",
+    "why": "D este modificată, deci copia de pe disc este veche."
+   },
+   {
+    "text": "Se citește B în cadrul 2; intrarea 1 a lui P1 devine 2 v; instrucțiunea se repornește.",
+    "why": "Cadrul eliberat este refolosit."
+   },
+   {
+    "text": "După: P1 = 6 v, 2 v, 3 v, i. P2 neschimbat. Două transferuri: o scriere și o citire.",
+    "why": "De aceea înlocuirea crește EAT."
+   },
+   {
+    "text": "Cu victima F: P2 = 7 v, i, i, 5 v; P1 = 6 v, 4 v, 3 v, 2 v; un singur transfer.",
+    "why": "F este curată, deci copia de pe disc este bună. Victima din alt proces înseamnă înlocuire globală."
+   }
+  ],
+  "result": "Cu D: două transferuri, P1 = 6 v, 2 v, 3 v, i. Cu F: un transfer, se modifică ambele tabele.",
+  "check": "Numărul de intrări cu `v` în cele două tabele trebuie să fie mereu 6, câte cadre are utilizatorul.",
+  "status": "neverificat",
+  "reason": "Întrebare de explicat pe hârtie; răspunsul se compară cu slide-urile, nu cu un program."
+ },
+ {
+  "id": "so-curs-fifopagini",
+  "group": "curs",
+  "chapter": "15",
+  "title": "FIFO pe șirul din curs",
+  "source": {
+   "source": "C10",
+   "page": 35
+  },
+  "statement": "Aplică FIFO cu 3 cadre pe șirul\n\n```text\n7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1\n```\n\nCompletează tabelul cadrelor și numără page fault-urile. Scrie apoi un program C care primește numărul de cadre și șirul.\n\n```bash\n$ ./prog 3 7 0 1 2 0 3 0 4 2 3 0 3 0 3 2 1 2 0 1 7 0 1\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Notează lângă fiecare pagină când a fost adusă, nu când a fost folosită.",
+   "Când înlocuiești mereu în ordinea încărcării, cadrele se schimbă pe rând: 1, 2, 3, 1, 2, 3."
+  ],
+  "approach": "Pleacă pagina adusă cel mai demult, indiferent de folosire.",
+  "steps": [
+   {
+    "text": "Primele trei referințe, 7, 0, 1, umplu cadrele: 3 page fault-uri.",
+    "why": "Și încărcarea într-un cadru gol este page fault."
+   },
+   {
+    "text": "2 scoate 7. La 0 este hit, iar ordinea nu se schimbă.",
+    "why": "FIFO ține cont de încărcare, nu de folosire."
+   },
+   {
+    "text": "3 scoate 0, apoi 0 scoate 1, 4 scoate 2, 2 scoate 3, 3 scoate 0, 0 scoate 4.",
+    "why": "Șase page fault-uri la rând: pagina scoasă este cerută imediat."
+   },
+   {
+    "text": "3, 0, 3, 2 sunt hit-uri. 1 scoate 2, 2 scoate 3.",
+    "why": "În memorie erau 0, 2, 3, aduse în ordinea 2, 3, 0."
+   },
+   {
+    "text": "0, 1 sunt hit-uri. 7 scoate 0, 0 scoate 1, 1 scoate 2.",
+    "why": "Aceeași regulă."
+   }
+  ],
+  "code": {
+   "file": "curs-fifopagini.c",
+   "region": "solutie"
+  },
+  "result": "**15 page fault-uri.**\n\n| Referință | 7 | 0 | 1 | 2 | 0 | 3 | 0 | 4 | 2 | 3 | 0 | 3 | 0 | 3 | 2 | 1 | 2 | 0 | 1 | 7 | 0 | 1 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 7 | 7 | 7 | 2 | 2 | 2 | 2 | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 7 | 7 |\n| Cadru 2 |  | 0 | 0 | 0 | 0 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 0 | 0 |\n| Cadru 3 |  |  | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 1 |\n| Page fault | da | da | da | da |  | da | da | da | da | da | da |  |  |  |  | da | da |  |  | da | da | da |",
+  "check": "Coloana unui hit este identică cu cea dinainte. La un page fault se schimbă exact un cadru.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-opt",
+  "group": "curs",
+  "chapter": "15",
+  "title": "OPT pe șirul din curs",
+  "source": {
+   "source": "C10",
+   "page": 37
+  },
+  "statement": "Aplică OPT cu 3 cadre pe șirul\n\n```text\n7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1\n```\n\nCompletează tabelul cadrelor și numără page fault-urile. Scrie apoi un program C care primește numărul de cadre și șirul.\n\n```bash\n$ ./prog 3 7 0 1 2 0 3 0 4 2 3 0 3 0 3 2 1 2 0 1 7 0 1\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "La fiecare page fault uită-te spre dreapta în șir și notează următoarea folosire a fiecărei pagini din memorie.",
+   "O pagină care nu mai apare deloc este victima ideală."
+  ],
+  "approach": "Pleacă pagina a cărei următoare folosire este cea mai îndepărtată.",
+  "steps": [
+   {
+    "text": "7, 0, 1: trei page fault-uri. 2 scoate 7.",
+    "why": "7 apare din nou abia la poziția 20."
+   },
+   {
+    "text": "3 scoate 1.",
+    "why": "1 este folosită din nou la poziția 16, 0 la 7, 2 la 9."
+   },
+   {
+    "text": "4 scoate 0.",
+    "why": "2 urmează la poziția 9, 3 la 10, 0 la 11."
+   },
+   {
+    "text": "0 (poziția 11) scoate 4.",
+    "why": "4 nu mai apare deloc."
+   },
+   {
+    "text": "1 (poziția 16) scoate 3.",
+    "why": "3 nu mai apare deloc."
+   },
+   {
+    "text": "7 (poziția 20) scoate 2.",
+    "why": "2 nu mai apare; 0 și 1 urmează imediat."
+   }
+  ],
+  "code": {
+   "file": "curs-opt.c",
+   "region": "solutie"
+  },
+  "result": "**9 page fault-uri.**\n\n| Referință | 7 | 0 | 1 | 2 | 0 | 3 | 0 | 4 | 2 | 3 | 0 | 3 | 0 | 3 | 2 | 1 | 2 | 0 | 1 | 7 | 0 | 1 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 7 | 7 | 7 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 7 | 7 | 7 |\n| Cadru 2 |  | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |\n| Cadru 3 |  |  | 1 | 1 | 1 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |\n| Page fault | da | da | da | da |  | da |  | da |  |  | da |  |  |  |  | da |  |  |  | da |  |  |",
+  "check": "Coloana unui hit este identică cu cea dinainte. La un page fault se schimbă exact un cadru.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-lru",
+  "group": "curs",
+  "chapter": "15",
+  "title": "LRU pe șirul din curs",
+  "source": {
+   "source": "C10",
+   "page": 38
+  },
+  "statement": "Aplică LRU cu 3 cadre pe șirul\n\n```text\n7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1\n```\n\nCompletează tabelul cadrelor și numără page fault-urile. Scrie apoi un program C care primește numărul de cadre și șirul.\n\n```bash\n$ ./prog 3 7 0 1 2 0 3 0 4 2 3 0 3 0 3 2 1 2 0 1 7 0 1\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Notează lângă fiecare pagină poziția ultimei folosiri; se actualizează și la hit.",
+   "La un page fault, mergi spre stânga în șir: ultima pagină din memorie întâlnită este victima."
+  ],
+  "approach": "Pleacă pagina nefolosită de cel mai mult timp.",
+  "steps": [
+   {
+    "text": "7, 0, 1: trei page fault-uri. 2 scoate 7.",
+    "why": "7 are cea mai veche folosire."
+   },
+   {
+    "text": "0 este hit și îi actualizează momentul. 3 scoate 1.",
+    "why": "La FIFO ar fi plecat 0; aici 0 tocmai a fost folosită."
+   },
+   {
+    "text": "4 scoate 2.",
+    "why": "Ultimele folosiri: 2 la poziția 4, 3 la 6, 0 la 7."
+   },
+   {
+    "text": "2 scoate 3, 3 scoate 0, 0 scoate 4.",
+    "why": "De fiecare dată, cea mai veche folosire."
+   },
+   {
+    "text": "1 (poziția 16) scoate 0.",
+    "why": "Ultimele folosiri: 0 la 13, 3 la 14, 2 la 15."
+   },
+   {
+    "text": "0 (poziția 18) scoate 3, 7 (poziția 20) scoate 2.",
+    "why": "Aceeași regulă."
+   }
+  ],
+  "code": {
+   "file": "curs-lru.c",
+   "region": "solutie"
+  },
+  "result": "**12 page fault-uri.**\n\n| Referință | 7 | 0 | 1 | 2 | 0 | 3 | 0 | 4 | 2 | 3 | 0 | 3 | 0 | 3 | 2 | 1 | 2 | 0 | 1 | 7 | 0 | 1 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 7 | 7 | 7 | 2 | 2 | 2 | 2 | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |\n| Cadru 2 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 |\n| Cadru 3 |  |  | 1 | 1 | 1 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 7 | 7 | 7 |\n| Page fault | da | da | da | da |  | da |  | da | da | da | da |  |  |  |  | da |  | da |  | da |  |  |",
+  "check": "Coloana unui hit este identică cu cea dinainte. La un page fault se schimbă exact un cadru.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-belady",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Anomalia lui Belady",
+  "source": {
+   "source": "C10",
+   "page": 35
+  },
+  "statement": "Aplică FIFO pe șirul 1,2,3,4,1,2,5,1,2,3,4,5 cu 3 cadre, apoi cu 4 cadre. Câte page fault-uri sunt în fiecare caz? Ce se întâmplă cu LRU și OPT?\n\n```bash\n$ ./prog 7 1 2 3 4 1 2 5 1 2 3 4 5\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Primele 4 referințe sunt page fault-uri în ambele cazuri.",
+   "Cu 4 cadre, urmărește ce scoate 5 și ce se cere imediat după."
+  ],
+  "approach": "Faci două tabele FIFO și compari ultimul rând.",
+  "steps": [
+   {
+    "text": "3 cadre: 9 page fault-uri. Hit-uri doar la 1, 2 după 5 și la ultimul 5.",
+    "why": "Când vine 5, în memorie sunt 4, 1, 2; pleacă 4, iar 1 și 2 rămân."
+   },
+   {
+    "text": "4 cadre: 1, 2, 3, 4 page fault, apoi 1, 2 hit.",
+    "why": "Pare mai bine la început."
+   },
+   {
+    "text": "4 cadre: 5 scoate 1, 1 scoate 2, 2 scoate 3, 3 scoate 4, 4 scoate 5, 5 scoate 1: șase page fault-uri la rând.",
+    "why": "Fiecare pagină este scoasă exact înainte să fie cerută."
+   },
+   {
+    "text": "LRU: 10 cu 3 cadre și 8 cu 4. OPT: 7, apoi 6.",
+    "why": "Sunt algoritmi de tip stivă, deci page fault-urile nu cresc cu numărul de cadre."
+   }
+  ],
+  "code": {
+   "file": "curs-comparare.c",
+   "region": "solutie"
+  },
+  "result": "FIFO: 9 cu 3 cadre, 10 cu 4 cadre.\n\n| Referință | 1 | 2 | 3 | 4 | 1 | 2 | 5 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 1 | 1 | 1 | 4 | 4 | 4 | 5 | 5 | 5 | 5 | 5 | 5 |\n| Cadru 2 |  | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 3 | 3 | 3 |\n| Cadru 3 |  |  | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 4 | 4 |\n| Page fault | da | da | da | da | da | da | da |  |  | da | da |  |\n\n| Referință | 1 | 2 | 3 | 4 | 1 | 2 | 5 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 1 | 1 | 1 | 1 | 1 | 1 | 5 | 5 | 5 | 5 | 4 | 4 |\n| Cadru 2 |  | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 1 | 1 | 5 |\n| Cadru 3 |  |  | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 |\n| Cadru 4 |  |  |  | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 |\n| Page fault | da | da | da | da |  |  | da | da | da | da | da | da |",
+  "check": "Programul afișează pentru 1…7 cadre: FIFO 12, 12, 9, 10, 5, 5, 5, ca în graficul din curs. Cu 5 cadre încap toate paginile, deci rămân doar cele 5 încărcări inițiale.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-sirnou",
+  "group": "curs",
+  "chapter": "15",
+  "title": "FIFO, LRU și OPT pe un șir nou",
+  "source": {
+   "source": "C10",
+   "page": 33
+  },
+  "statement": "Pentru șirul `2 3 2 1 5 2 4 5 3 2 5 2` și 3 cadre, completează tabelele pentru FIFO, LRU și OPT.\n\n```bash\n$ ./prog 5 2 3 2 1 5 2 4 5 3 2 5 2\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Fă un algoritm pe rând, cu tabel separat.",
+   "La a cincea referință (5), FIFO și LRU aleg victime diferite. De ce?"
+  ],
+  "approach": "Aplici fiecare regulă pe același șir.",
+  "steps": [
+   {
+    "text": "Primele patru referințe, 2 3 2 1: trei page fault-uri și un hit, la toți.",
+    "why": "Cadrele încă se umplu."
+   },
+   {
+    "text": "La 5: FIFO scoate 2, LRU și OPT scot altceva: LRU pe 3, OPT pe 1.",
+    "why": "2 este cea mai veche încărcată, dar tocmai a fost folosită; 1 nu mai apare deloc."
+   },
+   {
+    "text": "FIFO are imediat page fault la 2.",
+    "why": "A scos o pagină folosită des."
+   },
+   {
+    "text": "La 4: LRU scoate 1, OPT scoate 2.",
+    "why": "La OPT, 5 urmează la poziția 8, 3 la 9, iar 2 abia la 10."
+   }
+  ],
+  "code": {
+   "file": "curs-comparare.c",
+   "region": "solutie"
+  },
+  "result": "FIFO **9**, LRU **7**, OPT **6**.\n\nFIFO:\n\n| Referință | 2 | 3 | 2 | 1 | 5 | 2 | 4 | 5 | 3 | 2 | 5 | 2 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 2 | 2 | 2 | 2 | 5 | 5 | 5 | 5 | 3 | 3 | 3 | 3 |\n| Cadru 2 |  | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | 2 | 5 | 5 |\n| Cadru 3 |  |  |  | 1 | 1 | 1 | 4 | 4 | 4 | 4 | 4 | 2 |\n| Page fault | da | da |  | da | da | da | da |  | da |  | da | da |\n\nLRU:\n\n| Referință | 2 | 3 | 2 | 1 | 5 | 2 | 4 | 5 | 3 | 2 | 5 | 2 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 |\n| Cadru 2 |  | 3 | 3 | 3 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |\n| Cadru 3 |  |  |  | 1 | 1 | 1 | 4 | 4 | 4 | 2 | 2 | 2 |\n| Page fault | da | da |  | da | da |  | da |  | da | da |  |  |\n\nOPT:\n\n| Referință | 2 | 3 | 2 | 1 | 5 | 2 | 4 | 5 | 3 | 2 | 5 | 2 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Cadru 1 | 2 | 2 | 2 | 2 | 2 | 2 | 4 | 4 | 4 | 4 | 4 | 4 |\n| Cadru 2 |  | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 |\n| Cadru 3 |  |  |  | 1 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |\n| Page fault | da | da |  | da | da |  | da |  |  | da |  |  |",
+  "check": "OPT ≤ LRU și OPT ≤ FIFO, mereu. Niciun algoritm nu coboară sub numărul de pagini distincte, aici 5.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-stivalru",
+  "group": "curs",
+  "chapter": "15",
+  "title": "LRU cu stivă",
+  "source": {
+   "source": "C10",
+   "page": 40
+  },
+  "statement": "Șirul din curs: 4 7 0 7 1 0 1 2 1 2 **7** 1 2. Arată stiva LRU înainte și după referința 7 marcată. Care pagină ar fi victima după această referință, dacă procesul are 5 cadre ocupate? Câți pointeri se schimbă la mutarea unei pagini în vârf?\n\nScrie LRU cu listă dublu înlănțuită.\n\n```bash\n$ ./prog 5 4 7 0 7 1 0 1 2 1 2 7 1 2\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Stiva ține paginile distincte, ultima folosită sus.",
+   "La mutare, elementul iese din mijloc și intră în vârf."
+  ],
+  "approach": "Treci prin șir și muți de fiecare dată pagina folosită în vârf.",
+  "steps": [
+   {
+    "text": "Înainte de 7, de sus în jos: 2, 1, 0, 7, 4.",
+    "why": "Este ordinea ultimelor folosiri."
+   },
+   {
+    "text": "7 iese din poziția a patra și merge în vârf: 7, 2, 1, 0, 4.",
+    "why": "Celelalte își păstrează ordinea între ele."
+   },
+   {
+    "text": "Victima ar fi 4, la baza stivei.",
+    "why": "Nu este nevoie de căutare."
+   },
+   {
+    "text": "Scoaterea schimbă 2 pointeri, ai vecinilor. Punerea în vârf schimbă 4: cei doi pointeri ai nodului, pointerul în sus al fostului vârf și pointerul vârfului.",
+    "why": "În total 6, numărul din curs."
+   }
+  ],
+  "code": {
+   "file": "curs-stivalru.c",
+   "region": "solutie"
+  },
+  "result": "Stiva: 2 1 0 7 4, apoi 7 2 1 0 4. Victima: 4. Cel mult 6 pointeri.",
+  "check": "Page fault-urile trebuie să fie aceleași ca la varianta cu contoare.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-secondchance",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Second-chance pas cu pas",
+  "source": {
+   "source": "C10",
+   "page": 42
+  },
+  "statement": "Aplică second-chance cu 3 cadre pe șirul `2 3 2 1 5 2 4 5 3 2 5 2`. La fiecare pas scrie paginile, biții de referință și poziția acului. Convenții: o pagină adusă are bitul 1, iar după înlocuire acul trece la cadrul următor.\n\n```bash\n$ ./prog 3 2 3 2 1 5 2 4 5 3 2 5 2\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "La hit se schimbă doar bitul, nu și acul.",
+   "Dacă toți biții sunt 1, acul face un tur complet."
+  ],
+  "approach": "La page fault pornești de la ac: bitul 1 devine 0 și mergi mai departe, bitul 0 înseamnă victimă.",
+  "steps": [
+   {
+    "text": "2, 3, 2, 1: 2/1 3/1 1/1, acul la cadrul 1.",
+    "why": "Trei încărcări și un hit."
+   },
+   {
+    "text": "5: toți biții sunt 1, deci devin 0 și acul revine la cadrul 1. Pleacă 2: 5/1 3/0 1/0, acul la 2.",
+    "why": "După un tur complet, second-chance se comportă ca FIFO."
+   },
+   {
+    "text": "2: cadrul 2 are bitul 0, pleacă 3. 4: cadrul 3 are bitul 0, pleacă 1. Acul la 1.",
+    "why": "Biții lui 3 și 1 au fost șterși la pasul anterior."
+   },
+   {
+    "text": "5: hit. 3: din nou toți 1, pleacă 5: 3/1 2/0 4/0, acul la 2.",
+    "why": "Încă un tur complet."
+   },
+   {
+    "text": "2: hit, bitul lui 2 redevine 1.",
+    "why": "Pagina și-a câștigat a doua șansă."
+   },
+   {
+    "text": "5: acul la 2 găsește 2/1, îl face 2/0 și trece mai departe; 4/0 pleacă.",
+    "why": "Aici algoritmul diferă de FIFO, care ar fi scos 2."
+   },
+   {
+    "text": "2: hit.",
+    "why": "2 a fost salvată de bit."
+   }
+  ],
+  "code": {
+   "file": "curs-secondchance.c",
+   "region": "solutie"
+  },
+  "result": "**8 page fault-uri.** Final: 3/1 2/1 5/1, acul la cadrul 1.",
+  "check": "FIFO are 9 pe același șir. Dacă ai 9, probabil ai scos 2 la penultima referință.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-acul",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Unde se oprește acul?",
+  "source": {
+   "source": "C10",
+   "page": 43
+  },
+  "statement": "1. În coada circulară din curs, luată cu 7 pagini, biții de referință sunt 0, 0, 1, 1, 0, 1, 1, iar acul este la poziția 3. Care este victima și cum arată biții?\n2. Aceeași întrebare pentru biții 1, 1, 1 și acul la poziția 2.\n\n```bash\n$ ./prog 3 0011011\n$ ./prog 2 111\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Căutarea pornește de la ac.",
+   "După ultima poziție urmează prima."
+  ],
+  "approach": "Mergi circular de la ac și ștergi biții 1 până la primul 0.",
+  "steps": [
+   {
+    "text": "Pozițiile 3 și 4 au bitul 1: devin 0.",
+    "why": "Primesc a doua șansă."
+   },
+   {
+    "text": "Poziția 5 are bitul 0: victima.",
+    "why": "Pozițiile 1 și 2 au tot 0, dar sunt după ac în ordine circulară."
+   },
+   {
+    "text": "Biții: 0, 0, 0, 0, 0, 1, 1.",
+    "why": "Pozițiile 6 și 7 nu au fost atinse."
+   },
+   {
+    "text": "Pentru 1, 1, 1: se șterg 2, 3, 1, apoi acul revine la 2, care are acum 0.",
+    "why": "De aceea algoritmul se termină mereu, după cel mult un tur complet."
+   }
+  ],
+  "code": {
+   "file": "curs-acul.c",
+   "region": "solutie"
+  },
+  "result": "Primul caz: victima 5, biții 0000011. Al doilea: victima 2, biții 000.",
+  "check": "Între poziția inițială a acului și victimă, toți biții trebuie să fie 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-secondchanceplus",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Enhanced second-chance",
+  "source": {
+   "source": "C10",
+   "page": 44
+  },
+  "statement": "Perechile (referință, modificare), în ordinea din coadă. Alege victima și spune dacă trebuie scrisă pe disc:\n\na) (1,0) (1,1) (0,1) (1,0) (0,1), acul la 2\n\nb) (1,1) (1,0) (1,1) (1,0), acul la 1\n\nc) (1,0) (0,1) (1,1) (0,0), acul la 3\n\n```bash\n$ ./prog 2 10 11 01 10 01\n$ ./prog 1 11 10 11 10\n$ ./prog 3 10 01 11 00\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Află întâi care este cea mai mică clasă nevidă.",
+   "Dintre paginile din clasa aceea, prima întâlnită pornind de la ac."
+  ],
+  "approach": "Ordinea claselor este (0,0), (0,1), (1,0), (1,1).",
+  "steps": [
+   {
+    "text": "a) Nu există (0,0). Clasa minimă este (0,1), la pozițiile 3 și 5. De la ac, prima este 3. Se scrie pe disc.",
+    "why": "Bitul de modificare este 1."
+   },
+   {
+    "text": "b) Clasa minimă este (1,0), la 2 și 4. Prima este 2. Fără scriere.",
+    "why": "Toate au fost folosite recent, dar una curată costă mai puțin."
+   },
+   {
+    "text": "c) (0,0) este la poziția 4. Fără scriere.",
+    "why": "Este cea mai bună clasă, chiar dacă nu este prima întâlnită."
+   },
+   {
+    "text": "Programul face cel mult patru tururi, câte unul pentru fiecare clasă.",
+    "why": "Cursul spune că poate fi nevoie de mai multe parcurgeri ale cozii."
+   }
+  ],
+  "code": {
+   "file": "curs-secondchanceplus.c",
+   "region": "solutie"
+  },
+  "result": "a) poziția 3, cu scriere; b) poziția 2, fără scriere; c) poziția 4, fără scriere.",
+  "check": "Dacă ai ales la c) poziția 2, ai luat o clasă mai mare, deși exista una mai mică.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-lfu",
+  "group": "curs",
+  "chapter": "15",
+  "title": "LFU și MFU",
+  "source": {
+   "source": "C10",
+   "page": 45
+  },
+  "statement": "Aplică LFU și MFU cu 3 cadre pe șirul `2 3 2 1 5 2 4 5 3 2 5 2`. Contorul începe de la 1 la fiecare încărcare, crește la fiecare hit și se pierde când pagina pleacă. La egalitate pleacă pagina încărcată prima.\n\n```bash\n$ ./prog lfu 3 2 3 2 1 5 2 4 5 3 2 5 2\n$ ./prog mfu 3 2 3 2 1 5 2 4 5 3 2 5 2\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Scrie contorul lângă fiecare pagină.",
+   "La LFU pleacă minimul, la MFU maximul."
+  ],
+  "approach": "Ții pentru fiecare cadru pagina și contorul.",
+  "steps": [
+   {
+    "text": "După 2 3 2 1: 2(2) 3(1) 1(1).",
+    "why": "Trei încărcări și un hit la 2."
+   },
+   {
+    "text": "LFU: 5 scoate 3, 4 scoate 1, 3 scoate 4. În rest hit-uri: 6 page fault-uri.",
+    "why": "2 și 5 strâng contoare mari și rămân."
+   },
+   {
+    "text": "MFU: 5 scoate 2 (contor 2). 2 scoate 3, 4 scoate 1, 5 este hit și ajunge la 2.",
+    "why": "MFU presupune că pagina folosită mult nu mai este necesară."
+   },
+   {
+    "text": "MFU: 3 scoate 5, 2 este hit și ajunge la 2, 5 scoate 2, 2 scoate 4.",
+    "why": "La ultimul pas toate au contorul 1; 4 este cea mai veche."
+   }
+  ],
+  "code": {
+   "file": "curs-lfu.c",
+   "region": "solutie"
+  },
+  "result": "LFU: **6** page fault-uri, final 2(5) 5(3) 3(1). MFU: **9**, final 3(1) 5(1) 2(1).",
+  "check": "Contorul unei pagini abia aduse este mereu 1. Pe șirul principal din curs rezultatele se inversează: LFU 13, MFU 12.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-transferuri",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Bitul de modificare: câte transferuri?",
+  "source": {
+   "source": "C10",
+   "page": 29
+  },
+  "statement": "LRU cu 3 cadre. `r` = citire, `w` = scriere:\n\n```text\n1r 2w 3r 4r 2r 1w 5r 3r 4w 2r\n```\n\n1. Câte citiri de pagini de pe disc și câte scrieri pe disc se fac?\n2. Câte transferuri ar fi fără bitul de modificare, dacă fiecare victimă s-ar scrie?\n\n```bash\n$ ./prog 3 1r 2w 3r 4r 2r 1w 5r 3r 4w 2r\n```",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Rezolvă întâi înlocuirea, ignorând r și w.",
+   "O pagină adusă din nou este curată, chiar dacă a fost modificată înainte."
+  ],
+  "approach": "Fiecare page fault este o citire. Fiecare victimă modificată este o scriere.",
+  "steps": [
+   {
+    "text": "1, 2, 3 se încarcă. 4 scoate 1, care este curată.",
+    "why": "Fără scriere."
+   },
+   {
+    "text": "2r este hit. 1w scoate 3 (curată) și îl face pe 1 modificat.",
+    "why": "Ordinea folosirilor: 3, 4, 2."
+   },
+   {
+    "text": "5r scoate 4 (curată).",
+    "why": "4 a fost doar citită."
+   },
+   {
+    "text": "3r scoate 2, modificată la început: o scriere.",
+    "why": "Hit-ul 2r nu a șters bitul de modificare."
+   },
+   {
+    "text": "4w scoate 1, modificată: a doua scriere. 2r scoate 5, curată.",
+    "why": "Bitul lui 1 este din 1w."
+   },
+   {
+    "text": "9 page fault-uri = 9 citiri. 6 victime, dintre care 2 modificate.",
+    "why": "9 page fault-uri minus 3 încărcări în cadre goale."
+   }
+  ],
+  "code": {
+   "file": "curs-transferuri.c",
+   "region": "solutie"
+  },
+  "result": "9 citiri și 2 scrieri, 11 transferuri. Fără bitul de modificare: 9 + 6 = 15.",
+  "check": "La final, 4 este modificată și încă în memorie. Va fi scrisă doar când pleacă.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-intrebaricerere",
+  "group": "curs",
+  "chapter": "15",
+  "title": "Întrebările din slide-uri",
+  "source": {
+   "source": "C10",
+   "page": 25
+  },
+  "statement": "Răspunde pe scurt:\n\n1. Cum află pager-ul ce pagini trebuie aduse? [C10:12]\n2. De ce se umple cu zero o pagină înainte de alocare? [C10:25]\n3. Nu există niciun cadru liber. Terminăm procesul, îl scoatem în swap sau înlocuim o pagină? [C10:28]\n4. Cum se urmărește vârsta paginilor la FIFO? [C10:35]\n5. De unde știe OPT viitorul? [C10:37]\n6. Cum se implementează LRU? [C10:38]\n7. De ce fac bazele de date raw disk? [C10:47]",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "La 1: cine observă primul că o pagină lipsește?",
+   "La 2: gândește-te la doi utilizatori diferiți."
+  ],
+  "approach": "Fiecare răspuns are una sau două fraze, cu motivul.",
+  "steps": [
+   {
+    "text": "1. Nu le ghicește: MMU semnalează prin page fault pagina cerută, iar aceea este adusă.",
+    "why": "Bitul valid/invalid este funcționalitatea nouă din MMU."
+   },
+   {
+    "text": "2. Ca procesul să nu citească datele lăsate de alt proces.",
+    "why": "Cadrele sunt refolosite."
+   },
+   {
+    "text": "3. Înlocuim o pagină puțin folosită. Terminarea pierde munca, iar swapping-ul întregului proces costă mult.",
+    "why": "Procesul nu trebuie să observe că memoria este plină."
+   },
+   {
+    "text": "4. Cu o coadă: pagina adusă intră la coadă, victima iese din față.",
+    "why": "Nu este nevoie de ceas."
+   },
+   {
+    "text": "5. Nu îl știe. OPT este doar etalon de comparație.",
+    "why": "În simulare șirul este cunoscut dinainte."
+   },
+   {
+    "text": "6. Cu contoare (scriere la fiecare referință, căutare la înlocuire) sau cu stivă (până la 6 pointeri la fiecare referință, fără căutare).",
+    "why": "Ambele cer ajutor de la hardware, de aceea se folosesc aproximări."
+   },
+   {
+    "text": "7. Ca să evite double buffering și fiindcă știu mai bine ce pagini urmează.",
+    "why": "Sistemul de operare doar ghicește."
+   }
+  ],
+  "result": "Vezi pașii.",
+  "check": "La fiecare răspuns ar trebui să poți numi slide-ul pe care se bazează.",
+  "status": "neverificat",
+  "reason": "Întrebare de explicat pe hârtie; răspunsul se compară cu slide-urile, nu cu un program."
+ }
+]

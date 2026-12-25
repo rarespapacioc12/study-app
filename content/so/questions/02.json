@@ -1,0 +1,1918 @@
+[
+ {
+  "id": "so-c02-0001",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce produce comanda `gcc -c main.c`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "un fișier obiect relocabil, `main.o`",
+    "correct": true,
+    "explanation": "Corect. `-c` oprește lucrul după compilare. Codul din `main.o` poate fi pus la orice adresă și încă nu este legat de altceva."
+   },
+   {
+    "id": "b",
+    "text": "un executabil, `main`, gata de rulat",
+    "correct": false,
+    "explanation": "Executabilul apare abia după legare, de exemplu cu `gcc -o main main.o`."
+   },
+   {
+    "id": "c",
+    "text": "o bibliotecă dinamică, `main.so`",
+    "correct": false,
+    "explanation": "O bibliotecă dinamică cere alte opțiuni. `-c` compilează doar fișierul sursă."
+   },
+   {
+    "id": "d",
+    "text": "programul încărcat în memorie",
+    "correct": false,
+    "explanation": "Încărcarea o face loaderul, când pornești executabilul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0002",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În `a.c`, `main` apelează `calc()`, declarată în `calc.h` și definită în `calc.c`. `a.c` include deja `calc.h`. Comanda `gcc -o prog a.c` se termină cu:\n```text\nundefined reference to `calc'\n```\nCe rezolvă problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "scrii încă o dată `#include \"calc.h\"` în `a.c`",
+    "correct": false,
+    "explanation": "Declarația există deja, de aceea compilarea a trecut. Lipsește definiția, iar un antet cu declarații nu o aduce."
+   },
+   {
+    "id": "b",
+    "text": "`gcc -c a.c`, apoi `./a.o`",
+    "correct": false,
+    "explanation": "Mesajul ar dispărea doar pentru că nu mai faci legarea, iar un fișier obiect nu se poate rula."
+   },
+   {
+    "id": "c",
+    "text": "`gcc -g -O0 -o prog a.c`",
+    "correct": false,
+    "explanation": "Aceste opțiuni ajută la depanare. Codul lui `calc` lipsește în continuare."
+   },
+   {
+    "id": "d",
+    "text": "`gcc -o prog a.c calc.c`",
+    "correct": true,
+    "explanation": "Corect. Linkerul nu a primit codul lui `calc`. Dacă adaugi `calc.c` (sau `calc.o`), îl are și poate lega apelul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 32
+   },
+   {
+    "source": "C2",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0003",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "În fișierul executabil, `main` este la adresa 0x528, iar `_start` la 0x3c0. După pornire, depanatorul arată că `main` se află la 0x7a4000528. Programul a fost încărcat ca un singur bloc. La ce adresă din memorie se află `_start`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0x7a40008e8",
+    "correct": false,
+    "explanation": "Ai adunat 0x3c0 la adresa lui `main`. Trebuia adunat la adresa de început a programului."
+   },
+   {
+    "id": "b",
+    "text": "0x7a4000168",
+    "correct": false,
+    "explanation": "0x168 este distanța dintre cele două simboluri, 0x528 - 0x3c0, nu poziția lui `_start` față de început."
+   },
+   {
+    "id": "c",
+    "text": "0x7a40003c0",
+    "correct": true,
+    "explanation": "Corect. Adresa de încărcare este 0x7a4000528 - 0x528 = 0x7a4000000, la care se adună 0x3c0."
+   },
+   {
+    "id": "d",
+    "text": "0x3c0",
+    "correct": false,
+    "explanation": "Aceasta este adresa din fișier. La încărcare, toate părțile programului au fost mutate cu aceeași distanță."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 6
+   },
+   {
+    "source": "C2",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0004",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În ieșirea lui `nm ./prog` apare linia `U puts`, fără adresă. Ce înseamnă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`puts` a fost pusă la adresa 0.",
+    "correct": false,
+    "explanation": "Lipsa adresei înseamnă „încă necunoscută”, nu zero."
+   },
+   {
+    "id": "b",
+    "text": "`puts` este folosită de program, dar definită în altă parte.",
+    "correct": true,
+    "explanation": "Corect. `U` vine de la undefined: codul este în biblioteca C, iar adresa se stabilește la încărcarea ei."
+   },
+   {
+    "id": "c",
+    "text": "`puts` este definită în program, dar nu este folosită.",
+    "correct": false,
+    "explanation": "O funcție definită în program are tipul `T` și o adresă."
+   },
+   {
+    "id": "d",
+    "text": "`puts` lipsește din sistem, deci programul nu va porni.",
+    "correct": false,
+    "explanation": "Pentru o funcție de bibliotecă, `U` este normal. Problema apare doar dacă biblioteca nu este găsită la încărcare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 5
+   },
+   {
+    "source": "L1",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0005",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Din `nm` pentru două fișiere obiect:\n```text\na.o:                 b.o:\n0000 T main          0000 T calc\n     U calc               U afis\n     U sqrt\n```\nRulezi `gcc -o prog a.o b.o -lm`. Biblioteca matematică conține `sqrt`, iar nicio altă bibliotecă folosită nu conține funcțiile din listă. Ce urmează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Linkerul se plânge numai de `afis`.",
+    "correct": true,
+    "explanation": "Corect. `calc` este definită în `b.o`, `sqrt` vine din biblioteca matematică, iar `afis` nu este definită nicăieri."
+   },
+   {
+    "id": "b",
+    "text": "Linkerul se plânge de `calc`, `sqrt` și `afis`.",
+    "correct": false,
+    "explanation": "Toate au `U` în câte un fișier, dar linkerul caută definiția în toate fișierele și bibliotecile primite."
+   },
+   {
+    "id": "c",
+    "text": "Legarea reușește, iar `afis` este căutată la rulare.",
+    "correct": false,
+    "explanation": "La rulare se încarcă biblioteci găsite deja la legare. `afis` nu este în niciuna, deci executabilul nu se creează."
+   },
+   {
+    "id": "d",
+    "text": "Compilatorul cere sursele, fiindcă fișierele `.o` nu se pot combina.",
+    "correct": false,
+    "explanation": "Tocmai fișierele obiect sunt intrarea linkerului. Sursele nu mai sunt necesare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 5
+   },
+   {
+    "source": "L1",
+    "page": 6
+   },
+   {
+    "source": "C2",
+    "page": 32
+   },
+   {
+    "source": "C2",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0006",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`nm main.o` arată `main` la adresa 0. După legare, `nm main` o arată la 0x528. De ce s-a schimbat adresa?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Compilatorul a tradus din nou `main.c`, cu alte optimizări.",
+    "correct": false,
+    "explanation": "Legarea pornește de la fișierul obiect deja existent. Sursa nu mai este tradusă."
+   },
+   {
+    "id": "b",
+    "text": "Loaderul a rulat programul o dată și a notat adresa la care a ajuns.",
+    "correct": false,
+    "explanation": "Programul nu a fost pornit. Adresa din `nm` este cea scrisă în fișier la legare."
+   },
+   {
+    "id": "c",
+    "text": "0x528 este dimensiunea lui `main`, iar în `main.o` funcția era goală.",
+    "correct": false,
+    "explanation": "Prima coloană din `nm` este adresa simbolului, nu dimensiunea lui."
+   },
+   {
+    "id": "d",
+    "text": "Linkerul a așezat codul din `main.o` lângă alte părți ale executabilului.",
+    "correct": true,
+    "explanation": "Corect. În fișierul obiect adresele sunt provizorii. Relocarea le înlocuiește și ajustează codul care le folosește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 32
+   },
+   {
+    "source": "L1",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0007",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Rulează 20 de programe diferite. Fiecare are 1 MB de cod propriu și folosește aceeași versiune a unei biblioteci cu 2 MB de cod. Numărând doar codul, câtă memorie se ocupă dacă biblioteca este copiată în fiecare executabil și câtă dacă este legată dinamic și partajată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "22 MB, respectiv 60 MB",
+    "correct": false,
+    "explanation": "Ai inversat cele două cazuri. Copierea în executabile este cea care înmulțește codul bibliotecii."
+   },
+   {
+    "id": "b",
+    "text": "60 MB în ambele cazuri",
+    "correct": false,
+    "explanation": "Legarea dinamică nu încarcă biblioteca separat pentru fiecare program, dacă versiunea este aceeași."
+   },
+   {
+    "id": "c",
+    "text": "60 MB, respectiv 22 MB",
+    "correct": true,
+    "explanation": "Corect. Copiată: 20 · (1 + 2) = 60. Partajată: 20 · 1 + 2 = 22, fiindcă biblioteca se încarcă o singură dată."
+   },
+   {
+    "id": "d",
+    "text": "60 MB, respectiv 20 MB",
+    "correct": false,
+    "explanation": "Ai uitat biblioteca în al doilea caz. Este partajată, dar o copie trebuie să existe în memorie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0008",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un executabil construit pe calculatorul tău pornește. Copiat pe alt calculator, cu același sistem și același procesor, se oprește înainte de `main` cu `cannot open shared object file`. În ce etapă a apărut eroarea și ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "în timpul rulării lui `main`: lipsește un fișier deschis de program",
+    "correct": false,
+    "explanation": "Programul s-a oprit înainte de `main`, deci nu a apucat să deschidă niciun fișier al lui."
+   },
+   {
+    "id": "b",
+    "text": "la încărcare: lipsește o bibliotecă dinamică",
+    "correct": true,
+    "explanation": "Corect. Executabilul nu conține biblioteca, ci doar are nevoie de ea; pe celălalt calculator loaderul nu o găsește."
+   },
+   {
+    "id": "c",
+    "text": "la legare: lipsește un fișier obiect",
+    "correct": false,
+    "explanation": "Legarea s-a făcut deja, pe primul calculator. Eroarea ei ar fi `undefined reference`."
+   },
+   {
+    "id": "d",
+    "text": "la compilare: lipsește un antet",
+    "correct": false,
+    "explanation": "Pe al doilea calculator nu se compilează nimic. Antetele nu sunt necesare la rulare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 32
+   },
+   {
+    "source": "C2",
+    "page": 33
+   },
+   {
+    "source": "L1",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0009",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proiect are 50 de fișiere `.c`, compilate separat în fișiere `.o` și legate într-un executabil. Modifici corpul unei funcții dintr-un singur `.c`. Care este minimul de lucru pentru un executabil actualizat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "compilezi fișierul modificat și refaci legarea",
+    "correct": true,
+    "explanation": "Corect. Celelalte 49 de fișiere obiect sunt încă bune. Linkerul le combină din nou, cu cel actualizat."
+   },
+   {
+    "id": "b",
+    "text": "compilezi fișierul modificat, fără să refaci legarea",
+    "correct": false,
+    "explanation": "Executabilul vechi conține în continuare codul vechi. Fișierul `.o` nou trebuie pus în el de linker."
+   },
+   {
+    "id": "c",
+    "text": "refaci legarea, fără să compilezi nimic",
+    "correct": false,
+    "explanation": "Linkerul lucrează cu fișiere obiect. Modificarea este în sursă și nu a ajuns încă în `.o`."
+   },
+   {
+    "id": "d",
+    "text": "compilezi toate cele 50 de fișiere și refaci legarea",
+    "correct": false,
+    "explanation": "Merge, dar nu este minimul: fiecare sursă se compilează separat, iar 49 nu s-au schimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 32
+   },
+   {
+    "source": "C2",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0010",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care detaliu ține de **ABI**, nu de API?",
+  "options": [
+   {
+    "id": "a",
+    "text": "numele funcției care deschide un fișier",
+    "correct": false,
+    "explanation": "Numele îl scrie programatorul în sursă, deci face parte din API."
+   },
+   {
+    "id": "b",
+    "text": "ordinea parametrilor lui `read` în sursă",
+    "correct": false,
+    "explanation": "Prototipul unei funcții este parte din API. El arată la fel pe arhitecturi diferite."
+   },
+   {
+    "id": "c",
+    "text": "valoarea întoarsă de `read` la sfârșitul fișierului",
+    "correct": false,
+    "explanation": "Este comportamentul promis programatorului, descris în manual odată cu API-ul."
+   },
+   {
+    "id": "d",
+    "text": "registrul în care se pune primul parametru al unui apel",
+    "correct": true,
+    "explanation": "Corect. ABI-ul stabilește cum se leagă între ele componentele codului binar, pentru un SO și o arhitectură date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0011",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Vrei să distribui **același fișier compilat** pentru trei sisteme de operare diferite, fără să îl recompilezi pentru fiecare. Ce soluție se potrivește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "un program C legat cu bibliotecile dinamice ale primului sistem",
+    "correct": false,
+    "explanation": "Celelalte sisteme nu au aceste biblioteci și nu recunosc neapărat formatul executabilului."
+   },
+   {
+    "id": "b",
+    "text": "un program în limbaj de asamblare, dacă procesorul este același",
+    "correct": false,
+    "explanation": "Procesorul nu este de ajuns: apelurile de sistem și formatul executabilului diferă între sisteme."
+   },
+   {
+    "id": "c",
+    "text": "un limbaj ca Java, cu mașina lui virtuală pe fiecare sistem",
+    "correct": true,
+    "explanation": "Corect. Programul compilat rulează în mașina virtuală. Numai ea este diferită de la un sistem la altul."
+   },
+   {
+    "id": "d",
+    "text": "un program C care respectă POSIX, compilat pe unul dintre sisteme",
+    "correct": false,
+    "explanation": "Sursa se poate muta, executabilul nu: apelurile și formatele diferă. Trebuie compilat pe fiecare sistem."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0012",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Două calculatoare au același procesor, dar sisteme de operare diferite. Selectează toate motivele pentru care un executabil compilat pe primul nu rulează de obicei pe al doilea.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Sursa trebuie rescrisă, fiindcă C are altă sintaxă pe fiecare sistem.",
+    "correct": false,
+    "explanation": "C este un limbaj standard. În plus, la rulare sursa nu mai contează."
+   },
+   {
+    "id": "b",
+    "text": "Apelurile de sistem sunt altele.",
+    "correct": true,
+    "explanation": "Corect. Fiecare sistem are propriile apeluri, iar executabilul le conține pe cele ale primului."
+   },
+   {
+    "id": "c",
+    "text": "Formatul fișierelor executabile poate fi altul.",
+    "correct": true,
+    "explanation": "Corect. Sistemul trebuie să recunoască formatul ca să știe cum să încarce și să pornească programul."
+   },
+   {
+    "id": "d",
+    "text": "Instrucțiunile mașină sunt altele.",
+    "correct": false,
+    "explanation": "Instrucțiunile țin de procesor, iar el este același pe ambele calculatoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0013",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Programul este compilat cu `-g -O0` și deschis în `gdb`. Vrei să te oprești la intrarea în funcția `suma` și să vezi valoarea parametrului `n`. Ce comenzi dai?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`b suma`, `r`, `p n`",
+    "correct": true,
+    "explanation": "Corect. Pui oprirea, pornești programul, iar la oprire afișezi variabila."
+   },
+   {
+    "id": "b",
+    "text": "`r`, `b suma`, `p n`",
+    "correct": false,
+    "explanation": "Programul pornește fără nicio oprire și se poate termina înainte să ajungi la `b suma`."
+   },
+   {
+    "id": "c",
+    "text": "`b n`, `r`, `p suma`",
+    "correct": false,
+    "explanation": "Oprirea se pune la funcție, iar `p` primește variabila. Aici sunt inversate."
+   },
+   {
+    "id": "d",
+    "text": "`p n`, `b suma`, `c`",
+    "correct": false,
+    "explanation": "Înainte de pornire, parametrul `n` nu există, iar `c` continuă un program deja pornit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0014",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În `gdb`, variabila pe care vrei să o vezi apare ca eliminată de optimizări. Programul a fost compilat cu `gcc -g -O2`. Ce faci?",
+  "options": [
+   {
+    "id": "a",
+    "text": "recompilezi fără `-g`",
+    "correct": false,
+    "explanation": "`-g` adaugă legătura cu sursa. Fără el pierzi și informațiile pe care le ai acum."
+   },
+   {
+    "id": "b",
+    "text": "recompilezi cu `-lm`",
+    "correct": false,
+    "explanation": "`-lm` cere biblioteca matematică. Nu are legătură cu variabilele tale."
+   },
+   {
+    "id": "c",
+    "text": "pui un breakpoint chiar pe variabilă, cu `b`",
+    "correct": false,
+    "explanation": "Codul generat nu mai conține variabila. Un breakpoint nu o poate aduce înapoi."
+   },
+   {
+    "id": "d",
+    "text": "recompilezi cu `-g -O0`",
+    "correct": true,
+    "explanation": "Corect. `-O0` oprește optimizările care pot elimina variabile sau instrucțiuni din codul generat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0015",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "programe",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Două programe folosesc aceeași bibliotecă dinamică, dar unul cere versiunea 1, iar celălalt versiunea 2. Ce se întâmplă în memorie când rulează amândouă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fiecare bibliotecă este copiată în executabil la pornire.",
+    "correct": false,
+    "explanation": "Executabilul de pe disc nu se modifică la pornire. Biblioteca este încărcată separat în memorie."
+   },
+   {
+    "id": "b",
+    "text": "Al doilea program așteaptă până se termină primul.",
+    "correct": false,
+    "explanation": "Cele două biblioteci pot sta în memorie în același timp, deci nimeni nu trebuie să aștepte."
+   },
+   {
+    "id": "c",
+    "text": "Sunt încărcate ambele versiuni, câte o dată.",
+    "correct": true,
+    "explanation": "Corect. O bibliotecă este partajată de programele care folosesc aceeași versiune. Pentru versiuni diferite se încarcă fișiere diferite."
+   },
+   {
+    "id": "d",
+    "text": "Este încărcată numai versiunea 2, partajată de amândouă.",
+    "correct": false,
+    "explanation": "Partajarea se face doar pentru aceeași versiune. Primul program cere altceva."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0016",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Într-un sistem, durata cât un program poate folosi procesorul este scrisă ca o constantă în mai multe locuri din codul care programează timerul. Ca să o schimbe din 10 ms în 20 ms, dezvoltatorii trebuie să modifice și să testeze tot acest cod. Ce principiu a fost încălcat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "scrierea nivelurilor de jos în limbaj de asamblare",
+    "correct": false,
+    "explanation": "Limbajul nu contează aici: constanta împrăștiată ar fi la fel de greu de schimbat în orice limbaj."
+   },
+   {
+    "id": "b",
+    "text": "separarea politicii de mecanism",
+    "correct": true,
+    "explanation": "Corect. Durata este politică, timerul este mecanism. Separate, ar fi fost de schimbat un singur parametru."
+   },
+   {
+    "id": "c",
+    "text": "separarea kernelului de programele de sistem",
+    "correct": false,
+    "explanation": "Și timerul, și durata pot sta în kernel. Problema este că decizia este amestecată cu unealta."
+   },
+   {
+    "id": "d",
+    "text": "folosirea numai a straturilor inferioare",
+    "correct": false,
+    "explanation": "Enunțul nu descrie un strat care îl apelează pe unul de deasupra."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0017",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "La proiectarea unui sistem de operare există obiective ale utilizatorului și obiective ale sistemului, adică ale celor care îl construiesc. Care face parte din a doua categorie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "să fie ușor de întreținut",
+    "correct": true,
+    "explanation": "Corect. Întreținerea, proiectarea și implementarea îi privesc pe cei care construiesc sistemul."
+   },
+   {
+    "id": "b",
+    "text": "să fie ușor de învățat",
+    "correct": false,
+    "explanation": "Este un obiectiv al celui care folosește sistemul, nu al celui care îl scrie."
+   },
+   {
+    "id": "c",
+    "text": "să fie comod de folosit",
+    "correct": false,
+    "explanation": "Comoditatea se vede din exterior, deci este un obiectiv al utilizatorului."
+   },
+   {
+    "id": "d",
+    "text": "să fie rapid pentru cel care îl folosește",
+    "correct": false,
+    "explanation": "Așa cum este formulat, este ce își dorește utilizatorul de la sistem."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0018",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un kernel are nivelul cel mai de jos în limbaj de asamblare și restul în C. Vrei să îl portezi pe un procesor cu alt set de instrucțiuni, pentru care există un compilator C. Ce parte trebuie sigur rescrisă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "tot kernelul, inclusiv partea în C",
+    "correct": false,
+    "explanation": "Tocmai de aceea se scrie corpul în C: un limbaj de nivel mai înalt se portează mai ușor."
+   },
+   {
+    "id": "b",
+    "text": "partea în C, fiindcă asamblarea rulează pe orice procesor",
+    "correct": false,
+    "explanation": "Este invers: instrucțiunile de asamblare sunt specifice unui procesor."
+   },
+   {
+    "id": "c",
+    "text": "nimic, ajunge să copiezi imaginea kernelului",
+    "correct": false,
+    "explanation": "Imaginea conține instrucțiuni pentru vechiul procesor. Fără emulare, noul procesor nu le înțelege."
+   },
+   {
+    "id": "d",
+    "text": "nivelul scris în asamblare",
+    "correct": true,
+    "explanation": "Corect. Asamblarea este legată de un anumit procesor. Codul C se recompilează, cu adaptări mult mai puține."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0019",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai imaginea unui sistem de operare compilat pentru procesoare ARM și nu ai sursele lui. Vrei să îl rulezi pe un calculator cu procesor Intel x86. Ce tehnică îți trebuie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "încărcarea ca modul de kernel",
+    "correct": false,
+    "explanation": "Un modul rulează pe același procesor ca nucleul care îl încarcă. Instrucțiunile ar rămâne de alt tip."
+   },
+   {
+    "id": "b",
+    "text": "legarea dinamică",
+    "correct": false,
+    "explanation": "Legarea dinamică unește un program cu biblioteci. Nu traduce instrucțiuni dintr-o arhitectură în alta."
+   },
+   {
+    "id": "c",
+    "text": "emularea",
+    "correct": true,
+    "explanation": "Corect. Emularea permite unui sistem să ruleze pe un hardware pentru care nu a fost făcut."
+   },
+   {
+    "id": "d",
+    "text": "recompilarea",
+    "correct": false,
+    "explanation": "Recompilarea cere sursele, pe care nu le ai."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0020",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate componentele care, în UNIX-ul tradițional, fac parte din kernel.",
+  "options": [
+   {
+    "id": "a",
+    "text": "compilatorul",
+    "correct": false,
+    "explanation": "Compilatorul este tot deasupra interfeței de apeluri, alături de comenzi și biblioteci."
+   },
+   {
+    "id": "b",
+    "text": "planificarea procesorului",
+    "correct": true,
+    "explanation": "Corect. Se află între interfața de apeluri de sistem și hardware, deci în kernel."
+   },
+   {
+    "id": "c",
+    "text": "sistemul de fișiere",
+    "correct": true,
+    "explanation": "Corect. În structura monolitică, sistemul de fișiere este în kernel, alături de celelalte funcții."
+   },
+   {
+    "id": "d",
+    "text": "shell-ul",
+    "correct": false,
+    "explanation": "Shell-ul este program de sistem: stă deasupra interfeței de apeluri și o folosește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 39
+   },
+   {
+    "source": "C2",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0021",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un sistem este organizat strict pe straturi: stratul 0 este hardware-ul, iar numerele cresc spre utilizator. Care apel respectă regula?",
+  "options": [
+   {
+    "id": "a",
+    "text": "o funcție din stratul 4 folosește una din stratul 1",
+    "correct": true,
+    "explanation": "Corect. Un strat poate folosi funcții și servicii ale oricărui strat aflat sub el."
+   },
+   {
+    "id": "b",
+    "text": "o funcție din stratul 1 folosește una din stratul 2",
+    "correct": false,
+    "explanation": "Stratul 2 este deasupra. Stratul 1 trebuie să poată fi construit și testat fără el."
+   },
+   {
+    "id": "c",
+    "text": "o funcție din stratul 2 folosește una din stratul 4",
+    "correct": false,
+    "explanation": "Direcția este greșită: dependențele merg numai în jos."
+   },
+   {
+    "id": "d",
+    "text": "stratul 0 folosește interfața din stratul N",
+    "correct": false,
+    "explanation": "Stratul 0 este hardware-ul, baza pe care se construiește totul. El nu depinde de interfața cu utilizatorul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 42
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0022",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Într-un sistem care trebuie organizat strict pe straturi, gestiunea memoriei folosește driverul de disc ca să mute pagini pe disc, iar driverul de disc folosește gestiunea memoriei ca să își aloce buffere. Cele două sunt componente separate. Ce concluzie este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Le punem în același strat, fiindcă regula le permite apeluri reciproce.",
+    "correct": false,
+    "explanation": "Regula cere ca un strat să folosească numai straturi inferioare. Două componente separate din același strat nu respectă condiția."
+   },
+   {
+    "id": "b",
+    "text": "Driverul stă dedesubt, fiindcă este mai aproape de hardware.",
+    "correct": false,
+    "explanation": "Atunci driverul ar apela gestiunea memoriei, aflată deasupra lui, ceea ce regula interzice."
+   },
+   {
+    "id": "c",
+    "text": "Gestiunea memoriei stă dedesubt, fiindcă toate componentele au nevoie de memorie.",
+    "correct": false,
+    "explanation": "Atunci ea ar apela driverul de disc, aflat deasupra, când mută pagini."
+   },
+   {
+    "id": "d",
+    "text": "Nu există o ordine bună; una dintre componente trebuie împărțită sau modificată.",
+    "correct": true,
+    "explanation": "Corect. Fiecare ar trebui să fie sub cealaltă. O ieșire este împărțirea uneia: alocarea simplă dedesubt, mutarea paginilor deasupra driverului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 42
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0023",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Într-un microkernel tipic, care componentă rulează în **user mode**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "gestiunea memoriei",
+    "correct": false,
+    "explanation": "Gestiunea de bază a memoriei este una dintre puținele funcții păstrate în kernel."
+   },
+   {
+    "id": "b",
+    "text": "comunicarea între procese",
+    "correct": false,
+    "explanation": "Mesajele dintre module trec prin microkernel, deci această parte rămâne în kernel."
+   },
+   {
+    "id": "c",
+    "text": "sistemul de fișiere",
+    "correct": true,
+    "explanation": "Corect. Ce nu este strict necesar în kernel, cum sunt sistemul de fișiere și driverele, se mută în spațiul utilizator."
+   },
+   {
+    "id": "d",
+    "text": "planificarea procesorului",
+    "correct": false,
+    "explanation": "Planificarea rămâne în microkernel: ea hotărăște ce proces rulează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0024",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Într-un microkernel, o aplicație cere date sistemului de fișiere, care cere driverului, care cere serviciului de jurnal să noteze operația. Toate patru sunt în user mode și fiecare cerere primește un răspuns. Un mesaj înseamnă o intrare în kernel și o ieșire. Cu același lucru făcut într-un kernel monolitic, aplicația ar intra o dată în kernel și ar ieși o dată. O trecere, în orice sens, costă 0,5 µs. Cu cât este mai mare costul trecerilor în microkernel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2,5 µs",
+    "correct": false,
+    "explanation": "Ai numărat două treceri pentru o pereche cerere-răspuns, ceea ce ar da 3 µs, iar pentru monolitic una singură. Fiecare mesaj are două treceri."
+   },
+   {
+    "id": "b",
+    "text": "5 µs",
+    "correct": true,
+    "explanation": "Corect. Sunt 3 cereri și 3 răspunsuri, deci 6 mesaje și 12 treceri: 6 µs. Monolitic: 2 treceri, 1 µs. Diferența este 5 µs."
+   },
+   {
+    "id": "c",
+    "text": "6 µs",
+    "correct": false,
+    "explanation": "Acesta este costul total în microkernel. Trebuia scăzut 1 µs, costul din kernelul monolitic."
+   },
+   {
+    "id": "d",
+    "text": "2 µs",
+    "correct": false,
+    "explanation": "Ai numărat numai cererile: 3 mesaje, 6 treceri, 3 µs, minus 1 µs. Și răspunsurile sunt mesaje."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 43
+   },
+   {
+    "source": "C2",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0025",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe Linux, un driver este încărcat ca modul de kernel (LKM). Din cauza unei erori, scrie la adrese greșite. De ce poate cădea tot sistemul, deși driverul este o componentă separată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Modulul rulează în spațiul de adrese al kernelului.",
+    "correct": true,
+    "explanation": "Corect. Separarea modulelor este una de organizare, prin interfețe cunoscute. Un modul poate strica datele oricărei părți din kernel."
+   },
+   {
+    "id": "b",
+    "text": "Modulul trimite mesaje greșite celorlalte servicii.",
+    "correct": false,
+    "explanation": "Comunicarea prin mesaje între module din user mode este a microkernelului. Modulele Linux se află în kernel."
+   },
+   {
+    "id": "c",
+    "text": "Modulul nu mai poate fi separat de imaginea kernelului de pe disc.",
+    "correct": false,
+    "explanation": "Modulele sunt încărcate la nevoie, separat. Oricum, nu fișierul de pe disc este cel stricat."
+   },
+   {
+    "id": "d",
+    "text": "Un modul este încărcat la fiecare apel de sistem, deci eroarea se repetă.",
+    "correct": false,
+    "explanation": "Un modul se încarcă atunci când este nevoie de el și rămâne în kernel, nu este reîncărcat la fiecare apel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 45
+   },
+   {
+    "source": "C2",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0026",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe un Linux care rulează conectezi un dispozitiv nou, al cărui driver nu este încă în kernel. Ce îi permite sistemului să îl folosească fără recompilarea kernelului și fără repornire?",
+  "options": [
+   {
+    "id": "a",
+    "text": "un boot loader, care alege alt kernel",
+    "correct": false,
+    "explanation": "Boot loader-ul lucrează la pornirea calculatorului, deci ar însemna o repornire."
+   },
+   {
+    "id": "b",
+    "text": "un crash dump, din care se reface driverul",
+    "correct": false,
+    "explanation": "Un crash dump păstrează memoria kernelului după o cădere. Nu aduce cod nou."
+   },
+   {
+    "id": "c",
+    "text": "un strat nou, pus între hardware și kernel",
+    "correct": false,
+    "explanation": "Straturile se stabilesc la proiectarea sistemului, nu se adaugă în timpul rulării."
+   },
+   {
+    "id": "d",
+    "text": "un modul de kernel, încărcat la nevoie",
+    "correct": true,
+    "explanation": "Corect. Modulele se adaugă kernelului în timpul funcționării, când este nevoie de ele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0027",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un kernel vine cu mii de drivere, dar cele mai multe sunt construite ca module. Ce avantaj au modulele față de includerea tuturor driverelor în imaginea kernelului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Driverele nu mai depind de hardware.",
+    "correct": false,
+    "explanation": "Un driver este scris pentru un anumit dispozitiv, oricum ar fi încărcat."
+   },
+   {
+    "id": "b",
+    "text": "Driverele pot fi apelate direct din programe, fără apeluri de sistem.",
+    "correct": false,
+    "explanation": "Programele ajung la kernel tot prin apeluri de sistem. Modulul schimbă doar cum intră codul în kernel."
+   },
+   {
+    "id": "c",
+    "text": "În memorie ajung numai driverele de care este nevoie.",
+    "correct": true,
+    "explanation": "Corect. Fiecare modul se încarcă la nevoie, deci kernelul din memorie rămâne mai mic."
+   },
+   {
+    "id": "d",
+    "text": "Driverele rulează în user mode, deci nu pot opri sistemul.",
+    "correct": false,
+    "explanation": "Modulele rulează în kernel. Izolarea în user mode este a microkernelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0028",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce cele mai multe sisteme de operare moderne nu urmează un singur model de structură?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Modelele pure pot rula un singur proces la un moment dat.",
+    "correct": false,
+    "explanation": "Numărul de procese nu depinde de cum este organizat codul. UNIX-ul monolitic era multitasking."
+   },
+   {
+    "id": "b",
+    "text": "Combină modele ca să obțină și performanță, și securitate, și ușurință în folosire.",
+    "correct": true,
+    "explanation": "Corect. Fiecare model are avantaje și costuri, iar o combinație răspunde mai bine tuturor nevoilor."
+   },
+   {
+    "id": "c",
+    "text": "Fiecare tip de procesor impune prin hardware un alt model de structură.",
+    "correct": false,
+    "explanation": "Pe același procesor pot rula sisteme cu structuri diferite, de exemplu Linux și Windows."
+   },
+   {
+    "id": "d",
+    "text": "Un model pur nu permite apeluri de sistem.",
+    "correct": false,
+    "explanation": "Apelurile de sistem există și într-un kernel monolitic simplu, cum era cel din UNIX."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0029",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În macOS nivelurile sunt, de sus în jos: aplicații, user experience, application frameworks, core frameworks, kernel (Darwin). O aplicație fără interfață grafică apelează direct kernelul, prin POSIX, sărind peste nivelurile intermediare. Este permis?",
+  "options": [
+   {
+    "id": "a",
+    "text": "da, o aplicație poate folosi direct oricare dintre nivelurile de sub ea",
+    "correct": true,
+    "explanation": "Corect. Nivelurile intermediare oferă servicii, dar nu sunt o trecere obligatorie."
+   },
+   {
+    "id": "b",
+    "text": "nu, fiecare nivel poate folosi numai nivelul imediat de sub el",
+    "correct": false,
+    "explanation": "Regula aceasta nu se aplică aici. Aplicațiile au acces și la framework-uri, și direct la kernel."
+   },
+   {
+    "id": "c",
+    "text": "nu, numai user experience poate face apeluri de sistem",
+    "correct": false,
+    "explanation": "User experience este nivelul interfeței. Darwin oferă apeluri BSD (POSIX) pentru aplicații, prin biblioteci."
+   },
+   {
+    "id": "d",
+    "text": "da, dar numai dacă aplicația este încărcată ca extensie de kernel",
+    "correct": false,
+    "explanation": "Extensiile de kernel sunt module care rulează în kernel. O aplicație rămâne în user mode și face apeluri obișnuite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 47
+   },
+   {
+    "source": "C2",
+    "page": 48
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0030",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Unele calculatoare pornesc în doi pași, cu un boot block. În ce ordine se execută codul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "boot block, codul din ROM, bootstrap loader, kernel",
+    "correct": false,
+    "explanation": "Boot block-ul este pe disc și trebuie adus în memorie. Primul poate rula doar codul aflat deja în ROM."
+   },
+   {
+    "id": "b",
+    "text": "codul din ROM, bootstrap loader, boot block, kernel",
+    "correct": false,
+    "explanation": "Boot block-ul este mic și stă la o poziție fixă tocmai ca să fie găsit primul. El încarcă bootstrap loader-ul."
+   },
+   {
+    "id": "c",
+    "text": "codul din ROM, kernel, boot block, bootstrap loader",
+    "correct": false,
+    "explanation": "După ce rulează kernelul, celelalte nu mai au rost: scopul lor este să îl încarce."
+   },
+   {
+    "id": "d",
+    "text": "codul din ROM, boot block, bootstrap loader, kernel",
+    "correct": true,
+    "explanation": "Corect. Codul din ROM încarcă boot block-ul de la o poziție fixă, acesta aduce de pe disc bootstrap loader-ul, care pornește kernelul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 54
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0031",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce înlocuiește UEFI pe calculatoarele moderne?",
+  "options": [
+   {
+    "id": "a",
+    "text": "memoria ROM",
+    "correct": false,
+    "explanation": "ROM este locul în care se păstrează codul de pornire, nu un program."
+   },
+   {
+    "id": "b",
+    "text": "shell-ul",
+    "correct": false,
+    "explanation": "Shell-ul este interfața în linie de comandă, pornită după ce sistemul rulează."
+   },
+   {
+    "id": "c",
+    "text": "BIOS-ul",
+    "correct": true,
+    "explanation": "Corect. Ambele sunt codul din calculator care rulează la pornire, înaintea sistemului de operare."
+   },
+   {
+    "id": "d",
+    "text": "kernelul",
+    "correct": false,
+    "explanation": "Kernelul este încărcat mai târziu și rămâne partea centrală a sistemului de operare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 54
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0032",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai instalat pe Linux un kernel nou, compilat de tine, păstrându-l și pe cel vechi. La pornire, noul kernel se blochează. Care este cea mai simplă cale de a ajunge la un sistem care merge?",
+  "options": [
+   {
+    "id": "a",
+    "text": "reinstalezi obligatoriu sistemul, fiindcă poate exista un singur kernel pe disc",
+    "correct": false,
+    "explanation": "Pe disc pot sta mai multe kerneluri. De aceea boot loader-ul oferă o listă."
+   },
+   {
+    "id": "b",
+    "text": "repornești și alegi kernelul vechi în GRUB",
+    "correct": true,
+    "explanation": "Corect. GRUB permite alegerea dintre mai multe versiuni de kernel, înainte ca vreunul să ruleze."
+   },
+   {
+    "id": "c",
+    "text": "repornești și rulezi `make install` înainte ca vreun kernel să pornească",
+    "correct": false,
+    "explanation": "`make` este un program obișnuit: are nevoie de un kernel care rulează."
+   },
+   {
+    "id": "d",
+    "text": "repornești, iar UEFI repară imaginea kernelului",
+    "correct": false,
+    "explanation": "UEFI găsește și pornește boot loader-ul. Nu corectează un kernel compilat greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 54
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0033",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student configurează un kernel Linux cu driverul plăcii de rețea ca **modul**, apoi rulează `make` (care aici construiește numai imaginea kernelului), `make install` și repornește. Kernelul nou pornește, dar rețeaua nu merge. Ce a uitat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`make modules` și `make modules_install`",
+    "correct": true,
+    "explanation": "Corect. Modulele sunt separate de imaginea kernelului: trebuie compilate și instalate ca să poată fi încărcate."
+   },
+   {
+    "id": "b",
+    "text": "`make menuconfig`, încă o dată după `make install`",
+    "correct": false,
+    "explanation": "Configurarea se face înainte de compilare. Refăcută la sfârșit, nu mai schimbă kernelul instalat."
+   },
+   {
+    "id": "c",
+    "text": "un al doilea `make install`, fiindcă primul copiază numai configurarea",
+    "correct": false,
+    "explanation": "`make install` a instalat kernelul: noul kernel chiar a pornit."
+   },
+   {
+    "id": "d",
+    "text": "copierea sursei driverului în `vmlinuz`",
+    "correct": false,
+    "explanation": "`vmlinuz` este imaginea compilată a kernelului. Sursele nu se pun în ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 53
+   },
+   {
+    "source": "C2",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0034",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un server repornește singur noaptea, fiindcă a căzut chiar kernelul. Ce fișier ajută cel mai mult la aflarea cauzei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "core dump",
+    "correct": false,
+    "explanation": "Un core dump conține memoria unui proces care a căzut, nu pe cea a kernelului."
+   },
+   {
+    "id": "b",
+    "text": "fișierul obiect al kernelului",
+    "correct": false,
+    "explanation": "El conține codul compilat. Nu arată ce se afla în memorie în momentul căderii."
+   },
+   {
+    "id": "c",
+    "text": "boot block",
+    "correct": false,
+    "explanation": "Boot block-ul conține cod de pornire, nu date despre erori."
+   },
+   {
+    "id": "d",
+    "text": "crash dump",
+    "correct": true,
+    "explanation": "Corect. La căderea sistemului de operare se poate salva memoria kernelului într-un crash dump."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 55
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0035",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un profiler citește registrul de instrucțiuni de 100 de ori pe secundă. Programul a folosit procesorul continuu, 20 de secunde, iar 1300 dintre eșantioane au căzut în funcția `sortare`. Cât timp estimezi că a petrecut programul în `sortare`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1,3 secunde",
+    "correct": false,
+    "explanation": "Ai socotit 1 ms pentru un eșantion. La 100 de citiri pe secundă, intervalul este de 10 ms."
+   },
+   {
+    "id": "b",
+    "text": "nu se poate estima, 1300 este numărul de apeluri",
+    "correct": false,
+    "explanation": "Profilerul nu numără apelurile. El arată unde se afla execuția la fiecare citire."
+   },
+   {
+    "id": "c",
+    "text": "13 secunde",
+    "correct": true,
+    "explanation": "Corect. Sunt 20 · 100 = 2000 de eșantioane, iar 1300 / 2000 = 65% din 20 de secunde înseamnă 13."
+   },
+   {
+    "id": "d",
+    "text": "6,5 secunde",
+    "correct": false,
+    "explanation": "Ai înjumătățit rezultatul. Fiecare eșantion reprezintă 1/100 dintr-o secundă, deci 1300 înseamnă 13 secunde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 55
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0036",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O funcție durează 1 ms și este apelată o singură dată, într-un program care rulează 10 secunde. Un profiler citește registrul de instrucțiuni la fiecare 10 ms, iar funcția nu apare în raport. Ce concluzie este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Profilerul a greșit: o funcție de 1 ms trebuia să apară în 10% din eșantioane.",
+    "correct": false,
+    "explanation": "1 ms din 10 secunde înseamnă 0,01% din timp. 10% este raportul față de un singur interval de 10 ms."
+   },
+   {
+    "id": "b",
+    "text": "Putea fi ratată între două citiri; ca să prinzi sigur apelul, folosești tracing.",
+    "correct": true,
+    "explanation": "Corect. Funcția durează mai puțin decât intervalul, deci poate cădea între eșantioane. Tracing-ul strânge date despre evenimentul anume, la fiecare apariție."
+   },
+   {
+    "id": "c",
+    "text": "Funcția nu a fost apelată, fiindcă orice apel apare într-un profil.",
+    "correct": false,
+    "explanation": "Profilul conține doar eșantioane. Ce se întâmplă între ele nu se vede."
+   },
+   {
+    "id": "d",
+    "text": "Funcția a rulat în kernel, iar profilerul vede numai codul din user mode.",
+    "correct": false,
+    "explanation": "Nimic din enunț nu arată asta. Durata mică explică deja lipsa."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 55
+   },
+   {
+    "source": "C2",
+    "page": 57
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0037",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care asociere între problemă și unealtă este **nepotrivită**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "ce pachete ajung prin rețea: `gdb`",
+    "correct": true,
+    "explanation": "Corect. Asocierea este nepotrivită: `gdb` este depanator la nivel de sursă. Pachetele le arată `tcpdump`."
+   },
+   {
+    "id": "b",
+    "text": "ce apeluri de sistem face un proces: `strace`",
+    "correct": false,
+    "explanation": "Asocierea este bună: `strace` urmărește tocmai apelurile de sistem ale unui proces."
+   },
+   {
+    "id": "c",
+    "text": "ce proces ocupă procesorul acum: `top`",
+    "correct": false,
+    "explanation": "Asocierea este bună: `top` afișează măsuri ale comportamentului sistemului, printre care consumul fiecărui proces."
+   },
+   {
+    "id": "d",
+    "text": "în ce funcții se pierde timpul, pe Linux: `perf`",
+    "correct": false,
+    "explanation": "Asocierea este bună: `perf` este o colecție de unelte de performanță pentru Linux."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 56
+   },
+   {
+    "source": "C2",
+    "page": 57
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c02-0038",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O unealtă de urmărire a discului afișează (T: R = citire, W = scriere; LAT = latența):\n```text\nT  BYTES  LAT(ms)\nR  4096   0.30\nW  8192   1.20\nR  4096   0.50\nR  512    0.10\nW  4096   0.90\n```\nCare este latența medie a **citirilor**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0,60 ms",
+    "correct": false,
+    "explanation": "Aceasta este media tuturor celor cinci operații: 3,00 / 5. Scrierile nu trebuiau incluse."
+   },
+   {
+    "id": "b",
+    "text": "1,05 ms",
+    "correct": false,
+    "explanation": "Aceasta este media scrierilor: (1,20 + 0,90) / 2."
+   },
+   {
+    "id": "c",
+    "text": "0,18 ms",
+    "correct": false,
+    "explanation": "Ai adunat corect citirile, 0,90 ms, dar ai împărțit la toate cele cinci operații."
+   },
+   {
+    "id": "d",
+    "text": "0,30 ms",
+    "correct": true,
+    "explanation": "Corect. Citirile sunt rândurile cu R: (0,30 + 0,50 + 0,10) / 3 = 0,90 / 3 = 0,30 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 58
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0039",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O operație durează 10 s: 7 s disc, 2 s procesor, 1 s rețea, una după alta. Ai buget pentru o singură îmbunătățire. Care reduce cel mai mult timpul total?",
+  "options": [
+   {
+    "id": "a",
+    "text": "o rețea cu timp practic zero",
+    "correct": false,
+    "explanation": "7 + 2 + 0 = 9 s. Nu poți câștiga mai mult decât secunda pe care o ocupa rețeaua."
+   },
+   {
+    "id": "b",
+    "text": "un pachet cu procesor și rețea, fiecare de 2 ori mai rapide",
+    "correct": false,
+    "explanation": "7 + 1 + 0,5 = 8,5 s. Două îmbunătățiri în locuri secundare nu ating discul, care rămâne la 7 s."
+   },
+   {
+    "id": "c",
+    "text": "un disc de 2 ori mai rapid",
+    "correct": true,
+    "explanation": "Corect. 3,5 + 2 + 1 = 6,5 s. Discul este punctul de strangulare, deci chiar și o accelerare modestă aduce cel mai mult."
+   },
+   {
+    "id": "d",
+    "text": "un procesor de 10 ori mai rapid",
+    "correct": false,
+    "explanation": "7 + 0,2 + 1 = 8,2 s. Accelerarea este mare, dar se aplică unei părți mici din timp."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 56
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c02-0040",
+  "subject": "so",
+  "chapter": "02",
+  "topic": "pornire",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Vrei să vezi ce fișiere deschide **oricare** proces din sistem, chiar dacă nu știi dinainte care procese te interesează. De ce este `opensnoop`, din BCC, mai potrivit decât `strace ./program`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`opensnoop` citește codul sursă al programelor, `strace` numai executabilul",
+    "correct": false,
+    "explanation": "Niciuna nu are nevoie de surse. Ambele observă programul în timp ce rulează."
+   },
+   {
+    "id": "b",
+    "text": "`opensnoop` urmărește deschiderile în tot sistemul, `strace` doar procesul ales",
+    "correct": true,
+    "explanation": "Corect. Uneltele BCC observă evenimente din kernel, comune tuturor proceselor. `strace ./program` arată apelurile acelui program."
+   },
+   {
+    "id": "c",
+    "text": "`strace` arată numai apelurile care reușesc, deci pierde o parte din deschideri",
+    "correct": false,
+    "explanation": "`strace` arată și apelurile eșuate, cu codul de eroare."
+   },
+   {
+    "id": "d",
+    "text": "`strace` nu poate arăta apelul de deschidere a unui fișier",
+    "correct": false,
+    "explanation": "Îl arată, ca pe orice alt apel de sistem al procesului urmărit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 57
+   },
+   {
+    "source": "C2",
+    "page": 58
+   },
+   {
+    "source": "C2",
+    "page": 59
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

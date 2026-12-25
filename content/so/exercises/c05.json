@@ -1,0 +1,489 @@
+[
+ {
+  "id": "so-l3-compilare",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Compilează și instalează un kernel nou",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Sarcina 1 din laborator: compilează un kernel OpenBSD nou.\n\n1. Scrie comenzile, de la surse până la repornire.\n2. De ce trebuie ca `sys.tar.gz` să aibă versiunea sistemului instalat?\n3. Ce comandă te salvează dacă noul kernel nu pornește?\n4. Cum verifici că rulează kernelul tău?",
+  "concepts": [
+   "05",
+   "02"
+  ],
+  "hints": [
+   "Sursele sunt în `/sys`, kernelul în `/bsd`.",
+   "Ordinea: obj, config, compilare, copie, instalare, repornire."
+  ],
+  "approach": "Urmezi pașii din laborator și păstrezi copia kernelului care merge.",
+  "steps": [
+   {
+    "text": "Verifică `/sys`. Dacă lipsește: `cd /usr/src`, apoi `tar xzf /tmp/sys.tar.gz`.",
+    "why": "Arhiva se dezarhivează în `/usr/src`; sursele apar în `/sys`."
+   },
+   {
+    "text": "`cd /sys/arch/amd64/compile/GENERIC.MP`, apoi `make obj`, `make config`, `make`.",
+    "why": "`amd64` este arhitectura; pe alt calculator pui ce afișează comanda `machine`."
+   },
+   {
+    "text": "`cp /bsd /bsd.1`, apoi `make install`.",
+    "why": "Copia se face înainte de instalare, altfel ai copia kernelul nou."
+   },
+   {
+    "text": "`reboot`.",
+    "why": "Kernelul se schimbă doar la repornire."
+   },
+   {
+    "text": "2: programele din sistem așteaptă interfețele kernelului de aceeași versiune.",
+    "why": "Un kernel de altă versiune poate să nu se potrivească cu restul sistemului."
+   },
+   {
+    "text": "3: la promptul de pornire, `boot bsd.1`. 4: `sysctl kern.version` arată data compilării.",
+    "why": "Completare: aceste două comenzi nu apar în laborator."
+   }
+  ],
+  "result": "Sistemul pornește cu noul kernel, iar `/bsd.1` rămâne copia de siguranță.",
+  "check": "Data afișată de `sysctl kern.version` trebuie să fie cea a compilării tale.",
+  "status": "neverificat",
+  "reason": "Cere o mașină cu OpenBSD; comenzile sunt cele din laborator, iar completările nu au fost rulate."
+ },
+ {
+  "id": "so-l3-khello",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Un apel de sistem care afișează un mesaj",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Sarcina 2 din laborator: adaugă o funcție de sistem care afișează ceva pe ecran și demonstrează că merge, apelând-o dintr-un program cu `syscall(id, \"world\")`.\n\nScrie rândul din `syscalls.master`, implementarea și programul de test. Ce vede programul dacă mesajul are 200 de caractere? Dar dacă trimite NULL?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Mesajul este la o adresă din spațiul utilizatorului.",
+   "Ce întoarce `copyinstr` când șirul nu încape?",
+   "`return` transmite eroarea, `*retval` rezultatul."
+  ],
+  "approach": "Declari, generezi, implementezi cu `copyinstr`, recompilezi, apelezi.",
+  "steps": [
+   {
+    "text": "În `/sys/kern/syscalls.master`, la sfârșit: `331 STD { int sys_khello(const char *msg); }`.",
+    "why": "331 este următorul număr liber în exemplul din laborator."
+   },
+   {
+    "text": "`cd /sys/kern && make syscalls`.",
+    "why": "Generează structura argumentelor, prototipul și `SYS_khello`."
+   },
+   {
+    "text": "În `/sys/kern/sys_generic.c`, scrie `sys_khello`. Copiază mesajul cu `copyinstr` într-un buffer de 100 de octeți.",
+    "why": "Un pointer primit de la program nu se folosește direct."
+   },
+   {
+    "text": "Verifică rezultatul și întoarce codul de eroare.",
+    "why": "La un șir prea lung bufferul nu are `\\0`, deci nu poate fi afișat cu `%s`."
+   },
+   {
+    "text": "Afișează cu `printf(9)`, pune `*retval = 0`, întoarce 0.",
+    "why": "Mesajul apare în consolă și în `/var/log/messages`."
+   },
+   {
+    "text": "Recompilează, instalează, repornește. În program: `if (syscall(331, \"world\") == -1) perror(\"khello\");`.",
+    "why": "Un kernel vechi nu cunoaște apelul 331."
+   }
+  ],
+  "code": {
+   "file": "l3-kernel.c",
+   "region": "khello"
+  },
+  "result": "În consolă apare `khello: world`, iar apelul întoarce 0. Cu 200 de caractere: -1 și `ENAMETOOLONG`. Cu NULL: -1 și `EFAULT`.",
+  "check": "Caută mesajul cu `dmesg` sau în `/var/log/messages`. Limita: 99 de caractere încap, 100 nu, din cauza lui `\\0`.",
+  "status": "neverificat",
+  "reason": "Codul este pentru kernelul OpenBSD și nu poate rula aici. Logica a fost compilată și testată pe o machetă în spațiul utilizator, cu copyin, copyout, copyinstr, malloc și free simulate."
+ },
+ {
+  "id": "so-l3-kcp",
+  "group": "l3",
+  "chapter": "05",
+  "title": "kcp: copiere între două buffere ale programului",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Sarcina 3 din laborator: modifică funcția de sistem ca să copieze un număr dat de octeți dintr-un buffer sursă într-unul destinație și să întoarcă numărul de octeți copiați efectiv. Verifică intrările și semnalează erorile. Exemplu: `sz = kcp(src, dst, 10)`.\n\nCe se întâmplă dacă programul cere 4 GB?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Ambele buffere sunt în spațiul programului. Prin ce trec datele?",
+   "Nu aloca în kernel oricât cere programul.",
+   "Unde eliberezi bufferul ca să fie eliberat și la eroare?"
+  ],
+  "approach": "Aduci datele într-un buffer din kernel cu `copyin`, apoi le trimiți cu `copyout`.",
+  "steps": [
+   {
+    "text": "Rândul nou: `332 STD { ssize_t sys_kcp(const void *src, void *dst, size_t len); }`, apoi `make syscalls`.",
+    "why": "332 este următorul număr dacă `khello` a rămas 331. Dacă îl înlocuiești pe `khello`, păstrezi 331."
+   },
+   {
+    "text": "Citește `len` cu `SCARG`. Dacă este 0, rezultatul este 0.",
+    "why": "Nu are rost să aloci 0 octeți."
+   },
+   {
+    "text": "Limitează `len` la 64 KB.",
+    "why": "Altfel un program ar putea cere kernelului să aloce toată memoria. Copierea devine parțială, iar programul află câți octeți s-au copiat, ca la `write`."
+   },
+   {
+    "text": "`malloc(len, M_TEMP, M_WAITOK)`, `copyin(src, kbuf, len)`, apoi `copyout(kbuf, dst, len)` doar dacă prima a reușit.",
+    "why": "Ambele verifică adresele și întorc `EFAULT` dacă sunt greșite. De aceea nu trebuie test separat pentru NULL."
+   },
+   {
+    "text": "`free` pe orice drum, apoi `*retval = len` dacă nu a fost eroare. Întoarce `error`.",
+    "why": "Rezultatul merge prin `retval`, codul de eroare prin `return`."
+   },
+   {
+    "text": "Apel: `syscall(332, src, dst, (size_t)10)`.",
+    "why": "Conversia contează: `syscall` nu știe că așteptăm un `size_t`."
+   }
+  ],
+  "code": {
+   "file": "l3-kernel.c",
+   "region": "kcp"
+  },
+  "result": "`kcp(src, dst, 10)` întoarce 10. Adresă greșită: -1 și `EFAULT`. La cereri mai mari de 64 KB întoarce 65536, iar programul continuă în buclă.",
+  "check": "Compară bufferele cu `memcmp` și verifică dacă octetul de după zona copiată a rămas neschimbat. Bufferele suprapuse merg corect, fiindcă datele trec întâi prin kernel. Limita de 64 KB este alegerea mea, nu este în laborator.",
+  "status": "neverificat",
+  "reason": "Codul este pentru kernelul OpenBSD și nu poate rula aici. Logica a fost compilată și testată pe o machetă în spațiul utilizator, cu copyin, copyout, copyinstr, malloc și free simulate."
+ },
+ {
+  "id": "so-l3-syscall",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Apeluri prin syscall(2)",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Laboratorul scrie pe ecran cu `syscall(4, 1, \"Hello!\", 6)`.\n\n1. Ce înseamnă fiecare dintre cele patru argumente?\n2. Rulezi aceeași linie pe Linux x86-64 și nu mai apare mesajul. De ce? Cum scrii codul ca să meargă pe ambele?\n3. Ce se întâmplă la un număr care nu există?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Numerele sunt definite de fiecare kernel.",
+   "Există un antet cu constantele `SYS_...`."
+  ],
+  "approach": "Înlocuiești numărul cu constanta din `<sys/syscall.h>`.",
+  "steps": [
+   {
+    "text": "1: 4 = numărul lui `write` pe OpenBSD, 1 = descriptorul, adresa mesajului, 6 = numărul de octeți.",
+    "why": "Restul argumentelor sunt date mai departe funcției alese."
+   },
+   {
+    "text": "2: Pe Linux x86-64, 4 este alt apel (`stat`), iar `write` este 1. Scrie `syscall(SYS_write, 1, \"Hello!\", 6)`.",
+    "why": "Antetul sistemului pe care compilezi dă numărul corect."
+   },
+   {
+    "text": "3: Pe Linux: -1, cu `errno` = `ENOSYS`.",
+    "why": "Numărul nu este în tabela kernelului. Completare: pe OpenBSD procesul primește, în plus, semnalul SIGSYS."
+   }
+  ],
+  "code": {
+   "file": "l3-syscall.c",
+   "region": "solutie"
+  },
+  "result": "Afișează `Hello!`, apoi confirmă că `syscall(SYS_getpid)` și `getpid()` dau același PID.",
+  "check": "Programul rulează pe Linux. Pe OpenBSD merge până la versiunea 7.4: în 7.5, `syscall(2)` a fost eliminat.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l3-apel",
+  "group": "l3",
+  "chapter": "05",
+  "title": "Apel elegant, cu numele funcției",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Laboratorul lasă ca temă pentru acasă apelarea cu numele funcției, nu cu `syscall(332, ...)`.\n\n1. Scrie o funcție obișnuită `kcp` în programul tău, care ascunde numărul.\n2. Ce ar trebui modificat în sistem pentru ca **orice** program să poată scrie direct `kcp(src, dst, 10)`?",
+  "concepts": [
+   "05",
+   "02"
+  ],
+  "hints": [
+   "De ce are nevoie compilatorul? Dar linkerul?",
+   "Prototipul stă într-un antet, codul în `libc`."
+  ],
+  "approach": "Separi declararea (antet) de implementare (bibliotecă).",
+  "steps": [
+   {
+    "text": "1: `ssize_t kcp(const void *s, void *d, size_t n) { return syscall(332, s, d, n); }`.",
+    "why": "Aici `n` are deja tipul `size_t`, deci conversia dispare."
+   },
+   {
+    "text": "2: prototipul `ssize_t kcp(const void *, void *, size_t);` într-un antet, de exemplu `/usr/include/unistd.h`.",
+    "why": "Compilatorul trebuie să știe tipurile."
+   },
+   {
+    "text": "Constanta `SYS_kcp`, din `sys/syscall.h`, trebuie să ajungă și în `/usr/include/sys`.",
+    "why": "Antetul generat este în sursele kernelului."
+   },
+   {
+    "text": "Funcția trebuie adăugată la apelurile din `libc`, care apoi se recompilează și se instalează.",
+    "why": "Fără ea, linkerul spune `undefined reference to kcp`."
+   }
+  ],
+  "result": "Pentru un singur program ajunge funcția de la punctul 1. Pentru tot sistemul trebuie antetele și `libc`.",
+  "check": "Dacă lipsește prototipul, eroarea vine de la compilator; dacă lipsește codul din `libc`, vine de la linker.",
+  "status": "neverificat",
+  "reason": "Laboratorul dă doar ideea (declararea în fișierele include). Pașii pentru libc sunt completarea mea și nu au fost rulați pe OpenBSD."
+ },
+ {
+  "id": "so-m1-pasi",
+  "group": "m1",
+  "chapter": "05",
+  "title": "Model, problema 2: pașii pentru un apel de sistem nou",
+  "source": {
+   "source": "M1",
+   "page": 1
+  },
+  "statement": "Descrie pașii necesari pentru a implementa un nou apel de sistem în OpenBSD 7.4 sau într-o versiune anterioară. Precizează ce fișiere trebuie modificate și explică cum poate fi invocat noul apel dintr-un program utilizator prin `syscall()`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Începe cu fișierul din care se generează celelalte.",
+   "Separă fișierele modificate de tine de cele generate."
+  ],
+  "approach": "Răspunzi în ordinea lucrului: declarare, generare, implementare, compilare, instalare, apelare.",
+  "steps": [
+   {
+    "text": "Declarare: în `/sys/kern/syscalls.master`, la sfârșit, un rând `număr STD { tip sys_nume(argumente); }`, cu numărul următor celui existent.",
+    "why": "Este singura sursă pentru tabela de apeluri."
+   },
+   {
+    "text": "Generare: `cd /sys/kern && make syscalls`. Se actualizează `/sys/kern/syscalls.c` (numele), `/sys/sys/syscallargs.h` (structura argumentelor și prototipul) și `/sys/sys/syscall.h` (constanta `SYS_nume`).",
+    "why": "Fișierele generate nu se editează de mână."
+   },
+   {
+    "text": "Implementare: în `/sys/kern/sys_generic.c`, `int sys_nume(struct proc *p, void *v, register_t *retval)`. Argumentele se citesc cu `SCARG`, datele se mută cu `copyin`, `copyout`, `copyinstr`, rezultatul se pune în `*retval`, iar `return` dă codul de eroare.",
+    "why": "Toate apelurile au aceeași semnătură."
+   },
+   {
+    "text": "Compilare: în `/sys/arch/<arhitectura>/compile/GENERIC.MP`: `make obj`, `make config`, `make`.",
+    "why": "Apelul nou există doar în kernelul recompilat."
+   },
+   {
+    "text": "Instalare: `cp /bsd /bsd.1`, `make install`, `reboot`.",
+    "why": "Copia permite revenirea la kernelul vechi."
+   },
+   {
+    "text": "Apelare: `#include <unistd.h>` și `syscall(număr, arg1, arg2, ...)`. La eroare întoarce -1 și setează `errno`.",
+    "why": "Primul argument alege apelul, restul îi sunt transmise."
+   }
+  ],
+  "result": "Modificate de tine: `syscalls.master` și `sys_generic.c`. Generate: `syscalls.c`, `syscallargs.h`, `syscall.h`.",
+  "check": "Versiunea contează: `syscall(2)` a fost eliminat în OpenBSD 7.5. Un răspuns complet menționează recompilarea **și** repornirea.",
+  "status": "neverificat",
+  "reason": "Răspuns descriptiv, verificat pe Lab 3; nu a fost rulat pe OpenBSD."
+ },
+ {
+  "id": "so-m1-scarg",
+  "group": "m1",
+  "chapter": "05",
+  "title": "Model, problema 3 (a) și (b): argumentele și SCARG",
+  "source": {
+   "source": "M1",
+   "page": 1
+  },
+  "statement": "(a) Explică ce înseamnă fiecare argument al funcției `sys_kmv(struct proc *p, void *v, register_t *retval)`.\n\n(b) Explică rolul macroului `SCARG()`.\n\nObservație: enunțul scrie `sys_kmv`, dar problema este despre `sys_kconcat`. Semnătura este aceeași pentru orice apel de sistem.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Unde sunt argumentele trimise de program? Unde ajunge rezultatul?",
+   "Un `int` are 4 octeți, un registru 8. Unde stă valoarea în cei 8?"
+  ],
+  "approach": "Legi fiecare argument de rolul lui, apoi desfaci macroul pe un exemplu.",
+  "steps": [
+   {
+    "text": "(a) `p`: procesul care a făcut apelul.",
+    "why": "Kernelul lucrează în numele lui; de aici știe, de exemplu, al cui este spațiul de adrese."
+   },
+   {
+    "text": "`v`: pointer către structura cu argumente, `struct sys_kconcat_args`. Se atribuie unui pointer de tipul potrivit: `struct sys_kconcat_args *uap = v;`.",
+    "why": "Tipul este `void *` fiindcă fiecare apel are altă structură."
+   },
+   {
+    "text": "`retval`: adresa la care punem rezultatul văzut de program. Valoarea întoarsă de funcție este altceva: 0 sau un cod `errno`.",
+    "why": "Așa se pot transmite separat rezultatul și eroarea."
+   },
+   {
+    "text": "(b) `SCARG(uap, s1)` întoarce valoarea argumentului `s1` din structură.",
+    "why": "Se desface în `uap->s1.le.datum` sau `uap->s1.be.datum`."
+   },
+   {
+    "text": "Fiecare argument ocupă un loc cât un registru. Un `int` stă la începutul locului pe mașini little-endian și la sfârșit pe cele big-endian. Macroul alege varianta corectă.",
+    "why": "Codul rămâne același pe orice arhitectură."
+   },
+   {
+    "text": "Atenție: pentru un pointer, `SCARG` dă doar **adresa** din spațiul programului. Datele se aduc cu `copyin` sau `copyinstr`.",
+    "why": "Kernelul nu are voie să aibă încredere în adresa primită."
+   }
+  ],
+  "code": {
+   "file": "m1-scarg.c",
+   "region": "solutie"
+  },
+  "result": "`p` = cine apelează, `v` = argumentele, `retval` = unde pun rezultatul. `SCARG` = citirea portabilă a unui argument.",
+  "check": "Programul reface structura în spațiul utilizator: cu varianta potrivită citește 5, cu cealaltă citește 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-m1-kconcat",
+  "group": "m1",
+  "chapter": "05",
+  "title": "Model, problema 3 (c): sys_kconcat",
+  "source": {
+   "source": "M1",
+   "page": 1
+  },
+  "statement": "Implementează `sys_kconcat(const char *s1, const char *s2, char *dst, size_t len)`, care scrie în bufferul `dst`, de lungime `len`, concatenarea șirurilor `s1` și `s2` și întoarce lungimea rezultatului. Rândul din `syscalls.master`:\n\n```text\n332 STD { int sys_kconcat(char *s1, char *s2, char *dst, size_t len); }\n```\n\nCe întorci dacă rezultatul nu încape?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Ai nevoie de `copyinstr` de două ori și de `copyout` o dată.",
+   "`done` numără și `\\0`. Unde trebuie să înceapă al doilea șir?",
+   "Cât loc rămâne pentru `s2` după `s1`?"
+  ],
+  "approach": "Construiești rezultatul într-un singur buffer din kernel, apoi îl copiezi în `dst` dintr-o dată.",
+  "steps": [
+   {
+    "text": "`len == 0`: întoarce `EINVAL`. Limitează bufferul din kernel.",
+    "why": "Nici șirul gol nu încape în 0 octeți, iar programul nu trebuie să poată cere oricâtă memorie."
+   },
+   {
+    "text": "`copyinstr(s1, kbuf, len, &n1)`.",
+    "why": "`n1` include `\\0`. Pentru „foo” este 4."
+   },
+   {
+    "text": "`copyinstr(s2, kbuf + n1 - 1, len - (n1 - 1), &n2)`.",
+    "why": "Al doilea șir începe peste `\\0` al primului. Locul rămas este cel puțin 1, deci limita e corectă."
+   },
+   {
+    "text": "Dacă vreunul eșuează, sari la eliberarea memoriei și întoarce eroarea.",
+    "why": "Un șir care nu încape dă `ENAMETOOLONG`, o adresă greșită `EFAULT`. `dst` rămâne neatins."
+   },
+   {
+    "text": "`copyout(kbuf, dst, n1 - 1 + n2)`.",
+    "why": "Copiezi doar octeții scriși. Restul bufferului conține resturi din memoria kernelului."
+   },
+   {
+    "text": "`*retval = n1 - 1 + n2 - 1`, eliberează bufferul, `return error`.",
+    "why": "Lungimea nu include `\\0`, ca la `strlen`."
+   }
+  ],
+  "code": {
+   "file": "l3-kernel.c",
+   "region": "kconcat"
+  },
+  "result": "Pentru „foo” și „bar”: `dst` = `foobar`, rezultat 6. Este nevoie de `len >= 7`. Dacă nu încape: -1 și `ENAMETOOLONG`.",
+  "check": "Cazuri de încercat: `len` exact 7 și 6, șiruri goale, NULL. Apel: `syscall(332, s1, s2, dst, sizeof dst)`. Alegerea codului pentru „nu încape” și limita de 64 KB sunt ale mele; enunțul nu le precizează.",
+  "status": "neverificat",
+  "reason": "Codul este pentru kernelul OpenBSD și nu poate rula aici. Logica a fost compilată și testată pe o machetă în spațiul utilizator, cu copyin, copyout, copyinstr, malloc și free simulate."
+ },
+ {
+  "id": "so-curs-tabela",
+  "group": "curs",
+  "chapter": "05",
+  "title": "O interfață de apeluri în miniatură",
+  "source": {
+   "source": "C2",
+   "page": 16
+  },
+  "statement": "Slide-ul spune: fiecare apel are un număr, interfața ține o tabelă indexată după numere, apelează funcția și întoarce starea și rezultatul.\n\nScrie o machetă: apelul 0 adună două numere, apelul 1 le împarte. Funcțiile „din kernel” întorc un cod de eroare și pun rezultatul într-un pointer. Funcția `apel` se comportă ca `syscall`: întoarce rezultatul sau -1, cu `errno` setat.\n\nCe trebuie să întoarcă `apel(1, 7, 0)` și `apel(9, 1, 1)`? Dacă rezultatul corect este chiar -1, cum îl deosebești de o eroare?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Tabela este un tablou de pointeri la funcții.",
+   "Verifică numărul înainte să indexezi."
+  ],
+  "approach": "Separi codul de eroare de rezultat, exact ca `return` și `*retval` în OpenBSD.",
+  "steps": [
+   {
+    "text": "Toate funcțiile au aceeași semnătură: un bloc de argumente și un pointer pentru rezultat.",
+    "why": "Altfel nu ar putea sta în aceeași tabelă."
+   },
+   {
+    "text": "Verifică limitele: un număr necunoscut dă `ENOSYS`.",
+    "why": "Fără verificare, un program ar putea face kernelul să sară la o adresă oarecare."
+   },
+   {
+    "text": "Funcția apelată întoarce 0 sau un cod. La eroare: `errno = cod`, rezultat -1.",
+    "why": "Exact ce vede un program după un apel eșuat."
+   },
+   {
+    "text": "Pentru rezultate care pot fi -1, pune `errno = 0` înainte și verifică-l după.",
+    "why": "-4 + 3 = -1 este un rezultat corect."
+   }
+  ],
+  "code": {
+   "file": "curs-tabela.c",
+   "region": "solutie"
+  },
+  "result": "`apel(1, 7, 0)` = -1 cu `EINVAL`; `apel(9, 1, 1)` = -1 cu `ENOSYS`; `apel(0, 2, 3)` = 5.",
+  "check": "Rulează `./prog 0 -4 3`: trebuie să afișeze -1, fără mesaj de eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-registre",
+  "group": "curs",
+  "chapter": "05",
+  "title": "Parametri prin registre, fără bibliotecă",
+  "source": {
+   "source": "C2",
+   "page": 18
+  },
+  "statement": "1. Care sunt cele trei metode de a trece parametrii la un apel de sistem? Ce limită are cea mai simplă?\n2. Pe figura de pe slide-ul 19, ce se află în registru și ce în memorie?\n3. Un apel are 8 parametri de câte 8 octeți, iar pentru parametri sunt 6 registre. Ce metodă alegi? Câte registre folosești și câți octeți are blocul?\n4. Slide-ul spune că Linux folosește metoda cu bloc. Arată, printr-un program pe Linux x86-64, că un apel cu 6 parametri îi primește pe toți în registre.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "La metoda cu bloc, registrul conține o adresă.",
+   "Apelul `mmap` are exact 6 parametri."
+  ],
+  "approach": "Compari metodele, apoi faci un apel direct cu instrucțiunea `syscall`.",
+  "steps": [
+   {
+    "text": "1: registre; bloc în memorie, cu adresa într-un registru; stivă. La registre, parametrii pot fi mai mulți decât registrele.",
+    "why": "Blocul și stiva nu limitează numărul sau lungimea."
+   },
+   {
+    "text": "2: în registru este adresa X. În memorie, la X, sunt parametrii.",
+    "why": "Codul apelului 13 îi citește de acolo."
+   },
+   {
+    "text": "3: blocul. Un singur registru, cu adresa, și 8 · 8 = 64 de octeți în memorie.",
+    "why": "8 > 6, deci registrele nu ajung."
+   },
+   {
+    "text": "4: numărul în `rax`, parametrii în `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9`. `mmap` reușește.",
+    "why": "Nu s-a folosit niciun bloc. Afirmația de pe slide este prea generală pentru Linux."
+   },
+   {
+    "text": "Observă eroarea: kernelul Linux întoarce -9, nu -1.",
+    "why": "Biblioteca C transformă -9 în -1 și `errno = EBADF`."
+   }
+  ],
+  "code": {
+   "file": "curs-registre.c",
+   "region": "solutie"
+  },
+  "result": "Programul alocă memorie cu `mmap` (6 parametri), scrie cu `write` și arată că scrierea pe descriptorul 99 dă -9.",
+  "check": "La un test din curs, exemplul așteptat pentru metoda cu bloc rămâne „Linux și Solaris”.",
+  "status": "verificat"
+ }
+]

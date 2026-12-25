@@ -12,7 +12,7 @@
 |---|---|---|
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
-| SO | 0 | ghid și exerciții în lucru |
+| SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
 | SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -46,8 +46,23 @@
 - 853 de verificări rulate pentru întrebări și ghid, fără erori.
 - Browser: fiecare întrebare, desktop și telefon. Reparat: rândul cu referințe ieșea din ecran pe telefon.
 
+## SO, ghid și exerciții: ce s-a verificat
+- 16 capitole de ghid, 259 de exerciții, 259 de termeni în glosar, 91 de greșeli semnalate în materiale.
+- Cod: 186 de programe C (gcc 14, Linux, în container), 372 de teste. Numerele și tabelele din ghid: 221 de verificări.
+- Toate ghidurile și exercițiile au fost recitite integral.
+- 37 exerciții apar ca „neverificat”: întrebări teoretice, codul de kernel OpenBSD (doar funcțiile lui, pe o simulare) și gdb.
+- Codul Java, Windows și Mach din curs este explicat, dar nu a fost rulat. SCHED_FIFO nu a putut fi pornit în container (cere privilegii).
+- Browser: 26 de pagini de bază pe desktop și telefon, toate exercițiile pe desktop și fiecare al patrulea pe telefon, fără erori. Reparat: capitolul 11 bloca browserul (o expresie regulată din `displayMath` devenea exponențială la rânduri cu multe spații la început); există test.
+
+## SO, întrebări: ce s-a verificat
+- 777 de întrebări: 223 ușoare, 410 medii, 144 grele. Pe capitole, 01–16: 45, 40, 55, 60, 29, 55, 49, 49, 45, 55, 45, 49, 50, 50, 55, 46.
+- Toate au fost citite și rezolvate a doua oară fără cheie: 777 din 777 coincid. Enunțurile semnalate ca neclare au fost precizate după aceea.
+- 713 verificări rulate pentru întrebări și ghid, fără erori. Întrebările conceptuale au fost judecate doar prin raționament.
+- Browser: fiecare întrebare, desktop și telefon, fără erori.
+- Loc estimat de autori: încă 70–108 întrebări fără repetări.
+
 ## Urmează
-Un eventual lot 2 la AF (loc estimat de autori: încă 70–105 întrebări), apoi SO, SABD, DAW, PS. Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+SABD, apoi DAW, PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) și la SO (70–108). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
-- Mediile de rulare pentru SABD (Oracle), SO (Linux) și DAW (.NET 10) nu sunt pregătite.
+- Mediile de rulare pentru SABD (Oracle) și DAW (.NET 10) nu sunt pregătite.

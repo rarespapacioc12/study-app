@@ -1,0 +1,2228 @@
+[
+ {
+  "id": "so-c11-0001",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un buffer limitat cu n locuri folosește semafoarele `empty` = n, `full` = 0 și `mutex` = 1. Bufferul este plin și nimeni nu lucrează la el. Un producător vrea să adauge un element. Unde se oprește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La `signal(full)`, pentru că `full` a ajuns la n",
+    "correct": false,
+    "explanation": "`signal` nu blochează niciodată."
+   },
+   {
+    "id": "b",
+    "text": "La `wait(empty)`, pentru că `empty` este 0",
+    "correct": true,
+    "explanation": "Corect. `empty` numără locurile libere. Producătorul așteaptă până când un consumator scoate ceva și face `signal(empty)`."
+   },
+   {
+    "id": "c",
+    "text": "La `wait(mutex)`, pentru că nu este loc în buffer",
+    "correct": false,
+    "explanation": "`mutex` spune doar dacă altcineva modifică bufferul, nu dacă este loc."
+   },
+   {
+    "id": "d",
+    "text": "La `wait(full)`, pentru că bufferul este plin",
+    "correct": false,
+    "explanation": "`full` numără elementele gata și este semaforul la care așteaptă consumatorul. Numele poate induce în eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0002",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un buffer cu 8 locuri conține 3 elemente și nimeni nu lucrează la el. Semafoarele (cu valori care nu scad sub 0) sunt `empty`, `full` și `mutex`. Apoi, în ordine: producătorul P1 trece de `wait(empty)` și `wait(mutex)` și începe să scrie; P2 trece de `wait(empty)` și așteaptă la `mutex`; consumatorul C1 trece de `wait(full)` și așteaptă la `mutex`. Ce valori au acum semafoarele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`empty` = 3, `full` = 4, `mutex` = 0",
+    "correct": false,
+    "explanation": "`full` crește abia la `signal(full)`, pe care P1 nu l-a făcut încă, iar C1 l-a scăzut cu 1."
+   },
+   {
+    "id": "b",
+    "text": "`empty` = 5, `full` = 3, `mutex` = 0",
+    "correct": false,
+    "explanation": "Valorile se schimbă la `wait`, înainte de operația asupra bufferului, nu după ce aceasta s-a terminat."
+   },
+   {
+    "id": "c",
+    "text": "`empty` = 4, `full` = 3, `mutex` = 0",
+    "correct": false,
+    "explanation": "A fost numărat doar P1. P2 și C1 au scăzut deja semaforul lor, chiar dacă așteaptă la `mutex`."
+   },
+   {
+    "id": "d",
+    "text": "`empty` = 3, `full` = 2, `mutex` = 0",
+    "correct": true,
+    "explanation": "Corect. Se pornea de la 5, 3, 1. Doi producători au rezervat câte un loc, un consumator a rezervat un element, iar `mutex` este la P1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "C7",
+    "page": 5
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0003",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Producătorul unui buffer limitat este scris așa, iar consumatorul face corect `wait(full); wait(mutex); ... signal(mutex); signal(empty);`:\n\n```text\nwait(mutex);\nwait(empty);\n/* adaugă în buffer */\nsignal(mutex);\nsignal(full);\n```\n\nÎn ce situație apare deadlock?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Bufferul este plin și producătorul ajunge primul la `mutex`",
+    "correct": true,
+    "explanation": "Corect. Producătorul adoarme la `empty` ținând `mutex`, iar consumatorul nu poate intra ca să facă loc."
+   },
+   {
+    "id": "b",
+    "text": "Bufferul este plin și consumatorul ajunge primul la `mutex`",
+    "correct": false,
+    "explanation": "Consumatorul scoate un element, eliberează `mutex` și face `signal(empty)`. Producătorul poate continua."
+   },
+   {
+    "id": "c",
+    "text": "Bufferul este gol și consumatorul ajunge primul",
+    "correct": false,
+    "explanation": "Consumatorul se oprește la `wait(full)` fără să țină `mutex`, deci producătorul poate intra și adăuga."
+   },
+   {
+    "id": "d",
+    "text": "Bufferul este pe jumătate plin și sosesc doi producători odată",
+    "correct": false,
+    "explanation": "Sunt locuri libere, deci `wait(empty)` trece. Al doilea așteaptă doar `mutex`, care se eliberează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0004",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În producătorul unui buffer limitat, un student schimbă între ele ultimele două operații: face `signal(full)` înainte de `signal(mutex)`. Restul este corect. Ce efect are?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Poate apărea deadlock, ca la inversarea celor două `wait`",
+    "correct": false,
+    "explanation": "La `wait` pericolul este că procesul adoarme ținând `mutex`. `signal` nu adoarme pe nimeni."
+   },
+   {
+    "id": "b",
+    "text": "Niciunul asupra corectitudinii; un consumator trezit poate aștepta puțin la `mutex`",
+    "correct": true,
+    "explanation": "Corect. `signal` nu blochează, deci producătorul ajunge sigur la `signal(mutex)`."
+   },
+   {
+    "id": "c",
+    "text": "Consumatorul poate citi elementul înainte să fie scris în buffer",
+    "correct": false,
+    "explanation": "`signal(full)` se face tot după scriere. În plus, consumatorul mai are nevoie de `mutex`."
+   },
+   {
+    "id": "d",
+    "text": "Doi producători pot intra simultan în buffer",
+    "correct": false,
+    "explanation": "Intrarea este controlată de `mutex`, care rămâne luat până la `signal(mutex)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0005",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Într-un buffer limitat cu 4 locuri, producătorul repetă la nesfârșit, dar i s-a șters linia `signal(full)`. Consumatorul este corect. Bufferul pornește gol. Ce se vede la rulare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Producătorul adaugă elemente la nesfârșit, peste cele vechi",
+    "correct": false,
+    "explanation": "`wait(empty)` îl oprește după 4 elemente, pentru că nimeni nu mai face `signal(empty)`."
+   },
+   {
+    "id": "b",
+    "text": "Producătorul adaugă 4 elemente, consumatorul le ia, apoi se blochează amândoi",
+    "correct": false,
+    "explanation": "Consumatorul nu află că există elemente. Pentru el, bufferul pare mereu gol."
+   },
+   {
+    "id": "c",
+    "text": "Producătorul adaugă un element, apoi se blochează; consumatorul îl ia",
+    "correct": false,
+    "explanation": "Consumatorul nu poate lua nimic: `wait(full)` nu trece fără `signal(full)`."
+   },
+   {
+    "id": "d",
+    "text": "Producătorul adaugă 4 elemente, apoi se blochează; consumatorul nu ia niciunul",
+    "correct": true,
+    "explanation": "Corect. Consumatorul așteaptă la `full`, care rămâne 0. Fără consum, `empty` scade de la 4 la 0 și îl oprește și pe producător."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "C7",
+    "page": 5
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0006",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un buffer limitat cu n locuri pornește gol, dar programatorul inițializează din greșeală ambele semafoare cu n: `empty` = n și `full` = n. Restul codului este corect. Ce se poate întâmpla primul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un producător și un consumator modifică simultan bufferul",
+    "correct": false,
+    "explanation": "Accesul la buffer este protejat de `mutex`, care nu a fost schimbat."
+   },
+   {
+    "id": "b",
+    "text": "Un consumator scoate un element dintr-un buffer gol",
+    "correct": true,
+    "explanation": "Corect. `full` numără elementele gata. Cu valoarea n, consumatorul trece de `wait(full)` deși nu s-a produs nimic."
+   },
+   {
+    "id": "c",
+    "text": "Un producător se blochează, deși bufferul este gol",
+    "correct": false,
+    "explanation": "Producătorul așteaptă la `empty`, care are valoarea corectă, n."
+   },
+   {
+    "id": "d",
+    "text": "Toate procesele se blochează la primul `wait`",
+    "correct": false,
+    "explanation": "Ambele semafoare sunt pozitive, deci `wait` trece prea ușor, nu prea greu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0007",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un buffer limitat are **un singur loc** (`empty` = 1, `full` = 0), cu mai mulți producători și mai mulți consumatori. Ce se întâmplă dacă renunțăm complet la `mutex`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rămâne corect: cel mult un proces ajunge la buffer la un moment dat",
+    "correct": true,
+    "explanation": "Corect. `empty` și `full` nu pot fi pozitive simultan, iar suma lor este cel mult 1. Permisiunea unică trece de la un producător la un consumator și înapoi."
+   },
+   {
+    "id": "b",
+    "text": "Apare deadlock, pentru că nimeni nu mai eliberează bufferul",
+    "correct": false,
+    "explanation": "Eliberarea se face prin `signal(full)` și `signal(empty)`, care au rămas în cod."
+   },
+   {
+    "id": "c",
+    "text": "Doi producători pot scrie simultan, pentru că `empty` nu exclude nimic",
+    "correct": false,
+    "explanation": "Cu `empty` = 1, un singur producător trece de `wait(empty)`. Problema apare abia de la două locuri în sus."
+   },
+   {
+    "id": "d",
+    "text": "Un producător și un consumator pot lucra simultan la același loc",
+    "correct": false,
+    "explanation": "Consumatorul trece numai după `signal(full)`, făcut când producătorul a terminat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "C7",
+    "page": 5
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0008",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un buffer limitat cu 10 locuri este gol. Doi producători execută simultan codul de mai jos, din care lipsește `mutex`:\n\n```text\nwait(empty);\nbuffer[in] = element;\nin = (in + 1) % 10;\nsignal(full);\n```\n\nCe se poate întâmpla?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic greșit, pentru că sunt destule locuri pentru amândoi",
+    "correct": false,
+    "explanation": "Locuri sunt, dar poziția în care se scrie este dată de variabila comună `in`, care nu este protejată."
+   },
+   {
+    "id": "b",
+    "text": "Al doilea producător așteaptă la `wait(empty)` până termină primul",
+    "correct": false,
+    "explanation": "`empty` numără locurile, nu procesele din buffer. Cu 10 locuri libere trec amândoi."
+   },
+   {
+    "id": "c",
+    "text": "Ambele elemente ajung în același loc, iar unul se pierde",
+    "correct": true,
+    "explanation": "Corect. `empty` = 10 îi lasă pe amândoi să treacă. Dacă citesc aceeași valoare `in` înainte ca vreunul să o crească, al doilea scrie peste primul."
+   },
+   {
+    "id": "d",
+    "text": "Producătorii se blochează reciproc, fiecare așteptând după `in`",
+    "correct": false,
+    "explanation": "Nimeni nu așteaptă după `in`: este o variabilă obișnuită, modificată fără protecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0009",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În soluția cu semafoare la cititori-scriitori (`rw_mutex`, `mutex`, `read_count`), primul cititor ia `rw_mutex`, iar ultimul îl eliberează. Trei cititori citesc. Sosește un scriitor, apoi încă doi cititori. Niciun cititor nu a terminat. Care este starea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`read_count` = 5; scriitorul așteaptă la `mutex`",
+    "correct": false,
+    "explanation": "Scriitorul folosește doar `rw_mutex`. `mutex` protejează `read_count` și este liber cât timp se citește."
+   },
+   {
+    "id": "b",
+    "text": "`read_count` = 6; toți așteaptă până termină primul cititor",
+    "correct": false,
+    "explanation": "Scriitorul nu modifică `read_count`, iar cititorii nu se așteaptă între ei."
+   },
+   {
+    "id": "c",
+    "text": "`read_count` = 5; scriitorul așteaptă la `rw_mutex`",
+    "correct": true,
+    "explanation": "Corect. Cititorii noi văd `read_count` diferit de 1 și nu mai trec pe la `rw_mutex`, deci intră direct, înaintea scriitorului."
+   },
+   {
+    "id": "d",
+    "text": "`read_count` = 3; scriitorul și cei doi cititori noi așteaptă la `rw_mutex`",
+    "correct": false,
+    "explanation": "Doar primul cititor face `wait(rw_mutex)`. Aceasta ar fi o variantă care ține cont de scriitorul care așteaptă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   },
+   {
+    "source": "C7",
+    "page": 9
+   },
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0010",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un panou afișează cotații. Zeci de fire citesc aproape continuu, iar unul singur scrie valorile noi. Cu soluția clasică, scriitorul așteaptă uneori minute întregi. Ce schimbare rezolvă problema și ce risc aduce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scriitorul scrie fără să aștepte cititorii; riscul este o întârziere mică la citire",
+    "correct": false,
+    "explanation": "Scrierea în timpul citirii strică excluderea: cititorii pot vedea date pe jumătate modificate."
+   },
+   {
+    "id": "b",
+    "text": "Se mărește numărul de cititori admiși simultan; riscul este folosirea mai mare a procesorului",
+    "correct": false,
+    "explanation": "Mai mulți cititori simultani înseamnă și mai puține momente fără cititori, deci scriitorul ar aștepta și mai mult."
+   },
+   {
+    "id": "c",
+    "text": "Cititorii iau pe rând același mutex ca scriitorul; riscul este starvation la cititori",
+    "correct": false,
+    "explanation": "Cu un singur mutex cititorii s-ar opri inutil unii pe alții, iar scriitorul tot nu ar avea prioritate."
+   },
+   {
+    "id": "d",
+    "text": "Cititorii noi nu mai intră dacă așteaptă un scriitor; riscul este starvation la cititori",
+    "correct": true,
+    "explanation": "Corect. Este a doua problemă cititori-scriitori. Dacă scriitorii ar veni fără oprire, cititorii ar putea rămâne pe dinafară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0011",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La cititori-scriitori, cititorul este scris astfel:\n\n```text\nwait(mutex);\nread_count++;\nif (read_count == 1) wait(rw_mutex);\n/* citește */\nread_count--;\nif (read_count == 0) signal(rw_mutex);\nsignal(mutex);\n```\n\nCe problemă are?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Al doilea cititor se blochează la `rw_mutex`, deci apare deadlock",
+    "correct": false,
+    "explanation": "Al doilea cititor se oprește la `mutex`, iar primul poate termina și îl eliberează."
+   },
+   {
+    "id": "b",
+    "text": "Un scriitor poate scrie în timp ce se citește",
+    "correct": false,
+    "explanation": "`rw_mutex` este luat înainte de citire și eliberat după ea, deci scriitorul este oprit corect."
+   },
+   {
+    "id": "c",
+    "text": "Datele rămân corecte, dar cititorii citesc unul câte unul",
+    "correct": true,
+    "explanation": "Corect. `mutex` este ținut pe toată durata citirii. El trebuie eliberat înainte de citire și luat din nou pentru `read_count--`."
+   },
+   {
+    "id": "d",
+    "text": "Doi cititori pot modifica simultan `read_count`",
+    "correct": false,
+    "explanation": "Ambele modificări se fac cu `mutex` luat. Tocmai el este ținut prea mult."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   },
+   {
+    "source": "C7",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0012",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student eliberează `mutex` mai devreme în codul cititorului, „ca să nu îl țină în timp ce așteaptă”:\n\n```text\nwait(mutex);\nread_count++;\nsignal(mutex);\nif (read_count == 1) wait(rw_mutex);\n/* citește */\n```\n\nPartea de ieșire este cea corectă. Sosesc doi cititori aproape simultan, iar apoi un scriitor. Ce se poate întâmpla?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambii cititori văd `read_count` = 2, nimeni nu ia `rw_mutex`, iar scriitorul intră peste ei",
+    "correct": true,
+    "explanation": "Corect. Dacă amândoi incrementează înainte ca vreunul să testeze, niciunul nu se consideră primul. Incrementarea și testul trebuie să fie în aceeași secțiune critică."
+   },
+   {
+    "id": "b",
+    "text": "Nimic greșit: codul este doar mai rapid, pentru că `mutex` este ținut mai puțin",
+    "correct": false,
+    "explanation": "Este ținut prea puțin: `read_count` este citit în afara protecției, când alt cititor l-a putut schimba."
+   },
+   {
+    "id": "c",
+    "text": "Ambii cititori văd `read_count` = 1 și se blochează amândoi la `rw_mutex`",
+    "correct": false,
+    "explanation": "Incrementările sunt protejate, deci după amândouă valoarea este 2. Cel mult unul poate vedea 1."
+   },
+   {
+    "id": "d",
+    "text": "Primul cititor nu mai poate elibera `mutex`, iar scriitorul așteaptă la nesfârșit",
+    "correct": false,
+    "explanation": "`mutex` este eliberat imediat după incrementare, iar scriitorul nici nu îl folosește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   },
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0013",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Traducem în C soluția cu semafoare la cititori-scriitori, în care primul cititor ia `rw_mutex`, iar ultimul îl eliberează. De ce este greșit să declarăm `rw_mutex` ca `pthread_mutex_t`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un mutex permite un singur cititor odată, deci citirile nu s-ar mai putea suprapune",
+    "correct": false,
+    "explanation": "Doar primul cititor trece pe la `rw_mutex`, deci numărul de cititori simultani nu depinde de tipul lui."
+   },
+   {
+    "id": "b",
+    "text": "Ultimul cititor poate fi alt fir decât primul, iar mutexul trebuie deblocat de cine l-a blocat",
+    "correct": true,
+    "explanation": "Corect. Deblocarea din alt fir este comportament nedefinit. Un semafor poate fi incrementat de orice fir."
+   },
+   {
+    "id": "c",
+    "text": "Un mutex nu poate fi folosit atât de cititori, cât și de scriitori, ci de un singur tip de fir",
+    "correct": false,
+    "explanation": "Orice fir poate folosi mutexul, cu condiția să îl elibereze același fir care l-a luat."
+   },
+   {
+    "id": "d",
+    "text": "Un mutex nu poate fi ținut pe durata unei operații lungi, cum este citirea datelor",
+    "correct": false,
+    "explanation": "Durata nu este limitată. Un mutex ținut mult doar îi face pe ceilalți să aștepte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   },
+   {
+    "source": "L10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0014",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "7 filosofi stau la o masă rotundă, cu câte un bețișor între fiecare doi vecini (7 în total). Fiecare are nevoie de ambele bețișoare de lângă el. Câți pot mânca simultan, cel mult?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": false,
+    "explanation": "Este răspunsul pentru 5 filosofi. Cu 7 bețișoare mai încape încă unul."
+   },
+   {
+    "id": "b",
+    "text": "6",
+    "correct": false,
+    "explanation": "Aceștia ar putea ține câte un bețișor, dar pentru mâncat sunt necesare două."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Fiecare folosește 2 bețișoare, deci cel mult 7/2 rotunjit în jos. De exemplu, filosofii 0, 2 și 4."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar fi nevoie de 8 bețișoare. La o masă rotundă, primul și ultimul sunt vecini."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0015",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În problema celor 5 filosofi, fiecare face `wait` pe bețișorul i, apoi pe bețișorul (i + 1) % 5, ceea ce poate duce la deadlock. Care modificare **nu** elimină deadlock-ul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Toți iau întâi bețișorul (i + 1) % 5 și apoi bețișorul i",
+    "correct": true,
+    "explanation": "Corect. Cercul rămâne, doar că în sens invers: fiecare poate ține câte unul și îl așteaptă pe al vecinului."
+   },
+   {
+    "id": "b",
+    "text": "Cele două `wait` se fac în interiorul unei secțiuni critice comune",
+    "correct": false,
+    "explanation": "Elimină deadlock-ul: cel care ia bețișoare nu poate fi întrerupt de altul care ia și el, iar cei care mănâncă termină și le lasă."
+   },
+   {
+    "id": "c",
+    "text": "Un semafor pornit de la 4 permite cel mult 4 filosofi la masă",
+    "correct": false,
+    "explanation": "Elimină deadlock-ul: cu 5 bețișoare și 4 filosofi, măcar unul le obține pe amândouă."
+   },
+   {
+    "id": "d",
+    "text": "Numai filosoful 4 ia bețișoarele în ordine inversă",
+    "correct": false,
+    "explanation": "Elimină deadlock-ul: filosoful 4 cere întâi 0, ca și filosoful 0, deci nu mai pot ține toți câte unul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 13
+   },
+   {
+    "source": "C7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0016",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Monitorul celor 5 filosofi: `pickup(i)` pune starea H (hungry) și trece în E (eating) dacă niciun vecin nu mănâncă, altfel așteaptă; `putdown(i)` pune T (thinking) și apoi verifică ambii vecini, care trec în E dacă sunt H și pot mânca. Toți pornesc cu T. Se execută: `pickup(1)`, `pickup(3)`, `pickup(2)`, `pickup(0)`, `putdown(1)`. Ce stări au filosofii 0, 1, 2, 3, 4?",
+  "options": [
+   {
+    "id": "a",
+    "text": "H, T, H, E, T",
+    "correct": false,
+    "explanation": "`putdown` face mai mult decât să lase bețișoarele: îi testează pe vecini și îl pornește pe 0."
+   },
+   {
+    "id": "b",
+    "text": "E, T, H, E, T",
+    "correct": true,
+    "explanation": "Corect. La `putdown(1)` sunt verificați 0 și 2. Vecinii lui 0 sunt 4 și 1, care nu mănâncă, deci 0 trece în E. Filosoful 2 este oprit de 3."
+   },
+   {
+    "id": "c",
+    "text": "E, T, E, E, T",
+    "correct": false,
+    "explanation": "S-a presupus că `putdown` îi pornește pe ambii vecini. Fiecare trece în E numai dacă și celălalt vecin al lui este liber."
+   },
+   {
+    "id": "d",
+    "text": "H, T, E, E, T",
+    "correct": false,
+    "explanation": "2 nu poate mânca, pentru că vecinul lui, 3, este în E. Vecinii nu mănâncă niciodată simultan."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   },
+   {
+    "source": "C7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0017",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "În monitorul celor 5 filosofi (stările THINKING, HUNGRY, EATING), filosoful 2 mănâncă, iar 1 și 3 sunt HUNGRY și așteaptă. Filosofii 0 și 4 gândesc. Filosoful 2 apelează `putdown(2)`, care îi testează pe cei doi vecini. Câți filosofi mănâncă imediat după acest apel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1: numai filosoful 1, care este testat primul",
+    "correct": false,
+    "explanation": "Testarea nu se oprește după primul succes. 1 și 3 nu împart niciun bețișor."
+   },
+   {
+    "id": "b",
+    "text": "1: numai filosoful 3, care este vecinul din dreapta",
+    "correct": false,
+    "explanation": "Se testează ambii vecini, atât (i + 4) % 5, cât și (i + 1) % 5."
+   },
+   {
+    "id": "c",
+    "text": "2: atât filosoful 1, cât și filosoful 3",
+    "correct": true,
+    "explanation": "Corect. 1 are vecinii 0 și 2, iar 3 are vecinii 2 și 4. Niciunul dintre aceștia nu mănâncă, iar 1 și 3 nu sunt vecini între ei."
+   },
+   {
+    "id": "d",
+    "text": "0: ei vor mânca abia după ce apelează din nou `pickup`",
+    "correct": false,
+    "explanation": "Ei sunt deja în `pickup`, suspendați. Cel care termină îi trece el în EATING și îi semnalizează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   },
+   {
+    "source": "C7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0018",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce garantează soluția cu monitor la problema filosofilor și ce nu garantează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Exclude deadlock-ul, dar un filosof poate rămâne flămând la nesfârșit",
+    "correct": true,
+    "explanation": "Corect. Bețișoarele se iau amândouă sau deloc, deci nu se închide un cerc. Însă vecinii pot alterna astfel încât mereu mănâncă măcar unul dintre ei."
+   },
+   {
+    "id": "b",
+    "text": "Exclude atât deadlock-ul, cât și starvation, pentru că ordinea este FIFO",
+    "correct": false,
+    "explanation": "Nu există o ordine FIFO: contează doar dacă vecinii mănâncă în momentul testului."
+   },
+   {
+    "id": "c",
+    "text": "Exclude deadlock-ul, dar doi vecini pot mânca uneori simultan",
+    "correct": false,
+    "explanation": "`test(i)` cere ca ambii vecini să nu fie în EATING, deci vecinii nu mănâncă niciodată simultan."
+   },
+   {
+    "id": "d",
+    "text": "Exclude starvation, dar poate apărea deadlock dacă toți cer simultan",
+    "correct": false,
+    "explanation": "Este invers. Dacă toți cer simultan, primul intrat în monitor mănâncă, iar ceilalți își așteaptă rândul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0019",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În monitorul filosofilor:\n\n```text\nvoid pickup(int i) {\n    state[i] = HUNGRY;\n    test(i);\n    if (state[i] != EATING) self[i].wait();\n}\n```\n\nDacă vecinii nu mănâncă, `test(i)` pune `state[i] = EATING` și apelează `self[i].signal()`. Ce efect are acest `signal`, când `test` este apelat din `pickup(i)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Îl suspendă pe filosoful i până când un vecin apelează `putdown`",
+    "correct": false,
+    "explanation": "`signal` nu suspendă pe cineva care așteaptă un semnal; suspendarea ar veni din `wait`, care aici nu se execută."
+   },
+   {
+    "id": "b",
+    "text": "Este memorat, iar `self[i].wait()` va trece fără să aștepte",
+    "correct": false,
+    "explanation": "Variabilele condiție nu memorează semnale. Aici `wait` este sărit datorită testului pe stare."
+   },
+   {
+    "id": "c",
+    "text": "Niciunul: filosoful i nu așteaptă pe `self[i]`, iar semnalul se pierde",
+    "correct": true,
+    "explanation": "Corect. El execută chiar atunci `pickup`. Pentru că starea este deja EATING, nici nu mai ajunge la `wait`."
+   },
+   {
+    "id": "d",
+    "text": "Îl trezește pe unul dintre vecini, care poate mânca și el",
+    "correct": false,
+    "explanation": "Fiecare filosof așteaptă pe propria condiție. Vecinii sunt pe `self[i-1]` și `self[i+1]`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   },
+   {
+    "source": "C7",
+    "page": 15
+   },
+   {
+    "source": "C6",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0020",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "clasice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În monitorul filosofilor, un student lasă în `putdown(i)` doar linia `state[i] = THINKING;` și șterge cele două apeluri `test` pentru vecini. Filosoful 1 așteaptă (HUNGRY) în timp ce 0 mănâncă, iar 2 gândește. Ce se întâmplă după `putdown(0)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Filosoful 1 începe să mănânce la următoarea lui verificare",
+    "correct": false,
+    "explanation": "Un proces suspendat pe o condiție nu verifică nimic până când nu primește `signal`."
+   },
+   {
+    "id": "b",
+    "text": "Filosoful 1 rămâne suspendat, deși ambele lui bețișoare sunt libere",
+    "correct": true,
+    "explanation": "Corect. El nu își mai verifică singur starea: numai un vecin care termină îl putea trece în EATING și semnaliza."
+   },
+   {
+    "id": "c",
+    "text": "Filosoful 1 mănâncă, dar poate fi simultan cu filosoful 0",
+    "correct": false,
+    "explanation": "1 nu este pornit deloc, iar testul care împiedică vecinii să mănânce simultan nu a fost modificat."
+   },
+   {
+    "id": "d",
+    "text": "Filosoful 0 nu mai poate mânca niciodată",
+    "correct": false,
+    "explanation": "0 poate apela din nou `pickup`: vecinii lui nu mănâncă, deci trece imediat. Tocmai 1 este ocolit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   },
+   {
+    "source": "C7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0021",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "posix",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un proces creează un semafor cu nume:\n\n```c\nsem_t *sem = sem_open(\"/SEM\", O_CREAT, 0666, 1);\n```\n\nCum îl ia corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`sem_wait(*sem)`",
+    "correct": false,
+    "explanation": "`sem_wait` primește adresa semaforului, nu o copie a lui."
+   },
+   {
+    "id": "b",
+    "text": "`sem_wait(\"/SEM\")`",
+    "correct": false,
+    "explanation": "Numele se folosește numai la `sem_open`. Apoi se lucrează cu pointerul primit."
+   },
+   {
+    "id": "c",
+    "text": "`sem_wait(sem)`",
+    "correct": true,
+    "explanation": "Corect. `sem_open` întoarce deja un pointer la semafor, exact ce cere `sem_wait`."
+   },
+   {
+    "id": "d",
+    "text": "`sem_wait(&sem)`",
+    "correct": false,
+    "explanation": "`&sem` ar fi adresa pointerului. Forma cu `&` se folosește la semaforul fără nume, declarat `sem_t sem`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 24
+   },
+   {
+    "source": "C7",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0022",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "posix",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Două programe independente, pornite separat din terminal și fără memorie partajată între ele, trebuie să scrie pe rând în același fișier. Ce obiect POSIX folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O variabilă condiție pe care fiecare program face `pthread_cond_signal`",
+    "correct": false,
+    "explanation": "Și ea ar fi câte una în fiecare proces, iar semnalul nu ar ajunge la celălalt."
+   },
+   {
+    "id": "b",
+    "text": "Un semafor cu nume, deschis de fiecare program cu `sem_open`",
+    "correct": true,
+    "explanation": "Corect. Al doilea program găsește același semafor după nume."
+   },
+   {
+    "id": "c",
+    "text": "Un `pthread_mutex_t` declarat global în fiecare dintre cele două programe",
+    "correct": false,
+    "explanation": "Fiecare proces are propria variabilă globală, deci fiecare ar bloca alt mutex."
+   },
+   {
+    "id": "d",
+    "text": "Un semafor fără nume, inițializat cu `sem_init(&sem, 0, 1)` în fiecare program",
+    "correct": false,
+    "explanation": "Ar fi două semafoare diferite, fiecare vizibil doar între firele propriului proces."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 23
+   },
+   {
+    "source": "C7",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0023",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "posix",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc.\n\n```c\nsem_t sem;                       /* variabilă globală */\nint main(void) {\n    sem_init(&sem, 0, 0);\n    if (fork() == 0) {\n        sem_post(&sem);\n        _exit(0);\n    }\n    sem_wait(&sem);\n    write(1, \"gata\", 4);\n}\n```\n\nCe se întâmplă pe Linux?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `gata`, pentru că `sem` este variabilă globală",
+    "correct": false,
+    "explanation": "Variabilele globale sunt comune între firele unui proces, nu între părinte și copil."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează `gata`, dar numai dacă rulează copilul primul",
+    "correct": false,
+    "explanation": "Ordinea nu contează: `sem_post`-ul copilului nu ajunge niciodată la semaforul părintelui."
+   },
+   {
+    "id": "c",
+    "text": "Părintele rămâne blocat la `sem_wait`",
+    "correct": true,
+    "explanation": "Corect. După `fork`, copilul are propria copie a lui `sem`. El incrementează copia lui, iar cea a părintelui rămâne 0."
+   },
+   {
+    "id": "d",
+    "text": "Copilul se blochează la `sem_post`, pentru că semaforul este 0",
+    "correct": false,
+    "explanation": "`sem_post` nu blochează niciodată. La 0 se blochează `sem_wait`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 23
+   },
+   {
+    "source": "C7",
+    "page": 25
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0024",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "posix",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un fir trebuie să aștepte până când `stoc` ajunge cel puțin 3. Ține deja mutexul `m`. Ce scrie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`if (stoc < 3) pthread_cond_wait(&c, &m);`",
+    "correct": false,
+    "explanation": "După trezire stocul poate fi din nou sub 3, luat de alt fir. Testul trebuie repetat."
+   },
+   {
+    "id": "b",
+    "text": "`while (stoc >= 3) pthread_cond_wait(&c, &m);`",
+    "correct": false,
+    "explanation": "Este condiția așteptată, nu negarea ei: firul ar dormi tocmai când stocul ajunge."
+   },
+   {
+    "id": "c",
+    "text": "`while (stoc <= 3) pthread_cond_wait(&c, &m);`",
+    "correct": false,
+    "explanation": "Negarea lui „cel puțin 3” este „mai mic decât 3”. Aici firul ar dormi și cu stocul exact 3."
+   },
+   {
+    "id": "d",
+    "text": "`while (stoc < 3) pthread_cond_wait(&c, &m);`",
+    "correct": true,
+    "explanation": "Corect. În buclă se pune negarea condiției așteptate: dormim cât timp stocul este prea mic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 27
+   },
+   {
+    "source": "L11",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0025",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "posix",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O zonă de date este protejată cu un `pthread_rwlock_t`. La momentul 0 sosesc 4 cititori (fiecare citește 2 secunde) și, imediat după ei, 2 scriitori (fiecare scrie 1 secundă). Cititorii obțin primii lock-ul, iar procesoare sunt destule. După cât timp termină toți? Dar cu un mutex simplu în locul lock-ului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 secunde cu rwlock, 10 secunde cu mutex",
+    "correct": false,
+    "explanation": "Scriitorii nu pot lucra în timpul citirii. Ei așteaptă să iasă toți cititorii."
+   },
+   {
+    "id": "b",
+    "text": "4 secunde cu rwlock, 10 secunde cu mutex",
+    "correct": true,
+    "explanation": "Corect. Cei 4 cititori citesc împreună (2 s), apoi scriitorii intră pe rând (1 + 1 s). Cu mutex, toate operațiile se înșiră: 4 · 2 + 2 · 1."
+   },
+   {
+    "id": "c",
+    "text": "3 secunde cu rwlock, 10 secunde cu mutex",
+    "correct": false,
+    "explanation": "Scriitorii nu pot scrie simultan: fiecare are acces exclusiv, deci durează 2 secunde în total."
+   },
+   {
+    "id": "d",
+    "text": "10 secunde în ambele cazuri",
+    "correct": false,
+    "explanation": "Un rwlock permite cititorilor să lucreze în același timp, tocmai de aceea diferă de mutex."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 3
+   },
+   {
+    "source": "L11",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0026",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "posix",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Mai multe fire execută, cu același `pthread_rwlock_t rw`:\n\n```c\npthread_rwlock_rdlock(&rw);\nint x = total;\ntotal = x + 1;\npthread_rwlock_unlock(&rw);\n```\n\nCe este greșit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic: orice lock asigură că un singur fir execută codul dintre apeluri",
+    "correct": false,
+    "explanation": "Așa este la un mutex. `rdlock` lasă oricâți cititori simultan."
+   },
+   {
+    "id": "b",
+    "text": "Firele se blochează, pentru că `rdlock` nu permite scrierea în memorie",
+    "correct": false,
+    "explanation": "Lock-ul nu verifică ce face codul. Scrierea are loc, doar că fără protecție."
+   },
+   {
+    "id": "c",
+    "text": "`pthread_rwlock_unlock` trebuie înlocuit cu un apel special pentru cititori",
+    "correct": false,
+    "explanation": "Aceeași funcție `pthread_rwlock_unlock` se folosește și după `rdlock`, și după `wrlock`."
+   },
+   {
+    "id": "d",
+    "text": "Se pot pierde incrementări, pentru că mai multe fire pot intra simultan",
+    "correct": true,
+    "explanation": "Corect. Lock-ul de citire este partajat. Pentru modificare trebuie `pthread_rwlock_wrlock`, care dă acces exclusiv."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 3
+   },
+   {
+    "source": "L11",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0027",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "posix",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pentru ce program aduce un read-write lock cel mai mare câștig față de un mutex simplu? (Operațiile durează la fel de mult, iar firele rulează pe mai multe procesoare.)",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un contor de vizite incrementat de fiecare fir la fiecare cerere",
+    "correct": false,
+    "explanation": "Fiecare incrementare este o scriere, deci accesul rămâne exclusiv, exact ca la mutex."
+   },
+   {
+    "id": "b",
+    "text": "Un jurnal în care toate firele adaugă linii și pe care nu îl citește nimeni",
+    "correct": false,
+    "explanation": "Nu există cititori care să profite de accesul simultan."
+   },
+   {
+    "id": "c",
+    "text": "O listă folosită de un singur fir, care mai mult o citește",
+    "correct": false,
+    "explanation": "Un singur fir nu are cu cine să citească în paralel, deci nu câștigă nimic."
+   },
+   {
+    "id": "d",
+    "text": "O tabelă de configurare citită de zeci de fire și modificată o dată pe oră",
+    "correct": true,
+    "explanation": "Corect. Aproape toate accesele sunt citiri, iar acestea se pot face simultan."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 3
+   },
+   {
+    "source": "L11",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0028",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Cum protejează kernelul Windows accesul la o resursă globală pe un sistem cu un singur procesor, respectiv cu mai multe?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Folosește dispatcher objects în ambele cazuri",
+    "correct": false,
+    "explanation": "Acestea sunt oferite programelor din user space: mutexuri, semafoare, evenimente, timere."
+   },
+   {
+    "id": "b",
+    "text": "Maschează întreruperile pe unul singur; folosește spinlock-uri pe mai multe",
+    "correct": true,
+    "explanation": "Corect. Pe un procesor, fără întreruperi nu mai intervine nimeni. Pe mai multe, celelalte procesoare continuă să ruleze, deci este nevoie de un lock."
+   },
+   {
+    "id": "c",
+    "text": "Folosește spinlock-uri pe unul singur; maschează întreruperile pe mai multe",
+    "correct": false,
+    "explanation": "Sunt inversate. Pe un singur procesor, cine se învârte îl împiedică pe deținător să ruleze."
+   },
+   {
+    "id": "d",
+    "text": "Maschează întreruperile în ambele cazuri",
+    "correct": false,
+    "explanation": "Mascarea pe un procesor nu oprește codul care rulează pe celelalte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0029",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În kernelul Windows, un fir care ține un spinlock nu este niciodată preemptat. De ce este importantă această regulă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Altfel firele care așteaptă s-ar învârti degeaba până când deținătorul rulează din nou",
+    "correct": true,
+    "explanation": "Corect. Spinlock-ul se justifică numai dacă este ținut foarte puțin. O preemptare ar lungi așteptarea celorlalte procesoare."
+   },
+   {
+    "id": "b",
+    "text": "Altfel spinlock-ul ar fi eliberat automat, iar datele ar rămâne pe jumătate modificate",
+    "correct": false,
+    "explanation": "Preemptarea nu eliberează niciun lock. Firul îl ține în continuare, dar nu rulează."
+   },
+   {
+    "id": "c",
+    "text": "Altfel două fire ar putea lua același spinlock de pe procesoare diferite",
+    "correct": false,
+    "explanation": "Excluderea este asigurată de operația atomică a lock-ului, chiar dacă deținătorul nu rulează."
+   },
+   {
+    "id": "d",
+    "text": "Altfel firul preemptat ar pierde valorile din registre și ar trebui repornit",
+    "correct": false,
+    "explanation": "Contextul este salvat la orice preemptare, deci firul poate continua corect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0030",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce, pe un sistem Linux cu un singur procesor, spinlock-urile din kernel sunt înlocuite cu dezactivarea și reactivarea preempției?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pe un singur procesor nu pot exista două fire în kernel, deci nu este nevoie de nicio protecție",
+    "correct": false,
+    "explanation": "Pot exista, prin preempție. De aceea este nevoie să fie dezactivată temporar."
+   },
+   {
+    "id": "b",
+    "text": "Un singur procesor nu are instrucțiuni atomice, deci un spinlock nu se poate implementa",
+    "correct": false,
+    "explanation": "Instrucțiunile atomice există și acolo. Problema este că învârtirea nu folosește la nimic."
+   },
+   {
+    "id": "c",
+    "text": "Dezactivarea preempției permite altor fire să ruleze în timpul secțiunii critice",
+    "correct": false,
+    "explanation": "Este invers: ea nu lasă alt fir să ia procesorul până la reactivare."
+   },
+   {
+    "id": "d",
+    "text": "Cine s-ar învârti ar ocupa chiar procesorul de care are nevoie deținătorul lock-ului",
+    "correct": true,
+    "explanation": "Corect. Cu un singur procesor, deținătorul nu poate înainta cât timp altcineva se învârte. Fără preempție, secțiunea critică se termină neîntreruptă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0031",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un mutex de tip dispatcher object din Windows este în starea *nonsignaled*. Ce înseamnă pentru un fir care îl cere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Mutexul nu a fost încă inițializat, iar cererea întoarce o eroare",
+    "correct": false,
+    "explanation": "Starea descrie disponibilitatea unui obiect existent, nu inițializarea lui."
+   },
+   {
+    "id": "b",
+    "text": "Mutexul este ținut de alt fir, iar cel care îl cere se blochează",
+    "correct": true,
+    "explanation": "Corect. *signaled* înseamnă disponibil, *nonsignaled* înseamnă ocupat."
+   },
+   {
+    "id": "c",
+    "text": "Mutexul este liber, dar firul trebuie să trimită întâi un semnal",
+    "correct": false,
+    "explanation": "Firul doar cere obiectul. La obținere, mutexul trece din *signaled* în *nonsignaled*."
+   },
+   {
+    "id": "d",
+    "text": "Mutexul este liber, pentru că nimeni nu a semnalizat că îl folosește",
+    "correct": false,
+    "explanation": "Numele induce în eroare: starea *signaled* este cea în care obiectul este disponibil."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 17
+   },
+   {
+    "source": "C7",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0032",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "În kernelul Linux, `counter` este `atomic_t`, iar `value` este `int`. Nu mai rulează alt fir.\n\n```c\natomic_set(&counter, 20);\natomic_sub(6, &counter);\natomic_inc(&counter);\nvalue = atomic_read(&counter);\natomic_add(3, &counter);\n```\n\nCe valori au `value` și `counter` la final?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`value` = 15, `counter` = 15",
+    "correct": false,
+    "explanation": "A fost uitat `atomic_add(3, &counter)`, de după citire."
+   },
+   {
+    "id": "b",
+    "text": "`value` = 15, `counter` = 18",
+    "correct": true,
+    "explanation": "Corect. 20 - 6 + 1 = 15 în momentul citirii. Adunarea de după schimbă doar `counter`."
+   },
+   {
+    "id": "c",
+    "text": "`value` = 14, `counter` = 17",
+    "correct": false,
+    "explanation": "A fost uitat `atomic_inc`, care adună 1."
+   },
+   {
+    "id": "d",
+    "text": "`value` = 18, `counter` = 18",
+    "correct": false,
+    "explanation": "`atomic_read` copiază valoarea din acel moment. `value` este o variabilă obișnuită și nu urmărește contorul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0033",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`counter` este `atomic_t` și pornește de la 0. Două fire execută, fiecare o dată:\n\n```c\nint v = atomic_read(&counter);\natomic_set(&counter, v + 1);\n```\n\nCe valori finale sunt posibile pentru `counter`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 sau 2",
+    "correct": true,
+    "explanation": "Corect. Fiecare operație este atomică, dar perechea nu. Dacă ambele fire citesc 0 înainte ca vreunul să scrie, ambele scriu 1. `atomic_inc` ar da mereu 2."
+   },
+   {
+    "id": "b",
+    "text": "Doar 2, pentru că toate operațiile sunt atomice",
+    "correct": false,
+    "explanation": "Atomicitatea nu se păstrează la compunere: alt fir poate interveni între citire și scriere."
+   },
+   {
+    "id": "c",
+    "text": "Doar 1, pentru că ambele fire citesc aceeași valoare",
+    "correct": false,
+    "explanation": "Dacă un fir termină ambele operații înainte ca celălalt să citească, al doilea citește 1 și scrie 2."
+   },
+   {
+    "id": "d",
+    "text": "0, 1 sau 2",
+    "correct": false,
+    "explanation": "0 ar cere ca nicio scriere să nu aibă loc, dar ambele fire scriu cel puțin 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0034",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Două conturi sunt întregi atomici: `x` = 100 și `y` = 0. Un fir transferă 30: `atomic_sub(30, &x); atomic_add(30, &y);`. Simultan, alt fir calculează o dată suma: citește `x` cu `atomic_read`, apoi `y` cu `atomic_read`, și le adună. Ce sume poate obține?",
+  "options": [
+   {
+    "id": "a",
+    "text": "100 sau 130",
+    "correct": false,
+    "explanation": "A fost omis cazul în care ambele citiri cad după scădere și înainte de adunare: 70 + 0."
+   },
+   {
+    "id": "b",
+    "text": "70, 100 sau 130",
+    "correct": true,
+    "explanation": "Corect. 70 dacă citește ambele între scădere și adunare; 130 dacă citește `x` înainte de transfer și `y` după el. Pentru două variabile legate este nevoie de un lock."
+   },
+   {
+    "id": "c",
+    "text": "Doar 100, pentru că fiecare operație este atomică",
+    "correct": false,
+    "explanation": "Fiecare variabilă este corectă luată separat, dar suma se calculează din două momente diferite."
+   },
+   {
+    "id": "d",
+    "text": "70 sau 100",
+    "correct": false,
+    "explanation": "A fost omis cazul în care tot transferul are loc între cele două citiri: 100 + 30."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0035",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Firul A ține lock-ul unui obiect Java. Firele B și C așteaptă să intre într-o metodă `synchronized` a obiectului. Firele D și E au apelat `wait()` pe el. A apelează `notify()`, care îl alege pe D, și continuă metoda. Care este situația înainte ca A să iasă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Entry set: B, C, D, E; wait set: gol; lock-ul este la A",
+    "correct": false,
+    "explanation": "Așa ar fi după `notifyAll()`. `notify()` alege un singur fir."
+   },
+   {
+    "id": "b",
+    "text": "Entry set: B, C; wait set: D, E; lock-ul este la A",
+    "correct": false,
+    "explanation": "D a fost mutat imediat de `notify()`, nu abia la ieșirea lui A."
+   },
+   {
+    "id": "c",
+    "text": "Entry set: B, C; wait set: E; lock-ul este la D",
+    "correct": false,
+    "explanation": "`notify()` nu cedează lock-ul. A îl păstrează până iese din metodă sau apelează `wait()`."
+   },
+   {
+    "id": "d",
+    "text": "Entry set: B, C, D; wait set: E; lock-ul este la A",
+    "correct": true,
+    "explanation": "Corect. `notify()` doar mută un fir din wait set în entry set. Acesta va concura cu B și C când A eliberează lock-ul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 31
+   },
+   {
+    "source": "C7",
+    "page": 32
+   },
+   {
+    "source": "C7",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0036",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Clasa Java `BoundedBuffer` are metodele `synchronized` `insert` și `remove`. Există două obiecte, `b1` și `b2`. Care pereche de apeluri, făcute de fire diferite, se poate executa cu adevărat simultan?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`b1.insert(x)` și `b2.insert(y)`",
+    "correct": true,
+    "explanation": "Corect. Fiecare obiect are propriul lock, iar cele două apeluri folosesc lock-uri diferite."
+   },
+   {
+    "id": "b",
+    "text": "`b1.insert(x)` și `b1.remove()`",
+    "correct": false,
+    "explanation": "Lock-ul este al obiectului, nu al metodei. Două metode `synchronized` ale aceluiași obiect se exclud."
+   },
+   {
+    "id": "c",
+    "text": "`b1.insert(x)` și `b1.insert(y)`",
+    "correct": false,
+    "explanation": "Ambele cer lock-ul lui `b1`, deci al doilea fir așteaptă în entry set."
+   },
+   {
+    "id": "d",
+    "text": "`b2.remove()` și `b2.remove()`",
+    "correct": false,
+    "explanation": "Și două apeluri ale aceleiași metode pe același obiect cer același lock."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0037",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un buffer Java cu **un singur loc** are metodele `synchronized` `insert` și `remove`. Fiecare așteaptă în `while (...) wait();`, iar la final apelează `notify()`. Doi producători și doi consumatori fac câte o singură operație. Este posibil ca unele fire să rămână blocate definitiv?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: numărul de `insert` este egal cu cel de `remove`, deci fiecare fir își găsește perechea",
+    "correct": false,
+    "explanation": "Operațiile se potrivesc ca număr, dar firul care ar putea continua trebuie să fie și trezit."
+   },
+   {
+    "id": "b",
+    "text": "Nu: `notify()` alege mereu un fir a cărui condiție a devenit adevărată",
+    "correct": false,
+    "explanation": "`notify()` alege un fir oarecare din wait set, fără să știe ce condiție așteaptă."
+   },
+   {
+    "id": "c",
+    "text": "Da: `while` verifică din nou condiția, iar cu `if` firul trezit ar continua corect",
+    "correct": false,
+    "explanation": "Cu `if`, firul trezit nepotrivit ar scoate dintr-un buffer gol sau ar scrie peste un element."
+   },
+   {
+    "id": "d",
+    "text": "Da: `notify()` poate trezi un fir de același fel, care adoarme la loc, iar semnalul se pierde",
+    "correct": true,
+    "explanation": "Corect. Producătorii și consumatorii stau în același wait set. Cu `notifyAll()` se trezesc toți și cel potrivit continuă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 33
+   },
+   {
+    "source": "C7",
+    "page": 34
+   },
+   {
+    "source": "C7",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0038",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un programator Java scrie:\n\n```java\nkey.lock();\n/* secțiune critică: poate arunca o excepție */\nkey.unlock();\n```\n\n`key` este un `ReentrantLock`, iar excepția este tratată mai sus, în apelant. Ce se întâmplă după o excepție în secțiunea critică?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lock-ul rămâne luat, iar celelalte fire se blochează la `key.lock()`",
+    "correct": true,
+    "explanation": "Corect. `unlock()` este sărit. De aceea se pune într-un bloc `finally`, care se execută și la excepție."
+   },
+   {
+    "id": "b",
+    "text": "Lock-ul este eliberat automat, ca la o metodă `synchronized`",
+    "correct": false,
+    "explanation": "La `synchronized` eliberarea se face la orice ieșire din metodă. La `ReentrantLock` trebuie scrisă de programator."
+   },
+   {
+    "id": "c",
+    "text": "Secțiunea critică este reluată de la început de următorul fir",
+    "correct": false,
+    "explanation": "Excepția nu mută execuția în alt fir. Următorul fir nici nu trece de `lock()`."
+   },
+   {
+    "id": "d",
+    "text": "Lock-ul rămâne luat, dar celelalte fire trec, pentru că este reentrant",
+    "correct": false,
+    "explanation": "Reintrarea este permisă numai firului care ține deja lock-ul, nu celorlalte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 36
+   },
+   {
+    "source": "C7",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0039",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În Java, `Semaphore sem = new Semaphore(1)` protejează o secțiune critică. Toate firele execută:\n\n```java\ntry {\n    sem.acquire();\n    /* secțiune critică */\n}\ncatch (InterruptedException ie) { }\nfinally { sem.release(); }\n```\n\nFirul A este în secțiunea critică, iar B așteaptă în `acquire()`. B este întrerupt (`InterruptedException`). Ce devine posibil?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciun fir nu mai poate intra, pentru că permisul lui B s-a pierdut",
+    "correct": false,
+    "explanation": "Este invers: apare un permis în plus, nu unul în minus."
+   },
+   {
+    "id": "b",
+    "text": "Firul A este scos din secțiunea critică de excepția lui B",
+    "correct": false,
+    "explanation": "Excepția apare numai în firul B. A nu află nimic despre ea."
+   },
+   {
+    "id": "c",
+    "text": "Firul B intră în secțiunea critică împreună cu A",
+    "correct": false,
+    "explanation": "B sare din `acquire()` direct în `catch`, deci nu execută secțiunea critică."
+   },
+   {
+    "id": "d",
+    "text": "Un fir C poate intra în secțiunea critică în timp ce A este încă acolo",
+    "correct": true,
+    "explanation": "Corect. B nu a obținut permisul, dar `finally` îl „eliberează”, deci valoarea ajunge 1. `acquire()` trebuia apelat înainte de `try`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 37
+   },
+   {
+    "source": "C7",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0040",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un buffer limitat în Java se poate scrie cu metode `synchronized`, `wait()` și `notify()`, sau cu un `ReentrantLock` și obiecte `Condition`. Ce avantaj aduce a doua variantă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Firele care așteaptă cu `await()` păstrează lock-ul, deci nu trebuie să îl reia",
+    "correct": false,
+    "explanation": "`await()` eliberează lock-ul cât timp firul așteaptă, la fel ca `wait()`."
+   },
+   {
+    "id": "b",
+    "text": "Semnalele trimise când nu așteaptă nimeni sunt păstrate pentru mai târziu",
+    "correct": false,
+    "explanation": "Și `Condition` pierde semnalul dacă nu așteaptă nimeni. Memorie are doar un semafor."
+   },
+   {
+    "id": "c",
+    "text": "Același lock poate avea mai multe condiții, de exemplu „nu e plin” și „nu e gol”",
+    "correct": true,
+    "explanation": "Corect. Astfel `signal()` pe condiția potrivită trezește exact felul de fir care poate continua. Un obiect Java obișnuit are un singur wait set."
+   },
+   {
+    "id": "d",
+    "text": "Producătorii și consumatorii pot modifica bufferul în același timp",
+    "correct": false,
+    "explanation": "Condițiile aparțin aceluiași lock, deci accesul la buffer rămâne exclusiv."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 38
+   },
+   {
+    "source": "C7",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0041",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Cinci fire Java, numerotate de la 0 la 4, apelează `doWork(i)`. Firul i așteaptă pe condiția lui cât timp `turn != i`. După ce lucrează, face `turn = (turn + 1) % 5` și semnalizează condiția firului `turn`. Inițial `turn` = 3. Firele apelează, câte o singură dată, în ordinea 1, 4, 3, 0, 2, iar un fir care poate lucra termină înainte de următorul apel. În ce ordine lucrează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, 1, 2, 3, 4",
+    "correct": false,
+    "explanation": "Ar fi ordinea dacă `turn` ar porni de la 0."
+   },
+   {
+    "id": "b",
+    "text": "1, 4, 3, 0, 2",
+    "correct": false,
+    "explanation": "Este ordinea apelurilor. Cine nu este la rând așteaptă, oricât de devreme a venit."
+   },
+   {
+    "id": "c",
+    "text": "3, 0, 2, 1, 4",
+    "correct": false,
+    "explanation": "S-a presupus că firele care așteptau rulează abia după toate sosirile. Ele sunt semnalizate imediat ce le vine rândul."
+   },
+   {
+    "id": "d",
+    "text": "3, 4, 0, 1, 2",
+    "correct": true,
+    "explanation": "Corect. 1 și 4 așteaptă. Sosește 3, lucrează și îl pornește pe 4. Apoi `turn` = 0, deci sosirea lui 0 îl pornește după el pe 1, iar la final vine 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 39
+   },
+   {
+    "source": "C7",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0042",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Cinci fire lucrează pe rând, după variabila comună `turn`, cu câte un obiect `Condition` pentru fiecare fir. Fiecare așteaptă cu `while (threadNumber != turn) condVars[threadNumber].await();`, apoi lucrează, trece `turn` la următorul și îi semnalizează condiția. Firul 1 termină și semnalizează `condVars[2]`, dar firul 2 încă nu a apelat `doWork`. Firele 3 și 4 așteaptă. Ce se întâmplă când firul 2 apelează `doWork(2)`, mai târziu?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lucrează imediat, dar 3 rămâne blocat, pentru că a pierdut semnalul lui 2",
+    "correct": false,
+    "explanation": "3 așteaptă deja pe `condVars[3]`, deci primește semnalul trimis de 2 la final."
+   },
+   {
+    "id": "b",
+    "text": "Lucrează imediat, apoi îl pornește pe 3, chiar dacă semnalul trimis de firul 1 s-a pierdut",
+    "correct": true,
+    "explanation": "Corect. `turn` este deja 2, deci nu mai ajunge la `await()`. Variabila de stare ține minte ce semnalul nu poate."
+   },
+   {
+    "id": "c",
+    "text": "Așteaptă la nesfârșit, pentru că semnalul a fost trimis înainte să sosească",
+    "correct": false,
+    "explanation": "Ar fi așa fără testul pe `turn`. Aici `await()` este apelat numai dacă nu îi este rândul."
+   },
+   {
+    "id": "d",
+    "text": "Lucrează imediat, dar 3 și 4 au lucrat deja înaintea lui",
+    "correct": false,
+    "explanation": "Pentru 3 și 4 condiția `threadNumber != turn` a rămas adevărată, deci ele au așteptat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 39
+   },
+   {
+    "source": "C7",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0043",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce rămâne în sarcina programatorului când folosește memorie tranzacțională, scriind `atomic { S }`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Să aleagă ce instrucțiuni trebuie executate împreună",
+    "correct": true,
+    "explanation": "Corect. Sistemul garantează că S se execută atomic, fără lock-uri scrise de programator."
+   },
+   {
+    "id": "b",
+    "text": "Să ia și să elibereze un mutex în jurul blocului",
+    "correct": false,
+    "explanation": "Tocmai acesta este lucrul de care scapă: atomicitatea nu mai depinde de lock-uri scrise în cod."
+   },
+   {
+    "id": "c",
+    "text": "Să dezactiveze întreruperile cât timp se execută S",
+    "correct": false,
+    "explanation": "Dezactivarea întreruperilor este o tehnică din kernel, pe un singur procesor."
+   },
+   {
+    "id": "d",
+    "text": "Să stabilească ordinea în care se iau lock-urile din S",
+    "correct": false,
+    "explanation": "Nu există lock-uri scrise de el, deci nici o ordine pe care să o respecte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 42
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c11-0044",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Într-un program OpenMP, funcția `aduna` modifică variabila comună `count` într-un bloc `#pragma omp critical`. Funcția `scade`, apelată de alte fire în același timp, face `count -= value;` fără nicio directivă. Este `count` protejat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Da: cât timp un fir este în blocul critic, celelalte fire sunt oprite",
+    "correct": false,
+    "explanation": "Sunt oprite doar firele care vor să intre într-un bloc critic. Restul codului rulează în paralel."
+   },
+   {
+    "id": "b",
+    "text": "Nu: directiva `critical` are efect numai asupra citirilor, nu și asupra scrierilor",
+    "correct": false,
+    "explanation": "Blocul întreg este tratat ca secțiune critică, indiferent ce operații conține."
+   },
+   {
+    "id": "c",
+    "text": "Nu: directiva protejează numai blocul marcat, iar `scade` îl ocolește",
+    "correct": true,
+    "explanation": "Corect. Excluderea funcționează doar între fire care execută blocuri critice. Și `scade` trebuie să aibă directiva."
+   },
+   {
+    "id": "d",
+    "text": "Da: directiva marchează variabila `count` ca fiind atomică în tot programul",
+    "correct": false,
+    "explanation": "Directiva se referă la blocul de cod de după ea, nu la variabilele folosite în el."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 43
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c11-0045",
+  "subject": "so",
+  "chapter": "11",
+  "topic": "sisteme",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce apar mai rar probleme de tip data race în limbajele funcționale?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Compilatorul transformă fiecare funcție într-o tranzacție",
+    "correct": false,
+    "explanation": "Aceasta este altă abordare, memoria tranzacțională. Aici problema dispare pentru că nu există stare modificabilă."
+   },
+   {
+    "id": "b",
+    "text": "O variabilă nu se mai schimbă după ce a primit o valoare",
+    "correct": true,
+    "explanation": "Corect. Fără modificări nu există scrieri concurente. Mai multe fire pot citi aceeași valoare fără sincronizare."
+   },
+   {
+    "id": "c",
+    "text": "Fiecare variabilă are propriul mutex, luat automat la acces",
+    "correct": false,
+    "explanation": "Nu este nevoie de lock-uri pentru valori care nu se modifică."
+   },
+   {
+    "id": "d",
+    "text": "Programele funcționale rulează întotdeauna pe un singur fir",
+    "correct": false,
+    "explanation": "Dimpotrivă, sunt interesante tocmai pentru programe cu mult paralelism."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

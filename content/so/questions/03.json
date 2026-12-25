@@ -1,0 +1,2620 @@
+[
+ {
+  "id": "so-c03-0001",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Doi utilizatori conectați la același server Linux deschid, fiecare, același editor de text. Câte programe și câte procese sunt implicate, dacă editorul nu creează alte procese?",
+  "options": [
+   {
+    "id": "a",
+    "text": "două programe și un proces",
+    "correct": false,
+    "explanation": "Este exact invers: fișierul este unul, iar execuțiile sunt două."
+   },
+   {
+    "id": "b",
+    "text": "un program și două procese",
+    "correct": true,
+    "explanation": "Corect. Programul este fișierul executabil de pe disc, unul singur. Fiecare pornire a lui dă un proces separat."
+   },
+   {
+    "id": "c",
+    "text": "două programe și două procese",
+    "correct": false,
+    "explanation": "Executabilul nu se dublează pe disc când îl pornește al doilea utilizator. Se dublează doar execuția."
+   },
+   {
+    "id": "d",
+    "text": "un program și un proces",
+    "correct": false,
+    "explanation": "Confuzie între program și proces: același fișier executabil poate fi rulat de mai multe procese, fiecare cu memoria și registrele lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0002",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce există în memorie imediat după ce `f(4)`, apelată din `main`, s-a încheiat? Compilare fără optimizări, `malloc` reușește mereu.\n```c\nint g;\nvoid f(int n) {\n    int v = n;\n    int *p = malloc(sizeof(int));\n    if (n > 1) f(n - 1);\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "4 variabile `g`, niciun `v`, un bloc în heap",
+    "correct": false,
+    "explanation": "`g` este globală, deci există o singură dată, oricâte apeluri se fac. În schimb, `malloc` se execută la fiecare dintre cele 4 apeluri."
+   },
+   {
+    "id": "b",
+    "text": "un `g`, niciun `v`, niciun bloc în heap",
+    "correct": false,
+    "explanation": "Dispare doar pointerul `p`, care era pe stivă. Blocul spre care arăta nu se eliberează singur în C."
+   },
+   {
+    "id": "c",
+    "text": "un `g`, 4 variabile `v`, 4 blocuri în heap",
+    "correct": false,
+    "explanation": "Atât era în timpul celui mai adânc apel. La întoarcere, cadrele de pe stivă, cu tot cu `v`, sunt eliberate."
+   },
+   {
+    "id": "d",
+    "text": "un `g`, niciun `v`, 4 blocuri în heap",
+    "correct": true,
+    "explanation": "Corect. `g` este în zona de date, pe toată durata procesului. Variabilele `v` și `p` au dispărut odată cu cadrele de pe stivă, dar blocurile din heap rămân până la `free` sau până la terminarea procesului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   },
+   {
+    "source": "C3",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0003",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un program C are, în afara oricărei funcții, declarațiile `int a;` și `int b = 7;`. Unde se află cele două variabile în memoria procesului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "ambele în zona de date: `a` la neinițializate, `b` la inițializate",
+    "correct": true,
+    "explanation": "Corect. Zona de date conține variabilele globale și este împărțită în două după existența unei valori inițiale."
+   },
+   {
+    "id": "b",
+    "text": "`a` în heap, pentru că încă nu are valoare, iar `b` în zona de date",
+    "correct": false,
+    "explanation": "În heap ajunge numai memoria cerută în timpul rulării, de exemplu cu `malloc`."
+   },
+   {
+    "id": "c",
+    "text": "`a` pe stivă, iar `b` în zona de date",
+    "correct": false,
+    "explanation": "Pe stivă stau variabilele locale, parametrii și adresele de întoarcere. Lipsa valorii inițiale nu face o variabilă locală."
+   },
+   {
+    "id": "d",
+    "text": "ambele în zona text, lângă codul care le folosește",
+    "correct": false,
+    "explanation": "Zona text conține instrucțiunile programului, nu variabilele lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0004",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O funcție recursivă fără condiție de oprire nu apelează niciodată `malloc`. În organizarea clasică a memoriei unui proces, ce zonă crește și în ce sens?",
+  "options": [
+   {
+    "id": "a",
+    "text": "stiva, spre adrese mai mari",
+    "correct": false,
+    "explanation": "Zona este corectă, sensul nu: stiva pornește de la adrese mari și coboară. Spre adrese mari crește heap-ul."
+   },
+   {
+    "id": "b",
+    "text": "stiva, spre adrese mai mici",
+    "correct": true,
+    "explanation": "Corect. Fiecare apel adaugă pe stivă parametri, adresa de întoarcere și variabile locale, iar stiva crește în jos, spre heap."
+   },
+   {
+    "id": "c",
+    "text": "heap-ul, spre adrese mai mari",
+    "correct": false,
+    "explanation": "Sensul se potrivește cu heap-ul, dar acesta crește numai la alocări dinamice, care aici lipsesc."
+   },
+   {
+    "id": "d",
+    "text": "zona text, câte o copie de cod la fiecare apel",
+    "correct": false,
+    "explanation": "Codul funcției există o singură dată. La fiecare apel se adaugă doar datele apelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   },
+   {
+    "source": "C3",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0005",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce parte a unui proces NU se află într-o zonă a memoriei lui cât timp procesul rulează, ci chiar în procesor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "valoarea unei variabile globale",
+    "correct": false,
+    "explanation": "Variabilele globale stau în zona de date a procesului."
+   },
+   {
+    "id": "b",
+    "text": "un vector obținut cu `malloc`",
+    "correct": false,
+    "explanation": "Memoria alocată în timpul rulării se află în heap."
+   },
+   {
+    "id": "c",
+    "text": "adresa de întoarcere a unui apel",
+    "correct": false,
+    "explanation": "Adresa de întoarcere este pusă pe stivă, împreună cu parametrii și variabilele locale. Se confundă ușor cu adresa instrucțiunii următoare."
+   },
+   {
+    "id": "d",
+    "text": "contorul de program",
+    "correct": true,
+    "explanation": "Corect. Activitatea curentă este descrisă de contorul de program și de celelalte registre ale procesorului. În memorie ajung abia la salvarea în PCB."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0006",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Graful arată trecerile între stările ready (`rdy`), running (`run`) și waiting (`wai`). Procesul care are procesorul cere date de la disc și nu poate continua fără ele. Ce trecere are loc?\n```graf\nrdy(0,0) run(3,0) wai(1.5,2) rdy>run:1 run>rdy:2 run>wai:3 wai>rdy:4\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "trecerea 2",
+    "correct": false,
+    "explanation": "Aceasta are loc la o întrerupere, când procesul ar mai putea lucra. Aici el nu poate continua fără date."
+   },
+   {
+    "id": "b",
+    "text": "trecerea 3",
+    "correct": true,
+    "explanation": "Corect. Procesul rula și trebuie acum să aștepte terminarea unei operații I/O, deci trece din running în waiting."
+   },
+   {
+    "id": "c",
+    "text": "trecerea 1",
+    "correct": false,
+    "explanation": "Aceasta este dispatch: planificatorul îi dă procesorul unui proces din ready. Procesul nostru îl avea deja."
+   },
+   {
+    "id": "d",
+    "text": "trecerea 4",
+    "correct": false,
+    "explanation": "Aceasta va avea loc mai târziu, când datele sosesc și procesul poate rula din nou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0007",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces trece, în ordine, prin evenimentele: este admis, primește procesorul, cere date de la disc, datele sosesc, primește procesorul, îi expiră cuanta, primește procesorul, își așteaptă copilul, copilul se termină, primește procesorul, execută `exit`.\n\nDe câte ori a **intrat** în starea ready?",
+  "options": [
+   {
+    "id": "a",
+    "text": "de 4 ori",
+    "correct": true,
+    "explanation": "Corect. Intră în ready la admitere, la sosirea datelor, la expirarea cuantei și la terminarea copilului."
+   },
+   {
+    "id": "b",
+    "text": "o dată",
+    "correct": false,
+    "explanation": "Greșeala vine din ideea că procesul reia direct execuția după o așteptare sau după expirarea cuantei. De fiecare dată trece întâi prin ready."
+   },
+   {
+    "id": "c",
+    "text": "de 3 ori",
+    "correct": false,
+    "explanation": "Lipsește una dintre intrări, de obicei prima: din new, procesul admis ajunge tot în ready, nu direct pe procesor."
+   },
+   {
+    "id": "d",
+    "text": "de 2 ori",
+    "correct": false,
+    "explanation": "Atâtea sunt ieșirile din waiting. Mai contează admiterea și expirarea cuantei, care duc și ele în ready."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0008",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un calculator are 2 nuclee și 7 procese, fiecare cu un singur fir. Niciun proces nu este în new sau terminated, iar planificatorul nu lasă niciodată liber un nucleu cât timp există un proces în ready. Care situație este posibilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 în running, 3 în ready, 3 în waiting",
+    "correct": false,
+    "explanation": "Suma este 8, dar procesele sunt 7. Un proces se află într-o singură stare la un moment dat."
+   },
+   {
+    "id": "b",
+    "text": "1 în running, 2 în ready, 4 în waiting",
+    "correct": false,
+    "explanation": "Un nucleu ar sta liber deși două procese sunt gata de rulare, ceea ce planificatorul nu permite."
+   },
+   {
+    "id": "c",
+    "text": "0 în running, 0 în ready, 7 în waiting",
+    "correct": true,
+    "explanation": "Corect. Dacă toate procesele așteaptă evenimente, nu are cine să ruleze și nucleele stau libere. Regula nu este încălcată, fiindcă ready este goală."
+   },
+   {
+    "id": "d",
+    "text": "3 în running, 1 în ready, 3 în waiting",
+    "correct": false,
+    "explanation": "Cu 2 nuclee, cel mult 2 procese cu un singur fir pot fi în running în același moment."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 8
+   },
+   {
+    "source": "C3",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0009",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un proces execută la nesfârșit `while (1);`. Alte procese concurează pentru același nucleu, iar sistemul folosește cuante de timp. Prin ce stări trece procesul cât timp nimeni nu îl oprește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "alternează între running și waiting",
+    "correct": false,
+    "explanation": "În waiting se ajunge numai așteptând un eveniment, de exemplu I/O. O buclă goală folosește continuu procesorul."
+   },
+   {
+    "id": "b",
+    "text": "trece în waiting, fiindcă bucla nu face nimic util",
+    "correct": false,
+    "explanation": "Sistemul nu judecă utilitatea instrucțiunilor. Verificarea condiției este tot execuție."
+   },
+   {
+    "id": "c",
+    "text": "alternează între running și ready",
+    "correct": true,
+    "explanation": "Corect. Bucla nu cere nimic și nu așteaptă niciun eveniment. Procesul pierde procesorul doar prin întreruperi, care îl duc în ready."
+   },
+   {
+    "id": "d",
+    "text": "rămâne mereu în running",
+    "correct": false,
+    "explanation": "Ar fi așa dacă nimeni nu i-ar putea lua procesorul. La expirarea cuantei, întreruperea dă rândul altui proces."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 9
+   },
+   {
+    "source": "C3",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0010",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce informație se găsește în blocul de control al unui proces (PCB)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "lista tuturor proceselor din ready",
+    "correct": false,
+    "explanation": "Coada ready este o structură a planificatorului. În PCB există doar pointeri prin care procesul este legat în cozi."
+   },
+   {
+    "id": "b",
+    "text": "codul sursă al programului",
+    "correct": false,
+    "explanation": "Sistemul nu are nevoie de sursă. Instrucțiunile executabile se află în zona text."
+   },
+   {
+    "id": "c",
+    "text": "conținutul heap-ului",
+    "correct": false,
+    "explanation": "PCB-ul reține ce memorie îi este alocată procesului, nu și datele din ea. Heap-ul aparține spațiului de memorie al procesului."
+   },
+   {
+    "id": "d",
+    "text": "lista fișierelor deschise",
+    "correct": true,
+    "explanation": "Corect. Face parte din starea I/O a procesului, împreună cu dispozitivele alocate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0011",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În Linux, fiecare proces este descris de o structură `task_struct`, care are, printre altele, câmpurile `parent`, `children`, `files` și `mm`. Cum poate kernelul să găsească **frații** unui proces P?",
+  "options": [
+   {
+    "id": "a",
+    "text": "urmează `parent` de două ori",
+    "correct": false,
+    "explanation": "Așa ajunge la bunic. Copiii bunicului sunt părintele lui P și frații acestuia."
+   },
+   {
+    "id": "b",
+    "text": "parcurge lista `children` din structura lui P",
+    "correct": false,
+    "explanation": "Acolo sunt copiii lui P, adică un nivel mai jos în arbore, nu procesele de pe același nivel."
+   },
+   {
+    "id": "c",
+    "text": "merge la `parent` al lui P, apoi parcurge `children` de acolo",
+    "correct": true,
+    "explanation": "Corect. Frații sunt ceilalți copii ai aceluiași părinte, deci se află în lista de copii a părintelui, din care se omite P."
+   },
+   {
+    "id": "d",
+    "text": "parcurge structurile care au același `mm` ca P",
+    "correct": false,
+    "explanation": "`mm` descrie spațiul de adrese. După `fork`, frații au spații separate, deci acest câmp nu îi leagă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0012",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un sistem trece de la procese cu un singur fir de execuție la procese cu mai multe fire. Ce trebuie să apară în plus în PCB?",
+  "options": [
+   {
+    "id": "a",
+    "text": "câte un contor de program pentru fiecare fir",
+    "correct": true,
+    "explanation": "Corect. Firele execută simultan locuri diferite din cod, deci sistemul trebuie să țină minte poziția fiecăruia și detaliile lui."
+   },
+   {
+    "id": "b",
+    "text": "nimic: un contor de program este de ajuns",
+    "correct": false,
+    "explanation": "Un singur contor poate descrie o singură poziție în cod, deci un singur fir."
+   },
+   {
+    "id": "c",
+    "text": "câte o copie a codului pentru fiecare fir",
+    "correct": false,
+    "explanation": "Firele aceluiași proces execută același program. Diferă locul în care au ajuns, nu codul."
+   },
+   {
+    "id": "d",
+    "text": "câte un pid de părinte pentru fiecare fir",
+    "correct": false,
+    "explanation": "Părintele este al procesului. Firele nu formează un arbore separat de procese."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0013",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "planificare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Pe un singur nucleu rulează P5. Cozile sunt FIFO: se adaugă la coadă, se ia din față.\n\n- ready: P7, P2\n- așteptare la disc: P3, P14, P6\n\nAu loc, în ordine: (1) lui P5 îi expiră cuanta și este ales următorul proces; (2) se termină operația cerută de P14; (3) procesul care rulează cere date de la disc și este ales următorul. Care este situația finală?",
+  "options": [
+   {
+    "id": "a",
+    "text": "rulează P2; ready: P14; disc: P3, P6, P7, P5",
+    "correct": false,
+    "explanation": "P5 nu a cerut nimic de la disc. La expirarea cuantei revine direct în ready."
+   },
+   {
+    "id": "b",
+    "text": "rulează P2; ready: P5, P14, P7; disc: P3, P6",
+    "correct": false,
+    "explanation": "P7 a cerut date, deci trebuie să aștepte la disc. În ready ar fi ajuns doar dacă îi expira cuanta."
+   },
+   {
+    "id": "c",
+    "text": "rulează P2; ready: P5, P14; disc: P3, P6, P7",
+    "correct": true,
+    "explanation": "Corect. După (1) rulează P7, iar ready este P2, P5. După (2) P14 trece la coada ready. La (3) P7 merge la disc, iar din față este luat P2."
+   },
+   {
+    "id": "d",
+    "text": "rulează P14; ready: P2, P5; disc: P3, P6, P7",
+    "correct": false,
+    "explanation": "Aici P14 ar fi primit procesorul înaintea celor aflați deja la rând. După terminarea operației I/O, procesul intră la coada ready."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 14
+   },
+   {
+    "source": "C3",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0014",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "planificare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un proces rulează. Ce eveniment îl mută **direct** în ready queue, fără să treacă printr-o coadă de așteptare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "îi expiră cuanta de timp",
+    "correct": true,
+    "explanation": "Corect. Procesul poate continua oricând, doar că a venit rândul altuia. Nu are ce eveniment să aștepte."
+   },
+   {
+    "id": "b",
+    "text": "se oprește ca să aștepte o anumită întrerupere",
+    "correct": false,
+    "explanation": "Stă în coada acelei întreruperi până când ea apare."
+   },
+   {
+    "id": "c",
+    "text": "apelează `wait` cât timp copilul încă rulează",
+    "correct": false,
+    "explanation": "Stă în coada pentru terminarea copilului până când acesta se încheie."
+   },
+   {
+    "id": "d",
+    "text": "cere citirea unui bloc de pe disc",
+    "correct": false,
+    "explanation": "Trece prin coada de I/O și revine în ready abia după terminarea operației."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0015",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "planificare",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un proces apelează `fork`, apoi imediat `wait(NULL)`. Copilul calculează 3 secunde și se termină. În ce stare se află părintele în cea mai mare parte a acestui timp?",
+  "options": [
+   {
+    "id": "a",
+    "text": "terminated",
+    "correct": false,
+    "explanation": "Părintele nu s-a încheiat: după terminarea copilului își reia execuția de după `wait`."
+   },
+   {
+    "id": "b",
+    "text": "waiting",
+    "correct": true,
+    "explanation": "Corect. Așteaptă un eveniment, terminarea copilului, deci nu concurează pentru procesor."
+   },
+   {
+    "id": "c",
+    "text": "running",
+    "correct": false,
+    "explanation": "`wait` nu verifică în buclă starea copilului. Procesul este suspendat și nu consumă procesor."
+   },
+   {
+    "id": "d",
+    "text": "ready",
+    "correct": false,
+    "explanation": "În ready stă un proces care ar putea rula imediat. Părintele nu poate continua până nu se termină copilul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 15
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0016",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "planificare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Procesorul trece de la procesul P1 la procesul P2. Ce face sistemul de operare cu cele două PCB-uri, în ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "încarcă starea din PCB2, apoi salvează starea în PCB1",
+    "correct": false,
+    "explanation": "Prin încărcare, registrele lui P1 ar fi suprascrise înainte de salvare, deci starea lui s-ar pierde."
+   },
+   {
+    "id": "b",
+    "text": "copiază starea din PCB1 în PCB2, apoi pornește P2",
+    "correct": false,
+    "explanation": "P2 trebuie să continue de unde a rămas el. Cu starea lui P1 ar executa alt proces."
+   },
+   {
+    "id": "c",
+    "text": "salvează starea în PCB1, apoi încarcă starea din PCB2",
+    "correct": true,
+    "explanation": "Corect. Întâi se pune la adăpost contextul celui oprit, apoi se reface contextul celui care urmează."
+   },
+   {
+    "id": "d",
+    "text": "salvează starea în PCB2, apoi încarcă starea din PCB1",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: în registre se află starea lui P1, iar ea trebuie păstrată în PCB-ul lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 16
+   },
+   {
+    "source": "C3",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0017",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "planificare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Patru procese folosesc pe rând același nucleu, câte 8 ms fiecare. După fiecare cuantă are loc o schimbare de context de 2 ms. Niciun proces nu cere I/O și niciunul nu se termină. Cât timp de procesor primește **fiecare** proces într-o secundă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "200 ms",
+    "correct": true,
+    "explanation": "Corect. O tură durează 4 · (8 + 2) = 40 ms. Într-o secundă sunt 25 de ture, deci 25 · 8 = 200 ms."
+   },
+   {
+    "id": "b",
+    "text": "50 ms",
+    "correct": false,
+    "explanation": "Acesta este timpul de schimbare care revine fiecărui proces: 25 de ture a câte 2 ms."
+   },
+   {
+    "id": "c",
+    "text": "800 ms",
+    "correct": false,
+    "explanation": "Acesta este timpul util total al nucleului. El se împarte la cele patru procese."
+   },
+   {
+    "id": "d",
+    "text": "250 ms",
+    "correct": false,
+    "explanation": "Este 1000 / 4, ca și cum schimbarea de context ar fi gratuită. O cincime din timp se pierde însă cu ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0018",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "planificare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile corecte despre durata unei schimbări de context.",
+  "options": [
+   {
+    "id": "a",
+    "text": "este zero dacă ambele procese rulează același program",
+    "correct": false,
+    "explanation": "Două procese cu același program au tot contexte separate: alte registre, altă stivă, alt contor de program."
+   },
+   {
+    "id": "b",
+    "text": "un PCB mai complex o poate mări",
+    "correct": true,
+    "explanation": "Corect. Cu cât este mai mult de salvat și de încărcat, cu atât durează mai mult."
+   },
+   {
+    "id": "c",
+    "text": "în acest timp sistemul nu face muncă utilă pentru procese",
+    "correct": true,
+    "explanation": "Corect. Schimbarea de context este pierdere pură: niciun proces nu avansează."
+   },
+   {
+    "id": "d",
+    "text": "mai multe seturi de registre în procesor o pot micșora",
+    "correct": true,
+    "explanation": "Corect. Mai multe contexte pot fi încărcate simultan, deci nu mai trebuie mutate la fiecare trecere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0019",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "planificare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "P1 rulează și apelează `getpid()`. Kernelul întoarce rezultatul, iar P1 continuă imediat. Între timp nu a rulat alt proces. A avut loc o schimbare de context, în sensul trecerii procesorului de la un proces la altul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "da, orice apel de sistem este o schimbare de context",
+    "correct": false,
+    "explanation": "Un apel de sistem poate fi ocazia unei schimbări de context, dar aceasta are loc doar dacă planificatorul dă procesorul altui proces."
+   },
+   {
+    "id": "b",
+    "text": "nu, pentru că nu s-a trecut la alt proces",
+    "correct": true,
+    "explanation": "Corect. Apelul de sistem a dus execuția în kernel și înapoi, dar procesul curent a rămas P1. Nu s-a încărcat starea din alt PCB."
+   },
+   {
+    "id": "c",
+    "text": "da, pentru că P1 a trecut prin starea waiting",
+    "correct": false,
+    "explanation": "`getpid` nu așteaptă niciun eveniment: kernelul are deja răspunsul."
+   },
+   {
+    "id": "d",
+    "text": "nu, pentru că `getpid` se execută fără intervenția kernelului",
+    "correct": false,
+    "explanation": "Concluzia ar fi bună, motivul nu: din enunț, kernelul întoarce rezultatul. Contează că procesul curent nu s-a schimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 16
+   },
+   {
+    "source": "C3",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0020",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un telefon Android rămâne fără memorie. Există: aplicația de pe ecran, un serviciu de sincronizare, un proces din fundal fără serviciu și un proces vizibil, dar care nu este în prim-plan. Pe care îl oprește sistemul **primul**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "aplicația de pe ecran",
+    "correct": false,
+    "explanation": "Probabil consumă cel mai mult, dar criteriul este importanța. Procesul din prim-plan este oprit ultimul."
+   },
+   {
+    "id": "b",
+    "text": "procesul din fundal",
+    "correct": true,
+    "explanation": "Corect. Ordinea importanței este: prim-plan, vizibil, serviciu, fundal, gol. Dintre cele existente, cel din fundal este cel mai puțin important."
+   },
+   {
+    "id": "c",
+    "text": "serviciul de sincronizare",
+    "correct": false,
+    "explanation": "Lipsa interfeței nu îl face cel mai puțin important: un serviciu este deasupra proceselor din fundal."
+   },
+   {
+    "id": "d",
+    "text": "procesul vizibil",
+    "correct": false,
+    "explanation": "Este al doilea ca importanță, imediat după cel din prim-plan."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0021",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "concept",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un browser are arhitectura lui Chrome, cu cele trei tipuri de procese: browser, renderer și plug-in. Sunt deschise 4 site-uri diferite, iar paginile folosesc 2 tipuri de plug-in. Câte procese are browserul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "6",
+    "correct": false,
+    "explanation": "Lipsește procesul browser, cel care se ocupă de interfață, disc și rețea."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Trei este numărul de tipuri. Pentru renderer și plug-in există mai multe procese de același tip."
+   },
+   {
+    "id": "c",
+    "text": "7",
+    "correct": true,
+    "explanation": "Corect. Un proces browser, câte un renderer pentru fiecare dintre cele 4 site-uri și câte un proces pentru fiecare dintre cele 2 tipuri de plug-in."
+   },
+   {
+    "id": "d",
+    "text": "13",
+    "correct": false,
+    "explanation": "Numără câte un set de 2 plug-in-uri pentru fiecare site: 1 + 4 + 8. Procesele plug-in se creează pe tip, nu pe site."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0022",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cine scrie „X” și cine scrie „Y”? Apelul `fork` reușește.\n```c\nif (fork())\n    write(1, \"X\", 1);\nelse\n    write(1, \"Y\", 1);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "ambele procese scriu X",
+    "correct": false,
+    "explanation": "Fiecare proces evaluează condiția cu valoarea lui de retur, iar valorile sunt diferite."
+   },
+   {
+    "id": "b",
+    "text": "părintele scrie X, copilul scrie Y",
+    "correct": true,
+    "explanation": "Corect. În părinte, `fork` întoarce pid-ul copilului, care este nenul, deci condiția este adevărată. În copil întoarce 0."
+   },
+   {
+    "id": "c",
+    "text": "copilul scrie X, părintele scrie Y",
+    "correct": false,
+    "explanation": "Valorile sunt inversate: 0 este primit de copil, iar 0 înseamnă fals în C."
+   },
+   {
+    "id": "d",
+    "text": "părintele scrie și X, și Y; copilul nu scrie nimic",
+    "correct": false,
+    "explanation": "Într-un proces se execută o singură ramură. Copilul continuă și el codul de după `fork`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0023",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Părintele execută `pid_t p = fork();`, apelul reușește, iar părintele nu se termină înaintea copilului. Selectează toate egalitățile adevărate.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`getppid()` din copil = `getppid()` din părinte",
+    "correct": false,
+    "explanation": "Al doilea apel dă bunicul copilului. Copilul nu preia părintele părintelui său."
+   },
+   {
+    "id": "b",
+    "text": "`getppid()` din copil = `getpid()` din părinte",
+    "correct": true,
+    "explanation": "Corect. Copilul îl are ca părinte pe procesul care a apelat `fork`."
+   },
+   {
+    "id": "c",
+    "text": "valoarea lui `p` din copil = `getpid()` din copil",
+    "correct": false,
+    "explanation": "În copil, `p` este 0. Propriul pid se află cu `getpid()`."
+   },
+   {
+    "id": "d",
+    "text": "valoarea lui `p` din părinte = `getpid()` din copil",
+    "correct": true,
+    "explanation": "Corect. În părinte, `fork` întoarce tocmai pid-ul copilului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0024",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un proces apelează `fork()` și primește o valoare negativă. Ce s-a întâmplat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "procesul curent este copilul",
+    "correct": false,
+    "explanation": "Copilul primește valoarea 0, nu una negativă."
+   },
+   {
+    "id": "b",
+    "text": "copilul a fost creat, dar s-a terminat cu eroare",
+    "correct": false,
+    "explanation": "Dacă ar fi fost creat, părintele ar fi primit pid-ul lui, pozitiv. Felul în care se termină copilul se află cu `wait`."
+   },
+   {
+    "id": "c",
+    "text": "ambele procese există și au primit aceeași eroare",
+    "correct": false,
+    "explanation": "La eroare nu există al doilea proces care să primească ceva."
+   },
+   {
+    "id": "d",
+    "text": "nu s-a creat niciun copil, iar procesul continuă singur",
+    "correct": true,
+    "explanation": "Corect. Valoarea negativă apare numai la eroare și este primită de procesul care a apelat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0025",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează programul? Toate apelurile `fork` reușesc.\n```c\nint x = 10;\nif (fork() == 0) {\n    x += 5;\n    _exit(0);\n}\nwait(NULL);\nprintf(\"%d\\n\", x);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "10 sau 15, după cine rulează primul",
+    "correct": false,
+    "explanation": "`wait` fixează ordinea, dar nici fără el modificarea copilului nu ar ajunge la părinte."
+   },
+   {
+    "id": "b",
+    "text": "10",
+    "correct": true,
+    "explanation": "Corect. Copilul modifică propria copie a lui `x`. Memoria părintelui nu se schimbă."
+   },
+   {
+    "id": "c",
+    "text": "15",
+    "correct": false,
+    "explanation": "Ar fi așa dacă `x` ar fi partajată. După `fork`, fiecare proces are memoria lui."
+   },
+   {
+    "id": "d",
+    "text": "10 și 15, pe linii separate",
+    "correct": false,
+    "explanation": "Copilul se termină cu `_exit` înainte de `printf`, deci afișează doar părintele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 21
+   },
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0026",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valori se afișează, indiferent de ordine? Toate apelurile `fork` reușesc. Ieșirea nu este ținută într-un buffer.\n```c\nint x = 1;\nif (fork() == 0) x *= 2;\nif (fork() == 0) x += 3;\nprintf(\"%d \", x);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 2, 4 și 5",
+    "correct": true,
+    "explanation": "Corect. Primul `fork` dă procese cu `x` egal cu 1 și 2. Fiecare creează la al doilea `fork` un copil cu 3 în plus: 4 și 5."
+   },
+   {
+    "id": "b",
+    "text": "1, 2 și 4",
+    "correct": false,
+    "explanation": "Lipsește nepotul: copilul cu `x` = 2 execută și el al doilea `fork`, deci apare și 5."
+   },
+   {
+    "id": "c",
+    "text": "2, 2, 5 și 5",
+    "correct": false,
+    "explanation": "Aici ar fi modificat și părintele. Cu `== 0`, instrucțiunea se execută numai în procesul nou."
+   },
+   {
+    "id": "d",
+    "text": "1 și 5",
+    "correct": false,
+    "explanation": "Ar rezulta dacă toate modificările s-ar aduna într-un singur copil. Al doilea `fork` este executat de ambele procese existente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0027",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "De câte ori se scrie litera „x”, în total? Toate apelurile `fork` reușesc.\n```c\nfor (int i = 0; i < 3; i++) {\n    fork();\n    write(1, \"x\", 1);\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "de 6 ori",
+    "correct": false,
+    "explanation": "Ar rezulta dacă la fiecare iterație ar scrie doar două procese. Copiii continuă și ei bucla, deci numărul crește."
+   },
+   {
+    "id": "b",
+    "text": "de 8 ori",
+    "correct": false,
+    "explanation": "Opt este numărul final de procese. Se scrie însă la fiecare iterație, nu doar la sfârșit."
+   },
+   {
+    "id": "c",
+    "text": "de 24 de ori",
+    "correct": false,
+    "explanation": "Este 8 · 3, ca și cum toate cele 8 procese ar fi existat de la prima iterație."
+   },
+   {
+    "id": "d",
+    "text": "de 14 ori",
+    "correct": true,
+    "explanation": "Corect. După primul `fork` scriu 2 procese, după al doilea 4, după al treilea 8: 2 + 4 + 8 = 14."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0028",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce arbore de procese creează instrucțiunea? Toate apelurile `fork` reușesc.\n```c\nfork() || fork();\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "inițialul are doi copii, iar primul copil are și el un copil",
+    "correct": false,
+    "explanation": "Acesta este arborele pentru `fork(); fork();`, fără evaluare scurtcircuitată."
+   },
+   {
+    "id": "b",
+    "text": "inițialul are un copil, iar acesta are, la rândul lui, un copil",
+    "correct": true,
+    "explanation": "Corect. În inițial, primul `fork` este nenul, deci `||` nu mai evaluează restul. În copil este 0, așa că el execută al doilea `fork`."
+   },
+   {
+    "id": "c",
+    "text": "inițialul are un singur copil și nu mai există alt proces",
+    "correct": false,
+    "explanation": "Copilul primește 0, adică fals, deci trebuie să evalueze și partea dreaptă a lui `||`."
+   },
+   {
+    "id": "d",
+    "text": "inițialul are doi copii, care nu au copii",
+    "correct": false,
+    "explanation": "Acesta este efectul lui `fork() && fork()`: acolo părintele continuă cu al doilea apel, iar copilul se oprește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   },
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0029",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Câte procese există în total, inclusiv cel inițial? Toate apelurile `fork` reușesc.\n```c\nint n = 5;\nwhile (n > 0)\n    n -= (fork() == 0 ? 3 : 1);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "9",
+    "correct": true,
+    "explanation": "Corect. Dintr-un proces cu valoarea $n$ rezultă $P(n) = P(n-1) + P(n-3)$, cu 1 pentru $n \\le 0$. Valorile pentru 1, 2, 3, 4, 5 sunt 2, 3, 4, 6, 9."
+   },
+   {
+    "id": "b",
+    "text": "13",
+    "correct": false,
+    "explanation": "Este rezultatul când copilul scade 2, adică $P(n-1) + P(n-2)$. Aici scade 3, deci ramurile copiilor sunt mai scurte."
+   },
+   {
+    "id": "c",
+    "text": "32",
+    "correct": false,
+    "explanation": "Este $2^5$: ar fi corect dacă și copilul ar scădea 1."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Numără inițialul și cei 5 copii direcți ai lui. Copiii născuți cu $n$ pozitiv continuă și ei bucla."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0030",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "În programul de mai jos, copilul scade 2, iar părintele scade 1. Toate apelurile `fork` reușesc.\n```c\nint n = 5;\nwhile (n > 0)\n    n -= (fork() == 0 ? 2 : 1);\n```\nCe se schimbă dacă inversăm valorile, adică părintele scade 2, iar copilul 1?",
+  "options": [
+   {
+    "id": "a",
+    "text": "totalul crește la 32, pentru că fiecare copil scade doar 1",
+    "correct": false,
+    "explanation": "$2^5$ apare numai dacă ambele procese scad 1. Aici părintele scade 2."
+   },
+   {
+    "id": "b",
+    "text": "totalul rămâne 13, dar inițialul are 3 copii direcți în loc de 5",
+    "correct": true,
+    "explanation": "Corect. Recurența $P(n) = P(n-1) + P(n-2)$ este aceeași, doar termenii își schimbă rolul. Inițialul trece acum prin 5, 3, 1, deci apelează `fork` de 3 ori."
+   },
+   {
+    "id": "c",
+    "text": "totalul scade la 9, iar inițialul are 3 copii direcți în loc de 5",
+    "correct": false,
+    "explanation": "Copiii direcți sunt mai puțini, dar fiecare pornește cu $n$ mai mare și creează mai mulți urmași. Suma este aceeași."
+   },
+   {
+    "id": "d",
+    "text": "nimic: totalul este 13 și inițialul are 5 copii direcți",
+    "correct": false,
+    "explanation": "Totalul nu se schimbă, dar inițialul scade acum câte 2, deci iese mai repede din buclă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0031",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Câte procese **noi** se creează și ai cui copii sunt? Toate apelurile `fork` reușesc.\n```c\nfor (int i = 0; i < 4; i++)\n    if (fork() > 0)\n        break;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "15, pentru că numărul de procese se dublează la fiecare iterație",
+    "correct": false,
+    "explanation": "Dublarea cere ca ambele procese să continue bucla. Aici cel care a creat copilul se oprește."
+   },
+   {
+    "id": "b",
+    "text": "1, pentru că `break` oprește bucla după primul `fork`",
+    "correct": false,
+    "explanation": "`break` este executat doar de părinte. Copilul primește 0 și trece la iterația următoare."
+   },
+   {
+    "id": "c",
+    "text": "4, toți copii ai procesului inițial",
+    "correct": false,
+    "explanation": "Aceasta este varianta cu `fork() == 0` în condiție, unde copilul iese și părintele continuă."
+   },
+   {
+    "id": "d",
+    "text": "4: primul este copilul procesului inițial, iar fiecare dintre ceilalți, al celui creat înaintea lui",
+    "correct": true,
+    "explanation": "Corect. Părintele iese din buclă, iar copilul continuă și creează următorul proces. Rezultă un lanț."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0032",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Câte procese există în total, inclusiv cel inițial? Toate apelurile `fork` reușesc.\n```c\nfor (int i = 0; i < 3; i++)\n    if (fork() == 0)\n        fork();\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "27",
+    "correct": true,
+    "explanation": "Corect. La fiecare iterație, un proces devine trei: el, copilul și nepotul. Toate continuă bucla, deci $3^3 = 27$."
+   },
+   {
+    "id": "b",
+    "text": "64",
+    "correct": false,
+    "explanation": "Este $4^3$, ca și cum al doilea `fork` ar fi executat și de părinte. El se află pe ramura copilului."
+   },
+   {
+    "id": "c",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ar rezulta dacă doar inițialul ar continua bucla: 1 + 3 · 2. Copiii și nepoții trec și ei la iterația următoare."
+   },
+   {
+    "id": "d",
+    "text": "8",
+    "correct": false,
+    "explanation": "Ia în calcul doar `fork`-ul din condiție, adică $2^3$, și uită de cel de pe ramura copilului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   },
+   {
+    "source": "M1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0033",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "După cele două apeluri există patru procese. Toate apelurile `fork` reușesc.\n```c\npid_t p1 = fork();\npid_t p2 = fork();\n```\nCe este, față de procesul inițial, procesul în care `p1 == 0` și `p2 == 0`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "al doilea lui copil",
+    "correct": false,
+    "explanation": "Acesta s-a născut la al doilea `fork`, din inițial, și a moștenit `p1` pozitiv."
+   },
+   {
+    "id": "b",
+    "text": "chiar procesul inițial",
+    "correct": false,
+    "explanation": "Inițialul este părinte la ambele apeluri, deci are ambele valori pozitive."
+   },
+   {
+    "id": "c",
+    "text": "primul lui copil",
+    "correct": false,
+    "explanation": "Primul copil are `p1 == 0`, dar la al doilea `fork` este părinte, deci are `p2` pozitiv."
+   },
+   {
+    "id": "d",
+    "text": "nepotul lui",
+    "correct": true,
+    "explanation": "Corect. `p1 == 0` arată că se trage din primul copil, iar `p2 == 0` că este nou creat la al doilea `fork`. Deci este copilul primului copil."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0034",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Programul ar trebui să creeze exact 3 copii, dar apar 7 procese noi. Toate apelurile `fork` reușesc. Ce repară problema?\n```c\nfor (int i = 0; i < 3; i++) {\n    if (fork() == 0) {\n        lucreaza(i);\n    }\n}\nwhile (wait(NULL) > 0);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`_exit(0);` după `lucreaza(i);`",
+    "correct": true,
+    "explanation": "Corect. Fără el, copilul iese din `if` și continuă bucla părintelui, deci creează la rândul lui procese."
+   },
+   {
+    "id": "b",
+    "text": "`wait(NULL);` în buclă, după `if`",
+    "correct": false,
+    "explanation": "Procesele ar rula mai mult pe rând, dar copiii ar continua oricum bucla și ar crea alți copii."
+   },
+   {
+    "id": "c",
+    "text": "condiția `fork() > 0` în loc de `fork() == 0`",
+    "correct": false,
+    "explanation": "Ar lucra părintele în locul copilului, iar numărul de procese ar rămâne 8."
+   },
+   {
+    "id": "d",
+    "text": "`lucreaza(i);` mutat înainte de `fork`",
+    "correct": false,
+    "explanation": "Atunci munca o face părintele, iar cele două procese continuă la fel bucla după `fork`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0035",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`WEXITSTATUS(s)` dă codul cu care s-a terminat copilul. Toate apelurile `fork` reușesc. Ce afișează programul?\n```c\nint f(int n) {\n    if (n < 2) return n;\n    int s1, s2;\n    if (fork() == 0) _exit(f(n - 1));\n    if (fork() == 0) _exit(f(n - 2));\n    wait(&s1);\n    wait(&s2);\n    return WEXITSTATUS(s1) + WEXITSTATUS(s2);\n}\nint main(void) { printf(\"%d\\n\", f(6)); }\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0",
+    "correct": false,
+    "explanation": "Memoria copiilor nu ajunge la părinte, dar aici rezultatul este transmis prin codul de ieșire, pe care `wait` îl aduce."
+   },
+   {
+    "id": "b",
+    "text": "13",
+    "correct": false,
+    "explanation": "Este valoarea următoare a șirului: ar fi corect cu $f(0) = f(1) = 1$. Aici $f(0) = 0$."
+   },
+   {
+    "id": "c",
+    "text": "rezultatul diferă de la o rulare la alta",
+    "correct": false,
+    "explanation": "Ordinea terminării diferă, deci `s1` și `s2` se pot schimba între ele, dar suma rămâne aceeași."
+   },
+   {
+    "id": "d",
+    "text": "8",
+    "correct": true,
+    "explanation": "Corect. Fiecare apel adună rezultatele primite de la doi copii: $f(n) = f(n-1) + f(n-2)$, cu $f(0) = 0$ și $f(1) = 1$. Nu contează care copil se termină primul, pentru că se adună."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 25
+   },
+   {
+    "source": "C3",
+    "page": 26
+   },
+   {
+    "source": "M1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0036",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ieșirea standard este redirectată într-un fișier, deci textul scris cu `printf` stă în bufferul din memoria procesului până la terminarea lui. Apelul `fork` reușește. Ce conține fișierul la final?\n```c\nint main(void) {\n    printf(\"x\");\n    fork();\n    printf(\"y\");\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`xyy`",
+    "correct": false,
+    "explanation": "Așa ar arăta dacă „x” ar fi fost scris înainte de `fork`, de exemplu cu `fflush(stdout)`."
+   },
+   {
+    "id": "b",
+    "text": "`xy`",
+    "correct": false,
+    "explanation": "Copilul execută și el codul de după `fork`, deci scrie propriul buffer."
+   },
+   {
+    "id": "c",
+    "text": "`xyxy`",
+    "correct": true,
+    "explanation": "Corect. La `fork`, bufferul care conține „x” este copiat odată cu memoria. Fiecare proces adaugă „y” și își scrie bufferul la ieșire."
+   },
+   {
+    "id": "d",
+    "text": "`xxyy`",
+    "correct": false,
+    "explanation": "Fiecare proces scrie dintr-o dată bufferul lui, cu „x” urmat de „y”, deci literele nu se grupează așa."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   },
+   {
+    "source": "C3",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0037",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proces a folosit 40 de secunde de procesor, apoi apelează `fork`. Copilul calculează 5 secunde. Ce timp de procesor apare în dreptul copilului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "40 de secunde",
+    "correct": false,
+    "explanation": "Aceasta este valoarea părintelui la momentul `fork`, care nu trece la copil."
+   },
+   {
+    "id": "b",
+    "text": "45 de secunde",
+    "correct": false,
+    "explanation": "Se copiază memoria procesului, dar nu și contabilizarea resurselor. Consumul părintelui rămâne al părintelui."
+   },
+   {
+    "id": "c",
+    "text": "22,5 secunde",
+    "correct": false,
+    "explanation": "Timpul consumat nu se împarte între cele două procese."
+   },
+   {
+    "id": "d",
+    "text": "5 secunde",
+    "correct": true,
+    "explanation": "Corect. Copilul pornește de la zero în ceea ce privește timpul de execuție și resursele utilizate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0038",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Copilul scrie „1”, apoi „2”. Părintele scrie „3”, apelează `wait(NULL)`, apoi scrie „4”. Fiecare scriere apare imediat, iar apelurile reușesc. Ce ieșire este **imposibilă**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1234`",
+    "correct": false,
+    "explanation": "Este posibilă: copilul poate termina tot înainte ca părintele să scrie „3”."
+   },
+   {
+    "id": "b",
+    "text": "`1342`",
+    "correct": true,
+    "explanation": "Corect. „4” apare abia după terminarea copilului, deci după „2”."
+   },
+   {
+    "id": "c",
+    "text": "`3124`",
+    "correct": false,
+    "explanation": "Este posibilă: părintele rulează primul până la `wait`, apoi copilul termină."
+   },
+   {
+    "id": "d",
+    "text": "`1324`",
+    "correct": false,
+    "explanation": "Este posibilă: „3” nu este sincronizat cu copilul, deci poate cădea între „1” și „2”."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0039",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Apelul `fork` reușește. Ce ieșiri sunt posibile?\n```c\npid_t p = fork();\nwait(NULL);\nif (p == 0) write(1, \"C\", 1);\nelse        write(1, \"P\", 1);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "numai `CP`",
+    "correct": true,
+    "explanation": "Corect. Copilul nu are copii, deci `wait` revine imediat cu eroare și el scrie „C”. Părintele trece de `wait` abia după terminarea copilului."
+   },
+   {
+    "id": "b",
+    "text": "`CP` sau `PC`",
+    "correct": false,
+    "explanation": "Ar fi așa fără `wait`. Părintele nu poate scrie înainte de terminarea copilului."
+   },
+   {
+    "id": "c",
+    "text": "numai `PC`",
+    "correct": false,
+    "explanation": "Ordinea este inversă: cel care are pe cine aștepta este părintele."
+   },
+   {
+    "id": "d",
+    "text": "niciuna: copilul rămâne blocat în `wait`",
+    "correct": false,
+    "explanation": "`wait` așteaptă un copil al celui care apelează, nu părintele lui. Fără copii, întoarce -1 pe loc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   },
+   {
+    "source": "C3",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0040",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Părintele a creat 3 copii care calculează și scriu fiecare câte un fișier. Apoi execută:\n```c\nwait(NULL);\nprintf(\"Gata\\n\");\n```\nCe este garantat în momentul în care apare „Gata”?",
+  "options": [
+   {
+    "id": "a",
+    "text": "s-a terminat copilul creat ultimul",
+    "correct": false,
+    "explanation": "Nici ultimul creat nu este tratat special: poate fi încă în lucru."
+   },
+   {
+    "id": "b",
+    "text": "s-a terminat cel puțin un copil",
+    "correct": true,
+    "explanation": "Corect. Un apel `wait` culege un singur copil, oricare ar fi el. Pentru toți trei este nevoie de trei apeluri."
+   },
+   {
+    "id": "c",
+    "text": "s-au terminat toți cei trei copii",
+    "correct": false,
+    "explanation": "Aceasta este greșeala obișnuită: `wait` nu așteaptă toți copiii, ci revine la prima terminare."
+   },
+   {
+    "id": "d",
+    "text": "s-a terminat copilul creat primul",
+    "correct": false,
+    "explanation": "`wait` nu alege după ordinea creării. Pentru un anumit copil există `waitpid`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   },
+   {
+    "source": "C3",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0041",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Fiecare copil doarme 200 ms, apoi se termină. Restul operațiilor durează neglijabil, iar apelurile reușesc. Cât durează, aproximativ, bucla?\n```c\nfor (int i = 0; i < 3; i++) {\n    if (fork() == 0) {\n        usleep(200000);   // 200 ms\n        _exit(0);\n    }\n    wait(NULL);\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1400 ms",
+    "correct": false,
+    "explanation": "Ar presupune 7 copii, adică și copiii ar continua bucla. Ei se opresc la `_exit`."
+   },
+   {
+    "id": "b",
+    "text": "0 ms, pentru că doar copiii dorm",
+    "correct": false,
+    "explanation": "Părintele nu doarme, dar rămâne suspendat în `wait` cât timp doarme copilul."
+   },
+   {
+    "id": "c",
+    "text": "200 ms",
+    "correct": false,
+    "explanation": "Ar fi corect dacă cele trei `wait` ar fi după buclă: atunci copiii ar dormi în același timp."
+   },
+   {
+    "id": "d",
+    "text": "600 ms",
+    "correct": true,
+    "explanation": "Corect. `wait` este în buclă, deci al doilea copil este creat abia după terminarea primului. Copiii rulează pe rând."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0042",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un program testează patru numere, cu câte un copil pentru fiecare. Copiii sunt creați unul după altul, iar părintele îi așteaptă pe toți la sfârșit. La unele rulări, rezultatul celui de-al patrulea copil apare înaintea celui de-al doilea. Ce arată acest lucru?",
+  "options": [
+   {
+    "id": "a",
+    "text": "al patrulea copil este, de fapt, copilul celui de-al doilea",
+    "correct": false,
+    "explanation": "Toți au același părinte. Ordinea afișării nu spune nimic despre arborele de procese."
+   },
+   {
+    "id": "b",
+    "text": "copiii rulează concurent, iar ordinea o alege planificatorul",
+    "correct": true,
+    "explanation": "Corect. După `fork`, procesele sunt independente. Fără sincronizare, ordinea creării nu impune ordinea execuției."
+   },
+   {
+    "id": "c",
+    "text": "lipsesc apeluri `wait`, deci unii copii au rămas zombie",
+    "correct": false,
+    "explanation": "Părintele îi așteaptă pe toți. `wait` pus la sfârșit nu ordonează copiii între ei."
+   },
+   {
+    "id": "d",
+    "text": "părintele a creat copiii în ordine inversă",
+    "correct": false,
+    "explanation": "Copiii sunt creați mereu în ordinea buclei. Diferă doar când ajunge fiecare să scrie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 3
+   },
+   {
+    "source": "L4",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0043",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un copil, cu pid-ul 500, apelează cu succes `execve(\"/bin/ls\", argv, envp)`. Ce este adevărat după apel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "după ce `ls` se termină, procesul 500 continuă cu linia de după `execve`",
+    "correct": false,
+    "explanation": "Codul vechi a fost suprascris. La reușită, `execve` nu se mai întoarce."
+   },
+   {
+    "id": "b",
+    "text": "procesul 500 execută `ls`, iar programul vechi nu mai există în el",
+    "correct": true,
+    "explanation": "Corect. `execve` înlocuiește programul din același proces, deci pid-ul și părintele rămân aceiași."
+   },
+   {
+    "id": "c",
+    "text": "`ls` rulează cu alt pid, iar procesul 500 s-a terminat",
+    "correct": false,
+    "explanation": "Se schimbă programul, nu procesul. De aceea părintele îl poate aștepta tot după pid-ul 500."
+   },
+   {
+    "id": "d",
+    "text": "procesul 500 așteaptă un proces nou, care execută `ls`",
+    "correct": false,
+    "explanation": "`execve` nu creează procese. Pentru un proces separat se apelează întâi `fork`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   },
+   {
+    "source": "L4",
+    "page": 3
+   },
+   {
+    "source": "C3",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0044",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Fișierul `/nu/exista` nu există. Apelul `fork` reușește. Ce se afișează?\n```c\nchar *argv[] = {\"prog\", NULL};\nif (fork() == 0) {\n    execve(\"/nu/exista\", argv, NULL);\n    write(1, \"E\", 1);\n} else {\n    wait(NULL);\n}\nwrite(1, \"P\", 1);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`PEP`",
+    "correct": false,
+    "explanation": "Părintele așteaptă în `wait` terminarea copilului, deci nu poate scrie primul."
+   },
+   {
+    "id": "b",
+    "text": "`EPP`",
+    "correct": true,
+    "explanation": "Corect. `execve` eșuează, deci copilul continuă: scrie „E”, apoi, pentru că nu se oprește, și „P”. După el scrie părintele „P”."
+   },
+   {
+    "id": "c",
+    "text": "`P`",
+    "correct": false,
+    "explanation": "Ar rezulta dacă `execve` ar fi reușit: atunci nimic de după el nu s-ar mai executa în copil."
+   },
+   {
+    "id": "d",
+    "text": "`EP`",
+    "correct": false,
+    "explanation": "Ar fi așa cu `_exit` după „E”. Fără el, copilul execută și instrucțiunile de după `if`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0045",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Programul `/bin/echo` afișează argumentele primite după numele lui. Ce apare pe ecran?\n```c\nchar *argv[] = {\"unu\", \"doi\", \"trei\", NULL};\nexecve(\"/bin/echo\", argv, NULL);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/bin/echo unu doi trei`",
+    "correct": false,
+    "explanation": "Calea alege fișierul de executat. Ea nu este adăugată automat în `argv`."
+   },
+   {
+    "id": "b",
+    "text": "`unu doi trei`",
+    "correct": false,
+    "explanation": "Ar trebui ca „unu” să fie pe poziția 1. Prima poziție este rezervată numelui programului."
+   },
+   {
+    "id": "c",
+    "text": "nimic: `execve` eșuează, pentru că `argv[0]` nu este „echo”",
+    "correct": false,
+    "explanation": "Kernelul nu verifică `argv[0]`. Este doar o convenție între programe."
+   },
+   {
+    "id": "d",
+    "text": "`doi trei`",
+    "correct": true,
+    "explanation": "Corect. `argv[0]` este, prin convenție, numele programului. `echo` îl ignoră și afișează restul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0046",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Programul `env`, fără argumente, afișează variabilele de mediu primite. Ce afișează aici?\n```c\nchar *argv[] = {\"env\", NULL};\nchar *envp[] = {\"MOD=test\", NULL};\nexecve(\"/usr/bin/env\", argv, envp);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "nimic, pentru că variabilele nu sunt în `argv`",
+    "correct": false,
+    "explanation": "`argv` și `envp` sunt liste separate. Variabilele de mediu se transmit prin a doua."
+   },
+   {
+    "id": "b",
+    "text": "numai `MOD=test`",
+    "correct": true,
+    "explanation": "Corect. Al treilea argument este întreaga listă de variabile a noului program. Mediul vechi nu se adaugă."
+   },
+   {
+    "id": "c",
+    "text": "`env` și `MOD=test`",
+    "correct": false,
+    "explanation": "`env` este `argv[0]`, adică un argument, nu o variabilă de mediu."
+   },
+   {
+    "id": "d",
+    "text": "`MOD=test` și variabilele procesului care a apelat `execve`",
+    "correct": false,
+    "explanation": "Lista `envp` înlocuiește mediul, nu îl completează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0047",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce este greșit în pregătirea apelului?\n```c\nchar *argv[] = {\"ls\", \"-l\"};\nexecve(\"/bin/ls\", argv, NULL);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "înainte de `execve` trebuie apelat obligatoriu `fork`",
+    "correct": false,
+    "explanation": "`fork` este necesar doar dacă vrei să păstrezi și procesul inițial. `execve` funcționează și fără el."
+   },
+   {
+    "id": "b",
+    "text": "`argv` nu trebuie să conțină numele programului",
+    "correct": false,
+    "explanation": "Prin convenție, prima poziție conține chiar programul."
+   },
+   {
+    "id": "c",
+    "text": "opțiunea `-l` trebuie scrisă în cale: `\"/bin/ls -l\"`",
+    "correct": false,
+    "explanation": "Atunci s-ar căuta un fișier cu numele „ls -l”. Opțiunile se dau ca argumente."
+   },
+   {
+    "id": "d",
+    "text": "lista `argv` nu se încheie cu `NULL`",
+    "correct": true,
+    "explanation": "Corect. Numărul de argumente nu se transmite separat, deci sfârșitul listei trebuie marcat cu `NULL`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0048",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În terminal, comanda `ls` funcționează. Într-un program C, `execve(\"ls\", argv, envp)` eșuează cu „No such file or directory”, deși `argv` și `envp` sunt corecte. Directorul curent nu conține niciun fișier `ls`. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`execve` poate porni numai programe compilate de utilizator",
+    "correct": false,
+    "explanation": "Orice fișier executabil accesibil este bun, inclusiv cele din `/bin`."
+   },
+   {
+    "id": "b",
+    "text": "un program poate fi înlocuit doar dacă procesul este copil",
+    "correct": false,
+    "explanation": "Orice proces poate apela `execve`. Eroarea spune că fișierul nu a fost găsit."
+   },
+   {
+    "id": "c",
+    "text": "`execve` nu caută programul în directoarele din `PATH`",
+    "correct": true,
+    "explanation": "Corect. Shell-ul face această căutare. Lui `execve` trebuie să îi dai calea fișierului, de exemplu `/bin/ls`."
+   },
+   {
+    "id": "d",
+    "text": "`ls` este o comandă internă a shell-ului, fără fișier executabil",
+    "correct": false,
+    "explanation": "`ls` este un program separat, în `/bin/ls`. De aceea apelul reușește dacă dai calea lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0049",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un program UNIX folosește `fork()`, `exec()` și `wait()` ca să ruleze alt program și să îl aștepte. Ce folosește echivalentul lui Windows?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CreateProcess()`, apoi `CloseHandle()`",
+    "correct": false,
+    "explanation": "Lipsește așteptarea: închiderea handle-ului nu oprește părintele până la terminarea copilului."
+   },
+   {
+    "id": "b",
+    "text": "`CreateProcess()`, apoi `WaitForSingleObject()`",
+    "correct": true,
+    "explanation": "Corect. `CreateProcess` creează procesul și încarcă programul într-un singur pas, deci acoperă și `fork`, și `exec`."
+   },
+   {
+    "id": "c",
+    "text": "`CreateProcess()`, apoi `exec()`, apoi `CloseHandle()`",
+    "correct": false,
+    "explanation": "`CreateProcess` primește direct programul de rulat, deci nu urmează un `exec`. `CloseHandle` eliberează resurse, nu așteaptă."
+   },
+   {
+    "id": "d",
+    "text": "`WaitForSingleObject()`, apoi `CreateProcess()`",
+    "correct": false,
+    "explanation": "Ordinea nu are sens: nu poți aștepta un proces care încă nu a fost creat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 21
+   },
+   {
+    "source": "C3",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0050",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un părinte are doi copii, A și B, și apelează `wait` o singură dată:\n\n| Moment | Eveniment |\n|---|---|\n| 2 s | A se termină |\n| 5 s | părintele apelează `wait(NULL)` |\n| 7 s | părintele se termină |\n| 9 s | B se termină |\n\nSistemul permite copiilor să continue după terminarea părintelui. Ce descriere este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A este zombie între 2 și 5 s, iar B este orfan între 7 și 9 s",
+    "correct": true,
+    "explanation": "Corect. A s-a terminat, dar nu a fost cules până la `wait`. B încă rulează când părintele lui dispare."
+   },
+   {
+    "id": "b",
+    "text": "A nu este niciodată zombie, iar B este orfan între 5 și 9 s",
+    "correct": false,
+    "explanation": "A rămâne neașteptat trei secunde. B are părinte până la 7 s, chiar dacă acesta nu îl mai așteaptă."
+   },
+   {
+    "id": "c",
+    "text": "A este orfan între 2 și 5 s, iar B este zombie între 7 și 9 s",
+    "correct": false,
+    "explanation": "Termenii sunt inversați: zombie este copilul terminat și neașteptat, orfan este cel rămas fără părinte."
+   },
+   {
+    "id": "d",
+    "text": "A este zombie între 2 și 7 s, iar B este orfan între 7 și 9 s",
+    "correct": false,
+    "explanation": "`wait` de la 5 s găsește copilul deja terminat și îl culege imediat, deci A nu mai este zombie după acel moment."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0051",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un server creează câte un copil pentru fiecare cerere. După câteva ore, lista de procese conține mii de intrări marcate „defunct”, deși copiii și-au terminat treaba. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "copiii apelează `wait`, deși nu au copii",
+    "correct": false,
+    "explanation": "Un astfel de apel revine imediat cu eroare și nu lasă urme în lista de procese."
+   },
+   {
+    "id": "b",
+    "text": "serverul nu apelează `wait` pentru copiii terminați",
+    "correct": true,
+    "explanation": "Corect. Copiii terminați rămân zombie, ca părintele să le poată afla starea. Fiecare ocupă o intrare până la `wait`."
+   },
+   {
+    "id": "c",
+    "text": "copiii uită să apeleze `exit` și rulează în continuare",
+    "correct": false,
+    "explanation": "Un proces „defunct” s-a terminat deja. Unul care încă rulează ar apărea în altă stare și ar consuma resurse."
+   },
+   {
+    "id": "d",
+    "text": "serverul s-a terminat, iar copiii au rămas orfani",
+    "correct": false,
+    "explanation": "Serverul încă funcționează. Orfanii sunt procese vii, care primesc alt părinte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0052",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un sistem aplică terminarea în cascadă (cascading termination). Arborele de procese este:\n```tree\n(P0 (P1 P3 (P4 P5)) P2)\n```\nP1 se termină. Ce alte procese sunt oprite de sistem?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P0, P2, P3, P4 și P5",
+    "correct": false,
+    "explanation": "Efectul merge în jos, spre descendenți. Părintele și fratele lui P1 nu sunt afectați."
+   },
+   {
+    "id": "b",
+    "text": "P3 și P4",
+    "correct": false,
+    "explanation": "Cascada nu se oprește la copii. P4 este oprit, deci și copilul lui, P5, trebuie oprit."
+   },
+   {
+    "id": "c",
+    "text": "P3, P4 și P5",
+    "correct": true,
+    "explanation": "Corect. Se opresc toți descendenții lui P1: copiii P3 și P4, dar și nepotul P5."
+   },
+   {
+    "id": "d",
+    "text": "niciunul: copiii devin orfani și continuă",
+    "correct": false,
+    "explanation": "Aceasta este varianta sistemelor care permit copiilor să trăiască fără părinte, nu terminarea în cascadă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0053",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un program pornește o comandă într-un copil și raportează cum s-a încheiat:\n```c\nwaitpid(pid, &status, 0);\nprintf(\"Cod de iesire: %d\\n\", WEXITSTATUS(status));\n```\nO comandă este oprită forțat de un semnal, dar pe Linux programul afișează „Cod de iesire: 0”. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`exit(status)` în părinte, ca să primească codul corect al comenzii de la copil",
+    "correct": false,
+    "explanation": "Acesta ar termina părintele. Codul copilului a fost deja primit prin `waitpid`."
+   },
+   {
+    "id": "b",
+    "text": "un al doilea `waitpid`, pentru că primul revine la pornirea comenzii",
+    "correct": false,
+    "explanation": "`waitpid` cu opțiunea 0 revine la terminarea copilului. Informația despre semnal se află deja în `status`."
+   },
+   {
+    "id": "c",
+    "text": "verificarea cu `WIFEXITED` și `WIFSIGNALED` înainte de citirea codului",
+    "correct": true,
+    "explanation": "Corect. `WEXITSTATUS` are sens doar la o terminare normală. Pentru un copil oprit de un semnal, numărul semnalului se citește cu `WTERMSIG`."
+   },
+   {
+    "id": "d",
+    "text": "afișarea directă a lui `status`, care conține exact codul de ieșire al comenzii",
+    "correct": false,
+    "explanation": "`status` împachetează mai multe informații. De aceea se citește cu macrouri, nu direct."
+   }
+  ],
+  "refs": [
+   {
+    "source": "M1",
+    "page": 2
+   },
+   {
+    "source": "C3",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c03-0054",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate situațiile în care este justificat ca un părinte să își oprească un copil.",
+  "options": [
+   {
+    "id": "a",
+    "text": "copilul a apelat `exec` și rulează alt program",
+    "correct": false,
+    "explanation": "Este folosirea obișnuită a perechii `fork` și `exec`. Copilul rămâne al aceluiași părinte."
+   },
+   {
+    "id": "b",
+    "text": "rezultatul cerut copilului nu mai este necesar",
+    "correct": true,
+    "explanation": "Corect. Copilul ar lucra degeaba, deci poate fi oprit."
+   },
+   {
+    "id": "c",
+    "text": "copilul a depășit resursele alocate",
+    "correct": true,
+    "explanation": "Corect. Părintele poate limita astfel consumul copiilor lui."
+   },
+   {
+    "id": "d",
+    "text": "copilul a trecut în starea waiting",
+    "correct": false,
+    "explanation": "Așteptarea unui eveniment este normală. Copilul revine în ready când evenimentul are loc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c03-0055",
+  "subject": "so",
+  "chapter": "03",
+  "topic": "operatii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează fragmentul?\n```c\npid_t pid = fork();\nif (pid < 0)\n    return errno;\nelse if (pid == 0)\n    execve(\"/bin/pwd\", argv, NULL);\n    perror(NULL);\nelse\n    wait(NULL);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "valoarea lui `fork` trebuie păstrată într-un `int`",
+    "correct": false,
+    "explanation": "`pid_t` este tipul potrivit pentru identificatori de proces."
+   },
+   {
+    "id": "b",
+    "text": "`perror` nu poate fi apelat după `execve`",
+    "correct": false,
+    "explanation": "Este chiar locul obișnuit: linia se execută numai dacă `execve` a eșuat."
+   },
+   {
+    "id": "c",
+    "text": "ramura copilului are două instrucțiuni fără acolade",
+    "correct": true,
+    "explanation": "Corect. Doar `execve` aparține ramurii. `perror` încheie construcția `if`, deci ultimul `else` rămâne fără pereche."
+   },
+   {
+    "id": "d",
+    "text": "`wait` nu poate primi argumentul `NULL`",
+    "correct": false,
+    "explanation": "`NULL` este permis și înseamnă că starea copilului nu interesează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

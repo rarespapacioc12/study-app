@@ -1,0 +1,971 @@
+[
+ {
+  "id": "so-curs-dimtabela",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Cât ocupă tabela de pagini",
+  "source": {
+   "source": "C9",
+   "page": 39
+  },
+  "statement": "Adrese logice pe 32 de biți, pagini de 4 KB, intrări de 4 octeți. Câți biți au deplasamentul și numărul paginii? Câte intrări are tabela, cât ocupă și câte pagini cere?\n\nProgramul: `./prog m pagina octeti_pe_intrare`.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "4 KB = 2^12.",
+   "Numărul de intrări este numărul de pagini logice posibile."
+  ],
+  "approach": "Lucrezi cu puteri ale lui 2: împărțirea devine scădere de exponenți.",
+  "steps": [
+   {
+    "text": "Deplasament: 12 biți. Număr de pagină: 32 - 12 = 20 de biți.",
+    "why": "Biții adresei se împart între cele două câmpuri."
+   },
+   {
+    "text": "Intrări: 2^20 = 1048576.",
+    "why": "Câte una pentru fiecare pagină."
+   },
+   {
+    "text": "Dimensiune: 2^20 · 2^2 = 2^22 octeți = 4 MB.",
+    "why": "Fiecare proces are propria tabelă."
+   },
+   {
+    "text": "2^22 / 2^12 = 2^10 = 1024 de pagini.",
+    "why": "De aici vine ideea de a pagina tabela."
+   }
+  ],
+  "result": "12 și 20 de biți, 2^20 intrări, 4 MB, adică 1024 de pagini.",
+  "check": "Cu 100 de procese, doar tabelele ar cere 400 MB.",
+  "code": {
+   "file": "curs-dimtabela.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-dimtabela2",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Dimensiunea tabelei, date noi",
+  "source": {
+   "source": "C9",
+   "page": 39
+  },
+  "statement": "Adrese logice pe 36 de biți, pagini de 8 KB, intrări de 8 octeți. Câte intrări are o tabelă pe un nivel și cât ocupă? Cât ar ocupa dacă paginile ar avea 64 KB?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "8 KB = 2^13, 64 KB = 2^16.",
+   "8 octeți = 2^3."
+  ],
+  "approach": "intrări = 2^(m - n), dimensiune = intrări · 8.",
+  "steps": [
+   {
+    "text": "8 KB: 36 - 13 = 23 de biți, deci 2^23 = 8388608 intrări.",
+    "why": "Deplasamentul are 13 biți."
+   },
+   {
+    "text": "2^23 · 2^3 = 2^26 octeți = 64 MB.",
+    "why": "Aduni exponenții."
+   },
+   {
+    "text": "64 KB: 36 - 16 = 20 de biți, 2^20 · 2^3 = 2^23 octeți = 8 MB.",
+    "why": "Pagini de 8 ori mai mari înseamnă o tabelă de 8 ori mai mică."
+   }
+  ],
+  "result": "2^23 intrări, 64 MB. Cu pagini de 64 KB, 8 MB.",
+  "check": "64 MB / 8 = 8 MB, exact raportul dintre dimensiunile paginilor.",
+  "code": {
+   "file": "curs-dimtabela.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-bitiadrese",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Câți biți au adresa logică și cea fizică",
+  "source": {
+   "source": "C9",
+   "page": 39
+  },
+  "statement": "Un sistem are un spațiu logic de 256 de pagini de 4 KB, pus pe o memorie fizică de 64 de cadre.\n\n1. Câți biți are adresa logică? Dar cea fizică?\n2. Câte intrări are tabela de pagini și câți biți are nevoie pentru numărul cadrului?\n3. Cât ocupă tabela cu intrări de 2 octeți?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Numeri biții pentru pagină, respectiv pentru cadru, apoi adaugi deplasamentul.",
+   "Tabela are o intrare pentru fiecare pagină, nu pentru fiecare cadru."
+  ],
+  "approach": "Logaritm în baza 2 din fiecare număr.",
+  "steps": [
+   {
+    "text": "Logic: 256 = 2^8, deci 8 + 12 = 20 de biți.",
+    "why": "Pagina are 4 KB = 2^12."
+   },
+   {
+    "text": "Fizic: 64 = 2^6, deci 6 + 12 = 18 biți.",
+    "why": "Deplasamentul este același."
+   },
+   {
+    "text": "Tabela: 256 de intrări, fiecare cu 6 biți pentru cadru, plus biți ca valid-invalid.",
+    "why": "Intrarea trebuie să poată numi orice cadru."
+   },
+   {
+    "text": "256 · 2 = 512 octeți.",
+    "why": "Încape într-o singură pagină."
+   }
+  ],
+  "result": "20 de biți logic, 18 biți fizic, 256 de intrări, 6 biți pentru cadru, 512 octeți.",
+  "check": "Rulează programul cu `20 4096 2`. Spațiul logic (1 MB) este mai mare decât cel fizic (256 KB), ceea ce este permis.",
+  "code": {
+   "file": "curs-dimtabela.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-douaniveluri",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Traducere pe două niveluri",
+  "source": {
+   "source": "C9",
+   "page": 42
+  },
+  "statement": "Adrese pe 32 de biți, împărțite 10 | 10 | 12. Sunt prezente doar paginile virtuale 0 (în cadrul 9), 1027 (cadrul 5) și 1048575 (cadrul 12). Tradu adresele 0x00403A7F, 0x00000010, 0xFFFFF004, 0x00401000 și 0x00C00000. Câte tabele interioare există?\n\nProgramul: intrare `n`, perechile pagină și cadru, apoi adresele în hexa.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Ultimele 3 cifre hexa sunt deplasamentul.",
+   "p1 = pagina / 1024, p2 = pagina mod 1024."
+  ],
+  "approach": "Tai deplasamentul, împarți numărul paginii la 1024, apoi parcurgi cele două tabele.",
+  "steps": [
+   {
+    "text": "0x00403A7F: pagina 0x403 = 1027, p1 = 1, p2 = 3, cadrul 5 → 0x00005A7F.",
+    "why": "Cadrul se lipește în fața deplasamentului."
+   },
+   {
+    "text": "0x00000010: p1 = 0, p2 = 0, cadrul 9 → 0x00009010.",
+    "why": "Prima pagină."
+   },
+   {
+    "text": "0xFFFFF004: p1 = 1023, p2 = 1023, cadrul 12 → 0x0000C004.",
+    "why": "12 este C în hexa."
+   },
+   {
+    "text": "0x00401000: p1 = 1, p2 = 1, trap în tabela interioară.",
+    "why": "Tabela interioară există, dar intrarea este invalidă."
+   },
+   {
+    "text": "0x00C00000: p1 = 3, trap deja în tabela exterioară.",
+    "why": "Pentru p1 = 3 nu s-a alocat nicio tabelă."
+   }
+  ],
+  "result": "0x5A7F, 0x9010, 0xC004, trap, trap. Există 3 tabele interioare.",
+  "check": "Ultimele 3 cifre hexa ale adresei fizice sunt cele ale adresei logice.",
+  "code": {
+   "file": "curs-douaniveluri.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-economie",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Câtă memorie economisesc două niveluri",
+  "source": {
+   "source": "C9",
+   "page": 40
+  },
+  "statement": "Un proces pe 32 de biți (pagini de 4 KB, intrări de 4 octeți) folosește primii 8 MB și ultimul 1 MB din spațiul lui. Cât ocupă tabela pe un nivel? Dar pe două niveluri (10 | 10 | 12)? Ce s-ar întâmpla dacă ar folosi tot spațiul?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "O tabelă interioară acoperă 1024 · 4 KB = 4 MB.",
+   "Se alocă doar tabelele interioare care au măcar o pagină folosită."
+  ],
+  "approach": "Numeri câte zone de 4 MB atinge procesul.",
+  "steps": [
+   {
+    "text": "Un nivel: 2^20 · 4 = 4 MB, oricât ar folosi procesul.",
+    "why": "Tabloul are intrări pentru toate paginile."
+   },
+   {
+    "text": "8 MB la început: 2 tabele interioare. 1 MB la sfârșit: 1 tabelă.",
+    "why": "Fiecare acoperă 4 MB, aliniați."
+   },
+   {
+    "text": "Plus tabela exterioară: 4 tabele · 4 KB = 16 KB.",
+    "why": "Fiecare tabelă ocupă exact o pagină."
+   },
+   {
+    "text": "Spațiu folosit complet: 1 + 1024 de tabele = 4 MB + 4 KB.",
+    "why": "Atunci două niveluri costă puțin mai mult."
+   }
+  ],
+  "result": "4 MB față de 16 KB.",
+  "check": "Raportul este 4 MB / 16 KB = 256.",
+  "code": {
+   "file": "curs-douaniveluri.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-niveluri",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Dimensiunile din schema pe 64 de biți",
+  "source": {
+   "source": "C9",
+   "page": 43
+  },
+  "statement": "Adrese pe 64 de biți, pagini de 4 KB, intrări de 4 octeți. Pentru împărțirile 42 | 10 | 12 și 32 | 10 | 10 | 12, calculează câte intrări și câți octeți are fiecare tabelă și câte accesuri la memorie cere un TLB miss. Este suficient?\n\nProgramul: `./prog octeti_pe_intrare d p1 p2 ...`.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Un câmp de k biți înseamnă o tabelă de 2^k intrări.",
+   "Înmulțești cu 4 = 2^2, deci aduni 2 la exponent."
+  ],
+  "approach": "Tratezi fiecare câmp separat, apoi numeri tabelele parcurse.",
+  "steps": [
+   {
+    "text": "Două niveluri: p1 are 2^42 intrări = 2^44 octeți. p2 are 2^10 intrări = 2^12 octeți.",
+    "why": "Tabela interioară încape exact într-o pagină."
+   },
+   {
+    "text": "Trei niveluri: p1 are 2^32 intrări = 2^34 octeți = 16 GB.",
+    "why": "S-au mutat 10 biți într-un nivel nou."
+   },
+   {
+    "text": "Accesuri: 2 + 1 = 3, respectiv 3 + 1 = 4.",
+    "why": "Câte unul pentru fiecare tabelă, plus data."
+   },
+   {
+    "text": "Nu este suficient: tabela cea mai mare tot nu încape într-o pagină.",
+    "why": "Ar trebui și mai multe niveluri, deci și mai multe accesuri."
+   }
+  ],
+  "result": "2^44 octeți, apoi 2^34 octeți. 3 și 4 accesuri.",
+  "check": "Biții trebuie să dea 64: 42 + 10 + 12 și 32 + 10 + 10 + 12.",
+  "code": {
+   "file": "curs-niveluri.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cateniveluri",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Câte niveluri trebuie?",
+  "source": {
+   "source": "C9",
+   "page": 65
+  },
+  "statement": "Pagini de 4 KB și intrări de 8 octeți. Vrem ca **fiecare** tabelă să încapă într-o pagină.\n\n1. Câte niveluri trebuie pentru adrese virtuale de 48 de biți?\n2. Dar pentru adrese de 36 de biți, cu pagini de 8 KB și intrări de 8 octeți?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Câte intrări de 8 octeți încap într-o pagină?",
+   "Împarte biții numărului de pagină la biții pe nivel și rotunjește în sus."
+  ],
+  "approach": "Afli câți biți rezolvă un nivel, apoi câte niveluri acoperă numărul paginii.",
+  "steps": [
+   {
+    "text": "4096 / 8 = 512 = 2^9, deci 9 biți pe nivel.",
+    "why": "O tabelă plină ocupă exact o pagină."
+   },
+   {
+    "text": "48 - 12 = 36 de biți, 36 / 9 = 4 niveluri.",
+    "why": "Este chiar schema x86-64: 9 | 9 | 9 | 9 | 12."
+   },
+   {
+    "text": "8192 / 8 = 1024 = 2^10. 36 - 13 = 23 de biți, deci 3 niveluri: 3 | 10 | 10 | 13.",
+    "why": "23 / 10 se rotunjește în sus. Primul nivel rămâne mic."
+   }
+  ],
+  "result": "4 niveluri, respectiv 3 niveluri.",
+  "check": "Rulează programul: niciun nivel nu trebuie să afișeze „nu încape într-o pagină”.",
+  "code": {
+   "file": "curs-niveluri.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-eatniveluri",
+  "group": "curs",
+  "chapter": "14",
+  "title": "EAT cu mai multe niveluri",
+  "source": {
+   "source": "C9",
+   "page": 43
+  },
+  "statement": "Accesul la memorie durează 100 ns, rata de succes în TLB este 98%, iar timpul de căutare în TLB se neglijează. Calculează EAT pentru tabele pe 1, 2, 3 și 4 niveluri.",
+  "concepts": [
+   "14",
+   "13"
+  ],
+  "hints": [
+   "La miss sunt k + 1 accesuri.",
+   "La hit este un singur acces, oricâte niveluri ar fi."
+  ],
+  "approach": "EAT = 0,98 · 100 + 0,02 · (k + 1) · 100.",
+  "steps": [
+   {
+    "text": "k = 1: 98 + 0,02 · 200 = 102 ns.",
+    "why": "Tabela și data."
+   },
+   {
+    "text": "k = 2: 98 + 0,02 · 300 = 104 ns. k = 3: 98 + 0,02 · 400 = 106 ns.",
+    "why": "Fiecare nivel adaugă un acces, dar numai la miss."
+   },
+   {
+    "text": "k = 4: 98 + 0,02 · 500 = 108 ns.",
+    "why": "Cinci accesuri la miss, dar doar 8% încetinire în medie."
+   }
+  ],
+  "result": "102, 104, 106, 108 ns.",
+  "check": "Fiecare nivel în plus adaugă 0,02 · 100 = 2 ns. Fără TLB, patru niveluri ar costa 500 ns.",
+  "code": {
+   "file": "curs-eat.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-hash",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Tabela de pagini cu hash",
+  "source": {
+   "source": "C9",
+   "page": 46
+  },
+  "statement": "Tabela are 10 poziții, $h(p) = p \\bmod 10$, iar elementele noi se pun la capătul listei. Se inserează perechile pagină→cadru: 3→11, 13→7, 27→2, 23→40, 8→5.\n\nDesenează listele, apoi caută paginile 23, 3, 13, 27, 33 și 4. Câte comparări face fiecare căutare?\n\nProgramul: intrare `M n`, perechile, apoi paginile căutate.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Paginile 3, 13 și 23 ajung în aceeași listă.",
+   "O pagină absentă cere parcurgerea întregii liste."
+  ],
+  "approach": "Calculezi indicele, apoi compari pe rând numărul paginii.",
+  "steps": [
+   {
+    "text": "Lista 3: (3, 11), (13, 7), (23, 40). Lista 7: (27, 2). Lista 8: (8, 5).",
+    "why": "Restul la 10 dă poziția."
+   },
+   {
+    "text": "3: 1 comparare, cadrul 11. 13: 2, cadrul 7. 23: 3, cadrul 40.",
+    "why": "Numărul de comparări este poziția în listă."
+   },
+   {
+    "text": "27: 1 comparare, cadrul 2.",
+    "why": "Lista 7 are un singur element."
+   },
+   {
+    "text": "33: 3 comparări, trap. 4: 0 comparări, trap.",
+    "why": "Lista 3 nu conține pagina 33, iar lista 4 este goală."
+   }
+  ],
+  "result": "23 → 40, 3 → 11, 13 → 7, 27 → 2, 33 și 4 → trap.",
+  "check": "Numărul paginii trebuie păstrat în element. Altfel, 3, 13 și 23 nu s-ar putea deosebi.",
+  "code": {
+   "file": "curs-hash.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-inversata",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Căutare în tabela inversată",
+  "source": {
+   "source": "C9",
+   "page": 48
+  },
+  "statement": "Pagini de 1 KB, 6 cadre. Tabela inversată conține, în ordine: (1, 0), (2, 0), (1, 2), liber, (2, 1), (1, 1), adică perechi (pid, pagină).\n\nTradu: procesul 1, adresa 2100; procesul 2, adresa 1100; procesul 1, adresa 1100; procesul 2, adresa 2100. Câte comparări face o căutare liniară?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Caută perechea, nu doar pagina.",
+   "Cadrul este poziția la care ai găsit perechea."
+  ],
+  "approach": "Împarți adresa în (p, d), cauți (pid, p), iar poziția i devine cadrul.",
+  "steps": [
+   {
+    "text": "(1, 2, 52): găsit la i = 2, 3 comparări, 2 · 1024 + 52 = 2100.",
+    "why": "2100 = 2 · 1024 + 52."
+   },
+   {
+    "text": "(2, 1, 76): găsit la i = 4, 5 comparări, 4 · 1024 + 76 = 4172.",
+    "why": "1100 = 1024 + 76."
+   },
+   {
+    "text": "(1, 1, 76): găsit la i = 5, 6 comparări, 5 · 1024 + 76 = 5196.",
+    "why": "Aceeași adresă logică, alt proces, alt cadru."
+   },
+   {
+    "text": "(2, 2, 52): 6 comparări, trap.",
+    "why": "Procesul 2 nu are pagina 2 în memorie."
+   }
+  ],
+  "result": "2100, 4172, 5196, trap.",
+  "check": "Aceeași adresă 1100 duce la adrese fizice diferite pentru cele două procese, deci sunt protejate unul de altul.",
+  "code": {
+   "file": "curs-inversata.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-inversatadim",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Tabelă inversată sau câte una pe proces?",
+  "source": {
+   "source": "C9",
+   "page": 47
+  },
+  "statement": "Un calculator are 16 GB de memorie fizică și pagini de 4 KB. Tabela inversată are 16 octeți pe intrare. Alternativa: tabele pe un nivel de 4 MB, câte una pentru fiecare dintre cele 100 de procese.\n\nCompară memoria ocupată. Ce se întâmplă când numărul de procese crește?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "O intrare pentru fiecare cadru.",
+   "16 GB = 2^34."
+  ],
+  "approach": "Numeri cadrele și înmulțești cu dimensiunea intrării.",
+  "steps": [
+   {
+    "text": "Cadre: 2^34 / 2^12 = 2^22.",
+    "why": "Contează memoria fizică, nu spațiul logic."
+   },
+   {
+    "text": "Tabela inversată: 2^22 · 2^4 = 2^26 octeți = 64 MB, o singură dată.",
+    "why": "Este comună întregului sistem."
+   },
+   {
+    "text": "Tabele separate: 100 · 4 MB = 400 MB.",
+    "why": "Cresc cu numărul de procese."
+   },
+   {
+    "text": "La 1000 de procese: 64 MB față de 4000 MB.",
+    "why": "Prețul este căutarea mai lentă, ajutată de hash și TLB."
+   }
+  ],
+  "result": "64 MB față de 400 MB.",
+  "check": "Rulează programul cu `34 4096 16`: 34 de biți de adresă fizică, câte o intrare pe cadru.",
+  "code": {
+   "file": "curs-dimtabela.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-inversatapartajare",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Memorie partajată cu tabela inversată",
+  "source": {
+   "source": "C9",
+   "page": 47
+  },
+  "statement": "Un cadru conține pagina 5 a procesului 1. Procesul 2 vrea să partajeze același cadru, tot ca pagina 5. De ce este greu cu o tabelă inversată? Cum era cu tabele separate? Verifică pe tabela (1, 5), (2, 8), (1, 6), cu pagini de 4 KB: ambele procese cer adresa 20480.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Câte perechi (pid, p) încap în intrarea unui cadru?",
+   "20480 = 5 · 4096."
+  ],
+  "approach": "Cauți ambele perechi și observi că doar una poate fi în tabelă.",
+  "steps": [
+   {
+    "text": "Procesul 1: (1, 5, 0), găsit la i = 0, adresa 0.",
+    "why": "Intrarea cadrului 0 conține chiar perechea lui."
+   },
+   {
+    "text": "Procesul 2: (2, 5, 0), trap.",
+    "why": "Intrarea are loc pentru o singură pereche."
+   },
+   {
+    "text": "Cu tabele separate, ambele tabele conțineau același număr de cadru.",
+    "why": "Legătura pornea de la pagină, nu de la cadru."
+   },
+   {
+    "text": "Soluția din curs: o singură legătură între o adresă virtuală și adresa fizică partajată.",
+    "why": "La un moment dat, doar un proces are perechea în tabelă."
+   }
+  ],
+  "result": "Procesul 1 ajunge la adresa 0, procesul 2 primește trap, deși cadrul ar trebui să fie comun.",
+  "check": "Numără: 3 cadre înseamnă exact 3 perechi, oricâte procese ar fi.",
+  "code": {
+   "file": "curs-inversata.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-solaristlb",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Drumul unei adrese la Solaris",
+  "source": {
+   "source": "C9",
+   "page": 50
+  },
+  "statement": "Pune în ordine și explică pașii traducerii la Oracle SPARC Solaris, când pagina nu este nici în TLB, nici în TSB: (a) MMU termină traducerea; (b) hardware-ul parcurge TSB; (c) se caută în TLB; (d) kernelul creează un TTE și îl pune în TSB; (e) kernelul caută în tabela hash. Ce pași lipsesc dacă TTE este în TSB? Ce câștigi din câmpul *span*?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Se merge de la structura cea mai rapidă la cea mai lentă.",
+   "Cine lucrează la fiecare pas: hardware-ul sau kernelul?"
+  ],
+  "approach": "Urmărești cele trei locuri: TLB, TSB, tabela hash.",
+  "steps": [
+   {
+    "text": "Ordinea: c, b, e, d, a.",
+    "why": "TLB și TSB sunt căutate de hardware. Kernelul intervine doar dacă ambele eșuează."
+   },
+   {
+    "text": "Dacă TTE este în TSB, lipsesc e și d. CPU copiază intrarea din TSB în TLB.",
+    "why": "Nu mai este nevoie de întrerupere."
+   },
+   {
+    "text": "Cu span, o intrare din tabela hash descrie mai multe pagini continue.",
+    "why": "Tabela are mai puține intrări decât dacă ar avea una pe pagină."
+   }
+  ],
+  "result": "c, b, e, d, a. La TSB hit: c, b, a.",
+  "check": "La fiecare pas, rezultatul este pus în structura mai rapidă, ca următorul acces să fie mai ieftin.",
+  "status": "neverificat",
+  "reason": "Întrebare teoretică, fără calcul: răspunsul este argumentat din curs, nu are ce rula."
+ },
+ {
+  "id": "so-curs-swap",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Schimbare de context cu swapping",
+  "source": {
+   "source": "C9",
+   "page": 54
+  },
+  "statement": "Un proces de 100 MB este scos pe un disc cu rata de transfer de 50 MB/s, iar în locul lui este adus unul la fel de mare. Cât durează? Cât ar dura dacă din primul s-ar scoate doar cei 30 MB folosiți cu adevărat?\n\nProgramul: `./prog MB_scosi MB_adusi MB_pe_secunda [latenta_ms]`.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Timp = cantitate / rată.",
+   "Sunt două transferuri."
+  ],
+  "approach": "Calculezi separat swap out și swap in, apoi aduni.",
+  "steps": [
+   {
+    "text": "Swap out: 100 / 50 = 2 s = 2000 ms.",
+    "why": "Timpul este proporțional cu memoria mutată."
+   },
+   {
+    "text": "Swap in: tot 2000 ms. Total: 4000 ms.",
+    "why": "Al doilea proces are aceeași dimensiune."
+   },
+   {
+    "text": "Cu 30 MB: 30 / 50 = 0,6 s = 600 ms. Total: 600 + 2000 = 2600 ms.",
+    "why": "SO trebuie să știe câtă memorie este folosită: `request_memory()` și `release_memory()`."
+   }
+  ],
+  "result": "4000 ms, respectiv 2600 ms.",
+  "check": "Diferența, 1400 ms, este timpul pentru cei 70 MB care nu s-au mai scris: 70 / 50 = 1,4 s.",
+  "code": {
+   "file": "curs-swap.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-swaplatenta",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Swap cu latență și dimensiuni diferite",
+  "source": {
+   "source": "C9",
+   "page": 54
+  },
+  "statement": "Se scoate un proces de 256 MB și se aduce unul de 64 MB. Discul transferă 128 MB/s și are o latență de 8 ms la fiecare transfer. Cât durează? Ce pondere are latența?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Latența apare de două ori.",
+   "Cele două transferuri nu durează la fel."
+  ],
+  "approach": "Pentru fiecare transfer: latență + cantitate / rată.",
+  "steps": [
+   {
+    "text": "Swap out: 256 / 128 = 2 s, plus 8 ms: 2008 ms.",
+    "why": "Latența este timpul până începe transferul."
+   },
+   {
+    "text": "Swap in: 64 / 128 = 0,5 s, plus 8 ms: 508 ms.",
+    "why": "Procesul adus este mai mic."
+   },
+   {
+    "text": "Total: 2516 ms. Latența: 16 ms, sub 1%.",
+    "why": "De aceea cursul spune că partea principală este transferul."
+   }
+  ],
+  "result": "2516 ms.",
+  "check": "Fără latență: (256 + 64) / 128 = 2,5 s.",
+  "code": {
+   "file": "curs-swap.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-swapadrese",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Trebuie readus procesul la aceleași adrese?",
+  "source": {
+   "source": "C9",
+   "page": 52
+  },
+  "statement": "Un proces a fost scos din memorie. Când revine, trebuie pus la aceleași adrese fizice? Răspunde pentru legarea la compilare, la încărcare și la execuție. Ce se întâmplă dacă procesul avea o citire de pe disc în curs?",
+  "concepts": [
+   "14",
+   "13"
+  ],
+  "hints": [
+   "Unde este scrisă adresa fizică în fiecare caz?",
+   "Dispozitivul I/O știe că procesul a plecat?"
+  ],
+  "approach": "Aplici momentele de legare din capitolul 13 la un proces mutat.",
+  "steps": [
+   {
+    "text": "Compilare și încărcare: da, la aceleași adrese.",
+    "why": "Codul din memorie conține adrese absolute."
+   },
+   {
+    "text": "Execuție: nu. Poate reveni oriunde.",
+    "why": "Adresele lui sunt logice. Se schimbă doar registrul de relocare sau tabela de pagini."
+   },
+   {
+    "text": "Cu I/O în curs spre memoria procesului, datele ar ajunge în memoria altui proces.",
+    "why": "Între timp, zona a fost dată altcuiva."
+   },
+   {
+    "text": "Soluții: nu îl scoți, sau faci I/O mereu prin memoria kernelului (double buffering), cu o copiere în plus.",
+    "why": "Bufferele kernelului nu sunt scoase pe disc odată cu procesul."
+   }
+  ],
+  "result": "Depinde de legare: doar cea de la execuție permite alte adrese. I/O în curs blochează swap-ul sau cere double buffering.",
+  "check": "Leagă de [compactare](#/so/exercitii/so-curs-compactare): are exact aceleași două condiții.",
+  "status": "neverificat",
+  "reason": "Întrebare teoretică, fără calcul: răspunsul este argumentat din curs, nu are ce rula."
+ },
+ {
+  "id": "so-curs-swappagini",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Swap pe pagini sau pe procese?",
+  "source": {
+   "source": "C9",
+   "page": 57
+  },
+  "statement": "Procesele A (paginile a…e) și B (f…j) au câte 5 pagini de 4 KB. Discul transferă 50 MB/s, iar latența se neglijează. Compară timpul pentru swap de procese întregi cu cel din figura cursului: page out pentru b, c, e și page in pentru f, h, j. (1 MB = 1024 KB)",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Câte pagini se mută în fiecare variantă?",
+   "Un KB înseamnă 1/1024 MB."
+  ],
+  "approach": "Numeri paginile mutate în ambele sensuri și împarți la rată.",
+  "steps": [
+   {
+    "text": "Procese întregi: 5 + 5 = 10 pagini = 40 KB.",
+    "why": "Se scoate tot A și se aduce tot B."
+   },
+   {
+    "text": "40 / 1024 / 50 s = 0,78125 ms.",
+    "why": "Transformi KB în MB."
+   },
+   {
+    "text": "Pe pagini: 3 + 3 = 6 pagini = 24 KB, adică 0,46875 ms.",
+    "why": "Paginile a, d, g, i nu se mută."
+   }
+  ],
+  "result": "0,78 ms față de 0,47 ms. Se mută 60% din date.",
+  "check": "Raportul timpilor este raportul paginilor: 6 / 10. Rulează programul cu 0.01171875 MB (12 KB) și cu 0.01953125 MB (20 KB).",
+  "code": {
+   "file": "curs-swap.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-mobil",
+  "group": "curs",
+  "chapter": "14",
+  "title": "De ce nu fac telefoanele swapping",
+  "source": {
+   "source": "C9",
+   "page": 56
+  },
+  "statement": "Dă trei motive pentru care sistemele mobile nu folosesc de obicei swapping. Ce fac iOS și Android când memoria este puțină? Ce date poate arunca iOS fără să piardă nimic?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Ce fel de memorie are un telefon în loc de disc?",
+   "Ce diferență este între date read-only și date modificate?"
+  ],
+  "approach": "Pornești de la limitele memoriei flash, apoi compari cele două sisteme.",
+  "steps": [
+   {
+    "text": "Flash: puțin spațiu, număr limitat de scrieri, transfer slab spre CPU.",
+    "why": "Swapping-ul ar scrie mult și des."
+   },
+   {
+    "text": "iOS cere aplicațiilor să elibereze memorie. Cele care nu o fac pot fi oprite.",
+    "why": "Prima încercare este voluntară."
+   },
+   {
+    "text": "iOS aruncă datele read-only și le recitește din flash.",
+    "why": "Există deja o copie identică în flash."
+   },
+   {
+    "text": "Android oprește aplicații, dar întâi le salvează starea în flash.",
+    "why": "Aplicația repornește repede de unde a rămas."
+   }
+  ],
+  "result": "Spațiu mic, scrieri limitate, transfer slab. iOS cere memorie înapoi, Android oprește după ce salvează starea.",
+  "check": "Ambele folosesc totuși paginarea. Lipsește doar scoaterea proceselor pe disc.",
+  "status": "neverificat",
+  "reason": "Întrebare teoretică, fără calcul: răspunsul este argumentat din curs, nu are ce rula."
+ },
+ {
+  "id": "so-curs-segmentare",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Segmentare la IA-32",
+  "source": {
+   "source": "C9",
+   "page": 62
+  },
+  "statement": "Descriptorii: segmentul 2 din GDT are baza 0x00400000 și dimensiunea 0x10000; segmentul 3 din LDT are baza 0x08000000 și dimensiunea 0x2000. Selectorul se împarte 13 | 1 | 2 (s, g, p), cu g = 0 pentru GDT și g = 1 pentru LDT. Un deplasament mai mare sau egal cu dimensiunea dă trap.\n\nTradu în adrese liniare: (0x0010, 0x3A7F), (0x001F, 0x1ABC), (0x001F, 0x2000), (0x0018, 0). Pentru cele valide, dă și p1, p2, d.\n\nProgramul: intrare `n`, descriptorii `g s baza limita`, apoi perechile.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "s = selector / 8.",
+   "Se adună baza din descriptor, nu selectorul."
+  ],
+  "approach": "Desfaci selectorul, găsești descriptorul, verifici deplasamentul, aduni baza, apoi împarți 10 | 10 | 12.",
+  "steps": [
+   {
+    "text": "0x0010 = 2 · 8: s = 2, g = 0, p = 0. Liniar: 0x00403A7F, deci p1 = 1, p2 = 3, d = 0xA7F.",
+    "why": "Ultimii 3 biți sunt g și p."
+   },
+   {
+    "text": "0x001F = 3 · 8 + 7: s = 3, g = 1, p = 3. Liniar: 0x08001ABC, deci p1 = 32, p2 = 1, d = 0xABC.",
+    "why": "7 = 1 | 11 în binar."
+   },
+   {
+    "text": "0x2000 nu este mai mic decât 0x2000: trap.",
+    "why": "Ca la registrul limită."
+   },
+   {
+    "text": "0x0018 = 3 · 8: segmentul 3 din GDT, care nu există: trap.",
+    "why": "g = 0, deci se caută în GDT, nu în LDT."
+   }
+  ],
+  "result": "0x00403A7F, 0x08001ABC, trap, trap.",
+  "check": "0x08001ABC / 4 MB = 32, rest 0x1ABC, adică pagina 1 și deplasamentul 0xABC.",
+  "code": {
+   "file": "curs-segmentare.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-ia32",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Pagini de 4 KB sau de 4 MB",
+  "source": {
+   "source": "C9",
+   "page": 63
+  },
+  "statement": "Împarte adresa liniară 0x00C0A123 la IA-32, pentru pagini de 4 KB și pentru pagini de 4 MB. Câte accesuri la memorie cere fiecare la un TLB miss?\n\nProgramul: `./prog adresa_hexa biti...`, câmpurile de la stânga la dreapta.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "4 MB = 2^22.",
+   "La 4 MB nu mai există page table."
+  ],
+  "approach": "Tai 12, respectiv 22 de biți pentru deplasament.",
+  "steps": [
+   {
+    "text": "4 KB: d = 0x123, pagina 0xC0A = 3082 = 3 · 1024 + 10, deci p1 = 3, p2 = 10.",
+    "why": "Împărțirea este 10 | 10 | 12."
+   },
+   {
+    "text": "4 MB: p1 = 3, d = 0xA123 = 41251.",
+    "why": "Împărțirea este 10 | 22: câmpurile p2 și d s-au unit."
+   },
+   {
+    "text": "Accesuri: 3 (directory, table, data), respectiv 2 (directory, data).",
+    "why": "La 4 MB, page directory arată direct spre pagină."
+   }
+  ],
+  "result": "(3, 10, 0x123) și (3, 0xA123).",
+  "check": "10 · 4096 + 0x123 = 40960 + 291 = 41251 = 0xA123.",
+  "code": {
+   "file": "curs-campuri.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-pae",
+  "group": "curs",
+  "chapter": "14",
+  "title": "PAE: împărțirea 2 | 9 | 9 | 12",
+  "source": {
+   "source": "C9",
+   "page": 64
+  },
+  "statement": "1. Împarte adresa 0xC0605ABC după schema PAE.\n2. De ce au câmpurile 9 biți, nu 10?\n3. Câtă memorie fizică se poate adresa cu 36 de biți și câtă vede un singur proces?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Primii 2 biți din C (1100) sunt 11.",
+   "Intrările au 64 de biți."
+  ],
+  "approach": "Tai câmpurile de la dreapta: 12, 9, 9, 2.",
+  "steps": [
+   {
+    "text": "d = 0xABC. Rămâne 0xC0605.",
+    "why": "12 biți înseamnă 3 cifre hexa."
+   },
+   {
+    "text": "0xC0605 mod 512 = 5 (page table), apoi 3 (page directory), apoi 3 (pointer table).",
+    "why": "Fiecare câmp de 9 biți este un rest la 512."
+   },
+   {
+    "text": "4096 / 8 = 512 = 2^9 intrări într-o pagină.",
+    "why": "Intrările s-au dublat, deci încap de două ori mai puține."
+   },
+   {
+    "text": "Fizic: 2^36 = 64 GB. Un proces: 2^32 = 4 GB.",
+    "why": "Adresa liniară are tot 32 de biți."
+   }
+  ],
+  "result": "p1 = 3, p2 = 3, p3 = 5, d = 0xABC. 64 GB fizic, 4 GB pe proces.",
+  "check": "Refă adresa: 3 · 2^30 + 3 · 2^21 + 5 · 2^12 + 0xABC = 0xC0605ABC.",
+  "code": {
+   "file": "curs-campuri.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-x8664",
+  "group": "curs",
+  "chapter": "14",
+  "title": "O adresă x86-64 pe patru niveluri",
+  "source": {
+   "source": "C9",
+   "page": 65
+  },
+  "statement": "Împarte adresa virtuală 0x8080604567 pentru pagini de 4 KB, 2 MB și 1 GB. Câte tabele se parcurg în fiecare caz?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Câmpurile sunt 9 | 9 | 9 | 9 | 12.",
+   "La pagini mai mari, ultimele câmpuri trec în deplasament."
+  ],
+  "approach": "Tai deplasamentul potrivit paginii, apoi grupuri de câte 9 biți.",
+  "steps": [
+   {
+    "text": "4 KB: d = 0x567, apoi 4, 3, 2, 1 de la dreapta la stânga.",
+    "why": "0x8080604 se împarte repetat la 512."
+   },
+   {
+    "text": "2 MB: d are 21 de biți, 0x4567. Se parcurg 3 tabele: 1, 2, 3.",
+    "why": "Câmpul page table intră în deplasament: 4 · 4096 + 0x567 = 0x4567."
+   },
+   {
+    "text": "1 GB: d are 30 de biți, 0x604567. Se parcurg 2 tabele: 1, 2.",
+    "why": "Intră și page directory."
+   }
+  ],
+  "result": "4 KB: (1, 2, 3, 4, 0x567). 2 MB: (1, 2, 3, 0x4567). 1 GB: (1, 2, 0x604567).",
+  "check": "În fiecare caz, câmpurile și deplasamentul dau în total 48 de biți.",
+  "code": {
+   "file": "curs-campuri.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-arm",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Pagini, secțiuni și TLB la ARM",
+  "source": {
+   "source": "C9",
+   "page": 66
+  },
+  "statement": "Pentru ARM pe 32 de biți:\n1. Câți biți de deplasament au paginile de 4 KB și 16 KB și secțiunile de 1 MB și 16 MB?\n2. Câte niveluri de tabele se parcurg pentru fiecare?\n3. În ce ordine se caută: main TLB, tabelele de pagini, micro TLB?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Logaritm în baza 2.",
+   "Cea mai rapidă structură este cea mai apropiată de CPU."
+  ],
+  "approach": "Calculezi exponenții, apoi ordonezi structurile de la rapid la lent.",
+  "steps": [
+   {
+    "text": "4 KB = 2^12, 16 KB = 2^14, 1 MB = 2^20, 16 MB = 2^24.",
+    "why": "Deplasamentul trebuie să numere orice octet din pagină."
+   },
+   {
+    "text": "Două niveluri pentru pagini, unul pentru secțiuni.",
+    "why": "La secțiuni, tabela exterioară arată direct spre zona de memorie."
+   },
+   {
+    "text": "Micro TLB (de date sau de instrucțiuni), apoi main TLB, apoi tabelele.",
+    "why": "Slide-ul descrie ordinea invers. Micro TLB-urile sunt primele verificate."
+   }
+  ],
+  "result": "12, 14, 20 și 24 de biți. 2 niveluri pentru pagini, 1 pentru secțiuni. Micro TLB, main TLB, tabele.",
+  "check": "Rulează programul cu `32 4096 4`, `32 16384 4`, `32 1048576 4` și `32 16777216 4`.",
+  "code": {
+   "file": "curs-dimtabela.c",
+   "region": "solutie"
+  },
+  "status": "verificat"
+ }
+]

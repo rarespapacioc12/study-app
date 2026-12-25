@@ -1,0 +1,1051 @@
+{
+ "ghid 01": [
+  {
+   "expr": "0xe",
+   "expect": "14"
+  },
+  {
+   "expr": "len('Hello, World!'), len('Hello, World!\\n')",
+   "expect": "(13, 14)"
+  },
+  {
+   "expr": "0x9ea8844a000 - 0x9ea8816b000 == 0x2df000, 0x2df000, 0x2df000 // 1024",
+   "expect": "(True, 3010560, 2940)"
+  },
+  {
+   "expr": "[(lambda S,n: [min(n, S-i) for i in range(0,S,n)]+[0])(S,n) for S,n in ((10,4),(10,5),(10,100),(0,4))]",
+   "expect": "[[4, 4, 2, 0], [5, 5, 0], [10, 0], [0]]"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "printf(\"%o %o %o %o\", S_IRWXU, S_IRUSR, S_IWUSR, S_IXUSR);",
+   "expect": "700 400 200 100"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "printf(\"%d %d %d %d %d %d %d %d\", EPERM, ENOENT, EIO, EBADF, ENOMEM, EACCES, EFAULT, EINVAL);",
+   "expect": "1 2 5 9 12 13 14 22"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "printf(\"%d\", EACESS);",
+   "error": "EACESS"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "printf(\"A\"); write(1, \"B\", 1); printf(\"C\\n\");",
+   "expect": "BAC"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int fd = open(\"gol\", O_RDWR|O_CREAT, 0644); ftruncate(fd, 10485760); struct stat sb; fstat(fd, &sb); printf(\"%jd %d\", (intmax_t)sb.st_size, sb.st_blocks * 512 < sb.st_size); close(fd);",
+   "expect": "10485760 1"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int fd = open(\"f\", O_WRONLY|O_CREAT|O_EXCL, 0644); int g = open(\"f\", O_WRONLY|O_CREAT|O_EXCL, 0644); printf(\"%d %d\", fd >= 0, g == -1 && errno == EEXIST);",
+   "expect": "1 1"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "pid_t a = getpid(); fflush(stdout); pid_t c = fork(); if (c == 0) { char s[64]; snprintf(s, 64, \"[ $$ -eq %d ] && echo acelasi\", getpid()); execl(\"/bin/sh\", \"sh\", \"-c\", s, NULL); _exit(1); } waitpid(c, NULL, 0);",
+   "expect": "acelasi"
+  }
+ ],
+ "ghid 02": [
+  {
+   "expr": "hex(0xbac61500530 - 0x530), hex(0xbac61500414 - 0xbac61500000), 0x3c0 < 0x414 < 0x528",
+   "expect": "('0xbac61500000', '0x414', True)"
+  },
+  {
+   "expr": "round((0.27+0.26+0.96+0.56+0.35)/5, 2), 8+8+4096+4096, round(1951.74121-1946.291867, 2)",
+   "expect": "(0.48, 8208, 5.45)"
+  },
+  {
+   "expr": "(4*2, round(100+8*0.1,1), round(100+2*0.1,1), round(1+8*0.1,1), round(1+2*0.1,1), round(1.8/1.2,2))",
+   "expect": "(8, 100.8, 100.2, 1.8, 1.2, 1.5)"
+  },
+  {
+   "expr": "2.4/5450 < 0.001",
+   "expect": "True"
+  },
+  {
+   "lang": "c",
+   "decl": "#include <dlfcn.h>",
+   "expr": "void *h = dlopen(\"libm.so.6\", RTLD_NOW); double (*f)(double); *(void **)&f = dlsym(h, \"cos\"); printf(\"%.1f\", f(0.0));",
+   "expect": "1.0"
+  }
+ ],
+ "ghid 03": [
+  {
+   "expr": "P = lambda n: 1 if n <= 0 else P(n-1) + P(n-2)\nprint([P(n) for n in range(-1, 6)])",
+   "expect": "[1, 1, 2, 3, 5, 8, 13]"
+  },
+  {
+   "expr": "t = '(5 (3 (1 -1) 0 -1) (2 0 -1) (1 -1) 0 -1)'\nprint(len(t.replace('(', ' ').replace(')', ' ').split()))",
+   "expect": "13"
+  },
+  {
+   "expr": "def T(n):\n    k = []\n    m = n\n    while m > 0: k.append(T(m - 2)); m -= 1\n    return f'({n} ' + ' '.join(k) + ')' if k else str(n)\nprint(T(5))",
+   "expect": "(5 (3 (1 -1) 0 -1) (2 0 -1) (1 -1) 0 -1)"
+  },
+  {
+   "expr": "print(round(0.1/4.1*100, 2), round(0.1/0.5*100, 2))",
+   "expect": "2.44 20.0"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int n = 5, p[2]; pipe(p); pid_t r = getpid(); while (n > 0) n -= (fork() == 0 ? 2 : 1); write(p[1], \"x\", 1); close(p[1]); while (wait(NULL) > 0); if (getpid() != r) _exit(0); char c; int k = 0; while (read(p[0], &c, 1) > 0) k++; printf(\"%d\", k);",
+   "expect": "13"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int p[2]; pipe(p); pid_t r = getpid(); for (int i = 0; i < 4; i++) fork(); write(p[1], \"x\", 1); close(p[1]); while (wait(NULL) > 0); if (getpid() != r) _exit(0); char c; int k = 0; while (read(p[0], &c, 1) > 0) k++; printf(\"%d\", k);",
+   "expect": "16"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "printf(\"Salut\\n\"); if (fork() == 0) exit(0); wait(NULL);",
+   "expect": "Salut Salut"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "printf(\"Salut\\n\"); fflush(stdout); if (fork() == 0) exit(0); wait(NULL);",
+   "expect": "Salut"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int s; if (fork() == 0) exit(256); wait(&s); printf(\"%d %d\", WIFEXITED(s), WEXITSTATUS(s));",
+   "expect": "1 0"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int s; if (fork() == 0) abort(); wait(&s); printf(\"%d %d\", WIFSIGNALED(s), WTERMSIG(s) == SIGABRT);",
+   "expect": "1 1"
+  },
+  {
+   "decl": "import subprocess\ndef gcc(src, *a):\n    open('/tmp/%s.c' % a[0], 'w').write(src)\n    r = subprocess.run(['gcc', '-std=gnu17', '-o', '/tmp/' + a[0], '/tmp/%s.c' % a[0]], capture_output=True, text=True)\n    return r.stderr if r.returncode else 'compilat'\n",
+   "expr": "print('implicit declaration of function' in gcc('#include <sys/types.h>\\n#include <stdio.h>\\n#include <unistd.h>\\nint main(){ pid_t p = fork(); if (p > 0) wait(NULL); return 0; }', 'w23'))",
+   "expect": "True"
+  },
+  {
+   "decl": "import subprocess\ndef gcc(src, *a):\n    open('/tmp/%s.c' % a[0], 'w').write(src)\n    r = subprocess.run(['gcc', '-std=gnu17', '-o', '/tmp/' + a[0], '/tmp/%s.c' % a[0]], capture_output=True, text=True)\n    return r.stderr if r.returncode else 'compilat'\n",
+   "expr": "print(gcc('#include <sys/types.h>\\n#include <sys/wait.h>\\n#include <stdio.h>\\n#include <unistd.h>\\nint main(){ pid_t p = fork(); if (p > 0) wait(NULL); return 0; }', 'w23b'))",
+   "expect": "compilat"
+  },
+  {
+   "decl": "import subprocess\ndef gcc(src, *a):\n    open('/tmp/%s.c' % a[0], 'w').write(src)\n    r = subprocess.run(['gcc', '-std=gnu17', '-o', '/tmp/' + a[0], '/tmp/%s.c' % a[0]], capture_output=True, text=True)\n    return r.stderr if r.returncode else 'compilat'\n",
+   "expr": "print('error' in gcc('#include <stdio.h>\\n#include <unistd.h>\\nint main(){ int pid = fork(); if (pid < 0) return 1; else if (pid == 0) char *argv[] = {\"pwd\", NULL}; execve(\"/bin/pwd\", argv, NULL); perror(NULL); else ; return 0; }', 'l43'))",
+   "expect": "True"
+  }
+ ],
+ "ghid 04": [
+  {
+   "expr": "p=[lambda s,l: l.update(r=s['c']), lambda s,l: l.update(r=l['r']+1), lambda s,l: s.update(c=l['r'])]\nc=[lambda s,l: l.update(r=s['c']), lambda s,l: l.update(r=l['r']-1), lambda s,l: s.update(c=l['r'])]\nprint(sorted(interleave([p,c], {'c':5}, lambda s: s['c'])))",
+   "expect": "[4, 5, 6]"
+  },
+  {
+   "expr": "i=o=0; r=[]\nfor x in 'PPPPCP':\n    if x=='P':\n        if (i+1)%4==o: r.append('plin'); continue\n        i=(i+1)%4\n    else: o=(o+1)%4\n    r.append((i,o,(i-o)%4))\nprint(r)",
+   "expect": "[(1, 0, 1), (2, 0, 2), (3, 0, 3), 'plin', (3, 1, 2), (0, 1, 3)]"
+  },
+  {
+   "expr": "(2 + 1) % 10 == 3, (2 - 3) % 10",
+   "expect": "(True, 9)"
+  },
+  {
+   "expr": "N,K=100,7; q,r=divmod(N,K)\nprint(q, r, [(i*q+min(i,r)+1, i*q+min(i,r)+q+(i<r)) for i in range(K)])",
+   "expect": "14 2 [(1, 15), (16, 30), (31, 44), (45, 58), (59, 72), (73, 86), (87, 100)]"
+  },
+  {
+   "expr": "sum([148933,134213,129703,126928,124802,61938,122017,121053,120237,119240])",
+   "expect": "1209064"
+  },
+  {
+   "expr": "(1000).to_bytes(4,'big').hex(' '), (1000).to_bytes(4,'little').hex(' '), 232*2**24+3*2**16",
+   "expect": "('00 00 03 e8', 'e8 03 00 00', 3892510720)"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int fd = shm_open(\"/chk4\", O_CREAT|O_RDWR, 0600); shm_unlink(\"/chk4\"); ftruncate(fd, 1000); void *p = mmap(0, 100, PROT_WRITE, MAP_SHARED, fd, 500); printf(\"%d %d \", p == MAP_FAILED, errno == EINVAL); p = mmap(0, 100, PROT_WRITE, MAP_SHARED, fd, 0); printf(\"%d\", p != MAP_FAILED);",
+   "expect": "1 1 1"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int s; if (fork() == 0) { int fd = shm_open(\"/chk4b\", O_CREAT|O_RDWR, 0600); shm_unlink(\"/chk4b\"); char *p = mmap(0, 100, PROT_WRITE, MAP_SHARED, fd, 0); p[0] = 1; _exit(0); } wait(&s); printf(\"%d\", WIFSIGNALED(s) && WTERMSIG(s) == SIGBUS);",
+   "expect": "1"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "close(0); printf(\"%d\", socket(AF_INET, SOCK_STREAM, 0));",
+   "expect": "0"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int s; if (fork() == 0) { int p[2]; pipe(p); close(p[0]); write(p[1], \"x\", 1); _exit(0); } wait(&s); printf(\"%d\", WIFSIGNALED(s) && WTERMSIG(s) == SIGPIPE);",
+   "expect": "1"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int p[2]; pipe(p); printf(\"%d\", fcntl(p[0], F_GETPIPE_SZ));",
+   "expect": "65536"
+  },
+  {
+   "decl": "import subprocess\ndef gcc(src, *a):\n    open('/tmp/%s.c' % a[0], 'w').write(src)\n    r = subprocess.run(['gcc', '-std=gnu17', '-o', '/tmp/' + a[0], '/tmp/%s.c' % a[0]], capture_output=True, text=True)\n    return r.stderr if r.returncode else 'compilat'\n",
+   "expr": "e = gcc('#include <stdio.h>\\n#include <stdlib.h>\\n#include <string.h>\\n#include <fcntl.h>\\n#include <sys/shm.h>\\n#include <sys/stat.h>\\nint main(){ int fd = shm_open(\"OS\", O_CREAT | O_RDWR, 0666); ftruncate(fd, 4096); void *p = mmap(0, 4096, PROT_WRITE, MAP_SHARED, fd, 0); return p == 0; }', 'c52')\nprint([f in e for f in ('shm_open', 'ftruncate', 'mmap')])",
+   "expect": "[True, True, True]"
+  }
+ ],
+ "ghid 05": [
+  {
+   "lang": "c",
+   "decl": "static int copyinstr(const char *u, char *k, size_t max, size_t *done) { for (size_t i = 0; i < max; i++) if ((k[i] = u[i]) == 0) { if (done) *done = i + 1; return 0; } return ENAMETOOLONG; }",
+   "expr": "char k[20]; size_t n1, n2; copyinstr(\"foo\", k, 20, &n1); copyinstr(\"bar\", k + n1 - 1, 20 - (n1 - 1), &n2); printf(\"%s %zu %zu %zu %zu\", k, n1, n2, n1 - 1 + n2, n1 - 1 + n2 - 1);",
+   "expect": "foobar 4 4 7 6"
+  },
+  {
+   "lang": "c",
+   "decl": "static int copyinstr(const char *u, char *k, size_t max, size_t *done) { for (size_t i = 0; i < max; i++) if ((k[i] = u[i]) == 0) { if (done) *done = i + 1; return 0; } return ENAMETOOLONG; }",
+   "expr": "char k[7]; size_t n1, n2; copyinstr(\"foo\", k, 7, &n1); int a = copyinstr(\"bar\", k + n1 - 1, 7 - (n1 - 1), &n2); copyinstr(\"foo\", k, 6, &n1); int b = copyinstr(\"bar\", k + n1 - 1, 6 - (n1 - 1), &n2); printf(\"%d %d\", a, b == ENAMETOOLONG);",
+   "expect": "0 1"
+  },
+  {
+   "lang": "c",
+   "decl": "static int copyinstr(const char *u, char *k, size_t max, size_t *done) { for (size_t i = 0; i < max; i++) if ((k[i] = u[i]) == 0) { if (done) *done = i + 1; return 0; } return ENAMETOOLONG; }",
+   "expr": "size_t n; char k[9]; copyinstr(\"abc\", k, 9, &n); printf(\"%zu %s\", n, strerror(5)); ",
+   "expect": "4 Input/output error"
+  },
+  {
+   "lang": "c",
+   "decl": "#include <sys/syscall.h>",
+   "expr": "printf(\"%d %d %d\", SYS_write, SYS_stat, SYS_getpid);",
+   "expect": "1 4 39"
+  },
+  {
+   "lang": "c",
+   "decl": "union u { long pad; struct { int datum; } le; struct { char pad[4]; int datum; } be; };",
+   "expr": "union u x; x.pad = 5; printf(\"%d %d %zu\", x.le.datum, x.be.datum, sizeof x);",
+   "expect": "5 0 8"
+  }
+ ],
+ "ghid 06": [
+  {
+   "decl": "def am(s,n): return round(1/(s+(1-s)/n),3)",
+   "expr": "[am(.25,2),am(.25,4),am(.05,16),am(.1,16),am(.5,16),am(.1,4)]",
+   "expect": "[1.6, 2.286, 9.143, 6.4, 1.882, 3.077]"
+  },
+  {
+   "lang": "c",
+   "decl": "int sum;\nvoid *runner(void *param) { int upper = atoi(param); sum = 0; for (int i = 1; i <= upper; i++) sum += i; pthread_exit(0); }",
+   "expr": "pthread_t tid; pthread_attr_t attr; pthread_attr_init(&attr); pthread_create(&tid, &attr, runner, \"10\"); pthread_join(tid, NULL); printf(\"sum = %d\\n\", sum);",
+   "expect": "sum = 55"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "errno = 0; int e = pthread_join(pthread_self(), NULL); printf(\"%d %d\", e == EDEADLK, errno);",
+   "expect": "1 0"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "printf(\"%d\", SIGSTP);",
+   "error": "SIGSTP"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "int pid=1,sig=0; if (kill(pid, sig)) < 0) { }",
+   "error": "error"
+  },
+  {
+   "lang": "c",
+   "decl": "static void handler(int semnal) { const char m[] = \"am primit semnalul\\n\"; write(STDOUT_FILENO, m, sizeof m - 1); }",
+   "expr": "struct sigaction sa = { 0 }; sa.sa_handler = handler; sigemptyset(&sa.sa_mask); sigaction(SIGUSR1, &sa, NULL); kill(getpid(), SIGUSR1);",
+   "expect": "am primit semnalul"
+  },
+  {
+   "lang": "c",
+   "decl": "int nr, bun; static void handler(int s) { sigset_t m; sigprocmask(SIG_BLOCK, NULL, &m); bun = sigismember(&m, SIGUSR1) && !sigismember(&m, SIGUSR2); nr++; }",
+   "expr": "struct sigaction sa = { 0 }; sa.sa_handler = handler; sigaction(SIGUSR1, &sa, NULL); sigset_t b; sigemptyset(&b); sigaddset(&b, SIGUSR1); sigprocmask(SIG_BLOCK, &b, NULL); for (int i = 0; i < 5; i++) raise(SIGUSR1); sigprocmask(SIG_UNBLOCK, &b, NULL); printf(\"%d %d\", nr, bun);",
+   "expect": "1 1"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "struct sigaction sa = { 0 }; sa.sa_handler = SIG_IGN; printf(\"%d %d\", sigaction(SIGKILL, &sa, NULL), sigaction(SIGSTOP, &sa, NULL));",
+   "expect": "-1 -1"
+  },
+  {
+   "lang": "c",
+   "decl": "static void handler(int s) { int vechi = errno; while (waitpid(-1, NULL, WNOHANG) > 0) ; errno = vechi; }",
+   "expr": "struct sigaction sa = { 0 }; sa.sa_handler = handler; sigaction(SIGCHLD, &sa, NULL); for (int i = 0; i < 30; i++) if (fork() == 0) _exit(0); while (waitpid(-1, NULL, 0) > 0 || errno == EINTR) ; printf(\"%d\", errno == ECHILD);",
+   "expect": "1"
+  },
+  {
+   "decl": "def nr(b,e):\n    if e-b<1000: return 1,1\n    m=(b+e)//2; x,y=nr(b,m),nr(m+1,e)\n    return 1+x[0]+y[0],x[1]+y[1]",
+   "expr": "nr(0,3999)",
+   "expect": "(7, 4)"
+  },
+  {
+   "decl": "def ld(s,l): l['r']=s['a']\ndef st(s,l): s['a']=l['r']+1",
+   "expr": "[sorted(interleave([[ld,st]*k]*2,{'a':0},lambda s:s['a'])) for k in (1,2,3)]",
+   "expect": "[[1, 2], [2, 3, 4], [2, 3, 4, 5, 6]]"
+  }
+ ],
+ "ghid 07": [
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:24 P2:3 P3:3', fcfs('P1:24 P2:3 P3:3'))",
+   "expect": "('P1:0-24 P2:24-27 P3:27-30', {'P1': (0, 24, 0), 'P2': (24, 27, 24), 'P3': (27, 30, 27)}, 17.0, 27.0, 17.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P2:3 P3:3 P1:24', fcfs('P2:3 P3:3 P1:24'))",
+   "expect": "('P2:0-3 P3:3-6 P1:6-30', {'P2': (0, 3, 0), 'P3': (3, 6, 3), 'P1': (6, 30, 6)}, 3.0, 13.0, 3.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:6 P2:8 P3:7 P4:3', sjf('P1:6 P2:8 P3:7 P4:3'))",
+   "expect": "('P4:0-3 P1:3-9 P3:9-16 P2:16-24', {'P1': (3, 9, 3), 'P2': (16, 24, 16), 'P3': (9, 16, 9), 'P4': (0, 3, 0)}, 7.0, 13.0, 7.0)"
+  },
+  {
+   "expr": "avg('P1:6 P2:8 P3:7 P4:3', fcfs('P1:6 P2:8 P3:7 P4:3'))",
+   "expect": "10.25"
+  },
+  {
+   "expr": "predict([6, 4, 6, 4, 13, 13, 13])",
+   "expect": "[10, 8.0, 6.0, 6.0, 5.0, 9.0, 11.0, 12.0]"
+  },
+  {
+   "expr": "predict([8, 12, 4, 4], 0.5, 12), predict([8, 12, 4, 4], 0, 12), predict([8, 12, 4, 4], 1, 12)",
+   "expect": "([12, 10.0, 11.0, 7.5, 5.75], [12, 12, 12, 12, 12], [12, 8, 12, 4, 4])"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:8 P2:1:4 P3:2:9 P4:3:5', srtf('P1:0:8 P2:1:4 P3:2:9 P4:3:5'))",
+   "expect": "('P1:0-1 P2:1-5 P4:5-10 P1:10-17 P3:17-26', {'P1': (9, 17, 0), 'P2': (0, 4, 0), 'P3': (15, 24, 15), 'P4': (2, 7, 2)}, 6.5, 13.0, 4.25)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:8 P2:1:4 P3:2:9 P4:3:5', sjf('P1:0:8 P2:1:4 P3:2:9 P4:3:5'))",
+   "expect": "('P1:0-8 P2:8-12 P4:12-17 P3:17-26', {'P1': (0, 8, 0), 'P2': (7, 11, 7), 'P3': (15, 24, 15), 'P4': (9, 14, 9)}, 7.75, 14.25, 7.75)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:24 P2:3 P3:3', rr('P1:24 P2:3 P3:3', 4))",
+   "expect": "('P1:0-4 P2:4-7 P3:7-10 P1:10-30', {'P1': (6, 30, 0), 'P2': (4, 7, 4), 'P3': (7, 10, 7)}, 5.6667, 15.6667, 3.6667)"
+  },
+  {
+   "expr": "gantt(rr('P1:24 P2:3 P3:3', 4, False))",
+   "expect": "P1:0-4 P2:4-7 P3:7-10 P1:10-14 P1:14-18 P1:18-22 P1:22-26 P1:26-30"
+  },
+  {
+   "expr": "[len(rr('P1:10', q, False)) - 1 for q in (12, 6, 1)]",
+   "expect": "[0, 1, 9]"
+  },
+  {
+   "expr": "[avg('P1:6 P2:3 P3:1 P4:7', rr('P1:6 P2:3 P3:1 P4:7', q), 'turnaround') for q in range(1, 8)]",
+   "expect": "[11.0, 11.5, 10.75, 11.5, 12.25, 10.5, 10.5]"
+  },
+  {
+   "expr": "round(100 * 10 / 10010, 1), round(100 * 10 / 110, 1)",
+   "expect": "(0.1, 9.1)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:10:3 P2:0:1:1 P3:0:2:4 P4:0:1:5 P5:0:5:2', prio('P1:0:10:3 P2:0:1:1 P3:0:2:4 P4:0:1:5 P5:0:5:2'))",
+   "expect": "('P2:0-1 P5:1-6 P1:6-16 P3:16-18 P4:18-19', {'P1': (6, 16, 6), 'P2': (0, 1, 0), 'P3': (16, 18, 16), 'P4': (18, 19, 18), 'P5': (1, 6, 1)}, 8.2, 12.0, 8.2)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:4:3 P2:0:5:2 P3:0:8:2 P4:0:7:1 P5:0:3:3', prio_rr('P1:0:4:3 P2:0:5:2 P3:0:8:2 P4:0:7:1 P5:0:3:3', 2))",
+   "expect": "('P4:0-7 P2:7-9 P3:9-11 P2:11-13 P3:13-15 P2:15-16 P3:16-20 P1:20-22 P5:22-24 P1:24-26 P5:26-27', {'P1': (22, 26, 20), 'P2': (11, 16, 7), 'P3': (12, 20, 9), 'P4': (0, 7, 0), 'P5': (24, 27, 22)}, 13.8, 19.2, 11.6)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:30 P2:0:6 P3:10:12', mlfq('P1:0:30 P2:0:6 P3:10:12'))",
+   "expect": "('P1:0-8 P2:8-14 P3:14-22 P1:22-38 P3:38-42 P1:42-48', {'P1': (18, 48, 0), 'P2': (8, 14, 8), 'P3': (20, 32, 4)}, 15.3333, 31.3333, 4.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:5 P2:1:2', srtf('P1:0:5 P2:1:2'))",
+   "expect": "('P1:0-1 P2:1-3 P1:3-7', {'P1': (2, 7, 0), 'P2': (0, 2, 0)}, 1.0, 4.5, 0.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:7 P2:2:4 P3:3:1 P4:15:3', fcfs('P1:0:7 P2:2:4 P3:3:1 P4:15:3'))",
+   "expect": "('P1:0-7 P2:7-11 P3:11-12 -:12-15 P4:15-18', {'P1': (0, 7, 0), 'P2': (5, 9, 5), 'P3': (8, 9, 8), 'P4': (0, 3, 0)}, 3.25, 7.0, 3.25)"
+  },
+  {
+   "expr": "[avg(s, g) for s in ['C:0:20 A1:1:1 A2:1:1 A3:1:1 A4:1:1'] for g in (fcfs(s), srtf(s), rr(s, 2))]",
+   "expect": "[16.4, 2.0, 2.8]"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:7 P2:2:4 P3:4:1 P4:5:4', sjf('P1:0:7 P2:2:4 P3:4:1 P4:5:4'))",
+   "expect": "('P1:0-7 P3:7-8 P2:8-12 P4:12-16', {'P1': (0, 7, 0), 'P2': (6, 10, 6), 'P3': (3, 4, 3), 'P4': (7, 11, 7)}, 4.0, 8.0, 4.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:6 P2:1:3 P3:2:5 P4:4:1', srtf('P1:0:6 P2:1:3 P3:2:5 P4:4:1'))",
+   "expect": "('P1:0-1 P2:1-4 P4:4-5 P1:5-10 P3:10-15', {'P1': (4, 10, 0), 'P2': (0, 3, 0), 'P3': (8, 13, 8), 'P4': (0, 1, 0)}, 3.0, 6.75, 2.0)"
+  },
+  {
+   "expr": "avg('P1:0:6 P2:1:3 P3:2:5 P4:4:1', sjf('P1:0:6 P2:1:3 P3:2:5 P4:4:1'))",
+   "expect": "4.0"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:5 P2:1:4 P3:3:2 P4:4:1', rr('P1:0:5 P2:1:4 P3:3:2 P4:4:1', 2))",
+   "expect": "('P1:0-2 P2:2-4 P1:4-6 P3:6-8 P4:8-9 P2:9-11 P1:11-12', {'P1': (7, 12, 0), 'P2': (6, 10, 1), 'P3': (3, 5, 3), 'P4': (4, 5, 4)}, 5.0, 8.0, 2.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:8:3 P2:2:3:1 P3:3:4:2 P4:4:2:4', prio('P1:0:8:3 P2:2:3:1 P3:3:4:2 P4:4:2:4'))",
+   "expect": "('P1:0-8 P2:8-11 P3:11-15 P4:15-17', {'P1': (0, 8, 0), 'P2': (6, 9, 6), 'P3': (8, 12, 8), 'P4': (11, 13, 11)}, 6.25, 10.5, 6.25)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:8:3 P2:2:3:1 P3:3:4:2 P4:4:2:4', prio('P1:0:8:3 P2:2:3:1 P3:3:4:2 P4:4:2:4', True))",
+   "expect": "('P1:0-2 P2:2-5 P3:5-9 P1:9-15 P4:15-17', {'P1': (7, 15, 0), 'P2': (0, 3, 0), 'P3': (2, 6, 2), 'P4': (11, 13, 11)}, 5.0, 9.25, 3.25)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:5:2 P2:0:3:1 P3:0:4:2 P4:0:6:1 P5:0:2:3', prio_rr('P1:0:5:2 P2:0:3:1 P3:0:4:2 P4:0:6:1 P5:0:2:3', 2))",
+   "expect": "('P2:0-2 P4:2-4 P2:4-5 P4:5-9 P1:9-11 P3:11-13 P1:13-15 P3:15-17 P1:17-18 P5:18-20', {'P1': (13, 18, 9), 'P2': (2, 5, 0), 'P3': (13, 17, 11), 'P4': (3, 9, 2), 'P5': (18, 20, 18)}, 9.8, 13.8, 8.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), metrics(s, g), avg(s, g), avg(s, g, 'turnaround'), avg(s, g, 'response')))('P1:0:40 P2:0:5 P3:12:20 P4:30:8', mlfq('P1:0:40 P2:0:5 P3:12:20 P4:30:8'))",
+   "expect": "('P1:0-8 P2:8-13 P3:13-21 P1:21-30 P4:30-38 P1:38-45 P3:45-57 P1:57-73', {'P1': (33, 73, 0), 'P2': (8, 13, 8), 'P3': (25, 45, 1), 'P4': (0, 8, 0)}, 16.5, 34.75, 2.25)"
+  },
+  {
+   "lang": "c",
+   "decl": "#include <pthread.h>\n#include <stdio.h>\n#define NUM_THREADS 5\n\nvoid *runner(void *param) {\n    /* ... munca firului ... */\n    pthread_exit(0);\n}\n\nint main(void) {\n    int i, scope;\n    pthread_t tid[NUM_THREADS];\n    pthread_attr_t attr;\n    pthread_attr_init(&attr);                       /* atributele implicite */\n    if (pthread_attr_getscope(&attr, &scope) != 0)\n        fprintf(stderr, \"Unable to get scheduling scope\\n\");\n    else if (scope == PTHREAD_SCOPE_PROCESS)\n        printf(\"PTHREAD_SCOPE_PROCESS\\n\");\n    else if (scope == PTHREAD_SCOPE_SYSTEM)\n        printf(\"PTHREAD_SCOPE_SYSTEM\\n\");\n    else\n        fprintf(stderr, \"Illegal scope value.\\n\");\n    pthread_attr_setscope(&attr, PTHREAD_SCOPE_SYSTEM);\n    for (i = 0; i < NUM_THREADS; i++)\n        pthread_create(&tid[i], &attr, runner, NULL);\n    for (i = 0; i < NUM_THREADS; i++)\n        pthread_join(tid[i], NULL);\n    return 0;\n}\n",
+   "expr": "",
+   "expect": "PTHREAD_SCOPE_SYSTEM"
+  },
+  {
+   "lang": "c",
+   "decl": "#define NUM_THREADS 5",
+   "expr": "pthread_t tid[NUM THREADS]; (void)tid;",
+   "error": "THREADS"
+  },
+  {
+   "lang": "c",
+   "decl": "int main(void) { pthread_t t; pthread_create(&t, NULL, runner, NULL); return 0; }\nvoid *runner(void *p) { return p; }",
+   "expr": "",
+   "error": "runner"
+  }
+ ],
+ "ghid 08": [
+  {
+   "expr": "(lambda r: (gantt(r[0]), r[1]))(realtime('P1:50:20 P2:100:35', 200, 'rm'))",
+   "expect": "('P1:0-20 P2:20-50 P1:50-70 P2:70-75 -:75-100 P1:100-120 P2:120-150 P1:150-170 P2:170-175 -:175-200', [])"
+  },
+  {
+   "expr": "(lambda r: (gantt(r[0]), r[1]))(realtime('P1:50:25 P2:80:35', 85, 'rm'))",
+   "expect": "('P1:0-25 P2:25-50 P1:50-75 P2:75-85', [('P2', 80)])"
+  },
+  {
+   "expr": "(lambda r: (gantt(r[0]), r[1]))(realtime('P1:50:25 P2:80:35', 150, 'edf'))",
+   "expect": "('P1:0-25 P2:25-60 P1:60-85 P2:85-100 P1:100-125 P2:125-145 -:145-150', [])"
+  },
+  {
+   "expr": "realtime('P1:50:25 P2:80:35', 400, 'edf')[1]",
+   "expect": "[]"
+  },
+  {
+   "expr": "20/50 + 35/100, 25/50 + 35/80, round(2 * (2 ** 0.5 - 1), 3)",
+   "expect": "(0.75, 0.9375, 0.828)"
+  },
+  {
+   "expr": "(lambda r: (gantt(r[0]), r[1]))(realtime('P1:4:1 P2:6:2 P3:12:3', 12, 'rm'))",
+   "expect": "('P1:0-1 P2:1-3 P3:3-4 P1:4-5 P3:5-6 P2:6-8 P1:8-9 P3:9-10 -:10-12', [])"
+  },
+  {
+   "expr": "Fraction(1, 4) + Fraction(2, 6) + Fraction(3, 12), Fraction(3, 6) + Fraction(4, 9)",
+   "expect": "(Fraction(5, 6), Fraction(17, 18))"
+  },
+  {
+   "expr": "realtime('P1:6:3 P2:9:4', 18, 'rm')[1]",
+   "expect": "[('P2', 9)]"
+  },
+  {
+   "expr": "(lambda r: (gantt(r[0]), r[1]))(realtime('P1:6:3 P2:9:4', 18, 'edf'))",
+   "expect": "('P1:0-3 P2:3-7 P1:7-10 P2:10-14 P1:14-17 -:17-18', [])"
+  },
+  {
+   "expr": "[100 * n // 80 for n in (40, 12, 20)], 80 - 40 - 12 - 20",
+   "expect": "([50, 15, 25], 8)"
+  },
+  {
+   "expr": "[120 + n for n in (-20, 0, 19)]",
+   "expect": "[100, 120, 139]"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), [v[0] for v in metrics(s, g).values()], avg(s, g)))('P1:10 P2:29 P3:3 P4:7 P5:12', fcfs('P1:10 P2:29 P3:3 P4:7 P5:12'))",
+   "expect": "('P1:0-10 P2:10-39 P3:39-42 P4:42-49 P5:49-61', [0, 10, 39, 42, 49], 28.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), [v[0] for v in metrics(s, g).values()], avg(s, g)))('P1:10 P2:29 P3:3 P4:7 P5:12', sjf('P1:10 P2:29 P3:3 P4:7 P5:12'))",
+   "expect": "('P3:0-3 P4:3-10 P1:10-20 P5:20-32 P2:32-61', [10, 32, 0, 3, 20], 13.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), [v[0] for v in metrics(s, g).values()], avg(s, g)))('P1:10 P2:29 P3:3 P4:7 P5:12', rr('P1:10 P2:29 P3:3 P4:7 P5:12', 10))",
+   "expect": "('P1:0-10 P2:10-20 P3:20-23 P4:23-30 P5:30-40 P2:40-50 P5:50-52 P2:52-61', [0, 32, 20, 23, 40], 23.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), [v[0] for v in metrics(s, g).values()], avg(s, g)))('P1:8 P2:20 P3:2 P4:5', fcfs('P1:8 P2:20 P3:2 P4:5'))",
+   "expect": "('P1:0-8 P2:8-28 P3:28-30 P4:30-35', [0, 8, 28, 30], 16.5)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), [v[0] for v in metrics(s, g).values()], avg(s, g)))('P1:8 P2:20 P3:2 P4:5', sjf('P1:8 P2:20 P3:2 P4:5'))",
+   "expect": "('P3:0-2 P4:2-7 P1:7-15 P2:15-35', [7, 15, 0, 2], 6.0)"
+  },
+  {
+   "expr": "(lambda s, g: (gantt(g), [v[0] for v in metrics(s, g).values()], avg(s, g)))('P1:8 P2:20 P3:2 P4:5', rr('P1:8 P2:20 P3:2 P4:5', 5))",
+   "expect": "('P1:0-5 P2:5-10 P3:10-12 P4:12-17 P1:17-20 P2:20-35', [12, 15, 10, 12], 12.25)"
+  },
+  {
+   "expr": "14 / 7, 18 / 6, 12 * 0.5, 20 / 5",
+   "expect": "(2.0, 3.0, 6.0, 4.0)"
+  },
+  {
+   "expr": "avg('P1:0:4 P2:1:3 P3:2:1 P4:6:2', fcfs('P1:0:4 P2:1:3 P3:2:1 P4:6:2'))",
+   "expect": "2.5"
+  },
+  {
+   "expr": "[sum(a <= t < b for a, b in ((1, 4), (2, 7), (6, 8))) for t in range(10)]",
+   "expect": "[0, 1, 2, 2, 1, 1, 2, 1, 0, 0]"
+  },
+  {
+   "lang": "c",
+   "decl": "static void *runner(void *p) { struct sched_param s; pthread_getschedparam(pthread_self(), p, &s); return NULL; }",
+   "expr": "pthread_attr_t attr; pthread_t t; int p = -1; pthread_attr_init(&attr); pthread_attr_setschedpolicy(&attr, SCHED_FIFO); int c = pthread_create(&t, &attr, runner, &p); pthread_join(t, NULL); printf(\"%d %d\", c, p == SCHED_OTHER);",
+   "expect": "0 1"
+  },
+  {
+   "lang": "c",
+   "expr": "int policy;\npthread_attr_t attr;\nstruct sched_param sp = {0};\n\npthread_attr_init(&attr);\npthread_attr_getschedpolicy(&attr, &policy);       /* implicit: SCHED_OTHER */\npthread_attr_setschedpolicy(&attr, SCHED_FIFO);\n\nsp.sched_priority = sched_get_priority_min(SCHED_FIFO);\npthread_attr_setschedparam(&attr, &sp);\npthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);\n/* apoi pthread_create(&tid[i], &attr, runner, NULL) și pthread_join */\nprintf(\"%d\", policy == SCHED_OTHER);",
+   "expect": "1"
+  },
+  {
+   "lang": "c",
+   "expr": "pthread_attr_t a; int p; pthread_attr_init(&a); pthread_attr_getsched_policy(&a, &p);",
+   "error": "pthread_attr_getsched_policy"
+  },
+  {
+   "lang": "c",
+   "expr": "pthread_t_tid[5];",
+   "error": "pthread_t_tid"
+  }
+ ],
+ "ghid 09": [
+  {
+   "decl": "def intra(i):\n    # intră în SC: numără cine e înăuntru și de câte ori a fost depășit cel care așteaptă\n    def f(s, l):\n        s['in'] += 1\n        if s['in'] > 1: s['rau'] = 1\n        for k in range(len(s['cere'])):\n            if k != i and s['cere'][k] >= 0:\n                s['cere'][k] += 1; s['dep'] = max(s['dep'], s['cere'][k])\n        s['cere'][i] = -1\n    return f\ndef iese(s, l): s['in'] -= 1\ndef cere(i):\n    def f(s, l): s['cere'][i] = 0\n    return f\ndef pune(v, x, i=None):\n    def f(s, l):\n        if i is None: s[v] = x\n        else: s[v][i] = x\n    return f\ndef stare(n, **k): return {'in': 0, 'rau': 0, 'dep': 0, 'cere': [-1] * n, **k}\ndef repeta(corp, de):\n    # corp(b) întoarce pașii unei treceri care începe la indicele b\n    p = []\n    for _ in range(de): p += corp(len(p))\n    return p\ndef fin(s): return ('incalcat' if s['rau'] else 'ok', s['dep'])\ndef peterson(i, de, ordine='ft'):\n    j = 1 - i\n    def cere_flag(s, l): s['flag'][i] = 1; s['cere'][i] = 0\n    scrieri = {'f': cere_flag, 't': pune('turn', j)}\n    def corp(b):\n        return [scrieri[c] for c in ordine] + [lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None,\n                intra(i), iese, pune('flag', 0, i)]\n    return repeta(corp, de)\ndef alternare(i, de):\n    j = 1 - i\n    return repeta(lambda b: [cere(i), lambda s, l: False if s['turn'] == j else None, intra(i), iese, pune('turn', j)], de)\ndef tas(i, de):\n    def f(s, l):\n        if s['lock']: return False\n        s['lock'] = 1\n    return repeta(lambda b: [cere(i), f, intra(i), iese, pune('lock', 0)], de)\ndef bounded(i, n, de):\n    def start(s, l): s['w'][i] = 1; s['cere'][i] = 0; l['key'] = 1\n    def corp(b):\n        def testw(s, l):                      # while (waiting[i] && key == 1)\n            if not s['w'][i] or l['key'] != 1: return b + 3\n        def cas(s, l):\n            l['key'] = s['lock']\n            if s['lock'] == 0: s['lock'] = 1\n            return b + 1\n        def gata(s, l): s['w'][i] = 0; l['key'] = 0\n        def j0(s, l): l['j'] = (i + 1) % n\n        def cauta(s, l):\n            if l['j'] != i and not s['w'][l['j']]: l['j'] = (l['j'] + 1) % n; return b + 7\n        def preda(s, l):\n            if l['j'] == i: s['lock'] = 0\n            else: s['w'][l['j']] = 0\n            l['j'] = 0\n        return [start, testw, cas, gata, intra(i), iese, j0, cauta, preda]\n    return repeta(corp, de)\n",
+   "expr": "(lambda r: (all(x[0]=='ok' for x in r), max(x[1] for x in r)))(interleave([peterson(0,3),peterson(1,3)],stare(2,flag=[0,0],turn=0),fin))",
+   "expect": "(True, 2)"
+  },
+  {
+   "decl": "def intra(i):\n    # intră în SC: numără cine e înăuntru și de câte ori a fost depășit cel care așteaptă\n    def f(s, l):\n        s['in'] += 1\n        if s['in'] > 1: s['rau'] = 1\n        for k in range(len(s['cere'])):\n            if k != i and s['cere'][k] >= 0:\n                s['cere'][k] += 1; s['dep'] = max(s['dep'], s['cere'][k])\n        s['cere'][i] = -1\n    return f\ndef iese(s, l): s['in'] -= 1\ndef cere(i):\n    def f(s, l): s['cere'][i] = 0\n    return f\ndef pune(v, x, i=None):\n    def f(s, l):\n        if i is None: s[v] = x\n        else: s[v][i] = x\n    return f\ndef stare(n, **k): return {'in': 0, 'rau': 0, 'dep': 0, 'cere': [-1] * n, **k}\ndef repeta(corp, de):\n    # corp(b) întoarce pașii unei treceri care începe la indicele b\n    p = []\n    for _ in range(de): p += corp(len(p))\n    return p\ndef fin(s): return ('incalcat' if s['rau'] else 'ok', s['dep'])\ndef peterson(i, de, ordine='ft'):\n    j = 1 - i\n    def cere_flag(s, l): s['flag'][i] = 1; s['cere'][i] = 0\n    scrieri = {'f': cere_flag, 't': pune('turn', j)}\n    def corp(b):\n        return [scrieri[c] for c in ordine] + [lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None,\n                intra(i), iese, pune('flag', 0, i)]\n    return repeta(corp, de)\ndef alternare(i, de):\n    j = 1 - i\n    return repeta(lambda b: [cere(i), lambda s, l: False if s['turn'] == j else None, intra(i), iese, pune('turn', j)], de)\ndef tas(i, de):\n    def f(s, l):\n        if s['lock']: return False\n        s['lock'] = 1\n    return repeta(lambda b: [cere(i), f, intra(i), iese, pune('lock', 0)], de)\ndef bounded(i, n, de):\n    def start(s, l): s['w'][i] = 1; s['cere'][i] = 0; l['key'] = 1\n    def corp(b):\n        def testw(s, l):                      # while (waiting[i] && key == 1)\n            if not s['w'][i] or l['key'] != 1: return b + 3\n        def cas(s, l):\n            l['key'] = s['lock']\n            if s['lock'] == 0: s['lock'] = 1\n            return b + 1\n        def gata(s, l): s['w'][i] = 0; l['key'] = 0\n        def j0(s, l): l['j'] = (i + 1) % n\n        def cauta(s, l):\n            if l['j'] != i and not s['w'][l['j']]: l['j'] = (l['j'] + 1) % n; return b + 7\n        def preda(s, l):\n            if l['j'] == i: s['lock'] = 0\n            else: s['w'][l['j']] = 0\n            l['j'] = 0\n        return [start, testw, cas, gata, intra(i), iese, j0, cauta, preda]\n    return repeta(corp, de)\n",
+   "expr": "sorted({x[0] for x in interleave([peterson(0,1,'tf'),peterson(1,1,'tf')],stare(2,flag=[0,0],turn=0),fin)})",
+   "expect": "['incalcat', 'ok']"
+  },
+  {
+   "decl": "def intra(i):\n    # intră în SC: numără cine e înăuntru și de câte ori a fost depășit cel care așteaptă\n    def f(s, l):\n        s['in'] += 1\n        if s['in'] > 1: s['rau'] = 1\n        for k in range(len(s['cere'])):\n            if k != i and s['cere'][k] >= 0:\n                s['cere'][k] += 1; s['dep'] = max(s['dep'], s['cere'][k])\n        s['cere'][i] = -1\n    return f\ndef iese(s, l): s['in'] -= 1\ndef cere(i):\n    def f(s, l): s['cere'][i] = 0\n    return f\ndef pune(v, x, i=None):\n    def f(s, l):\n        if i is None: s[v] = x\n        else: s[v][i] = x\n    return f\ndef stare(n, **k): return {'in': 0, 'rau': 0, 'dep': 0, 'cere': [-1] * n, **k}\ndef repeta(corp, de):\n    # corp(b) întoarce pașii unei treceri care începe la indicele b\n    p = []\n    for _ in range(de): p += corp(len(p))\n    return p\ndef fin(s): return ('incalcat' if s['rau'] else 'ok', s['dep'])\ndef peterson(i, de, ordine='ft'):\n    j = 1 - i\n    def cere_flag(s, l): s['flag'][i] = 1; s['cere'][i] = 0\n    scrieri = {'f': cere_flag, 't': pune('turn', j)}\n    def corp(b):\n        return [scrieri[c] for c in ordine] + [lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None,\n                intra(i), iese, pune('flag', 0, i)]\n    return repeta(corp, de)\ndef alternare(i, de):\n    j = 1 - i\n    return repeta(lambda b: [cere(i), lambda s, l: False if s['turn'] == j else None, intra(i), iese, pune('turn', j)], de)\ndef tas(i, de):\n    def f(s, l):\n        if s['lock']: return False\n        s['lock'] = 1\n    return repeta(lambda b: [cere(i), f, intra(i), iese, pune('lock', 0)], de)\ndef bounded(i, n, de):\n    def start(s, l): s['w'][i] = 1; s['cere'][i] = 0; l['key'] = 1\n    def corp(b):\n        def testw(s, l):                      # while (waiting[i] && key == 1)\n            if not s['w'][i] or l['key'] != 1: return b + 3\n        def cas(s, l):\n            l['key'] = s['lock']\n            if s['lock'] == 0: s['lock'] = 1\n            return b + 1\n        def gata(s, l): s['w'][i] = 0; l['key'] = 0\n        def j0(s, l): l['j'] = (i + 1) % n\n        def cauta(s, l):\n            if l['j'] != i and not s['w'][l['j']]: l['j'] = (l['j'] + 1) % n; return b + 7\n        def preda(s, l):\n            if l['j'] == i: s['lock'] = 0\n            else: s['w'][l['j']] = 0\n            l['j'] = 0\n        return [start, testw, cas, gata, intra(i), iese, j0, cauta, preda]\n    return repeta(corp, de)\n\ndef pt(i):\n    j = 1 - i\n    def t(s, l): s['turn'] = j; s['cere'][i] = 0\n    return repeta(lambda b: [pune('flag', 1, i), t, lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None, intra(i), iese, pune('flag', 0, i)], 3)\n",
+   "expr": "max(x[1] for x in interleave([pt(0),pt(1)],stare(2,flag=[0,0],turn=0),fin))",
+   "expect": "1"
+  },
+  {
+   "decl": "def intra(i):\n    # intră în SC: numără cine e înăuntru și de câte ori a fost depășit cel care așteaptă\n    def f(s, l):\n        s['in'] += 1\n        if s['in'] > 1: s['rau'] = 1\n        for k in range(len(s['cere'])):\n            if k != i and s['cere'][k] >= 0:\n                s['cere'][k] += 1; s['dep'] = max(s['dep'], s['cere'][k])\n        s['cere'][i] = -1\n    return f\ndef iese(s, l): s['in'] -= 1\ndef cere(i):\n    def f(s, l): s['cere'][i] = 0\n    return f\ndef pune(v, x, i=None):\n    def f(s, l):\n        if i is None: s[v] = x\n        else: s[v][i] = x\n    return f\ndef stare(n, **k): return {'in': 0, 'rau': 0, 'dep': 0, 'cere': [-1] * n, **k}\ndef repeta(corp, de):\n    # corp(b) întoarce pașii unei treceri care începe la indicele b\n    p = []\n    for _ in range(de): p += corp(len(p))\n    return p\ndef fin(s): return ('incalcat' if s['rau'] else 'ok', s['dep'])\ndef peterson(i, de, ordine='ft'):\n    j = 1 - i\n    def cere_flag(s, l): s['flag'][i] = 1; s['cere'][i] = 0\n    scrieri = {'f': cere_flag, 't': pune('turn', j)}\n    def corp(b):\n        return [scrieri[c] for c in ordine] + [lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None,\n                intra(i), iese, pune('flag', 0, i)]\n    return repeta(corp, de)\ndef alternare(i, de):\n    j = 1 - i\n    return repeta(lambda b: [cere(i), lambda s, l: False if s['turn'] == j else None, intra(i), iese, pune('turn', j)], de)\ndef tas(i, de):\n    def f(s, l):\n        if s['lock']: return False\n        s['lock'] = 1\n    return repeta(lambda b: [cere(i), f, intra(i), iese, pune('lock', 0)], de)\ndef bounded(i, n, de):\n    def start(s, l): s['w'][i] = 1; s['cere'][i] = 0; l['key'] = 1\n    def corp(b):\n        def testw(s, l):                      # while (waiting[i] && key == 1)\n            if not s['w'][i] or l['key'] != 1: return b + 3\n        def cas(s, l):\n            l['key'] = s['lock']\n            if s['lock'] == 0: s['lock'] = 1\n            return b + 1\n        def gata(s, l): s['w'][i] = 0; l['key'] = 0\n        def j0(s, l): l['j'] = (i + 1) % n\n        def cauta(s, l):\n            if l['j'] != i and not s['w'][l['j']]: l['j'] = (l['j'] + 1) % n; return b + 7\n        def preda(s, l):\n            if l['j'] == i: s['lock'] = 0\n            else: s['w'][l['j']] = 0\n            l['j'] = 0\n        return [start, testw, cas, gata, intra(i), iese, j0, cauta, preda]\n    return repeta(corp, de)\n\ndef ps(i):\n    j = 1 - i\n    return [lambda s, l: l.update(f=s['flag'][j]), pune('flag', 1, i), pune('turn', j), lambda s, l: 5 if not l['f'] else None, lambda s, l: False if s['flag'][j] and s['turn'] == j else None, intra(i), iese, pune('flag', 0, i)]\n",
+   "expr": "sorted({x[0] for x in interleave([ps(0),ps(1)],stare(2,flag=[0,0],turn=0),fin)})",
+   "expect": "['incalcat', 'ok']"
+  },
+  {
+   "decl": "def intra(i):\n    # intră în SC: numără cine e înăuntru și de câte ori a fost depășit cel care așteaptă\n    def f(s, l):\n        s['in'] += 1\n        if s['in'] > 1: s['rau'] = 1\n        for k in range(len(s['cere'])):\n            if k != i and s['cere'][k] >= 0:\n                s['cere'][k] += 1; s['dep'] = max(s['dep'], s['cere'][k])\n        s['cere'][i] = -1\n    return f\ndef iese(s, l): s['in'] -= 1\ndef cere(i):\n    def f(s, l): s['cere'][i] = 0\n    return f\ndef pune(v, x, i=None):\n    def f(s, l):\n        if i is None: s[v] = x\n        else: s[v][i] = x\n    return f\ndef stare(n, **k): return {'in': 0, 'rau': 0, 'dep': 0, 'cere': [-1] * n, **k}\ndef repeta(corp, de):\n    # corp(b) întoarce pașii unei treceri care începe la indicele b\n    p = []\n    for _ in range(de): p += corp(len(p))\n    return p\ndef fin(s): return ('incalcat' if s['rau'] else 'ok', s['dep'])\ndef peterson(i, de, ordine='ft'):\n    j = 1 - i\n    def cere_flag(s, l): s['flag'][i] = 1; s['cere'][i] = 0\n    scrieri = {'f': cere_flag, 't': pune('turn', j)}\n    def corp(b):\n        return [scrieri[c] for c in ordine] + [lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None,\n                intra(i), iese, pune('flag', 0, i)]\n    return repeta(corp, de)\ndef alternare(i, de):\n    j = 1 - i\n    return repeta(lambda b: [cere(i), lambda s, l: False if s['turn'] == j else None, intra(i), iese, pune('turn', j)], de)\ndef tas(i, de):\n    def f(s, l):\n        if s['lock']: return False\n        s['lock'] = 1\n    return repeta(lambda b: [cere(i), f, intra(i), iese, pune('lock', 0)], de)\ndef bounded(i, n, de):\n    def start(s, l): s['w'][i] = 1; s['cere'][i] = 0; l['key'] = 1\n    def corp(b):\n        def testw(s, l):                      # while (waiting[i] && key == 1)\n            if not s['w'][i] or l['key'] != 1: return b + 3\n        def cas(s, l):\n            l['key'] = s['lock']\n            if s['lock'] == 0: s['lock'] = 1\n            return b + 1\n        def gata(s, l): s['w'][i] = 0; l['key'] = 0\n        def j0(s, l): l['j'] = (i + 1) % n\n        def cauta(s, l):\n            if l['j'] != i and not s['w'][l['j']]: l['j'] = (l['j'] + 1) % n; return b + 7\n        def preda(s, l):\n            if l['j'] == i: s['lock'] = 0\n            else: s['w'][l['j']] = 0\n            l['j'] = 0\n        return [start, testw, cas, gata, intra(i), iese, j0, cauta, preda]\n    return repeta(corp, de)\n",
+   "expr": "(sorted(interleave([alternare(0,3),alternare(1,3)],stare(2,turn=0),fin)), interleave([alternare(0,3),alternare(1,1)],stare(2,turn=0),fin))",
+   "expect": "([('ok', 0), ('ok', 1)], {'deadlock'})"
+  },
+  {
+   "decl": "def intra(i):\n    # intră în SC: numără cine e înăuntru și de câte ori a fost depășit cel care așteaptă\n    def f(s, l):\n        s['in'] += 1\n        if s['in'] > 1: s['rau'] = 1\n        for k in range(len(s['cere'])):\n            if k != i and s['cere'][k] >= 0:\n                s['cere'][k] += 1; s['dep'] = max(s['dep'], s['cere'][k])\n        s['cere'][i] = -1\n    return f\ndef iese(s, l): s['in'] -= 1\ndef cere(i):\n    def f(s, l): s['cere'][i] = 0\n    return f\ndef pune(v, x, i=None):\n    def f(s, l):\n        if i is None: s[v] = x\n        else: s[v][i] = x\n    return f\ndef stare(n, **k): return {'in': 0, 'rau': 0, 'dep': 0, 'cere': [-1] * n, **k}\ndef repeta(corp, de):\n    # corp(b) întoarce pașii unei treceri care începe la indicele b\n    p = []\n    for _ in range(de): p += corp(len(p))\n    return p\ndef fin(s): return ('incalcat' if s['rau'] else 'ok', s['dep'])\ndef peterson(i, de, ordine='ft'):\n    j = 1 - i\n    def cere_flag(s, l): s['flag'][i] = 1; s['cere'][i] = 0\n    scrieri = {'f': cere_flag, 't': pune('turn', j)}\n    def corp(b):\n        return [scrieri[c] for c in ordine] + [lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None,\n                intra(i), iese, pune('flag', 0, i)]\n    return repeta(corp, de)\ndef alternare(i, de):\n    j = 1 - i\n    return repeta(lambda b: [cere(i), lambda s, l: False if s['turn'] == j else None, intra(i), iese, pune('turn', j)], de)\ndef tas(i, de):\n    def f(s, l):\n        if s['lock']: return False\n        s['lock'] = 1\n    return repeta(lambda b: [cere(i), f, intra(i), iese, pune('lock', 0)], de)\ndef bounded(i, n, de):\n    def start(s, l): s['w'][i] = 1; s['cere'][i] = 0; l['key'] = 1\n    def corp(b):\n        def testw(s, l):                      # while (waiting[i] && key == 1)\n            if not s['w'][i] or l['key'] != 1: return b + 3\n        def cas(s, l):\n            l['key'] = s['lock']\n            if s['lock'] == 0: s['lock'] = 1\n            return b + 1\n        def gata(s, l): s['w'][i] = 0; l['key'] = 0\n        def j0(s, l): l['j'] = (i + 1) % n\n        def cauta(s, l):\n            if l['j'] != i and not s['w'][l['j']]: l['j'] = (l['j'] + 1) % n; return b + 7\n        def preda(s, l):\n            if l['j'] == i: s['lock'] = 0\n            else: s['w'][l['j']] = 0\n            l['j'] = 0\n        return [start, testw, cas, gata, intra(i), iese, j0, cauta, preda]\n    return repeta(corp, de)\n",
+   "expr": "[max(interleave([tas(0,k),tas(1,1)],stare(2,lock=0),fin)) for k in (1,2,3,5)]",
+   "expect": "[('ok', 1), ('ok', 2), ('ok', 3), ('ok', 5)]"
+  },
+  {
+   "decl": "def intra(i):\n    # intră în SC: numără cine e înăuntru și de câte ori a fost depășit cel care așteaptă\n    def f(s, l):\n        s['in'] += 1\n        if s['in'] > 1: s['rau'] = 1\n        for k in range(len(s['cere'])):\n            if k != i and s['cere'][k] >= 0:\n                s['cere'][k] += 1; s['dep'] = max(s['dep'], s['cere'][k])\n        s['cere'][i] = -1\n    return f\ndef iese(s, l): s['in'] -= 1\ndef cere(i):\n    def f(s, l): s['cere'][i] = 0\n    return f\ndef pune(v, x, i=None):\n    def f(s, l):\n        if i is None: s[v] = x\n        else: s[v][i] = x\n    return f\ndef stare(n, **k): return {'in': 0, 'rau': 0, 'dep': 0, 'cere': [-1] * n, **k}\ndef repeta(corp, de):\n    # corp(b) întoarce pașii unei treceri care începe la indicele b\n    p = []\n    for _ in range(de): p += corp(len(p))\n    return p\ndef fin(s): return ('incalcat' if s['rau'] else 'ok', s['dep'])\ndef peterson(i, de, ordine='ft'):\n    j = 1 - i\n    def cere_flag(s, l): s['flag'][i] = 1; s['cere'][i] = 0\n    scrieri = {'f': cere_flag, 't': pune('turn', j)}\n    def corp(b):\n        return [scrieri[c] for c in ordine] + [lambda s, l: None if s['flag'][j] else b + 4, lambda s, l: b + 2 if s['turn'] == j else None,\n                intra(i), iese, pune('flag', 0, i)]\n    return repeta(corp, de)\ndef alternare(i, de):\n    j = 1 - i\n    return repeta(lambda b: [cere(i), lambda s, l: False if s['turn'] == j else None, intra(i), iese, pune('turn', j)], de)\ndef tas(i, de):\n    def f(s, l):\n        if s['lock']: return False\n        s['lock'] = 1\n    return repeta(lambda b: [cere(i), f, intra(i), iese, pune('lock', 0)], de)\ndef bounded(i, n, de):\n    def start(s, l): s['w'][i] = 1; s['cere'][i] = 0; l['key'] = 1\n    def corp(b):\n        def testw(s, l):                      # while (waiting[i] && key == 1)\n            if not s['w'][i] or l['key'] != 1: return b + 3\n        def cas(s, l):\n            l['key'] = s['lock']\n            if s['lock'] == 0: s['lock'] = 1\n            return b + 1\n        def gata(s, l): s['w'][i] = 0; l['key'] = 0\n        def j0(s, l): l['j'] = (i + 1) % n\n        def cauta(s, l):\n            if l['j'] != i and not s['w'][l['j']]: l['j'] = (l['j'] + 1) % n; return b + 7\n        def preda(s, l):\n            if l['j'] == i: s['lock'] = 0\n            else: s['w'][l['j']] = 0\n            l['j'] = 0\n        return [start, testw, cas, gata, intra(i), iese, j0, cauta, preda]\n    return repeta(corp, de)\n",
+   "expr": "sorted(interleave([bounded(i,3,2) for i in range(3)],stare(3,lock=0,w=[0]*3),fin,10**6))",
+   "expect": "[('ok', 0), ('ok', 1), ('ok', 2)]"
+  },
+  {
+   "decl": "gresit = [lambda s, l: l.update(x=s['x']), lambda s, l: None if s['flag'] else 0, lambda s, l: s.update(o=l['x'])]\ncorect = [lambda s, l: None if s['flag'] else False, lambda s, l: s.update(o=s['x'])]\nt2 = [lambda s, l: s.update(x=100), lambda s, l: s.update(flag=1)]",
+   "expr": "(sorted(interleave([gresit,t2],{'flag':0,'x':0,'o':-1},lambda s:s['o'])), sorted(interleave([corect,t2],{'flag':0,'x':0,'o':-1},lambda s:s['o'])))",
+   "expect": "([0, 100], [100])"
+  },
+  {
+   "lang": "c",
+   "decl": "int cas(int *value, int expected, int new_value) { int temp = *value; if (*value == expected) *value = new_value; return temp; }",
+   "expr": "int t[4][3] = {{0,0,1},{1,0,1},{5,5,6},{7,5,6}}; for (int i = 0; i < 4; i++) { int v = t[i][0], r = cas(&v, t[i][1], t[i][2]); printf(\"%d %d;\", r, v); } int v = 0; printf(\" %d\", cas(&v,0,1)); printf(\" %d\", cas(&v,0,1)); printf(\" %d\", cas(&v,1,5)); printf(\" %d %d\", cas(&v,0,7), v);",
+   "expect": "0 1;1 1;5 6;7 7; 0 1 1 5 5"
+  },
+  {
+   "lang": "c",
+   "decl": "int f(int rv) { return rv: }",
+   "expr": "f(1);",
+   "error": "error"
+  },
+  {
+   "lang": "c",
+   "decl": "int cas(int*a,int b,int c){return b;} void inc(int *v) { int temp; do { temp = *v; } while (temp != (cas(v,temp,temp+1)); }",
+   "expr": "",
+   "error": "error"
+  }
+ ],
+ "ghid 10": [
+  {
+   "decl": "\ndef urma(ops):\n    v, q, r = 1, [], []\n    for p, o in ops:\n        if o == 'wait':\n            v -= 1\n            if v < 0: q.append(p)\n        else:\n            v += 1\n            if v <= 0: q.pop(0)\n        r.append((v, ' '.join(q)))\n    return r\n",
+   "expr": "urma([('P1','wait'),('P2','wait'),('P3','wait'),('P1','signal'),('P2','signal'),('P3','signal')])",
+   "expect": "[(0, ''), (-1, 'P2'), (-2, 'P2 P3'), (-1, 'P3'), (0, ''), (1, '')]"
+  },
+  {
+   "decl": "\ndef W(s):\n    def f(st, l):\n        if st[s] <= 0: return False\n        st[s] -= 1\n    return f\ndef P(s):\n    def f(st, l): st[s] += 1\n    return f\n\ndef dec(st, l): st['val'] -= 1; return None if st['val'] > 0 else 4\ndef inc(st, l): st['val'] += 1; return None if st['val'] == 1 else 11\ndef intra(st, l): st['in'] += 1; st['max'] = max(st['max'], st['in']); st['bin'] = max(st['bin'], st['poarta'], st['m'])\ndef iese(st, l): st['in'] -= 1\ndef V(s):\n    def f(st, l): st[s] += 1; st['bin'] = max(st['bin'], st[s])\n    return f\nfir = [W('poarta'), W('m'), dec, V('poarta'), V('m'), intra, iese, W('m'), inc, V('poarta'), lambda st, l: 11, V('m')]\ndef tot(k, n): return interleave([fir] * n, dict(poarta=1, m=1, val=k, bin=1, max=0, **{'in': 0}), lambda s: (s['max'], s['bin'], s['val'], s['poarta']))\n",
+   "expr": "tot(3, 3) == {(1,1,3,1),(2,1,3,1),(3,1,3,1)}, tot(2, 3) == {(1,1,2,1),(2,1,2,1)}, tot(1, 3) == {(1,1,1,1)}",
+   "expect": "(True, True, True)"
+  },
+  {
+   "decl": "\ndef W(s):\n    def f(st, l):\n        if st[s] <= 0: return False\n        st[s] -= 1\n    return f\ndef P(s):\n    def f(st, l): st[s] += 1\n    return f\n\nS1 = lambda st, l: st.__setitem__('o', st['o'] + '1')\nS2 = lambda st, l: st.__setitem__('o', st['o'] + '2')",
+   "expr": "interleave([[S1, P('s')], [W('s'), S2]], {'s': 0, 'o': ''}, lambda s: s['o'])",
+   "expect": "{'12'}"
+  },
+  {
+   "decl": "\ndef fir(tip):\n    def intra(st, l):\n        if st['m']: return False\n        st['m'] = 1; return 3 if st['r'] > 0 else None\n    def doarme(st, l): st['w'] += 1; st['m'] = 0\n    def trezit(st, l):\n        if st['s'] == 0 or st['m']: return False\n        st['s'] -= 1; st['m'] = 1\n        if tip == 'while' and st['r'] == 0: return 1\n    def ia(st, l): st['r'] -= 1; st['minim'] = min(st['minim'], st['r']); st['m'] = 0\n    return [intra, doarme, trezit, ia]\ndef prod(st, l):\n    if st['m']: return False\n    st['r'] += 1\n    if st['w']: st['w'] -= 1; st['s'] += 1\ndef tot(tip): return interleave([fir(tip), fir(tip), [prod, prod]], dict(m=0, r=0, w=0, s=0, minim=0), lambda s: s['minim'])\n",
+   "expr": "tot('while'), min(tot('if'))",
+   "expect": "({0}, -1)"
+  },
+  {
+   "decl": "\ndef W(s):\n    def f(st, l):\n        if st[s] <= 0: return False\n        st[s] -= 1\n    return f\ndef P(s):\n    def f(st, l): st[s] += 1\n    return f\n",
+   "expr": "sorted(interleave([[W('S'), W('Q'), P('S'), P('Q')], [W('Q'), W('S'), P('Q'), P('S')]], {'S': 1, 'Q': 1}, lambda s: 'gata'))",
+   "expect": "['deadlock', 'gata']"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "sem_t s; int v; sem_init(&s, 0, 1); sem_post(&s); sem_getvalue(&s, &v); printf(\"%d\", v);",
+   "expect": "2"
+  },
+  {
+   "lang": "c",
+   "decl": "sem_t s; void *f(void *v) { sem_wait(&s); return v; }",
+   "expr": "pthread_t t; sem_init(&s, 0, 0); pthread_create(&t, 0, f, 0); usleep(50000); int v; sem_getvalue(&s, &v); printf(\"%d\", v); sem_post(&s); pthread_join(t, 0);",
+   "expect": "0"
+  },
+  {
+   "lang": "c",
+   "decl": "void h(int s) { }",
+   "expr": "struct sigaction a = {.sa_handler = h}; sigaction(SIGALRM, &a, 0); sem_t s; sem_init(&s, 0, 0); struct itimerval t = {{0, 0}, {0, 20000}}; setitimer(ITIMER_REAL, &t, 0); int r = sem_wait(&s); printf(\"%d %d\", r, errno == EINTR);",
+   "expect": "-1 1"
+  }
+ ],
+ "ghid 11": [
+  {
+   "lang": "c",
+   "decl": "pthread_rwlock_t rw; volatile int gata;\nvoid *scrie(void *v) { pthread_rwlock_wrlock(&rw); pthread_rwlock_unlock(&rw); return v; }\nint nou(int fel) {   /* main citește, un scriitor așteaptă; intră un cititor nou? */\n    pthread_rwlockattr_t a; pthread_rwlockattr_init(&a); if (fel >= 0) pthread_rwlockattr_setkind_np(&a, fel);\n    pthread_rwlock_init(&rw, &a); pthread_rwlock_rdlock(&rw);\n    pthread_t t; pthread_create(&t, 0, scrie, 0); usleep(100000);\n    int r = pthread_rwlock_tryrdlock(&rw); if (!r) pthread_rwlock_unlock(&rw);\n    pthread_rwlock_unlock(&rw); pthread_join(t, 0); pthread_rwlock_destroy(&rw); return r == 0; }",
+   "expr": "printf(\"%d %d %d\", nou(-1), nou(PTHREAD_RWLOCK_PREFER_WRITER_NP), nou(PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP));",
+   "expect": "1 1 0"
+  },
+  {
+   "lang": "c",
+   "decl": "int main(int argc, char **argv) {\n    int fd = shm_open(\"/so_zona\", argc > 1 ? O_RDWR : O_RDWR | O_CREAT, 0600);\n    if (argc == 1) ftruncate(fd, sizeof(sem_t));\n    sem_t *s = mmap(0, sizeof(sem_t), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);\n    if (argc > 1) { sem_post(s); return 0; }          /* alt program, fără memorie moștenită */\n    sem_init(s, 1, 0);\n    if (fork() == 0) { execl(\"/proc/self/exe\", \"copil\", \"x\", (char *)0); _exit(1); }\n    sem_wait(s); wait(0); shm_unlink(\"/so_zona\"); printf(\"trezit de alt proces\"); }",
+   "expr": "",
+   "expect": "trezit de alt proces"
+  },
+  {
+   "lang": "c",
+   "decl": "int count; void update(int value) {\n#pragma omp critical\n{\ncount += value\n}\n}",
+   "expr": "update(1);",
+   "error": "expected"
+  },
+  {
+   "lang": "c",
+   "decl": "int count; void update(int value) {\n#pragma omp critical\n{\ncount += value;\n}\n}",
+   "expr": "update(3); update(4); printf(\"%d\", count);",
+   "expect": "7"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "sem_t *s = sem_open(\"/SO_SEM\", O_CREAT, 0666, 1); sem_wait(s); sem_close(s); s = sem_open(\"/SO_SEM\", O_CREAT, 0666, 1); int v; sem_getvalue(s, &v); printf(\"%d\", v); sem_close(s); sem_unlink(\"/SO_SEM\");",
+   "expect": "0"
+  },
+  {
+   "decl": "\ns = ['T'] * 5\ndef test(i):\n    if s[(i + 4) % 5] != 'E' and s[i] == 'H' and s[(i + 1) % 5] != 'E': s[i] = 'E'\ndef pickup(i): s[i] = 'H'; test(i)\ndef putdown(i): s[i] = 'T'; test((i + 4) % 5); test((i + 1) % 5)\ndef urma(ops):\n    r = []\n    for f, i in ops: f(i); r.append(''.join(s))\n    return ' '.join(r)\n",
+   "expr": "urma([(pickup,0),(pickup,1),(pickup,2),(putdown,0),(pickup,0),(putdown,2)])",
+   "expect": "ETTTT EHTTT EHETT THETT EHETT EHTTT"
+  },
+  {
+   "expr": "max(sum(x) for x in product((0, 1), repeat=5) if not any(x[i] and x[(i + 1) % 5] for i in range(5)))",
+   "expect": "2"
+  },
+  {
+   "expr": "has_cycle('F0>F1 F1>F2 F2>F3 F3>F4 F4>F0')",
+   "expect": "True"
+  },
+  {
+   "lang": "c",
+   "decl": "",
+   "expr": "atomic_int counter; atomic_store(&counter, 5); printf(\"%d \", atomic_load(&counter)); atomic_fetch_add(&counter, 10); printf(\"%d \", atomic_load(&counter)); atomic_fetch_sub(&counter, 4); printf(\"%d \", atomic_load(&counter)); atomic_fetch_add(&counter, 1); printf(\"%d\", atomic_load(&counter));",
+   "expect": "5 15 11 12"
+  }
+ ],
+ "ghid 12": [
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "need(AL, MX)",
+   "expect": "[[7, 4, 3], [1, 2, 2], [6, 0, 0], [0, 1, 1], [4, 3, 1]]"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "[sum(x) + a for x, a in zip(zip(*AL), AV)], [sum(x) for x in zip(*DA)]",
+   "expect": "([10, 5, 7], [7, 2, 6])"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "urma(AV, AL, need(AL, MX), [1, 3, 4, 2, 0])",
+   "expect": "5 3 2, 7 4 3, 7 4 5, 10 4 7, 10 5 7"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "safe(AV, AL, MX), request(AV, AL, MX, 1, [1, 0, 2])",
+   "expect": "([1, 3, 0, 2, 4], 'acordat')"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "urma([2, 3, 0], AL2, need(AL2, MX), [1, 3, 4, 0, 2])",
+   "expect": "5 3 2, 7 4 3, 7 4 5, 7 5 5, 10 5 7"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "request([2, 3, 0], AL2, MX, 4, [3, 3, 0]), request([2, 3, 0], AL2, MX, 0, [0, 2, 0])",
+   "expect": "('așteaptă: peste Available', 'așteaptă: stare nesigură')"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "need([[0, 3, 0]] + AL2[1:], MX), safe([2, 1, 0], [[0, 3, 0]] + AL2[1:], MX)",
+   "expect": "([[7, 2, 3], [0, 2, 0], [6, 0, 0], [0, 1, 1], [4, 3, 1]], None)"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "request(AV, AL, MX, 0, [0, 2, 0])",
+   "expect": "acordat"
+  },
+  {
+   "expr": "safe([3], [[3], [2], [2]], [[9], [4], [7]]), safe([2], [[4], [2], [2]], [[9], [4], [7]]), request([3], [[3], [2], [2]], [[9], [4], [7]], 0, [1])",
+   "expect": "([1, 2, 0], None, 'așteaptă: stare nesigură')"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "urma([0, 0, 0], DA, DR, [0, 2, 3, 1, 4]), deadlocked([0, 0, 0], DA, DR), deadlocked([0, 0, 0], DA, DR2)",
+   "expect": "('0 1 0, 3 1 3, 5 2 4, 7 2 4, 7 2 6', [], [1, 2, 3, 4])"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "[deadlocked(DA[v], [[0] * 3 if i == v else r for i, r in enumerate(DA)], DR2) for v in (1, 2, 3, 4)]",
+   "expect": "[[], [], [], []]"
+  },
+  {
+   "decl": "\nAV, AL = [3, 3, 2], [[0, 1, 0], [2, 0, 0], [3, 0, 2], [2, 1, 1], [0, 0, 2]]\nMX = [[7, 5, 3], [3, 2, 2], [9, 0, 2], [2, 2, 2], [4, 3, 3]]\nAL2 = [AL[0], [3, 0, 2]] + AL[2:]\ndef urma(work, alloc, cer, seq):\n    r = []\n    for i in seq:\n        if any(a > b for a, b in zip(cer[i], work)): return 'nu'\n        work = [a + b for a, b in zip(work, alloc[i])]; r.append(' '.join(map(str, work)))\n    return ', '.join(r)\nDA, DR = [[0, 1, 0], [2, 0, 0], [3, 0, 3], [2, 1, 1], [0, 0, 2]], [[0, 0, 0], [2, 0, 2], [0, 0, 0], [1, 0, 0], [0, 0, 2]]\nDR2 = DR[:2] + [[0, 0, 1]] + DR[3:]\nG1 = 'T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2'\n",
+   "expr": "has_cycle(G1), has_cycle(G1 + ' T3>R2'), has_cycle('T1>R1 R1>T2 R1>T3 T3>R2 R2>T1 R2>T4')",
+   "expect": "(False, True, True)"
+  },
+  {
+   "expr": "deadlocked([0, 0, 0], [[0, 1, 0], [1, 1, 0], [0, 0, 1]], [[1, 0, 0], [0, 0, 1], [0, 0, 0]]), deadlocked([0, 0, 0], [[0, 1, 0], [1, 1, 0], [0, 0, 1]], [[1, 0, 0], [0, 0, 1], [0, 1, 0]])",
+   "expect": "([], [0, 1, 2])"
+  },
+  {
+   "expr": "deadlocked([0, 0], [[0, 1], [1, 0], [1, 0], [0, 1]], [[1, 0], [0, 0], [0, 1], [0, 0]])",
+   "expect": "[]"
+  },
+  {
+   "expr": "has_cycle('R1>T1 T2>R1 T1>R2 R2>T2'), has_cycle('R1>T1 T2>R1 R2>T1 T2>R2')",
+   "expect": "(True, False)"
+  },
+  {
+   "expr": "has_cycle('T1>T2 T2>T5 T2>T3 T3>T4 T4>T1 T2>T4')",
+   "expect": "True"
+  }
+ ],
+ "ghid 13": [
+  {
+   "expr": "420940 - 300040, 74000 + 14, 14000 + 346",
+   "expect": "(120900, 74014, 14346)"
+  },
+  {
+   "expr": "6500 + 2299",
+   "expect": "8799"
+  },
+  {
+   "expr": "fit([100,500,200,300,600],[212,417,112,426],'first')",
+   "expect": "([1, 4, 1, None], [100, 176, 200, 300, 183])"
+  },
+  {
+   "expr": "fit([100,500,200,300,600],[212,417,112,426],'best')",
+   "expect": "([3, 1, 2, 4], [100, 83, 88, 88, 174])"
+  },
+  {
+   "expr": "fit([100,500,200,300,600],[212,417,112,426],'worst')",
+   "expect": "([4, 1, 4, None], [100, 83, 200, 300, 276])"
+  },
+  {
+   "expr": "sum(fit([100,500,200,300,600],[212,417,112,426],'first')[1])",
+   "expect": "959"
+  },
+  {
+   "expr": "[fit([1300,1200],[1000,1100,250],h)[0][2] for h in ('first','best','worst')]",
+   "expect": "[0, None, 0]"
+  },
+  {
+   "expr": "Fraction(1,2) / Fraction(3,2)",
+   "expect": "1/3"
+  },
+  {
+   "expr": "split(5000, 1024), format(5000, '016b')",
+   "expect": "((4, 904), '0001001110001000')"
+  },
+  {
+   "expr": "[translate(a, 4, [5,6,1,2]) for a in (0,3,4,7,8,13)]",
+   "expect": "[20, 23, 24, 27, 4, 9]"
+  },
+  {
+   "expr": "(lambda m: ''.join(m.get(i, '.') for i in range(32)))({translate(a, 4, [5,6,1,2]): chr(97 + a) for a in range(16)})",
+   "expect": "....ijklmnop........abcdefgh...."
+  },
+  {
+   "expr": "divmod(72766, 2048), internal(72766, 2048)",
+   "expect": "((35, 1086), 962)"
+  },
+  {
+   "expr": "eat(.8, 10), eat(.99, 10), eat(.8, 10, 2)",
+   "expect": "(12.0, 10.1, 14.0)"
+  },
+  {
+   "expr": "5 * 2048, 6 * 2048 - 1, 6 * 2048 - 10468",
+   "expect": "(10240, 12287, 1820)"
+  },
+  {
+   "expr": "translate(10468, 2048, [2,3,4,7,8,9,None,None]), translate(12288, 2048, [2,3,4,7,8,9,None,None])",
+   "expect": "(18660, 'page fault')"
+  },
+  {
+   "expr": "internal(10000, 4096), translate(2100, 1024, {2: 7})",
+   "expect": "(2288, 7220)"
+  }
+ ],
+ "ghid 14": [
+  {
+   "expr": "2**32 // 2**12, 2**20 * 4 == 4 * 2**20",
+   "expect": "(1048576, True)"
+  },
+  {
+   "expr": "divmod(0x00403A7F >> 12, 1024), hex(0x00403A7F & 4095), hex(translate(0x00403A7F, 4096, {1027: 5}))",
+   "expect": "((1, 3), '0xa7f', '0x5a7f')"
+  },
+  {
+   "expr": "len({p // 1024 for p in list(range(2048)) + list(range(2**20 - 256, 2**20))}) + 1",
+   "expect": "4"
+  },
+  {
+   "expr": "2**64 // 2**12 == 2**52, 2**42 * 4 == 2**44 == 16 * 2**40, 2**32 * 4 == 2**34 == 16 * 2**30",
+   "expect": "(True, True, True)"
+  },
+  {
+   "expr": "[p % 10 for p in (3, 13, 27, 23, 8, 33)]",
+   "expect": "[3, 3, 7, 3, 8, 3]"
+  },
+  {
+   "expr": "split(2100, 1024), split(1100, 1024), 2 * 1024 + 52, 4 * 1024 + 76",
+   "expect": "((2, 52), (1, 76), 2100, 4172)"
+  },
+  {
+   "expr": "100 / 50 * 1000, 2 * 100 / 50 * 1000, 200 / 100 + 50 / 100",
+   "expect": "(2000.0, 4000.0, 2.5)"
+  },
+  {
+   "expr": "0x10 >> 3, 0x10 >> 2 & 1, 0x10 & 3, hex(0x400000 + 0x3A7F)",
+   "expect": "(2, 0, 0, '0x403a7f')"
+  },
+  {
+   "expr": "2**13 == 8 * 1024, 2**22 == 4 * 2**20, 2**36 == 64 * 2**30, 2 + 9 + 9 + 12, 4096 // 8 == 2**9",
+   "expect": "(True, True, True, 32, True)"
+  },
+  {
+   "expr": "2**64 == 16 * 2**60, round(2**64 / 1e18, 1), 4 * 9 + 12, 9 + 12, 9 + 9 + 12",
+   "expect": "(True, 18.4, 48, 21, 30)"
+  },
+  {
+   "expr": "[log2(x) for x in (2**12, 16 * 2**10, 2**20, 16 * 2**20)]",
+   "expect": "[12.0, 14.0, 20.0, 24.0]"
+  },
+  {
+   "expr": "2**(36 - 13) * 8 // 2**20",
+   "expect": "64"
+  },
+  {
+   "expr": "divmod(0x00C0A, 1024), hex(0x00C0A123 & 4095)",
+   "expect": "((3, 10), '0x123')"
+  },
+  {
+   "expr": "[eat(.98, 100, 0, k) for k in (1, 2, 3, 4)]",
+   "expect": "[102.0, 104.0, 106.0, 108.0]"
+  }
+ ],
+ "ghid 15": [
+  {
+   "expr": "[faults(f('7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1', 3)) for f in (fifo, lru, opt, clock)]",
+   "expect": "[15, 12, 9, 14]"
+  },
+  {
+   "expr": "[faults(f('7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1', 3)) for f in (fifo, lru, opt)]",
+   "expect": "[15, 12, 9]"
+  },
+  {
+   "expr": "len(refs('7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1')), len(refs('7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1'))",
+   "expect": "(22, 20)"
+  },
+  {
+   "expr": "[h[1] for h in fifo('7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1', 3) if h[2]]",
+   "expect": "[(7, None, None), (7, 0, None), (7, 0, 1), (2, 0, 1), (2, 3, 1), (2, 3, 0), (4, 3, 0), (4, 2, 0), (4, 2, 3), (0, 2, 3), (0, 1, 3), (0, 1, 2), (7, 1, 2), (7, 0, 2), (7, 0, 1)]"
+  },
+  {
+   "expr": "[h[1] for h in opt('7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1', 3) if h[2]]",
+   "expect": "[(7, None, None), (7, 0, None), (7, 0, 1), (2, 0, 1), (2, 0, 3), (2, 4, 3), (2, 0, 3), (2, 0, 1), (7, 0, 1)]"
+  },
+  {
+   "expr": "[h[1] for h in lru('7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1', 3) if h[2]]",
+   "expect": "[(7, None, None), (7, 0, None), (7, 0, 1), (2, 0, 1), (2, 0, 3), (4, 0, 3), (4, 0, 2), (4, 3, 2), (0, 3, 2), (1, 3, 2), (1, 0, 2), (1, 0, 7)]"
+  },
+  {
+   "expr": "[faults(fifo('1,2,3,4,1,2,5,1,2,3,4,5', n)) for n in range(1, 8)]",
+   "expect": "[12, 12, 9, 10, 5, 5, 5]"
+  },
+  {
+   "expr": "[faults(clock('1,2,3,4,1,2,5,1,2,3,4,5', n)) for n in (3, 4)]",
+   "expect": "[9, 10]"
+  },
+  {
+   "expr": "[[faults(f('1,2,3,4,1,2,5,1,2,3,4,5', n)) for n in (3, 4)] for f in (lru, opt)]",
+   "expect": "[[10, 8], [7, 6]]"
+  },
+  {
+   "expr": "[faults(fifo('7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1', n)) for n in (2, 3, 4, 5)]",
+   "expect": "[15, 15, 10, 9]"
+  },
+  {
+   "expr": "[sorted(fifo('1,2,3,4,1,2,5,1,2,3,4,5', n)[6][1]) for n in (3, 4)]",
+   "expect": "[[1, 2, 5], [2, 3, 4, 5]]"
+  },
+  {
+   "expr": "[faults(f('2 3 2 1 5 2 4 5 3 2 5 2', 3)) for f in (fifo, lru, opt, clock)]",
+   "expect": "[9, 7, 6, 8]"
+  },
+  {
+   "expr": "eat_fault(0.001, 200, 8000000), round(eat_fault(0.001, 200, 8000000) / 200, 3), round(7999800 / 20)",
+   "expect": "(8199.8, 40.999, 399990)"
+  },
+  {
+   "expr": "eat_fault(0.0000025, 200, 8000000)",
+   "expect": "219.9995"
+  },
+  {
+   "expr": "eat_fault(0.0001, 100, 0.7 * 6e6 + 0.3 * 12e6), round((7800000 - 100) / 5)",
+   "expect": "(879.99, 1559980)"
+  },
+  {
+   "expr": "translate(8200, 4096, {0: 4, 2: 6, 5: 9}), translate(4100, 4096, {0: 4, 2: 6, 5: 9}), 4 * 4096 + 100, 7 * 4096 + 4, 7 * 4096 + 104, 9 * 4096",
+   "expect": "(24584, 'page fault', 16484, 28676, 28776, 36864)"
+  },
+  {
+   "lang": "c",
+   "decl": "volatile int x = 1;",
+   "expr": "pid_t p = vfork(); if (p == 0) { x = 2; _exit(0); } waitpid(p, NULL, 0); printf(\"vfork %d\\n\", x);\nfflush(stdout); x = 1; p = fork(); if (p == 0) { x = 2; _exit(0); } waitpid(p, NULL, 0); printf(\"fork %d\\n\", x);",
+   "expect": "vfork 2 fork 1"
+  }
+ ],
+ "ghid 16": [
+  {
+   "expr": "proportional([10, 127], 62), proportional([10, 127], 64)",
+   "expect": "([4, 57], [4, 59])"
+  },
+  {
+   "expr": "round(10 / 137 * 62, 2), round(127 / 137 * 62, 2), round(10 / 137 * 64, 2), round(127 / 137 * 64, 2)",
+   "expect": "(4.53, 57.47, 4.67, 59.33)"
+  },
+  {
+   "expr": "proportional([20, 45, 135], 93), proportional([3, 2, 1], 93)",
+   "expect": "([9, 20, 62], [46, 31, 15])"
+  },
+  {
+   "expr": "faults(lru('1 2 3 1 2 3', 2)), faults(lru('1 11 2 11 3 11 1 11 2 11 3 11', 4))",
+   "expect": "(6, 4)"
+  },
+  {
+   "expr": "[(sum(f for p, _, f in h if p < 10), sum(f for p, _, f in h if p > 10)) for h in [lru('1 11 12 13 2 14 15 16 1 11 12 13 2 14 15 16', 4)]], faults(lru('1 2 1 2', 2)), faults(lru('1 2 3 4 5 6 1 2 3 4 5 6', 2))",
+   "expect": "([(4, 12)], 2, 12)"
+  },
+  {
+   "expr": "[faults(lru([p * 4 + i for _ in range(10) for i in range(4) for p in range(k)], 12)) / (40 * k) for k in (1, 2, 3, 4)]",
+   "expect": "[0.1, 0.1, 0.1, 1.0]"
+  },
+  {
+   "expr": "working_set('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4', 9, 10), working_set('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4', 25, 10)",
+   "expect": "([1, 2, 5, 6, 7], [3, 4])"
+  },
+  {
+   "expr": "working_set('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4', 9, 4), working_set('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4', 25, 4), len(working_set('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4', 13, 10)), working_set('2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4', 10, 10)",
+   "expect": "([1, 5, 7], [3, 4], 7, [1, 5, 6, 7])"
+  },
+  {
+   "expr": "12 + 25 + 18 + 9, 64 - 18, 64 - 25",
+   "expect": "(64, 46, 39)"
+  },
+  {
+   "expr": "[round(100 * faults(lru('7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1', n)) / 22, 1) for n in range(3, 8)]",
+   "expect": "[54.5, 36.4, 31.8, 27.3, 27.3]"
+  },
+  {
+   "expr": "buddy(256, 21), buddy(256, 33)[-1], buddy(256, 32)[-1]",
+   "expect": "([256, 128, 64, 32], 64, 32)"
+  },
+  {
+   "expr": "128 ^ 64, 64 ^ 64, 0 ^ 64",
+   "expect": "(192, 0, 64)"
+  },
+  {
+   "expr": "divmod(12288, 1740)",
+   "expect": "(7, 108)"
+  },
+  {
+   "expr": "2**12, 2**22, 2**32 // 4096, 2**32 // 2**22",
+   "expect": "(4096, 4194304, 1048576, 1024)"
+  },
+  {
+   "expr": "internal(100000, 4096), internal(100000, 65536), internal(100000, 2**22)",
+   "expect": "(2400, 31072, 4094304)"
+  },
+  {
+   "expr": "64 * 4, 64 * 2048 // 1024, 1024 // 4",
+   "expect": "(256, 128, 256)"
+  },
+  {
+   "expr": "[faults(lru([i for j in range(128) for i in range(128)], n)) for n in (1, 127, 128)], faults(lru([i for i in range(128) for j in range(128)], 1))",
+   "expect": "([16384, 16384, 128], 128)"
+  },
+  {
+   "expr": "[faults(lru(s, 2)) for s in ([(i * 8 + j) // 16 for j in range(8) for i in range(8)], [(i * 8 + j) // 16 for i in range(8) for j in range(8)])]",
+   "expect": "[32, 4]"
+  },
+  {
+   "expr": "[round(8192 - 8092 * f / 1024) for f in (800, 512, 400, 200)]",
+   "expect": "[1870, 4146, 5031, 6612]"
+  }
+ ]
+}

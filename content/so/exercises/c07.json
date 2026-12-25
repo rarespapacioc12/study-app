@@ -1,0 +1,811 @@
+[
+ {
+  "id": "so-curs-decizii",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Când intervine planificatorul?",
+  "source": {
+   "source": "C5",
+   "page": 6
+  },
+  "statement": "Pentru fiecare situație, spune ce tranziție de stare are loc, dacă planificatorul **trebuie** sau doar **poate** să aleagă alt proces și dacă situația există la un planificator nonpreemptiv.\n1. Procesul apelează `read` și așteaptă discul.\n2. Expiră cuanta procesului.\n3. Se termină operația I/O a altui proces, care are prioritate mai mare.\n4. Procesul apelează `exit`.",
+  "concepts": [
+   "07",
+   "03"
+  ],
+  "hints": [
+   "Cele patru cazuri de pe slide sunt: running → waiting, running → ready, waiting → ready, terminare.",
+   "Întreabă-te dacă procesul care rula mai poate continua."
+  ],
+  "approach": "Asociezi fiecare eveniment cu una dintre cele patru tranziții, apoi verifici dacă procesul curent mai poate folosi CPU-ul.",
+  "steps": [
+   {
+    "text": "1: running → waiting. Alegerea este obligatorie.",
+    "why": "Procesul curent nu mai poate rula până nu vin datele."
+   },
+   {
+    "text": "2: running → ready. Planificatorul poate alege; există doar la preemptiv.",
+    "why": "Procesul ar putea continua, dar sistemul îi ia CPU-ul."
+   },
+   {
+    "text": "3: waiting → ready (pentru celălalt proces). Planificatorul poate alege; doar la preemptiv duce la o schimbare imediată.",
+    "why": "Procesul curent poate continua. La nonpreemptiv, cel trezit intră doar în coadă."
+   },
+   {
+    "text": "4: terminare. Alegerea este obligatorie.",
+    "why": "Nu mai există proces curent."
+   }
+  ],
+  "result": "Cazurile 1 și 4: obligatoriu, la orice planificator. Cazurile 2 și 3: există o alegere, iar un planificator care o folosește este preemptiv.",
+  "check": "Regula scurtă: „nonpreemptiv” înseamnă că doar 1 și 4 declanșează planificarea.",
+  "status": "neverificat",
+  "reason": "Întrebare de concept; nu se verifică prin rulare."
+ },
+ {
+  "id": "so-curs-fcfs",
+  "group": "curs",
+  "chapter": "07",
+  "title": "FCFS pe hârtie, cu CPU liber",
+  "source": {
+   "source": "C5",
+   "page": 12
+  },
+  "statement": "Planifică FCFS procesele de mai jos. Desenează diagrama Gantt și calculează așteptarea, turnaround-ul și răspunsul fiecăruia, plus mediile.\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 7 |\n| P2 | 2 | 4 |\n| P3 | 3 | 1 |\n| P4 | 15 | 3 |\n\nConvenții: la egalitate câștigă primul sosit, apoi ordinea din tabel; schimbarea de context durează 0.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ordinea este cea a sosirii. Atenție la momentul 12.",
+   "Turnaround = final − sosire; așteptare = turnaround − durată."
+  ],
+  "approach": "Pui procesele unul după altul, în ordinea sosirii. Dacă nimeni nu a sosit încă, CPU-ul stă liber.",
+  "steps": [
+   {
+    "text": "P1 rulează 0–7, P2 7–11, P3 11–12.",
+    "why": "FCFS este nonpreemptiv: fiecare își termină burst-ul."
+   },
+   {
+    "text": "Între 12 și 15 CPU-ul este liber, apoi P4 rulează 15–18.",
+    "why": "P4 sosește abia la 15; coada este goală."
+   },
+   {
+    "text": "Calculezi turnaround = final − sosire: 7, 9, 9, 3.",
+    "why": "Turnaround-ul include și așteptarea, și execuția."
+   },
+   {
+    "text": "Scazi durata: 0, 5, 8, 0.",
+    "why": "Procesele nu fac I/O, deci restul timpului este așteptare în ready queue."
+   },
+   {
+    "text": "Răspunsul este egal cu așteptarea.",
+    "why": "Fără întreruperi, toată așteptarea este înainte de prima rulare."
+   }
+  ],
+  "code": {
+   "file": "curs-fcfssjf.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP1:0-7 P2:7-11 P3:11-12 -:12-15 P4:15-18\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 0 | 7 | 0 |\n| P2 | 5 | 9 | 5 |\n| P3 | 8 | 9 | 8 |\n| P4 | 0 | 3 | 0 |\n| **media** | 3,25 | 7 | 3,25 |",
+  "check": "Rulează `./prog fcfs` cu liniile `P1 0 7`, `P2 2 4`, `P3 3 1`, `P4 15 3`. Greșeala tipică este să uiți golul 12–15 sau să nu scazi sosirea.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-convoi",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Convoy effect în cifre",
+  "source": {
+   "source": "C5",
+   "page": 13
+  },
+  "statement": "Un proces CPU-bound, C (sosire 0, durată 20), și patru procese I/O-bound, A1…A4 (sosire 1, durată 1 fiecare).\n1. Calculează așteptarea medie cu FCFS.\n2. Calculeaz-o cu SRTF și cu RR, cuanta 2.\n3. Explică ce se întâmplă cu CPU-ul și cu discul când ciclul se repetă sub FCFS.\n\nConvenții: la egalitate câștigă primul sosit, apoi ordinea din tabel; schimbarea de context durează 0.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "La FCFS, cele patru procese scurte așteaptă toate după C.",
+   "La punctul 3, gândește-te ce fac procesele I/O-bound cât timp rulează C și ce face CPU-ul cât timp toate sunt la I/O."
+  ],
+  "approach": "Compari aceeași încărcare cu trei algoritmi, apoi urmărești un ciclu CPU–I/O complet.",
+  "steps": [
+   {
+    "text": "FCFS: C 0–20, apoi A1…A4 la 20, 21, 22, 23. Așteptări 0, 19, 20, 21, 22; media 82/5 = 16,4.",
+    "why": "Fiecare proces scurt stă după cel lung."
+   },
+   {
+    "text": "SRTF: C rulează 0–1, A1…A4 1–5, apoi C 5–24. Așteptări 4, 0, 1, 2, 3; media 10/5 = 2.",
+    "why": "La momentul 1, C mai are 19, iar celelalte câte 1."
+   },
+   {
+    "text": "RR cu q = 2: C 0–2, A1…A4 2–6, C 6–24. Așteptări 4, 1, 2, 3, 4; media 14/5 = 2,8.",
+    "why": "C pierde CPU-ul la expirarea cuantei."
+   },
+   {
+    "text": "În buclă, sub FCFS: cât rulează C, procesele I/O-bound stau în ready queue, iar discul este liber. Când C trece la I/O, celelalte rulează repede și ajung după el la coada discului, iar CPU-ul stă liber.",
+    "why": "Procesele se deplasează în grup, în spatele celui lent. Scade utilizarea ambelor resurse."
+   }
+  ],
+  "code": {
+   "file": "curs-fcfssjf.c",
+   "region": "solutie"
+  },
+  "result": "FCFS 16,4; SRTF 2; RR(2) 2,8. Convoiul crește așteptarea și lasă pe rând CPU-ul și discul nefolosite.",
+  "check": "Suma duratelor este 24 în toate cazurile: diagramele trebuie să se termine la 24.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-sjf",
+  "group": "curs",
+  "chapter": "07",
+  "title": "SJF pe hârtie, cu sosiri diferite",
+  "source": {
+   "source": "C5",
+   "page": 15
+  },
+  "statement": "Planifică SJF **nonpreemptiv**:\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 7 |\n| P2 | 2 | 4 |\n| P3 | 4 | 1 |\n| P4 | 5 | 4 |\n\nDesenează diagrama Gantt și calculează metricile. Convenții: la egalitate câștigă primul sosit, apoi ordinea din tabel; schimbarea de context durează 0.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "La momentul 0 a sosit un singur proces.",
+   "Alegi din nou abia la momentul 7. Cine este în coadă atunci?"
+  ],
+  "approach": "La fiecare eliberare a CPU-ului alegi, dintre procesele deja sosite, pe cel mai scurt.",
+  "steps": [
+   {
+    "text": "P1 rulează 0–7.",
+    "why": "La 0 este singurul sosit, iar SJF nu întrerupe."
+   },
+   {
+    "text": "La 7 sunt în coadă P2 (4), P3 (1), P4 (4). Alegi P3: 7–8.",
+    "why": "Este cel mai scurt."
+   },
+   {
+    "text": "P2 și P4 au aceeași durată. Rulează P2 8–12, apoi P4 12–16.",
+    "why": "La egalitate intră primul sosit."
+   },
+   {
+    "text": "Turnaround: 7, 10, 4, 11. Așteptare: 0, 6, 3, 7.",
+    "why": "Final − sosire, apoi minus durata."
+   }
+  ],
+  "code": {
+   "file": "curs-fcfssjf.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP1:0-7 P3:7-8 P2:8-12 P4:12-16\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 0 | 7 | 0 |\n| P2 | 6 | 10 | 6 |\n| P3 | 3 | 4 | 3 |\n| P4 | 7 | 11 | 7 |\n| **media** | 4 | 8 | 4 |",
+  "check": "Dacă ai pus P3 primul, ai folosit un proces care nu sosise încă. Confirmă cu `./prog sjf`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-media",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Media exponențială: predicția burst-ului următor",
+  "source": {
+   "source": "C5",
+   "page": 16
+  },
+  "statement": "1. De unde știe sistemul durata următorului CPU burst („How do we determine the length of the next CPU burst?”)?\n2. Un proces are $\\tau_0 = 12$ și burst-urile măsurate 8, 12, 4, 4. Calculează $\\tau_1, \\dots, \\tau_4$ pentru $\\alpha = 1/2$.\n3. Ce iese pentru $\\alpha = 0$ și pentru $\\alpha = 1$?\n4. Ce pondere are $t_0$ în $\\tau_4$ dacă $\\alpha = 1/2$?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "$\\tau_{n+1} = \\alpha t_n + (1 - \\alpha)\\tau_n$.",
+   "Cu $\\alpha = 1/2$, predicția nouă este media dintre burst-ul măsurat și predicția veche.",
+   "La punctul 4, dezvoltă formula: fiecare pas mai vechi primește încă un factor $1 - \\alpha$."
+  ],
+  "approach": "Aplici recurența pas cu pas; ponderile ies din dezvoltarea ei.",
+  "steps": [
+   {
+    "text": "Durata nu poate fi știută, doar cerută utilizatorului sau estimată din burst-urile trecute.",
+    "why": "Se presupune că următorul burst seamănă cu cele dinainte."
+   },
+   {
+    "text": "$\\tau_1 = (8 + 12)/2 = 10$; $\\tau_2 = (12 + 10)/2 = 11$; $\\tau_3 = (4 + 11)/2 = 7{,}5$; $\\tau_4 = (4 + 7{,}5)/2 = 5{,}75$.",
+    "why": "Folosești mereu predicția precedentă, nu $\\tau_0$."
+   },
+   {
+    "text": "$\\alpha = 0$: rămâne 12, 12, 12, 12. $\\alpha = 1$: 8, 12, 4, 4.",
+    "why": "La 0 istoria recentă nu contează; la 1 contează doar ultimul burst."
+   },
+   {
+    "text": "Ponderea lui $t_0$ este $\\alpha(1-\\alpha)^3 = 1/16$.",
+    "why": "$t_3$ are ponderea $\\alpha$, iar fiecare pas înapoi înmulțește cu $1-\\alpha$."
+   }
+  ],
+  "code": {
+   "file": "curs-media.c",
+   "region": "solutie"
+  },
+  "result": "$\\tau_1 \\dots \\tau_4$ = 10; 11; 7,5; 5,75.",
+  "check": "Ponderile trebuie să dea 1: 1/2 + 1/4 + 1/8 + 1/16 + 1/16 (pentru $\\tau_0$) = 1. Rulează `./prog 0.5 12 8 12 4 4`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-srtf",
+  "group": "curs",
+  "chapter": "07",
+  "title": "SRTF pe hârtie",
+  "source": {
+   "source": "C5",
+   "page": 20
+  },
+  "statement": "Planifică SRTF (SJF preemptiv):\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 6 |\n| P2 | 1 | 3 |\n| P3 | 2 | 5 |\n| P4 | 4 | 1 |\n\nDesenează diagrama Gantt și calculează metricile. La egalitate continuă procesul curent.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Reiei decizia la fiecare sosire: 1, 2, 4.",
+   "Compari timpul **rămas**, nu durata inițială."
+  ],
+  "approach": "La fiecare sosire sau terminare compari timpii rămași ai proceselor sosite.",
+  "steps": [
+   {
+    "text": "La 1: P1 mai are 5, P2 are 3. P2 întrerupe.",
+    "why": "3 < 5."
+   },
+   {
+    "text": "La 2: P2 mai are 2, P3 are 5. Continuă P2 până la 4.",
+    "why": "P2 are cel mai puțin rămas."
+   },
+   {
+    "text": "La 4: P2 s-a terminat, sosește P4 cu 1. P4 rulează 4–5.",
+    "why": "1 < 5."
+   },
+   {
+    "text": "La 5: P1 și P3 au ambele 5. Rulează P1 5–10, apoi P3 10–15.",
+    "why": "La egalitate intră primul sosit."
+   },
+   {
+    "text": "Turnaround: 10, 3, 13, 1. Așteptare: 4, 0, 8, 0.",
+    "why": "Final − sosire, apoi minus durata inițială."
+   },
+   {
+    "text": "Răspuns: 0, 0, 8, 0.",
+    "why": "P1 a pornit la 0, deși apoi a mai așteptat 4."
+   }
+  ],
+  "code": {
+   "file": "curs-srtf.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP1:0-1 P2:1-4 P4:4-5 P1:5-10 P3:10-15\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 4 | 10 | 0 |\n| P2 | 0 | 3 | 0 |\n| P3 | 8 | 13 | 8 |\n| P4 | 0 | 1 | 0 |\n| **media** | 3 | 6,75 | 2 |",
+  "check": "Așteptarea lui P1 este golul dintre 1 și 5. Cu SJF nonpreemptiv media ar fi 4, deci SRTF trebuie să dea cel mult atât.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-optim",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Este SRTF mai „optim” decât SJF?",
+  "source": {
+   "source": "C5",
+   "page": 19
+  },
+  "statement": "Slide-ul întreabă: „Is SRT more «optimal» than SJN in terms of the minimum average waiting time for a given set of processes?”\n1. Răspunde pentru cazul în care toate procesele sosesc la 0.\n2. Răspunde pentru sosiri diferite, folosind datele de pe slide-ul 20: P1 (0, 8), P2 (1, 4), P3 (2, 9), P4 (3, 5), scrise (sosire, durată).",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Dacă toate au sosit deja, când ar mai putea SRTF să întrerupă un proces?",
+   "La punctul 2, calculează ambele diagrame."
+  ],
+  "approach": "Verifici când pot să difere cele două planificări, apoi dai un exemplu numeric în care diferă.",
+  "steps": [
+   {
+    "text": "Cu toate sosirile la 0, SRTF alege cel mai scurt proces, iar timpul lui rămas doar scade. Nu apare niciun motiv de întrerupere, deci cele două planificări coincid.",
+    "why": "SRTF schimbă procesul doar când sosește unul mai scurt."
+   },
+   {
+    "text": "SJF pe datele din curs: P1 0–8, P2 8–12, P4 12–17, P3 17–26. Așteptări 0, 7, 15, 9; media 31/4 = 7,75.",
+    "why": "P2 așteaptă după P1, deși este mult mai scurt."
+   },
+   {
+    "text": "SRTF: P1 0–1, P2 1–5, P4 5–10, P1 10–17, P3 17–26. Media 26/4 = 6,5.",
+    "why": "P2 îl întrerupe pe P1 la momentul 1."
+   },
+   {
+    "text": "În general, SRTF dă media minimă dintre toate planificările, inclusiv cele cu întrerupere. SJF este optim doar când toate procesele sunt disponibile de la început.",
+    "why": "Un algoritm nonpreemptiv nu poate reacționa la sosirea unui proces scurt."
+   }
+  ],
+  "code": {
+   "file": "curs-srtf.c",
+   "region": "solutie"
+  },
+  "result": "La sosiri simultane: același rezultat. La sosiri diferite: da, SRTF poate fi strict mai bun (6,5 față de 7,75) și nu este niciodată mai slab. Costul: mai multe schimbări de context.",
+  "check": "Testul programului compară cele două medii pe 100 de seturi aleatoare: SRTF nu depășește niciodată SJF, iar la sosiri simultane sunt egale.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-rr",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Round-Robin pe hârtie, cu sosire la expirarea cuantei",
+  "source": {
+   "source": "C5",
+   "page": 22
+  },
+  "statement": "Planifică RR cu $q = 2$:\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 5 |\n| P2 | 1 | 4 |\n| P3 | 3 | 2 |\n| P4 | 4 | 1 |\n\nConvenție: un proces sosit exact când expiră cuanta intră în coadă **înaintea** celui întrerupt. Desenează diagrama Gantt, scrie coada la fiecare moment și calculează metricile.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ține un tabel cu momentul, cine rulează și coada.",
+   "La momentul 4 se întâmplă două lucruri: sosește P4 și expiră cuanta lui P2."
+  ],
+  "approach": "Simulezi coada: scoți primul proces, îl rulezi cel mult $q$, adaugi noii sosiți, apoi îl pui înapoi pe cel întrerupt.",
+  "steps": [
+   {
+    "text": "0–2: P1. La 2 coada este P2, P1.",
+    "why": "P2 a sosit la 1, înaintea expirării."
+   },
+   {
+    "text": "2–4: P2. La 4 coada este P1, P3, P4, P2.",
+    "why": "P3 a sosit la 3. P4 sosește exact la 4 și intră, prin convenție, înaintea lui P2."
+   },
+   {
+    "text": "4–6: P1 (mai are 1). 6–8: P3, terminat. 8–9: P4, terminat.",
+    "why": "P4 are nevoie de o singură unitate, deci eliberează CPU-ul înainte de sfârșitul cuantei."
+   },
+   {
+    "text": "9–11: P2, terminat. 11–12: P1, terminat.",
+    "why": "Coada era P2, P1."
+   },
+   {
+    "text": "Turnaround: 12, 10, 5, 5. Așteptare: 7, 6, 3, 4. Răspuns: 0, 1, 3, 4.",
+    "why": "Răspuns = prima rulare − sosire."
+   }
+  ],
+  "code": {
+   "file": "curs-rr.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP1:0-2 P2:2-4 P1:4-6 P3:6-8 P4:8-9 P2:9-11 P1:11-12\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 7 | 12 | 0 |\n| P2 | 6 | 10 | 1 |\n| P3 | 3 | 5 | 3 |\n| P4 | 4 | 5 | 4 |\n| **media** | 5 | 8 | 2 |",
+  "check": "Cu convenția inversă, P2 ar rula înaintea lui P4 și ai obține altă diagramă. La examen scrie convenția folosită.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-schimbari",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Cuanta față de schimbarea de context",
+  "source": {
+   "source": "C5",
+   "page": 23
+  },
+  "statement": "1. Un proces are nevoie de 10 unități de CPU. Câte schimbări de context apar pentru $q = 12$, $q = 6$ și $q = 1$?\n2. O schimbare de context durează 10 µs. Ce procent din timp se pierde dacă fiecare proces își consumă toată cuanta, pentru $q = 10$ ms și pentru $q = 100$ µs?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Numără de câte ori expiră cuanta înainte ca procesul să se termine.",
+   "La punctul 2, un ciclu durează $q + s$, din care $s$ este pierdut."
+  ],
+  "approach": "Numeri feliile, apoi raportezi timpul pierdut la durata unui ciclu.",
+  "steps": [
+   {
+    "text": "Numărul de felii este $\\lceil 10/q \\rceil$: 1, 2, 10. Schimbările sunt cu una mai puține: 0, 1, 9.",
+    "why": "La ultima felie procesul se termină, nu este întrerupt."
+   },
+   {
+    "text": "$q = 10$ ms: $10 / (10000 + 10) \\approx 0{,}1\\%$.",
+    "why": "Totul în microsecunde."
+   },
+   {
+    "text": "$q = 100$ µs: $10 / (100 + 10) \\approx 9{,}1\\%$.",
+    "why": "Cuanta este doar de 10 ori mai mare decât schimbarea de context."
+   }
+  ],
+  "code": {
+   "file": "curs-cuanta.c",
+   "region": "solutie"
+  },
+  "result": "0, 1 și 9 schimbări. Pierdere de aproximativ 0,1% și 9,1%.",
+  "check": "Rulează `./prog 10`: liniile q=1 și q=6 dau 9 și 1; de la q=10 în sus sunt 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cuanta",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Turnaround mediu în funcție de cuantă",
+  "source": {
+   "source": "C5",
+   "page": 24
+  },
+  "statement": "Procesele P1…P4 sosesc la 0, în această ordine, cu duratele 6, 3, 1, 7.\n1. Calculează turnaround-ul mediu cu RR pentru $q = 1, \\dots, 7$ și refă graficul din curs.\n2. Scade mereu turnaround-ul când crește cuanta?\n3. Ce cuantă recomandă regula celor 80%?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Pentru fiecare q îți trebuie doar momentele de terminare, fiindcă sosirile sunt 0.",
+   "De la $q = 7$ în sus nimic nu se mai schimbă. De ce?"
+  ],
+  "approach": "Simulezi RR pentru fiecare cuantă și faci media momentelor de terminare.",
+  "steps": [
+   {
+    "text": "$q = 1$: terminări 15, 9, 3, 17; media 44/4 = 11.",
+    "why": "P3 se termină la prima tură, P2 la a treia."
+   },
+   {
+    "text": "$q = 2$: 14, 10, 5, 17; media 11,5. $q = 3$: 13, 6, 7, 17; media 10,75.",
+    "why": "La $q = 3$, P2 se termină dintr-o singură felie."
+   },
+   {
+    "text": "$q = 4$: 14, 7, 8, 17; media 11,5. $q = 5$: 15, 8, 9, 17; media 12,25.",
+    "why": "P1 mai are nevoie de o a doua felie, dar îi întârzie pe ceilalți mai mult."
+   },
+   {
+    "text": "$q = 6$ și $q = 7$: 6, 9, 10, 17; media 10,5.",
+    "why": "Fiecare se termină dintr-o felie sau rulează ultimul: este FCFS."
+   },
+   {
+    "text": "Pentru 80%: burst-urile cel mult egale cu 6 sunt 3 din 4 (75%), iar cu 7 toate. Alegi $q$ în jur de 7.",
+    "why": "Cuanta trebuie să acopere majoritatea burst-urilor, fără să fie uriașă."
+   }
+  ],
+  "code": {
+   "file": "curs-cuanta.c",
+   "region": "solutie"
+  },
+  "result": "| q | 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n|---|---|---|---|---|---|---|---|\n| turnaround mediu | 11 | 11,5 | 10,75 | 11,5 | 12,25 | 10,5 | 10,5 |\n\nNu scade monoton: crește de la 3 la 5. Turnaround-ul este mai bun când cele mai multe procese își termină burst-ul într-o singură cuantă.",
+  "check": "P4 se termină la 17 pentru orice cuantă: este ultimul. Rulează `./prog 6 3 1 7`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-prioritate",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Prioritate cu și fără întrerupere",
+  "source": {
+   "source": "C5",
+   "page": 26
+  },
+  "statement": "Număr mai mic = prioritate mai mare.\n\n| Proces | Sosire | Durată | Prioritate |\n|---|---|---|---|\n| P1 | 0 | 8 | 3 |\n| P2 | 2 | 3 | 1 |\n| P3 | 3 | 4 | 2 |\n| P4 | 4 | 2 | 4 |\n\n1. Planifică nonpreemptiv. 2. Planifică preemptiv. 3. Ce proces este amenințat de starvation și cum îl ajută aging?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Nonpreemptiv: a doua alegere are loc la 8.",
+   "Preemptiv: verifică la fiecare sosire dacă noul proces are număr mai mic decât cel curent."
+  ],
+  "approach": "Alegi mereu cel mai mic număr dintre procesele sosite; diferă doar momentele în care ai voie să alegi.",
+  "steps": [
+   {
+    "text": "Nonpreemptiv: P1 0–8, apoi după prioritate P2 8–11, P3 11–15, P4 15–17.",
+    "why": "La 0 doar P1 este sosit și nu poate fi întrerupt."
+   },
+   {
+    "text": "Preemptiv: la 2, P2 îl întrerupe pe P1 și rulează 2–5.",
+    "why": "1 < 3."
+   },
+   {
+    "text": "La 5 rulează P3 (prioritate 2) până la 9, apoi P1 9–15, apoi P4 15–17.",
+    "why": "P3 a sosit la 3, dar 2 > 1, deci nu l-a întrerupt pe P2."
+   },
+   {
+    "text": "P4 rămâne ultimul. Dacă ar sosi mereu procese cu prioritate 1–3, nu ar rula niciodată.",
+    "why": "Aging îi scade periodic numărul (îi crește prioritatea) până când ajunge să ruleze."
+   }
+  ],
+  "code": {
+   "file": "curs-prioritate.c",
+   "region": "solutie"
+  },
+  "result": "Nonpreemptiv:\n\n```gantt\nP1:0-8 P2:8-11 P3:11-15 P4:15-17\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 0 | 8 | 0 |\n| P2 | 6 | 9 | 6 |\n| P3 | 8 | 12 | 8 |\n| P4 | 11 | 13 | 11 |\n| **media** | 6,25 | 10,5 | 6,25 |\n\nPreemptiv:\n\n```gantt\nP1:0-2 P2:2-5 P3:5-9 P1:9-15 P4:15-17\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 7 | 15 | 0 |\n| P2 | 0 | 3 | 0 |\n| P3 | 2 | 6 | 2 |\n| P4 | 11 | 13 | 11 |\n| **media** | 5 | 9,25 | 3,25 |",
+  "check": "Procesul cu prioritatea 1 trebuie să aibă așteptare 0 la varianta preemptivă. Rulează `./prog fara` și `./prog cu`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-priorr",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Prioritate combinată cu Round-Robin",
+  "source": {
+   "source": "C5",
+   "page": 27
+  },
+  "statement": "Toate procesele sosesc la 0, în ordinea din tabel. Cele cu aceeași prioritate rulează RR cu $q = 2$. Număr mai mic = prioritate mai mare.\n\n| Proces | Durată | Prioritate |\n|---|---|---|\n| P1 | 5 | 2 |\n| P2 | 3 | 1 |\n| P3 | 4 | 2 |\n| P4 | 6 | 1 |\n| P5 | 2 | 3 |\n\nDesenează diagrama Gantt și calculează metricile.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Împarte procesele pe niveluri: {P2, P4}, {P1, P3}, {P5}.",
+   "Un nivel începe abia după ce s-au terminat toate procesele de deasupra."
+  ],
+  "approach": "Rulezi RR separat pe fiecare nivel, de la prioritatea cea mai mare la cea mai mică.",
+  "steps": [
+   {
+    "text": "Nivelul 1: P2 0–2, P4 2–4, P2 4–5, P4 5–9.",
+    "why": "După ce P2 se termină, P4 este singur și rulează cuantă după cuantă."
+   },
+   {
+    "text": "Nivelul 2: P1 9–11, P3 11–13, P1 13–15, P3 15–17, P1 17–18.",
+    "why": "P1 mai are o unitate după două cuante."
+   },
+   {
+    "text": "Nivelul 3: P5 18–20.",
+    "why": "Este cea mai mică prioritate."
+   },
+   {
+    "text": "Turnaround = momentul terminării: 18, 5, 17, 9, 20.",
+    "why": "Toate sosirile sunt 0."
+   }
+  ],
+  "code": {
+   "file": "curs-priorr.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP2:0-2 P4:2-4 P2:4-5 P4:5-9 P1:9-11 P3:11-13 P1:13-15 P3:15-17 P1:17-18 P5:18-20\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 13 | 18 | 9 |\n| P2 | 2 | 5 | 0 |\n| P3 | 13 | 17 | 11 |\n| P4 | 3 | 9 | 2 |\n| P5 | 18 | 20 | 18 |\n| **media** | 9,8 | 13,8 | 8 |",
+  "check": "Suma duratelor este 20, deci diagrama se termină la 20, fără goluri.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cozi",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Coadă multinivel sau cu feedback?",
+  "source": {
+   "source": "C5",
+   "page": 28
+  },
+  "statement": "1. Ce parametri definesc o coadă multinivel (multilevel queue)? Dar una cu feedback?\n2. Un server are cozi fixe: real-time, sistem, interactive, batch, cu prioritate strictă între ele. Ce poate păți un proces batch?\n3. Un proces pornește ca interactiv, apoi începe un calcul de o oră. Ce face fiecare dintre cele două scheme?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Compară listele de pe slide-urile 28 și 31.",
+   "La punctul 3, întreabă-te dacă procesul își poate schimba coada."
+  ],
+  "approach": "Compari cele două definiții: singura diferență esențială este mutarea între cozi.",
+  "steps": [
+   {
+    "text": "Multinivel: numărul de cozi, algoritmul fiecăreia, metoda de alegere a cozii la intrare, planificarea între cozi.",
+    "why": "Procesul rămâne în coada aleasă."
+   },
+   {
+    "text": "Cu feedback: în plus, metodele de promovare și de retrogradare.",
+    "why": "Un proces se poate muta între cozi."
+   },
+   {
+    "text": "Procesul batch poate suferi starvation: rulează doar când toate cozile de deasupra sunt goale.",
+    "why": "Prioritatea dintre cozi este strictă."
+   },
+   {
+    "text": "În schema fixă, calculul rămâne în coada interactivă și îi încetinește pe ceilalți. În cea cu feedback își consumă cuantele și coboară.",
+    "why": "Feedback-ul clasifică procesul după comportamentul observat, nu după eticheta de la pornire."
+   }
+  ],
+  "result": "Diferența: mutarea între cozi. Ea separă automat procesele scurte de cele lungi și permite aging (promovarea celor care așteaptă prea mult).",
+  "check": "Verifică dacă ai menționat atât promovarea, cât și retrogradarea.",
+  "status": "neverificat",
+  "reason": "Întrebare de concept; nu se verifică prin rulare."
+ },
+ {
+  "id": "so-curs-mlfq",
+  "group": "curs",
+  "chapter": "07",
+  "title": "MLFQ pe hârtie: Q0 = 8, Q1 = 16, Q2 = FCFS",
+  "source": {
+   "source": "C5",
+   "page": 32
+  },
+  "statement": "Folosește cele trei cozi din curs.\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 40 |\n| P2 | 0 | 5 |\n| P3 | 12 | 20 |\n| P4 | 30 | 8 |\n\nConvenții: procesele noi intră în Q0; o sosire întrerupe un proces din Q1 sau Q2, dar nu unul din Q0; cel întrerupt rămâne în fața cozii lui, cu restul de cuantă; cine își consumă cuanta fără să termine coboară la coada următorului nivel, la sfârșit.\n\nDesenează diagrama Gantt și spune în ce coadă este fiecare segment.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Notează pentru P1 cât a consumat din cuanta de 16 când este întrerupt.",
+   "P4 are exact 8 unități: coboară sau se termină?"
+  ],
+  "approach": "Simulezi nivelurile: alegi mereu prima coadă nevidă și urmărești cât s-a consumat din cuanta curentă.",
+  "steps": [
+   {
+    "text": "0–8: P1 în Q0, consumă cuanta, coboară în Q1. 8–13: P2 în Q0, terminat.",
+    "why": "P2 are doar 5 unități."
+   },
+   {
+    "text": "13–21: P3 în Q0, apoi coboară în Q1, după P1.",
+    "why": "P3 a sosit la 12, când rula P2 din Q0, deci nu a întrerupt."
+   },
+   {
+    "text": "21–30: P1 în Q1, 9 din cele 16 unități. La 30 sosește P4 și îl întrerupe.",
+    "why": "Q0 are prioritate față de Q1."
+   },
+   {
+    "text": "30–38: P4 în Q0, terminat exact la sfârșitul cuantei.",
+    "why": "Nu mai are ce să coboare."
+   },
+   {
+    "text": "38–45: P1 își consumă restul de 7 din cuantă și coboară în Q2.",
+    "why": "A rămas în fața lui Q1. A rulat în total 24, mai are 16."
+   },
+   {
+    "text": "45–57: P3 în Q1, terminat (12 < 16). 57–73: P1 în Q2, FCFS.",
+    "why": "Q2 rulează doar când Q0 și Q1 sunt goale."
+   }
+  ],
+  "code": {
+   "file": "curs-mlfq.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP1:0-8 P2:8-13 P3:13-21 P1:21-30 P4:30-38 P1:38-45 P3:45-57 P1:57-73\n```\n\n| Proces | Așteptare | Turnaround | Răspuns |\n|---|---|---|---|\n| P1 | 33 | 73 | 0 |\n| P2 | 8 | 13 | 8 |\n| P3 | 25 | 45 | 1 |\n| P4 | 0 | 8 | 0 |\n| **media** | 16,5 | 34,75 | 2,25 |",
+  "check": "P1: 8 în Q0 + 16 în Q1 + 16 în Q2 = 40. Procesele scurte (P2, P4) termină repede, cel lung ajunge în Q2.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-scope",
+  "group": "curs",
+  "chapter": "07",
+  "title": "PCS sau SCS: programul din curs",
+  "source": {
+   "source": "C5",
+   "page": 35
+  },
+  "statement": "Corectează și rulează programul de pe slide-urile 35–36: afișează domeniul de competiție (contention scope) implicit, încearcă să ceară `PTHREAD_SCOPE_PROCESS`, apoi `PTHREAD_SCOPE_SYSTEM`, creează 5 fire și le așteaptă. Tratează erorile. Ce afișează pe Linux și de ce?",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Programul din slide are o greșeală de tipar într-un nume și folosește `runner` înainte să fie declarat.",
+   "Funcțiile pthread nu setează `errno`: întorc direct codul de eroare."
+  ],
+  "approach": "Inițializezi atributele, citești domeniul, încerci ambele valori, creezi firele cu atributul acceptat.",
+  "steps": [
+   {
+    "text": "Scrii `tid[NUM_THREADS]` și definești `runner` înainte de `main`.",
+    "why": "`NUM THREADS` cu spațiu nu compilează, iar un nume nedeclarat nu poate fi folosit."
+   },
+   {
+    "text": "`pthread_attr_getscope` dă valoarea implicită.",
+    "why": "Pe Linux este `PTHREAD_SCOPE_SYSTEM`: fiecare fir concurează cu toate firele din sistem."
+   },
+   {
+    "text": "`pthread_attr_setscope(&attr, PTHREAD_SCOPE_PROCESS)` întoarce `ENOTSUP`.",
+    "why": "Linux folosește modelul one-to-one; nu există un planificator în bibliotecă pentru fire în spațiul utilizator."
+   },
+   {
+    "text": "Creezi firele, le aștepți cu `pthread_join`, distrugi atributele.",
+    "why": "Altfel `main` s-ar termina înaintea firelor."
+   }
+  ],
+  "code": {
+   "file": "curs-scope.c",
+   "region": "solutie"
+  },
+  "result": "```text\nimplicit: PTHREAD_SCOPE_SYSTEM\nPTHREAD_SCOPE_PROCESS: Operation not supported\nPTHREAD_SCOPE_SYSTEM: acceptat\n5 fire terminate\n```",
+  "check": "Compilează cu `-pthread`. Dacă ai folosit `perror` după o funcție pthread, mesajul poate fi greșit; folosește `strerror(cod)`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-simfcfs",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Program: simulator FCFS și SJF",
+  "source": {
+   "source": "C5",
+   "page": 12
+  },
+  "statement": "Scrie un program C care primește ca argument `fcfs` sau `sjf` și simulează planificarea nonpreemptivă. Intrarea are câte o linie `nume sosire durata`. Ieșirea: diagrama Gantt pe un rând (`Gantt: P1:0-24 P2:24-27`, `-` pentru CPU liber), apoi pentru fiecare proces așteptarea, turnaround-ul și răspunsul, apoi mediile. La egalitate câștigă primul sosit, apoi ordinea din intrare. Tratează argumentul lipsă și liniile greșite.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Cei doi algoritmi diferă doar prin criteriul de alegere.",
+   "Ce faci dacă la momentul curent nu a sosit niciun proces?"
+  ],
+  "approach": "O buclă cu un ceas: alegi un proces sosit, avansezi ceasul cu toată durata lui, reții startul și finalul.",
+  "steps": [
+   {
+    "text": "Citești procesele și validezi: sosire nenegativă, durată pozitivă.",
+    "why": "O durată 0 sau o linie incompletă ar strica simularea."
+   },
+   {
+    "text": "Funcția `alege` caută, dintre cele sosite și neterminate, sosirea minimă sau durata minimă.",
+    "why": "Comparația strictă păstrează ordinea din intrare la egalitate."
+   },
+   {
+    "text": "Dacă nu a sosit nimeni, ceasul avansează cu CPU-ul liber.",
+    "why": "Altfel bucla nu s-ar termina sau ar rula un proces din viitor."
+   },
+   {
+    "text": "Metricile: turnaround = final − sosire, așteptare = turnaround − durată, răspuns = start − sosire.",
+    "why": "Ajung cele trei momente reținute per proces."
+   }
+  ],
+  "code": {
+   "file": "curs-fcfssjf.c",
+   "region": "solutie"
+  },
+  "result": "Pentru datele de la slide-ul 12: `Gantt: P1:0-24 P2:24-27 P3:27-30` și `medii 17.00 27.00 17.00`.",
+  "check": "Testat pe exemplele din curs și pe 60 de seturi aleatoare, comparat cu algoritmii de referință.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-simsrtf",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Program: simulator SRTF",
+  "source": {
+   "source": "C5",
+   "page": 20
+  },
+  "statement": "Scrie un program C care simulează SRTF. Intrarea are câte o linie `nume sosire durata`. Ieșirea: diagrama Gantt pe un rând (`Gantt: P1:0-24 P2:24-27`, `-` pentru CPU liber), apoi pentru fiecare proces așteptarea, turnaround-ul și răspunsul, apoi mediile. La egalitate de timp rămas continuă procesul curent, apoi câștigă primul sosit.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Cea mai simplă variantă reia decizia la fiecare unitate de timp.",
+   "Pentru răspuns trebuie să reții prima rulare, nu ultima."
+  ],
+  "approach": "Simulare cu pas de o unitate: alegi procesul cu cel mai mic timp rămas, îl rulezi o unitate, repeți.",
+  "steps": [
+   {
+    "text": "Ții pentru fiecare proces `ramas`, `start` (−1 la început) și `final`.",
+    "why": "`ramas` se schimbă la fiecare pas, iar durata inițială este necesară la final."
+   },
+   {
+    "text": "La fiecare pas alegi minimul lui `ramas` dintre cele sosite.",
+    "why": "O sosire poate schimba decizia; dacă nu a sosit nimeni nou, iese același proces."
+   },
+   {
+    "text": "Unești unitățile vecine ale aceluiași proces într-un singur segment.",
+    "why": "Diagrama trebuie să arate doar schimbările reale."
+   }
+  ],
+  "code": {
+   "file": "curs-srtf.c",
+   "region": "solutie"
+  },
+  "result": "Pentru datele de la slide-ul 20: `Gantt: P1:0-1 P2:1-5 P4:5-10 P1:10-17 P3:17-26`, așteptare medie 6.50.",
+  "check": "Testat pe exemplul din curs și pe 100 de seturi aleatoare.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-simrr",
+  "group": "curs",
+  "chapter": "07",
+  "title": "Program: simulator Round-Robin",
+  "source": {
+   "source": "C5",
+   "page": 22
+  },
+  "statement": "Scrie un program C care primește cuanta ca argument și simulează RR. Intrarea are câte o linie `nume sosire durata`. Ieșirea: diagrama Gantt pe un rând (`Gantt: P1:0-24 P2:24-27`, `-` pentru CPU liber), apoi pentru fiecare proces așteptarea, turnaround-ul și răspunsul, apoi mediile. Un proces sosit exact la expirarea cuantei intră în coadă înaintea celui întrerupt.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Folosește o coadă circulară de indici.",
+   "Ordinea operațiilor după o felie: întâi sosirile, apoi procesul întrerupt."
+  ],
+  "approach": "O coadă circulară și un ceas: scoți primul, rulezi `min(ramas, q)`, adaugi sosirile, îl pui înapoi.",
+  "steps": [
+   {
+    "text": "Adaugi în coadă procesele sosite până acum, în ordinea sosirii, o singură dată fiecare.",
+    "why": "Mai multe procese pot sosi în timpul aceleiași felii."
+   },
+   {
+    "text": "Scoți primul proces și îl rulezi cel mult $q$.",
+    "why": "Dacă termină mai devreme, eliberează CPU-ul imediat."
+   },
+   {
+    "text": "Adaugi sosirile de până la noul moment, apoi procesul întrerupt.",
+    "why": "Aceasta este convenția cerută."
+   },
+   {
+    "text": "Dacă nu mai este nimeni în coadă, ceasul avansează până la următoarea sosire.",
+    "why": "CPU-ul este liber."
+   }
+  ],
+  "code": {
+   "file": "curs-rr.c",
+   "region": "solutie"
+  },
+  "result": "Pentru datele de la slide-ul 22 și $q = 4$: `Gantt: P1:0-4 P2:4-7 P3:7-10 P1:10-30`, `medii 5.67 15.67 3.67`.",
+  "check": "Cu o cuantă mai mare decât orice durată trebuie să obții exact FCFS. Testat pe seturi aleatoare, cu patru cuante.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,2372 @@
+[
+ {
+  "id": "so-c07-0001",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un sistem cu un singur CPU folosește planificare **nonpreemptivă**. Un proces rulează, iar altele sunt în ready queue. Care eveniment duce la alegerea altui proces?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vine o întrerupere de la timer.",
+    "correct": false,
+    "explanation": "Timer-ul poate întrerupe instrucțiunile, dar trecerea running → ready ca urmare a lui există doar la planificarea preemptivă."
+   },
+   {
+    "id": "b",
+    "text": "Procesul care rulează cere date de pe disc și se blochează.",
+    "correct": true,
+    "explanation": "Corect. Trecerea running → waiting eliberează CPU-ul, deci trebuie ales alt proces. Al doilea caz de acest fel este terminarea."
+   },
+   {
+    "id": "c",
+    "text": "Se termină operația I/O a unui proces cu burst mai scurt.",
+    "correct": false,
+    "explanation": "Procesul trezit intră în ready queue, dar la nonpreemptiv nu îl poate înlocui pe cel curent, oricât de scurt ar fi."
+   },
+   {
+    "id": "d",
+    "text": "Este creat un proces cu prioritate mai mare.",
+    "correct": false,
+    "explanation": "La nonpreemptiv, prioritatea contează doar când CPU-ul se eliberează. Întreruperea imediată ar însemna planificare preemptivă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   },
+   {
+    "source": "C5",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0002",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe un sistem cu un singur CPU, un program ajunge din greșeală în bucla `while (1) ;`, fără niciun apel de sistem. De câteva ore, niciun alt proces nu a mai rulat, deși multe sunt în ready queue. Ce explică simptomul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Planificatorul este Round-Robin, dar cuanta de 100 ms este prea mare.",
+    "correct": false,
+    "explanation": "Cu orice cuantă finită, bucla ar fi întreruptă după cel mult o cuantă și celelalte procese ar primi CPU-ul."
+   },
+   {
+    "id": "b",
+    "text": "Dispatch latency este mare, deci schimbarea procesului durează ore.",
+    "correct": false,
+    "explanation": "Dispatch latency este timpul unei schimbări de proces, de ordinul microsecundelor. Aici schimbarea nici nu începe."
+   },
+   {
+    "id": "c",
+    "text": "Bucla este un I/O burst foarte lung, iar CPU-ul așteaptă dispozitivul.",
+    "correct": false,
+    "explanation": "Bucla nu cere nicio operație I/O. Este un CPU burst care nu se mai termină."
+   },
+   {
+    "id": "d",
+    "text": "Planificatorul este nonpreemptiv, iar bucla nici nu se blochează, nici nu se termină.",
+    "correct": true,
+    "explanation": "Corect. La nonpreemptiv, procesul păstrează CPU-ul până trece în waiting sau se termină, iar bucla nu face niciodată asta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0003",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "La trecerea de la un proces la altul lucrează atât planificatorul CPU, cât și dispatcher-ul. Care operație îi revine **planificatorului**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Salvarea contextului procesului vechi și încărcarea celui nou",
+    "correct": false,
+    "explanation": "Schimbarea de context este prima operație a dispatcher-ului, după ce alegerea a fost făcută."
+   },
+   {
+    "id": "b",
+    "text": "Alegerea unui proces din ready queue",
+    "correct": true,
+    "explanation": "Corect. Planificatorul decide cine urmează, iar dispatcher-ul pune decizia în practică."
+   },
+   {
+    "id": "c",
+    "text": "Trecerea procesorului în user mode",
+    "correct": false,
+    "explanation": "Este tot o operație a dispatcher-ului, făcută înainte ca programul ales să continue."
+   },
+   {
+    "id": "d",
+    "text": "Saltul la instrucțiunea de la care continuă programul ales",
+    "correct": false,
+    "explanation": "Dispatcher-ul face acest salt. Confuzia vine din faptul că ambele componente acționează la fiecare schimbare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 9
+   },
+   {
+    "source": "C5",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0004",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces trece prin stările de mai jos (timpul este în ms), apoi se termină.\n\n| Interval | Stare |\n|---|---|\n| 0–2 | ready |\n| 2–5 | running |\n| 5–11 | waiting (I/O pe disc) |\n| 11–13 | ready |\n| 13–17 | running |\n\nCât este timpul lui de așteptare (waiting time), criteriul folosit la compararea algoritmilor de planificare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "10 ms",
+    "correct": false,
+    "explanation": "Vine din turnaround minus timpul de CPU: 17 − 7. Diferența include și cele 6 ms de I/O, care nu sunt petrecute în ready queue."
+   },
+   {
+    "id": "b",
+    "text": "2 ms",
+    "correct": false,
+    "explanation": "Este doar prima așteptare, adică timpul de răspuns. Procesul mai stă o dată în ready queue, între 11 și 13."
+   },
+   {
+    "id": "c",
+    "text": "4 ms",
+    "correct": true,
+    "explanation": "Corect. Se adună doar perioadele din ready queue: 2 + 2. Starea waiting, în care se face I/O, nu intră în acest criteriu."
+   },
+   {
+    "id": "d",
+    "text": "6 ms",
+    "correct": false,
+    "explanation": "Este durata stării waiting. Numele seamănă, dar waiting time măsoară timpul din ready queue, nu cel de I/O."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0005",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Procesul P2 sosește la momentul **3** și nu face I/O. Planificarea a fost:\n\n```gantt\nP1:0-5 P2:5-7 P3:7-10 P2:10-13\n```\n\nCare sunt valorile pentru P2? Răspunsul apare imediat ce procesul primește prima dată CPU-ul.",
+  "options": [
+   {
+    "id": "a",
+    "text": "așteptare 5, turnaround 10, răspuns 2",
+    "correct": true,
+    "explanation": "Corect. Turnaround = 13 − 3 = 10, așteptare = 10 − 5 unități de CPU = 5, răspuns = 5 − 3 = 2."
+   },
+   {
+    "id": "b",
+    "text": "așteptare 8, turnaround 13, răspuns 5",
+    "correct": false,
+    "explanation": "Toate valorile sunt măsurate de la 0. Trebuie scăzută sosirea lui P2, adică 3."
+   },
+   {
+    "id": "c",
+    "text": "așteptare 3, turnaround 8, răspuns 2",
+    "correct": false,
+    "explanation": "Turnaround-ul este măsurat de la prima rulare (13 − 5). El începe la sosire, deci include și așteptarea dintre 3 și 5."
+   },
+   {
+    "id": "d",
+    "text": "așteptare 2, turnaround 10, răspuns 5",
+    "correct": false,
+    "explanation": "Așteptarea și răspunsul sunt inversate. Prima felie vine după 2 unități, iar așteptarea totală include și intervalul 7–10."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0006",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un CPU este urmărit timp de 20 ms. Fiecare proces din diagramă se termină la sfârșitul segmentului său, iar `-` înseamnă CPU liber.\n\n```gantt\nP1:0-6 -:6-8 P2:8-11 P3:11-16 -:16-20\n```\n\nCare sunt utilizarea CPU și throughput-ul pe cele 20 ms?",
+  "options": [
+   {
+    "id": "a",
+    "text": "70% și aproximativ 0,21 procese/ms",
+    "correct": false,
+    "explanation": "Utilizarea este bună, dar throughput-ul a fost împărțit la cele 14 ms ocupate. El se raportează la tot timpul observat."
+   },
+   {
+    "id": "b",
+    "text": "87,5% și aproximativ 0,19 procese/ms",
+    "correct": false,
+    "explanation": "Calculul se oprește la 16, când termină P3. Și intervalul 16–20 face parte din perioada urmărită."
+   },
+   {
+    "id": "c",
+    "text": "30% și 0,15 procese/ms",
+    "correct": false,
+    "explanation": "30% este fracțiunea în care CPU-ul a stat liber (6 din 20 ms), nu utilizarea."
+   },
+   {
+    "id": "d",
+    "text": "70% și 0,15 procese/ms",
+    "correct": true,
+    "explanation": "Corect. CPU-ul este ocupat 6 + 3 + 5 = 14 ms din 20, iar 3 procese terminate în 20 ms înseamnă 0,15 pe ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0007",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate criteriile pe care un algoritm de planificare încearcă să le **maximizeze**.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Utilizarea CPU",
+    "correct": true,
+    "explanation": "Corect. Vrem ca procesorul să fie ocupat cât mai mult timp."
+   },
+   {
+    "id": "b",
+    "text": "Turnaround time",
+    "correct": false,
+    "explanation": "Este durata de la sosirea unui proces până la terminare, deci vrem să fie cât mai mică."
+   },
+   {
+    "id": "c",
+    "text": "Throughput",
+    "correct": true,
+    "explanation": "Corect. Este numărul de procese terminate pe unitatea de timp, deci o valoare mare este bună."
+   },
+   {
+    "id": "d",
+    "text": "Response time",
+    "correct": false,
+    "explanation": "Este timpul până la primul răspuns. Un răspuns „mai mare” înseamnă un sistem care reacționează mai târziu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0008",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe un sistem cu un singur CPU, un proces scrie în memorie partajată două câmpuri care trebuie să se potrivească, iar altul le citește. Nu există sincronizare și nici apeluri blocante între cele două scrieri. Cu planificare nonpreemptivă, totul mergea. Cu planificare preemptivă, cititorul vede uneori câmpuri nepotrivite. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dispatcher-ul nu salvează registrele procesului întrerupt.",
+    "correct": false,
+    "explanation": "Salvarea contextului se face la fiecare schimbare. Dacă ar lipsi, nici programele fără date comune nu ar funcționa."
+   },
+   {
+    "id": "b",
+    "text": "Memoria partajată este copiată la fiecare schimbare de context, iar copia rămâne veche.",
+    "correct": false,
+    "explanation": "Procesele văd aceeași zonă de memorie. Schimbarea de context salvează starea CPU-ului, nu copiază datele comune."
+   },
+   {
+    "id": "c",
+    "text": "Scriitorul poate fi întrerupt între cele două scrieri, iar cititorul rulează atunci.",
+    "correct": true,
+    "explanation": "Corect. Preempțiunea poate veni în mijlocul actualizării, când datele sunt inconsistente. Rezultă o race condition."
+   },
+   {
+    "id": "d",
+    "text": "Planificatorul preemptiv execută în altă ordine instrucțiunile scriitorului.",
+    "correct": false,
+    "explanation": "Planificatorul alege ce proces rulează și când. Nu schimbă ordinea instrucțiunilor dintr-un proces."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0009",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce profil are, de obicei, un proces **I/O-bound**?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Puține CPU burst-uri, fiecare foarte lung",
+    "correct": false,
+    "explanation": "Acesta este profilul unui proces CPU-bound, care calculează mult între două operații I/O."
+   },
+   {
+    "id": "b",
+    "text": "Multe CPU burst-uri scurte, între operații de I/O",
+    "correct": true,
+    "explanation": "Corect. Procesul calculează puțin, apoi cere din nou I/O. De aceea histograma burst-urilor are multe valori mici."
+   },
+   {
+    "id": "c",
+    "text": "Un singur I/O burst, urmat doar de calcule",
+    "correct": false,
+    "explanation": "După acel I/O, procesul ar folosi numai CPU-ul, deci ar fi CPU-bound."
+   },
+   {
+    "id": "d",
+    "text": "Niciun CPU burst, fiindcă dispozitivele lucrează singure",
+    "correct": false,
+    "explanation": "Orice proces alternează CPU burst-uri și I/O burst-uri. Și pentru a cere o operație I/O este nevoie de instrucțiuni."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   },
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0010",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un proces are un singur CPU burst și nu face I/O. Schimbarea de context durează 0. Care relație este adevărată pentru **orice** algoritm de planificare și orice moment de sosire?",
+  "options": [
+   {
+    "id": "a",
+    "text": "răspuns = așteptare",
+    "correct": false,
+    "explanation": "Este adevărat doar dacă procesul nu este întrerupt. La Round-Robin, el mai așteaptă și după prima felie."
+   },
+   {
+    "id": "b",
+    "text": "turnaround = momentul terminării",
+    "correct": false,
+    "explanation": "Este adevărat doar pentru procesele sosite la 0. În general, din momentul terminării se scade sosirea."
+   },
+   {
+    "id": "c",
+    "text": "turnaround = așteptare + răspuns",
+    "correct": false,
+    "explanation": "Răspunsul este deja o parte din așteptare, iar timpul de execuție lipsește din sumă."
+   },
+   {
+    "id": "d",
+    "text": "așteptare = turnaround − durata burst-ului",
+    "correct": true,
+    "explanation": "Corect. Între sosire și terminare, procesul fie rulează, fie stă în ready queue, indiferent de algoritm."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0011",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "criterii",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Procesele A și B repetă la nesfârșit același ciclu: 4 ms de CPU, apoi 6 ms de I/O. Fiecare are propriul dispozitiv, deci operațiile I/O nu se încurcă între ele. Ambele sunt gata la momentul 0, A pornește primul, planificarea este nonpreemptivă, iar schimbarea de context durează 0. Ce utilizare are CPU-ul pe termen lung?",
+  "options": [
+   {
+    "id": "a",
+    "text": "80%",
+    "correct": true,
+    "explanation": "Corect. A rulează 0–4, B rulează 4–8, apoi CPU-ul stă liber până la 10, când revine A. Tiparul se repetă la fiecare 10 ms: 8 ms ocupate."
+   },
+   {
+    "id": "b",
+    "text": "40%",
+    "correct": false,
+    "explanation": "Este utilizarea cu un singur proces: 4 din 10 ms. Cât A așteaptă dispozitivul, B poate folosi CPU-ul."
+   },
+   {
+    "id": "c",
+    "text": "100%",
+    "correct": false,
+    "explanation": "Cele două burst-uri acoperă doar 8 ms din cele 10 ale unui ciclu. Între 8 și 10, ambele procese fac I/O."
+   },
+   {
+    "id": "d",
+    "text": "50%",
+    "correct": false,
+    "explanation": "Ar ieși dacă un ciclu ar dura 16 ms, cu I/O-ul lui B început abia după cel al lui A. Dispozitivele sunt însă diferite și lucrează în paralel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   },
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0012",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Planificare **FCFS**, schimbarea de context durează 0.\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 5 |\n| P2 | 1 | 3 |\n| P3 | 10 | 4 |\n| P4 | 11 | 2 |\n\nCât este timpul mediu de așteptare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "7,25",
+    "correct": false,
+    "explanation": "Este media momentelor de start 0, 5, 10, 14. Nu s-a scăzut sosirea fiecărui proces."
+   },
+   {
+    "id": "b",
+    "text": "1,75",
+    "correct": true,
+    "explanation": "Corect. P1: 0–5, P2: 5–8, CPU liber 8–10, P3: 10–14, P4: 14–16. Așteptările sunt 0, 4, 0 și 3."
+   },
+   {
+    "id": "c",
+    "text": "1,25",
+    "correct": false,
+    "explanation": "P3 a fost pornit la 8, înainte să sosească, iar P4 la 12. CPU-ul trebuie să stea liber până la 10, deci P4 așteaptă 3, nu 1."
+   },
+   {
+    "id": "d",
+    "text": "5,25",
+    "correct": false,
+    "explanation": "Este turnaround-ul mediu. Așteptarea nu include timpul în care procesul rulează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 12
+   },
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0013",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Mai multe procese sosesc la momentul 0 și rulează fără întrerupere, în ordinea cozii. Undeva în coadă, L (durata 12) stă imediat înaintea lui S (durata 3). Schimbăm între ele doar aceste două procese. Cum se modifică **suma** timpilor de așteptare ai tuturor proceselor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scade cu 12",
+    "correct": false,
+    "explanation": "Atât câștigă S, care nu îl mai așteaptă pe L. Dar L așteaptă acum în plus cele 3 unități ale lui S."
+   },
+   {
+    "id": "b",
+    "text": "Scade cu 15",
+    "correct": false,
+    "explanation": "Cele două efecte au semne opuse: S câștigă 12, iar L pierde 3. Ele nu se adună."
+   },
+   {
+    "id": "c",
+    "text": "Scade cu 9",
+    "correct": true,
+    "explanation": "Corect. S așteaptă cu 12 mai puțin, L cu 3 mai mult, iar ceilalți la fel, deoarece perechea ocupă tot 15 unități. De aceea ordinea crescătoare a duratelor dă suma minimă."
+   },
+   {
+    "id": "d",
+    "text": "Nu se modifică, fiindcă timpul total de execuție este același",
+    "correct": false,
+    "explanation": "Momentul la care termină ultimul proces nu se schimbă, dar așteptările lui S și L da."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 13
+   },
+   {
+    "source": "C5",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0014",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un sistem FCFS rulează un proces CPU-bound și 20 de procese I/O-bound. Pe rând, discul stă liber cât timp toate procesele scurte sunt în ready queue, apoi CPU-ul stă liber cât timp ele sunt la disc. Ce schimbare atacă direct cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un disc de două ori mai rapid",
+    "correct": false,
+    "explanation": "Procesele scurte s-ar întoarce mai repede în ready queue, dar ar aștepta tot în spatele procesului lung."
+   },
+   {
+    "id": "b",
+    "text": "Un planificator preemptiv, ca RR sau SRTF",
+    "correct": true,
+    "explanation": "Corect. Cauza este convoy effect: burst-urile scurte stau după unul lung. Dacă acesta poate fi întrerupt, ele trec repede prin CPU și țin discul ocupat."
+   },
+   {
+    "id": "c",
+    "text": "Un dispatcher cu dispatch latency mai mică",
+    "correct": false,
+    "explanation": "Timpul pierdut nu vine din schimbările de context, ci din durata burst-ului lung care ține CPU-ul."
+   },
+   {
+    "id": "d",
+    "text": "Încă un proces CPU-bound, ca procesorul să nu mai stea liber",
+    "correct": false,
+    "explanation": "CPU-ul ar fi mai ocupat, dar procesele scurte ar aștepta după două burst-uri lungi, deci convoiul s-ar agrava."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 13
+   },
+   {
+    "source": "C5",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0015",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Planificare **SJF nonpreemptivă**. Duratele sunt cunoscute, iar schimbarea de context durează 0. CPU-ul nu stă liber dacă există un proces gata.\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 6 |\n| P2 | 1 | 8 |\n| P3 | 2 | 2 |\n| P4 | 8 | 1 |\n\nCât este timpul mediu de așteptare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3,25",
+    "correct": false,
+    "explanation": "P4 a fost ales la 6, fiindcă are cea mai mică durată, deși sosește abia la 8. Astfel P3 ar aștepta 5 în loc de 4."
+   },
+   {
+    "id": "b",
+    "text": "2,5",
+    "correct": false,
+    "explanation": "Este rezultatul SRTF, unde P3 îl întrerupe pe P1 la 2. Aici P1 nu poate fi întrerupt."
+   },
+   {
+    "id": "c",
+    "text": "6,25",
+    "correct": false,
+    "explanation": "Este rezultatul FCFS, cu P2 ales la 6 pentru că a sosit înaintea lui P3."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. P1: 0–6, P3: 6–8, P4: 8–9, P2: 9–17. Așteptările sunt 0, 8, 4 și 0 pentru P1…P4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 14
+   },
+   {
+    "source": "C5",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0016",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Planificare **SRTF** (SJF preemptiv). Schimbarea de context durează 0.\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 9 |\n| P2 | 2 | 5 |\n| P3 | 4 | 2 |\n| P4 | 5 | 4 |\n\nCât este timpul mediu de așteptare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4,25",
+    "correct": true,
+    "explanation": "Corect. P1: 0–2, P2: 2–4, P3: 4–6, P2: 6–9, P4: 9–13, P1: 13–20. Așteptările sunt 11, 2, 0 și 4."
+   },
+   {
+    "id": "b",
+    "text": "4,5",
+    "correct": false,
+    "explanation": "La 6 a fost ales P4, comparând durata lui (4) cu durata inițială a lui P2 (5). Contează timpul rămas, iar lui P2 i-au rămas 3."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": false,
+    "explanation": "Este rezultatul SJF nonpreemptiv, unde P1 rulează neîntrerupt de la 0 la 9."
+   },
+   {
+    "id": "d",
+    "text": "7",
+    "correct": false,
+    "explanation": "Este media diferențelor dintre momentul final și durată. A fost uitată scăderea sosirii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 19
+   },
+   {
+    "source": "C5",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0017",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un coleg susține: „SJF **nonpreemptiv** dă așteptarea medie minimă posibilă și când procesele sosesc pe rând, deci întreruperile nu pot ajuta.” Care set de date, scris (sosire, durată), îl contrazice, dacă îl comparăm cu SRTF?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A (0, 4) și B (0, 7)",
+    "correct": false,
+    "explanation": "Ambele sosesc la 0, deci nu există niciun moment în care o întrerupere să ajute. Cei doi algoritmi dau media 2."
+   },
+   {
+    "id": "b",
+    "text": "A (0, 3) și B (3, 1)",
+    "correct": false,
+    "explanation": "B sosește exact când A termină, deci nu așteaptă nimeni cu niciunul dintre algoritmi."
+   },
+   {
+    "id": "c",
+    "text": "A (0, 5) și B (2, 5)",
+    "correct": false,
+    "explanation": "La 2, lui A i-au rămas 3 unități, mai puțin decât cele 5 ale lui B. SRTF nu întrerupe, deci planificarea este aceeași."
+   },
+   {
+    "id": "d",
+    "text": "A (0, 10) și B (1, 1)",
+    "correct": true,
+    "explanation": "Corect. SJF îl ține pe B să aștepte 9 unități, media 4,5. SRTF îl întrerupe pe A pentru o unitate, media 0,5."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 19
+   },
+   {
+    "source": "C5",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0018",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Procesele A (sosire 0, durată 8) și B (sosire 2, durată 2) rulează **fără întrerupere**. Un planificator care cunoaște dinainte sosirile lasă intenționat CPU-ul liber până la 2, rulează B, apoi A. Cum se compară așteptarea lui medie cu cea dată de SJF nonpreemptiv, care pornește imediat un proces gata?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este mai mare: 4 față de 3",
+    "correct": false,
+    "explanation": "4 este doar așteptarea lui A. Media se face pe ambele procese: (4 + 0)/2 = 2."
+   },
+   {
+    "id": "b",
+    "text": "Este mai mică: 2 față de 3",
+    "correct": true,
+    "explanation": "Corect. Cu pauză: B 2–4, A 4–12, deci așteptări 0 și 4. SJF: A 0–8, B 8–10, deci așteptări 0 și 6."
+   },
+   {
+    "id": "c",
+    "text": "Este mai mică: 1 față de 3",
+    "correct": false,
+    "explanation": "1 este media obținută dacă A pornește la 0 și este întrerupt de B. Enunțul interzice întreruperea."
+   },
+   {
+    "id": "d",
+    "text": "Este egală, fiindcă SJF este optim",
+    "correct": false,
+    "explanation": "Optimalitatea lui SJF presupune că procesele sunt disponibile de la început. Aici B sosește mai târziu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 14
+   },
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0019",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Durata următorului CPU burst se estimează cu media exponențială $\\tau_{n+1} = \\alpha\\, t_n + (1-\\alpha)\\,\\tau_n$, cu $\\alpha = 1/4$ și $\\tau_0 = 20$. Burst-urile măsurate sunt $t_0 = 8$ și $t_1 = 9$. Cât este $\\tau_2$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "17",
+    "correct": false,
+    "explanation": "Aceasta este $\\tau_1 = 2 + 15$. Mai trebuie un pas, cu $t_1 = 9$."
+   },
+   {
+    "id": "b",
+    "text": "9,5",
+    "correct": false,
+    "explanation": "Ponderile au fost inversate: $3/4$ pentru măsurătoare și $1/4$ pentru predicția veche. $\\alpha$ înmulțește măsurătoarea."
+   },
+   {
+    "id": "c",
+    "text": "15",
+    "correct": true,
+    "explanation": "Corect. $\\tau_1 = 0{,}25 \\cdot 8 + 0{,}75 \\cdot 20 = 17$, apoi $\\tau_2 = 0{,}25 \\cdot 9 + 0{,}75 \\cdot 17 = 15$."
+   },
+   {
+    "id": "d",
+    "text": "11,5",
+    "correct": false,
+    "explanation": "S-a folosit $\\alpha = 1/2$, valoarea obișnuită, în loc de $1/4$ din enunț."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0020",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "În media exponențială $\\tau_{n+1} = \\alpha\\, t_n + (1-\\alpha)\\,\\tau_n$ se folosește $\\alpha = 0{,}4$. Dacă dezvoltăm formula, ce pondere are burst-ul $t_{n-2}$ în $\\tau_{n+1}$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0,144",
+    "correct": true,
+    "explanation": "Corect. $\\tau_{n-1}$ îl conține pe $t_{n-2}$ cu ponderea $\\alpha$, iar apoi se înmulțește de două ori cu $1-\\alpha$: $0{,}4 \\cdot 0{,}6^2$."
+   },
+   {
+    "id": "b",
+    "text": "0,24",
+    "correct": false,
+    "explanation": "Este ponderea lui $t_{n-1}$: $0{,}4 \\cdot 0{,}6$. Pentru $t_{n-2}$ mai apare un factor $1-\\alpha$."
+   },
+   {
+    "id": "c",
+    "text": "0,064",
+    "correct": false,
+    "explanation": "Este $0{,}4^3$. Ponderea scade prin înmulțire cu $1-\\alpha$, nu cu $\\alpha$."
+   },
+   {
+    "id": "d",
+    "text": "0,216",
+    "correct": false,
+    "explanation": "Este $0{,}6^3$, ponderea rămasă pentru predicția $\\tau_{n-2}$, nu pentru burst-ul $t_{n-2}$."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0021",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un planificator SJF estimează următorul burst cu $\\tau_{n+1} = \\alpha\\, t_n + (1-\\alpha)\\,\\tau_n$ și $\\alpha = 1/2$. Trei procese sunt gata:\n\n| Proces | Predicția pentru ultimul burst | Durata reală a ultimului burst |\n|---|---|---|\n| A | 10 | 4 |\n| B | 4 | 12 |\n| C | 8 | 5 |\n\nCare proces este ales?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A",
+    "correct": false,
+    "explanation": "A are cel mai scurt ultim burst măsurat (4). Predicția ține cont și de istoric: (4 + 10)/2 = 7."
+   },
+   {
+    "id": "b",
+    "text": "C",
+    "correct": true,
+    "explanation": "Corect. Noile predicții sunt 7 pentru A, 8 pentru B și 6,5 pentru C, iar SJF alege minimul."
+   },
+   {
+    "id": "c",
+    "text": "B",
+    "correct": false,
+    "explanation": "B avea cea mai mică predicție veche (4), dar ea trebuie actualizată cu ultimul burst: (12 + 4)/2 = 8."
+   },
+   {
+    "id": "d",
+    "text": "Nu se poate alege până nu se măsoară următoarele burst-uri",
+    "correct": false,
+    "explanation": "Durata următorului burst nu se cunoaște dinainte. Tocmai de aceea se folosește estimarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 16
+   },
+   {
+    "source": "C5",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0022",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proces a avut mult timp burst-uri de 4 ms, iar predicția a ajuns la 4 ms. Urmează un burst neobișnuit, de 40 ms. Se folosește media exponențială $\\tau_{n+1} = \\alpha\\, t_n + (1-\\alpha)\\,\\tau_n$. Pentru ce valoare a lui $\\alpha$ predicția următoare este chiar 40 ms?",
+  "options": [
+   {
+    "id": "a",
+    "text": "$\\alpha = 0$",
+    "correct": false,
+    "explanation": "Atunci $\\tau_{n+1} = \\tau_n = 4$: măsurătorile noi nu contează deloc."
+   },
+   {
+    "id": "b",
+    "text": "$\\alpha = 1/2$",
+    "correct": false,
+    "explanation": "Predicția ar fi (40 + 4)/2 = 22 ms, un compromis între măsurătoare și istoric."
+   },
+   {
+    "id": "c",
+    "text": "$\\alpha = 1/4$",
+    "correct": false,
+    "explanation": "Predicția ar fi 10 + 3 = 13 ms. Un $\\alpha$ mic reacționează încet la schimbări."
+   },
+   {
+    "id": "d",
+    "text": "$\\alpha = 1$",
+    "correct": true,
+    "explanation": "Corect. Atunci $\\tau_{n+1} = t_n$: contează doar ultimul burst, chiar dacă a fost un accident."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0023",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un student implementează media exponențială cu $\\alpha = 1/2$. Ce afișează fragmentul?\n\n```c\nint t = 6;\ndouble tau = 10;\ntau = 1/2 * t + (1 - 1/2) * tau;\nprintf(\"%.1f\\n\", tau);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`8.0`",
+    "correct": false,
+    "explanation": "Este rezultatul dorit, (6 + 10)/2. Dar `1/2` este o împărțire de întregi, deci valorează 0."
+   },
+   {
+    "id": "b",
+    "text": "`5.0`",
+    "correct": false,
+    "explanation": "Ar ieși dacă doar primul `1/2` ar fi 0. Și cel din paranteză este tot o împărțire de întregi."
+   },
+   {
+    "id": "c",
+    "text": "`10.0`",
+    "correct": true,
+    "explanation": "Corect. În C, `1/2` este 0, deci expresia devine 0 · 6 + 1 · 10. Predicția nu se schimbă, ca la $\\alpha = 0$."
+   },
+   {
+    "id": "d",
+    "text": "`6.0`",
+    "correct": false,
+    "explanation": "Ar ieși la $\\alpha = 1$, când contează doar ultimul burst. Aici coeficientul lui `t` este 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 16
+   },
+   {
+    "source": "C5",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0024",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fragmentul trebuie să afișeze timpii de așteptare FCFS. Procesele sunt ordonate după sosire: `a` conține sosirile, iar `b` duratele. Pentru datele de mai jos afișează `0 2 -2`.\n\n```c\nint a[] = {0, 2, 9}, b[] = {4, 3, 2}, t = 0;\nfor (int i = 0; i < 3; i++) {\n    /* linie lipsă */\n    t += b[i];\n    printf(\"%d \", t - a[i] - b[i]);\n}\n```\n\nCe linie lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`t = a[i];`",
+    "correct": false,
+    "explanation": "Fiecare proces ar porni exact la sosire, chiar dacă CPU-ul este ocupat. Toate așteptările ar fi 0."
+   },
+   {
+    "id": "b",
+    "text": "`t += a[i];`",
+    "correct": false,
+    "explanation": "Sosirea este un moment absolut, nu o pauză care se adună. Al doilea proces ar porni la 6 în loc de 4."
+   },
+   {
+    "id": "c",
+    "text": "`if (t > a[i]) t = a[i];`",
+    "correct": false,
+    "explanation": "Condiția este inversată: ceasul ar fi dat înapoi când procesul găsește CPU-ul ocupat."
+   },
+   {
+    "id": "d",
+    "text": "`if (t < a[i]) t = a[i];`",
+    "correct": true,
+    "explanation": "Corect. Dacă CPU-ul se eliberează înainte de sosire, stă liber până atunci. Al treilea proces pornește la 9, iar ieșirea devine `0 2 0`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 12
+   },
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0025",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "baza",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Patru procese, scrise (sosire, durată): P1 (0, 6), P2 (2, 3), P3 (3, 1), P4 (4, 4). Schimbarea de context durează 0, iar la egalitate câștigă primul sosit. Ce algoritm a produs diagrama?\n\n```gantt\nP1:0-2 P2:2-3 P3:3-4 P2:4-6 P1:6-10 P4:10-14\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Round-Robin cu $q = 2$",
+    "correct": false,
+    "explanation": "La Round-Robin, P1 ar reveni în coadă la 2 și ar rula din nou la 4. Aici P2 este oprit după o singură unitate."
+   },
+   {
+    "id": "b",
+    "text": "SRTF",
+    "correct": true,
+    "explanation": "Corect. P2 (3) îl întrerupe pe P1 (rămas 4), iar P3 (1) pe P2 (rămas 2). La 6, P1 și P4 au câte 4 unități, deci rulează P1, sosit primul."
+   },
+   {
+    "id": "c",
+    "text": "SJF nonpreemptiv",
+    "correct": false,
+    "explanation": "P1 ar rula fără întrerupere de la 0 la 6. În diagramă, el este oprit la 2."
+   },
+   {
+    "id": "d",
+    "text": "FCFS",
+    "correct": false,
+    "explanation": "FCFS nu întrerupe: ar fi rulat P1 până la 6, apoi P2, P3 și P4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 19
+   },
+   {
+    "source": "C5",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0026",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Într-un sistem sosesc fără oprire procese noi. Fiecare burst este finit. Selectează toate variantele la care un proces aflat deja în ready queue poate să **nu** primească niciodată CPU-ul.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prioritate fixă, fără aging",
+    "correct": true,
+    "explanation": "Corect. Dacă sosesc mereu procese cu prioritate mai mare, cel cu prioritate mică nu ajunge să ruleze."
+   },
+   {
+    "id": "b",
+    "text": "FCFS",
+    "correct": false,
+    "explanation": "Procesele noi intră în spatele lui, deci cele din față sunt în număr finit și se termină."
+   },
+   {
+    "id": "c",
+    "text": "SJF",
+    "correct": true,
+    "explanation": "Corect. Dacă sosesc mereu procese mai scurte, unul lung nu are niciodată durata minimă."
+   },
+   {
+    "id": "d",
+    "text": "Round-Robin",
+    "correct": false,
+    "explanation": "Procesele noi se pun la sfârșitul cozii, deci fiecăruia îi vine rândul după un număr finit de cuante."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 25
+   },
+   {
+    "source": "C5",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0027",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Planificare **Round-Robin** cu $q = 2$. Schimbarea de context durează 0. Un proces sosit exact când expiră cuanta intră în coadă **înaintea** celui întrerupt.\n\n| Proces | Sosire | Durată |\n|---|---|---|\n| P1 | 0 | 5 |\n| P2 | 2 | 4 |\n| P3 | 4 | 3 |\n\nCât este timpul mediu de așteptare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": false,
+    "explanation": "Iese dacă procesul întrerupt intră în coadă înaintea celui nou: P1 ar rula 0–4. Enunțul fixează ordinea inversă."
+   },
+   {
+    "id": "b",
+    "text": "9",
+    "correct": false,
+    "explanation": "Este turnaround-ul mediu: 11, 8 și 8. Din fiecare trebuie scăzută durata procesului."
+   },
+   {
+    "id": "c",
+    "text": "2,67",
+    "correct": false,
+    "explanation": "Este rezultatul FCFS, cu așteptările 0, 3 și 5. Cuanta de 2 întrerupe procesele."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. P1: 0–2, P2: 2–4, P1: 4–6, P3: 6–8, P2: 8–10, P1: 10–11, P3: 11–12. Așteptările sunt 6, 4 și 5."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 21
+   },
+   {
+    "source": "C5",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0028",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "P1, P2 și P3 sosesc la 0, în această ordine, cu duratele 6, 3 și 8. Schimbarea de context durează 0, iar două cuante consecutive ale aceluiași proces arată ca o rulare continuă. Care este cea mai mică valoare **întreagă** a cuantei pentru care Round-Robin dă aceeași diagramă ca FCFS?",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": false,
+    "explanation": "Cu $q = 8$, niciun proces nu depășește cuanta, deci diagramele sunt egale. Dar există și valori mai mici cu același efect."
+   },
+   {
+    "id": "b",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. P1 și P2 termină într-o singură cuantă. P3 își consumă cuanta la 15, dar este singur în coadă și continuă până la 17."
+   },
+   {
+    "id": "c",
+    "text": "9",
+    "correct": false,
+    "explanation": "Nu este nevoie ca toate burst-urile să fie strict mai mici decât cuanta. Un burst egal cu $q$ se termină exact la expirare."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": false,
+    "explanation": "Cu $q = 3$, P1 este întrerupt la 3 și trece după P2 și P3, ceea ce nu se întâmplă la FCFS."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0029",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "La Round-Robin, cuanta este de 4 ms, iar o schimbare de context durează 1 ms. Toate procesele sunt lungi: fiecare își consumă întreaga cuantă, apoi urmează o schimbare de context. Ce fracțiune din timp se pierde cu schimbările de context?",
+  "options": [
+   {
+    "id": "a",
+    "text": "20%",
+    "correct": true,
+    "explanation": "Corect. Un ciclu are 4 ms de lucru și 1 ms de schimbare, deci se pierde 1 din 5 ms. De aceea cuanta trebuie să fie mult mai mare decât schimbarea de context."
+   },
+   {
+    "id": "b",
+    "text": "25%",
+    "correct": false,
+    "explanation": "Este raportul 1/4 dintre schimbare și cuantă. Fracțiunea se raportează la tot ciclul, de 5 ms."
+   },
+   {
+    "id": "c",
+    "text": "80%",
+    "correct": false,
+    "explanation": "Aceasta este partea folosită pentru lucru util, 4 din 5 ms."
+   },
+   {
+    "id": "d",
+    "text": "1%",
+    "correct": false,
+    "explanation": "Ar fi aproximativ pierderea pentru o cuantă de 100 ms. Aici cuanta este doar de 4 ori mai lungă decât schimbarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 21
+   },
+   {
+    "source": "C5",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0030",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Șase procese CPU-bound împart un CPU prin Round-Robin cu $q = 20$ ms. Nu sosesc altele, iar schimbarea de context durează 0. Unul tocmai și-a consumat cuanta. Cât așteaptă **cel mult** până la următoarea lui felie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "120 ms",
+    "correct": false,
+    "explanation": "Numără și cuanta procesului însuși. În fața lui sunt doar celelalte 5 procese."
+   },
+   {
+    "id": "b",
+    "text": "20 ms",
+    "correct": false,
+    "explanation": "După întrerupere, procesul merge la sfârșitul cozii, deci rulează mai întâi toate celelalte, nu doar unul."
+   },
+   {
+    "id": "c",
+    "text": "100 ms",
+    "correct": true,
+    "explanation": "Corect. Limita este $(n-1)q = 5 \\cdot 20$. Fiecare dintre celelalte procese folosește cel mult o cuantă."
+   },
+   {
+    "id": "d",
+    "text": "Nu există o limită, fiindcă burst-urile celorlalte pot fi oricât de lungi",
+    "correct": false,
+    "explanation": "Așa este la FCFS. La Round-Robin, timer-ul oprește fiecare proces după cel mult 20 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0031",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Trei procese sosesc la 0, fiecare cu durata 10. Schimbarea de context durează 0. Cum se compară turnaround-ul **mediu** la FCFS și la Round-Robin cu $q = 1$?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este egal, fiindcă se execută aceleași 30 de unități",
+    "correct": false,
+    "explanation": "Ultimul proces termină la 30 în ambele cazuri, dar primele două termină mult mai devreme la FCFS."
+   },
+   {
+    "id": "b",
+    "text": "FCFS 20, Round-Robin 29",
+    "correct": true,
+    "explanation": "Corect. La FCFS procesele termină la 10, 20 și 30. La Round-Robin avansează împreună și termină la 28, 29 și 30."
+   },
+   {
+    "id": "c",
+    "text": "FCFS 29, Round-Robin 20",
+    "correct": false,
+    "explanation": "Valorile sunt inversate. Round-Robin îmbunătățește răspunsul, dar la procese egale le amână pe toate până aproape de sfârșit."
+   },
+   {
+    "id": "d",
+    "text": "FCFS 10, Round-Robin 19",
+    "correct": false,
+    "explanation": "Acestea sunt mediile timpilor de așteptare. Turnaround-ul include și cele 10 unități de execuție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 22
+   },
+   {
+    "source": "C5",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0032",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "S-au măsurat 10 CPU burst-uri, în ms: 2, 3, 3, 4, 5, 6, 7, 9, 20, 30. Regula practică pentru Round-Robin cere ca 80% din burst-uri să fie mai scurte decât cuanta. Care este cea mai mică dintre cuantele de mai jos care respectă regula?",
+  "options": [
+   {
+    "id": "a",
+    "text": "31 ms",
+    "correct": false,
+    "explanation": "Toate burst-urile ar fi mai scurte. Regula este respectată, dar 10 ms ajung, iar o cuantă prea mare apropie algoritmul de FCFS."
+   },
+   {
+    "id": "b",
+    "text": "9 ms",
+    "correct": false,
+    "explanation": "Burst-ul de 9 ms nu este mai scurt decât 9, deci doar 7 din 10 îndeplinesc condiția."
+   },
+   {
+    "id": "c",
+    "text": "5 ms",
+    "correct": false,
+    "explanation": "Doar 4 burst-uri din 10 sunt mai scurte decât 5 ms, deci majoritatea ar fi întrerupte sau ar consuma toată cuanta."
+   },
+   {
+    "id": "d",
+    "text": "10 ms",
+    "correct": true,
+    "explanation": "Corect. Opt burst-uri din zece sunt mai scurte decât 10 ms, exact 80%. Doar cele de 20 și 30 ms sunt întrerupte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0033",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "P1, P2 și P3 sosesc la 0, în această ordine, cu duratele 6, 2 și 5. Se folosește Round-Robin cu $q = 4$, iar schimbarea de context durează 0. Care diagramă este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P1 0–4, P2 4–6, P3 6–10, P1 10–12, P3 12–13",
+    "correct": true,
+    "explanation": "Corect. P2 termină înainte de expirarea cuantei și eliberează imediat CPU-ul, iar P1 și P3 revin în ordinea cozii."
+   },
+   {
+    "id": "b",
+    "text": "P1 0–4, P2 4–6, liber 6–8, P3 8–12, P1 12–14, P3 14–15",
+    "correct": false,
+    "explanation": "CPU-ul nu așteaptă sfârșitul cuantei. Când P2 termină, următorul proces pornește imediat."
+   },
+   {
+    "id": "c",
+    "text": "P1 0–4, P2 4–6, P1 6–8, P3 8–12, P3 12–13",
+    "correct": false,
+    "explanation": "P1, întrerupt la 4, merge la sfârșitul cozii, deci după P3, care aștepta deja."
+   },
+   {
+    "id": "d",
+    "text": "P1 0–4, P2 4–6, P3 6–8, P1 8–10, P3 10–13",
+    "correct": false,
+    "explanation": "P3 nu preia cele 2 unități nefolosite de P2. El primește o cuantă întreagă, de 4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 21
+   },
+   {
+    "source": "C5",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0034",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Planificare cu priorități, **preemptivă**. Numărul mai mic înseamnă prioritate mai mare. La prioritate egală, procesul curent nu este întrerupt. Schimbarea de context durează 0.\n\n| Proces | Sosire | Durată | Prioritate |\n|---|---|---|---|\n| P1 | 0 | 6 | 3 |\n| P2 | 1 | 4 | 1 |\n| P3 | 2 | 3 | 2 |\n| P4 | 3 | 2 | 1 |\n\nCât este timpul mediu de așteptare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5,5",
+    "correct": false,
+    "explanation": "Este rezultatul variantei nonpreemptive, în care P1 rulează fără oprire de la 0 la 6."
+   },
+   {
+    "id": "b",
+    "text": "7,75",
+    "correct": false,
+    "explanation": "Este turnaround-ul mediu, care include și duratele proceselor."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. P1: 0–1, P2: 1–5, P4: 5–7, P3: 7–10, P1: 10–15. Așteptările sunt 9, 0, 5 și 2 pentru P1…P4."
+   },
+   {
+    "id": "d",
+    "text": "1,75",
+    "correct": false,
+    "explanation": "Este răspunsul mediu. Pentru P1 el este 0, dar procesul așteaptă 9 unități după ce este întrerupt."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 25
+   },
+   {
+    "source": "C5",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0035",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Rulează procesul cu prioritatea cea mai mare (numărul cel mai mic), iar cele cu aceeași prioritate rulează Round-Robin între ele, cu $q = 2$. Toate sosesc la 0, în ordinea din tabel, iar schimbarea de context durează 0.\n\n| Proces | Durată | Prioritate |\n|---|---|---|\n| P1 | 5 | 2 |\n| P2 | 3 | 1 |\n| P3 | 4 | 2 |\n| P4 | 2 | 3 |\n\nLa ce moment termină P1?",
+  "options": [
+   {
+    "id": "a",
+    "text": "14",
+    "correct": false,
+    "explanation": "Iese din Round-Robin aplicat tuturor proceselor, fără priorități. P2 trebuie să termine primul, iar P4 să ruleze ultimul."
+   },
+   {
+    "id": "b",
+    "text": "12",
+    "correct": true,
+    "explanation": "Corect. P2: 0–3, apoi P1 și P3 alternează: P1 3–5, P3 5–7, P1 7–9, P3 9–11, P1 11–12."
+   },
+   {
+    "id": "c",
+    "text": "8",
+    "correct": false,
+    "explanation": "P1 ar rula neîntrerupt după P2, de la 3 la 8. El împarte însă nivelul 2 cu P3, prin cuante."
+   },
+   {
+    "id": "d",
+    "text": "9",
+    "correct": false,
+    "explanation": "Este durata alternanței P1 și P3 numărată de la 0. Înaintea ei rulează P2, 3 unități."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0036",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces intră în ready queue cu numărul de prioritate 40 (număr mai mic = prioritate mai mare). Procese noi, toate cu prioritatea 10, sosesc fără oprire și țin CPU-ul ocupat. Prin **aging**, numărul fiecărui proces scade cu 1 la fiecare 5 ms de așteptare. Presupunem că procesele noi nu apucă să aștepte 5 ms. După cât timp ajunge procesul la aceeași prioritate cu cele noi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "30 ms",
+    "correct": false,
+    "explanation": "Sunt necesare 30 de scăderi, dar fiecare cere 5 ms de așteptare, nu 1 ms."
+   },
+   {
+    "id": "b",
+    "text": "200 ms",
+    "correct": false,
+    "explanation": "Atât ar dura până la prioritatea 0. Este suficient să coboare de la 40 la 10."
+   },
+   {
+    "id": "c",
+    "text": "Niciodată, fiindcă sosesc mereu procese cu prioritate mai mare",
+    "correct": false,
+    "explanation": "Aceasta este starvation, adică situația fără aging. Aici prioritatea crește cu timpul de așteptare."
+   },
+   {
+    "id": "d",
+    "text": "150 ms",
+    "correct": true,
+    "explanation": "Corect. Diferența este de 30 de niveluri, a câte 5 ms fiecare. Aging garantează că așteptarea nu este nelimitată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0037",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un planificator nonpreemptiv alege procesul cu **cel mai mic** număr de prioritate. Ce valoare trebuie să primească acest număr ca planificatorul să se comporte exact ca SJF?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Inversul duratei prezise, 1/durată",
+    "correct": false,
+    "explanation": "Un burst lung ar primi un număr mic, deci ar fi ales primul: exact opusul lui SJF. Prioritatea este inversul duratei, dar aici numărul mic înseamnă prioritate mare."
+   },
+   {
+    "id": "b",
+    "text": "Durata ultimului burst terminat",
+    "correct": false,
+    "explanation": "SJF folosește durata prezisă a următorului burst. Ea coincide cu ultimul burst doar dacă predicția folosește $\\alpha = 1$."
+   },
+   {
+    "id": "c",
+    "text": "Durata prezisă a următorului CPU burst",
+    "correct": true,
+    "explanation": "Corect. Cel mai scurt burst are numărul cel mai mic, deci prioritatea cea mai mare. SJF este un caz particular al planificării cu priorități."
+   },
+   {
+    "id": "d",
+    "text": "Momentul sosirii în ready queue",
+    "correct": false,
+    "explanation": "Ar fi ales mereu primul sosit, adică FCFS."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0038",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Zeci de utilizatori lucrează interactiv pe același server. Duratele burst-urilor nu se cunosc și nu pot fi estimate, iar toți utilizatorii sunt la fel de importanți. Fiecare trebuie să primească repede un prim răspuns. Ce algoritm alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "FCFS",
+    "correct": false,
+    "explanation": "Nu cere predicții, dar un singur burst lung îi ține pe toți ceilalți în așteptare."
+   },
+   {
+    "id": "b",
+    "text": "Round-Robin",
+    "correct": true,
+    "explanation": "Corect. Fiecare proces primește CPU-ul după cel mult $(n-1)q$, fără să fie nevoie de durata burst-urilor sau de priorități."
+   },
+   {
+    "id": "c",
+    "text": "SJF",
+    "correct": false,
+    "explanation": "Are nevoie de durata următorului burst, care aici nu poate fi estimată. În plus, un proces lung poate fi amânat mereu."
+   },
+   {
+    "id": "d",
+    "text": "Prioritate nonpreemptivă, cu priorități egale",
+    "correct": false,
+    "explanation": "Cu priorități egale și fără întreruperi, un burst lung ține CPU-ul până la capăt, ca la FCFS."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 21
+   },
+   {
+    "source": "C5",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0039",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces cu prioritate mică are un burst de 200 ms și a rulat deja 50 ms când sosește o alarmă cu prioritatea maximă. Nu există alte procese, iar schimbarea de context durează 0. Cât așteaptă alarma dacă planificarea cu priorități este nonpreemptivă, respectiv preemptivă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "150 ms, respectiv 0 ms",
+    "correct": true,
+    "explanation": "Corect. La nonpreemptiv, alarma așteaptă restul burst-ului, 200 − 50. La preemptiv, îl întrerupe imediat pe cel curent."
+   },
+   {
+    "id": "b",
+    "text": "200 ms, respectiv 0 ms",
+    "correct": false,
+    "explanation": "Din burst au fost deja executate 50 ms înainte de sosire. Așteptarea se măsoară de la sosire."
+   },
+   {
+    "id": "c",
+    "text": "0 ms, respectiv 0 ms",
+    "correct": false,
+    "explanation": "Prioritatea maximă nu ajunge: la nonpreemptiv, procesul curent păstrează CPU-ul până îl eliberează singur."
+   },
+   {
+    "id": "d",
+    "text": "0 ms, respectiv 150 ms",
+    "correct": false,
+    "explanation": "Variantele sunt inversate. Cea preemptivă este cea care permite întreruperea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 25
+   },
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0040",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "rr",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate procesele sosesc la 0. Fragmentul simulează Round-Robin și afișează momentul terminării fiecărui proces. Ce afișează?\n\n```c\nint left[] = {5, 2, 4}, q = 2, t = 0, gata = 0;\nwhile (!gata) {\n    gata = 1;\n    for (int i = 0; i < 3; i++)\n        if (left[i] > 0) {\n            int d = left[i] < q ? left[i] : q;\n            t += d;\n            left[i] -= d;\n            if (left[i] > 0) gata = 0;\n            else printf(\"P%d:%d \", i + 1, t);\n        }\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`P1:11 P2:4 P3:10`",
+    "correct": false,
+    "explanation": "Momentele sunt corecte, dar afișarea se face când un proces termină, nu în ordinea indicilor."
+   },
+   {
+    "id": "b",
+    "text": "`P2:4 P3:10 P1:12`",
+    "correct": false,
+    "explanation": "Ultima felie a lui P1 are o singură unitate, fiindcă `d` este minimul dintre timpul rămas și cuantă."
+   },
+   {
+    "id": "c",
+    "text": "`P1:5 P2:7 P3:11`",
+    "correct": false,
+    "explanation": "Acesta este rezultatul FCFS. Aici fiecare proces primește cel mult 2 unități la o trecere."
+   },
+   {
+    "id": "d",
+    "text": "`P2:4 P3:10 P1:11`",
+    "correct": true,
+    "explanation": "Corect. Prima trecere: P1 0–2, P2 2–4 (gata), P3 4–6. Apoi P1 6–8, P3 8–10 (gata) și P1 10–11 (gata)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 21
+   },
+   {
+    "source": "C5",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0041",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O coadă multinivel cu feedback are trei cozi: Q0 (RR, 8 ms), Q1 (RR, 16 ms), Q2 (FCFS). Convenții:\n- procesele noi intră în Q0; cine își consumă cuanta fără să termine coboară la sfârșitul cozii următoare;\n- o coadă rulează doar dacă cele de deasupra sunt goale;\n- o sosire în Q0 întrerupe un proces din Q1 sau Q2, iar acesta rămâne **în fața** cozii lui, cu restul de cuantă;\n- schimbarea de context durează 0.\n\nP1 (sosire 0, durată 30), P2 (sosire 0, durată 10), P3 (sosire 20, durată 5). La ce moment termină P3 și la ce moment termină P2?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P3 la 37, P2 la 39",
+    "correct": false,
+    "explanation": "P3 ar aștepta ca P1 să își termine cei 16 ms din Q1. O sosire în Q0 întrerupe însă imediat o coadă inferioară."
+   },
+   {
+    "id": "b",
+    "text": "P3 la 25, P2 la 27",
+    "correct": false,
+    "explanation": "După P3 ar rula P2, ca și cum P1 ar fi trecut la sfârșitul lui Q1. P1 rămâne în față, cu 12 ms din cuantă."
+   },
+   {
+    "id": "c",
+    "text": "P3 la 25, P2 la 39",
+    "correct": true,
+    "explanation": "Corect. P1: 0–8, P2: 8–16, P1: 16–20 (Q1), P3: 20–25 (Q0), P1: 25–37 (restul cuantei), P2: 37–39, P1: 39–45 (Q2)."
+   },
+   {
+    "id": "d",
+    "text": "P3 la 25, P2 la 45",
+    "correct": false,
+    "explanation": "P1 ar rula până la capăt, 25–43, înaintea lui P2. După 16 ms consumați în Q1, el coboară însă în Q2, deși mai are de lucru 6 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0042",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O coadă multinivel cu feedback are Q0 (cuantă de 8 ms), Q1 (cuantă de 16 ms) și Q2 (FCFS). Un proces nou intră în Q0 și coboară o coadă de fiecare dată când își consumă cuanta fără să termine. Care este cel mai lung CPU burst care se termină **fără** să ajungă în Q2?",
+  "options": [
+   {
+    "id": "a",
+    "text": "24 ms",
+    "correct": true,
+    "explanation": "Corect. Procesul consumă 8 ms în Q0 și încă cel mult 16 ms în Q1. La 24 ms termină exact când expiră a doua cuantă."
+   },
+   {
+    "id": "b",
+    "text": "16 ms",
+    "correct": false,
+    "explanation": "Ignoră cele 8 ms executate deja în Q0. Cuanta din Q1 se adaugă la ele."
+   },
+   {
+    "id": "c",
+    "text": "8 ms",
+    "correct": false,
+    "explanation": "Acesta este cel mai lung burst care termină chiar în Q0, fără să ajungă nici în Q1."
+   },
+   {
+    "id": "d",
+    "text": "32 ms",
+    "correct": false,
+    "explanation": "Ar cere încă 8 ms după Q1, dar procesul coboară în Q2 imediat ce și-a consumat cei 16 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0043",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un program pornește interactiv, apoi începe un calcul de o oră. Sistemul are o coadă pentru procese interactive și una, mai puțin prioritară, pentru calcule lungi. După începerea calculului, programul rămâne în coada interactivă și îi încetinește pe ceilalți utilizatori. Ce fel de planificare rezolvă problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O coadă multinivel simplă, cu mai multe niveluri",
+    "correct": false,
+    "explanation": "Oricâte cozi ar exista, procesul rămâne în cea în care a fost pus la început."
+   },
+   {
+    "id": "b",
+    "text": "O coadă multinivel cu feedback",
+    "correct": true,
+    "explanation": "Corect. Procesul poate fi mutat: când își consumă cuantele, este retrogradat într-o coadă mai puțin prioritară."
+   },
+   {
+    "id": "c",
+    "text": "FCFS în coada interactivă",
+    "correct": false,
+    "explanation": "Calculul lung ar ține CPU-ul până la capăt, deci ceilalți ar aștepta și mai mult."
+   },
+   {
+    "id": "d",
+    "text": "Prioritate strictă între cele două cozi",
+    "correct": false,
+    "explanation": "Coada interactivă ar avea întâietate, dar programul care calculează se află chiar în ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 31
+   },
+   {
+    "source": "C5",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0044",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Selectează toate elementele de care are nevoie o coadă multinivel **cu feedback**, dar nu și una multinivel simplă.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numărul de cozi",
+    "correct": false,
+    "explanation": "Este necesar la ambele: orice schemă multinivel trebuie să spună câte cozi are."
+   },
+   {
+    "id": "b",
+    "text": "Metoda prin care se decide când este promovat un proces",
+    "correct": true,
+    "explanation": "Corect. Mutarea în sus există doar la varianta cu feedback și poate implementa aging."
+   },
+   {
+    "id": "c",
+    "text": "Algoritmul de planificare al fiecărei cozi",
+    "correct": false,
+    "explanation": "Și la varianta simplă fiecare coadă poate avea alt algoritm, de exemplu RR sau FCFS."
+   },
+   {
+    "id": "d",
+    "text": "Metoda prin care se decide când este retrogradat un proces",
+    "correct": true,
+    "explanation": "Corect. Mutarea în jos, de exemplu după consumarea cuantei, există doar la varianta cu feedback."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 31
+   },
+   {
+    "source": "C5",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0045",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un sistem folosește trei cozi cu feedback, cu prioritate strictă între ele: după 8 ms un proces coboară din Q0 în Q1, iar după alți 16 ms în Q2. Procese scurte sosesc fără oprire și țin CPU-ul ocupat, iar cele din Q2 nu mai rulează deloc. Ce modificare garantează că le vine rândul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O cuantă mai mică în Q0",
+    "correct": false,
+    "explanation": "Mai multe procese ar coborî în Q1, dar Q0 și Q1 ar rămâne tot înaintea lui Q2."
+   },
+   {
+    "id": "b",
+    "text": "Round-Robin în loc de FCFS în Q2",
+    "correct": false,
+    "explanation": "Schimbă doar ordinea dintre procesele din Q2. Coada întreagă tot nu primește CPU."
+   },
+   {
+    "id": "c",
+    "text": "O a patra coadă, sub Q2",
+    "correct": false,
+    "explanation": "Adaugă un nivel și mai puțin prioritar. Cele din Q2 rămân blocate de cozile de sus."
+   },
+   {
+    "id": "d",
+    "text": "Promovarea proceselor care așteaptă de mult",
+    "correct": true,
+    "explanation": "Corect. Este aging realizat prin feedback: procesul urcă, în cele din urmă, într-o coadă care primește CPU."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 31
+   },
+   {
+    "source": "C5",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0046",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Există două cozi fixe. Cea interactivă are prioritate strictă și folosește RR cu $q = 2$. Cea batch folosește FCFS. O sosire în coada interactivă întrerupe imediat un proces batch. Un proces sosit în timpul unei cuante intră în coadă înaintea celui care rulează. Schimbarea de context durează 0.\n\n| Proces | Coadă | Sosire | Durată |\n|---|---|---|---|\n| B | batch | 0 | 10 |\n| I1 | interactivă | 3 | 4 |\n| I2 | interactivă | 4 | 2 |\n\nLa ce moment termină I1 și la ce moment termină B?",
+  "options": [
+   {
+    "id": "a",
+    "text": "I1 la 7, B la 16",
+    "correct": false,
+    "explanation": "I1 ar rula 4 unități la rând. În coada interactivă, după 2 unități este rândul lui I2."
+   },
+   {
+    "id": "b",
+    "text": "I1 la 9, B la 16",
+    "correct": true,
+    "explanation": "Corect. B: 0–3, I1: 3–5, I2: 5–7, I1: 7–9, iar B își execută cele 7 unități rămase între 9 și 16."
+   },
+   {
+    "id": "c",
+    "text": "I1 la 16, B la 10",
+    "correct": false,
+    "explanation": "B nu ar fi întrerupt la 3. Prioritatea strictă cu întrerupere îi dă imediat CPU-ul lui I1."
+   },
+   {
+    "id": "d",
+    "text": "I1 la 9, B la 14",
+    "correct": false,
+    "explanation": "La durata lui B s-au adunat doar cele 4 unități ale lui I1. B stă și cât rulează I2, deci în total 6 unități."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 29
+   },
+   {
+    "source": "C5",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0047",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un proces folosește modelul many-to-many. Biblioteca de fire alege care dintre firele lui utilizator rulează pe un LWP disponibil. Ce fel de competiție este aceasta?",
+  "options": [
+   {
+    "id": "a",
+    "text": "System-contention scope (SCS), fiindcă firul ajunge în final pe un CPU",
+    "correct": false,
+    "explanation": "SCS este pasul următor: kernelul alege ce fir kernel primește un CPU, dintre toate firele din sistem."
+   },
+   {
+    "id": "b",
+    "text": "Preempțiune între procese, decisă de dispatcher",
+    "correct": false,
+    "explanation": "Alegerea se face între firele aceluiași proces, de către bibliotecă. Dispatcher-ul ține de kernel."
+   },
+   {
+    "id": "c",
+    "text": "Process-contention scope (PCS)",
+    "correct": true,
+    "explanation": "Corect. Concurează doar firele aceluiași proces, iar alegerea o face biblioteca, nu kernelul."
+   },
+   {
+    "id": "d",
+    "text": "Coadă multinivel cu feedback",
+    "correct": false,
+    "explanation": "Acesta este un algoritm de planificare. Întrebarea este între cine se dă competiția, nu după ce regulă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c07-0048",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Pe un singur CPU rulează procesul A, cu 4 fire utilizator, și procesul B, cu un singur fir. Toate firele sunt CPU-bound. Kernelul împarte timpul egal între **firele kernel**. A folosește modelul many-to-one, iar biblioteca lui împarte egal timpul primit între cele 4 fire. Ce fracțiune din CPU primește un fir al lui A?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1/5",
+    "correct": false,
+    "explanation": "Ar fi corect la one-to-one, unde kernelul vede 5 fire. La many-to-one, cele 4 fire ale lui A au un singur fir kernel."
+   },
+   {
+    "id": "b",
+    "text": "1/4",
+    "correct": false,
+    "explanation": "Este partea din timpul lui A. Dar A primește doar jumătate din CPU, cealaltă jumătate merge la B."
+   },
+   {
+    "id": "c",
+    "text": "1/2",
+    "correct": false,
+    "explanation": "Este fracțiunea primită de tot procesul A. Ea se împarte apoi între cele 4 fire."
+   },
+   {
+    "id": "d",
+    "text": "1/8",
+    "correct": true,
+    "explanation": "Corect. Kernelul vede două fire kernel, deci A primește 1/2 (SCS). Biblioteca împarte această jumătate la 4 (PCS)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c07-0049",
+  "subject": "so",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează fragmentul pe **Linux**?\n\n```c\npthread_attr_t attr;\nint s;\npthread_attr_init(&attr);\nint r = pthread_attr_setscope(&attr, PTHREAD_SCOPE_PROCESS);\npthread_attr_getscope(&attr, &s);\nprintf(\"%s %s\\n\", r == 0 ? \"acceptat\" : \"refuzat\",\n       s == PTHREAD_SCOPE_SYSTEM ? \"SYSTEM\" : \"PROCESS\");\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`refuzat SYSTEM`",
+    "correct": true,
+    "explanation": "Corect. Linux permite doar `PTHREAD_SCOPE_SYSTEM`. Cererea întoarce o eroare, iar atributul își păstrează valoarea implicită."
+   },
+   {
+    "id": "b",
+    "text": "`acceptat PROCESS`",
+    "correct": false,
+    "explanation": "Constanta există în API, dar sistemul poate limita ce acceptă. Pe Linux, firele concurează în tot sistemul."
+   },
+   {
+    "id": "c",
+    "text": "`acceptat SYSTEM`",
+    "correct": false,
+    "explanation": "Funcția nu ignoră cererea în tăcere: întoarce un cod diferit de 0, care trebuie verificat."
+   },
+   {
+    "id": "d",
+    "text": "`refuzat PROCESS`",
+    "correct": false,
+    "explanation": "O cerere refuzată nu modifică atributul, iar valoarea implicită pe Linux este SYSTEM."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 34
+   },
+   {
+    "source": "C5",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

@@ -1,0 +1,2636 @@
+[
+ {
+  "id": "so-c15-0001",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce poate crește utilizarea CPU atunci când procesele rulează fiind încărcate doar parțial în memorie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fiecare proces primește o cuantă mai lungă, fiindcă are mai puține pagini",
+    "correct": false,
+    "explanation": "Cuanta ține de planificatorul CPU, nu de numărul de pagini încărcate."
+   },
+   {
+    "id": "b",
+    "text": "Procesele nu mai fac deloc operații de I/O după ce au pornit",
+    "correct": false,
+    "explanation": "Dimpotrivă, paginile lipsă se citesc de pe disc în timpul rulării. Se evită doar citirea paginilor care nu sunt folosite."
+   },
+   {
+    "id": "c",
+    "text": "Încap mai multe procese în memorie, deci mai rar toate așteaptă I/O",
+    "correct": true,
+    "explanation": "Corect. Fiecare proces ocupă mai puține cadre, așa că gradul de multiprogramare crește și CPU găsește mai des un proces gata de execuție."
+   },
+   {
+    "id": "d",
+    "text": "Instrucțiunile din paginile aduse la cerere se execută mai repede",
+    "correct": false,
+    "explanation": "Viteza unei instrucțiuni nu depinde de momentul în care a fost adusă pagina ei. Câștigul vine din numărul de procese aflate în memorie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0002",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un program are 200 de pagini, dar într-o rulare obișnuită folosește numai 30 dintre ele. Citirea unei pagini de pe disc durează 4 ms. Există destule cadre libere, deci nicio pagină nu este scoasă din memorie. Cu cât se reduce timpul total de citire de pe disc dacă se folosește paginare la cerere în loc de încărcarea întregului program?",
+  "options": [
+   {
+    "id": "a",
+    "text": "170 ms",
+    "correct": false,
+    "explanation": "170 este numărul de pagini necitite, nu timpul. Fiecare ar fi durat 4 ms."
+   },
+   {
+    "id": "b",
+    "text": "800 ms",
+    "correct": false,
+    "explanation": "800 ms durează citirea tuturor celor 200 de pagini. Paginarea la cerere nu elimină citirea paginilor folosite."
+   },
+   {
+    "id": "c",
+    "text": "680 ms",
+    "correct": true,
+    "explanation": "Corect. Nu se mai citesc cele 200 - 30 = 170 de pagini nefolosite: 170 × 4 = 680 ms."
+   },
+   {
+    "id": "d",
+    "text": "120 ms",
+    "correct": false,
+    "explanation": "Acesta este timpul care rămâne: cele 30 de pagini folosite se citesc oricum, 30 × 4 = 120 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0003",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proces are 5 pagini (0…4) de câte 4096 de octeți. Sistemul folosește paginare la cerere, iar tabela de pagini este:\n\n| Pagina | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| Cadru | 3 |  | 7 |  | 1 |\n| Bit | v | i | v | i | v |\n\nCare dintre următoarele adrese logice duce la oprirea procesului, nu la aducerea unei pagini?",
+  "options": [
+   {
+    "id": "a",
+    "text": "12288",
+    "correct": false,
+    "explanation": "12288 este în pagina 3, cu bitul i. Pagina este legală, dar absentă, deci este adusă de pe disc."
+   },
+   {
+    "id": "b",
+    "text": "16384",
+    "correct": false,
+    "explanation": "16384 este primul octet al paginii 4, care are bitul v. Accesul este normal."
+   },
+   {
+    "id": "c",
+    "text": "8191",
+    "correct": false,
+    "explanation": "8191 este ultimul octet al paginii 1. Pagina aparține procesului și doar lipsește din memorie: page fault, apoi este adusă."
+   },
+   {
+    "id": "d",
+    "text": "20480",
+    "correct": true,
+    "explanation": "Corect. 20480 / 4096 = 5, iar pagina 5 nu aparține procesului. Referința este invalidă, deci procesul este oprit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   },
+   {
+    "source": "C10",
+    "page": 13
+   },
+   {
+    "source": "C10",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0004",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "La paginarea la cerere, cine descoperă în timpul execuției că pagina accesată nu este în memorie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Sistemul de operare, care verifică tabela înainte de fiecare instrucțiune",
+    "correct": false,
+    "explanation": "Sistemul de operare nu rulează la fiecare instrucțiune: ar fi mult prea lent. El intră în funcțiune abia după trap."
+   },
+   {
+    "id": "b",
+    "text": "Controlerul discului, care observă că pagina nu a fost încă citită",
+    "correct": false,
+    "explanation": "Discul primește doar cererea de citire lansată de sistemul de operare, după ce page fault-ul a fost deja detectat."
+   },
+   {
+    "id": "c",
+    "text": "Hardware-ul de traducere (MMU), care găsește bitul i și produce un trap",
+    "correct": true,
+    "explanation": "Corect. Traducerea se face la fiecare acces, în hardware. Când intrarea are bitul i, MMU produce page fault-ul, iar sistemul de operare îl tratează."
+   },
+   {
+    "id": "d",
+    "text": "Compilatorul, care inserează un test înainte de fiecare acces la memorie",
+    "correct": false,
+    "explanation": "Programul nu trebuie modificat pentru paginarea la cerere, iar compilatorul nu știe ce pagini sunt în memorie la rulare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 12
+   },
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0005",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student scrie o rutină de tratare a page fault-ului care pune bitul `v` în tabela de pagini chiar înainte de a lansa citirea de pe disc, „ca să câștige timp”. Procesul are două fire de execuție, iar celălalt fir poate rula în timpul citirii. Ce problemă apare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Celălalt fir produce un al doilea page fault pentru aceeași pagină",
+    "correct": false,
+    "explanation": "Se întâmplă invers: cu bitul v pus, accesul celuilalt fir nu mai produce page fault, deși datele nu au ajuns."
+   },
+   {
+    "id": "b",
+    "text": "Referința este considerată invalidă și procesul este oprit",
+    "correct": false,
+    "explanation": "Oprirea apare când adresa nu aparține procesului. Aici pagina este legală, iar bitul v permite accesul prea devreme."
+   },
+   {
+    "id": "c",
+    "text": "Citirea de pe disc nu mai pornește, fiindcă pagina apare deja ca prezentă",
+    "correct": false,
+    "explanation": "Discul nu consultă tabela de pagini. Citirea este lansată de rutină și se desfășoară normal."
+   },
+   {
+    "id": "d",
+    "text": "Celălalt fir poate citi din cadru date care nu sunt încă ale paginii",
+    "correct": true,
+    "explanation": "Corect. Bitul v spune hardware-ului că pagina este în cadru. Dacă este pus înainte de terminarea transferului, accesul nu mai produce page fault și citește un conținut greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 15
+   },
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0006",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Procesul P a produs un page fault, iar citirea paginii s-a lansat. CPU execută acum procesul R. Vine întreruperea „I/O terminat” și sistemul de operare actualizează tabela de pagini a lui P. În ce stare trece P?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Gata de execuție: așteaptă ca planificatorul să îi dea din nou CPU",
+    "correct": true,
+    "explanation": "Corect. Pagina este în memorie, deci P nu mai așteaptă discul, dar CPU trebuie să îi fie alocat din nou înainte să reia instrucțiunea."
+   },
+   {
+    "id": "b",
+    "text": "Blocat: mai trebuie să aștepte repornirea instrucțiunii de către disc",
+    "correct": false,
+    "explanation": "Discul nu repornește instrucțiuni. Evenimentul așteptat, sosirea paginii, s-a produs deja."
+   },
+   {
+    "id": "c",
+    "text": "În execuție: instrucțiunea lui se reia imediat, la ieșirea din întrerupere",
+    "correct": false,
+    "explanation": "Terminarea unui I/O nu acordă direct CPU. Între corectarea tabelei și reluare există o etapă de așteptare a CPU."
+   },
+   {
+    "id": "d",
+    "text": "Terminat: a pierdut CPU în timpul page fault-ului și trebuie pornit din nou",
+    "correct": false,
+    "explanation": "Page fault-ul pentru o pagină legală este transparent pentru program. Starea a fost salvată și va fi refăcută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0007",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces pornește prin paginare la cerere pură, fără nicio pagină în memorie. Codul ocupă 2 pagini, tabloul 5 pagini, iar stiva 1 pagină, și toate sunt folosite. Programul parcurge integral tabloul de 3 ori. Procesul are 20 de cadre. Câte page fault-uri produce în total?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "Numără doar tabloul. La paginarea pură lipsesc la început și paginile de cod și de stivă."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "Că sunt destule cadre nu înseamnă că paginile sunt deja în ele. Prima referință la fiecare pagină este page fault."
+   },
+   {
+    "id": "c",
+    "text": "18",
+    "correct": false,
+    "explanation": "Rezultă din 2 + 3 × 5 + 1, ca și cum tabloul ar fi readus la fiecare trecere. Paginile lui rămân însă în memorie."
+   },
+   {
+    "id": "d",
+    "text": "8",
+    "correct": true,
+    "explanation": "Corect. Fiecare pagină produce page fault doar la primul acces: 2 + 5 + 1 = 8. Cu 20 de cadre, nicio pagină nu este scoasă, deci trecerile 2 și 3 nu adaugă nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0008",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O instrucțiune adună A și B și scrie rezultatul în C. Instrucțiunea este în pagina 10, A în pagina 20, iar B și C sunt amândouă în pagina 30. Nicio pagină nu este în memorie și există destule cadre libere. După fiecare page fault, instrucțiunea se reia de la început.\n\nDe câte ori începe procesorul această instrucțiune, inclusiv încercarea reușită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ar fi corect dacă B și C ar fi în pagini diferite. Când se scrie C, pagina 30 a fost deja adusă pentru B."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "3 este numărul de page fault-uri. Mai trebuie numărată și încercarea care se termină cu succes."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Sunt 3 pagini distincte absente, deci 3 page fault-uri: la 10, la 20 și la 30. Fiecare oprește o încercare, iar a patra reușește."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": false,
+    "explanation": "O singură încercare ar ajunge doar dacă toate paginile ar fi în memorie. Aici instrucțiunea trebuie reluată după fiecare page fault."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 17
+   },
+   {
+    "source": "C10",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0009",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Memoria conține, de la adresa 0, literele `ABCDEFGH`. Paginile au 4 octeți, pagina 0 este în memorie, iar pagina 1 lipsește. O instrucțiune copiază 5 octeți de la adresa 2 la adresa 1, unul câte unul, de la adresa mică la cea mare.\n\nLa page fault, octeții deja scriși rămân scriși, iar după aducerea paginii instrucțiunea se reia de la capăt. Ce conține memoria la final?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ACDEFGGH`",
+    "correct": false,
+    "explanation": "Acesta este rezultatul corect al copierii, fără întrerupere. Aici sursa a fost modificată de prima încercare, iar reluarea citește date stricate."
+   },
+   {
+    "id": "b",
+    "text": "`ADDEFGGH`",
+    "correct": true,
+    "explanation": "Corect. Înainte de page fault se copiază C și D la adresele 1 și 2, deci memoria este ACDDEFGH. La reluare, adresa 2 conține deja D, așa că la adresa 1 ajunge D în loc de C."
+   },
+   {
+    "id": "c",
+    "text": "`ABCDEFGH`",
+    "correct": false,
+    "explanation": "Ar însemna că nu s-a copiat nimic. Primii doi octeți s-au scris înainte de page fault, iar instrucțiunea se termină după reluare."
+   },
+   {
+    "id": "d",
+    "text": "`ACDDEFGH`",
+    "correct": false,
+    "explanation": "Așa arată memoria în momentul page fault-ului. Copierea se reia apoi și modifică și restul zonei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0010",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O instrucțiune face, în ordine: citește 4 octeți de la adresa din registrul R, mărește R cu 4, apoi scrie valoarea citită la adresa D. Inițial R = 1000. Pagina adresei 1000 este în memorie, iar pagina lui D lipsește.\n\nSistemul de operare aduce pagina lui D și reia instrucțiunea de la început, dar uită să anuleze modificarea registrului. Ce se obține?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În D ajunge valoarea de la adresa 1000, iar R devine 1008",
+    "correct": false,
+    "explanation": "Reluarea de la început repetă și citirea, nu doar scrierea. Citirea folosește valoarea deja mărită a lui R."
+   },
+   {
+    "id": "b",
+    "text": "În D ajunge valoarea de la adresa 1004, iar R devine 1004",
+    "correct": false,
+    "explanation": "Reluarea repetă și mărirea registrului, deci R crește a doua oară, de la 1004 la 1008."
+   },
+   {
+    "id": "c",
+    "text": "În D ajunge valoarea de la adresa 1004, iar R devine 1008",
+    "correct": true,
+    "explanation": "Corect. Prima încercare a lăsat R = 1004. Reluarea citește de la 1004 și mai adună o dată 4. De aceea, la autoincrementare, modificarea trebuie anulată înainte de reluare."
+   },
+   {
+    "id": "d",
+    "text": "În D ajunge valoarea de la adresa 1000, iar R devine 1004",
+    "correct": false,
+    "explanation": "Acesta este rezultatul corect, cel obținut dacă registrul ar fi fost readus la 1000 înainte de reluare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0011",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pentru viteză, un dezvoltator modifică kernelul astfel încât cadrele libere să fie date proceselor fără să mai fie umplute cu zero. Ce risc apare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fiecare acces la o astfel de pagină produce din nou page fault",
+    "correct": false,
+    "explanation": "După ce pagina are cadru și bitul v, accesurile sunt normale, oricare ar fi conținutul."
+   },
+   {
+    "id": "b",
+    "text": "Un proces poate citi date rămase în cadru de la alt proces",
+    "correct": true,
+    "explanation": "Corect. Cadrul păstrează conținutul lăsat de proprietarul anterior. Umplerea cu zero împiedică această scurgere de informații."
+   },
+   {
+    "id": "c",
+    "text": "Paginile noi nu mai pot fi marcate ca prezente în tabela de pagini",
+    "correct": false,
+    "explanation": "Bitul v arată doar că pagina are un cadru în memorie. Nu depinde de conținutul cadrului."
+   },
+   {
+    "id": "d",
+    "text": "Lista cadrelor libere se golește mai repede decât înainte",
+    "correct": false,
+    "explanation": "Numărul de cadre cerute nu depinde de ștergerea conținutului lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 19
+   },
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0012",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pe Linux, cu pagini de 4096 de octeți, un program obține o zonă nouă de 256 de pagini, aliniată la început de pagină, și o folosește pentru prima dată astfel (apelul `mmap` reușește, iar kernelul nu folosește pagini mari):\n\n```c\nchar *a = mmap(NULL, 256 * 4096, PROT_READ | PROT_WRITE,\n               MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);\na[0] = 1;\na[5000] = 1;\na[8191] = 1;\na[12288] = 1;\n```\n\nCâte page fault-uri produc cele patru atribuiri asupra zonei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Indicii sunt în paginile 0, 1, 1 și 3. Al treilea acces găsește pagina 1 deja în memorie, deci sunt 3 page fault-uri."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Numără accesurile, nu paginile. Indicii 5000 și 8191 sunt în aceeași pagină, cea cu octeții 4096…8191."
+   },
+   {
+    "id": "c",
+    "text": "256",
+    "correct": false,
+    "explanation": "Rezervarea unei zone nu îi alocă imediat cadre. Paginile neatinse nu produc page fault."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": false,
+    "explanation": "Un page fault aduce o singură pagină, nu toată zona. Fiecare pagină atinsă prima dată produce propriul page fault."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   },
+   {
+    "source": "C10",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0013",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O bibliotecă partajată are 2 MB de cod care nu se modifică. 20 de procese o folosesc în același timp și fiecare are nevoie de tot codul ei în memorie. Câtă memorie fizică se economisește dacă aceleași cadre sunt mapate în spațiul de adrese al tuturor proceselor, față de o copie pentru fiecare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 MB",
+    "correct": false,
+    "explanation": "2 MB este memoria ocupată cu partajare, nu cea economisită."
+   },
+   {
+    "id": "b",
+    "text": "38 MB",
+    "correct": true,
+    "explanation": "Corect. Fără partajare ar fi 20 × 2 = 40 MB. Cu partajare rămâne o singură copie de 2 MB, deci se economisesc 38 MB."
+   },
+   {
+    "id": "c",
+    "text": "40 MB",
+    "correct": false,
+    "explanation": "40 MB ar ocupa toate copiile separate. O copie trebuie totuși să rămână în memorie."
+   },
+   {
+    "id": "d",
+    "text": "0 MB, fiindcă fiecare proces are spațiul lui de adrese",
+    "correct": false,
+    "explanation": "Spațiile virtuale sunt separate, dar paginile lor pot trimite la aceleași cadre fizice."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   },
+   {
+    "source": "C10",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0014",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Procesele P1 și P2 împart prin copy-on-write pagina C, aflată în cadrul 5. P1 scrie în pagină. Cum arată tabelele de pagini după scriere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele procese au pagina în cadrul 5, cu valoarea scrisă de P1",
+    "correct": false,
+    "explanation": "Așa se comportă memoria partajată. La copy-on-write, modificarea unuia nu trebuie să se vadă la celălalt."
+   },
+   {
+    "id": "b",
+    "text": "P2 are pagina într-un cadru nou, iar P1 rămâne cu cadrul 5",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate. P2 nu a făcut nimic, deci intrarea lui nu trebuie schimbată."
+   },
+   {
+    "id": "c",
+    "text": "P1 are pagina într-un cadru nou, iar P2 rămâne cu cadrul 5",
+    "correct": true,
+    "explanation": "Corect. Procesul care scrie primește o copie și intrarea lui se schimbă. Celălalt păstrează originalul nemodificat."
+   },
+   {
+    "id": "d",
+    "text": "Ambele au pagina în câte un cadru nou, iar cadrul 5 devine liber",
+    "correct": false,
+    "explanation": "O singură copie este suficientă. Originalul rămâne în uz la procesul care nu a scris."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   },
+   {
+    "source": "C10",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0015",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 100 de pagini de date, toate în memorie. După `fork()` cu copy-on-write, copilul scrie în 10 dintre ele, iar părintele scrie în alte 5 pagini, diferite de cele 10. Niciun proces nu se termină.\n\nCâte cadre ocupă în total paginile de date ale celor două procese?",
+  "options": [
+   {
+    "id": "a",
+    "text": "100",
+    "correct": false,
+    "explanation": "Paginile modificate nu mai pot fi comune: cele două procese trebuie să vadă valori diferite."
+   },
+   {
+    "id": "b",
+    "text": "110",
+    "correct": false,
+    "explanation": "Omite paginile scrise de părinte. Și scrierea părintelui într-o pagină comună cere o copie, altfel copilul ar vedea modificarea."
+   },
+   {
+    "id": "c",
+    "text": "200",
+    "correct": false,
+    "explanation": "Atât ar ocupa un `fork()` care copiază imediat tot spațiul de adrese. Aici paginile nemodificate rămân comune."
+   },
+   {
+    "id": "d",
+    "text": "115",
+    "correct": true,
+    "explanation": "Corect. Cele 100 de cadre inițiale rămân, iar pentru fiecare dintre cele 15 pagini modificate apare o copie. Nu contează care dintre procese scrie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0016",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pe Linux, cu pagini de 4096 de octeți, `t` este un tablou de 40960 de octeți, aliniat la început de pagină și completat de părinte înainte de `fork()`. Apelurile reușesc, iar părintele doar așteaptă copilul. Copilul execută:\n\n```c\nfor (int i = 0; i < 10000; i++)\n    t[i] = 'C';\n```\n\nCâți octeți din tablou se copiază datorită mecanismului copy-on-write?",
+  "options": [
+   {
+    "id": "a",
+    "text": "40960",
+    "correct": false,
+    "explanation": "Se copiază doar paginile modificate, nu tot tabloul. Paginile 3…9 rămân comune."
+   },
+   {
+    "id": "b",
+    "text": "8192",
+    "correct": false,
+    "explanation": "Două pagini acoperă doar octeții 0…8191. Scrierile de la 8192 la 9999 ating și a treia pagină."
+   },
+   {
+    "id": "c",
+    "text": "12288",
+    "correct": true,
+    "explanation": "Corect. Se scriu octeții 0…9999, aflați în paginile 0, 1 și 2. Se copiază pagini întregi: 3 × 4096 = 12288."
+   },
+   {
+    "id": "d",
+    "text": "10000",
+    "correct": false,
+    "explanation": "Copierea nu se face la nivel de octet. Unitatea este pagina, chiar dacă în ultima se modifică doar o parte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0017",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează programul pe Linux, dacă toate apelurile reușesc?\n\n```c\nint x = 1;                       /* variabilă globală */\n\nint main(void) {\n    if (fork() == 0) { x += 10; _exit(0); }\n    wait(NULL);\n    if (vfork() == 0) { x += 100; _exit(0); }\n    wait(NULL);\n    printf(\"%d\\n\", x);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Ar fi corect dacă și `vfork()` ar folosi copy-on-write. Copilul creat cu `vfork()` modifică însă chiar memoria părintelui."
+   },
+   {
+    "id": "b",
+    "text": "11",
+    "correct": false,
+    "explanation": "Inversează cele două apeluri: modificarea făcută după `fork()` nu ajunge la părinte, cea făcută după `vfork()` ajunge."
+   },
+   {
+    "id": "c",
+    "text": "111",
+    "correct": false,
+    "explanation": "Presupune că ambii copii modifică variabila părintelui. Primul copil are propria copie a paginii, datorită copy-on-write."
+   },
+   {
+    "id": "d",
+    "text": "101",
+    "correct": true,
+    "explanation": "Corect. După `fork()`, scrierea copilului se face într-o copie a paginii, deci părintele păstrează 1. La `vfork()`, copilul lucrează direct în spațiul părintelui, deci x devine 101."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0018",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un proces cu 2 GB de date în memorie apelează `fork()`, iar copilul apelează imediat `exec()`. Ce câștigă sistemul dacă `fork()` folosește copy-on-write?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Programul pornit cu `exec()` primește direct datele părintelui",
+    "correct": false,
+    "explanation": "`exec()` înlocuiește imaginea procesului. Datele vechi nu mai sunt vizibile în programul nou."
+   },
+   {
+    "id": "b",
+    "text": "Nu mai copiază cele 2 GB, pe care `exec()` le-ar fi făcut inutile",
+    "correct": true,
+    "explanation": "Corect. Paginile sunt doar partajate la `fork()`. Copilul le abandonează la `exec()`, aproape fără să fi scris în ele, deci copia completă ar fi fost muncă irosită."
+   },
+   {
+    "id": "c",
+    "text": "Datele se copiază o singură dată, la apelul `exec()`",
+    "correct": false,
+    "explanation": "La `exec()` nu se copiază datele vechi, ci se construiește un spațiu de adrese nou. Copierea are loc numai la scriere, pe pagini."
+   },
+   {
+    "id": "d",
+    "text": "Părintele și copilul rulează mai departe cu datele comune, inclusiv la scriere",
+    "correct": false,
+    "explanation": "Partajarea durează doar cât paginile sunt citite. La prima scriere, pagina se copiază, iar la `exec()` copilul renunță la ele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0019",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Selectează toate paginile care trebuie scrise pe disc (în swap space sau în fișierul lor) înainte ca un cadru să fie refolosit, dacă datele mai sunt necesare. Nicio pagină nu are deja o copie actualizată pe disc, în afară de cele despre care se spune altfel.",
+  "options": [
+   {
+    "id": "a",
+    "text": "O pagină dintr-un fișier de date, citită și niciodată modificată",
+    "correct": false,
+    "explanation": "Copia din fișier este identică, deci pagina este curată și poate fi abandonată fără scriere."
+   },
+   {
+    "id": "b",
+    "text": "O pagină de heap completată de program după `malloc`",
+    "correct": true,
+    "explanation": "Corect. Și heap-ul este memorie anonimă. Dacă pagina ar fi aruncată, datele s-ar pierde."
+   },
+   {
+    "id": "c",
+    "text": "O pagină de cod nemodificată, încărcată din fișierul executabil",
+    "correct": false,
+    "explanation": "Fișierul executabil conține deja aceeași pagină. Cadrul poate fi eliberat direct, iar pagina se recitește la nevoie."
+   },
+   {
+    "id": "d",
+    "text": "O pagină de stivă în care s-au scris variabile locale",
+    "correct": true,
+    "explanation": "Corect. Stiva este memorie anonimă: nu există un fișier din care să poată fi recitită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 24
+   },
+   {
+    "source": "C10",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0020",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Selectează toate elementele de care are nevoie hardware-ul sau sistemul pentru ca paginarea la cerere să funcționeze.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Posibilitatea de a reporni instrucțiunea întreruptă",
+    "correct": true,
+    "explanation": "Corect. Page fault-ul apare în timpul unei instrucțiuni, care trebuie executată din nou după aducerea paginii."
+   },
+   {
+    "id": "b",
+    "text": "Un bit valid/invalid în fiecare intrare din tabela de pagini",
+    "correct": true,
+    "explanation": "Corect. Fără el, MMU nu ar putea deosebi o pagină prezentă de una absentă și nu ar produce page fault."
+   },
+   {
+    "id": "c",
+    "text": "Memorie secundară în care stau paginile absente",
+    "correct": true,
+    "explanation": "Corect. Paginile care nu sunt în memorie trebuie păstrate undeva, de exemplu în swap space."
+   },
+   {
+    "id": "d",
+    "text": "Cadre fizice consecutive pentru paginile unui proces",
+    "correct": false,
+    "explanation": "Paginarea permite tocmai ca paginile să stea în cadre oarecare. Contiguitatea este necesară la alocarea contiguă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0021",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "performanta",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Accesul la memorie durează 100 ns, iar tratarea completă a unui page fault durează 5 ms. Un acces din 10 000 produce page fault. De aproximativ câte ori este mai mare timpul efectiv de acces decât un acces simplu la memorie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "De 6 ori",
+    "correct": true,
+    "explanation": "Corect. EAT = 0,9999 × 100 + 0,0001 × 5 000 000 = 99,99 + 500 = 599,99 ns, iar 599,99 / 100 ≈ 6."
+   },
+   {
+    "id": "b",
+    "text": "De 5 ori",
+    "correct": false,
+    "explanation": "5 este raportul dintre timpul adăugat, circa 500 ns, și accesul simplu. Timpul total include și accesul propriu-zis."
+   },
+   {
+    "id": "c",
+    "text": "De 50 000 de ori",
+    "correct": false,
+    "explanation": "Este raportul dintre tratarea unui page fault și un acces simplu. Doar un acces din 10 000 plătește acest cost."
+   },
+   {
+    "id": "d",
+    "text": "De 1,05 ori",
+    "correct": false,
+    "explanation": "Apare dacă 5 ms se transformă în 50 000 ns. Corect, 5 ms = 5 000 000 ns."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 22
+   },
+   {
+    "source": "C10",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0022",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "performanta",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Accesul la memorie durează 100 ns, iar tratarea unui page fault 5 ms. Vrem ca timpul efectiv de acces să fie cel mult cu 50% mai mare decât accesul simplu. Care este, aproximativ, cea mai mare rată acceptabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un page fault la 50 000 de accesuri",
+    "correct": false,
+    "explanation": "Această rată adaugă circa 100 ns, deci dublează timpul de acces, nu îl mărește cu 50%."
+   },
+   {
+    "id": "b",
+    "text": "Un page fault la 100 de accesuri",
+    "correct": false,
+    "explanation": "Apare dacă 5 ms sunt luate drept 5000 ns. La această rată, EAT ar depăși 50 000 ns."
+   },
+   {
+    "id": "c",
+    "text": "Un page fault la 33 333 de accesuri",
+    "correct": false,
+    "explanation": "Apare din p × 5 000 000 = 150: tot timpul admis este pus pe seama page fault-urilor, deși 100 ns sunt accesul însuși."
+   },
+   {
+    "id": "d",
+    "text": "Un page fault la 100 000 de accesuri",
+    "correct": true,
+    "explanation": "Corect. 100 + p × 4 999 900 ≤ 150 dă p ≤ 50 / 4 999 900 ≈ 0,00001, adică unul la aproximativ 100 000."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0023",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "performanta",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Accesul la memorie durează 200 ns, tratarea unui page fault 8 ms, iar p = 0,001. Un student calculează:\n\nEAT = 0,999 × 200 + 0,001 × 8 = 199,808 ns\n\nși conclude că paginarea la cerere accelerează accesul. Unde este greșeala?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A inversat ponderile; 0,001 trebuia înmulțit cu 200",
+    "correct": false,
+    "explanation": "Ponderile sunt corecte: page fault-ul apare cu probabilitatea p = 0,001, iar accesul normal cu 1 - p."
+   },
+   {
+    "id": "b",
+    "text": "Adună nanosecunde cu milisecunde; cele 8 ms sunt 8 000 000 ns",
+    "correct": true,
+    "explanation": "Corect. Cu unități egale, al doilea termen este 8000 ns, iar EAT ≈ 8199,8 ns, mult peste 200 ns."
+   },
+   {
+    "id": "c",
+    "text": "A folosit adunarea; cele două costuri trebuiau înmulțite între ele",
+    "correct": false,
+    "explanation": "EAT este o medie ponderată, deci termenii se adună. Eroarea este numai de unitate de măsură."
+   },
+   {
+    "id": "d",
+    "text": "A folosit 0,999; accesul la memorie trebuia înmulțit cu 1,001",
+    "correct": false,
+    "explanation": "Factorul 1 - p = 0,999 este cel din formulă. Probabilitățile trebuie să aibă suma 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0024",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "performanta",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tratarea unui page fault durează în medie: 20 µs tratarea întreruperii, 8 ms citirea paginii de pe disc, 30 µs repornirea procesului. Ce modificare reduce cel mai mult timpul total?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O rutină de întrerupere care durează 1 µs în loc de 20 µs",
+    "correct": false,
+    "explanation": "Se câștigă 19 µs din peste 8000 µs, adică aproape nimic."
+   },
+   {
+    "id": "b",
+    "text": "O repornire a procesului care durează 0 µs în loc de 30 µs",
+    "correct": false,
+    "explanation": "Chiar eliminată complet, etapa aduce doar 30 µs. Discul rămâne dominant."
+   },
+   {
+    "id": "c",
+    "text": "Tratarea întreruperii și repornirea, ambele de zece ori mai rapide",
+    "correct": false,
+    "explanation": "Împreună au 50 µs, deci câștigul este de 45 µs, față de 4000 µs la disc."
+   },
+   {
+    "id": "d",
+    "text": "Un dispozitiv de paginare de două ori mai rapid la citire",
+    "correct": true,
+    "explanation": "Corect. Citirea scade de la 8 ms la 4 ms. Celelalte două etape au împreună doar 0,05 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0025",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "performanta",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Niciun cadru nu este liber, deci fiecare page fault cere o victimă. Citirea unei pagini durează 5 ms, scrierea tot 5 ms, iar celelalte costuri se neglijează. În medie, 25% dintre victime sunt modificate. Cât durează în medie transferurile pentru un page fault cu bit de modificare și cât fără el, dacă fără bit trebuie scrisă orice victimă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5 ms cu bit, 10 ms fără bit",
+    "correct": false,
+    "explanation": "Bitul de modificare nu elimină toate scrierile: victimele modificate, un sfert, se scriu în continuare."
+   },
+   {
+    "id": "b",
+    "text": "8,75 ms cu bit, 10 ms fără bit",
+    "correct": false,
+    "explanation": "Aici s-a folosit 75% pentru scriere. Procentul de 75% este al victimelor curate, care nu se scriu."
+   },
+   {
+    "id": "c",
+    "text": "1,25 ms cu bit, 5 ms fără bit",
+    "correct": false,
+    "explanation": "S-a numărat doar scrierea victimei. Pagina cerută trebuie și citită, încă 5 ms în ambele cazuri."
+   },
+   {
+    "id": "d",
+    "text": "6,25 ms cu bit, 10 ms fără bit",
+    "correct": true,
+    "explanation": "Corect. Citirea se face mereu: 5 ms. Cu bit, scrierea se adaugă în 25% din cazuri: 5 + 0,25 × 5 = 6,25 ms. Fără bit: 5 + 5 = 10 ms."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 29
+   },
+   {
+    "source": "C10",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0026",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "performanta",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 3 cadre și folosește LRU. Notația `4w` înseamnă scriere în pagina 4, iar `4r` citire din pagina 4. Șirul este:\n\n```text\n1w 2r 3w 1r 4r 2w 5r 3r\n```\n\nCadrele sunt goale la început. O victimă se scrie pe disc numai dacă a fost modificată de la încărcare. Câte transferuri de pagini (citiri și scrieri pe disc) se fac până la sfârșitul șirului, fără scrierea paginilor rămase în memorie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "7",
+    "correct": false,
+    "explanation": "Numără doar citirile. Paginile 3 și 1 au fost modificate, deci trebuie salvate înainte ca locul lor să fie refolosit."
+   },
+   {
+    "id": "b",
+    "text": "11",
+    "correct": false,
+    "explanation": "Scrie pe disc toate cele 4 victime. Paginile 2 și 4 erau curate când au fost scoase."
+   },
+   {
+    "id": "c",
+    "text": "10",
+    "correct": false,
+    "explanation": "Mai adaugă o scriere pentru pagina 2, modificată la 2w. Ea este însă încă în memorie la sfârșitul șirului."
+   },
+   {
+    "id": "d",
+    "text": "9",
+    "correct": true,
+    "explanation": "Corect. Sunt 7 page fault-uri, deci 7 citiri: numai 1r este hit. Victimele sunt, pe rând, 2 (curată), 3 (modificată), 1 (modificată) și 4 (curată), deci 2 scrieri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 29
+   },
+   {
+    "source": "C10",
+    "page": 31
+   },
+   {
+    "source": "C10",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0027",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Nu există niciun cadru liber, iar pagina victimă aleasă a fost modificată. Care este ordinea corectă a operațiilor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Citește pagina cerută în cadrul victimei, scrie victima pe disc, pune `v` la pagina nouă, repornește instrucțiunea",
+    "correct": false,
+    "explanation": "Citirea ar suprascrie victima înainte de salvare, deci modificările ei s-ar pierde."
+   },
+   {
+    "id": "b",
+    "text": "Repornește instrucțiunea, scrie victima pe disc, citește pagina cerută, pune `v` la ea",
+    "correct": false,
+    "explanation": "Repornită înainte de aducerea paginii, instrucțiunea ar produce imediat același page fault."
+   },
+   {
+    "id": "c",
+    "text": "Pune `v` la pagina cerută, repornește instrucțiunea, apoi citește pagina și scrie victima pe disc",
+    "correct": false,
+    "explanation": "Cu bitul v pus prea devreme, instrucțiunea ar lucra cu datele victimei în locul paginii cerute."
+   },
+   {
+    "id": "d",
+    "text": "Scrie victima pe disc, pune `i` la ea, citește pagina cerută, pune `v` la ea, repornește instrucțiunea",
+    "correct": true,
+    "explanation": "Corect. Conținutul victimei trebuie salvat înainte ca noua pagină să îi ocupe cadrul, iar bitul v se pune abia după citire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 31
+   },
+   {
+    "source": "C10",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0028",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 3 cadre și folosește FIFO. Cadrele sunt goale la început, iar încărcările în cadre goale se numără ca page fault-uri. Câte page fault-uri produce șirul de referințe următor?\n\n```text\n1 2 3 1 4 1 2 5 1 3\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "7",
+    "correct": false,
+    "explanation": "7 este rezultatul pentru LRU. Un hit pe pagina 1 nu îi schimbă locul în coada FIFO."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Lipsesc cele 3 încărcări în cadre goale, care se numără și ele."
+   },
+   {
+    "id": "c",
+    "text": "8",
+    "correct": true,
+    "explanation": "Corect. Sunt hit-uri doar a doua referință la 1 și penultima referință. La sosirea lui 4 pleacă 1, cea mai veche, deși tocmai fusese folosită, și este readusă imediat."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "6 obține algoritmul optim, care vede referințele viitoare. FIFO se uită doar la ordinea încărcării."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0029",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 3 cadre și folosește LRU. Cadrele sunt goale la început, iar încărcările în cadre goale se numără ca page fault-uri. Câte page fault-uri produce șirul de referințe următor?\n\n```text\n4 1 3 5 1 5 4 1 5 2 1 5\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": false,
+    "explanation": "8 este rezultatul pentru FIFO, care scoate pagina 1 după vechimea încărcării, deși tocmai a fost folosită."
+   },
+   {
+    "id": "b",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Page fault-uri: 4, 1, 3, 5 (pleacă 4), 4 (pleacă 3), 2 (pleacă 4). Paginile 1 și 5, folosite des, rămân în memorie."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Sunt numărate doar înlocuirile. Primele 3 încărcări, în cadre goale, sunt tot page fault-uri."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": false,
+    "explanation": "5 este rezultatul algoritmului optim, care la sosirea lui 5 scoate 3, nefolosită ulterior. LRU nu cunoaște viitorul și scoate 4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0030",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 3 cadre și folosește algoritmul optim (OPT). Cadrele sunt goale la început, iar încărcările în cadre goale se numără ca page fault-uri. Dacă mai multe pagini nu mai apar deloc în șir, pleacă cea încărcată prima. Câte page fault-uri produce șirul următor?\n\n```text\n2 4 5 2 1 3 4 2 3 1 4 2\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": false,
+    "explanation": "8 este rezultatul pentru FIFO pe același șir și același număr de cadre."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "S-au numărat doar înlocuirile, fără cele 3 încărcări în cadre goale."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Page fault-uri: 2, 4, 5, 1 (pleacă 5), 3 (pleacă 1, folosită din nou cel mai târziu), apoi 1 (pleacă 3, care nu mai apare)."
+   },
+   {
+    "id": "d",
+    "text": "10",
+    "correct": false,
+    "explanation": "10 este rezultatul pentru LRU. Pe acest șir, trecutul recent este un indiciu prost pentru viitor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0031",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Toate cele trei cadre sunt ocupate. Pentru fiecare pagină se cunosc momentul încărcării, momentul ultimei folosiri și numărul de referințe de la încărcare:\n\n| Pagina | Încărcată la | Ultima folosire la | Referințe |\n|---|---|---|---|\n| 5 | 10 | 90 | 8 |\n| 2 | 40 | 60 | 3 |\n| 7 | 25 | 80 | 2 |\n\nLa momentul 100 apare un page fault. Ce victimă aleg FIFO, LRU și LFU, în această ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2, 5, 5",
+    "correct": false,
+    "explanation": "S-au ales mereu valorile mari. FIFO și LRU caută momentele cele mai vechi, adică cele mai mici, iar LFU cel mai mic contor."
+   },
+   {
+    "id": "b",
+    "text": "5, 2, 5",
+    "correct": false,
+    "explanation": "La LFU s-a luat pagina cu cele mai multe referințe. Aceasta este regula MFU."
+   },
+   {
+    "id": "c",
+    "text": "5, 2, 7",
+    "correct": true,
+    "explanation": "Corect. FIFO ia pagina încărcată prima (10), LRU pe cea cu ultima folosire cea mai veche (60), iar LFU pe cea cu cele mai puține referințe (2)."
+   },
+   {
+    "id": "d",
+    "text": "2, 5, 7",
+    "correct": false,
+    "explanation": "Inversează FIFO cu LRU: FIFO privește momentul încărcării, LRU pe cel al ultimei folosiri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 35
+   },
+   {
+    "source": "C10",
+    "page": 38
+   },
+   {
+    "source": "C10",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0032",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pe același șir de referințe, un student raportează numărul de page fault-uri cu 3 cadre și apoi cu 4 cadre, pornind mereu de la cadre goale. Care raport este sigur greșit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "FIFO: 9 cu 3 cadre, 10 cu 4 cadre",
+    "correct": false,
+    "explanation": "Este posibil: aceasta este chiar anomalia lui Belady, care poate apărea la FIFO."
+   },
+   {
+    "id": "b",
+    "text": "FIFO: 12 cu 3 cadre, 8 cu 4 cadre",
+    "correct": false,
+    "explanation": "Este posibil și este cazul obișnuit. Anomalia nu apare la orice șir."
+   },
+   {
+    "id": "c",
+    "text": "LRU: 10 cu 3 cadre, 11 cu 4 cadre",
+    "correct": true,
+    "explanation": "Corect. LRU nu are anomalia lui Belady: cu un cadru în plus, numărul de page fault-uri nu poate crește."
+   },
+   {
+    "id": "d",
+    "text": "OPT: 7 cu 3 cadre, 7 cu 4 cadre",
+    "correct": false,
+    "explanation": "Este posibil. Un cadru în plus nu poate strica rezultatul lui OPT, dar nici nu este obligat să îl îmbunătățească."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 35
+   },
+   {
+    "source": "C10",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0033",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pe șirul `1 2 3 4 1 2 5 1 2 3 4 5`, cu 3 cadre goale la început, FIFO produce 9 page fault-uri, iar LRU produce 10 (se numără și încărcările inițiale). Ce concluzie este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul este greșit, fiindcă LRU nu poate avea mai multe page fault-uri decât FIFO",
+    "correct": false,
+    "explanation": "Doar OPT are garanția că nu este depășit. Refacerea tabelului confirmă 9 și 10."
+   },
+   {
+    "id": "b",
+    "text": "Este anomalia lui Belady, fiindcă LRU produce mai multe page fault-uri decât FIFO",
+    "correct": false,
+    "explanation": "Anomalia compară același algoritm cu numere diferite de cadre, nu doi algoritmi cu același număr de cadre."
+   },
+   {
+    "id": "c",
+    "text": "FIFO este optim pe acest șir, fiindcă a produs mai puține page fault-uri decât LRU",
+    "correct": false,
+    "explanation": "A învinge LRU nu înseamnă a fi optim. OPT produce doar 7 page fault-uri aici."
+   },
+   {
+    "id": "d",
+    "text": "LRU poate fi mai slab decât FIFO pe un anumit șir, chiar dacă de obicei este mai bun",
+    "correct": true,
+    "explanation": "Corect. Șirul este un contraexemplu pentru „LRU este mereu cel puțin la fel de bun”. LRU ghicește viitorul din trecut și uneori greșește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 35
+   },
+   {
+    "source": "C10",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0034",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe un șir de referințe și un număr dat de cadre, algoritmul optim, calculat corect, are 9 page fault-uri. Un coleg susține că algoritmul lui, care aduce paginile numai la cerere, are 8 pe același șir, cu același număr de cadre goale la început și aceeași regulă de numărare. Ce concluzionezi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Algoritmul colegului cunoaște viitorul mai bine decât OPT",
+    "correct": false,
+    "explanation": "OPT folosește deja toate referințele viitoare. Nu există informație suplimentară care să ducă sub minim."
+   },
+   {
+    "id": "b",
+    "text": "Algoritmul colegului este mai bun și ar trebui folosit în locul lui OPT",
+    "correct": false,
+    "explanation": "Niciun algoritm la cerere nu poate coborî sub OPT pe același șir și cu aceleași cadre."
+   },
+   {
+    "id": "c",
+    "text": "Șirul produce anomalia lui Belady pentru OPT",
+    "correct": false,
+    "explanation": "OPT nu are această anomalie, iar ea ar compara oricum rezultate obținute cu numere diferite de cadre."
+   },
+   {
+    "id": "d",
+    "text": "Colegul a greșit simularea sau numărarea",
+    "correct": true,
+    "explanation": "Corect. OPT dă minimul posibil pentru orice algoritm la cerere, în aceleași condiții. De aceea se folosește ca etalon."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0035",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce nu poate fi folosit algoritmul optim într-un sistem de operare obișnuit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Suferă de anomalia lui Belady, deci nu poate profita de memoria adăugată",
+    "correct": false,
+    "explanation": "OPT este un algoritm de tip stivă și nu are anomalia lui Belady."
+   },
+   {
+    "id": "b",
+    "text": "Are nevoie de referințele viitoare, care nu se cunosc în momentul înlocuirii",
+    "correct": true,
+    "explanation": "Corect. Victima este pagina folosită din nou cel mai târziu, iar sistemul nu poate ști acest lucru. OPT rămâne o măsură de comparație."
+   },
+   {
+    "id": "c",
+    "text": "Produce prea multe page fault-uri atunci când numărul de cadre este mic",
+    "correct": false,
+    "explanation": "OPT produce cel mai mic număr posibil de page fault-uri pentru orice număr de cadre."
+   },
+   {
+    "id": "d",
+    "text": "Cere un contor de timp la fiecare acces, pe care hardware-ul nu îl oferă",
+    "correct": false,
+    "explanation": "Contorul de timp este problema implementării LRU. OPT nu folosește momentele trecute."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0036",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un șir are 40 de referințe la 7 pagini distincte. Procesul are 10 cadre, goale la început, iar încărcările în cadre goale se numără. Câte page fault-uri apar?",
+  "options": [
+   {
+    "id": "a",
+    "text": "10, câte unul pentru fiecare cadru",
+    "correct": false,
+    "explanation": "Se încarcă numai pagini cerute, deci 3 cadre rămân goale."
+   },
+   {
+    "id": "b",
+    "text": "Între 7 și 40, după cum se alege algoritmul",
+    "correct": false,
+    "explanation": "Algoritmul de înlocuire contează doar când nu mai există cadre libere, ceea ce nu se întâmplă aici."
+   },
+   {
+    "id": "c",
+    "text": "7, indiferent dacă algoritmul este FIFO, LRU sau OPT",
+    "correct": true,
+    "explanation": "Corect. Fiecare pagină este adusă o dată, la prima referință. Cu 10 cadre pentru 7 pagini nu se face nicio înlocuire, deci algoritmul nu contează."
+   },
+   {
+    "id": "d",
+    "text": "0, fiindcă sunt mai multe cadre decât pagini",
+    "correct": false,
+    "explanation": "Cadrele sunt goale la început. Prima referință la fiecare pagină este tot page fault."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0037",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces parcurge în ordine paginile 1, 2, 3, 4, 5 și repetă parcurgerea de 10 ori. Folosește LRU. Cadrele sunt goale la început, iar încărcările în cadre goale se numără ca page fault-uri. Câte page fault-uri produce cu 4 cadre și câte cu 5 cadre?",
+  "options": [
+   {
+    "id": "a",
+    "text": "50 cu 4 cadre, 50 cu 5 cadre",
+    "correct": false,
+    "explanation": "Cu 5 cadre încap toate paginile, deci după prima trecere există numai hit-uri."
+   },
+   {
+    "id": "b",
+    "text": "10 cu 4 cadre, 0 cu 5 cadre",
+    "correct": false,
+    "explanation": "Nu sunt numărate încărcările inițiale, iar cu 4 cadre nu lipsește mereu aceeași pagină."
+   },
+   {
+    "id": "c",
+    "text": "50 cu 4 cadre, 5 cu 5 cadre",
+    "correct": true,
+    "explanation": "Corect. Cu 4 cadre, pagina scoasă este mereu cea cerută la pasul următor, deci toate cele 50 de referințe produc page fault. Cu 5 cadre, fiecare pagină se încarcă o singură dată."
+   },
+   {
+    "id": "d",
+    "text": "14 cu 4 cadre, 5 cu 5 cadre",
+    "correct": false,
+    "explanation": "Ar însemna un singur page fault pe trecere după prima. La LRU, o singură pagină lipsă le dă afară, pe rând, pe toate celelalte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 33
+   },
+   {
+    "source": "C10",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0038",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Paginile au 100 de octeți. Un proces accesează, în ordine, adresele:\n\n```text\n120 155 432 410 199 612 640 130\n```\n\nCare este șirul de referințe folosit la compararea algoritmilor, după eliminarea repetărilor consecutive ale aceleiași pagini?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 4 1 6 1`",
+    "correct": true,
+    "explanation": "Corect. Numărul paginii este adresa împărțită la 100: 1 1 4 4 1 6 6 1. O referință repetată imediat nu poate produce page fault, deci se poate elimina."
+   },
+   {
+    "id": "b",
+    "text": "`2 5 2 7 2`",
+    "correct": false,
+    "explanation": "Paginile se numerotează de la 0, deci adresa 120 este în pagina 1, nu în a doua pagină numită 2."
+   },
+   {
+    "id": "c",
+    "text": "`20 55 32 10 99 12 40 30`",
+    "correct": false,
+    "explanation": "Acestea sunt deplasamentele, adică restul împărțirii la 100. Algoritmul de înlocuire are nevoie de numărul paginii."
+   },
+   {
+    "id": "d",
+    "text": "`1 4 6`",
+    "correct": false,
+    "explanation": "S-au eliminat toate repetările, nu doar cele consecutive. Între timp pagina 1 poate fi scoasă, deci revenirile la ea contează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0039",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proces are 4 cadre, goale la început, și folosește LRU. Ce pagini sunt în memorie după ultima referință din șir?\n\n```text\n3 1 4 1 5 2 5 6 2 1 5\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "2, 4, 5, 6",
+    "correct": false,
+    "explanation": "Pagina 1 lipsește de aici, deși este penultima referință. Paginile proaspăt folosite nu pot lipsi la LRU."
+   },
+   {
+    "id": "b",
+    "text": "1, 3, 4, 5",
+    "correct": false,
+    "explanation": "Acestea sunt primele 4 pagini distincte din șir. LRU le păstrează pe cele folosite cel mai recent."
+   },
+   {
+    "id": "c",
+    "text": "1, 2, 4, 5",
+    "correct": false,
+    "explanation": "Pagina 4 a fost folosită ultima dată înaintea lui 6, deci a ieșit din memorie mai devreme."
+   },
+   {
+    "id": "d",
+    "text": "1, 2, 5, 6",
+    "correct": true,
+    "explanation": "Corect. LRU cu 4 cadre păstrează ultimele 4 pagini distincte folosite. Citind șirul de la dreapta la stânga: 5, 1, 2, 6."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 38
+   },
+   {
+    "source": "C10",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0040",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "LRU este implementat cu o stivă de numere de pagini: la fiecare referință, pagina este mutată (sau pusă) în vârf. Stiva este goală la început și are loc pentru toate paginile. Cum arată, de la vârf spre bază, după șirul următor?\n\n```text\n2 5 1 2 7 5 5 1\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 5, 7, 2",
+    "correct": true,
+    "explanation": "Corect. Ordinea este cea a ultimei folosiri: 1 la final, 5 înaintea lui, apoi 7 și 2. Fiecare pagină apare o singură dată."
+   },
+   {
+    "id": "b",
+    "text": "5, 1, 7, 2",
+    "correct": false,
+    "explanation": "Paginile 5 și 1 sunt inversate. Ultima referință este la 1, deci 1 este în vârf."
+   },
+   {
+    "id": "c",
+    "text": "7, 1, 5, 2",
+    "correct": false,
+    "explanation": "Este ordinea primei folosiri, ca la FIFO. La LRU, o pagină refolosită urcă din nou în vârf."
+   },
+   {
+    "id": "d",
+    "text": "2, 7, 5, 1",
+    "correct": false,
+    "explanation": "Ordinea este inversată: aici pagina folosită cel mai recent apare la bază, unde se ia victima."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 39
+   },
+   {
+    "source": "C10",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0041",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un sistem implementează LRU exact. Ce diferență este între varianta cu contoare de timp și varianta cu stivă (listă dublu înlănțuită)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Contoarele cer o căutare la înlocuire; stiva dă victima direct, dar se actualizează mai scump",
+    "correct": true,
+    "explanation": "Corect. Cu contoare, la referință se face o scriere, iar la înlocuire se caută minimul. Cu stivă, la referință se schimbă până la 6 pointeri, iar victima este la bază."
+   },
+   {
+    "id": "b",
+    "text": "Stiva cere o căutare la înlocuire; contoarele dau victima direct, dar se actualizează mai scump",
+    "correct": false,
+    "explanation": "Este invers. Contoarele nu sunt ordonate, deci minimul trebuie căutat, pe când baza stivei este cunoscută."
+   },
+   {
+    "id": "c",
+    "text": "Stiva se actualizează doar la page fault; contoarele se actualizează la fiecare referință",
+    "correct": false,
+    "explanation": "Și stiva trebuie actualizată la fiecare referință, inclusiv la hit. Altfel ordinea nu ar mai fi cea a folosirii."
+   },
+   {
+    "id": "d",
+    "text": "Contoarele aleg pagina încărcată prima; doar stiva urmărește ultima folosire",
+    "correct": false,
+    "explanation": "Contorul primește valoarea ceasului la fiecare referință, deci reține tot ultima folosire. Ambele aleg aceeași victimă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0042",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "inlocuire",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția întoarce 1 la page fault și 0 la hit. Autorul a vrut să simuleze LRU cu 3 cadre, goale la început.\n\n```c\nint cadru[3] = {-1, -1, -1}, timp[3], t = 0;\n\nint acces(int p) {\n    int v = 0;\n    t++;\n    for (int i = 0; i < 3; i++)\n        if (cadru[i] == p) return 0;\n    for (int i = 1; i < 3; i++)\n        if (timp[i] < timp[v]) v = i;\n    cadru[v] = p;\n    timp[v] = t;\n    return 1;\n}\n```\n\nCe algoritm simulează de fapt?",
+  "options": [
+   {
+    "id": "a",
+    "text": "OPT, fiindcă se caută în toate cadrele înainte de a alege victima",
+    "correct": false,
+    "explanation": "OPT ar avea nevoie de referințele viitoare, pe care funcția nu le primește."
+   },
+   {
+    "id": "b",
+    "text": "FIFO, fiindcă `timp` reține momentul încărcării, nu pe cel al ultimei folosiri",
+    "correct": true,
+    "explanation": "Corect. La hit se iese fără `timp[i] = t`, deci victima este pagina încărcată cel mai demult. Pentru LRU, momentul trebuie actualizat și la hit."
+   },
+   {
+    "id": "c",
+    "text": "LRU corect, fiindcă victima este pagina cu valoarea minimă din `timp`",
+    "correct": false,
+    "explanation": "Alegerea minimului este corectă, dar valorile nu sunt ultimele folosiri: un hit nu modifică `timp`."
+   },
+   {
+    "id": "d",
+    "text": "LFU, fiindcă `timp` crește la fiecare acces la pagina respectivă",
+    "correct": false,
+    "explanation": "Crește variabila comună `t`, nu un contor al paginii. `timp[v]` primește o valoare numai la încărcare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 35
+   },
+   {
+    "source": "C10",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0043",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un sistem are doar un bit de referință pentru fiecare pagină, pus pe 0 periodic și pe 1 de hardware la folosire. Ce informație îi lipsește față de LRU exact?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Faptul că o pagină se află sau nu în memorie",
+    "correct": false,
+    "explanation": "Acest lucru îl arată bitul valid/invalid din tabela de pagini."
+   },
+   {
+    "id": "b",
+    "text": "Faptul că o pagină trebuie scrisă pe disc la înlocuire",
+    "correct": false,
+    "explanation": "Pentru asta există bitul de modificare. LRU exact nu îl folosește la alegerea victimei."
+   },
+   {
+    "id": "c",
+    "text": "Faptul că o pagină a fost folosită de la ultima ștergere",
+    "correct": false,
+    "explanation": "Tocmai această informație o dă bitul: 1 înseamnă folosită, 0 nefolosită."
+   },
+   {
+    "id": "d",
+    "text": "Ordinea în care au fost folosite paginile cu bitul 1",
+    "correct": true,
+    "explanation": "Corect. Bitul spune doar dacă pagina a fost folosită de la ultima ștergere. Între două pagini cu bitul 1 nu se știe care este mai recentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0044",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 3 cadre și folosește second-chance (algoritmul ceasului). Cadrele sunt goale la început, iar încărcările în cadre goale se numără ca page fault-uri. Convenții: o pagină adusă primește bitul de referință 1; un hit pune bitul pe 1 și nu mișcă acul; după o încărcare, acul trece la cadrul următor. Câte page fault-uri produce șirul următor?\n\n```text\n2 5 4 1 5 3 5 3 5 4 1 3\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": false,
+    "explanation": "8 este rezultatul pentru LRU exact. Second-chance doar îl aproximează și aici are întâmplător un page fault mai puțin."
+   },
+   {
+    "id": "b",
+    "text": "9",
+    "correct": false,
+    "explanation": "9 este rezultatul pentru FIFO, care ignoră bitul și scoate pagina 5 imediat după ce a fost folosită."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": false,
+    "explanation": "S-au numărat doar înlocuirile. Cele 3 încărcări în cadre goale sunt tot page fault-uri."
+   },
+   {
+    "id": "d",
+    "text": "7",
+    "correct": true,
+    "explanation": "Corect. Page fault-uri: 2, 5, 4, 1 (pleacă 2), 3 (5 are bitul 1 și scapă, pleacă 4), 4 (toți biții sunt 1, deci tur complet, pleacă 1), 1 (pleacă 5, rămasă cu bitul 0)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 42
+   },
+   {
+    "source": "C10",
+    "page": 43
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0045",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Second-chance, 4 cadre ocupate, acul la cadrul 2:\n\n| Cadru | 1 | 2 (ac) | 3 | 4 |\n|---|---|---|---|---|\n| Pagina | 10 | 20 | 30 | 40 |\n| Bit de referință | 0 | 1 | 0 | 0 |\n\nSe fac două referințe: întâi la pagina 30, apoi la pagina 50, care nu este în memorie. Un hit pune bitul pe 1 și nu mișcă acul. Care pagină este înlocuită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "10",
+    "correct": false,
+    "explanation": "Are bitul 0, dar căutarea pornește de la ac, nu de la primul cadru. Pagina 40 este întâlnită înainte."
+   },
+   {
+    "id": "b",
+    "text": "30",
+    "correct": false,
+    "explanation": "Ar fi victima dacă referința la 30 nu ar fi existat. Hit-ul i-a pus însă bitul pe 1, deci primește a doua șansă."
+   },
+   {
+    "id": "c",
+    "text": "20",
+    "correct": false,
+    "explanation": "Așa ar proceda FIFO: pagina de la ac pleacă imediat. Aici bitul ei este 1, deci scapă o dată."
+   },
+   {
+    "id": "d",
+    "text": "40",
+    "correct": true,
+    "explanation": "Corect. Referința la 30 îi pune bitul pe 1. Apoi acul trece peste 20 și 30, cărora le șterge bitul, și se oprește la 40, cu bitul 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 42
+   },
+   {
+    "source": "C10",
+    "page": 43
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0046",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Second-chance cu 5 cadre ocupate, toate cu bitul de referință 1. Apare un page fault. Noua pagină primește bitul 1, iar acul avansează după înlocuire. Câte cadre au bitul 1 imediat după încărcare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": false,
+    "explanation": "Nu doar victima pierde bitul. Toate paginile peste care trece acul au bitul șters."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ar însemna că biții nu au fost șterși. Fiecare pagină sărită primește a doua șansă tocmai prin trecerea bitului ei pe 0."
+   },
+   {
+    "id": "c",
+    "text": "0",
+    "correct": false,
+    "explanation": "Paginile vechi rămân cu 0, dar pagina abia adusă are bitul 1, conform convenției date."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. Acul face un tur complet, șterge toți cei 5 biți, revine la cadrul de pornire și îi înlocuiește pagina. Numai pagina nouă are bitul 1. În acest caz, algoritmul se comportă ca FIFO."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 42
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0047",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția alege victima la second-chance pentru N cadre ocupate. `bit[i]` este bitul de referință al cadrului `i`, iar în timpul căutării nimeni altcineva nu îl modifică.\n\n```c\nint victima(void) {\n    while (bit[ac] == 1)\n        ac = (ac + 1) % N;\n    int v = ac;\n    ac = (ac + 1) % N;\n    return v;\n}\n```\n\nCe se întâmplă dacă toate paginile au fost folosite recent, deci toți biții sunt 1?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Bucla nu se termină, fiindcă biții paginilor sărite nu sunt puși pe 0",
+    "correct": true,
+    "explanation": "Corect. Lipsește `bit[ac] = 0` în buclă. Cu ștergerea făcută, după cel mult un tur acul ar găsi un bit 0."
+   },
+   {
+    "id": "b",
+    "text": "Se întoarce cadrul 0, fiindcă acul revine la început",
+    "correct": false,
+    "explanation": "Operația modulo aduce acul la 0, dar și acolo bitul este 1, deci bucla continuă."
+   },
+   {
+    "id": "c",
+    "text": "Se întoarce mereu ultimul cadru, fiindcă bucla se oprește la N - 1",
+    "correct": false,
+    "explanation": "Bucla nu are nicio condiție legată de N. Se oprește numai când găsește un bit 0."
+   },
+   {
+    "id": "d",
+    "text": "Se întoarce cadrul de la care a pornit acul, ca la FIFO",
+    "correct": false,
+    "explanation": "Așa se comportă varianta corectă, care șterge biții pe parcurs. Aici, după un tur complet, bitul este tot 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 42
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0048",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Enhanced second-chance folosește perechea (referință, modificare). Se înlocuiește prima pagină, pornind de la ac în ordine circulară, din cea mai mică clasă nevidă. Acul este la poziția 3:\n\n| Poziția | 1 | 2 | 3 (ac) | 4 | 5 | 6 |\n|---|---|---|---|---|---|---|\n| Perechea | (0,1) | (1,1) | (1,0) | (1,0) | (1,1) | (0,1) |\n\nCare este victima și ce trebuie făcut cu ea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Poziția 1, scrisă pe disc înainte de înlocuire",
+    "correct": false,
+    "explanation": "Este din clasa corectă, dar căutarea pornește de la ac, deci poziția 6 este întâlnită prima."
+   },
+   {
+    "id": "b",
+    "text": "Poziția 6, scrisă pe disc înainte de înlocuire",
+    "correct": true,
+    "explanation": "Corect. Nu există (0,0), deci clasa minimă nevidă este (0,1). De la ac, prima astfel de pagină este la poziția 6, iar bitul de modificare 1 cere scrierea ei."
+   },
+   {
+    "id": "c",
+    "text": "Poziția 3, fără scriere pe disc",
+    "correct": false,
+    "explanation": "Pagina de la ac este curată, dar a fost folosită recent. Clasa (1,0) vine după (0,1)."
+   },
+   {
+    "id": "d",
+    "text": "Poziția 6, fără scriere pe disc",
+    "correct": false,
+    "explanation": "Victima este bine aleasă, dar al doilea element al perechii este 1: pagina a fost modificată și trebuie salvată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0049",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "La enhanced second-chance, cum poate ajunge o pagină în clasa (0, 1), adică nefolosită recent, dar modificată? O scriere pune pe 1 ambii biți.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A fost modificată, apoi algoritmul i-a șters bitul de referință",
+    "correct": true,
+    "explanation": "Corect. La o trecere anterioară a acului, bitul de referință a fost pus pe 0. Bitul de modificare rămâne 1 până când pagina este scrisă pe disc."
+   },
+   {
+    "id": "b",
+    "text": "A fost abia adusă în memorie și încă nu a fost citită de proces",
+    "correct": false,
+    "explanation": "O pagină abia adusă nu este modificată, deci nu poate avea al doilea bit 1."
+   },
+   {
+    "id": "c",
+    "text": "A fost doar citită, iar citirea pune numai bitul de modificare",
+    "correct": false,
+    "explanation": "Citirea pune bitul de referință, nu pe cel de modificare."
+   },
+   {
+    "id": "d",
+    "text": "A fost scrisă pe disc, iar scrierea șterge numai bitul de referință",
+    "correct": false,
+    "explanation": "După salvarea pe disc, pagina devine curată, deci se șterge bitul de modificare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0050",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are 2 cadre, goale la început, și folosește LFU. Contorul unei pagini este 1 la încărcare, crește la fiecare hit și se pierde când pagina este scoasă. La egalitate pleacă pagina încărcată prima. Încărcările în cadre goale se numără ca page fault-uri. Câte page fault-uri produce șirul?\n\n```text\n1 1 1 1 2 3 2 3 2 3\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "Lipsesc cele două încărcări în cadre goale, a paginii 1 și prima a paginii 2."
+   },
+   {
+    "id": "b",
+    "text": "10",
+    "correct": false,
+    "explanation": "Toate referințele ar fi page fault-uri. Referințele 2, 3 și 4 la pagina 1 sunt însă hit-uri."
+   },
+   {
+    "id": "c",
+    "text": "7",
+    "correct": true,
+    "explanation": "Corect. Pagina 1 are contorul 4 și nu mai pleacă, deși nu mai este folosită. Paginile 2 și 3 își dispută celălalt cadru, deci toate cele 6 referințe la ele sunt page fault-uri: 1 + 6."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": false,
+    "explanation": "3 este rezultatul pentru LRU, care ar scoate pagina 1 la prima referință la 3. LFU o păstrează din cauza contorului mare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0051",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce argument susține algoritmul MFU, care înlocuiește pagina cu cel mai mare număr de referințe?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina cu multe referințe este sigur modificată, deci trebuie salvată pe disc",
+    "correct": false,
+    "explanation": "Contorul numără toate referințele, inclusiv citirile. Modificarea este urmărită de alt bit."
+   },
+   {
+    "id": "b",
+    "text": "Pagina cu puține referințe a fost probabil abia adusă și urmează să fie folosită",
+    "correct": true,
+    "explanation": "Corect. De aceea MFU le protejează pe cele cu contor mic și scoate pagina cu contorul cel mai mare."
+   },
+   {
+    "id": "c",
+    "text": "Pagina cu puține referințe nu a fost folosită recent, deci merită păstrată",
+    "correct": false,
+    "explanation": "Contorul nu spune când au avut loc referințele, iar lipsa folosirii recente ar fi un motiv de scoatere, nu de păstrare."
+   },
+   {
+    "id": "d",
+    "text": "Pagina cu multe referințe este mereu cea încărcată cel mai demult",
+    "correct": false,
+    "explanation": "O pagină recentă poate fi folosită foarte des. Vechimea încărcării este criteriul FIFO."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0052",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un sistem folosește FIFO și scoate uneori pagini cerute din nou imediat. Cum pot fi evitate multe dintre recitirile de pe disc fără a schimba algoritmul de înlocuire?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se șterge bitul de modificare al fiecărei pagini imediat ce devine victimă",
+    "correct": false,
+    "explanation": "Fără salvarea pe disc, ștergerea bitului ar pierde modificările. Nu are legătură cu recitirea."
+   },
+   {
+    "id": "b",
+    "text": "Se umple cu zero fiecare cadru în momentul în care ajunge în lista cadrelor libere",
+    "correct": false,
+    "explanation": "Umplerea imediată cu zero ar distruge exact conținutul care ar putea fi refolosit."
+   },
+   {
+    "id": "c",
+    "text": "Se scriu pe disc toate victimele, inclusiv cele nemodificate",
+    "correct": false,
+    "explanation": "Scrierile în plus nu evită recitirea. Paginile nemodificate au deja o copie pe disc."
+   },
+   {
+    "id": "d",
+    "text": "Se ține minte ce pagină este în fiecare cadru liber și se refolosește dacă este cerută la timp",
+    "correct": true,
+    "explanation": "Corect. Este o tehnică de page buffering: cât timp cadrul nu a primit altă pagină, conținutul lui este încă bun și citirea nu mai este necesară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0053",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un sistem are perioade în care discul de paginare nu este folosit, dar la page fault-uri pierde timp scriind victimele modificate. Ce tehnică folosește perioadele libere pentru a scurta înlocuirile viitoare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Marchează din timp paginile modificate drept curate, fără scriere",
+    "correct": false,
+    "explanation": "Modificările s-ar pierde la înlocuire, fiindcă sistemul ar crede că discul are copia actuală."
+   },
+   {
+    "id": "b",
+    "text": "Pune din timp bitul de referință al tuturor paginilor pe 1",
+    "correct": false,
+    "explanation": "Aceasta nu face nicio scriere pe disc. Algoritmul ar trebui doar să șteargă din nou biții."
+   },
+   {
+    "id": "c",
+    "text": "Citește din timp de pe disc paginile deja aflate în memorie",
+    "correct": false,
+    "explanation": "Recitirea ar suprascrie modificările și nu ar elibera niciun cadru."
+   },
+   {
+    "id": "d",
+    "text": "Scrie din timp paginile modificate și le marchează curate",
+    "correct": true,
+    "explanation": "Corect. Când o astfel de pagină devine victimă, cadrul ei poate fi refolosit fără scriere, dacă nu a fost modificată între timp."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c15-0054",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un sistem păstrează permanent o rezervă de cadre libere. La un page fault cu victimă modificată, pagina cerută se citește întâi într-un cadru din rezervă, iar victima se scrie mai târziu. Citirea și scrierea unei pagini durează câte 5 ms. Ce se câștigă față de înlocuirea simplă, fără rezervă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procesul poate continua după 5 ms în loc de 10 ms, dar numărul de transferuri rămâne 2",
+    "correct": true,
+    "explanation": "Corect. Procesul așteaptă doar citirea. Scrierea victimei nu dispare, ci este amânată, iar cadrul ei intră apoi în rezervă."
+   },
+   {
+    "id": "b",
+    "text": "Procesul poate continua după 5 ms în loc de 10 ms, fiindcă victima nu mai este scrisă niciodată",
+    "correct": false,
+    "explanation": "Victima este modificată, deci trebuie salvată la un moment dat. Altfel datele s-ar pierde."
+   },
+   {
+    "id": "c",
+    "text": "Procesul poate continua imediat, fiindcă în rezervă se află deja pagina cerută",
+    "correct": false,
+    "explanation": "Rezerva oferă un cadru liber, nu conținutul paginii. Pagina trebuie citită de pe disc."
+   },
+   {
+    "id": "d",
+    "text": "Procesul așteaptă tot 10 ms, dar numărul de transferuri scade la 1",
+    "correct": false,
+    "explanation": "Este invers: transferurile rămân două, iar scrierea nu mai stă în calea procesului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 31
+   },
+   {
+    "source": "C10",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c15-0055",
+  "subject": "so",
+  "chapter": "15",
+  "topic": "aproximari",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un server de baze de date își ține singur în memorie paginile de date și știe ce va citi mai departe. Administratorul observă că aceleași date ocupă memorie de două ori. Care este cauza și soluția?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Zero-fill-on-demand: cadrele sunt alocate de două ori; se renunță la ștergerea lor",
+    "correct": false,
+    "explanation": "Umplerea cu zero nu dublează cadrele, iar renunțarea la ea ar expune datele altor procese."
+   },
+   {
+    "id": "b",
+    "text": "Double buffering: și sistemul păstrează o copie; se folosește accesul direct la disc (raw disk)",
+    "correct": true,
+    "explanation": "Corect. Sistemul ține pagina în bufferul de I/O, iar aplicația în memoria ei. Raw disk ocolește bufferele sistemului și lasă aplicația să decidă."
+   },
+   {
+    "id": "c",
+    "text": "Copy-on-write: fiecare citire creează o copie; se înlocuiește `fork()` cu `vfork()`",
+    "correct": false,
+    "explanation": "Copy-on-write copiază numai la scriere, nu la citire. Dublarea vine de la bufferul de I/O al sistemului."
+   },
+   {
+    "id": "d",
+    "text": "Anomalia lui Belady: memoria adăugată strică rezultatul; se reduce numărul de cadre",
+    "correct": false,
+    "explanation": "Anomalia privește numărul de page fault-uri, nu existența a două copii ale acelorași date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 47
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

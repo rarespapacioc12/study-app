@@ -122,4 +122,7 @@ describe('text', () => {
 it('formula de pe un rând întreg primește rândul ei', () => {
   expect(displayMath('a\n$$x+1$$\n> $$y$$')).toBe('a\n$$\nx+1\n$$\n> $$\n> y\n> $$')
   expect(displayMath('text $$x$$ text și $y$')).toBe('text $$x$$ text și $y$')
+  // o linie cu multe spații la început nu are voie să blocheze pagina
+  const wide = ' '.repeat(5000) + 'notify();'
+  expect(displayMath(wide)).toBe(wide)
 })

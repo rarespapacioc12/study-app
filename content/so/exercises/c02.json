@@ -1,0 +1,441 @@
+[
+ {
+  "id": "so-l1-simboluri",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Citește simbolurile cu nm",
+  "source": {
+   "source": "L1",
+   "page": 5
+  },
+  "statement": "Din `nm ./hello`:\n\n```text\n000003c0 T _start\n         U atexit\n         U exit\n00000000 F helloworld.c\n00000528 T main\n         U puts\n```\n\n1. Ce înseamnă cele trei coloane?\n2. De ce nu are `puts` o adresă?\n3. În sursă scrie `printf`. De ce apare `puts`?\n4. Ce se execută întâi, `main` sau `_start`?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "`U` vine de la undefined.",
+   "Unde este codul lui `puts`?"
+  ],
+  "approach": "Pentru fiecare simbol te întrebi: este definit aici sau vine din altă parte?",
+  "steps": [
+   {
+    "text": "1: adresa, tipul, numele.",
+    "why": "Așa este formatul lui `nm`."
+   },
+   {
+    "text": "2: `U` = nedefinit. Codul este în biblioteca C, iar adresa se stabilește când biblioteca se încarcă în memorie.",
+    "why": "Legarea este dinamică."
+   },
+   {
+    "text": "3: Aici `printf` este implementat cu ajutorul lui `puts`: textul e fix și se termină cu linie nouă, deci nu e nimic de formatat.",
+    "why": "Compilatorul alege funcția mai simplă."
+   },
+   {
+    "text": "4: `_start`. El pregătește programul și apelează `main`, iar la final `exit`.",
+    "why": "În sesiunea de gdb, la ieșirea din `main` se revine în `_start`."
+   }
+  ],
+  "code": {
+   "file": "l1-hello.c",
+   "region": "solutie"
+  },
+  "result": "`main` și `_start` sunt definite în program (`T`). `puts`, `exit`, `atexit` vin din `libc` (`U`).",
+  "check": "Pe Linux, `nm` pe programul de mai jos arată `T main` și `U puts`, dar nu și `printf`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l1-gdb",
+  "group": "l1",
+  "chapter": "02",
+  "title": "O sesiune de gdb, explicată",
+  "source": {
+   "source": "L1",
+   "page": 6
+  },
+  "statement": "```text\n(gdb) b main\nBreakpoint 1 at 0x530: file helloworld.c, line 5.\n(gdb) r\nBreakpoint 1 at 0xbac61500530: file helloworld.c, line 5.\nBreakpoint 1, main () at helloworld.c:5\n5       printf(\"Hello, World!\\n\");\n(gdb) n\nHello, World!\n6       return 0;\n(gdb) n\n7   }\n(gdb) n\n0x00000bac61500414 in _start () from /home/souser/hello\n```\n\n1. De ce compilezi cu `-g -O0`?\n2. De ce se schimbă adresa breakpoint-ului după `r`? La ce adresă a fost încărcat programul?\n3. La ce adresă din fișierul executabil corespunde punctul din `_start`? Este în `_start`, care începe la 0x3c0?\n4. Ce comandă afișează valoarea unei variabile `x`? Dar continuarea până la final?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Compară cele două adrese ale aceluiași breakpoint.",
+   "Adresa din memorie = adresa de încărcare + adresa din executabil."
+  ],
+  "approach": "Calculezi adresa de încărcare prin scădere, apoi o folosești pentru orice altă adresă.",
+  "steps": [
+   {
+    "text": "1: `-g` adaugă numele variabilelor și liniile din sursă; `-O0` oprește optimizările care ar putea elimina variabile sau instrucțiuni.",
+    "why": "Altfel se pierde corespondența cu sursa."
+   },
+   {
+    "text": "2: 0x530 este adresa din executabil. La pornire, programul este încărcat la 0xbac61500530 - 0x530 = 0xbac61500000.",
+    "why": "Codul este relocabil: loaderul alege adresa."
+   },
+   {
+    "text": "3: 0xbac61500414 - 0xbac61500000 = 0x414. Este după 0x3c0 și înainte de `main` (0x528), deci în `_start`.",
+    "why": "Aceeași adresă de încărcare se aplică întregului program."
+   },
+   {
+    "text": "4: `p x`, respectiv `c`.",
+    "why": "`p` = print, `c` = continue."
+   }
+  ],
+  "code": {
+   "file": "l1-hello.c",
+   "region": "solutie"
+  },
+  "result": "Adresa de încărcare: 0xbac61500000. Punctul din `_start` este la 0x414.",
+  "check": "Fă singur sesiunea: `gcc -g -O0 helloworld.c -o hello`, apoi `gdb ./hello`. Adresele tale vor fi altele, dar ultimele cifre ale celor două adrese ale breakpoint-ului coincid.",
+  "status": "neverificat",
+  "reason": "Programul și calculele cu adrese sunt verificate. Sesiunea de gdb este cea din laborator: gdb nu există în mediul de test."
+ },
+ {
+  "id": "so-curs-linker",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Compilare, legare, încărcare",
+  "source": {
+   "source": "C2",
+   "page": 33
+  },
+  "statement": "Fișierul `main.c` folosește `sqrt` și `printf`.\n\n1. Ce face fiecare comandă: `gcc -c main.c`, `gcc -o main main.o -lm`, `./main`?\n2. În ce etapă apare fiecare eroare și cum o repari?\n   - `undefined reference to 'sqrt'`\n   - `cannot open shared object file`\n3. În `main.o`, la ce adresă este `main` și ce tip are simbolul `sqrt`? De ce?\n4. Scrie un program care încarcă biblioteca matematică abia în timpul execuției și apelează `cos(0)`.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Un fișier obiect nu este încă legat de nimic.",
+   "Linkerul lucrează înainte de rulare, loaderul la rulare.",
+   "La 4: `dlopen` și `dlsym`."
+  ],
+  "approach": "Urmezi figura: sursă, obiect, executabil, program în memorie.",
+  "steps": [
+   {
+    "text": "`gcc -c`: compilează, produce `main.o`, relocabil.",
+    "why": "Fiecare sursă se compilează separat."
+   },
+   {
+    "text": "`gcc -o main main.o -lm`: linkerul combină obiectele și notează bibliotecile dinamice necesare.",
+    "why": "`-lm` cere biblioteca matematică."
+   },
+   {
+    "text": "`./main`: loaderul aduce programul și bibliotecile în memorie.",
+    "why": "Abia acum `sqrt` primește o adresă."
+   },
+   {
+    "text": "`undefined reference`: la legare; adaugi `-lm` la sfârșit. `cannot open shared object file`: la încărcare; instalezi biblioteca sau corectezi calea de căutare.",
+    "why": "Mesajele vin de la programe diferite."
+   },
+   {
+    "text": "În `main.o`, `main` este la 0 (`T`), iar `sqrt` este nedefinit (`U`).",
+    "why": "Adresele finale se dau la legare și la încărcare."
+   },
+   {
+    "text": "Cu `dlopen` încarci biblioteca, cu `dlsym` afli adresa funcției, cu `dlclose` o eliberezi.",
+    "why": "Este încărcare la nevoie, controlată de program."
+   }
+  ],
+  "code": {
+   "file": "curs-linker.c",
+   "region": "solutie"
+  },
+  "result": "Programul afișează `cos(0) = 1.0`. Testul reface și cele trei etape, inclusiv eroarea fără `-lm`.",
+  "check": "`nm main.o` și `ldd main` confirmă răspunsurile.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-portabil",
+  "group": "curs",
+  "chapter": "02",
+  "title": "De ce nu pornește programul pe alt sistem?",
+  "source": {
+   "source": "C2",
+   "page": 34
+  },
+  "statement": "1. Compilezi un program C pe Linux x86-64 și îl copiezi pe un OpenBSD, tot x86-64. Procesorul este același. Dă două motive pentru care nu pornește.\n2. Ce faci ca să meargă, fără să schimbi sursa?\n3. Cum evită problema un script Python și un program Java?\n4. API sau ABI? (a) numele și parametrii lui `open`; (b) registrul în care se pune numărul apelului de sistem; (c) dimensiunea lui `long`.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce diferă între două SO pe același procesor?",
+   "API-ul contează la compilare, ABI-ul la rulare."
+  ],
+  "approach": "Separi ce depinde de procesor, ce depinde de SO și ce depinde doar de sursă.",
+  "steps": [
+   {
+    "text": "1: apelurile de sistem sunt altele (numere, reguli), iar formatul și bibliotecile așteptate diferă.",
+    "why": "Fiecare SO are propriile apeluri și formate. De exemplu, `write` este 1 pe Linux x86-64 și 4 pe OpenBSD."
+   },
+   {
+    "text": "2: recompilezi pe OpenBSD.",
+    "why": "Sursa folosește API-ul POSIX, prezent pe amândouă."
+   },
+   {
+    "text": "3: Python cere un interpretor pe fiecare sistem, Java o mașină virtuală.",
+    "why": "Partea dependentă de SO este interpretorul sau mașina virtuală, nu programul tău."
+   },
+   {
+    "text": "4: (a) API; (b) ABI; (c) ABI.",
+    "why": "(b) și (c) țin de codul binar, pentru un SO și o arhitectură date."
+   }
+  ],
+  "result": "Același procesor nu ajunge: trebuie și același ABI.",
+  "check": "Verificare rapidă: dacă schimbarea cere doar recompilare, API-ul este același, iar ABI-ul diferă.",
+  "status": "neverificat",
+  "reason": "Exercițiu de înțelegere, fără program de rulat; răspunsul a fost verificat pe slide-uri."
+ },
+ {
+  "id": "so-curs-mecanism",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Politică sau mecanism?",
+  "source": {
+   "source": "C2",
+   "page": 36
+  },
+  "statement": "Pentru fiecare, spune dacă este politică sau mecanism:\n\n1. Un timer întrerupe procesorul.\n2. Întreruperea vine la fiecare 100 de secunde.\n3. Utilizatorii obișnuiți pot folosi cel mult 2 GB de memorie.\n4. Kernelul poate opri alocarea peste o limită dată.\n5. Fișierele pot avea drepturi de citire, scriere și execuție.\n6. Fișierele noi se creează cu drepturile 0644.\n\nSchimbăm 100 în 200. Ce se modifică? De ce este bine ca politica și mecanismul să fie separate?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Politica răspunde la „ce?”, mecanismul la „cum?”."
+  ],
+  "approach": "Cauți partea care se poate schimba printr-o decizie, fără cod nou.",
+  "steps": [
+   {
+    "text": "Mecanisme: 1, 4, 5.",
+    "why": "Sunt unelte care pot servi oricărei decizii."
+   },
+   {
+    "text": "Politici: 2, 3, 6.",
+    "why": "Sunt decizii: valori alese."
+   },
+   {
+    "text": "Din 100 în 200 se schimbă doar politica. Timerul rămâne același.",
+    "why": "Perioada este un parametru al mecanismului."
+   },
+   {
+    "text": "Separarea dă flexibilitate: decizia se schimbă fără să rescrii codul.",
+    "why": "Acesta este principiul de pe slide."
+   }
+  ],
+  "result": "Mecanisme: 1, 4, 5. Politici: 2, 3, 6.",
+  "check": "Test: dacă poți schimba propoziția modificând doar un număr sau o setare, este politică.",
+  "status": "neverificat",
+  "reason": "Exercițiu de înțelegere, fără program de rulat; răspunsul a fost verificat pe slide-uri."
+ },
+ {
+  "id": "so-curs-structuri",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Alege structura sistemului",
+  "source": {
+   "source": "C2",
+   "page": 42
+  },
+  "statement": "1. Completează pentru monolitic, straturi, microkernel și module: unde rulează un driver și cum comunică el cu restul sistemului.\n2. Un driver cu erori accesează memorie greșită. Ce se întâmplă într-un kernel monolitic? Dar într-un microkernel?\n3. Vrei să adaugi suport pentru un sistem de fișiere nou, fără repornire. Ce structuri ajută?\n4. În ce model intră Linux? Dar Windows și macOS?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Kernel mode sau user mode?",
+   "Modulele nu sunt izolate de kernel."
+  ],
+  "approach": "Compari modelele după două întrebări: unde rulează codul și cum comunică.",
+  "steps": [
+   {
+    "text": "Monolitic: în kernel, prin apeluri directe. Straturi: în stratul lui, folosind numai straturile de sub el. Microkernel: în spațiul utilizator, prin mesaje. Module: în kernel, prin interfețe cunoscute.",
+    "why": "Slide-urile 39, 42, 43 și 45."
+   },
+   {
+    "text": "Monolitic: poate cădea tot sistemul. Microkernel: cade serviciul respectiv.",
+    "why": "Mai puțin cod în kernel mode înseamnă mai multă fiabilitate."
+   },
+   {
+    "text": "Modulele se încarcă la nevoie; la microkernel, serviciul este un proces nou.",
+    "why": "Ambele se extind fără recompilarea întregului kernel."
+   },
+   {
+    "text": "Linux: monolitic plus module. Windows: în mare parte monolitic, cu elemente de microkernel. macOS: hibrid, cu Mach și BSD, plus kernel extensions.",
+    "why": "Majoritatea sistemelor reale combină modele."
+   }
+  ],
+  "result": "Compromisul de bază: apelurile directe sunt rapide, izolarea prin mesaje este sigură, dar costă.",
+  "check": "Răspunsul la 1 trebuie să arate diferența dintre module (în kernel) și microkernel (în afara lui).",
+  "status": "neverificat",
+  "reason": "Exercițiu de înțelegere, fără program de rulat; răspunsul a fost verificat pe slide-uri."
+ },
+ {
+  "id": "so-curs-microkernel",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Cât costă un microkernel?",
+  "source": {
+   "source": "C2",
+   "page": 44
+  },
+  "statement": "O aplicație citește un bloc de pe disc. Model simplificat: orice cerere primește un răspuns, iar un mesaj între două programe din spațiul utilizator trece prin kernel, deci înseamnă o intrare în kernel și o ieșire.\n\n1. În microkernel, aplicația cere sistemului de fișiere, iar acesta cere driverului. Câte mesaje se trimit? Câte treceri între user mode și kernel mode?\n2. Câte treceri sunt într-un kernel monolitic?\n3. O trecere costă 0,1 µs, iar discul răspunde în 100 µs. Contează diferența? Dar dacă datele sunt deja în memorie și munca durează 1 µs?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Desenează săgețile: cerere și răspuns pentru fiecare pereche.",
+   "Fiecare mesaj: user → kernel → user."
+  ],
+  "approach": "Numeri mesajele, apoi înmulțești cu 2.",
+  "steps": [
+   {
+    "text": "Mesaje: aplicație → fișiere, fișiere → driver, driver → fișiere, fișiere → aplicație. Total 4.",
+    "why": "Două perechi, fiecare cu cerere și răspuns."
+   },
+   {
+    "text": "Treceri: 4 · 2 = 8.",
+    "why": "Fiecare mesaj intră în kernel și iese."
+   },
+   {
+    "text": "Monolitic: 2 treceri, intrarea la apelul de sistem și ieșirea.",
+    "why": "Sistemul de fișiere și driverul se apelează direct, în kernel."
+   },
+   {
+    "text": "Cu disc: 100,8 față de 100,2 µs, neglijabil. Din memorie: 1,8 față de 1,2 µs, cu 50% mai mult.",
+    "why": "Costul contează la operațiile scurte și dese."
+   }
+  ],
+  "result": "4 mesaje și 8 treceri, față de 2.",
+  "check": "Pe slide, liniile de mesaje leagă exact aceste perechi. Costurile de 0,1, 1 și 100 µs sunt alese pentru exercițiu, nu sunt din curs.",
+  "status": "neverificat",
+  "reason": "Calcul pe hârtie, cu un model simplificat; aritmetica este verificată automat."
+ },
+ {
+  "id": "so-curs-pornire",
+  "group": "curs",
+  "chapter": "02",
+  "title": "De la buton la kernel",
+  "source": {
+   "source": "C2",
+   "page": 54
+  },
+  "statement": "1. Ordonează: GRUB afișează lista de kernel-uri; se execută cod de la o adresă fixă; kernelul rulează; BIOS sau UEFI găsește boot loader-ul; kernelul este încărcat în memorie.\n2. De ce nu poate fi kernelul însuși cel care se citește de pe disc?\n3. Ce este single user mode și când îl folosești?\n4. Ordonează comenzile pentru un kernel Linux nou: `make install`, `make menuconfig`, `make modules_install`, `make`, `make modules`. Unde ajung modulele?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Cine rulează când memoria este încă goală?",
+   "Configurarea se face înaintea compilării."
+  ],
+  "approach": "Urmărești cine are controlul în fiecare moment.",
+  "steps": [
+   {
+    "text": "1: cod de la adresă fixă; BIOS sau UEFI găsește boot loader-ul; GRUB afișează lista; kernelul este încărcat; kernelul rulează.",
+    "why": "Fiecare etapă o încarcă pe următoarea."
+   },
+   {
+    "text": "2: La alimentare kernelul este pe disc, nu în memorie, deci nu poate rula. Codul mic din ROM este mereu disponibil.",
+    "why": "ROM-ul își păstrează conținutul fără curent."
+   },
+   {
+    "text": "3: O stare de pornire minimă, pentru reparații.",
+    "why": "Boot loader-ul permite alegerea ei."
+   },
+   {
+    "text": "4: `make menuconfig`, `make`, `make modules`, `make modules_install`, `make install`. Modulele ajung în `/lib/modules/<versiune>`.",
+    "why": "Slide-ul spune „în vmlinuz”, ceea ce este greșit: modulele rămân fișiere separate."
+   }
+  ],
+  "result": "Firmware → boot loader → kernel. Configurare → compilare → instalare → repornire.",
+  "check": "Dacă ai pus GRUB înaintea firmware-ului, gândește-te cine a citit GRUB de pe disc.",
+  "status": "neverificat",
+  "reason": "Pașii cer un calculator real și un kernel compilat; ordinea a fost verificată pe slide-urile 53 și 54."
+ },
+ {
+  "id": "so-curs-depanare",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Alege unealta potrivită",
+  "source": {
+   "source": "C2",
+   "page": 57
+  },
+  "statement": "Ce folosești și de ce?\n\n1. Programul se oprește cu „permission denied”, dar nu spune la ce fișier.\n2. Vrei să vezi valoarea unei variabile la a treia trecere prin buclă.\n3. Sistemul este lent și nu știi ce proces ocupă procesorul.\n4. Vrei funcția în care un program își petrece cel mai mult timp.\n5. Clientul spune că trimite date, serverul că nu primește.\n6. Un program s-a oprit aseară cu „segmentation fault” și nu poți repeta eroarea.\n7. Tot sistemul a căzut.\n8. Ce fișiere sunt deschise chiar acum, de orice proces?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Slide-urile 55-59.",
+   "La 6 și 7: ce fișier a rămas în urmă?"
+  ],
+  "approach": "Te întrebi ce informație îți lipsește: apeluri, variabile, timp, pachete sau starea memoriei.",
+  "steps": [
+   {
+    "text": "1: `strace` (pe OpenBSD `ktrace` și `kdump`). Cauți `open` cu rezultatul -1 și `EACCES`.",
+    "why": "Arată apelurile de sistem cu argumente."
+   },
+   {
+    "text": "2: `gdb`.",
+    "why": "Depanator la nivel de sursă."
+   },
+   {
+    "text": "3: `top` sau Task Manager. 4: profiling, de exemplu cu `perf`.",
+    "why": "Întâi găsești procesul, apoi locul din el."
+   },
+   {
+    "text": "5: `tcpdump`.",
+    "why": "Arată pachetele care trec efectiv prin rețea."
+   },
+   {
+    "text": "6: core dump, deschis cu `gdb`. 7: crash dump și jurnalele sistemului.",
+    "why": "Core dump = memoria procesului, crash dump = memoria kernelului."
+   },
+   {
+    "text": "8: `opensnoop`, din BCC.",
+    "why": "Urmărește tot sistemul, nu un singur proces."
+   }
+  ],
+  "result": "1 strace, 2 gdb, 3 top, 4 perf, 5 tcpdump, 6 core dump, 7 crash dump, 8 opensnoop.",
+  "check": "Pentru fiecare unealtă trebuie să poți spune ce **nu** arată. De exemplu, `strace` nu vede variabilele.",
+  "status": "neverificat",
+  "reason": "Exercițiu de înțelegere, fără program de rulat; răspunsul a fost verificat pe slide-uri."
+ },
+ {
+  "id": "so-curs-disksnoop",
+  "group": "curs",
+  "chapter": "02",
+  "title": "Interpretează ieșirea lui disksnoop",
+  "source": {
+   "source": "C2",
+   "page": 58
+  },
+  "statement": "```text\nTIME(s)        T  BYTES  LAT(ms)\n1946.29186700  R  8      0.27\n1946.33965000  R  8      0.26\n1948.34585000  W  8192   0.96\n1950.43251000  R  4096   0.56\n1951.74121000  R  4096   0.35\n```\n\nCalculează: câte citiri și scrieri sunt, câți octeți s-au citit și câți s-au scris, latența medie și cea maximă, durata urmăririi. Este discul ocupat?\n\nScrie un program care primește la intrare rândurile fără antet și face rezumatul.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "R = citire, W = scriere, LAT = latența.",
+   "Compară suma latențelor cu durata totală."
+  ],
+  "approach": "Grupezi după tip și aduni; pentru medie împarți la numărul de operații.",
+  "steps": [
+   {
+    "text": "Citiri: 4, cu 8 + 8 + 4096 + 4096 = 8208 octeți. Scrieri: 1, cu 8192 octeți.",
+    "why": "Tipul este în coloana T."
+   },
+   {
+    "text": "Latența medie: (0,27 + 0,26 + 0,96 + 0,56 + 0,35) / 5 = 2,40 / 5 = 0,48 ms. Maxima: 0,96 ms, la scriere.",
+    "why": "Fiecare rând este o operație."
+   },
+   {
+    "text": "Durata: 1951,74 - 1946,29 = 5,45 s.",
+    "why": "Diferența dintre ultimul și primul moment."
+   },
+   {
+    "text": "Discul este aproape liber: 2,4 ms de lucru în 5,45 s, sub 0,1%.",
+    "why": "Deci discul nu este punctul de strangulare."
+   }
+  ],
+  "code": {
+   "file": "curs-disksnoop.c",
+   "region": "solutie"
+  },
+  "result": "4 citiri (8208 octeți), o scriere (8192 octeți), medie 0,48 ms, maxim 0,96 ms, 5,45 s.",
+  "check": "Programul afișează aceleași valori pentru tabelul din curs.",
+  "status": "verificat"
+ }
+]

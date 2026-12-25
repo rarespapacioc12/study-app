@@ -1,0 +1,817 @@
+[
+ {
+  "id": "so-curs-minimcadre",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Numărul minim de cadre",
+  "source": {
+   "source": "C10",
+   "page": 48
+  },
+  "statement": "Pagini de 4096 de octeți. O instrucțiune MOVE are 6 octeți și copiază un bloc de 256 de octeți.\n\n1. Instrucțiunea este la adresa 4094, sursa la 12200, destinația la 20400. Câte pagini atinge?\n2. Dar dacă instrucțiunea este la 0, sursa la 4096 și destinația la 8192?\n3. De câte cadre are nevoie procesul ca instrucțiunea să se poată termina mereu?\n\n```bash\n$ ./prog 4096 4094 6 12200 20400 256\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Compară pagina primului octet cu pagina ultimului.",
+   "Ultimul octet este la adresa + lungime - 1."
+  ],
+  "approach": "Pentru fiecare bloc: pagina ultimului octet minus pagina primului, plus 1.",
+  "steps": [
+   {
+    "text": "Instrucțiunea: octeții 4094…4099 trec peste granița 4096: 2 pagini.",
+    "why": "Primii doi octeți sunt în pagina 0, restul în pagina 1."
+   },
+   {
+    "text": "Sursa: 12200…12455 trece peste 12288: 2 pagini. Destinația: 20400…20655 trece peste 20480: 2 pagini.",
+    "why": "12288 = 3 × 4096, 20480 = 5 × 4096."
+   },
+   {
+    "text": "Total 6, exact cazul din curs.",
+    "why": "Toate trei trec peste o graniță."
+   },
+   {
+    "text": "Cazul aliniat: 1 + 1 + 1 = 3.",
+    "why": "Niciun bloc nu trece peste o graniță."
+   },
+   {
+    "text": "Minimul este 6.",
+    "why": "Trebuie acoperit cazul cel mai rău, altfel instrucțiunea s-ar reporni la nesfârșit."
+   }
+  ],
+  "code": {
+   "file": "curs-minimcadre.c",
+   "region": "solutie"
+  },
+  "result": "6 pagini, respectiv 3. Minimul: 6 cadre.",
+  "check": "Un bloc de 256 de octeți nu poate atinge niciodată 3 pagini de 4096.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-alocarecadre",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Alocare egală și proporțională",
+  "source": {
+   "source": "C10",
+   "page": 49
+  },
+  "statement": "1. 100 de cadre, 5 procese, alocare egală.\n2. Procese de 10 și 127 de pagini, 62 de cadre, alocare proporțională. Compară cu alocarea egală.\n3. Ce se schimbă dacă sunt 64 de cadre?\n\n```bash\n$ ./prog 62 10 127\n$ ./prog 64 10 127\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "$S$ este suma mărimilor.",
+   "Rotunjește în jos."
+  ],
+  "approach": "Aplici $a_i = s_i / S \\cdot m$ și iei partea întreagă.",
+  "steps": [
+   {
+    "text": "100 / 5 = 20 de cadre fiecare.",
+    "why": "Alocare egală."
+   },
+   {
+    "text": "S = 137. 10 × 62 / 137 = 4,53 ⇒ 4. 127 × 62 / 137 = 57,47 ⇒ 57. Un cadru în rezervă.",
+    "why": "Rotunjirea în jos garantează că nu depășim 62."
+   },
+   {
+    "text": "Egal ar fi 31 și 31.",
+    "why": "Procesul de 10 pagini ar avea 21 de cadre pe care nu le poate folosi."
+   },
+   {
+    "text": "Cu 64: 4,67 ⇒ 4 și 59,33 ⇒ 59. Un cadru în rezervă.",
+    "why": "Slide-ul scrie m = 64, dar calculează cu 62."
+   }
+  ],
+  "code": {
+   "file": "curs-alocarecadre.c",
+   "region": "solutie"
+  },
+  "result": "20 fiecare; 4 și 57; 4 și 59.",
+  "check": "Suma alocărilor plus rezerva trebuie să dea m.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-alocarenoua",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Alocare proporțională și pe priorități, date noi",
+  "source": {
+   "source": "C10",
+   "page": 84
+  },
+  "statement": "Sunt 93 de cadre și trei procese.\n\n1. Mărimile sunt 20, 45 și 135 de pagini. Alocă proporțional.\n2. Prioritățile sunt 3, 2 și 1 (număr mare = proces important). Alocă proporțional cu prioritatea.\n3. P1 (prioritatea 3) produce un page fault și nu are cadre libere. Din ce cadre se poate alege victima?\n\n```bash\n$ ./prog 93 20 45 135\n$ ./prog 93 3 2 1\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Aceeași formulă, cu altă pondere.",
+   "La punctul 3, două variante."
+  ],
+  "approach": "Calculezi suma ponderilor, apoi fracția fiecărui proces.",
+  "steps": [
+   {
+    "text": "S = 200: 9,3 ⇒ 9; 20,925 ⇒ 20; 62,775 ⇒ 62. Rezervă 93 - 91 = 2.",
+    "why": "Partea întreagă, chiar dacă 20,925 este aproape de 21."
+   },
+   {
+    "text": "S = 6: 46,5 ⇒ 46; 31; 15,5 ⇒ 15. Rezervă 1.",
+    "why": "Procesul mic, dar important, primește acum cel mai mult."
+   },
+   {
+    "text": "Victima: un cadru al lui P1 sau unul al unui proces cu prioritate mai mică, P2 sau P3.",
+    "why": "Este regula alocării pe priorități."
+   }
+  ],
+  "code": {
+   "file": "curs-alocarecadre.c",
+   "region": "solutie"
+  },
+  "result": "Proporțional: 9, 20, 62. Pe priorități: 46, 31, 15.",
+  "check": "9 + 20 + 62 + 2 = 93 și 46 + 31 + 15 + 1 = 93.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-globallocal",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Înlocuire locală și globală",
+  "source": {
+   "source": "C10",
+   "page": 50
+  },
+  "statement": "Două procese au câte 2 cadre și folosesc LRU. Numără page fault-urile cu înlocuire locală și cu înlocuire globală (4 cadre comune).\n\na) `A1 B1 A2 B1 A3 B1 A1 B1 A2 B1 A3 B1`\n\nb) `A1 B1 B2 B3 A2 B4 B5 B6 A1 B1 B2 B3 A2 B4 B5 B6`\n\n`A1` = procesul A folosește pagina lui 1.\n\n```bash\n$ ./prog 2 2 A1 B1 A2 B1 A3 B1 A1 B1 A2 B1 A3 B1\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Local: rezolvă separat șirul lui A și șirul lui B.",
+   "Global: A1 și B1 sunt pagini diferite într-un singur LRU cu 4 cadre."
+  ],
+  "approach": "Local înseamnă două probleme LRU independente, global una singură.",
+  "steps": [
+   {
+    "text": "a) local: A are 1 2 3 1 2 3 cu 2 cadre: 6 page fault-uri. B are doar pagina 1: 1.",
+    "why": "A are localitatea de 3 pagini, dar numai 2 cadre. Un cadru al lui B stă gol."
+   },
+   {
+    "text": "a) global: cele 4 pagini distincte încap: A 3, B 1.",
+    "why": "A folosește cadrul de care B nu are nevoie."
+   },
+   {
+    "text": "b) local: A are 1 2 1 2: 2 page fault-uri. B parcurge 6 pagini cu 2 cadre: 12.",
+    "why": "B nu îl poate afecta pe A."
+   },
+   {
+    "text": "b) global: B ocupă toate cadrele între două accesuri ale lui A: A 4, B tot 12.",
+    "why": "Timpul lui A depinde acum de ce face B."
+   }
+  ],
+  "code": {
+   "file": "curs-globallocal.c",
+   "region": "solutie"
+  },
+  "result": "a) local 6 + 1 = 7, global 3 + 1 = 4. b) local 2 + 12 = 14, global 4 + 12 = 16.",
+  "check": "Global câștigă când un proces are cadre în plus, local protejează un proces de vecinii lui.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-workingset",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Working set pe șirul din curs",
+  "source": {
+   "source": "C10",
+   "page": 60
+  },
+  "statement": "```text\n2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4\n```\n\n1. Cu Δ = 10, calculează working set-ul la $t_1$ = a 10-a referință și la $t_2$ = a 26-a.\n2. Același lucru cu Δ = 4.\n3. Cât este WSS la a 14-a referință, cu Δ = 10? De ce este mare?\n\n```bash\n$ ./prog 10 2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Fereastra conține și referința curentă.",
+   "Numără paginile distincte, nu referințele."
+  ],
+  "approach": "Iei ultimele Δ referințe și le scrii ca mulțime.",
+  "steps": [
+   {
+    "text": "t₁, Δ = 10: 2 6 1 5 7 7 7 7 5 1 ⇒ {1, 2, 5, 6, 7}, WSS 5.",
+    "why": "Sunt primele 10 referințe."
+   },
+   {
+    "text": "t₂, Δ = 10: 3 4 4 4 3 4 3 4 4 4 ⇒ {3, 4}, WSS 2.",
+    "why": "Referințele 17…26."
+   },
+   {
+    "text": "Δ = 4: la t₁ 7 7 5 1 ⇒ {1, 5, 7}; la t₂ 3 4 4 4 ⇒ {3, 4}.",
+    "why": "La t₁ fereastra prea mică nu cuprinde toată localitatea: lipsesc 2 și 6."
+   },
+   {
+    "text": "A 14-a referință: 7 7 7 7 5 1 6 2 3 4 ⇒ {1, 2, 3, 4, 5, 6, 7}, WSS 7.",
+    "why": "Fereastra cuprinde două localități: procesul tocmai trece de la una la alta."
+   }
+  ],
+  "code": {
+   "file": "curs-workingset.c",
+   "region": "solutie"
+  },
+  "result": "WS(t₁) = {1, 2, 5, 6, 7}, WS(t₂) = {3, 4}. Cu Δ = 4: {1, 5, 7} și {3, 4}. La a 14-a referință WSS = 7.",
+  "check": "WSS nu poate depăși Δ și nici numărul de pagini ale procesului.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-wsbiti",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Aproximarea working set-ului",
+  "source": {
+   "source": "C10",
+   "page": 61
+  },
+  "statement": "Pe șirul din curs, cu Δ = 10, aproximăm working set-ul: timer la fiecare 5 referințe și 2 biți păstrați pentru fiecare pagină. O pagină este în working set dacă bitul de referință curent sau unul dintre cei 2 biți este 1.\n\n1. Ce dă aproximarea la a 11-a referință? Dar varianta exactă?\n2. De ce nu este exactă metoda?\n3. Ce se câștigă cu 10 biți și timer la fiecare referință? Dar în exemplul din curs, cu Δ = 10 000?\n\n```bash\n$ ./prog 5 2 2 6 1 5 7 7 7 7 5 1 6 2 3 4 1 2 3 4 4 4 3 4 3 4 4 4 1 3 2 3 4 4 4 3 4 4 4\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "După a 10-a referință timer-ul a copiat biții de două ori. Ce referințe acoperă fiecare bit?",
+   "Pagina 2 a fost folosită doar la prima referință din fereastra veche."
+  ],
+  "approach": "Fiecare bit din istoric spune doar „folosită undeva în intervalul acesta de 5”.",
+  "steps": [
+   {
+    "text": "La a 11-a referință biții acoperă referințele 1…5 și 6…10, iar bitul curent pe a 11-a.",
+    "why": "Timer-ul a întrerupt după 5 și după 10."
+   },
+   {
+    "text": "Aproximat: {1, 2, 5, 6, 7}. Exact, referințele 2…11: {1, 5, 6, 7}.",
+    "why": "2 a fost folosită la referința 1, dar bitul nu spune că a fost la începutul intervalului."
+   },
+   {
+    "text": "Metoda nu știe când în interval a fost folosită pagina.",
+    "why": "Răspunsul la întrebarea din slide."
+   },
+   {
+    "text": "Cu interval 1 și 10 biți, momentele cu diferențe scad de la 13 la 7 din 37.",
+    "why": "Intervalul mai scurt înseamnă incertitudine mai mică."
+   },
+   {
+    "text": "În curs: de la 5000 la 1000 de unități de incertitudine, cu de 5 ori mai multe întreruperi.",
+    "why": "Precizia se plătește cu timp de procesor."
+   }
+  ],
+  "code": {
+   "file": "curs-wsbiti.c",
+   "region": "solutie"
+  },
+  "result": "Aproximat {1, 2, 5, 6, 7}, exact {1, 5, 6, 7}. Cu 5 × 2 sunt diferențe la 13 din 37 de momente, cu 1 × 10 la 7.",
+  "check": "Aproximarea conține mereu working set-ul exact; poate avea pagini în plus, niciodată în minus.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-thrashing",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Când începe thrashing-ul?",
+  "source": {
+   "source": "C10",
+   "page": 57
+  },
+  "statement": "1. Sistemul are 12 cadre și LRU global. Fiecare proces parcurge în cerc 4 pagini, de 10 ori, iar procesele se execută pe rând, câte o referință. Ce procent din referințe produce page fault pentru 1, 2, 3, 4 procese?\n2. Patru procese au WSS 12, 25, 18 și 9, iar m = 50. Apare thrashing? Pe cine suspendăm?\n3. De ce apare thrashing-ul și de ce se agravează?\n\n```bash\n$ ./prog 12 4 10 5\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Câte pagini distincte se folosesc între două accesuri la aceeași pagină?",
+   "Compară D = suma WSS cu m."
+  ],
+  "approach": "Compari cererea totală de cadre cu numărul de cadre.",
+  "steps": [
+   {
+    "text": "k procese cer 4k cadre. Până la k = 3, 4k ≤ 12: page fault doar la prima încărcare, 1 din 10, deci 10%.",
+    "why": "Localitățile încap toate."
+   },
+   {
+    "text": "La k = 4 sunt 16 pagini și 12 cadre. LRU scoate mereu pagina care urmează: 100%.",
+    "why": "Între două folosiri ale unei pagini se folosesc alte 15."
+   },
+   {
+    "text": "Punctul 2: D = 12 + 25 + 18 + 9 = 64 > 50, deci da. Trebuie eliberate cel puțin 14.",
+    "why": "Suspendarea procesului cu 18 lasă D = 46, a celui cu 25 lasă 39. Cei cu 12 sau 9 nu ajung singuri."
+   },
+   {
+    "text": "Punctul 3: suma localităților depășește memoria. Procesele așteaptă discul, utilizarea CPU scade, iar sistemul mai adaugă un proces.",
+    "why": "Cadrele se împart la și mai multe procese."
+   }
+  ],
+  "code": {
+   "file": "curs-thrashing.c",
+   "region": "solutie"
+  },
+  "result": "10%, 10%, 10%, 100%. D = 64 > 50; se suspendă procesul cu WSS 18 sau cel cu 25.",
+  "check": "Trecerea este bruscă, ca pe graficul din curs, nu treptată.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-pff",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Controlul prin page-fault frequency",
+  "source": {
+   "source": "C10",
+   "page": 62
+  },
+  "statement": "Un proces are șirul de referințe 7,0,1,2,0,3,0,4,2,3,0,3,0,3,2,1,2,0,1,7,0,1 și folosește LRU. Limitele acceptate sunt 30% și 45%. Pentru 1…7 cadre, calculează rata și decizia. Câte cadre îi rămân dacă pornește cu 3? Dar cu 7?\n\n```bash\n$ ./prog 30 45 7 7 0 1 2 0 3 0 4 2 3 0 3 0 3 2 1 2 0 1 7 0 1\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Șirul are 22 de referințe.",
+   "Page fault-urile LRU: 22, 17, 12, 8, 7, 6, 6."
+  ],
+  "approach": "Rata = page fault-uri / 22, apoi o compari cu limitele.",
+  "steps": [
+   {
+    "text": "3 cadre: 12 / 22 = 54,5% > 45% ⇒ primește un cadru.",
+    "why": "Procesul nu are destule."
+   },
+   {
+    "text": "4 cadre: 8 / 22 = 36,4% ⇒ rămâne.",
+    "why": "Este între limite."
+   },
+   {
+    "text": "7 cadre: 27,3% < 30% ⇒ pierde un cadru. La fel cu 6.",
+    "why": "Are mai multe decât îi trebuie."
+   },
+   {
+    "text": "5 cadre: 7 / 22 = 31,8% ⇒ rămâne.",
+    "why": "Se oprește la primul număr aflat între limite."
+   }
+  ],
+  "code": {
+   "file": "curs-pff.c",
+   "region": "solutie"
+  },
+  "result": "Pornind de la 3 ajunge la 4. Pornind de la 7 ajunge la 5.",
+  "check": "Nu se schimbă niciodată cadre cât timp rata este între limite, deci alocarea nu oscilează.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-buddy",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Buddy: exemplul din curs",
+  "source": {
+   "source": "C10",
+   "page": 65
+  },
+  "statement": "Un segment de 256 KB este liber. Kernelul cere 21 KB.\n\n1. Desenează împărțirile. Ce bloc primește și cât se pierde?\n2. Ce blocuri libere rămân?\n3. Ce se întâmplă când blocul este eliberat?\n\n```bash\n$ ./prog 256 A=21 -A\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Rotunjește 21 la o putere a lui 2.",
+   "Împarte cât timp jumătatea este încă destul de mare."
+  ],
+  "approach": "Înjumătățești până la cea mai mică putere a lui 2 care cuprinde cererea.",
+  "steps": [
+   {
+    "text": "256 → 128 + 128 → 64 + 64 → 32 + 32.",
+    "why": "16 ar fi prea puțin pentru 21."
+   },
+   {
+    "text": "Primește 32 KB, cu 11 KB pierduți.",
+    "why": "Fragmentare internă."
+   },
+   {
+    "text": "Libere: 32, 64, 128.",
+    "why": "Câte un bloc de la fiecare împărțire."
+   },
+   {
+    "text": "La eliberare: 32 + 32 = 64, 64 + 64 = 128, 128 + 128 = 256.",
+    "why": "La fiecare nivel perechea este liberă, deci coalescența merge până sus."
+   }
+  ],
+  "code": {
+   "file": "curs-buddy.c",
+   "region": "solutie"
+  },
+  "result": "Bloc de 32 KB, 11 KB pierduți. Libere 32, 64, 128. După eliberare, din nou 256.",
+  "check": "32 + 32 + 64 + 128 = 256.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-buddynou",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Buddy: o secvență cu eliberări",
+  "source": {
+   "source": "C10",
+   "page": 65
+  },
+  "statement": "Segment de 256 KB. Se execută, în ordine: A cere 70, B cere 35, C cere 80, D cere 60, A eliberează, E cere 60, B eliberează, C cere 80, E eliberează, C cere 80. Se alege cel mai mic bloc liber suficient, iar la egalitate cel de la adresa mai mică.\n\nScrie blocurile după fiecare pas. De ce este refuzat C a doua oară, deși sunt 128 KB liberi?\n\n```bash\n$ ./prog 256 A=70 B=35 C=80 D=60 -A E=60 -B C=80 -E C=80\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Cererile de 70 și 80 au nevoie de 128, cele de 35 și 60 de 64.",
+   "Două blocuri vecine se unesc doar dacă provin din aceeași împărțire."
+  ],
+  "approach": "Ții lista blocurilor în ordinea adreselor și notezi cine le ocupă.",
+  "steps": [
+   {
+    "text": "A = 128 KB la 0, B = 64 KB la 128. Rămâne liber 64 la 192.",
+    "why": "70 se rotunjește la 128 (pierdere 58), 35 la 64 (pierdere 29)."
+   },
+   {
+    "text": "C este refuzat: îi trebuie 128, iar liber este doar 64. D ia ultimii 64.",
+    "why": "Un bloc prea mic nu ajută."
+   },
+   {
+    "text": "A eliberează: 128 liber la 0. E ia 64 la 0; rămâne liber 64 la 64.",
+    "why": "Blocul de 128 se împarte din nou."
+   },
+   {
+    "text": "B eliberează: 64 liber la 128. Nu se unește cu nimic.",
+    "why": "Perechea lui B este D (la 192), ocupată. Blocul liber de la 64 este vecin, dar este perechea lui E."
+   },
+   {
+    "text": "C este refuzat din nou.",
+    "why": "Sunt liberi 64 + 64 = 128 KB, dar în blocuri care nu sunt buddies: fragmentare externă."
+   },
+   {
+    "text": "E eliberează: 0 și 64 se unesc în 128. C primește 128 KB.",
+    "why": "Acum cele două blocuri sunt buddies."
+   }
+  ],
+  "code": {
+   "file": "curs-buddy.c",
+   "region": "solutie"
+  },
+  "result": "```text\nA=70: A128 .128\nB=35: A128 B64 .64\nC=80: refuzat\nD=60: A128 B64 D64\n-A:   .128 B64 D64\nE=60: E64 .64 B64 D64\n-B:   E64 .64 .64 D64\nC=80: refuzat\n-E:   .128 .64 D64\nC=80: C128 .64 D64\n```\n\n`.` înseamnă bloc liber.",
+  "check": "Suma blocurilor este mereu 256. Perechea blocului de 64 de la adresa 128 este la 128 ⊕ 64 = 192.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-slab",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Slab: plin, gol, parțial",
+  "source": {
+   "source": "C10",
+   "page": 69
+  },
+  "statement": "Un slab are 12 KB (3 pagini de 4 KB, 12 288 de octeți), iar un obiect 1740 de octeți, aproape cât `struct task_struct`.\n\n1. Câte obiecte încap și câți octeți rămân?\n2. Pornind de la un cache gol: 7 alocări, încă 2, o eliberare din slab-ul 1, două alocări, trei eliberări din slab-ul 2, o alocare. Scrie starea slab-urilor după fiecare pas.\n\n```bash\n$ ./prog 12288 1740 +7 +2 -1 +1 +1 -2 -2 -2 +1\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Ordinea de căutare: parțial, gol, nou.",
+   "Un slab golit rămâne în cache."
+  ],
+  "approach": "La fiecare alocare aplici ordinea parțial, gol, nou.",
+  "steps": [
+   {
+    "text": "12288 / 1740 = 7 obiecte, rest 108 octeți.",
+    "why": "Obiectele nu trec dintr-un slab în altul."
+   },
+   {
+    "text": "+7: slab 1 plin. +2: slab 2 parțial, 2/7.",
+    "why": "Nu există slab parțial sau gol, deci se creează unul nou."
+   },
+   {
+    "text": "-1: slab 1 parțial, 6/7. +1: slab 1 din nou plin.",
+    "why": "Primul slab parțial găsit este 1."
+   },
+   {
+    "text": "+1: slab 2 ajunge la 3/7.",
+    "why": "Singurul parțial."
+   },
+   {
+    "text": "Trei eliberări: slab 2 este gol, 0/7. +1: se folosește slab-ul 2.",
+    "why": "Niciun slab parțial, deci se ia unul gol, fără să se creeze altul."
+   }
+  ],
+  "code": {
+   "file": "curs-slab.c",
+   "region": "solutie"
+  },
+  "result": "Final: slab 1 plin 7/7, slab 2 parțial 1/7. 7 obiecte pe slab, 108 octeți nefolosiți.",
+  "check": "Numărul de slab-uri nu depășește 2. Dacă ai trei, ai creat unul deși exista un slab gol.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-prepaging",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Merită prepaging-ul?",
+  "source": {
+   "source": "C10",
+   "page": 72
+  },
+  "statement": "Se aduc dinainte $s = 100$ de pagini, dintre care este folosită fracția $\\alpha = 0{,}3$.\n\n1. Câte page fault-uri se evită și câte pagini sunt inutile? Merită, dacă toate costă la fel?\n2. Dar dacă un page fault costă 8 ms, iar o pagină adusă degeaba, în grup, costă 2 ms?\n3. De la ce $\\alpha$ merită, în fiecare caz?\n\n```bash\n$ ./prog 100 0.3 1 1\n$ ./prog 100 0.3 8 2\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Compară s × α cu s × (1 - α), fiecare înmulțit cu costul lui.",
+   "La prag, cele două costuri sunt egale."
+  ],
+  "approach": "Calculezi câștigul și risipa, apoi le compari.",
+  "steps": [
+   {
+    "text": "Evitate: 100 × 0,3 = 30. Inutile: 70.",
+    "why": "Direct din formulele din curs."
+   },
+   {
+    "text": "Costuri egale: 30 < 70, deci pierde.",
+    "why": "Aducem mai mult degeaba decât folosim."
+   },
+   {
+    "text": "Costuri 8 și 2: câștig 240 ms, risipă 140 ms, deci câștigă.",
+    "why": "Citirea în grup este mai ieftină decât un page fault separat."
+   },
+   {
+    "text": "Pragul: α × c_f = (1 - α) × c_i ⇒ α = c_i / (c_f + c_i): 0,5, respectiv 0,2.",
+    "why": "0,3 este sub primul prag și peste al doilea."
+   }
+  ],
+  "code": {
+   "file": "curs-prepaging.c",
+   "region": "solutie"
+  },
+  "result": "1. Pierde (30 față de 70). 2. Câștigă (240 ms față de 140 ms). 3. α > 0,5, respectiv α > 0,2.",
+  "check": "Cu α aproape de 0 pierde în orice variantă, cum spune cursul.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-alegerepagina",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Alegerea dimensiunii paginii",
+  "source": {
+   "source": "C10",
+   "page": 73
+  },
+  "statement": "Adresele au 32 de biți, o intrare din tabelă are 4 octeți, iar procesul ocupă 100 000 de octeți. Pentru pagini de 4 KB, 64 KB și 4 MB calculează: numărul de intrări, mărimea tabelei cu un singur nivel, numărul de pagini ale procesului și fragmentarea internă.\n\n```bash\n$ ./prog 32 4 100000 4096 65536 4194304\n```",
+  "concepts": [
+   "16",
+   "13"
+  ],
+  "hints": [
+   "Intrări = 2³² / dimensiunea paginii.",
+   "Fragmentarea internă este partea nefolosită din ultima pagină."
+  ],
+  "approach": "Aplici aceleași patru formule pentru fiecare dimensiune.",
+  "steps": [
+   {
+    "text": "4 KB: 2²⁰ = 1 048 576 de intrări, 4 MB de tabelă; 25 de pagini, 102 400 - 100 000 = 2400 de octeți pierduți.",
+    "why": "Tabelă mare, pierdere mică."
+   },
+   {
+    "text": "64 KB: 65 536 de intrări, 256 KB; 2 pagini, 131 072 - 100 000 = 31 072 de octeți pierduți.",
+    "why": "Compromis."
+   },
+   {
+    "text": "4 MB: 1024 de intrări, 4 KB; o pagină, 4 194 304 - 100 000 = 4 094 304 de octeți pierduți.",
+    "why": "Tabelă mică, pierdere uriașă pentru un proces mic."
+   }
+  ],
+  "code": {
+   "file": "curs-alegerepagina.c",
+   "region": "solutie"
+  },
+  "result": "| Pagina | Intrări | Tabela | Pagini | Pierdere |\n|---|---|---|---|---|\n| 4 KB | 1 048 576 | 4 MB | 25 | 2400 |\n| 64 KB | 65 536 | 256 KB | 2 | 31 072 |\n| 4 MB | 1024 | 4 KB | 1 | 4 094 304 |",
+  "check": "Pierderea este mereu mai mică decât o pagină.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-tlbreach",
+  "group": "curs",
+  "chapter": "16",
+  "title": "TLB reach",
+  "source": {
+   "source": "C10",
+   "page": 74
+  },
+  "statement": "Un TLB are 64 de intrări.\n\n1. Cât este TLB reach cu pagini de 4 KB? Dar cu pagini de 2 MB?\n2. Working set-ul are 1 MB. Încape în TLB în fiecare caz? Câte intrări cere?\n3. Dacă nu încape, ce crește: page fault-urile sau TLB miss-urile?\n\n```bash\n$ ./prog 64 4 1024\n$ ./prog 64 2048 1024\n```",
+  "concepts": [
+   "16",
+   "13"
+  ],
+  "hints": [
+   "Reach = intrări × dimensiunea paginii.",
+   "Lipsa din TLB nu înseamnă lipsă din memorie."
+  ],
+  "approach": "Înmulțești, apoi compari cu working set-ul.",
+  "steps": [
+   {
+    "text": "64 × 4 KB = 256 KB; 64 × 2 MB = 128 MB.",
+    "why": "Definiția TLB reach."
+   },
+   {
+    "text": "1 MB / 4 KB = 256 de intrări > 64: nu încape. Cu 2 MB: o intrare, încape.",
+    "why": "Presupunem working set-ul aliniat la pagină."
+   },
+   {
+    "text": "Cresc TLB miss-urile: traducerea citește tabela de pagini din memorie.",
+    "why": "Slide-ul spune „page faults”, dar paginile sunt în memorie, deci nu se merge pe disc."
+   }
+  ],
+  "code": {
+   "file": "curs-tlbreach.c",
+   "region": "solutie"
+  },
+  "result": "256 KB și 128 MB. Cu pagini de 4 KB ar trebui 256 de intrări. Cresc TLB miss-urile.",
+  "check": "Pentru 1 MB cu pagini de 4 KB, TLB-ul acoperă doar un sfert din working set.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-matrice",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Matrice pe linii și pe coloane",
+  "source": {
+   "source": "C10",
+   "page": 75
+  },
+  "statement": "1. `int data[128][128]`, fiecare linie într-o pagină, procesul are un singur cadru pentru matrice. Câte page fault-uri produce parcurgerea pe coloane? Dar pe linii?\n2. Ce se schimbă cu 127 de cadre? Dar cu 128 (LRU)?\n3. Matrice 8 × 8, pagini de 16 elemente, 2 cadre, LRU. Câte page fault-uri pe coloane și pe linii?\n\nScrie un program care simulează ambele parcurgeri.\n\n```bash\n$ ./prog 128 128 1\n$ ./prog 128 128 128\n$ ./prog 8 16 2\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "În C, `data[i][j]` este al (i × n + j)-lea element.",
+   "Câte pagini diferite atinge o coloană?"
+  ],
+  "approach": "Transformi fiecare acces în număr de pagină și aplici LRU.",
+  "steps": [
+   {
+    "text": "Pe coloane, accesurile sunt în paginile 0, 1, …, 127, 0, 1, …: fiecare schimbă pagina. 128 × 128 = 16 384.",
+    "why": "Fiecare linie este în altă pagină."
+   },
+   {
+    "text": "Pe linii: câte 128 de accesuri în aceeași pagină, deci 128.",
+    "why": "Un page fault pe pagină."
+   },
+   {
+    "text": "127 de cadre: tot 16 384. LRU scoate exact pagina care urmează.",
+    "why": "Este același fenomen ca la thrashing: localitatea are 128 de pagini."
+   },
+   {
+    "text": "128 de cadre: 128, ca pe linii.",
+    "why": "Toată matricea încape, deci ordinea nu mai contează."
+   },
+   {
+    "text": "8 × 8 cu 16 elemente: două linii pe pagină, 4 pagini. O coloană atinge 4 pagini, cu 2 cadre toate sunt page fault: 8 × 4 = 32. Pe linii: 4.",
+    "why": "Accesurile la liniile vecine 2k și 2k + 1 sunt în aceeași pagină."
+   }
+  ],
+  "code": {
+   "file": "curs-matrice.c",
+   "region": "solutie"
+  },
+  "result": "16 384 și 128; la fel cu 127 de cadre; 128 și 128 cu 128 de cadre. Pentru 8 × 8: 32 și 4.",
+  "check": "Pe linii numărul este mereu egal cu numărul de pagini ale matricei.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-scanrate",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Solaris: pragurile și scanrate",
+  "source": {
+   "source": "C10",
+   "page": 80
+  },
+  "statement": "Presupunem `minfree` = 256, `desfree` = 512, `lotsfree` = 1024 de pagini. `scanrate` crește liniar de la 100 (la `lotsfree`) la 8192 (la 0 pagini libere). Pentru 2000, 800, 512, 400 și 200 de pagini libere: cât este `scanrate` și ce face sistemul?\n\n```bash\n$ ./prog 256 512 1024 800\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Scrie ecuația dreptei prin (0, 8192) și (1024, 100).",
+   "Ce prag a fost depășit în jos?"
+  ],
+  "approach": "scanrate = 8192 - 8092 × libere / 1024, dacă libere < lotsfree.",
+  "steps": [
+   {
+    "text": "2000: peste `lotsfree`, `pageout` nu lucrează.",
+    "why": "Este destulă memorie."
+   },
+   {
+    "text": "800: 8192 - 8092 × 0,78125 = 1870. Paginare.",
+    "why": "Sub `lotsfree`, peste `desfree`."
+   },
+   {
+    "text": "512: 4146. Paginare.",
+    "why": "Exact la prag, încă nu sub el."
+   },
+   {
+    "text": "400: 5031. Paginare intensificată.",
+    "why": "Sub `desfree`."
+   },
+   {
+    "text": "200: 6612. Începe swapping-ul.",
+    "why": "Sub `minfree`."
+   }
+  ],
+  "code": {
+   "file": "curs-scanrate.c",
+   "region": "solutie"
+  },
+  "result": "0, 1870, 4146, 5031, 6612 de pagini pe secundă.",
+  "check": "Cu cât este mai puțină memorie liberă, cu atât scanarea este mai rapidă. Pragurile numerice sunt alese pentru exercițiu; cursul dă doar 100 și 8192.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-comprimare",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Comprimarea memoriei",
+  "source": {
+   "source": "C10",
+   "page": 86
+  },
+  "statement": "Lista liberă: 7, 2, 9, 21, 27, 16. Lista cadrelor modificate: 15, 3, 35, 26. Se comprimă trei cadre modificate într-unul singur.\n\n1. Cum arată cele trei liste după comprimare?\n2. Câte cadre libere s-au câștigat?\n3. Ce ar fi trebuit făcut fără comprimare?\n\n```bash\n$ ./prog 3 7,2,9,21,27,16 15,3,35,26\n```",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Unde se scriu versiunile comprimate?",
+   "Cadrul care le primește nu mai este liber."
+  ],
+  "approach": "Primul cadru liber primește datele comprimate, iar cadrele originale devin libere.",
+  "steps": [
+   {
+    "text": "Cadrul 7 iese din lista liberă și intră în lista cadrelor comprimate.",
+    "why": "Este nevoie de un cadru ca să eliberezi altele."
+   },
+   {
+    "text": "15, 3 și 35 trec în lista liberă; 26 rămâne modificat.",
+    "why": "Conținutul lor este păstrat, comprimat, în 7."
+   },
+   {
+    "text": "Libere: de la 6 la 8, adică +2.",
+    "why": "-1 pentru cadrul 7, +3 pentru cele eliberate."
+   },
+   {
+    "text": "Fără comprimare: trei scrieri în swap.",
+    "why": "Comprimarea folosește CPU, nu discul."
+   }
+  ],
+  "code": {
+   "file": "curs-comprimare.c",
+   "region": "solutie"
+  },
+  "result": "Libere: 2, 9, 21, 27, 16, 15, 3, 35. Modificate: 26. Comprimate: 7. Câștig: 2 cadre.",
+  "check": "Numărul total de cadre rămâne 10: 6 + 4 = 8 + 1 + 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-intrebarialocare",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Întrebări despre alocare și sisteme reale",
+  "source": {
+   "source": "C10",
+   "page": 57
+  },
+  "statement": "Răspunde pe scurt:\n\n1. De ce funcționează paginarea la cerere? [C10:57]\n2. De ce este mai răspândită înlocuirea globală, deși performanța unui proces devine imprevizibilă? [C10:50]\n3. Pe un sistem NUMA, unde trebuie alocată memoria unui fir și ce trebuie să facă planificatorul? [C10:54]\n4. Un dispozitiv scrie într-un buffer al procesului. Ce se poate întâmpla dacă pagina bufferului este aleasă ca victimă? [C10:76]\n5. Pe Windows, trei procese au 300, 80 și 50 de pagini în memorie, iar minimul fiecăruia este 50. Câte pagini poate recupera cel mult trimming-ul? [C10:78]\n6. De ce are kernelul alocatori proprii? [C10:64]",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "La 1: gândește-te la localitate.",
+   "La 5: se iau doar paginile peste minim."
+  ],
+  "approach": "Leagă fiecare răspuns de mecanismul din curs.",
+  "steps": [
+   {
+    "text": "1. Procesul folosește mult timp aceeași localitate. După ce ea este adusă, page fault-urile sunt rare.",
+    "why": "Modelul localității."
+   },
+   {
+    "text": "2. Throughput-ul este mai mare: cadrele nefolosite de un proces ajung la altul.",
+    "why": "La înlocuirea locală ele ar sta degeaba."
+   },
+   {
+    "text": "3. Aproape de CPU-ul pe care rulează firul, iar planificatorul ține firul pe aceeași placă. Solaris folosește lgroups.",
+    "why": "Accesul la memoria altui CPU este mai lent."
+   },
+   {
+    "text": "4. Cadrul ar putea fi dat altui proces, iar dispozitivul ar scrie peste datele lui. De aceea pagina se fixează (pinning).",
+    "why": "I/O interlock."
+   },
+   {
+    "text": "5. (300 - 50) + (80 - 50) + 0 = 280 de pagini.",
+    "why": "Working set minimum este garantat."
+   },
+   {
+    "text": "6. Cere structuri de mărimi diferite, iar uneori memorie contiguă fizic, de exemplu pentru I/O.",
+    "why": "Paginarea obișnuită nu garantează cadre vecine."
+   }
+  ],
+  "result": "Vezi pașii. La 5: 280 de pagini.",
+  "check": "Verifică dacă ai dat și motivul, nu doar răspunsul.",
+  "status": "neverificat",
+  "reason": "Întrebare de explicat pe hârtie; răspunsul se compară cu slide-urile, nu cu un program."
+ }
+]

@@ -1,0 +1,486 @@
+[
+ {
+  "id": "so-curs-pid",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Race condition la alocarea pid-urilor",
+  "source": {
+   "source": "C6",
+   "page": 5
+  },
+  "statement": "P0 și P1 cer simultan un pid. Fiecare face load din `next_available_pid` (inițial 2615), apoi store cu valoarea plus 1. Enumeră toate ordinile posibile ale celor 4 pași. În câte primesc același pid?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "În fiecare proces, load este înainte de store.",
+   "Câte moduri sunt să alegi cele 2 poziții ale lui P0 din 4?"
+  ],
+  "approach": "Enumeri cele $\\binom{4}{2} = 6$ ordini și urmărești valoarea citită de fiecare.",
+  "steps": [
+   {
+    "text": "Ordinile seriale, P0 P0 P1 P1 și P1 P1 P0 P0, sunt corecte.",
+    "why": "Al doilea proces citește după ce primul a scris 2616."
+   },
+   {
+    "text": "În celelalte 4, ambele load-uri sunt înaintea primului store.",
+    "why": "Ambele citesc 2615."
+   }
+  ],
+  "code": {
+   "file": "curs-pid.c",
+   "region": "solutie"
+  },
+  "result": "4 din 6 ordini dau același pid ambilor copii.",
+  "check": "Observă că la final `next_available_pid` este 2616 în cele 4 cazuri greșite, deși s-au dat două pid-uri.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-intreruperi",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Dezactivarea întreruperilor",
+  "source": {
+   "source": "C6",
+   "page": 9
+  },
+  "statement": "O soluție pentru secțiunea critică: entry = dezactivează întreruperile, exit = activează-le. Rezolvă problema? Ce se întâmplă dacă secțiunea critică durează o oră? Pot unele procese să nu intre niciodată? Dar dacă sunt două procesoare? De ce nu o poate folosi un program obișnuit?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Cum preia planificatorul procesorul de la un proces?",
+   "Ce procesor este afectat?"
+  ],
+  "approach": "Verifici cerințele pe un procesor, apoi pe două.",
+  "steps": [
+   {
+    "text": "Un procesor: excluziune mutuală da.",
+    "why": "Fără întreruperi nu există comutare, deci nimeni altcineva nu rulează."
+   },
+   {
+    "text": "O oră: totul îngheață pe acel procesor.",
+    "why": "Nici ceasul, nici dispozitivele nu mai întrerup."
+   },
+   {
+    "text": "Un proces poate fi ocolit la nesfârșit.",
+    "why": "Metoda nu ține o ordine a celor care așteaptă, deci nu există așteptare mărginită."
+   },
+   {
+    "text": "Două procesoare: nu merge.",
+    "why": "Întreruperile se opresc doar pe procesorul curent; celălalt poate intra în secțiune. Oprirea lor pe toate procesoarele costă mult."
+   },
+   {
+    "text": "Un program obișnuit nu poate.",
+    "why": "Instrucțiunea este privilegiată; altfel orice program ar putea bloca sistemul."
+   }
+  ],
+  "result": "Acceptabilă doar în kernel, pe un singur procesor, pentru secțiuni foarte scurte.",
+  "check": "Treci prin cele trei cerințe, separat pentru un procesor și pentru două.",
+  "status": "neverificat",
+  "reason": "Dezactivarea întreruperilor este o instrucțiune privilegiată și nu poate fi rulată dintr-un program obișnuit. Răspunsul este un raționament."
+ },
+ {
+  "id": "so-curs-alternare",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Soluția software 1: alternanța strictă",
+  "source": {
+   "source": "C6",
+   "page": 12
+  },
+  "statement": "Pentru soluția cu o singură variabilă `turn`, răspunde la întrebările din curs: este îndeplinit progresul? Dar așteptarea mărginită? Dă un scenariu pentru cerința încălcată. Implementează soluția și afișează ordinea intrărilor pentru câte k intrări ale fiecărui proces.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Ce valoare are `turn` după ce iese P0?",
+   "Ce se întâmplă dacă P1 rămâne în remainder section?"
+  ],
+  "approach": "Urmărești valoarea lui `turn` când unul dintre procese nu mai vrea să intre.",
+  "steps": [
+   {
+    "text": "Excluziune mutuală: Pi intră doar cu `turn = i`.",
+    "why": "O variabilă are o singură valoare."
+   },
+   {
+    "text": "Progres: P0 intră, iese și pune `turn = 1`. P1 nu vrea să intre. P0 vrea din nou, dar așteaptă la nesfârșit.",
+    "why": "Secțiunea este liberă, dar decizia depinde de un proces care nu participă."
+   },
+   {
+    "text": "Așteptare mărginită: după o intrare a lui P0 urmează obligatoriu P1.",
+    "why": "P1 este depășit cel mult o dată."
+   },
+   {
+    "text": "În C: `atomic_int turn`, fiindcă load și store trebuie să fie atomice și în ordine.",
+    "why": "Cu `int` simplu, compilatorul ar putea citi `turn` o singură dată."
+   }
+  ],
+  "code": {
+   "file": "curs-alternare.c",
+   "region": "solutie"
+  },
+  "result": "Progresul este încălcat; așteptarea mărginită este îndeplinită. Programul afișează 010101...",
+  "check": "Explorarea tuturor intercalărilor: cu 3 și 3 intrări nu apar încălcări; cu 3 și 1, orice execuție se blochează.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-peterson",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Soluția lui Peterson",
+  "source": {
+   "source": "C6",
+   "page": 14
+  },
+  "statement": "Urmărește algoritmul lui Peterson pentru ordinea: P0 scrie `flag[0]`, P1 scrie `flag[1]`, P0 scrie `turn = 1`, P1 scrie `turn = 0`, apoi ambele testează. Cine intră? Arată că sunt îndeplinite cele trei cerințe. Implementează algoritmul și protejează cu el un contor.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Contează cine scrie ultimul în `turn`.",
+   "Pentru excluziune mutuală, presupune că ambele sunt înăuntru.",
+   "În C ai nevoie de variabile atomice."
+  ],
+  "approach": "Tabel cu `flag` și `turn`, apoi demonstrație prin contradicție.",
+  "steps": [
+   {
+    "text": "După cei patru pași: ambele `flag` true, `turn = 0`.",
+    "why": "Ultima scriere în `turn` este a lui P1."
+   },
+   {
+    "text": "P0 testează `turn == 1`: fals, intră. P1 testează `turn == 0`: adevărat, așteaptă.",
+    "why": "Cine scrie ultimul îi dă celuilalt întâietate."
+   },
+   {
+    "text": "P0 iese cu `flag[0] = false`, iar P1 intră.",
+    "why": "Condiția de așteptare a lui P1 devine falsă."
+   },
+   {
+    "text": "Excluziune: cel care scrie ultimul în `turn` găsește `flag`-ul celuilalt deja true și `turn` pe celălalt, deci așteaptă.",
+    "why": "`flag` se scrie înaintea lui `turn`."
+   },
+   {
+    "text": "Progres și așteptare mărginită: `turn` are o singură valoare, deci unul trece; la reîncercare, Pj scrie `turn = i`.",
+    "why": "După ce Pi a scris `turn`, Pj mai intră cel mult o dată."
+   }
+  ],
+  "code": {
+   "file": "curs-peterson.c",
+   "region": "solutie"
+  },
+  "result": "Intră P0, apoi P1. Contorul are exact 2k după câte k intrări.",
+  "check": "Explorarea tuturor intercalărilor pentru câte 3 intrări nu găsește nicio încălcare și niciun blocaj.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-reordonare",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Reordonarea strică Peterson",
+  "source": {
+   "source": "C6",
+   "page": 19
+  },
+  "statement": "Dacă procesorul execută `turn = j` înaintea lui `flag[i] = true`, găsește o ordine a pașilor în care ambele procese ajung în secțiunea critică. Scrie un program care explorează toate stările algoritmului pentru ambele ordini ale scrierilor.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "P0 scrie doar `turn`, apoi se oprește.",
+   "Ce vede P1 în `flag[0]`?",
+   "În program: starea este formată din cei doi contori de program, `flag` și `turn`."
+  ],
+  "approach": "Lași P1 să treacă de test cât timp `flag[0]` este încă false. În program, faci BFS pe stări.",
+  "steps": [
+   {
+    "text": "P0: `turn = 1`.",
+    "why": "Prima scriere, din cauza inversării."
+   },
+   {
+    "text": "P1: `turn = 0`, `flag[1] = true`, testează `flag[0]`: false. P1 intră.",
+    "why": "P0 încă nu a anunțat că vrea."
+   },
+   {
+    "text": "P0: `flag[0] = true`, testează: `flag[1]` true, dar `turn` este 0, nu 1. P0 intră.",
+    "why": "P1 a suprascris `turn`."
+   },
+   {
+    "text": "În program, din fiecare stare avansezi pe rând P0 sau P1 și verifici dacă ambele sunt înăuntru.",
+    "why": "Numărul de stări este finit, deci explorarea este o demonstrație pentru acest model."
+   }
+  ],
+  "code": {
+   "file": "curs-reordonare.c",
+   "region": "solutie"
+  },
+  "result": "Ordinea corectă: excluziune mutuală în toate cele 32 de stări accesibile. Ordinea inversată: contraexemplu în 7 pași.",
+  "check": "Urmează contraexemplul pas cu pas pe hârtie. Reparația: o barieră de memorie între cele două scrieri și una înaintea testului.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-bariera",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Barieră de memorie: flag și x",
+  "source": {
+   "source": "C6",
+   "page": 22
+  },
+  "statement": "Inițial `flag = false`, `x = 0`. Thread 1: `while (!flag); print x`. Thread 2: `x = 100; flag = true`. Ce valoare te aștepți să fie afișată? Ce altă valoare poate apărea și de ce? Repară programul cu bariere.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Cele două scrieri sunt independente.",
+   "Fiecare thread are nevoie de o barieră."
+  ],
+  "approach": "Pui câte o barieră între cele două accese din fiecare thread.",
+  "steps": [
+   {
+    "text": "Rezultatul așteptat este 100.",
+    "why": "În ordinea scrisă, `x` primește valoarea înaintea lui `flag`."
+   },
+   {
+    "text": "Poate apărea 0.",
+    "why": "Dacă `flag = true` se execută primul, Thread 1 citește `x` înainte de atribuire."
+   },
+   {
+    "text": "Thread 2: barieră între `x = 100` și `flag = true`.",
+    "why": "Scrierea lui x devine vizibilă înaintea lui flag."
+   },
+   {
+    "text": "Thread 1: barieră **după** buclă, înainte de citirea lui `x`.",
+    "why": "Ordonează citirea lui flag față de cea a lui x. În corpul buclei nu s-ar executa dacă flag e true de la prima testare."
+   },
+   {
+    "text": "În C: `atomic_thread_fence(memory_order_seq_cst)`, cu `flag` atomic.",
+    "why": "O variabilă neatomică citită și scrisă simultan este o eroare în C."
+   }
+  ],
+  "code": {
+   "file": "curs-bariera.c",
+   "region": "solutie"
+  },
+  "result": "Fără bariere: 100 sau 0. Cu bariere: mereu 100.",
+  "check": "În modelul cu toate intercalările, ordinea scrisă dă doar 100, iar cea inversată dă 0 sau 100. Rularea repetată singură nu este o dovadă.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-testandset",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Lacăt cu test_and_set",
+  "source": {
+   "source": "C6",
+   "page": 26
+  },
+  "statement": "Rezolvă problema secțiunii critice soluția cu `test_and_set`? Verifică fiecare cerință. Implementeaz-o în C și protejează cu ea un contor incrementat de n thread-uri.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Ce întoarce `test_and_set` când lacătul este liber?",
+   "Poate același proces să ia lacătul de mai multe ori la rând?",
+   "În C: `atomic_exchange`."
+  ],
+  "approach": "Analizezi cine primește `false`.",
+  "steps": [
+   {
+    "text": "Excluziune mutuală: da.",
+    "why": "Citirea și scrierea sunt un singur pas, deci un singur proces primește `false`."
+   },
+   {
+    "text": "Progres: da.",
+    "why": "Când lacătul e liber, primul care execută instrucțiunea intră. Cine nu vrea nu contează."
+   },
+   {
+    "text": "Așteptare mărginită: nu.",
+    "why": "P0 poate ieși și relua lacătul de oricâte ori înainte ca P1 să prindă momentul."
+   },
+   {
+    "text": "`atomic_exchange(&lock, 1)` întoarce valoarea veche și pune true.",
+    "why": "Este exact `test_and_set`."
+   }
+  ],
+  "code": {
+   "file": "curs-testandset.c",
+   "region": "solutie"
+  },
+  "result": "Doar două din trei cerințe. Contorul este exact n · k.",
+  "check": "Explorarea: cu P0 intrând de k ori, P1 poate fi depășit de k ori, pentru k = 1, 2, 3, 5. Limita nu există.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cas",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Lacăt cu compare_and_swap",
+  "source": {
+   "source": "C6",
+   "page": 28
+  },
+  "statement": "a) Completează: `v` este 0, apoi se execută pe rând `cas(&v,0,1)`, `cas(&v,0,1)`, `cas(&v,1,5)`, `cas(&v,0,7)`. Ce întoarce fiecare și cât este `v` la final?\nb) Rezolvă problema secțiunii critice lacătul cu CAS? Implementează-l.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "CAS întoarce mereu valoarea veche.",
+   "Scrie doar dacă valoarea veche este cea așteptată."
+  ],
+  "approach": "Aplici definiția, apoi verifici cele trei cerințe.",
+  "steps": [
+   {
+    "text": "Primul: întoarce 0, v = 1. Al doilea: întoarce 1, v rămâne 1.",
+    "why": "La al doilea, 1 este diferit de 0."
+   },
+   {
+    "text": "Al treilea: întoarce 1, v = 5. Al patrulea: întoarce 5, v rămâne 5.",
+    "why": "Se compară cu valoarea curentă."
+   },
+   {
+    "text": "b) Excluziune mutuală și progres: da. Așteptare mărginită: nu.",
+    "why": "Ca la `test_and_set`, nu se ține minte cine așteaptă."
+   },
+   {
+    "text": "În C, `atomic_compare_exchange_strong` întoarce succes sau eșec și pune valoarea găsită în `expected`.",
+    "why": "Funcția ajutătoare întoarce `expected`, adică valoarea veche în ambele cazuri."
+   }
+  ],
+  "code": {
+   "file": "curs-cas.c",
+   "region": "solutie"
+  },
+  "result": "a) 0, 1, 1, 5; v = 5. b) Nu complet: lipsește așteptarea mărginită.",
+  "check": "Contorul protejat trebuie să fie exact n · k la orice rulare.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-boundedwaiting",
+  "group": "curs",
+  "chapter": "09",
+  "title": "CAS cu așteptare mărginită",
+  "source": {
+   "source": "C6",
+   "page": 29
+  },
+  "statement": "Pentru n = 3, P0 este în secțiunea critică, iar P1 și P2 așteaptă. Urmărește `waiting` și `lock` până ies toți. De ce nu poate fi ocolit un proces la nesfârșit? Implementează algoritmul.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "La ieșire, căutarea începe de la i + 1.",
+   "Când rămâne `lock` egal cu 1?"
+  ],
+  "approach": "Execuți codul de ieșire pentru fiecare proces, pe rând.",
+  "steps": [
+   {
+    "text": "P0 iese: j = 1, `waiting[1]` este true, deci devine false.",
+    "why": "P1 iese din buclă cu `key = 1`: lacătul i-a fost predat. `lock` rămâne 1."
+   },
+   {
+    "text": "P1 iese: j = 2 așteaptă, `waiting[2] = false`.",
+    "why": "P2 intră."
+   },
+   {
+    "text": "P2 iese: j = 0 nu așteaptă, j = 1 nu așteaptă, j = 2 = i. `lock = 0`.",
+    "why": "Nu mai așteaptă nimeni, deci lacătul se eliberează."
+   },
+   {
+    "text": "Limita: după `waiting[i] = true`, cel mult n - 1 procese intră înaintea lui Pi.",
+    "why": "Căutarea circulară ajunge la i după cel mult n - 1 predări."
+   }
+  ],
+  "code": {
+   "file": "curs-boundedwaiting.c",
+   "region": "solutie"
+  },
+  "result": "Ordinea P0, P1, P2; la final `lock = 0`. Toate cele trei cerințe sunt îndeplinite.",
+  "check": "Explorarea tuturor intercalărilor, pentru 2 procese cu câte 3 intrări și 3 procese cu câte 2: nicio încălcare, niciun blocaj, cel mult 1, respectiv 2 depășiri.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-increment",
+  "group": "curs",
+  "chapter": "09",
+  "title": "Variabilă atomică: increment cu CAS",
+  "source": {
+   "source": "C6",
+   "page": 31
+  },
+  "statement": "`v` este 7. T1 execută `temp = *v`, apoi T2 termină un `increment` complet, apoi T1 continuă. Ce se întâmplă? Implementează `increment` cu `compare_and_swap` și verifică-l cu mai multe thread-uri.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Compară valoarea întoarsă de CAS cu `temp`."
+  ],
+  "approach": "Urmărești `temp`, `*v` și rezultatul lui CAS.",
+  "steps": [
+   {
+    "text": "T1: `temp = 7`. T2 face `v = 8`.",
+    "why": "T1 are acum o valoare veche."
+   },
+   {
+    "text": "T1: `cas(v, 7, 8)` întoarce 8 și nu scrie.",
+    "why": "Valoarea curentă nu este cea așteptată."
+   },
+   {
+    "text": "8 este diferit de 7, deci T1 reia: `temp = 8`, `cas(v, 8, 9)` întoarce 8. Gata.",
+    "why": "Incrementarea lui T2 nu s-a pierdut."
+   }
+  ],
+  "code": {
+   "file": "curs-increment.c",
+   "region": "solutie"
+  },
+  "result": "`v = 9`, după o reluare. Cu n thread-uri și k incrementări, contorul este n · k.",
+  "check": "În practică folosești `atomic_fetch_add`. Toate intercalările pentru 3 thread-uri cu câte 2 incrementări dau 6.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l10-contormutex",
+  "group": "l10",
+  "chapter": "09",
+  "title": "Contorul cu mutex",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Reia contorul din laboratorul 9: două thread-uri fac fiecare un milion de incrementări. Explică pașii load, add, store care produc race condition, apoi repară programul cu un mutex.",
+  "concepts": [
+   "09",
+   "06"
+  ],
+  "hints": [
+   "Care este cea mai mică secțiune critică?",
+   "Unde inițializezi mutexul și când îl distrugi?"
+  ],
+  "approach": "Pui `a = a + 1` între `pthread_mutex_lock` și `pthread_mutex_unlock`.",
+  "steps": [
+   {
+    "text": "`a = a + 1` înseamnă load, add, store; ambele thread-uri pot citi aceeași valoare.",
+    "why": "Atunci una dintre incrementări se pierde."
+   },
+   {
+    "text": "`pthread_mutex_init(&mtx, NULL)` înainte de crearea thread-urilor.",
+    "why": "Mutexul trebuie să existe când îl folosesc."
+   },
+   {
+    "text": "lock, `a = a + 1`, unlock în fiecare pas.",
+    "why": "Cei trei pași nu se mai pot intercala cu ai celuilalt thread."
+   },
+   {
+    "text": "`pthread_mutex_destroy` după `pthread_join`.",
+    "why": "Nimeni nu îl mai folosește."
+   }
+  ],
+  "code": {
+   "file": "l10-contormutex.c",
+   "region": "solutie"
+  },
+  "result": "Mereu `a = 2000000`.",
+  "check": "Rulează de multe ori. Programul este mai lent decât cel greșit. Lacăt o singură dată în jurul întregii bucle ar fi mai rapid, dar thread-urile ar rula pe rând.",
+  "status": "verificat"
+ }
+]

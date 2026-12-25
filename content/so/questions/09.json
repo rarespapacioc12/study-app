@@ -1,0 +1,2220 @@
+[
+ {
+  "id": "so-c09-0001",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`x` este 10. Un thread execută o dată `x = x + 5`, altul execută o dată `x = x - 3`. Fiecare atribuire înseamnă trei pași: citirea lui `x`, calculul într-un registru propriu, scrierea lui `x`. Pașii se pot intercala oricum. Ce valori finale sunt posibile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "7, 12 sau 15",
+    "correct": true,
+    "explanation": "Corect. Dacă ambele citesc 10, rămâne ultima scriere: 15 sau 7. Dacă se execută pe rând, rezultă 12."
+   },
+   {
+    "id": "b",
+    "text": "doar 12",
+    "correct": false,
+    "explanation": "Ar fi așa dacă fiecare atribuire ar fi atomică. Între citire și scriere poate interveni celălalt thread."
+   },
+   {
+    "id": "c",
+    "text": "12 sau 15",
+    "correct": false,
+    "explanation": "Ai luat în calcul doar pierderea scăderii. Se poate pierde și adunarea, dacă scrierea lui 7 este ultima."
+   },
+   {
+    "id": "d",
+    "text": "7 sau 15",
+    "correct": false,
+    "explanation": "Acestea apar când se pierde o modificare. Dacă un thread termină înainte să citească celălalt, rezultă 12."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 1
+   },
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0002",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`contor` este 5. Producătorul execută `contor++` cu registrul `r1`, iar consumatorul `contor--` cu registrul `r2`, în ordinea:\n\n| Pas | Cine | Instrucțiune |\n|---|---|---|\n| 1 | producător | `r1 = contor` |\n| 2 | producător | `r1 = r1 + 1` |\n| 3 | consumator | `r2 = contor` |\n| 4 | consumator | `r2 = r2 - 1` |\n| 5 | consumator | `contor = r2` |\n| 6 | producător | `contor = r1` |\n\nCât este `contor` la final?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "Aceasta este valoarea corectă, după o execuție pe rând. Aici ambele au citit 5 înainte de orice scriere."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": false,
+    "explanation": "Ar însemna că producătorul pornește de la 6. El a citit însă 5 la pasul 1."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Consumatorul citește tot 5 și scrie 4, dar producătorul scrie ultimul 6. Decrementarea s-a pierdut."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Este valoarea după pasul 5. Pasul 6 o suprascrie cu valoarea din `r1`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   },
+   {
+    "source": "L10",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0003",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`a` este 0. Două thread-uri execută fiecare de **două** ori `a = a + 1`. O incrementare înseamnă citirea lui `a`, adunarea într-un registru propriu și scrierea lui `a`, iar pașii se pot intercala oricum. Ce valori finale sunt posibile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "doar 3 sau 4",
+    "correct": false,
+    "explanation": "Se pot pierde două incrementări, câte una la fiecare tură, deci se poate ajunge la 2."
+   },
+   {
+    "id": "b",
+    "text": "doar 2 sau 4",
+    "correct": false,
+    "explanation": "Se poate pierde și o singură incrementare: prima tură suprapusă, a doua executată pe rând. Rezultă 3."
+   },
+   {
+    "id": "c",
+    "text": "1, 2, 3 sau 4",
+    "correct": false,
+    "explanation": "Pentru 1, ultima scriere ar veni dintr-o citire a lui 0. A doua citire a oricărui thread este însă după propria primă scriere, deci găsește cel puțin 1."
+   },
+   {
+    "id": "d",
+    "text": "2, 3 sau 4",
+    "correct": true,
+    "explanation": "Corect. Minimul 2 apare, de exemplu, când ambele fire merg în pas și se pierde câte o incrementare la fiecare tură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0004",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un program cu două thread-uri dă, pentru aceeași intrare, uneori rezultatul corect și alteori unul greșit. Ce indică faptul că este vorba de un race condition?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un thread rulează mai repede decât celălalt, deci îl așteaptă la final.",
+    "correct": false,
+    "explanation": "Vitezele diferite sunt normale. Contează dacă accesele la date comune nu sunt coordonate."
+   },
+   {
+    "id": "b",
+    "text": "Cele două thread-uri citesc aceleași date comune, fără să le modifice.",
+    "correct": false,
+    "explanation": "Dacă nimeni nu scrie, ordinea citirilor nu schimbă rezultatul."
+   },
+   {
+    "id": "c",
+    "text": "Fiecare thread așteaptă la nesfârșit o resursă ținută de celălalt thread.",
+    "correct": false,
+    "explanation": "Acela este un blocaj: programul nu s-ar mai termina, în loc să dea rezultate diferite."
+   },
+   {
+    "id": "d",
+    "text": "Rezultatul depinde de ordinea în care se intercalează accesele la datele comune.",
+    "correct": true,
+    "explanation": "Corect. Aceasta este definiția: unele ordini dau rezultatul corect, altele nu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   },
+   {
+    "source": "C6",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0005",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proces repetă codul de mai jos, unde `lacat` este comun, iar `test_and_set` este atomic:\n\n```c\nwhile (test_and_set(&lacat)) ;   /* L1 */\ntotal = total + v;               /* L2 */\nlacat = false;                   /* L3 */\nv = calculeaza(v);               /* L4: v este locală */\n```\n\nCare este corespondența corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "L1 entry section, L2 critical section, L3 critical section, L4 exit section",
+    "correct": false,
+    "explanation": "L3 eliberează lacătul, deci este ieșirea. L4 nu are legătură cu lacătul."
+   },
+   {
+    "id": "b",
+    "text": "L1 critical section, L2 remainder section, L3 exit section, L4 entry section",
+    "correct": false,
+    "explanation": "Secțiunea critică este locul unde se modifică data comună `total`, nu bucla în care se așteaptă."
+   },
+   {
+    "id": "c",
+    "text": "L1 entry section, L2 critical section, L3 exit section, L4 remainder section",
+    "correct": true,
+    "explanation": "Corect. L1 cere permisiunea, L2 modifică data comună, L3 anunță ieșirea, iar L4 lucrează doar cu date proprii."
+   },
+   {
+    "id": "d",
+    "text": "L1 entry section, L2 critical section, L3 remainder section, L4 critical section",
+    "correct": false,
+    "explanation": "L4 modifică doar variabila locală `v`, deci nu are nevoie de protecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   },
+   {
+    "source": "C6",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0006",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Mai multe procese folosesc un protocol de intrare în secțiunea critică. P1 a cerut să intre, dar celelalte intră și ies de oricâte ori înaintea lui. Secțiunea nu stă niciodată liberă și nu conține niciodată două procese. Ce cerință este încălcată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "progresul (progress)",
+    "correct": false,
+    "explanation": "Progresul cere ca secțiunea liberă să fie acordată cuiva care o vrea. Aici mereu intră cineva."
+   },
+   {
+    "id": "b",
+    "text": "excluziunea mutuală (mutual exclusion)",
+    "correct": false,
+    "explanation": "Enunțul spune că nu se află niciodată două procese în secțiune."
+   },
+   {
+    "id": "c",
+    "text": "așteptarea mărginită (bounded waiting)",
+    "correct": true,
+    "explanation": "Corect. Nu există o limită pentru de câte ori pot intra alții după ce P1 a cerut să intre."
+   },
+   {
+    "id": "d",
+    "text": "niciuna, fiindcă sistemul avansează în ansamblu",
+    "correct": false,
+    "explanation": "Avansul sistemului înseamnă doar progres. P1 poate aștepta la nesfârșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0007",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Trei procese intră în secțiunea critică după un jeton care circulă fix: P0, P1, P2, P0... Jetonul este transmis numai la ieșirea din secțiunea critică. P1 are jetonul, dar nu are nevoie de secțiune, iar P2 așteaptă. Ce cerință este încălcată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciuna: P2 trebuie să își aștepte rândul, ca orice proces",
+    "correct": false,
+    "explanation": "Așteptarea ar fi firească dacă secțiunea ar fi ocupată. Aici este liberă, iar P1 poate să nu o ceară niciodată."
+   },
+   {
+    "id": "b",
+    "text": "așteptarea mărginită: P0 poate intra de oricâte ori înaintea lui P2",
+    "correct": false,
+    "explanation": "P0 nu mai poate intra până când jetonul nu trece pe la P1 și P2."
+   },
+   {
+    "id": "c",
+    "text": "progresul: secțiunea este liberă, P2 o vrea, dar decizia depinde de P1, care nu o vrea",
+    "correct": true,
+    "explanation": "Corect. Un proces care nu dorește să intre nu are voie să blocheze alegerea următorului."
+   },
+   {
+    "id": "d",
+    "text": "excluziunea mutuală: jetonul poate ajunge la două procese în același timp",
+    "correct": false,
+    "explanation": "Există un singur jeton, deci cel mult un proces este înăuntru."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   },
+   {
+    "source": "C6",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0008",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pentru a evita suprapunerea, un student pune `sleep(1)` în T2 înaintea secțiunii critice: „T1 intră imediat, iar secțiunea lui durează câteva milisecunde”. De ce nu este o soluție?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este o soluție, dar numai pe un singur procesor, unde thread-urile alternează.",
+    "correct": false,
+    "explanation": "Și pe un procesor T1 poate fi întrerupt în secțiunea critică, iar T2 se poate trezi atunci."
+   },
+   {
+    "id": "b",
+    "text": "Nu se poate presupune nimic despre vitezele relative, deci T1 poate fi întârziat oricât.",
+    "correct": true,
+    "explanation": "Corect. T1 poate fi întrerupt chiar în secțiunea critică mai mult de o secundă, iar T2 ar intra peste el."
+   },
+   {
+    "id": "c",
+    "text": "`sleep` ține procesorul ocupat, deci T1 nu mai apucă să ruleze.",
+    "correct": false,
+    "explanation": "În `sleep`, thread-ul este blocat și lasă procesorul liber."
+   },
+   {
+    "id": "d",
+    "text": "Durata este prea mică: cu o pauză de zece ori mai lungă, excluziunea mutuală ar fi garantată.",
+    "correct": false,
+    "explanation": "O pauză mai lungă face suprapunerea mai rară, dar nu o exclude."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0009",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Kernelul unui calculator cu două procesoare își protejează o listă doar prin dezactivarea întreruperilor pe procesorul curent. De ce nu ajunge?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul curent poate fi în continuare întrerupt de timer în mijlocul modificării.",
+    "correct": false,
+    "explanation": "Tocmai aceste întreruperi sunt oprite pe procesorul curent."
+   },
+   {
+    "id": "b",
+    "text": "Celălalt procesor poate modifica lista în același timp.",
+    "correct": true,
+    "explanation": "Corect. Fără întreruperi, codul curent nu mai este întrerupt pe procesorul lui, dar celălalt nu este afectat."
+   },
+   {
+    "id": "c",
+    "text": "Întreruperile se reactivează singure la prima scriere în memorie a kernelului.",
+    "correct": false,
+    "explanation": "Ele rămân dezactivate până când codul le reactivează explicit."
+   },
+   {
+    "id": "d",
+    "text": "Lista devine inaccesibilă, fiindcă memoria nu poate fi citită fără întreruperi.",
+    "correct": false,
+    "explanation": "Accesul la memorie nu depinde de întreruperi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "C6",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0010",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "sectiune",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe un calculator cu un singur procesor, un cod din kernel dezactivează întreruperile și execută o secțiune critică de un minut, în care doar calculează. Ce se întâmplă în acest minut?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Alte procese rulează normal, dar cele care vor să intre în secțiunea critică trebuie să aștepte.",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla cu un lacăt. Aici întregul procesor rămâne la codul curent."
+   },
+   {
+    "id": "b",
+    "text": "Rulează numai procesele cu prioritate mai mare decât cel curent.",
+    "correct": false,
+    "explanation": "Prioritatea contează doar când planificatorul ajunge să ruleze."
+   },
+   {
+    "id": "c",
+    "text": "Niciun alt proces nu rulează, nici măcar unul care nu are nevoie de acea secțiune.",
+    "correct": true,
+    "explanation": "Corect. Fără întreruperi, planificatorul nu poate prelua procesorul de la codul curent."
+   },
+   {
+    "id": "d",
+    "text": "Alte procese rulează, dar întreruperile lor sunt tratate cu întârziere.",
+    "correct": false,
+    "explanation": "Trecerea la alt proces cere ca planificatorul să ruleze, ceea ce nu se mai întâmplă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "C6",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0011",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`ocupat` este o variabilă comună, inițial `false`. Citirea și scrierea ei sunt atomice, iar fiecare proces execută:\n\n```c\nwhile (ocupat) ;\nocupat = true;\n/* critical section */\nocupat = false;\n```\n\nCare este problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un proces singur nu poate intra a doua oară, fiindcă `ocupat` rămâne `true`.",
+    "correct": false,
+    "explanation": "La ieșire se scrie `false`, deci intrarea următoare este posibilă."
+   },
+   {
+    "id": "b",
+    "text": "Procesele se pot bloca reciproc, fiecare așteptând ca `ocupat` să devină `false`.",
+    "correct": false,
+    "explanation": "`ocupat` este `true` numai după ce cineva a trecut de buclă, iar acela îl eliberează la ieșire."
+   },
+   {
+    "id": "c",
+    "text": "Două procese pot citi ambele `false`, apoi intră amândouă.",
+    "correct": true,
+    "explanation": "Corect. Testarea și scrierea sunt doi pași separați, iar între ei poate interveni celălalt proces."
+   },
+   {
+    "id": "d",
+    "text": "Problema apare doar dacă citirea lui `ocupat` nu este atomică; altfel codul este corect.",
+    "correct": false,
+    "explanation": "Atomicitatea fiecărui acces nu ajută. Ar trebui să fie atomică perechea testare și scriere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 10
+   },
+   {
+    "source": "C6",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0012",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Două procese folosesc numai vectorul `flag`, inițial `false` (load și store sunt atomice și nu se reordonează). Pi execută:\n\n```c\nflag[i] = true;\nwhile (flag[j]) ;\n/* critical section */\nflag[i] = false;\n```\n\nCe se poate spune?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Excluziunea mutuală este respectată, dar procesele se pot bloca reciproc.",
+    "correct": true,
+    "explanation": "Corect. Dacă ambele scriu `true` înainte să testeze, fiecare așteaptă la nesfârșit. Progresul este încălcat."
+   },
+   {
+    "id": "b",
+    "text": "Este corect: se comportă la fel ca soluția lui Peterson, cu mai puține variabile.",
+    "correct": false,
+    "explanation": "Lui îi lipsește `turn`, care decide cine trece când vor amândoi."
+   },
+   {
+    "id": "c",
+    "text": "Procesele sunt obligate să intre strict alternativ, unul după altul.",
+    "correct": false,
+    "explanation": "Alternanța apare la soluția cu `turn` singur. Aici un proces poate intra de mai multe ori dacă celălalt nu vrea."
+   },
+   {
+    "id": "d",
+    "text": "Ambele procese pot ajunge în secțiunea critică în același timp.",
+    "correct": false,
+    "explanation": "Fiecare își anunță intenția înainte de test, deci cel care testează al doilea vede sigur `true`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   },
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0013",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Două procese folosesc alternanța strictă: Pi așteaptă cât timp `turn == j`, iar la ieșire scrie `turn = j`. Inițial `turn = 0`. P0 vrea să intre de 5 ori, iar P1 o singură dată, apoi se termină. De câte ori reușește P0 să intre?",
+  "options": [
+   {
+    "id": "a",
+    "text": "de 5 ori",
+    "correct": false,
+    "explanation": "Ar fi așa dacă un proces care nu mai vrea să intre nu l-ar bloca pe celălalt, ca la Peterson."
+   },
+   {
+    "id": "b",
+    "text": "de 4 ori",
+    "correct": false,
+    "explanation": "Ai scăzut intrarea lui P1 din cele 5. Fiecare intrare a lui P0 după prima are însă nevoie de o ieșire a lui P1."
+   },
+   {
+    "id": "c",
+    "text": "de 2 ori",
+    "correct": true,
+    "explanation": "Corect. Ordinea este P0, P1, P0. După a doua ieșire, P0 scrie `turn = 1`, iar P1 nu mai există ca să îi dea rândul înapoi."
+   },
+   {
+    "id": "d",
+    "text": "o dată",
+    "correct": false,
+    "explanation": "După prima ieșire a lui P0 intră P1, care îi dă rândul înapoi. P0 mai intră deci o dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 11
+   },
+   {
+    "source": "C6",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0014",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "În soluția lui Peterson, `flag[0]` și `flag[1]` sunt deja `true`. P1 execută `turn = 0`, apoi P0 execută `turn = 1`, după care ambele ajung la testul `while (flag[j] && turn == j)`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Intră ambele, fiindcă fiecare i-a cedat rândul celuilalt.",
+    "correct": false,
+    "explanation": "`turn` păstrează o singură valoare, 1, deci unul singur trece."
+   },
+   {
+    "id": "b",
+    "text": "Așteaptă ambele, fiindcă ambele valori din `flag` sunt `true`.",
+    "correct": false,
+    "explanation": "`flag` singur nu oprește pe nimeni. Condiția cere și ca `turn` să fie al celuilalt."
+   },
+   {
+    "id": "c",
+    "text": "P0 intră, iar P1 așteaptă.",
+    "correct": false,
+    "explanation": "Cine scrie ultimul în `turn` cedează rândul. Ultimul a fost P0, deci el așteaptă."
+   },
+   {
+    "id": "d",
+    "text": "P1 intră, iar P0 așteaptă.",
+    "correct": true,
+    "explanation": "Corect. Rămâne ultima scriere, `turn = 1`. Pentru P1 condiția cere `turn == 0`, deci este falsă și trece."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0015",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În soluția lui Peterson, P1 este în remainder section și nu vrea să intre. P0 execută `flag[0] = true; turn = 1;`, apoi ajunge la testul din `while`. Ce face P0?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Așteaptă până când P1 intră și iese o dată din secțiunea critică.",
+    "correct": false,
+    "explanation": "Așa funcționează alternanța strictă, neajuns pe care `flag` îl elimină."
+   },
+   {
+    "id": "b",
+    "text": "Intră imediat, fiindcă `flag[1]` este `false`.",
+    "correct": true,
+    "explanation": "Corect. Condiția de așteptare cere ambele: `flag[1]` și `turn == 1`. Prima este falsă."
+   },
+   {
+    "id": "c",
+    "text": "Așteaptă, fiindcă `turn` este 1, adică rândul lui P1.",
+    "correct": false,
+    "explanation": "`turn` contează numai când celălalt vrea și el să intre."
+   },
+   {
+    "id": "d",
+    "text": "Intră abia după ce P1 execută `turn = 0`.",
+    "correct": false,
+    "explanation": "P1 scrie în `turn` numai când vrea să intre, iar P0 nu depinde de asta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0016",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student scrie soluția lui Peterson cu o singură diferență, `turn = i` în loc de `turn = j`:\n\n```c\nflag[i] = true;\nturn = i;\nwhile (flag[j] && turn == j) ;\n/* critical section */\nflag[i] = false;\n```\n\nOperațiile sunt atomice și nu se reordonează. Ce se poate întâmpla?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic rău: contează doar ca procesele să scrie valori diferite în `turn`.",
+    "correct": false,
+    "explanation": "Contează cine cedează. Cu `turn = i`, ultimul venit își dă singur rândul."
+   },
+   {
+    "id": "b",
+    "text": "Ambele procese așteaptă la nesfârșit, fiecare după celălalt.",
+    "correct": false,
+    "explanation": "`turn` are o singură valoare, deci condiția nu poate fi adevărată pentru amândouă la nesfârșit."
+   },
+   {
+    "id": "c",
+    "text": "Un proces singur nu mai poate intra, fiindcă își așteaptă propriul rând.",
+    "correct": false,
+    "explanation": "Singur, găsește `flag[j]` egal cu `false` și trece."
+   },
+   {
+    "id": "d",
+    "text": "Ambele procese ajung în secțiunea critică în același timp.",
+    "correct": true,
+    "explanation": "Corect. P0 scrie `turn = 0` și trece de test. Apoi P1 scrie `turn = 1` și trece și el, deși P0 este înăuntru."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0017",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În soluția lui Peterson, condiția este scrisă greșit cu `||`: `while (flag[j] || turn == j) ;`. P0 vrea să intre, iar P1 nu vrea niciodată. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P0 intră imediat, fiindcă `flag[1]` este `false`.",
+    "correct": false,
+    "explanation": "Așa ar fi cu `&&`. Cu `||` este suficient ca una dintre condiții să fie adevărată."
+   },
+   {
+    "id": "b",
+    "text": "P0 așteaptă doar prima dată, apoi poate intra oricând.",
+    "correct": false,
+    "explanation": "Nu trece nici prima dată, iar la fiecare încercare ar scrie din nou `turn = 1`."
+   },
+   {
+    "id": "c",
+    "text": "P0 intră, dar excluziunea mutuală nu mai este garantată.",
+    "correct": false,
+    "explanation": "Condiția cu `||` este mai severă decât cea corectă, deci nu lasă să treacă mai multe procese."
+   },
+   {
+    "id": "d",
+    "text": "P0 așteaptă la nesfârșit, cu secțiunea liberă.",
+    "correct": true,
+    "explanation": "Corect. P0 tocmai a scris `turn = 1`. Cu `||`, acest lucru ajunge ca să aștepte, iar P1 nu va schimba niciodată `turn`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0018",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În soluția lui Peterson pentru P0 și P1 lipsește din ambele procese linia de la ieșire, `flag[i] = false`. P0 intră, iese și rămâne în remainder section fără să mai ceară intrarea. Ce se întâmplă cu P1, care vrea să intre abia acum?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Intră normal: P0 nu mai este în secțiunea critică, iar `turn` îi dă voie lui P1.",
+    "correct": false,
+    "explanation": "P1 scrie chiar el `turn = 0`, adică îi cedează rândul lui P0. Nu poate afla că P0 a ieșit."
+   },
+   {
+    "id": "b",
+    "text": "Așteaptă o tură, apoi intră, fiindcă `turn` se schimbă singur după fiecare test.",
+    "correct": false,
+    "explanation": "`turn` se schimbă doar printr-o atribuire, iar P0 nu mai execută niciuna."
+   },
+   {
+    "id": "c",
+    "text": "Intră, dar de acum înainte ambele procese pot fi simultan în secțiunea critică.",
+    "correct": false,
+    "explanation": "Un `flag` rămas `true` face testul mai sever, nu mai permisiv."
+   },
+   {
+    "id": "d",
+    "text": "Așteaptă la nesfârșit: `flag[0]` a rămas `true`, iar P1 tocmai a scris `turn = 0`.",
+    "correct": true,
+    "explanation": "Corect. Pentru P1, ambele condiții de așteptare sunt adevărate și numai P0 le-ar putea schimba. Progresul este încălcat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0019",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce aduce în plus vectorul `flag` din soluția lui Peterson față de alternanța strictă, care folosește doar `turn`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Permite folosirea algoritmului pentru oricâte procese, nu doar pentru două.",
+    "correct": false,
+    "explanation": "Vectorul are două elemente, iar soluția rămâne pentru două procese."
+   },
+   {
+    "id": "b",
+    "text": "Un proces află dacă celălalt vrea să intre, deci nu îl așteaptă degeaba.",
+    "correct": true,
+    "explanation": "Corect. Astfel este îndeplinit progresul, pe care alternanța strictă îl încalcă."
+   },
+   {
+    "id": "c",
+    "text": "Elimină așteptarea activă, fiindcă procesul adoarme până la schimbarea lui `flag`.",
+    "correct": false,
+    "explanation": "Procesul se învârte în continuare într-o buclă `while`."
+   },
+   {
+    "id": "d",
+    "text": "Asigură excluziunea mutuală, pe care alternanța strictă nu o respectă.",
+    "correct": false,
+    "explanation": "Și alternanța strictă o respectă: `turn` nu poate avea două valori deodată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 12
+   },
+   {
+    "source": "C6",
+    "page": 13
+   },
+   {
+    "source": "C6",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0020",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "peterson",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În soluția lui Peterson, P1 este în secțiunea critică, iar P0 a executat deja `flag[0] = true; turn = 1;` și așteaptă. P1 iese și cere imediat să intre din nou, înainte ca P0 să apuce să mai testeze condiția. Cine intră următorul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P1, fiindcă `flag[1]` a redevenit `true` înainte ca P0 să testeze",
+    "correct": false,
+    "explanation": "P0 vede într-adevăr `flag[1]` egal cu `true`, dar și `turn` egal cu 0, deci trece."
+   },
+   {
+    "id": "b",
+    "text": "oricare dintre ele, în funcție de cine testează primul condiția",
+    "correct": false,
+    "explanation": "Testul lui P1 dă „așteaptă” cât timp `flag[0]` este `true` și `turn` este 0, oricând ar fi făcut."
+   },
+   {
+    "id": "c",
+    "text": "niciunul: ambele `flag` sunt `true`, deci fiecare îl așteaptă pe celălalt",
+    "correct": false,
+    "explanation": "`turn` are o singură valoare, deci exact unul dintre ele trece."
+   },
+   {
+    "id": "d",
+    "text": "P0, fiindcă la noua cerere P1 scrie `turn = 0` și trebuie să aștepte",
+    "correct": true,
+    "explanation": "Corect. Așa se obține așteptarea mărginită: P1 nu îl mai poate depăși pe P0 încă o dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0021",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Procesorul execută uneori două scrieri în altă ordine decât cea din program. De ce nu se observă acest lucru într-un program cu un singur thread?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Reordonarea este făcută doar de compilator, iar acesta ține cont de toate thread-urile.",
+    "correct": false,
+    "explanation": "O fac și procesorul, și compilatorul, iar niciunul nu urmărește dependențele dintre thread-uri."
+   },
+   {
+    "id": "b",
+    "text": "Reordonarea este activată numai când există cel puțin două thread-uri.",
+    "correct": false,
+    "explanation": "Reordonarea se face pentru viteză, oricâte thread-uri ar fi."
+   },
+   {
+    "id": "c",
+    "text": "Între oricare două scrieri ale unui thread se execută automat o barieră.",
+    "correct": false,
+    "explanation": "Barierele se pun explicit. Dacă ar exista peste tot, reordonarea nu ar mai fi posibilă."
+   },
+   {
+    "id": "d",
+    "text": "Se reordonează doar operații independente, deci rezultatul acelui thread rămâne același.",
+    "correct": true,
+    "explanation": "Corect. Problema apare când alt thread observă valorile intermediare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0022",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Inițial `x = 0`, `y = 0`, `flag = false`. Procesorul poate reordona orice scrieri independente, dar respectă barierele.\n\n| Thread 1 | Thread 2 |\n|---|---|\n| `while (!flag) ;` | `x = 1;` |\n| `memory_barrier();` | `y = 2;` |\n| `print x, y` | `memory_barrier();` |\n| | `flag = true;` |\n\nCe poate afișa Thread 1?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 2`, `0 2` sau `1 0`",
+    "correct": false,
+    "explanation": "Ai presupus că este nevoie de o barieră și între `x` și `y`. Ordinea lor nu se vede, fiindcă Thread 1 citește abia după `flag`."
+   },
+   {
+    "id": "b",
+    "text": "doar `1 2`",
+    "correct": true,
+    "explanation": "Corect. `x` și `y` se pot scrie în orice ordine între ele, dar ambele sunt terminate înaintea lui `flag`, iar Thread 1 le citește după `flag`."
+   },
+   {
+    "id": "c",
+    "text": "`1 2` sau `0 0`",
+    "correct": false,
+    "explanation": "`0 0` ar apărea dacă `flag` ar putea trece înaintea scrierilor. Bariera din Thread 2 împiedică tocmai asta."
+   },
+   {
+    "id": "d",
+    "text": "`1 2` sau `0 2`",
+    "correct": false,
+    "explanation": "Ar cere ca `x` să fie scris după `flag`. Bariera nu permite acest lucru, chiar dacă `y` este scris înaintea lui `x`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 21
+   },
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0023",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Thread 1 așteaptă corect `flag`, apoi, după o barieră, afișează `x`. Inițial `x = 0` și `flag = false`. Thread 2 execută:\n\n```text\nx = 100;\nflag = true;\nmemory_barrier();\n```\n\nCe se poate spune?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează mereu 100: bariera face vizibile ambele scrieri deodată.",
+    "correct": false,
+    "explanation": "Bariera garantează doar că scrierile sunt gata înaintea operațiilor de după ea. `flag` poate deveni vizibil înaintea lui `x`."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează mereu 100: bariera din Thread 1 este suficientă.",
+    "correct": false,
+    "explanation": "Aceasta ordonează citirile lui Thread 1, dar nu și scrierile lui Thread 2."
+   },
+   {
+    "id": "c",
+    "text": "Se poate afișa 0: cele două scrieri se pot reordona.",
+    "correct": true,
+    "explanation": "Corect. Bariera trebuie să stea între `x = 100` și `flag = true`."
+   },
+   {
+    "id": "d",
+    "text": "Thread 1 poate rămâne blocat, fiindcă bariera oprește propagarea lui `flag`.",
+    "correct": false,
+    "explanation": "Este invers: bariera forțează propagarea modificărilor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 21
+   },
+   {
+    "source": "C6",
+    "page": 22
+   },
+   {
+    "source": "C6",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0024",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Două thread-uri execută fiecare o dată `x = x + 1; memory_barrier();`, cu `x` inițial 0. Atribuirea înseamnă citire, adunare și scriere. Este garantat rezultatul 2?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu, dar ar fi garantat dacă bariera s-ar muta înaintea atribuirii.",
+    "correct": false,
+    "explanation": "Nici acolo nu ar împiedica cele două citiri să aibă loc înaintea scrierilor."
+   },
+   {
+    "id": "b",
+    "text": "Da: până trece un thread de barieră, celălalt nu poate accesa `x`.",
+    "correct": false,
+    "explanation": "Ai confundat bariera cu un lacăt. Ea nu oprește celălalt thread."
+   },
+   {
+    "id": "c",
+    "text": "Nu: ambele thread-uri pot citi 0 înainte de scrieri.",
+    "correct": true,
+    "explanation": "Corect. Bariera nu oferă excluziune mutuală și nu face atribuirea atomică."
+   },
+   {
+    "id": "d",
+    "text": "Da: bariera face vizibilă scrierea înainte ca al doilea thread să citească.",
+    "correct": false,
+    "explanation": "Al doilea thread poate citi `x` înainte ca primul să fi scris."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 20
+   },
+   {
+    "source": "C6",
+    "page": 21
+   },
+   {
+    "source": "L10",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0025",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Pe un calculator cu model de memorie **weakly ordered**, procesorul A scrie o variabilă comună. Ce este adevărat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Celelalte procesoare nu văd niciodată noua valoare fără un mutex.",
+    "correct": false,
+    "explanation": "Vizibilitatea nu este garantată imediat, dar valoarea se poate propaga și fără mutex."
+   },
+   {
+    "id": "b",
+    "text": "Scrierea se poate pierde, iar A trebuie să o repete până reușește.",
+    "correct": false,
+    "explanation": "Scrierea are loc. Nesigur este doar momentul în care o văd ceilalți."
+   },
+   {
+    "id": "c",
+    "text": "Celelalte procesoare văd noua valoare imediat după ce A a scris-o.",
+    "correct": false,
+    "explanation": "Aceasta este garanția modelului strongly ordered."
+   },
+   {
+    "id": "d",
+    "text": "Celelalte procesoare pot vedea noua valoare mai târziu, nu neapărat imediat.",
+    "correct": true,
+    "explanation": "Corect. Pentru a fi sigur de propagare, programul folosește o barieră de memorie sau o operație de sincronizare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0026",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`lock` este `false`. T1 apelează `test_and_set(&lock)`, apoi T2 apelează și el `test_and_set(&lock)`. Ce valori primesc și cât este `lock` la final?",
+  "options": [
+   {
+    "id": "a",
+    "text": "T1 primește `true`, T2 primește `false`, iar `lock` este `true`.",
+    "correct": false,
+    "explanation": "Ai presupus că rezultatul înseamnă „am reușit”. El este valoarea dinainte de apel."
+   },
+   {
+    "id": "b",
+    "text": "T1 primește `false`, T2 primește `true`, iar `lock` este `true`.",
+    "correct": true,
+    "explanation": "Corect. Funcția întoarce valoarea veche și pune mereu `true`. Cine primește `false` a obținut lacătul."
+   },
+   {
+    "id": "c",
+    "text": "T1 primește `false`, T2 primește `true`, iar `lock` este `false`.",
+    "correct": false,
+    "explanation": "Al doilea apel nu inversează valoarea: scrie tot `true`."
+   },
+   {
+    "id": "d",
+    "text": "T1 primește `true`, T2 primește `true`, iar `lock` este `true`.",
+    "correct": false,
+    "explanation": "Ar fi așa dacă s-ar întoarce valoarea nouă. Atunci nimeni nu ar putea afla că a luat lacătul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 25
+   },
+   {
+    "source": "C6",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0027",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student scrie intrarea în secțiunea critică astfel, cu `lock` inițial `false`:\n\n```c\nwhile (!test_and_set(&lock)) ;\n/* critical section */\nlock = false;\n```\n\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procesele intră pe rând, dar ordinea lor este inversă față de cea a cererilor.",
+    "correct": false,
+    "explanation": "Nu există nicio coadă și nicio excludere: un proces intră chiar dacă altul este înăuntru."
+   },
+   {
+    "id": "b",
+    "text": "Niciun proces nu poate intra, nici măcar primul, fiindcă bucla nu se termină.",
+    "correct": false,
+    "explanation": "Primul apel întoarce `false` și pune `true`. Al doilea apel al aceluiași proces întoarce `true`, deci bucla se termină."
+   },
+   {
+    "id": "c",
+    "text": "Codul este corect, doar că fiecare proces face un apel în plus la intrare.",
+    "correct": false,
+    "explanation": "Apelul în plus nu verifică dacă lacătul este ținut de altcineva."
+   },
+   {
+    "id": "d",
+    "text": "Un proces poate intra și când lacătul este ocupat, deci nu există excluziune mutuală.",
+    "correct": true,
+    "explanation": "Corect. Bucla se oprește când funcția întoarce `true`, adică tocmai când lacătul era deja luat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 25
+   },
+   {
+    "source": "C6",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0028",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`compare_and_swap(&v, asteptat, nou)` întoarce valoarea veche a lui `v`. Ce afișează fragmentul, executat de un singur thread?\n\n```c\nint v = 3, a, b, c;\na = compare_and_swap(&v, 3, 5);\nb = compare_and_swap(&v, 3, 7);\nc = compare_and_swap(&v, 5, 3);\nprintf(\"%d %d %d %d\\n\", a, b, c, v);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 0 1 3",
+    "correct": false,
+    "explanation": "Ai tratat rezultatul ca succes sau eșec. Această definiție întoarce valoarea veche."
+   },
+   {
+    "id": "b",
+    "text": "3 5 7 7",
+    "correct": false,
+    "explanation": "Ai presupus că al doilea apel scrie 7. Condiția `v == 3` nu mai era îndeplinită."
+   },
+   {
+    "id": "c",
+    "text": "3 5 5 3",
+    "correct": true,
+    "explanation": "Corect. Primul apel schimbă 3 în 5. Al doilea găsește 5, nu 3, deci nu scrie. Al treilea schimbă 5 în 3."
+   },
+   {
+    "id": "d",
+    "text": "5 5 3 3",
+    "correct": false,
+    "explanation": "Ai notat valoarea de după fiecare apel. Funcția întoarce valoarea de dinainte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0029",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`lock` are numai valorile 0 (liber) și 1 (ocupat). Ce apel are exact efectul și rezultatul lui `test_and_set(&lock)`, adică pune 1 și întoarce valoarea veche?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`compare_and_swap(&lock, 1, 0)`",
+    "correct": false,
+    "explanation": "Schimbă 1 în 0, deci ar elibera un lacăt ocupat."
+   },
+   {
+    "id": "b",
+    "text": "`compare_and_swap(&lock, 0, 1)`",
+    "correct": true,
+    "explanation": "Corect. Din 0 trece în 1, iar dacă era 1 rămâne 1. În ambele cazuri întoarce valoarea veche."
+   },
+   {
+    "id": "c",
+    "text": "`compare_and_swap(&lock, 0, 0)`",
+    "correct": false,
+    "explanation": "Scrie 0 peste 0, deci lacătul liber nu este ocupat niciodată."
+   },
+   {
+    "id": "d",
+    "text": "`compare_and_swap(&lock, 1, 1)`",
+    "correct": false,
+    "explanation": "Nu modifică niciodată valoarea: dacă `lock` era 0, rămâne 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 25
+   },
+   {
+    "source": "C6",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0030",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Mai multe procese folosesc lacătul simplu `while (test_and_set(&lock)) ;`, eliberat la ieșire cu `lock = false`. Selectează toate proprietățile garantate.",
+  "options": [
+   {
+    "id": "a",
+    "text": "eliberarea procesorului pe durata așteptării",
+    "correct": false,
+    "explanation": "Procesul se învârte în buclă și consumă timp de procesor (busy waiting)."
+   },
+   {
+    "id": "b",
+    "text": "progresul",
+    "correct": true,
+    "explanation": "Corect. Când lacătul este liber, primul proces care execută instrucțiunea îl ia. Unul care nu vrea să intre nu îi încurcă pe ceilalți."
+   },
+   {
+    "id": "c",
+    "text": "excluziunea mutuală",
+    "correct": true,
+    "explanation": "Corect. Un singur proces primește `false` cât timp lacătul nu este eliberat."
+   },
+   {
+    "id": "d",
+    "text": "așteptarea mărginită",
+    "correct": false,
+    "explanation": "Același proces poate relua lacătul de oricâte ori, iar altul poate avea mereu ghinion."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 26
+   },
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0031",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Se folosește lacătul cu așteptare mărginită, pentru 5 procese. La ieșire, Pi caută circular, începând cu P(i+1), primul proces cu `waiting[j]` egal cu `true` și îi pune `waiting[j] = false`; dacă nu găsește niciunul, pune `lock = 0`. P3 iese, iar `waiting` este:\n\n| P0 | P1 | P2 | P3 | P4 |\n|---|---|---|---|---|\n| `false` | `true` | `true` | `false` | `false` |\n\nCine intră următorul și cât este `lock` imediat după predare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P2, iar `lock` este 1",
+    "correct": false,
+    "explanation": "Ai căutat înapoi de la P3. Indicele crește: P4, P0, P1."
+   },
+   {
+    "id": "b",
+    "text": "P1, iar `lock` este 0",
+    "correct": false,
+    "explanation": "`lock` devine 0 doar dacă nu așteaptă nimeni. Altfel, un al treilea proces l-ar putea lua odată cu P1."
+   },
+   {
+    "id": "c",
+    "text": "P1, iar `lock` este 1",
+    "correct": true,
+    "explanation": "Corect. Căutarea trece prin P4 și P0, care nu așteaptă, apoi ajunge la P1. Lacătul este predat direct, deci rămâne ocupat."
+   },
+   {
+    "id": "d",
+    "text": "P4, iar `lock` este 1",
+    "correct": false,
+    "explanation": "Căutarea începe cu P4, dar el nu așteaptă, deci este sărit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0032",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În lacătul cu așteptare mărginită, Pi pune `waiting[i] = true` și `key = 1`, apoi așteaptă:\n\n```c\nwhile (waiting[i] && key == 1)\n    key = compare_and_swap(&lock, 0, 1);\n```\n\nPi iese din buclă cu `key` egal cu 1. Ce s-a întâmplat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este o eroare: Pi intră peste procesul aflat deja în secțiunea critică.",
+    "correct": false,
+    "explanation": "`waiting[i]` este pus pe `false` de procesul care tocmai a ieșit, deci secțiunea era liberă."
+   },
+   {
+    "id": "b",
+    "text": "Procesul care a ieșit i-a predat lacătul, punând `waiting[i] = false`.",
+    "correct": true,
+    "explanation": "Corect. Bucla se oprește și fără un CAS reușit. `lock` a rămas 1, iar secțiunea îi aparține acum lui Pi."
+   },
+   {
+    "id": "c",
+    "text": "Lacătul era ocupat, deci Pi a renunțat și sare peste secțiunea critică.",
+    "correct": false,
+    "explanation": "Algoritmul nu are o cale de renunțare. După buclă urmează secțiunea critică."
+   },
+   {
+    "id": "d",
+    "text": "CAS a reușit, iar 1 este noua valoare a lui `lock`.",
+    "correct": false,
+    "explanation": "La reușită, CAS întoarce valoarea veche, 0, deci `key` ar fi 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0033",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Funcția `increment` citește `temp = *v`, apoi apelează `compare_and_swap(v, temp, temp + 1)`; dacă rezultatul diferă de `temp`, reia de la citire. `*v` este 7. T1 citește `temp = 7` și este întrerupt. T2 și T3 execută, pe rând, câte un `increment` complet. Apoi T1 continuă neîntrerupt. Câte apeluri CAS face T1 și cât este `*v` la final?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 apeluri, iar `*v` este 10",
+    "correct": true,
+    "explanation": "Corect. Primul CAS găsește 9 în loc de 7 și nu scrie. T1 recitește 9, iar al doilea CAS scrie 10."
+   },
+   {
+    "id": "b",
+    "text": "3 apeluri, iar `*v` este 10",
+    "correct": false,
+    "explanation": "Nu se face câte o reluare pentru fiecare modificare ratată. La recitire, T1 vede direct 9."
+   },
+   {
+    "id": "c",
+    "text": "1 apel, iar `*v` este 8",
+    "correct": false,
+    "explanation": "Ar însemna că primul CAS scrie 8 peste 9. El scrie doar dacă valoarea este tot 7."
+   },
+   {
+    "id": "d",
+    "text": "1 apel, iar `*v` este 9",
+    "correct": false,
+    "explanation": "Primul CAS eșuează, dar bucla reia încercarea, deci incrementarea lui T1 nu se pierde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 31
+   },
+   {
+    "source": "C6",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0034",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student scrie incrementarea atomică fără buclă:\n\n```c\ntemp = *v;\ncompare_and_swap(v, temp, temp + 1);\n```\n\nDouă thread-uri o execută câte o dată, cu `*v` inițial 0. Ce valori finale sunt posibile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "doar 1",
+    "correct": false,
+    "explanation": "Dacă al doilea thread citește după ce primul a terminat, ambele CAS reușesc și rezultă 2."
+   },
+   {
+    "id": "b",
+    "text": "0, 1 sau 2",
+    "correct": false,
+    "explanation": "Primul CAS executat găsește mereu valoarea așteptată, deci cel puțin o incrementare reușește."
+   },
+   {
+    "id": "c",
+    "text": "doar 2",
+    "correct": false,
+    "explanation": "Ar fi așa cu bucla care reia citirea după un CAS eșuat."
+   },
+   {
+    "id": "d",
+    "text": "1 sau 2",
+    "correct": true,
+    "explanation": "Corect. Dacă ambele citesc 0, al doilea CAS găsește 1 și nu scrie nimic. Fără reluare, incrementarea lui se pierde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 31
+   },
+   {
+    "source": "C6",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0035",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "hardware",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`sold` este o variabilă atomică egală cu 100. Două thread-uri execută fiecare o dată:\n\n```text\ndacă (citește(sold) >= 80)\n    scade(sold, 80)\n```\n\n`citește` și `scade` sunt, fiecare, atomice. Ce valori finale sunt posibile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "20 sau 100",
+    "correct": false,
+    "explanation": "100 ar însemna că nimeni nu scade. Primul thread care verifică găsește însă 100 și scade sigur."
+   },
+   {
+    "id": "b",
+    "text": "doar -60",
+    "correct": false,
+    "explanation": "Dacă un thread termină înainte ca celălalt să verifice, al doilea găsește 20 și nu mai scade."
+   },
+   {
+    "id": "c",
+    "text": "20 sau -60",
+    "correct": true,
+    "explanation": "Corect. Ambele thread-uri pot citi 100 înainte ca vreunul să scadă. Fiecare operație este atomică, dar perechea verificare și scădere nu este."
+   },
+   {
+    "id": "d",
+    "text": "doar 20",
+    "correct": false,
+    "explanation": "Ar fi așa dacă verificarea și scăderea ar forma împreună o singură secțiune critică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 30
+   },
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0036",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Mai multe thread-uri execută codul de mai jos. `total` este globală, iar `x` și `r` sunt locale. `calcul` durează mult și folosește doar argumentul.\n\n```c\nint r = calcul(x);      /* L1 */\ntotal = total + r;      /* L2 */\nprintf(\"%d\\n\", r);      /* L3 */\n```\n\nCe linii trebuie puse între `lock` și `unlock` ca `total` să fie corect, iar thread-urile să se aștepte cât mai puțin?",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciuna, fiindcă L2 este o singură instrucțiune",
+    "correct": false,
+    "explanation": "În C este o singură instrucțiune, dar procesorul execută citire, adunare și scriere."
+   },
+   {
+    "id": "b",
+    "text": "doar L2",
+    "correct": true,
+    "explanation": "Corect. Este singura linie care folosește o variabilă comună modificată. Restul lucrează cu date proprii."
+   },
+   {
+    "id": "c",
+    "text": "L1 și L2",
+    "correct": false,
+    "explanation": "Rezultatul ar fi corect, dar calculele lungi s-ar executa pe rând, fără niciun câștig din mai multe nuclee."
+   },
+   {
+    "id": "d",
+    "text": "L2 și L3",
+    "correct": false,
+    "explanation": "`r` este locală, deci afișarea ei nu are nevoie de acest mutex. Secțiunea critică ar fi lungită inutil."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   },
+   {
+    "source": "L10",
+    "page": 1
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0037",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Inițial `a = 60` și `b = 40`. T1 mută 10 din `a` în `b`, ținând mutexul `m`: `a = a - 10; b = b + 10;`. T2 calculează o dată `s = a + b`, citind întâi `a`, apoi `b`, dar **fără** să închidă `m`. Fiecare citire și scriere este atomică și nu se reordonează. Ce valori poate avea `s`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "90, 100 sau 110",
+    "correct": true,
+    "explanation": "Corect. 90: T2 citește ambele valori între cele două scrieri. 110: citește `a` înaintea lui T1 și `b` după el. Altfel iese 100."
+   },
+   {
+    "id": "b",
+    "text": "doar 100",
+    "correct": false,
+    "explanation": "Ar fi așa dacă și T2 ar închide `m`. Un mutex nu îl oprește pe cel care nu îl folosește."
+   },
+   {
+    "id": "c",
+    "text": "100 sau 110",
+    "correct": false,
+    "explanation": "Ai omis cazul în care T2 citește după scăderea din `a`, dar înaintea adunării la `b`."
+   },
+   {
+    "id": "d",
+    "text": "90 sau 100",
+    "correct": false,
+    "explanation": "Ai presupus că T2 citește ambele variabile deodată. Transferul întreg poate avea loc și între cele două citiri ale lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0038",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`m1` și `m2` sunt mutexuri diferite, iar `n` este globală, inițial 0:\n\n```c\n/* T1, de 100000 de ori */          /* T2, de 100000 de ori */\npthread_mutex_lock(&m1);            pthread_mutex_lock(&m2);\nn++;                                n++;\npthread_mutex_unlock(&m1);          pthread_mutex_unlock(&m2);\n```\n\nCe se poate spune?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La final `n` este sigur 200000, fiindcă orice acces la `n` este protejat.",
+    "correct": false,
+    "explanation": "Fiecare mutex îi oprește doar pe cei care îl cer pe el. T1 și T2 nu se așteaptă niciodată."
+   },
+   {
+    "id": "b",
+    "text": "Codul este corect, dar mai lent decât cu un singur mutex.",
+    "correct": false,
+    "explanation": "Este greșit, nu lent: cele două secțiuni critice se pot suprapune."
+   },
+   {
+    "id": "c",
+    "text": "Thread-urile se pot bloca reciproc, fiindcă folosesc două mutexuri.",
+    "correct": false,
+    "explanation": "Un blocaj reciproc cere ca un thread să țină un mutex și să îl aștepte pe celălalt. Aici fiecare folosește unul singur."
+   },
+   {
+    "id": "d",
+    "text": "Pot fi ambele în `n++` în același timp, deci se pot pierde incrementări.",
+    "correct": true,
+    "explanation": "Corect. Excluziunea există doar între thread-uri care folosesc același mutex."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0039",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "T1 ține mutexul `m`. T2 apelează `pthread_mutex_lock(&m)`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apelul revine imediat, iar T2 este oprit abia când accesează datele protejate.",
+    "correct": false,
+    "explanation": "Mutexul nu este legat de date. Toată așteptarea are loc în apelul `lock`."
+   },
+   {
+    "id": "b",
+    "text": "Mutexul trece la T2, iar T1 este oprit la următorul acces la date.",
+    "correct": false,
+    "explanation": "Un mutex nu poate fi luat cu forța: îl eliberează T1, cu `pthread_mutex_unlock`."
+   },
+   {
+    "id": "c",
+    "text": "Apelul revine imediat cu o eroare, iar T2 trebuie să reîncerce.",
+    "correct": false,
+    "explanation": "Funcția așteaptă ea însăși. Nu este nevoie de o buclă în program."
+   },
+   {
+    "id": "d",
+    "text": "Apelul nu revine până când T2 nu obține mutexul.",
+    "correct": true,
+    "explanation": "Corect. T2 este blocat în funcție. Când revine cu succes, mutexul îi aparține."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0040",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Mutexul este inițializat corect. După ce un client cere mai mult decât există în stoc, toate thread-urile care mai apelează funcția rămân blocate. De ce?\n\n```c\npthread_mutex_t m;\nint stoc = 5;\nint cumpara(int k) {\n    pthread_mutex_lock(&m);\n    if (k > stoc) return -1;\n    stoc -= k;\n    pthread_mutex_unlock(&m);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Mutexul trebuie reinițializat după fiecare apel al funcției.",
+    "correct": false,
+    "explanation": "Un mutex se inițializează o singură dată și se folosește de oricâte ori."
+   },
+   {
+    "id": "b",
+    "text": "Pe ramura de eroare, funcția se întoarce fără să elibereze mutexul.",
+    "correct": true,
+    "explanation": "Corect. Mutexul rămâne închis, deci următorul `lock` nu mai revine. Trebuie un `unlock` și înainte de `return -1`."
+   },
+   {
+    "id": "c",
+    "text": "Testul `k > stoc` ar trebui făcut înainte de închiderea mutexului.",
+    "correct": false,
+    "explanation": "Atunci stocul s-ar putea schimba între test și scădere. Testul trebuie să rămână protejat."
+   },
+   {
+    "id": "d",
+    "text": "`stoc` a devenit negativ, iar funcția nu mai poate continua.",
+    "correct": false,
+    "explanation": "Pe ramura de eroare stocul nu este modificat. Blocajul vine de la mutex."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0041",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pe un singur procesor, T1 ține un spinlock și este întrerupt de planificator în secțiunea critică. T2 primește procesorul pentru o cuantă de 10 ms și încearcă să ia același spinlock. Ce face T2?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Obține lacătul, fiindcă T1 nu mai rulează.",
+    "correct": false,
+    "explanation": "Întreruperea nu eliberează lacătul: variabila lui arată în continuare „ocupat”."
+   },
+   {
+    "id": "b",
+    "text": "Așteaptă puțin, până când T1 termină secțiunea pe care o execută în paralel.",
+    "correct": false,
+    "explanation": "Pe un singur procesor, T1 nu poate rula în același timp cu T2."
+   },
+   {
+    "id": "c",
+    "text": "Adoarme imediat și îi lasă lui T1 restul cuantei.",
+    "correct": false,
+    "explanation": "Așa se comportă un lacăt care blochează thread-ul. Un spinlock testează repetat."
+   },
+   {
+    "id": "d",
+    "text": "Se învârte în buclă toată cuanta, fără folos, fiindcă T1 nu poate rula ca să îl elibereze.",
+    "correct": true,
+    "explanation": "Corect. Așteptarea este activă. Pe un singur procesor, lacătul nu se poate elibera cât timp rulează T2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c09-0042",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Două thread-uri cresc fiecare de un milion de ori contorul global `a`, protejat de mutexul `m`. Programul P închide și deschide `m` la fiecare incrementare. Programul Q închide `m` înaintea buclei și îl deschide după ea. Bucla nu face altceva. Ce se poate spune?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele dau 2000000, iar în ambele incrementările celor două thread-uri rulează în paralel.",
+    "correct": false,
+    "explanation": "Incrementările sunt secțiuni critice, deci nu se suprapun în niciun program. În P doar se pot intercala."
+   },
+   {
+    "id": "b",
+    "text": "Doar Q dă sigur 2000000, fiindcă în P un thread poate fi întrerupt între `lock` și `unlock`.",
+    "correct": false,
+    "explanation": "Poate fi întrerupt, dar păstrează mutexul, deci celălalt nu poate modifica `a`."
+   },
+   {
+    "id": "c",
+    "text": "Doar P dă sigur 2000000, fiindcă în Q thread-urile intră împreună în buclă.",
+    "correct": false,
+    "explanation": "În Q al doilea thread stă în `lock` până la terminarea primei bucle, deci nu intră împreună."
+   },
+   {
+    "id": "d",
+    "text": "Ambele dau 2000000, dar în Q a doua buclă începe abia după ce se termină prima.",
+    "correct": true,
+    "explanation": "Corect. Secțiunea critică din Q este toată bucla. Rezultatul este corect, însă thread-urile rulează unul după altul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0043",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc. Ce afișează programul?\n\n```c\npthread_mutex_t m;\nvoid *f(void *p) {\n    pthread_mutex_lock(&m);\n    write(1, \"T\", 1);\n    pthread_mutex_unlock(&m);\n    return NULL;\n}\nint main(void) {\n    pthread_t t;\n    pthread_mutex_init(&m, NULL);\n    pthread_mutex_lock(&m);\n    pthread_create(&t, NULL, f, NULL);\n    sleep(1);\n    write(1, \"M\", 1);\n    pthread_mutex_unlock(&m);\n    pthread_join(t, NULL);\n    write(1, \"J\", 1);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "TMJ sau MTJ, în funcție de planificator",
+    "correct": false,
+    "explanation": "Planificatorul nu poate ocoli mutexul, iar acesta este închis înainte să existe thread-ul."
+   },
+   {
+    "id": "b",
+    "text": "TMJ",
+    "correct": false,
+    "explanation": "`sleep(1)` nu eliberează mutexul, deci thread-ul rămâne blocat în `lock` în tot acest timp."
+   },
+   {
+    "id": "c",
+    "text": "MTJ",
+    "correct": true,
+    "explanation": "Corect. `main` ține mutexul de dinainte de crearea thread-ului, deci `T` apare numai după `M`. `J` vine după `pthread_join`."
+   },
+   {
+    "id": "d",
+    "text": "MJT",
+    "correct": false,
+    "explanation": "`pthread_join` așteaptă terminarea thread-ului, deci `T` este scris înaintea lui `J`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0044",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pe Linux, `m` este un mutex cu atribute implicite. Ce se întâmplă când un thread apelează `transfer()`?\n\n```c\nvoid depune(int s) {\n    pthread_mutex_lock(&m);\n    sold += s;\n    pthread_mutex_unlock(&m);\n}\nvoid transfer(void) {\n    pthread_mutex_lock(&m);\n    depune(10);\n    pthread_mutex_unlock(&m);\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Thread-ul se blochează singur la `lock`-ul din `depune`.",
+    "correct": true,
+    "explanation": "Corect. Așteaptă eliberarea unui mutex pe care îl ține chiar el, deci nu mai ajunge la niciun `unlock`."
+   },
+   {
+    "id": "b",
+    "text": "Al doilea `lock` se termină cu succes numai dacă nu există alte thread-uri.",
+    "correct": false,
+    "explanation": "Nu contează celelalte thread-uri. Mutexul este ocupat de apelul din `transfer`."
+   },
+   {
+    "id": "c",
+    "text": "Funcționează, dar `depune` eliberează mutexul mai devreme decât trebuie.",
+    "correct": false,
+    "explanation": "La acel `unlock` nu se mai ajunge: thread-ul rămâne în al doilea `lock`."
+   },
+   {
+    "id": "d",
+    "text": "Funcționează: mutexul recunoaște că îi aparține deja aceluiași thread.",
+    "correct": false,
+    "explanation": "Așa se comportă un mutex recursiv, care trebuie cerut explicit prin atribute."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c09-0045",
+  "subject": "so",
+  "chapter": "09",
+  "topic": "mutex",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fiecare dintre cele 4 thread-uri rulează funcția de mai jos, iar `n` este globală:\n\n```c\nvoid *f(void *p) {\n    pthread_mutex_t m;\n    pthread_mutex_init(&m, NULL);\n    pthread_mutex_lock(&m);\n    n++;\n    pthread_mutex_unlock(&m);\n    pthread_mutex_destroy(&m);\n    return NULL;\n}\n```\n\nDe ce nu este protejat `n`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`pthread_mutex_destroy` este apelat înainte ca `n` să fie scris în memorie.",
+    "correct": false,
+    "explanation": "`destroy` vine după `unlock`, deci după incrementare. Nu aici este greșeala."
+   },
+   {
+    "id": "b",
+    "text": "Mutexul trebuie inițializat după `lock`, nu înaintea lui.",
+    "correct": false,
+    "explanation": "Ordinea corectă este `init`, apoi `lock`. Un mutex neinițializat nu poate fi folosit."
+   },
+   {
+    "id": "c",
+    "text": "Un mutex poate proteja doar secțiuni critice cu mai multe instrucțiuni.",
+    "correct": false,
+    "explanation": "Poate proteja oricâte instrucțiuni. `n++` are nevoie de protecție, fiindcă înseamnă trei pași."
+   },
+   {
+    "id": "d",
+    "text": "`m` este locală, deci fiecare thread închide propriul mutex.",
+    "correct": true,
+    "explanation": "Corect. Mutexul trebuie să fie comun: în memoria globală sau într-o structură accesibilă tuturor, inițializat o singură dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

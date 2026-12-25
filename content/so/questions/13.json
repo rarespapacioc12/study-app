@@ -1,0 +1,2386 @@
+[
+ {
+  "id": "so-c13-0001",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un proces are registrul bază 120000 și registrul limită 45000. Fiecare adresă emisă este comparată direct cu cele două registre, fără relocare. Care este **ultima** adresă pe care o poate folosi procesul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "165000",
+    "correct": false,
+    "explanation": "Este baza + limita, adică prima adresă de după proces. Comparația de sus este strictă."
+   },
+   {
+    "id": "b",
+    "text": "164999",
+    "correct": true,
+    "explanation": "Corect. Sunt permise adresele de la 120000 până la 120000 + 45000 - 1, adică exact 45000 de adrese."
+   },
+   {
+    "id": "c",
+    "text": "45000",
+    "correct": false,
+    "explanation": "Tratează limita ca pe o adresă. Limita este o lungime: câte adrese are procesul."
+   },
+   {
+    "id": "d",
+    "text": "44999",
+    "correct": false,
+    "explanation": "Este ultima adresă dacă procesul ar începe la 0. Aici adresele se compară cu baza 120000."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 5
+   },
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0002",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Registrul `limita` conține numărul de adrese permise. Un student scrie verificarea astfel:\n\n```c\nint permis(long a, long baza, long limita) {\n    return a > baza && a <= baza + limita;\n}\n```\n\nCe efect are greșeala?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procesul pierde ultima lui adresă și primește adresa dinaintea bazei",
+    "correct": false,
+    "explanation": "Este invers: capătul de jos devine prea strict, iar cel de sus prea permisiv."
+   },
+   {
+    "id": "b",
+    "text": "Procesul nu mai poate folosi nicio adresă, deci orice acces dă trap",
+    "correct": false,
+    "explanation": "Adresele dintre capete trec în continuare. Sunt greșite doar cele două capete."
+   },
+   {
+    "id": "c",
+    "text": "Procesul pierde prima lui adresă și primește prima adresă de după el",
+    "correct": true,
+    "explanation": "Corect. Adresa egală cu baza este respinsă de `>`, iar baza + limita este acceptată de `<=`. Corect este `a >= baza && a < baza + limita`."
+   },
+   {
+    "id": "d",
+    "text": "Procesul primește două adrese în plus, câte una la fiecare capăt",
+    "correct": false,
+    "explanation": "Doar capătul de sus este prea larg. La capătul de jos se pierde o adresă, deoarece baza însăși este permisă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0003",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce sunt privilegiate instrucțiunile care încarcă registrele bază și limită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pentru că un proces și-ar putea mări singur zona și ar ajunge în memoria altora",
+    "correct": true,
+    "explanation": "Corect. Protecția are sens doar dacă limitele le stabilește SO, în modul kernel."
+   },
+   {
+    "id": "b",
+    "text": "Pentru că registrele se află în memoria principală, la care are acces doar kernelul",
+    "correct": false,
+    "explanation": "Sunt registre hardware. În plus, și procesele obișnuite accesează memoria principală, în zona lor."
+   },
+   {
+    "id": "c",
+    "text": "Pentru că verificarea adreselor se face doar pentru accesurile din modul kernel",
+    "correct": false,
+    "explanation": "Este invers: se verifică accesurile făcute în modul utilizator."
+   },
+   {
+    "id": "d",
+    "text": "Pentru că încărcarea lor durează mult și ar întârzia celelalte procese din sistem",
+    "correct": false,
+    "explanation": "Motivul este protecția, nu viteza. Încărcarea unui registru este rapidă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0004",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un modul folosește o variabilă aflată la 250 de octeți de la începutul lui. Legarea adreselor s-a făcut la **încărcare**, iar modulul a fost pus la adresa 52000. Calculatorul nu are registru de relocare.\n\nÎn timpul rulării, cineva copiază toată imaginea procesului la adresa 60000 și continuă execuția de acolo, fără nicio altă modificare. Ce adresă de memorie accesează acum instrucțiunea care citește variabila?",
+  "options": [
+   {
+    "id": "a",
+    "text": "60250",
+    "correct": false,
+    "explanation": "Ar fi corect la legarea din execuție, unde se schimbă baza. Aici nimeni nu a refăcut adresa din cod."
+   },
+   {
+    "id": "b",
+    "text": "250",
+    "correct": false,
+    "explanation": "Aceasta este forma relocabilă, de dinainte de încărcare. Loader-ul a înlocuit-o deja cu o adresă absolută."
+   },
+   {
+    "id": "c",
+    "text": "52250",
+    "correct": true,
+    "explanation": "Corect. Loader-ul a scris în cod adresa absolută 52000 + 250. Copierea nu o schimbă, deci procesul citește din locul vechi."
+   },
+   {
+    "id": "d",
+    "text": "8250",
+    "correct": false,
+    "explanation": "Este diferența dintre cele două locuri, plus 250. Nimeni nu calculează așa ceva: codul conține o adresă absolută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0005",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Selectează toate situațiile în care adresa emisă de CPU este **identică**, pentru orice acces, cu adresa văzută de unitatea de memorie.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adresele au fost legate la compilare, prin cod absolut",
+    "correct": true,
+    "explanation": "Corect. Codul conține direct adresa din memorie, deci adresa logică și cea fizică coincid."
+   },
+   {
+    "id": "b",
+    "text": "Adresele au fost legate la încărcare, din cod relocabil",
+    "correct": true,
+    "explanation": "Corect. Loader-ul a scris deja adresele absolute în program, iar la rulare nu se mai traduce nimic."
+   },
+   {
+    "id": "c",
+    "text": "Procesul rulează cu registrul de relocare egal cu 14000",
+    "correct": false,
+    "explanation": "MMU adună 14000 la fiecare adresă, deci cea fizică diferă de cea logică."
+   },
+   {
+    "id": "d",
+    "text": "Procesul rulează cu paginare, iar pagina 0 este în cadrul 5",
+    "correct": false,
+    "explanation": "Adresele din pagina 0 ajung în cadrul 5, deci sunt diferite. Paginarea este tot o legare la execuție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 10
+   },
+   {
+    "source": "C9",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0006",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Registrul de relocare este 23000, iar registrul limită este 4000. Procesul accesează adresele logice 3500 și apoi 4200. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3500 ajunge la 26500, iar 4200 ajunge la 27200",
+    "correct": false,
+    "explanation": "S-a uitat verificarea limitei: 4200 nu este mai mică decât 4000."
+   },
+   {
+    "id": "b",
+    "text": "3500 ajunge la 26500, iar 4200 produce trap",
+    "correct": true,
+    "explanation": "Corect. 3500 < 4000, deci se adună 23000. 4200 ≥ 4000, deci accesul este oprit înainte de adunare."
+   },
+   {
+    "id": "c",
+    "text": "Ambele produc trap, pentru că sunt sub 23000",
+    "correct": false,
+    "explanation": "Adresa logică se compară cu limita, nu cu registrul de relocare."
+   },
+   {
+    "id": "d",
+    "text": "3500 rămâne 3500, iar 4200 produce trap",
+    "correct": false,
+    "explanation": "Verificarea este bună, dar lipsește relocarea: la adresa logică se adună 23000."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 17
+   },
+   {
+    "source": "C9",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0007",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un circuit MMU greșit adună întâi registrul de relocare și abia apoi compară **suma** cu registrul limită (sumă < limită, altfel trap). Pentru un proces cu relocarea 14000 și limita 3000, ce se întâmplă cu adresele logice corecte, de la 0 la 2999?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Toate trec și sunt traduse corect, pentru că ordinea operațiilor nu contează",
+    "correct": false,
+    "explanation": "Contează: limita este o lungime și se compară cu adresa logică, nu cu cea fizică."
+   },
+   {
+    "id": "b",
+    "text": "Toate produc trap, pentru că suma este cel puțin 14000",
+    "correct": true,
+    "explanation": "Corect. Orice sumă este între 14000 și 16999, deci peste 3000. Limita trebuie comparată cu adresa logică, înainte de adunare."
+   },
+   {
+    "id": "c",
+    "text": "Trec toate, dar procesul poate accesa și memoria altor procese",
+    "correct": false,
+    "explanation": "Testul greșit este aici prea strict, nu prea permisiv: nicio sumă nu este sub 3000."
+   },
+   {
+    "id": "d",
+    "text": "Toate trec, dar ajung la adrese sub 3000, ca și cum nu ar exista relocare",
+    "correct": false,
+    "explanation": "Relocarea se face, chiar înainte de test. Tocmai suma obținută este cea respinsă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0008",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proces rulează cu registrul de relocare 14000 și păstrează într-un pointer adresa logică 346. SO mută procesul la adresa fizică 30000 și actualizează registrul de relocare. Ce valoare are acum pointerul și ce adresă fizică accesează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pointerul este 346, iar accesul se face la 14346",
+    "correct": false,
+    "explanation": "Registrul de relocare a fost schimbat, deci adunarea se face cu 30000."
+   },
+   {
+    "id": "b",
+    "text": "Pointerul este 30346, iar accesul se face la 30346",
+    "correct": false,
+    "explanation": "Programul nu vede niciodată adrese fizice, iar SO nu modifică pointerii din program."
+   },
+   {
+    "id": "c",
+    "text": "Pointerul este 16346, iar accesul se face la 30346",
+    "correct": false,
+    "explanation": "Ar însemna că SO a adunat deplasarea de 16000 la pointer. Nu este nevoie: se schimbă doar registrul."
+   },
+   {
+    "id": "d",
+    "text": "Pointerul este 346, iar accesul se face la 30346",
+    "correct": true,
+    "explanation": "Corect. Programul lucrează doar cu adrese logice. MMU adună noua valoare la fiecare acces: 30000 + 346."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   },
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0009",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un program are 40 MB de rutine pentru erori care apar foarte rar. Vrem ca ele să nu ocupe memorie decât dacă sunt într-adevăr apelate. Ce tehnică folosim?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Încărcarea dinamică a rutinelor",
+    "correct": true,
+    "explanation": "Corect. O rutină stă pe disc, în format relocabil, și se încarcă abia la primul apel."
+   },
+   {
+    "id": "b",
+    "text": "Legarea statică a rutinelor",
+    "correct": false,
+    "explanation": "Legarea statică pune codul în imaginea programului, exact ce vrem să evităm."
+   },
+   {
+    "id": "c",
+    "text": "Compactarea memoriei procesului",
+    "correct": false,
+    "explanation": "Compactarea unește golurile dintre procese. Nu reduce memoria cerută de un program."
+   },
+   {
+    "id": "d",
+    "text": "Legarea adreselor la compilare",
+    "correct": false,
+    "explanation": "Stabilește doar ce adrese apar în cod. Nu decide ce rutine sunt aduse în memorie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0010",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Prin ce diferă încărcarea dinamică a unei rutine de legarea dinamică a unei biblioteci, în privința ajutorului cerut de la SO?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele cer obligatoriu ca SO să mute procesul la altă adresă înainte de apel",
+    "correct": false,
+    "explanation": "Niciuna nu mută procesul. Rutina este adusă sau găsită, iar procesul rămâne unde este."
+   },
+   {
+    "id": "b",
+    "text": "Încărcarea cere ca SO să verifice fiecare apel, iar legarea se rezolvă complet la compilare",
+    "correct": false,
+    "explanation": "Rolurile sunt încurcate, iar legarea dinamică este amânată până la execuție."
+   },
+   {
+    "id": "c",
+    "text": "Încărcarea se poate face doar prin felul în care e scris programul; la legare, SO verifică dacă rutina este accesibilă procesului",
+    "correct": true,
+    "explanation": "Corect. La încărcare, SO poate cel mult oferi biblioteci ajutătoare. La legare, rutina comună poate fi în afara spațiului procesului, iar SO trebuie să o adauge."
+   },
+   {
+    "id": "d",
+    "text": "Încărcarea funcționează doar pentru bibliotecile sistemului, iar legarea doar pentru rutinele scrise în program",
+    "correct": false,
+    "explanation": "Încărcarea dinamică se aplică oricărei rutine, iar legarea dinamică este utilă tocmai la biblioteci."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 14
+   },
+   {
+    "source": "C9",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0011",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Rulează 25 de programe diferite. Fiecare folosește aceeași bibliotecă de 3 MB. Câtă memorie se economisește dacă biblioteca este legată dinamic și partajată, față de legarea statică a întregii biblioteci în fiecare program? Se neglijează dimensiunea stub-urilor.",
+  "options": [
+   {
+    "id": "a",
+    "text": "75 MB",
+    "correct": false,
+    "explanation": "Atât ocupă copiile la legarea statică. La legarea dinamică mai rămâne o copie de 3 MB, care se scade."
+   },
+   {
+    "id": "b",
+    "text": "3 MB",
+    "correct": false,
+    "explanation": "Atât ocupă biblioteca partajată, nu cât se economisește."
+   },
+   {
+    "id": "c",
+    "text": "0 MB, pentru că fiecare program tot are nevoie de cod",
+    "correct": false,
+    "explanation": "Toate au nevoie de cod, dar îl pot folosi pe același, dintr-o singură copie."
+   },
+   {
+    "id": "d",
+    "text": "72 MB",
+    "correct": true,
+    "explanation": "Corect. Static: 25 · 3 = 75 MB. Dinamic: o singură copie, de 3 MB. Diferența este 72 MB."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0012",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "adrese",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O bibliotecă de sistem are o problemă de securitate. Administratorul înlocuiește fișierul bibliotecii cu varianta reparată și repornește toate programele. Unul dintre ele are în continuare problema. Care este cauza cea mai probabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Programul a fost legat static, deci are propria copie a codului vechi",
+    "correct": true,
+    "explanation": "Corect. La legarea statică, codul bibliotecii este în imaginea programului. Trebuie refăcut programul, nu doar biblioteca."
+   },
+   {
+    "id": "b",
+    "text": "Programul a fost legat dinamic, deci stub-ul conține tot codul vechi",
+    "correct": false,
+    "explanation": "Stub-ul este doar o bucată mică de cod care găsește rutina. După repornire, ar găsi biblioteca nouă."
+   },
+   {
+    "id": "c",
+    "text": "Programul are adresele legate la execuție, deci MMU folosește adresele vechi",
+    "correct": false,
+    "explanation": "MMU traduce adrese. Nu păstrează versiuni de cod între două porniri ale programului."
+   },
+   {
+    "id": "d",
+    "text": "Programul folosește încărcare dinamică, deci rutina nu mai este adusă de pe disc",
+    "correct": false,
+    "explanation": "La încărcarea dinamică, rutina se aduce de pe disc la primul apel, deci ar fi cea nouă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0013",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Golurile din memorie, în ordine, au 120, 400, 250 și 300 KB. Sosesc pe rând cereri de 210, 180 și 240 KB, alocate cu **first-fit** (căutarea începe mereu de la primul gol). Restul unui gol rămâne în listă, pe același loc. Ce goluri rămân?",
+  "options": [
+   {
+    "id": "a",
+    "text": "120, 190, 70, 60",
+    "correct": false,
+    "explanation": "După cererea de 210, golul de 400 nu dispare: restul de 190 este primul potrivit pentru 180."
+   },
+   {
+    "id": "b",
+    "text": "120, 160, 40, 120",
+    "correct": false,
+    "explanation": "Este rezultatul pentru best-fit, care alege cel mai mic gol suficient."
+   },
+   {
+    "id": "c",
+    "text": "120, 10, 10, 300",
+    "correct": true,
+    "explanation": "Corect. 210 intră în 400 și lasă 190. 180 intră în 190 și lasă 10. 240 intră în 250 și lasă 10."
+   },
+   {
+    "id": "d",
+    "text": "120, 190, 10, 120",
+    "correct": false,
+    "explanation": "Este rezultatul pentru worst-fit: 210 în 400, 180 în 300, 240 în 250."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0014",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Memoria are două goluri, în ordine: 500 KB și 400 KB. Restul unui gol folosit rămâne disponibil. Care șir de cereri este satisfăcut în întregime de first-fit, dar **nu** și de best-fit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "380, 350, 110",
+    "correct": false,
+    "explanation": "Ambele reușesc. First-fit lasă 120 și 50, best-fit lasă 20 și 150, iar 110 încape de fiecare dată."
+   },
+   {
+    "id": "b",
+    "text": "390, 120, 380",
+    "correct": false,
+    "explanation": "Este contraexemplul invers: first-fit rămâne cu 110 și 280, iar best-fit păstrează exact 380."
+   },
+   {
+    "id": "c",
+    "text": "450, 410, 50",
+    "correct": false,
+    "explanation": "Ambele eșuează la 410: după 450 rămân goluri de 50 și 400."
+   },
+   {
+    "id": "d",
+    "text": "350, 380, 140",
+    "correct": true,
+    "explanation": "Corect. First-fit lasă 150, apoi 20, iar 140 intră în 150. Best-fit lasă 50, apoi 120, iar 140 nu mai încape."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0015",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Golurile, în ordine, au 200, 450 și 700 KB. Sosesc două cereri: 450 KB, apoi 500 KB. Restul unui gol rămâne disponibil. Care strategii satisfac ambele cereri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar best-fit",
+    "correct": false,
+    "explanation": "Și first-fit reușește: primul gol suficient pentru 450 este chiar cel de 450."
+   },
+   {
+    "id": "b",
+    "text": "First-fit și best-fit",
+    "correct": true,
+    "explanation": "Corect. Ambele pun 450 în golul de 450 și păstrează 700 pentru 500. Worst-fit rupe golul de 700 și rămâne cu 200, 450 și 250."
+   },
+   {
+    "id": "c",
+    "text": "First-fit, best-fit și worst-fit",
+    "correct": false,
+    "explanation": "Worst-fit alege golul cel mai mare chiar dacă există unul potrivit la fix, iar apoi 500 nu mai încape."
+   },
+   {
+    "id": "d",
+    "text": "Doar worst-fit",
+    "correct": false,
+    "explanation": "Worst-fit este tocmai cea care eșuează: pune 450 în golul de 700."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0016",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "greu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "SO păstrează lista golurilor mereu ordonată **crescător după dimensiune** și caută de la începutul ei primul gol suficient de mare. Cu ce strategie coincide alegerea făcută?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cu worst-fit, pentru că golurile mari sunt verificate la sfârșit",
+    "correct": false,
+    "explanation": "Worst-fit ar lua golul cel mai mare, adică ultimul din listă. Aici ne oprim la primul bun."
+   },
+   {
+    "id": "b",
+    "text": "Cu best-fit, iar căutarea se poate opri la primul gol bun",
+    "correct": true,
+    "explanation": "Corect. Într-o listă crescătoare, primul gol suficient este și cel mai mic suficient. De aceea nu mai trebuie parcursă toată lista."
+   },
+   {
+    "id": "c",
+    "text": "Cu best-fit, dar lista trebuie totuși parcursă în întregime",
+    "correct": false,
+    "explanation": "Parcurgerea completă este necesară doar dacă lista nu este ordonată după dimensiune."
+   },
+   {
+    "id": "d",
+    "text": "Cu niciuna: ordonarea schimbă golul ales față de orice strategie",
+    "correct": false,
+    "explanation": "Ordonarea schimbă doar ordinea de verificare. Golul găsit este cel mai mic suficient, adică alegerea best-fit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0017",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În memorie sunt trei goluri de câte 100 KB, despărțite de procese. Un proces cere 250 KB într-o zonă continuă și trebuie să aștepte. Cum se numește problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fragmentare internă",
+    "correct": false,
+    "explanation": "Cea internă este spațiul nefolosit din interiorul unui bloc deja alocat. Aici memoria pierdută este între blocuri."
+   },
+   {
+    "id": "b",
+    "text": "Lipsă de memorie totală",
+    "correct": false,
+    "explanation": "Sunt 300 KB liberi în total, deci ar ajunge dacă ar fi într-un singur loc."
+   },
+   {
+    "id": "c",
+    "text": "Fragmentare externă",
+    "correct": true,
+    "explanation": "Corect. Memoria liberă totală, 300 KB, ar ajunge pentru cerere, dar nu este continuă."
+   },
+   {
+    "id": "d",
+    "text": "Depășirea limitei procesului",
+    "correct": false,
+    "explanation": "Registrul limită oprește accesul la adrese nepermise. Aici procesul nici nu a primit încă memorie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0018",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Selectează toate situațiile care descriu fragmentare **internă**.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un proces de 50 KB primește o partiție de 64 KB",
+    "correct": true,
+    "explanation": "Corect. Cei 14 KB în plus sunt în partiția alocată, dar nu îi folosește nimeni."
+   },
+   {
+    "id": "b",
+    "text": "Ultima pagină a unui proces are doar 100 de octeți folosiți",
+    "correct": true,
+    "explanation": "Corect. Restul cadrului aparține procesului, dar rămâne nefolosit."
+   },
+   {
+    "id": "c",
+    "text": "Un gol de 20 KB rămâne liber între două procese vecine",
+    "correct": false,
+    "explanation": "Golul nu este alocat nimănui. Spațiul pierdut între blocuri ține de fragmentarea externă."
+   },
+   {
+    "id": "d",
+    "text": "Două goluri separate, de 30 și 40 KB, nu pot primi un proces de 60 KB",
+    "correct": false,
+    "explanation": "Este fragmentare externă: total 70 KB liberi, dar necontinui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 21
+   },
+   {
+    "source": "C9",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0019",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Memoria este administrată cu first-fit și respectă regula 50%. S-au pierdut prin fragmentare 90 de blocuri. Câte blocuri sunt **alocate** și ce fracție din toate blocurile este inutilizabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "90 alocate, 1/2 inutilizabilă",
+    "correct": false,
+    "explanation": "„50%” nu înseamnă că se pierde jumătate din memorie. Procentul se raportează la blocurile alocate."
+   },
+   {
+    "id": "b",
+    "text": "180 alocate, 1/3 inutilizabilă",
+    "correct": true,
+    "explanation": "Corect. Pierderea este 0,5N = 90, deci N = 180. Din totalul de 270 de blocuri, 90 înseamnă o treime."
+   },
+   {
+    "id": "c",
+    "text": "180 alocate, 1/2 inutilizabilă",
+    "correct": false,
+    "explanation": "N este corect, dar 90/180 este raportul față de cele alocate, nu față de toate cele 270."
+   },
+   {
+    "id": "d",
+    "text": "45 alocate, 2/3 inutilizabilă",
+    "correct": false,
+    "explanation": "S-a aplicat 0,5 în sens invers: se pierde jumătate din N, nu N este jumătate din pierdere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0020",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Memoria de 1000 KB arată așa (adrese în KB):\n\n| Zonă | Conținut |\n|---|---|\n| 0 - 200 | SO |\n| 200 - 350 | A |\n| 350 - 450 | gol |\n| 450 - 700 | B |\n| 700 - 780 | gol |\n| 780 - 900 | C |\n| 900 - 1000 | gol |\n\nSe face compactare spre adresa 0, păstrând ordinea proceselor. Fiecare proces care își schimbă locul este copiat o singură dată. Câți KB se copiază și ce gol rezultă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "250 KB copiați, un gol de 280 KB",
+    "correct": false,
+    "explanation": "S-a mutat doar B. După mutarea lui B rămâne gol și înaintea lui C, deci se mută și C."
+   },
+   {
+    "id": "b",
+    "text": "520 KB copiați, un gol de 280 KB",
+    "correct": false,
+    "explanation": "S-a numărat și A, de 150 KB. A este deja lipit de SO, deci rămâne pe loc."
+   },
+   {
+    "id": "c",
+    "text": "370 KB copiați, un gol de 180 KB",
+    "correct": false,
+    "explanation": "Lipsește golul de la sfârșit: 100 + 80 + 100 = 280 KB, toate unite."
+   },
+   {
+    "id": "d",
+    "text": "370 KB copiați, un gol de 280 KB",
+    "correct": true,
+    "explanation": "Corect. B (250) trece la 350, iar C (120) la 600. Rămâne liberă zona 720 - 1000, adică 280 KB."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0021",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "SO face compactare. Procesul P așteaptă date de la disc, iar controlerul le va scrie direct la adresa fizică a bufferului din P. Ce regulă evită pierderea datelor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P este ținut fix în memorie până se termină operația I/O",
+    "correct": true,
+    "explanation": "Corect. Controlerul folosește adresa fizică primită la început. Dacă P s-ar muta, datele ar ajunge în locul vechi. Altă soluție este I/O doar în bufferele SO."
+   },
+   {
+    "id": "b",
+    "text": "P este mutat, iar SO îi actualizează imediat registrul de relocare",
+    "correct": false,
+    "explanation": "Registrul ajută accesurile făcute de CPU. Controlerul scrie în continuare la adresa fizică veche."
+   },
+   {
+    "id": "c",
+    "text": "P este mutat primul, înaintea celorlalte procese din memorie",
+    "correct": false,
+    "explanation": "Ordinea mutărilor nu contează. Orice mutare a lui P schimbă adresa fizică a bufferului."
+   },
+   {
+    "id": "d",
+    "text": "P primește o limită mai mare, ca să cuprindă și zona veche",
+    "correct": false,
+    "explanation": "Limita verifică accesurile procesului, nu pe cele ale controlerului. Datele ar fi tot în locul greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0022",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Memoria folosește partiții variabile și are acum 5 goluri. Se termină un proces a cărui partiție are câte un gol lipit de fiecare capăt. Câte goluri sunt după eliberare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "6",
+    "correct": false,
+    "explanation": "S-a adăugat un gol nou, dar golurile vecine se unesc, deci nu rămâne separat."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ar fi corect dacă partiția ar avea gol lipit doar la un capăt: golul acela doar ar crește."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Partiția eliberată se unește cu ambele goluri vecine. Din două goluri și o partiție rezultă un singur gol: 5 - 2 + 1 = 4."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": false,
+    "explanation": "Dispar ambele goluri vechi, dar în locul lor apare golul comun, care trebuie și el numărat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0023",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "contigua",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Cadrele libere sunt 3, 4, 9, 10, 11, 20 și 21, fiecare de 4 KB. Sosește un proces de 26 KB. Ce se întâmplă la alocarea contiguă și ce se întâmplă la paginare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Încape în ambele cazuri, pentru că sunt liberi 28 KB în total",
+    "correct": false,
+    "explanation": "La alocarea contiguă nu ajunge totalul: cea mai lungă zonă liberă are doar 3 cadre, adică 12 KB."
+   },
+   {
+    "id": "b",
+    "text": "Nu încape la alocarea contiguă; la paginare încape și ocupă toate cele 7 cadre",
+    "correct": true,
+    "explanation": "Corect. Zona continuă maximă are 12 KB. La paginare trebuie 7 pagini (26 / 4, rotunjit în sus), în orice cadre libere."
+   },
+   {
+    "id": "c",
+    "text": "Nu încape la alocarea contiguă; la paginare încape și mai rămâne liber un cadru",
+    "correct": false,
+    "explanation": "6 cadre au 24 KB, sub 26. Al șaptelea este necesar pentru ultimii 2 KB."
+   },
+   {
+    "id": "d",
+    "text": "Nu încape în niciun caz, pentru că paginile 0 - 6 cer cadre vecine",
+    "correct": false,
+    "explanation": "Paginile vecine pot sta în cadre depărtate. Tabela de pagini ține legătura."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 21
+   },
+   {
+    "source": "C9",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0024",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Paginile au 256 de octeți. Care este numărul paginii și deplasamentul pentru adresa logică 0x1B7C?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina 0x1, deplasamentul 0xB7C",
+    "correct": false,
+    "explanation": "Așa s-ar împărți pentru pagini de 4 KB, cu deplasament de 12 biți."
+   },
+   {
+    "id": "b",
+    "text": "Pagina 0x7C, deplasamentul 0x1B",
+    "correct": false,
+    "explanation": "Părțile sunt inversate: deplasamentul este partea din dreapta, cea mai puțin semnificativă."
+   },
+   {
+    "id": "c",
+    "text": "Pagina 0x1B7, deplasamentul 0xC",
+    "correct": false,
+    "explanation": "O cifră hexa are 4 biți, deci pagina ar avea doar 16 octeți."
+   },
+   {
+    "id": "d",
+    "text": "Pagina 0x1B, deplasamentul 0x7C",
+    "correct": true,
+    "explanation": "Corect. 256 = 2^8, deci deplasamentul are 8 biți, adică ultimele două cifre hexa."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0025",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Spațiul logic al unui proces are 64 KB, memoria fizică are 32 KB, iar paginile au 1 KB. Câte intrări are tabela de pagini (un singur nivel, tot spațiul logic) și câți biți are numărul unui cadru?",
+  "options": [
+   {
+    "id": "a",
+    "text": "64 de intrări, 5 biți",
+    "correct": true,
+    "explanation": "Corect. 64 KB / 1 KB = 64 de pagini, câte o intrare pentru fiecare. Sunt 32 de cadre, deci 5 biți."
+   },
+   {
+    "id": "b",
+    "text": "32 de intrări, 5 biți",
+    "correct": false,
+    "explanation": "S-au numărat cadrele. Tabela se indexează cu numărul paginii logice, deci are 64 de intrări."
+   },
+   {
+    "id": "c",
+    "text": "64 de intrări, 6 biți",
+    "correct": false,
+    "explanation": "6 biți are numărul paginii. Cadrele sunt doar 32, deci ajung 5 biți."
+   },
+   {
+    "id": "d",
+    "text": "64 de intrări, 15 biți",
+    "correct": false,
+    "explanation": "15 biți are întreaga adresă fizică. Din ei, 10 sunt deplasamentul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "C9",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0026",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Paginile au 2 KB (2048 de octeți), iar tabela de pagini este `0→3, 1→0, 2→6, 3→1`. La ce adresă fizică ajunge adresa logică 5000?",
+  "options": [
+   {
+    "id": "a",
+    "text": "910",
+    "correct": false,
+    "explanation": "S-a adunat numărul cadrului la deplasament: 6 + 904. Cadrul trebuie înmulțit întâi cu dimensiunea paginii."
+   },
+   {
+    "id": "b",
+    "text": "2952",
+    "correct": false,
+    "explanation": "S-a luat intrarea 3, ca și cum paginile s-ar număra de la 1. Adresa 5000 este în pagina cu numărul 2."
+   },
+   {
+    "id": "c",
+    "text": "13192",
+    "correct": true,
+    "explanation": "Corect. 5000 = 2 · 2048 + 904, deci pagina 2, cadrul 6: 6 · 2048 + 904 = 13192."
+   },
+   {
+    "id": "d",
+    "text": "17288",
+    "correct": false,
+    "explanation": "S-a adunat adresa întreagă, 6 · 2048 + 5000. Se păstrează doar deplasamentul, 904."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0027",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Paginile au 1 KB, iar tabela unui proces este `0→5, 1→2, 2→7, 3→0`. Procesul tocmai a accesat adresa **fizică** 7300. Ce adresă logică a emis?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2180",
+    "correct": true,
+    "explanation": "Corect. 7300 = 7 · 1024 + 132, deci cadrul 7. În cadrul 7 este pagina 2, deci adresa logică este 2 · 1024 + 132."
+   },
+   {
+    "id": "b",
+    "text": "7300",
+    "correct": false,
+    "explanation": "Ar fi pagina logică 7, care nu există în tabelă. Adresa fizică și cea logică diferă la paginare."
+   },
+   {
+    "id": "c",
+    "text": "3204",
+    "correct": false,
+    "explanation": "Este în pagina 3, care ajunge în cadrul 0. S-a căutat probabil cadrul 7 la capătul tabelei."
+   },
+   {
+    "id": "d",
+    "text": "5252",
+    "correct": false,
+    "explanation": "S-a citit intrarea 0 a tabelei și s-a folosit 5 ca pagină. Trebuie căutată intrarea care conține cadrul 7."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 25
+   },
+   {
+    "source": "C9",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0028",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Paginile au 1 KB. Procesul are 4 pagini valide, dar nu știm conținutul tabelei. Pentru care pereche de adrese logice vecine suntem **siguri** că și adresele fizice sunt vecine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1023 și 1024",
+    "correct": false,
+    "explanation": "1023 este ultima din pagina 0, iar 1024 prima din pagina 1. Paginile pot fi în cadre depărtate."
+   },
+   {
+    "id": "b",
+    "text": "2047 și 2048",
+    "correct": false,
+    "explanation": "2048 = 2 · 1024, deci aici începe pagina 2, care poate fi oriunde în memorie."
+   },
+   {
+    "id": "c",
+    "text": "4094 și 4095",
+    "correct": true,
+    "explanation": "Corect. Ambele sunt în pagina 3 (3072 - 4095), deci în același cadru, cu deplasamentele 1022 și 1023."
+   },
+   {
+    "id": "d",
+    "text": "3071 și 3072",
+    "correct": false,
+    "explanation": "3072 = 3 · 1024 este începutul paginii 3. Vecinătatea fizică ar fi o întâmplare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 23
+   },
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0029",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Memoria fizică are 6 cadre, cu acest conținut:\n\n| Cadru | 0 | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|---|\n| Conține | liber | pagina 2 | pagina 0 | liber | pagina 1 | pagina 3 |\n\nCare este tabela de pagini a procesului, scrisă ca listă de cadre pentru paginile 0, 1, 2, 3?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 2, 4, 5",
+    "correct": false,
+    "explanation": "Sunt cadrele ocupate, în ordine crescătoare. Trebuie ordonate după numărul paginii."
+   },
+   {
+    "id": "b",
+    "text": "2, 0, 1, 3",
+    "correct": false,
+    "explanation": "Este lista paginilor, citită în ordinea cadrelor. Tabela merge invers: de la pagină la cadru."
+   },
+   {
+    "id": "c",
+    "text": "2, 1, 4, 5",
+    "correct": false,
+    "explanation": "Paginile 1 și 2 sunt inversate: pagina 1 este în cadrul 4, iar pagina 2 în cadrul 1."
+   },
+   {
+    "id": "d",
+    "text": "2, 4, 1, 5",
+    "correct": true,
+    "explanation": "Corect. Pagina 0 este în cadrul 2, pagina 1 în 4, pagina 2 în 1, iar pagina 3 în 5."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0030",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Paginile au 4 KB. Fără să cunoaștem tabela de pagini, care dintre valori **poate** fi adresa fizică pentru adresa logică 0x5A3C?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0x9B3C",
+    "correct": false,
+    "explanation": "Ultimele trei cifre hexa sunt deplasamentul și ar trebui să fie A3C, nu B3C."
+   },
+   {
+    "id": "b",
+    "text": "0x9A3C",
+    "correct": true,
+    "explanation": "Corect. 4 KB = 2^12, deci ultimele trei cifre hexa, A3C, rămân neschimbate. Doar partea din stânga se înlocuiește."
+   },
+   {
+    "id": "c",
+    "text": "0x5A40",
+    "correct": false,
+    "explanation": "Deplasamentul s-a schimbat din A3C în A40. Traducerea nu adună nimic la deplasament."
+   },
+   {
+    "id": "d",
+    "text": "0xA3C5",
+    "correct": false,
+    "explanation": "Cifrele au fost rotite. Numărul paginii este în stânga, iar deplasamentul rămâne în dreapta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0031",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Paginile au 4096 de octeți. Care dintre aceste dimensiuni de proces produce cea mai mare fragmentare internă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "8193 octeți",
+    "correct": true,
+    "explanation": "Corect. Un singur octet trece în a treia pagină, deci se pierd 4095, cel mai rău caz posibil."
+   },
+   {
+    "id": "b",
+    "text": "8192 octeți",
+    "correct": false,
+    "explanation": "Sunt exact două pagini pline, deci nu se pierde nimic."
+   },
+   {
+    "id": "c",
+    "text": "8191 octeți",
+    "correct": false,
+    "explanation": "Umple aproape complet două pagini. Se pierde un singur octet."
+   },
+   {
+    "id": "d",
+    "text": "6144 octeți",
+    "correct": false,
+    "explanation": "Ocupă o pagină și jumătate, deci se pierd 2048 de octeți. Este cazul mediu, nu cel mai rău."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0032",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce dispare fragmentarea externă la paginare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pentru că paginile unui proces sunt puse mereu în cadre vecine",
+    "correct": false,
+    "explanation": "Este invers: paginile pot sta în cadre depărtate, iar tabela le leagă."
+   },
+   {
+    "id": "b",
+    "text": "Pentru că SO compactează memoria la fiecare proces nou",
+    "correct": false,
+    "explanation": "Nu este nevoie de compactare, tocmai pentru că nu se cere o zonă continuă."
+   },
+   {
+    "id": "c",
+    "text": "Pentru că fiecare proces primește exact numărul de octeți cerut",
+    "correct": false,
+    "explanation": "Primește un număr întreg de cadre. Din această rotunjire rămâne fragmentarea internă."
+   },
+   {
+    "id": "d",
+    "text": "Pentru că orice cadru liber este bun pentru orice pagină",
+    "correct": true,
+    "explanation": "Corect. Paginile și cadrele au aceeași dimensiune, iar spațiul fizic poate fi necontinuu, deci niciun cadru liber nu este „prea mic”."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0033",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un sistem trece de la pagini de 4 KB la pagini de 16 KB. Spațiul logic și dimensiunea unei intrări rămân aceleași, iar tabela are un singur nivel. Ce se întâmplă cu tabela și cu fragmentarea internă **medie** a unui proces?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabela devine de 4 ori mai mare, fragmentarea scade de 4 ori",
+    "correct": false,
+    "explanation": "Sensurile sunt inversate: pagini mai mari înseamnă mai puține intrări și mai mult loc pierdut."
+   },
+   {
+    "id": "b",
+    "text": "Tabela devine de 4 ori mai mică, fragmentarea crește de 4 ori",
+    "correct": true,
+    "explanation": "Corect. Sunt de 4 ori mai puține pagini, deci intrări. Pierderea medie este jumătate de pagină: de la 2 KB la 8 KB."
+   },
+   {
+    "id": "c",
+    "text": "Tabela rămâne la fel, iar fragmentarea crește de 4 ori",
+    "correct": false,
+    "explanation": "Numărul de intrări este spațiul logic împărțit la dimensiunea paginii, deci scade și el."
+   },
+   {
+    "id": "d",
+    "text": "Tabela devine de 4 ori mai mică, fragmentarea rămâne la fel",
+    "correct": false,
+    "explanation": "Pierderea medie este jumătate din ultimul cadru, deci depinde direct de dimensiunea paginii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0034",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Paginile au 1 KB. Lista cadrelor libere este `9, 4, 22, 17`, iar SO ia cadre de la începutul listei, pentru paginile 0, 1, 2 și așa mai departe. Sosește un proces de 2500 de octeți. La ce adresă fizică ajunge adresa lui logică 2100 și ce cadre rămân libere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4148; rămân 22 și 17",
+    "correct": false,
+    "explanation": "S-au alocat doar două cadre și s-a folosit cadrul 4. 2500 de octeți ocupă trei pagini, iar 2100 este în pagina 2."
+   },
+   {
+    "id": "b",
+    "text": "17460; rămâne 22",
+    "correct": false,
+    "explanation": "S-au ordonat cadrele crescător. Se iau în ordinea din listă: 9, 4, 22."
+   },
+   {
+    "id": "c",
+    "text": "22580; rămâne 17",
+    "correct": true,
+    "explanation": "Corect. Procesul are 3 pagini și primește 9, 4, 22. Adresa 2100 = 2 · 1024 + 52 este în pagina 2, deci 22 · 1024 + 52."
+   },
+   {
+    "id": "d",
+    "text": "22580; nu rămâne niciunul",
+    "correct": false,
+    "explanation": "Adresa este bună, dar trei pagini ajung: 2500 / 1024 rotunjit în sus este 3, nu 4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   },
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0035",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un proces are `n` octeți (`n > 0`), iar o pagină are `P` octeți. Variabilele sunt întregi pozitivi în C. Ce expresie dă numărul corect de cadre pentru **orice** `n`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(n + P - 1) / P`",
+    "correct": true,
+    "explanation": "Corect. Rotunjește în sus: un rest cât de mic mai cere un cadru, iar un multiplu exact nu cere nimic în plus."
+   },
+   {
+    "id": "b",
+    "text": "`n / P`",
+    "correct": false,
+    "explanation": "Împărțirea întreagă rotunjește în jos, deci se pierde ultima pagină, cea incompletă."
+   },
+   {
+    "id": "c",
+    "text": "`n / P + 1`",
+    "correct": false,
+    "explanation": "Dă un cadru în plus când `n` este multiplu exact de `P`, de exemplu 2 cadre pentru `n = P`."
+   },
+   {
+    "id": "d",
+    "text": "`n / P + n % P`",
+    "correct": false,
+    "explanation": "Adună restul în octeți la numărul de pagini. Restul trebuie doar să adauge cel mult un cadru."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0036",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un student vrea să afișeze numărul paginii și deplasamentul adresei 3500, pentru pagini de 1024 de octeți. Ce afișează de fapt fragmentul?\n\n```c\nunsigned P = 1024, a = 3500;\nprintf(\"%u %u\\n\", a / P, a & P);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 428`",
+    "correct": false,
+    "explanation": "Este rezultatul dorit: 3500 = 3 · 1024 + 428. Pentru el trebuie `a % P` sau `a & (P - 1)`."
+   },
+   {
+    "id": "b",
+    "text": "`3 1024`",
+    "correct": true,
+    "explanation": "Corect. `a & P` păstrează un singur bit, cel cu valoarea 1024, care este 1 în 3500. Masca pentru deplasament este `P - 1`."
+   },
+   {
+    "id": "c",
+    "text": "`3 0`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă bitul cu valoarea 1024 ar fi 0. Dar 3500 = 2048 + 1024 + 428, deci bitul este 1."
+   },
+   {
+    "id": "d",
+    "text": "`3 3072`",
+    "correct": false,
+    "explanation": "Aceasta este adresa de început a paginii, `a - a % P`. Operația `&` cu 1024 nu poate da mai mult de 1024."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0037",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Paginile au 1 KB. Registrul PTLR arată că tabela de pagini a procesului are 6 intrări. Ce se întâmplă la accesul adreselor logice 6100 și 6200?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele sunt traduse, pentru că pagina 6 este ultima din tabelă",
+    "correct": false,
+    "explanation": "Cu 6 intrări, paginile sunt numerotate de la 0 la 5. Pagina 6 nu există."
+   },
+   {
+    "id": "b",
+    "text": "Ambele produc trap, pentru că adresele sunt mai mari decât 6",
+    "correct": false,
+    "explanation": "PTLR este numărul de intrări și se compară cu numărul paginii, nu cu întreaga adresă."
+   },
+   {
+    "id": "c",
+    "text": "6100 este tradusă, iar 6200 produce trap",
+    "correct": true,
+    "explanation": "Corect. 6100 este în pagina 5, ultima validă. 6200 este în pagina 6 (începe la 6144), în afara tabelei."
+   },
+   {
+    "id": "d",
+    "text": "6100 produce trap, iar 6200 este tradusă",
+    "correct": false,
+    "explanation": "Adresa mai mare nu poate fi permisă dacă cea mai mică este în afara tabelei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 30
+   },
+   {
+    "source": "C9",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0038",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un calculator are tabela de pagini în memoria principală, pe un singur nivel, dar **nu** are nici TLB, nici cache. Un program execută 100 de instrucțiuni, fiecare citită din memorie printr-un acces. 30 dintre ele mai fac și câte un acces la o dată. Câte accesuri la memorie se fac în total?",
+  "options": [
+   {
+    "id": "a",
+    "text": "130",
+    "correct": false,
+    "explanation": "Sunt doar accesurile cerute de program. Fiecare mai are nevoie de un acces la tabela de pagini."
+   },
+   {
+    "id": "b",
+    "text": "160",
+    "correct": false,
+    "explanation": "S-au dublat doar accesurile la date. Și citirea instrucțiunilor trece prin tabela de pagini."
+   },
+   {
+    "id": "c",
+    "text": "200",
+    "correct": false,
+    "explanation": "S-au dublat doar instrucțiunile și s-au uitat cele 30 de accesuri la date."
+   },
+   {
+    "id": "d",
+    "text": "260",
+    "correct": true,
+    "explanation": "Corect. Sunt 100 + 30 = 130 de accesuri, iar fiecare cere întâi un acces la tabelă: 130 · 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0039",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un acces la memorie durează 100 ns, iar rata de succes în TLB este 90%. Tabela de pagini are un singur nivel, iar timpul de căutare în TLB se neglijează. Cât este timpul efectiv de acces?",
+  "options": [
+   {
+    "id": "a",
+    "text": "190 ns",
+    "correct": false,
+    "explanation": "S-au inversat ratele: 0,10 · 100 + 0,90 · 200."
+   },
+   {
+    "id": "b",
+    "text": "100 ns",
+    "correct": false,
+    "explanation": "S-a considerat că și un miss costă un singur acces. La miss se citește întâi tabela, apoi data."
+   },
+   {
+    "id": "c",
+    "text": "110 ns",
+    "correct": true,
+    "explanation": "Corect. 0,90 · 100 + 0,10 · 200 = 90 + 20 = 110 ns."
+   },
+   {
+    "id": "d",
+    "text": "150 ns",
+    "correct": false,
+    "explanation": "Este media simplă dintre 100 și 200. Cele două cazuri nu apar la fel de des."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0040",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un acces la memorie durează 50 ns. Tabela de pagini are un singur nivel, iar timpul de căutare în TLB se neglijează. Care este cea mai mică rată de succes în TLB pentru care timpul efectiv de acces este cel mult 53 ns?",
+  "options": [
+   {
+    "id": "a",
+    "text": "97%",
+    "correct": false,
+    "explanation": "Cu 97% se obțin 51,5 ns, deci condiția este îndeplinită, dar nu este rata minimă. Probabil s-au numărat trei accesuri la miss."
+   },
+   {
+    "id": "b",
+    "text": "94%",
+    "correct": true,
+    "explanation": "Corect. EAT = α · 50 + (1 - α) · 100 = 100 - 50α. Din 100 - 50α ≤ 53 rezultă α ≥ 0,94."
+   },
+   {
+    "id": "c",
+    "text": "90%",
+    "correct": false,
+    "explanation": "Dă 0,90 · 50 + 0,10 · 100 = 55 ns, peste limită."
+   },
+   {
+    "id": "d",
+    "text": "6%",
+    "correct": false,
+    "explanation": "Aceasta este rata maximă de **miss**. Rata de succes este complementul ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0041",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un TLB cu 3 intrări este gol la început. Când este plin, iese intrarea **introdusă** cel mai devreme, chiar dacă a fost folosită recent. Se accesează, pe rând, câte o dată din paginile 4, 1, 4, 7, 2, 4, 1, 4. Tabela are un singur nivel. Câte accesuri au TLB hit și câte accesuri la memorie se fac în total?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4 hit-uri și 12 accesuri la memorie",
+    "correct": false,
+    "explanation": "S-au numărat toate paginile deja văzute, ca și cum nicio intrare nu ar ieși din TLB."
+   },
+   {
+    "id": "b",
+    "text": "3 hit-uri și 13 accesuri la memorie",
+    "correct": false,
+    "explanation": "Se obține dacă iese intrarea nefolosită de cel mai mult timp. Aici contează doar momentul introducerii."
+   },
+   {
+    "id": "c",
+    "text": "2 hit-uri și 10 accesuri la memorie",
+    "correct": false,
+    "explanation": "Costurile sunt inversate: un hit cere un acces, iar un miss cere două."
+   },
+   {
+    "id": "d",
+    "text": "2 hit-uri și 14 accesuri la memorie",
+    "correct": true,
+    "explanation": "Corect. Hit-uri sunt la a treia și la a opta referință. Pagina 2 scoate pagina 4, apoi 4 scoate 1, iar 1 scoate 7. Total: 2 · 1 + 6 · 2 = 14."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 31
+   },
+   {
+    "source": "C9",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0042",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O pagină este validă și se află în memorie, dar numărul ei nu este în TLB. Ce se întâmplă la accesul ei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cadrul se citește din tabela de pagini, iar perechea se pune în TLB",
+    "correct": true,
+    "explanation": "Corect. Un TLB miss costă un acces în plus la memorie. Perechea este păstrată pentru accesul următor."
+   },
+   {
+    "id": "b",
+    "text": "Se produce un trap pentru adresă nepermisă, iar procesul este oprit",
+    "correct": false,
+    "explanation": "Trap-ul apare la o pagină invalidă sau la un acces interzis. Lipsa din TLB nu spune nimic despre drepturi."
+   },
+   {
+    "id": "c",
+    "text": "Deplasamentul este folosit ca adresă fizică, până se umple TLB-ul",
+    "correct": false,
+    "explanation": "Fără numărul cadrului, adresa fizică nu se poate forma. El se ia din tabela de pagini."
+   },
+   {
+    "id": "d",
+    "text": "Pagina este mutată într-un cadru care are deja o intrare în TLB",
+    "correct": false,
+    "explanation": "Pagina rămâne în cadrul ei. În TLB se copiază doar perechea (pagină, cadru)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 31
+   },
+   {
+    "source": "C9",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0043",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un TLB folosește ASID și conține acum:\n\n| ASID | Pagină | Cadru |\n|---|---|---|\n| 1 | 3 | 8 |\n| 2 | 3 | 5 |\n| 1 | 6 | 2 |\n\nRulează procesul cu ASID 2 și accesează pagina 3, apoi pagina 6. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Hit cu cadrul 8, apoi hit cu cadrul 2",
+    "correct": false,
+    "explanation": "S-a ignorat ASID-ul. Acestea sunt traducerile procesului 1."
+   },
+   {
+    "id": "b",
+    "text": "Hit cu cadrul 5, apoi miss",
+    "correct": true,
+    "explanation": "Corect. Se potrivesc doar intrările cu ASID 2. Pentru pagina 6 există o intrare, dar este a procesului 1."
+   },
+   {
+    "id": "c",
+    "text": "Hit cu cadrul 5, apoi hit cu cadrul 2",
+    "correct": false,
+    "explanation": "Intrarea pentru pagina 6 are ASID 1, deci nu este a procesului curent."
+   },
+   {
+    "id": "d",
+    "text": "Miss, apoi miss, pentru că TLB-ul a fost golit la schimbarea de context",
+    "correct": false,
+    "explanation": "Tocmai ASID-ul face golirea inutilă: intrările mai multor procese pot sta împreună."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0044",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Codul de intrare în kernel este folosit extrem de des. Vrem ca traducerea lui să fie mereu în TLB, indiferent ce alte pagini se accesează. Ce facem?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Golim TLB-ul la fiecare schimbare de context, ca să fie mereu loc",
+    "correct": false,
+    "explanation": "Golirea ar scoate și intrarea dorită, deci următorul acces ar fi un miss."
+   },
+   {
+    "id": "b",
+    "text": "Mărim valoarea din registrul PTLR",
+    "correct": false,
+    "explanation": "PTLR arată lungimea tabelei de pagini. Nu influențează ce intrări rămân în TLB."
+   },
+   {
+    "id": "c",
+    "text": "Fixăm intrarea în TLB (*wired down*)",
+    "correct": true,
+    "explanation": "Corect. O intrare fixată nu este aleasă niciodată pentru înlocuire."
+   },
+   {
+    "id": "d",
+    "text": "Marcăm pagina ca invalidă în tabela de pagini",
+    "correct": false,
+    "explanation": "O pagină invalidă produce trap la acces. Nu ar mai putea fi folosită deloc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0045",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "La schimbarea de context de la procesul A la procesul B, ce trebuie modificat pentru ca hardware-ul să folosească tabela de pagini a lui B?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Conținutul tabelei lui A, peste care se copiază tabela lui B",
+    "correct": false,
+    "explanation": "Fiecare proces are tabela lui în memorie. Copierea ar fi lentă și ar distruge tabela lui A."
+   },
+   {
+    "id": "b",
+    "text": "Registrul PTBR, care arată unde începe tabela în memorie",
+    "correct": true,
+    "explanation": "Corect. Tabelele stau în memoria principală, iar schimbarea lor înseamnă încărcarea altei adrese în PTBR (și a lungimii în PTLR)."
+   },
+   {
+    "id": "c",
+    "text": "Biții de protecție ai tuturor cadrelor din memoria fizică",
+    "correct": false,
+    "explanation": "Biții spun ce fel de acces este permis. Nu aleg ce tabelă se folosește."
+   },
+   {
+    "id": "d",
+    "text": "Numerele cadrelor din memorie, care se renumerotează pentru B",
+    "correct": false,
+    "explanation": "Numărul unui cadru este dat de poziția lui în memoria fizică și nu se schimbă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0046",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Paginile au 1 KB. Tabela de pagini a unui proces este:\n\n| Pagină | Cadru | Bit | Drepturi |\n|---|---|---|---|\n| 0 | 4 | v | doar citire |\n| 1 | 6 | v | citire și scriere |\n| 2 | 0 | i | - |\n| 3 | 1 | v | doar citire |\n\nSelectează toate accesurile care produc trap.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scriere la adresa logică 1030",
+    "correct": false,
+    "explanation": "1030 este în pagina 1, validă și cu drept de scriere, deci accesul reușește."
+   },
+   {
+    "id": "b",
+    "text": "Citire la adresa logică 2050",
+    "correct": true,
+    "explanation": "Corect. 2050 este în pagina 2, care este invalidă. Cadrul 0 din intrare nu se folosește."
+   },
+   {
+    "id": "c",
+    "text": "Citire la adresa logică 1000",
+    "correct": false,
+    "explanation": "1000 este în pagina 0, validă. Dreptul de citire este suficient."
+   },
+   {
+    "id": "d",
+    "text": "Scriere la adresa logică 3100",
+    "correct": true,
+    "explanation": "Corect. 3100 este în pagina 3, validă, dar numai pentru citire. Scrierea încalcă bitul de protecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 35
+   },
+   {
+    "source": "C9",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0047",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Paginile au 8 KB. Un editor are 160 KB de cod reentrant și, pentru fiecare utilizator, 48 KB de date private. Îl folosesc simultan 5 procese, iar paginile de cod sunt partajate. Câte cadre ocupă în total codul și datele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "130",
+    "correct": false,
+    "explanation": "Este rezultatul fără partajare: 5 · (20 + 6)."
+   },
+   {
+    "id": "b",
+    "text": "26",
+    "correct": false,
+    "explanation": "S-a numărat un singur proces. Datele private există separat pentru fiecare dintre cele 5."
+   },
+   {
+    "id": "c",
+    "text": "106",
+    "correct": false,
+    "explanation": "S-au partajat datele și s-a copiat codul: 5 · 20 + 6. Este invers."
+   },
+   {
+    "id": "d",
+    "text": "50",
+    "correct": true,
+    "explanation": "Corect. Codul are 20 de pagini, într-o singură copie. Datele au 6 pagini, de 5 ori: 20 + 30 = 50."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 37
+   },
+   {
+    "source": "C9",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0048",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrem ca mai multe procese să folosească aceeași copie fizică a codului unui compilator. Ce condiție trebuie să îndeplinească acest cod?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Să nu se modifice în timpul rulării, iar datele fiecărui proces să stea în pagini private",
+    "correct": true,
+    "explanation": "Corect. Codul reentrant este doar citit, deci procesele nu se încurcă. Tot ce se schimbă stă în pagini separate."
+   },
+   {
+    "id": "b",
+    "text": "Să își păstreze variabilele în paginile de cod, ca toate procesele să vadă aceleași valori",
+    "correct": false,
+    "explanation": "Procesele și-ar strica reciproc variabilele, iar paginile nu ar mai putea fi doar pentru citire."
+   },
+   {
+    "id": "c",
+    "text": "Să fie așezat în cadre vecine, ca tabelele tuturor proceselor să îl poată găsi",
+    "correct": false,
+    "explanation": "Fiecare tabelă poate arăta spre orice cadre. Vecinătatea nu este necesară la paginare."
+   },
+   {
+    "id": "d",
+    "text": "Să fie executat de un singur proces odată, iar celelalte să aștepte la un mutex",
+    "correct": false,
+    "explanation": "Citirea și executarea simultană a unui cod care nu se modifică nu cer sincronizare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c13-0049",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Paginile au 1 KB. Procesele P1 și P2 comunică printr-un cadru comun, cu drept de scriere:\n\n- în tabela lui P1, pagina 2 este în cadrul 7;\n- în tabela lui P2, pagina 5 este în cadrul 7.\n\nP1 scrie o valoare la adresa lui logică 2058. De la ce adresă logică o citește P2?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2058",
+    "correct": false,
+    "explanation": "Aceeași adresă logică înseamnă, la P2, pagina 2, care poate fi în alt cadru sau invalidă."
+   },
+   {
+    "id": "b",
+    "text": "5130",
+    "correct": true,
+    "explanation": "Corect. 2058 = 2 · 1024 + 10, deci deplasamentul 10 din cadrul 7. La P2, cadrul 7 este pagina 5: 5 · 1024 + 10."
+   },
+   {
+    "id": "c",
+    "text": "7178",
+    "correct": false,
+    "explanation": "Este adresa **fizică**, 7 · 1024 + 10. Un proces lucrează doar cu adrese logice."
+   },
+   {
+    "id": "d",
+    "text": "5120",
+    "correct": false,
+    "explanation": "Este începutul paginii 5. S-a pierdut deplasamentul 10, care este același în ambele procese."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 37
+   },
+   {
+    "source": "C9",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c13-0050",
+  "subject": "so",
+  "chapter": "13",
+  "topic": "tlb",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pe Linux, toate apelurile reușesc. Copilul îi trimite părintelui, prin pipe, adresa variabilei lui `x`. Ce afișează programul?\n\n```c\nint x = 1, fd[2];\n\nint main(void) {\n    int *q;\n    pipe(fd);\n    if (fork() == 0) {\n        x = 2;\n        q = &x;\n        write(fd[1], &q, sizeof q);\n        _exit(0);\n    }\n    read(fd[0], &q, sizeof q);\n    wait(NULL);\n    printf(\"%d %d\\n\", q == &x, x);\n    return 0;\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 1`",
+    "correct": true,
+    "explanation": "Corect. Adresele comparate în program sunt logice, deci identice. Fiecare proces are însă tabela lui, iar `x` este o dată privată: scrierea copilului ajunge în alt cadru."
+   },
+   {
+    "id": "b",
+    "text": "`1 2`",
+    "correct": false,
+    "explanation": "Adresa logică este aceeași, dar asta nu înseamnă același loc în memoria fizică. Părintele are propriul `x`."
+   },
+   {
+    "id": "c",
+    "text": "`0 1`",
+    "correct": false,
+    "explanation": "Cadrele fizice sunt diferite, dar programul vede doar adrese logice, iar acestea sunt identice după `fork`."
+   },
+   {
+    "id": "d",
+    "text": "`0 2`",
+    "correct": false,
+    "explanation": "Ambele sunt inversate: adresele logice coincid, iar valoarea scrisă de copil nu se vede în părinte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   },
+   {
+    "source": "C9",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

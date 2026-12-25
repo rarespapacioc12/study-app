@@ -30,7 +30,8 @@ Progresul stă în IndexedDB, în browserul folosit, legat de adresa `localhost:
 | `npm test` | testele automate: scor, repetiție, selecție, salvare, conținut |
 | `npm run validate` | verifică schema, referințele, linkurile, duplicatele |
 | `npx tsx scripts/run-code.ts pf` | rulează codul exercițiilor și verificările întrebărilor cu GHC 9.6.7; cere Docker pornit |
-| `npx tsx scripts/run-code.ts af` | la fel pentru AF, cu g++ 14 și Python (imaginea `gcc:14`); `af cod <nume…>` rulează doar programele numite |
+| `npx tsx scripts/run-code.ts af` | la fel pentru AF, în C++ și Python (imaginea `gcc:14`); `af cod <nume…>` rulează doar programele numite |
+| `npx tsx scripts/run-code.ts so` | la fel pentru SO, în C și Python, pe Linux (aceeași imagine) |
 
 ## Structura
 ```

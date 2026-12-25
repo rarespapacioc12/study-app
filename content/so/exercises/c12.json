@@ -1,0 +1,477 @@
+[
+ {
+  "id": "so-curs-graf",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Circuit sau deadlock? Trei grafuri de alocare",
+  "source": {
+   "source": "C8",
+   "page": 10
+  },
+  "statement": "Pentru fiecare graf: există circuit? Există deadlock? Cine poate termina?\n\n**A.** O instanță din R1 și R3, două din R2 [C8:8].\n\n```graf\nR1(1,0) R3(3,0) T1(0,1.3) T2(2,1.3) T3(4,1.3) R2(1,2.6) T1>R1 R1>T2 T2>R3 R3>T3 R2>T1 R2>T2\n```\n\n**B.** Ca A, plus cererea T3 > R2 [C8:9].\n\n**C.** Două instanțe din R1 și două din R2 [C8:10].\n\n```graf\nT1(0,1.3) R1(1.7,0.6) R2(1.7,2.2) T2(3.4,0) T3(3.4,1.1) T4(3.4,2.8) T1>R1 R1>T2 R1>T3 T3>R2 R2>T1 R2>T4\n```\n\nScrie și un program care citește arcele (câte unul pe linie, `T1 R1`) și caută un circuit.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Un fir fără arc de ieșire nu așteaptă nimic, deci poate termina.",
+   "După ce un fir termină, șterge-i arcele și refă analiza.",
+   "Circuitul decide singur doar când fiecare tip are o instanță."
+  ],
+  "approach": "Cauți circuitul, apoi elimini pe rând firele care pot termina.",
+  "steps": [
+   {
+    "text": "A: fără circuit. T3 termină, T2 primește R3 și termină, T1 primește R1.",
+    "why": "Fără circuit nu există deadlock."
+   },
+   {
+    "text": "B: circuitele T1, R1, T2, R3, T3, R2, T1 și T2, R3, T3, R2, T2.",
+    "why": "Cererea nouă a lui T3 le închide pe amândouă."
+   },
+   {
+    "text": "B: ambele instanțe din R2 sunt la T1 și T2, care așteaptă. Nimeni nu poate termina: deadlock între T1, T2, T3.",
+    "why": "R2 are două instanțe, deci circuitul singur nu ajungea ca argument."
+   },
+   {
+    "text": "C: circuitul T1, R1, T3, R2, T1, dar T2 și T4 nu așteaptă nimic. T4 eliberează R2, T3 o primește și termină, apoi și T1.",
+    "why": "O instanță ținută de un fir din afara circuitului îl poate rupe."
+   },
+   {
+    "text": "Programul: DFS cu trei stări. Un arc spre un vârf aflat pe drumul curent închide un circuit.",
+    "why": "Un arc spre un vârf deja terminat nu este circuit."
+   }
+  ],
+  "code": {
+   "file": "curs-graf.c",
+   "region": "solutie"
+  },
+  "result": "A: fără circuit, fără deadlock. B: circuit și deadlock (T1, T2, T3). C: circuit, fără deadlock.",
+  "check": "La B, verifică pentru fiecare fir că resursa cerută nu are nicio instanță liberă și că toți deținătorii ei sunt blocați.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-asteptare",
+  "group": "curs",
+  "chapter": "12",
+  "title": "De la graful de alocare la graful wait-for",
+  "source": {
+   "source": "C8",
+   "page": 34
+  },
+  "statement": "Fiecare tip de resursă are o singură instanță:\n\n```graf\nT5(2,0) R1(0,0.9) R3(2,0.9) R4(4,0.9) T1(0,1.9) T2(2,1.9) T3(4,1.9) R2(0,3) T4(2,3) R5(4,3) T1>R1 R1>T2 T2>R3 R3>T5 T2>R4 R4>T3 T2>R5 T3>R5 R5>T4 T4>R2 R2>T1\n```\n\n1. Construiește graful wait-for.\n2. Găsește circuitele. Ce fire sunt în deadlock?\n3. De ce nu se poate folosi metoda când tipurile au mai multe instanțe?\n\nProgramul citește arcele, câte unul pe linie.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Pentru fiecare cerere Ti > Rk, uită-te cine ține Rk.",
+   "T5 nu cere nimic."
+  ],
+  "approach": "Scoți resursele: Ti > Rk > Tj devine Ti > Tj.",
+  "steps": [
+   {
+    "text": "T1 cere R1 (la T2): T1 > T2. T3 cere R5 (la T4): T3 > T4. T4 cere R2 (la T1): T4 > T1.",
+    "why": "Firul așteaptă, de fapt, după cel care ține resursa."
+   },
+   {
+    "text": "T2 cere R3, R4 și R5: T2 > T5, T2 > T3, T2 > T4.",
+    "why": "Un fir poate aștepta mai multe resurse."
+   },
+   {
+    "text": "Circuite: T1, T2, T3, T4, T1 și T1, T2, T4, T1.",
+    "why": "Cu o singură instanță pe tip, circuit înseamnă deadlock."
+   },
+   {
+    "text": "T5 nu este pe niciun circuit și termină. Asta nu îl ajută pe T2, care așteaptă și R4 și R5.",
+    "why": "T2 are nevoie de toate resursele cerute."
+   },
+   {
+    "text": "Cu mai multe instanțe, Ti nu așteaptă după un fir anume, ci după oricare deținător.",
+    "why": "Atunci folosim algoritmul de detecție cu matrice."
+   }
+  ],
+  "code": {
+   "file": "curs-asteptare.c",
+   "region": "solutie"
+  },
+  "result": "Arce: T1 > T2, T2 > T3, T2 > T4, T2 > T5, T3 > T4, T4 > T1. Deadlock: T1, T2, T3, T4.",
+  "check": "Numărul de arce din wait-for este cel mult numărul de cereri: aici 6 cereri, 6 arce.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-revendicare",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Arce de revendicare: acordăm cererea?",
+  "source": {
+   "source": "C8",
+   "page": 23
+  },
+  "statement": "R1 și R2 au câte o instanță. T1 ține R1. T2 așteaptă R1. Atât T1, cât și T2 au declarat că pot cere R2 (arce punctate, marcate `claim`) [C8:22].\n\n```graf\nR1(1.6,0) T1(0,1.1) T2(3.2,1.1) R2(1.6,2.2) R1>T1 T2>R1 T1>R2:claim T2>R2:claim\n```\n\n1. T2 cere R2, care este liberă. O primește?\n2. Dar dacă o cere T1?\n3. Este sistemul în deadlock dacă totuși i se dă lui T2?",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Transformă arcul de cerere în arc de alocare: își schimbă sensul.",
+   "Caută circuite numărând și arcele punctate."
+  ],
+  "approach": "Presupui că acorzi, inversezi arcul și cauți un circuit.",
+  "steps": [
+   {
+    "text": "Cererea lui T2: arcul T2 > R2 devine R2 > T2.",
+    "why": "Alocarea se desenează de la resursă la fir."
+   },
+   {
+    "text": "Apare circuitul T1, R2, T2, R1, T1. Cererea se respinge deocamdată: T2 așteaptă, deși R2 este liberă.",
+    "why": "Starea ar fi nesigură."
+   },
+   {
+    "text": "Cererea lui T1: T1 > R2 devine R2 > T1. Arce: R1 > T1, R2 > T1, T2 > R1, T2 > R2. Fără circuit, deci se acordă.",
+    "why": "Din T1 nu mai pleacă niciun arc: poate termina."
+   },
+   {
+    "text": "Dacă T2 ar primi R2, încă nu ar fi deadlock: T1 nu a cerut-o.",
+    "why": "Ar deveni deadlock doar dacă T1 își folosește revendicarea. Nesigur înseamnă posibil, nu sigur."
+   }
+  ],
+  "code": {
+   "file": "curs-graf.c",
+   "region": "solutie"
+  },
+  "result": "T2: nu, așteaptă. T1: da. Starea respinsă este nesigură, dar nu deadlock.",
+  "check": "Dă programului arcele de după alocare: la T2 găsește circuitul, la T1 răspunde „fără circuit”.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-bancher",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Bancherul: este starea sigură?",
+  "source": {
+   "source": "C8",
+   "page": 29
+  },
+  "statement": "A are 10 instanțe, B are 5, C are 7. Available = 3 3 2.\n\n| | Allocation | Max |\n|---|---|---|\n| T0 | 0 1 0 | 7 5 3 |\n| T1 | 2 0 0 | 3 2 2 |\n| T2 | 3 0 2 | 9 0 2 |\n| T3 | 2 1 1 | 2 2 2 |\n| T4 | 0 0 2 | 4 3 3 |\n\n1. Verifică Available din totaluri.\n2. Calculează Need.\n3. Aplică algoritmul de siguranță și dă o secvență sigură.\n4. Este unică?\n\nProgramul citește `n m`, Available, Allocation, Max și, opțional, cereri `i r1 ... rm`.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Need = Max - Allocation, pe componente.",
+   "Un fir poate termina dacă **toate** componentele din Need încap în Work.",
+   "După ce termină, aduni la Work linia lui din Allocation."
+  ],
+  "approach": "Cauți pe rând un fir care poate primi tot ce îi lipsește, îl termini și îi recuperezi resursele.",
+  "steps": [
+   {
+    "text": "Sumele din Allocation: 7 2 5. Available = 10 - 7, 5 - 2, 7 - 5 = 3 3 2.",
+    "why": "Orice instanță este alocată sau liberă."
+   },
+   {
+    "text": "Need: T0 = 7 4 3, T1 = 1 2 2, T2 = 6 0 0, T3 = 0 1 1, T4 = 4 3 1.",
+    "why": "Este tot ce mai poate cere fiecare."
+   },
+   {
+    "text": "T1 încape în 3 3 2. Work = 5 3 2.",
+    "why": "T0 nu încape: 7 > 3."
+   },
+   {
+    "text": "T3: Work = 7 4 3. T4: Work = 7 4 5. T2: Work = 10 4 7. T0: Work = 10 5 7.",
+    "why": "La fiecare pas Need încape în Work, apoi se adună Allocation."
+   },
+   {
+    "text": "Secvența nu este unică: și T1, T3, T0, T2, T4 este bună.",
+    "why": "Când mai mulți încap, ordinea nu contează: Work doar crește."
+   }
+  ],
+  "code": {
+   "file": "curs-bancher.c",
+   "region": "solutie"
+  },
+  "result": "Stare sigură, de exemplu T1, T3, T4, T2, T0.",
+  "check": "La final Work trebuie să fie totalul resurselor: 10 5 7.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cereri",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Bancherul: acordăm cererile?",
+  "source": {
+   "source": "C8",
+   "page": 31
+  },
+  "statement": "Pornind de la starea de mai jos, cu Available = 3 3 2, răspunde la cererile venite **una după alta**:\n\n| | Allocation | Max |\n|---|---|---|\n| T0 | 0 1 0 | 7 5 3 |\n| T1 | 2 0 0 | 3 2 2 |\n| T2 | 3 0 2 | 9 0 2 |\n| T3 | 2 1 1 | 2 2 2 |\n| T4 | 0 0 2 | 4 3 3 |\n\n1. T1 cere (1, 0, 2).\n2. T4 cere (3, 3, 0).\n3. T0 cere (0, 2, 0).",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Trei teste, în ordine: Need, Available, siguranță.",
+   "O cerere acordată schimbă starea pentru următoarele.",
+   "La a treia cerere resursele există. Ajunge?"
+  ],
+  "approach": "Pentru fiecare cerere faci cele două comparații, apoi presupui alocarea și cauți o secvență sigură.",
+  "steps": [
+   {
+    "text": "T1: (1,0,2) încape în Need (1,2,2) și în Available (3,3,2).",
+    "why": "Primele două teste."
+   },
+   {
+    "text": "Starea presupusă: Available = 2 3 0, Allocation T1 = 3 0 2, Need T1 = 0 2 0. Secvența T1, T3, T4, T0, T2 este bună, deci se acordă.",
+    "why": "Work: 5 3 2, 7 4 3, 7 4 5, 7 5 5, 10 5 7."
+   },
+   {
+    "text": "T4: (3,3,0) încape în Need (4,3,1), dar nu în Available (2,3,0). Așteaptă.",
+    "why": "Resursele nu există: 3 > 2 la A."
+   },
+   {
+    "text": "T0: (0,2,0) încape în Need (7,4,3) și în Available (2,3,0).",
+    "why": "Resursele există, dar mai rămâne siguranța."
+   },
+   {
+    "text": "Starea presupusă: Available = 2 1 0. Need: 7 2 3, 0 2 0, 6 0 0, 0 1 1, 4 3 1. Niciun fir nu încape.",
+    "why": "T1 are nevoie de 2 din B, iar T3 de 1 din C."
+   },
+   {
+    "text": "Starea ar fi nesigură: T0 așteaptă și revenim la Available = 2 3 0.",
+    "why": "Bancherul refuză și cereri pentru care există resurse."
+   }
+  ],
+  "code": {
+   "file": "curs-bancher.c",
+   "region": "solutie"
+  },
+  "result": "T1: da. T4: nu, nu sunt destule resurse. T0: nu, starea ar fi nesigură.",
+  "check": "Motivele sunt diferite și la examen trebuie spuse. Pornind din starea inițială, fără cererea lui T1, cererea lui T0 s-ar fi acordat: ordinea contează.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-sigur",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Sigur, nesigur, deadlock",
+  "source": {
+   "source": "C8",
+   "page": 18
+  },
+  "statement": "Un singur tip de resursă, cu 10 instanțe:\n\n| | Allocation | Max |\n|---|---|---|\n| T0 | 3 | 9 |\n| T1 | 2 | 4 |\n| T2 | 2 | 7 |\n\n1. Este starea sigură?\n2. T0 cere încă o instanță. Se acordă?\n3. Presupunem că sistemul o acordă totuși. Este deadlock? Descrie o continuare în care toți termină.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Câte instanțe sunt libere?",
+   "Nesigur înseamnă că nu mai poți **garanta** terminarea."
+  ],
+  "approach": "Aplici algoritmul de siguranță înainte și după cerere.",
+  "steps": [
+   {
+    "text": "Libere: 10 - 7 = 3. Need: 6, 2, 5.",
+    "why": "Need = Max - Allocation."
+   },
+   {
+    "text": "T1 termină (libere 5), T2 termină (libere 7), T0 termină (libere 10). Stare sigură.",
+    "why": "Fiecare Need încape la rândul lui: 2 în 3, 5 în 5, 6 în 7."
+   },
+   {
+    "text": "După cerere: libere 2, Need 5, 2, 5. T1 termină, libere 4. Nici T0, nici T2 nu încap. Stare nesigură, cererea nu se acordă.",
+    "why": "Cu 4 libere nu putem garanta 5."
+   },
+   {
+    "text": "Dacă s-ar acorda, nu este încă deadlock. După ce termină T1, dacă T0 cere în realitate numai 4 și termină, dă înapoi 8, iar T2 are destule.",
+    "why": "Need este maximul posibil, nu cererea sigură. Deadlock ar fi dacă ambele fire ar cere 5."
+   }
+  ],
+  "code": {
+   "file": "curs-bancher.c",
+   "region": "solutie"
+  },
+  "result": "Sigură, cu T1, T2, T0. Cererea nu se acordă. Starea ar fi nesigură, dar nu neapărat deadlock.",
+  "check": "Relația de reținut: deadlock implică nesigur, dar nesigur nu implică deadlock.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-detectie",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Algoritmul de detecție",
+  "source": {
+   "source": "C8",
+   "page": 38
+  },
+  "statement": "A are 7 instanțe, B are 2, C are 6. Available = 0 0 0.\n\n| | Allocation | Request |\n|---|---|---|\n| T0 | 0 1 0 | 0 0 0 |\n| T1 | 2 0 0 | 2 0 2 |\n| T2 | 3 0 3 | 0 0 0 |\n| T3 | 2 1 1 | 1 0 0 |\n| T4 | 0 0 2 | 0 0 2 |\n\n1. Este sistemul în deadlock?\n2. T2 cere încă o instanță de tip C. Care este starea acum? Cine este blocat?",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Compari Request cu Work, nu Need.",
+   "Un fir fără cereri poate termina imediat."
+  ],
+  "approach": "Presupui, optimist, că un fir a cărui cerere încape termină și îi aduni resursele.",
+  "steps": [
+   {
+    "text": "Work = 0 0 0. T0 nu cere nimic: Work = 0 1 0.",
+    "why": "Toate firele țin ceva, deci toate pornesc cu Finish = false."
+   },
+   {
+    "text": "T2: Work = 3 1 3. T3: Work = 5 2 4. T1: Work = 7 2 4. T4: Work = 7 2 6.",
+    "why": "Fiecare cerere încape la rândul ei."
+   },
+   {
+    "text": "Toți au Finish = true: nu există deadlock.",
+    "why": "Work a ajuns la totalul 7 2 6."
+   },
+   {
+    "text": "Cu Request T2 = 0 0 1: T0 termină, Work = 0 1 0.",
+    "why": "Doar T0 nu cere nimic."
+   },
+   {
+    "text": "T1 vrea 2 din A, T2 vrea 1 din C, T3 vrea 1 din A, T4 vrea 2 din C. A și C sunt 0, deci algoritmul se oprește.",
+    "why": "Instanța de B eliberată nu ajută pe nimeni."
+   }
+  ],
+  "code": {
+   "file": "curs-detectie.c",
+   "region": "solutie"
+  },
+  "result": "1: nu există deadlock, de exemplu T0, T2, T3, T1, T4. 2: deadlock între T1, T2, T3 și T4.",
+  "check": "Programul alege mereu cel mai mic indice posibil, deci afișează altă ordine (T0, T2, T1, T3, T4); concluzia este aceeași.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-recuperare",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Recuperare: pe cine oprim?",
+  "source": {
+   "source": "C8",
+   "page": 41
+  },
+  "statement": "Continuăm exemplul de detecție: Available = 0 0 0, iar T1, T2, T3, T4 sunt în deadlock.\n\n| | Allocation | Request |\n|---|---|---|\n| T0 | 0 1 0 | 0 0 0 |\n| T1 | 2 0 0 | 2 0 2 |\n| T2 | 3 0 3 | 0 0 1 |\n| T3 | 2 1 1 | 1 0 0 |\n| T4 | 0 0 2 | 0 0 2 |\n\n1. Trebuie oprite toate cele patru fire? Verifică pentru fiecare dacă oprirea lui, singur, rezolvă deadlock-ul.\n2. După ce criterii alegi victima?\n3. Ce alternativă există la oprire și ce riscuri are?",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Oprirea unui fir îi eliberează linia din Allocation. Apoi rulezi din nou detecția.",
+   "Pornește mereu de la Work = 0 1 0, după T0."
+  ],
+  "approach": "Pentru fiecare candidat, aduni resursele lui la Work și reiei algoritmul de detecție.",
+  "steps": [
+   {
+    "text": "Oprim T1: Work = 2 1 0. T3 (1 0 0) termină: 4 2 1. T2 (0 0 1): 7 2 4. T4: 7 2 6.",
+    "why": "Restul firelor termină."
+   },
+   {
+    "text": "Oprim T2: Work = 3 1 3 și încap toți. Oprim T3: Work = 2 2 1, T2 termină (5 2 4), apoi T1 și T4.",
+    "why": "La fel, un singur fir ajunge."
+   },
+   {
+    "text": "Oprim T4: Work = 0 1 2. T2 termină (3 1 5), apoi T1 și T3.",
+    "why": "Deci oricare dintre cei patru este suficient."
+   },
+   {
+    "text": "Alegem după cost: prioritate, cât a lucrat și cât mai are, ce resurse a folosit și îi mai trebuie, câte opriri sunt necesare, interactiv sau batch.",
+    "why": "Matematic sunt echivalenți, dar munca pierdută diferă."
+   },
+   {
+    "text": "Alternativa: preluarea resurselor, cu rollback la o stare sigură.",
+    "why": "Același fir poate fi ales mereu, deci numărul de rollback-uri se adună la cost ca să evităm starvation."
+   }
+  ],
+  "code": {
+   "file": "curs-detectie.c",
+   "region": "solutie"
+  },
+  "result": "Ajunge oprirea unui singur fir, oricare dintre T1, T2, T3, T4.",
+  "check": "Programul afișează pentru fiecare victimă câte fire rămân blocate: de patru ori 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-ordineresurse",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Ordinea resurselor împotriva așteptării circulare",
+  "source": {
+   "source": "C8",
+   "page": 15
+  },
+  "statement": "Două mutexuri au numerele `first_mutex` = 1 și `second_mutex` = 5. Regula: resursele se iau în ordine crescătoare.\n\n1. De ce nu are voie `thread_two` să facă `lock(second_mutex)` și apoi `lock(first_mutex)`?\n2. Un program de transferuri între conturi face `lock(din)`, apoi `lock(in)`. Toate firele execută același cod. Poate apărea deadlock?\n3. Scrie un `transfer(din, in, suma)` sigur și un program în care multe fire transferă în toate sensurile.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Gândește-te la `transfer(A, B)` și `transfer(B, A)` simultan.",
+   "Ordinea trebuie să depindă de resursă, nu de rolul ei."
+  ],
+  "approach": "Dai fiecărui cont un număr și blochezi întâi numărul mai mic.",
+  "steps": [
+   {
+    "text": "`thread_two` ar ține 5 și ar cere 1, iar `thread_one` ține 1 și cere 5.",
+    "why": "Exact așteptarea circulară."
+   },
+   {
+    "text": "Da. Un fir ține A și cere B, altul ține B și cere A.",
+    "why": "Codul este același, dar ordinea reală depinde de argumente."
+   },
+   {
+    "text": "`mic = min(din, in)`, `mare = max(din, in)`; `lock(mic)`, `lock(mare)`.",
+    "why": "Un fir așteaptă mereu un număr mai mare decât cel pe care îl ține, deci un circuit este imposibil."
+   },
+   {
+    "text": "Ordinea la `unlock` nu contează.",
+    "why": "Eliberarea nu blochează pe nimeni."
+   }
+  ],
+  "code": {
+   "file": "curs-ordineresurse.c",
+   "region": "solutie"
+  },
+  "result": "Programul se termină mereu, iar suma conturilor rămâne 3000.",
+  "check": "Dacă `din == in`, funcția s-ar bloca singură: în programe reale tratează separat acest caz.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-conditii",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Cele patru condiții, stricate pe rând",
+  "source": {
+   "source": "C8",
+   "page": 14
+  },
+  "statement": "```c\n/* thread_one */                        /* thread_two */\npthread_mutex_lock(&first_mutex);       pthread_mutex_lock(&second_mutex);\npthread_mutex_lock(&second_mutex);      pthread_mutex_lock(&first_mutex);\n/* lucrează */                          /* lucrează */\n```\n\n1. Identifică în acest program cele patru condiții necesare pentru deadlock.\n2. Pentru fiecare, spune cum ai strica-o și ce preț plătești.\n3. Scrie varianta care strică „no preemption”: fiecare fir păstrează ordinea lui, dar cedează ce ține dacă nu poate lua și al doilea mutex.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Care condiții țin de mutex și care de felul în care este scris programul?",
+   "`pthread_mutex_trylock` întoarce `EBUSY` în loc să aștepte."
+  ],
+  "approach": "Verifici definițiile pe rând, apoi înlocuiești al doilea `lock` cu `trylock`.",
+  "steps": [
+   {
+    "text": "Mutual exclusion: un mutex are un singur proprietar. O strici doar dacă datele sunt numai citite, de exemplu cu un read-write lock.",
+    "why": "Pentru date modificate, exclusivitatea este necesară."
+   },
+   {
+    "text": "Hold and wait: fiecare ține un mutex și îl așteaptă pe celălalt. O strici luându-le pe amândouă deodată, sub un al treilea mutex.",
+    "why": "Preț: resurse blocate mai mult decât trebuie."
+   },
+   {
+    "text": "No preemption: nimeni nu poate lua mutexul altuia. O strici cedând ce ții când a doua cerere eșuează.",
+    "why": "Preț: muncă reluată. În teorie firele pot ceda la nesfârșit, simultan."
+   },
+   {
+    "text": "Circular wait: T1 după T2, T2 după T1. O strici cu aceeași ordine în ambele fire.",
+    "why": "Preț: ordinea trebuie respectată în tot programul. Este soluția obișnuită."
+   },
+   {
+    "text": "Program: `lock(a)`, `trylock(b)`; la `EBUSY`, `unlock(a)`, `sched_yield()` și de la capăt.",
+    "why": "Firul nu așteaptă niciodată cât timp ține ceva."
+   }
+  ],
+  "code": {
+   "file": "curs-cedare.c",
+   "region": "solutie"
+  },
+  "result": "Ambele fire termină toate repetările, deși iau mutexurile în ordine inversă.",
+  "check": "Contorul protejat de cele două mutexuri este exact 2 × repetări.",
+  "status": "verificat"
+ }
+]

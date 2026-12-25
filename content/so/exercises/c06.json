@@ -1,0 +1,872 @@
+[
+ {
+  "id": "so-l5-raise",
+  "group": "l5",
+  "chapter": "06",
+  "title": "kill echivalent cu raise",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Cum apelezi `kill(2)` ca efectul să fie același cu al lui `raise(3)`? Scrie un program care înregistrează un handler pentru `SIGUSR1`, își trimite semnalul în ambele feluri și afișează după fiecare apel de câte ori a rulat handler-ul.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "`raise` trimite semnalul procesului curent.",
+   "Ce funcție îți spune pid-ul propriu?"
+  ],
+  "approach": "Trimiți semnalul către propriul pid.",
+  "steps": [
+   {
+    "text": "Înregistrează un handler care crește o variabilă `volatile sig_atomic_t`.",
+    "why": "Este tipul garantat pentru comunicarea cu un handler."
+   },
+   {
+    "text": "Apelează `raise(SIGUSR1)` și afișează contorul.",
+    "why": "`raise` se întoarce după ce handler-ul s-a terminat."
+   },
+   {
+    "text": "Apelează `kill(getpid(), SIGUSR1)` și afișează din nou.",
+    "why": "`getpid()` este pid-ul procesului curent, deci destinatarul este același."
+   }
+  ],
+  "code": {
+   "file": "l5-raise.c",
+   "region": "solutie"
+  },
+  "result": "`kill(getpid(), sig)`. Programul afișează 1, apoi 2.",
+  "check": "Handler-ul rulează exact o dată pentru fiecare apel. Diferență de reținut: cu mai multe thread-uri, `raise` trimite thread-ului apelant, iar `kill(getpid(), sig)` procesului, deci semnalul poate fi tratat de alt thread.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l5-bucla",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Proces cu buclă infinită și kill(1)",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Scrie un proces care își afișează pid-ul și intră într-o buclă infinită. Trimite-i diverse semnale din alt terminal, cu `kill(1)`, și notează efectul fiecăruia.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "`kill -l` afișează lista semnalelor.",
+   "O buclă goală ocupă procesorul. Ce apel așteaptă un semnal?",
+   "După `SIGSTOP`, uită-te la starea procesului cu `ps -o pid,stat -p <pid>`."
+  ],
+  "approach": "Bucla apelează `pause()`, iar din alt terminal trimiți semnalele pe rând.",
+  "steps": [
+   {
+    "text": "Afișează `getpid()` și apelează `fflush(stdout)`.",
+    "why": "Pid-ul îți trebuie pentru `kill`; fără `fflush`, textul poate rămâne în buffer dacă ieșirea e redirectată."
+   },
+   {
+    "text": "Scrie `while (1) pause();`.",
+    "why": "Procesul doarme până la un semnal, deci nu consumă procesor."
+   },
+   {
+    "text": "Încearcă pe rând: `kill -USR1 <pid>`, `kill <pid>` (adică TERM), `kill -INT <pid>`, `kill -KILL <pid>`, repornind programul de fiecare dată.",
+    "why": "Acțiunea implicită a acestora este terminarea."
+   },
+   {
+    "text": "Încearcă `kill -STOP <pid>`, apoi `kill -CONT <pid>`.",
+    "why": "STOP suspendă procesul, CONT îl reia."
+   },
+   {
+    "text": "Încearcă `kill -CHLD <pid>`.",
+    "why": "Acțiunea implicită a lui SIGCHLD este ignorarea."
+   }
+  ],
+  "code": {
+   "file": "l5-bucla.c",
+   "region": "solutie"
+  },
+  "result": "INT, TERM, KILL, HUP, USR1, QUIT și SEGV termină procesul. STOP îl suspendă (starea `T`), CONT îl reia. CHLD nu are efect.",
+  "check": "După un semnal care termină procesul, codul de ieșire văzut de shell este 128 + numărul semnalului, de exemplu 143 pentru TERM (15).",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l5-sigint",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Handler pentru SIGINT care nu oprește programul",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Modifică programul cu buclă infinită: înregistrează o rutină pentru `SIGINT` care afișează un mesaj, dar nu întrerupe execuția. Ce observi când apeși Ctrl-C? Cum poți opri programul? Găsește mai multe soluții.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Folosește `sigaction`, nu `signal`.",
+   "`printf` nu este sigur într-un handler. Ce apel de sistem scrie direct?",
+   "Ce alte taste trimit semnale? Ce semnal nu poate fi tratat?"
+  ],
+  "approach": "Handler-ul scrie cu `write` și se întoarce, iar bucla continuă.",
+  "steps": [
+   {
+    "text": "Completează `struct sigaction` cu handler-ul și masca goală, apoi apelează `sigaction(SIGINT, &sa, NULL)`.",
+    "why": "Înlocuiește acțiunea implicită, terminarea."
+   },
+   {
+    "text": "În handler folosește `write` și refă `errno`.",
+    "why": "`write` este async-signal-safe; `printf` nu este."
+   },
+   {
+    "text": "Păstrează `while (1) pause();`.",
+    "why": "După handler `pause` se întoarce cu eroarea EINTR, iar bucla îl reia."
+   },
+   {
+    "text": "Oprește programul: Ctrl-\\\\ (SIGQUIT); `kill <pid>` (SIGTERM); `kill -KILL <pid>`; Ctrl-Z, apoi `kill -KILL %1`; închiderea terminalului (SIGHUP).",
+    "why": "Doar acțiunea lui SIGINT a fost schimbată. SIGKILL funcționează mereu, fiindcă nu poate fi tratat."
+   }
+  ],
+  "code": {
+   "file": "l5-sigint.c",
+   "region": "solutie"
+  },
+  "result": "La fiecare Ctrl-C apare mesajul, iar programul continuă. Îl opresc SIGQUIT, SIGTERM, SIGHUP și SIGKILL.",
+  "check": "Apasă Ctrl-C de mai multe ori: programul trebuie să răspundă de fiecare dată. Atenție: un proces oprit cu Ctrl-Z primește SIGTERM abia după ce este reluat; SIGKILL are efect imediat.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l5-sigchld",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Handler SIGCHLD care eliberează toți copiii",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Un părinte creează mai mulți copii (implicit 30, sau numărul din argument), care lucrează un timp (`sleep`) și se termină. Înregistrează un handler pentru `SIGCHLD` care eliberează resursele lor cu `waitpid`. Cum rezolvi cazul în care mai mulți copii se termină simultan?",
+  "concepts": [
+   "06",
+   "03"
+  ],
+  "hints": [
+   "Un singur SIGCHLD poate însemna mai mulți copii terminați.",
+   "Ce opțiune face ca `waitpid` să nu blocheze?",
+   "Cum aștepți în `main` fără să pierzi un semnal venit chiar înainte de așteptare?"
+  ],
+  "approach": "Handler-ul apelează `waitpid(-1, &st, WNOHANG)` în buclă cât timp rezultatul este pozitiv.",
+  "steps": [
+   {
+    "text": "Înregistrează handler-ul înainte de `fork`.",
+    "why": "Altfel un copil rapid s-ar putea termina înainte să existe handler-ul."
+   },
+   {
+    "text": "În handler: `while ((p = waitpid(-1, &st, WNOHANG)) > 0)`, cu `errno` salvat și refăcut.",
+    "why": "Bucla ia toți copiii terminați; WNOHANG împiedică blocarea când ceilalți încă lucrează."
+   },
+   {
+    "text": "Reține pid-ul și starea într-un vector și afișează-le din `main`.",
+    "why": "`printf` nu este sigur în handler."
+   },
+   {
+    "text": "Blochează SIGCHLD cu `sigprocmask` și așteaptă cu `sigsuspend` până când toți s-au terminat.",
+    "why": "`sigsuspend` deblochează și adoarme într-un singur pas, deci semnalul nu poate veni exact între test și așteptare."
+   }
+  ],
+  "code": {
+   "file": "l5-sigchld.c",
+   "region": "solutie"
+  },
+  "result": "Toți copiii sunt eliberați, cu codurile lor de ieșire, deși handler-ul poate rula de mai puține ori decât numărul lor. Niciun zombie.",
+  "check": "La final `waitpid(-1, NULL, WNOHANG)` întoarce -1 cu `errno == ECHILD`: nu mai există copii. Cât rulează programul, `ps` nu trebuie să arate procese `<defunct>` care persistă.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l5-pierdute",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Ce se întâmplă când 30 de copii se termină simultan",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Ce se poate întâmpla dacă mai mulți copii se termină simultan, iar handler-ul de `SIGCHLD` apelează `waitpid` o singură dată? Demonstrează cu 30 de copii, comparând cu varianta în buclă. Fă experimentul să dea același rezultat la fiecare rulare.",
+  "concepts": [
+   "06",
+   "03"
+  ],
+  "hints": [
+   "Câte instanțe ale aceluiași semnal pot fi în așteptare?",
+   "Blochează SIGCHLD până când toți copiii s-au terminat.",
+   "`waitid` cu `WNOWAIT` așteaptă un copil fără să îl elibereze."
+  ],
+  "approach": "Ții semnalul blocat cât se termină toți, apoi îl deblochezi și numeri copiii eliberați.",
+  "steps": [
+   {
+    "text": "Blochează SIGCHLD și creează copiii, care se termină imediat.",
+    "why": "Semnalele se adună, dar se păstrează o singură instanță."
+   },
+   {
+    "text": "Apelează `waitid(P_PID, pid, &info, WEXITED | WNOWAIT)` pentru fiecare.",
+    "why": "Ești sigur că toți s-au terminat, dar ei rămân zombie."
+   },
+   {
+    "text": "Deblochează semnalul.",
+    "why": "Handler-ul rulează o singură dată."
+   },
+   {
+    "text": "Numără copiii rămași cu `wait` în buclă.",
+    "why": "Fiecare este un zombie pe care handler-ul l-a ratat."
+   }
+  ],
+  "code": {
+   "file": "l5-pierdute.c",
+   "region": "solutie"
+  },
+  "result": "Cu un singur `waitpid`: 1 eliberat, 29 rămași zombie. Cu bucla `WNOHANG`: 30 eliberați, 0 rămași. În ambele cazuri handler-ul rulează o dată.",
+  "check": "Eliberați + rămași = numărul de copii. Fără blocarea semnalului, numerele variază de la o rulare la alta.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l5-waitpid",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Diferența dintre wait și waitpid",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Care este diferența dintre `wait(2)` și `waitpid(2)`? Arată fiecare diferență într-un program cu doi copii, unul rapid și unul lent.",
+  "concepts": [
+   "06",
+   "03"
+  ],
+  "hints": [
+   "Uită-te la primul și la al treilea parametru al lui `waitpid`.",
+   "Ce înseamnă rezultatul 0?"
+  ],
+  "approach": "Ții copilul lent blocat într-un pipe și apelezi pe rând variantele.",
+  "steps": [
+   {
+    "text": "`waitpid(lent, &st, WNOHANG)` cât timp copilul lent rulează.",
+    "why": "Întoarce 0 imediat: copilul există, dar nu s-a terminat."
+   },
+   {
+    "text": "`wait(&st)`.",
+    "why": "Blochează până se termină oricare copil; aici, cel rapid."
+   },
+   {
+    "text": "Închide pipe-ul, apoi `waitpid(lent, &st, 0)`.",
+    "why": "Așteaptă exact copilul cerut."
+   },
+   {
+    "text": "Încă un `waitpid(-1, &st, WNOHANG)`.",
+    "why": "Întoarce -1: nu mai există copii."
+   }
+  ],
+  "code": {
+   "file": "l5-waitpid.c",
+   "region": "solutie"
+  },
+  "result": "`wait(&st)` este `waitpid(-1, &st, 0)`: orice copil, cu blocare. `waitpid` poate alege copilul și, prin opțiuni, poate să nu blocheze (`WNOHANG`) sau să raporteze și copiii opriți (`WUNTRACED`).",
+  "check": "Cele trei rezultate posibile cu `WNOHANG`: pid > 0 (eliberat), 0 (încă rulează), -1 (eroare sau niciun copil).",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l5-mostenire",
+  "group": "l5",
+  "chapter": "06",
+  "title": "Ce păstrează fork și exec din acțiunile semnalelor",
+  "extra": true,
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Laboratorul spune că un copil moștenește acțiunile, iar `execve` le resetează pe toate la valorile implicite. Verifică: ignoră `SIGUSR1`, pune un handler pe `SIGUSR2`, fă `fork`, apoi `exec`, și afișează acțiunile după fiecare pas.",
+  "concepts": [
+   "06",
+   "03"
+  ],
+  "hints": [
+   "`sigaction(sig, NULL, &sa)` doar citește acțiunea curentă.",
+   "De ce nu ar putea supraviețui un handler după `exec`?"
+  ],
+  "approach": "Programul se execută pe sine cu un argument special și își raportează acțiunile.",
+  "steps": [
+   {
+    "text": "Setează cele două acțiuni și afișează-le în părinte.",
+    "why": "Punctul de pornire: ignorat și handler."
+   },
+   {
+    "text": "Afișează-le în copil, după `fork`.",
+    "why": "Copilul are aceeași memorie și aceleași acțiuni."
+   },
+   {
+    "text": "Apelează `execl(\"/proc/self/exe\", ...)` și afișează din nou.",
+    "why": "Codul handler-ului nu mai există în noul program, deci acțiunea revine la cea implicită. Ignorarea nu depinde de cod și se păstrează."
+   }
+  ],
+  "code": {
+   "file": "l5-mostenire.c",
+   "region": "solutie"
+  },
+  "result": "După fork: ignorat, handler. După exec: SIGUSR1 **ignorat**, SIGUSR2 implicită. Afirmația din laborator este corectă doar pentru semnalele cu handler.",
+  "check": "Alt test: `nohup` se bazează pe aceeași regulă, cu SIGHUP.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l9-strrev",
+  "group": "l9",
+  "chapter": "06",
+  "title": "strrev într-un thread",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Scrie un program care primește un șir ca argument și îl copiază în ordine inversă într-un șir separat. Inversarea are loc într-un thread, iar rezultatul se obține prin `pthread_join`.\n\n```text\n./strrev hello\nolleh\n```",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Funcția thread-ului primește `void *` și întoarce `void *`.",
+   "Unde aloci șirul nou ca să existe și după terminarea thread-ului?"
+  ],
+  "approach": "Thread-ul alocă rezultatul cu `malloc` și întoarce pointerul; `main` îl primește, îl afișează și îl eliberează.",
+  "steps": [
+   {
+    "text": "`pthread_create(&thr, NULL, inverseaza, argv[1])`.",
+    "why": "Argumentul funcției este chiar șirul; `argv` există cât trăiește procesul."
+   },
+   {
+    "text": "În thread: `malloc(n + 1)`, copiază `r[i] = s[n - 1 - i]`, pune `\\0`.",
+    "why": "Un vector local ar dispărea odată cu stiva thread-ului."
+   },
+   {
+    "text": "`pthread_join(thr, &rezultat)`.",
+    "why": "Al doilea argument primește valoarea întoarsă de funcție."
+   },
+   {
+    "text": "Afișează și apelează `free`.",
+    "why": "Memoria trece în grija lui `main`."
+   }
+  ],
+  "code": {
+   "file": "l9-strrev.c",
+   "region": "solutie"
+  },
+  "result": "Pentru `hello` se afișează `olleh`.",
+  "check": "Încearcă șirul vid, un caracter și un șir cu spații, între ghilimele. Fără argument, programul trebuie să dea o eroare și un cod nenul.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l9-matrice",
+  "group": "l9",
+  "chapter": "06",
+  "title": "Produsul a două matrice, un thread pe element",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Calculează $C = A \\cdot B$, cu $A$ de dimensiune $m \\times p$ și $B$ de $p \\times n$. Fiecare element $c_{ij} = \\sum_{k=1}^{p} a_{ik} b_{kj}$ este calculat de un thread distinct.\n\nIntrare: `m p`, elementele lui $A$, apoi `p n`, elementele lui $B$ (dimensiuni cel mult 30). Exemplu:\n\n```text\n2 3\n1 2 3\n4 5 6\n3 2\n7 8\n9 10\n11 12\n```",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Câte thread-uri creezi?",
+   "Fiecare thread are nevoie de i și j. Ce se întâmplă dacă le dai tuturor aceeași structură?",
+   "Este nevoie de sincronizare?"
+  ],
+  "approach": "Creezi $m \\cdot n$ thread-uri, fiecare cu propria structură `{i, j}`, apoi le aștepți pe toate.",
+  "steps": [
+   {
+    "text": "Pune matricele în variabile globale.",
+    "why": "Toate thread-urile văd aceeași memorie."
+   },
+   {
+    "text": "Verifică dacă numărul de coloane al lui $A$ este egal cu numărul de linii al lui $B$.",
+    "why": "Altfel produsul nu există."
+   },
+   {
+    "text": "Dă fiecărui thread adresa altui element din vectorul `poz`.",
+    "why": "Cu `&poz` comun, valorile s-ar schimba înainte să le citească thread-ul."
+   },
+   {
+    "text": "Thread-ul adună într-o variabilă locală, apoi scrie `C[i][j]`.",
+    "why": "Fiecare scrie în altă celulă, iar A și B sunt doar citite, deci nu există race condition."
+   },
+   {
+    "text": "`pthread_join` pe toate, abia apoi afișezi.",
+    "why": "Fără join ai putea afișa elemente necalculate."
+   }
+  ],
+  "code": {
+   "file": "l9-matrice.c",
+   "region": "solutie"
+  },
+  "result": "Pentru exemplu: `58 64` și `139 154`. Se creează 4 thread-uri.",
+  "check": "De mână: $c_{11} = 1 \\cdot 7 + 2 \\cdot 9 + 3 \\cdot 11 = 58$. Înmulțirea cu matricea unitate trebuie să dea $A$. În practică, un thread pe element este mult prea mult: numărul potrivit este apropiat de cel al nucleelor.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l9-contor",
+  "group": "l9",
+  "chapter": "06",
+  "title": "Contorul fără sincronizare",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Definește o variabilă globală `a`, inițializată cu 0. Două thread-uri o incrementează fiecare de un milion de ori. Așteaptă-le și afișează `a`. De ce rezultatul nu este mereu 2000000? Care este cea mai mică valoare posibilă teoretic?",
+  "concepts": [
+   "06",
+   "09"
+  ],
+  "hints": [
+   "Rulează de mai multe ori.",
+   "Din ce pași este făcută instrucțiunea `a = a + 1`?",
+   "Pentru minim, gândește-te la un thread care citește la început și scrie foarte târziu."
+  ],
+  "approach": "Scrii programul, apoi analizezi intercalările pașilor load și store.",
+  "steps": [
+   {
+    "text": "Creează două thread-uri cu aceeași funcție și așteaptă-le.",
+    "why": "Rulează concurent pe aceeași variabilă."
+   },
+   {
+    "text": "Declară `a` ca `volatile`.",
+    "why": "Fără el, compilatorul poate înlocui bucla cu o singură adunare și problema devine greu de văzut. `volatile` nu repară nimic."
+   },
+   {
+    "text": "Pierderea: T1 citește 5, T2 citește 5, T1 scrie 6, T2 scrie 6.",
+    "why": "Două incrementări, o singură creștere."
+   },
+   {
+    "text": "Minimul: T1 citește 0. T2 face toate incrementările, mai puțin ultima. T1 scrie 1. T2 citește 1 pentru ultima lui incrementare. T1 își termină toți pașii. T2 scrie 2.",
+    "why": "Scrierea întârziată a lui T1 șterge munca lui T2, iar cea a lui T2 o șterge pe a lui T1."
+   }
+  ],
+  "code": {
+   "file": "l9-contor.c",
+   "region": "solutie"
+  },
+  "result": "De obicei o valoare sub 2000000, diferită la fiecare rulare. Teoretic, orice valoare de la 2 la 2000000.",
+  "check": "Explorarea tuturor intercalărilor cu `interleave`, pentru k = 2, 3, 4, 5 incrementări pe thread, dă exact valorile de la 2 la 2k; pentru k = 1 dă 1 sau 2. Reparația este în [contorul cu mutex](#/so/exercitii/so-l10-contormutex).",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-suma",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Suma 1..n într-un thread Pthreads",
+  "source": {
+   "source": "C4",
+   "page": 23
+  },
+  "statement": "Scrie programul din curs: un thread calculează $1 + 2 + \\dots + n$ într-o variabilă globală, iar `main` o afișează. Adaugă tratarea erorilor. Ce s-ar putea afișa fără `pthread_join`?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ordinea apelurilor: atribute, create, join.",
+   "Când este sigur să citești `sum`?"
+  ],
+  "approach": "Urmezi scheletul din curs și verifici valoarea întoarsă de fiecare apel.",
+  "steps": [
+   {
+    "text": "`pthread_attr_init(&attr)`, apoi `pthread_create(&tid, &attr, runner, argv[1])`.",
+    "why": "Thread-ul pornește din `runner`, cu argumentul dat."
+   },
+   {
+    "text": "În `runner`: `atoi`, bucla, `pthread_exit(0)`.",
+    "why": "Thread-ul poate termina și cu `return NULL`."
+   },
+   {
+    "text": "`pthread_join(tid, NULL)` înainte de afișare.",
+    "why": "Fără el `main` poate citi o sumă parțială sau 0 și poate termina procesul înaintea thread-ului."
+   }
+  ],
+  "code": {
+   "file": "curs-suma.c",
+   "region": "solutie"
+  },
+  "result": "Pentru 10: `sum = 55`.",
+  "check": "Compară cu $n(n+1)/2$.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-zecefire",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Zece thread-uri și paralelism de date",
+  "source": {
+   "source": "C4",
+   "page": 25
+  },
+  "statement": "Împarte suma $1 + \\dots + n$ între 10 thread-uri. Fiecare adună un interval, iar `main` le așteaptă și combină rezultatele. Ce fel de paralelism este? Ce greșeală apare dacă dai tuturor thread-urilor `&i`? Dar dacă pui `pthread_join` în bucla de creare?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Fiecare thread are nevoie de capetele lui și de un loc pentru rezultat.",
+   "Două bucle: una creează, alta așteaptă."
+  ],
+  "approach": "Un vector de structuri, câte una pentru fiecare thread.",
+  "steps": [
+   {
+    "text": "Thread-ul t primește intervalul de la $\\lfloor nt/10 \\rfloor + 1$ la $\\lfloor n(t+1)/10 \\rfloor$.",
+    "why": "Intervalele acoperă tot și nu se suprapun, chiar dacă n nu e multiplu de 10."
+   },
+   {
+    "text": "Dă-i `&b[i]`, nu `&i`.",
+    "why": "`i` se schimbă în timp ce thread-urile pornesc, deci mai multe ar putea citi aceeași valoare."
+   },
+   {
+    "text": "Așteaptă-le în a doua buclă și adună sumele parțiale în `main`.",
+    "why": "Doar `main` scrie în total, deci nu există race condition. Cu join în prima buclă, thread-urile ar rula pe rând."
+   }
+  ],
+  "code": {
+   "file": "curs-zecefire.c",
+   "region": "solutie"
+  },
+  "result": "Paralelism de date: aceeași operație pe bucăți diferite. Pentru n = 100, primul thread are 1..10 (55), ultimul 91..100 (955), iar totalul este 5050.",
+  "check": "Totalul trebuie să fie $n(n+1)/2$ pentru orice n.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-amdahl",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Legea lui Amdahl",
+  "source": {
+   "source": "C4",
+   "page": 12
+  },
+  "statement": "a) Un program este 75% paralel. Ce speedup maxim are pe 2 nuclee, pe 4, pe oricâte?\nb) Pentru 16 nuclee, calculează speedup-ul la $S$ = 0,05, 0,10 și 0,50.\nc) Ține legea cont de sistemele multicore actuale?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Atenție: $S$ este partea serială.",
+   "La limită, termenul $(1-S)/N$ dispare."
+  ],
+  "approach": "Aplici $1/(S + (1-S)/N)$.",
+  "steps": [
+   {
+    "text": "$S = 0{,}25$. $N = 2$: $1/(0{,}25 + 0{,}375) = 1{,}6$.",
+    "why": "75% paralel înseamnă 25% serial."
+   },
+   {
+    "text": "$N = 4$: $1/(0{,}25 + 0{,}1875) \\approx 2{,}286$. Limita: $1/0{,}25 = 4$.",
+    "why": "Dublarea nucleelor nu dublează viteza."
+   },
+   {
+    "text": "$N = 16$: 9,143; 6,4; 1,882.",
+    "why": "Cu jumătate din program serial, 16 nuclee nu ajung nici la dublu."
+   },
+   {
+    "text": "c) Nu direct.",
+    "why": "Presupune nuclee identice și volum fix de lucru; ignoră sincronizarea, memoria cache comună și variația frecvenței."
+   }
+  ],
+  "code": {
+   "file": "curs-amdahl.c",
+   "region": "solutie"
+  },
+  "result": "a) 1,6; 2,286; 4. b) 9,143; 6,4; 1,882. c) Nu direct; dă o margine superioară.",
+  "check": "Valorile de la b) se văd pe graficul din curs, la 16 nuclee. Speedup-ul trebuie să fie mereu cel mult $\\min(N, 1/S)$.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-forkjoin",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Fork-join: suma unui vector",
+  "source": {
+   "source": "C4",
+   "page": 41
+  },
+  "statement": "Algoritmul din curs adună direct când `end - begin < THRESHOLD`, altfel împarte la mijloc și face fork pe ambele jumătăți. Pentru 4000 de elemente și prag 1000, câte sarcini apar și câte adună direct? Implementează algoritmul în C, cu un thread pentru fiecare fork.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Desenează arborele sarcinilor.",
+   "`begin` și `end` sunt inclusive: 1000 de elemente înseamnă `end - begin = 999`."
+  ],
+  "approach": "Recursivitate în care fiecare apel împărțit creează două thread-uri și le așteaptă.",
+  "steps": [
+   {
+    "text": "0..3999: diferența 3999 nu e sub 1000, deci împarte în 0..1999 și 2000..3999.",
+    "why": "Problema este încă mare."
+   },
+   {
+    "text": "Fiecare jumătate se împarte în două bucăți de 1000.",
+    "why": "1999 nu este sub 1000."
+   },
+   {
+    "text": "Bucățile de 1000 au diferența 999, deci adună direct.",
+    "why": "999 < 1000."
+   },
+   {
+    "text": "În C: `pthread_create` în loc de `fork()`, `pthread_join` în loc de `join()`.",
+    "why": "Structurile copiilor pot sta pe stiva părintelui, fiindcă acesta îi așteaptă înainte să se întoarcă."
+   }
+  ],
+  "code": {
+   "file": "curs-forkjoin.c",
+   "region": "solutie"
+  },
+  "result": "7 sarcini: 1 + 2 + 4. Dintre ele 4 adună direct. Pentru valorile 1..4000 suma este 8002000.",
+  "check": "Numărul de frunze este numărul de împărțiri plus 1: 4 = 3 + 1. În Java, un pool refolosește thread-urile, deci sunt mai puține thread-uri decât sarcini.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-unulaunu",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Modelul one-to-one pe Linux",
+  "source": {
+   "source": "C4",
+   "page": 18
+  },
+  "statement": "Un proces are 4 thread-uri utilizator, iar unul face o citire care se blochează. Ce fac celelalte în many-to-one? Dar în one-to-one? Scrie un program care arată că pe Linux fiecare thread are propriul id în kernel.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Câte thread-uri kernel există în fiecare model?",
+   "Compară `getpid()` cu `gettid()`."
+  ],
+  "approach": "Fiecare thread își reține pid-ul și tid-ul, iar `main` le afișează.",
+  "steps": [
+   {
+    "text": "Many-to-one: se blochează toate.",
+    "why": "Unicul thread kernel așteaptă citirea."
+   },
+   {
+    "text": "One-to-one: celelalte trei continuă.",
+    "why": "Kernelul planifică separat thread-urile lor."
+   },
+   {
+    "text": "În program, compară valorile.",
+    "why": "`gettid()` este id-ul dat de kernel unui thread; `getpid()` este comun procesului."
+   }
+  ],
+  "code": {
+   "file": "curs-unulaunu.c",
+   "region": "solutie"
+  },
+  "result": "Pid-ul este același peste tot. Tid-urile sunt diferite, iar cel al lui `main` este egal cu pid-ul.",
+  "check": "Cu un thread blocat poți vedea lista și cu `ps -T -p <pid>`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-lwp",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Câte LWP-uri sunt necesare?",
+  "source": {
+   "source": "C4",
+   "page": 57
+  },
+  "statement": "În modelul many-to-many, o aplicație are 5 thread-uri utilizator care fac simultan câte o citire blocantă din fișier. Câte LWP-uri îi trebuie ca toate citirile să fie în curs? Ce se întâmplă dacă are doar 4? Cum ajută un upcall? Dar dacă aplicația doar calculează, pe un singur procesor?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Un LWP este atașat unui thread kernel.",
+   "Ce se întâmplă cu LWP-ul cât timp thread-ul lui kernel e blocat?"
+  ],
+  "approach": "Numeri câte thread-uri kernel pot fi blocate în același timp.",
+  "steps": [
+   {
+    "text": "5 citiri simultane cer 5 LWP-uri.",
+    "why": "Fiecare citire ține ocupat un thread kernel până se termină."
+   },
+   {
+    "text": "Cu 4 LWP-uri, a cincea citire așteaptă până se întoarce una dintre celelalte.",
+    "why": "Nu mai există un procesor virtual pe care să ruleze."
+   },
+   {
+    "text": "La blocare, kernelul anunță biblioteca printr-un upcall și îi oferă un LWP nou; la deblocare face alt upcall.",
+    "why": "Astfel numărul se ajustează după nevoie."
+   },
+   {
+    "text": "Pentru calcul pe un singur procesor ajunge un LWP.",
+    "why": "Oricum rulează un singur thread la un moment dat."
+   }
+  ],
+  "result": "5 LWP-uri; cu 4, o citire așteaptă. Pentru calcul pe un procesor, unul.",
+  "check": "Regula: câte un LWP pentru fiecare apel blocant simultan.",
+  "status": "neverificat",
+  "reason": "Linux folosește one-to-one și nu are scheduler activations, deci mecanismul nu poate fi rulat aici. Răspunsul este un raționament."
+ },
+ {
+  "id": "so-curs-forkfire",
+  "group": "curs",
+  "chapter": "06",
+  "title": "fork într-un proces cu mai multe thread-uri",
+  "source": {
+   "source": "C4",
+   "page": 50
+  },
+  "statement": "Copiază `fork()` doar thread-ul care l-a apelat sau pe toate? Verifică pe Linux: pornește k thread-uri, apelează `fork` din `main` și compară numărul de thread-uri din părinte cu cel din copil.",
+  "concepts": [
+   "06",
+   "03"
+  ],
+  "hints": [
+   "Linia `Threads:` din `/proc/self/status` dă numărul de thread-uri.",
+   "După `fork`, copilul are voie doar cu funcții async-signal-safe."
+  ],
+  "approach": "Copilul își numără thread-urile și trimite rezultatul prin codul de ieșire.",
+  "steps": [
+   {
+    "text": "Pornește k thread-uri care așteaptă.",
+    "why": "Părintele are astfel k + 1 thread-uri."
+   },
+   {
+    "text": "Apelează `fork`; copilul citește `/proc/self/status` cu `open` și `read` și apelează `_exit(numar)`.",
+    "why": "Evită `printf` și `malloc`: alt thread putea ține lacătul lor în momentul copierii."
+   },
+   {
+    "text": "Părintele citește codul cu `waitpid`, apoi oprește thread-urile.",
+    "why": "Se eliberează și copilul, și thread-urile."
+   }
+  ],
+  "code": {
+   "file": "curs-forkfire.c",
+   "region": "solutie"
+  },
+  "result": "Pentru k = 5: 6 în părinte, 1 în copil. `fork` copiază doar thread-ul apelant.",
+  "check": "Unele sisteme UNIX au și o a doua versiune, care copiază toate thread-urile. Dacă imediat după `fork` urmează `exec`, copierea tuturor ar fi inutilă.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-semnalfire",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Cui ajunge semnalul într-un proces cu mai multe thread-uri?",
+  "source": {
+   "source": "C4",
+   "page": 52
+  },
+  "statement": "Unde trebuie livrat un semnal când procesul are mai multe thread-uri? Enumeră variantele, apoi arată în C două dintre ele: un semnal trimis unui anumit thread și un thread dedicat care primește semnalele procesului.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Există un `kill` pentru thread-uri.",
+   "Un semnal blocat de toți poate fi luat cu `sigwait`.",
+   "Masca se moștenește la `pthread_create`."
+  ],
+  "approach": "`pthread_kill` pentru primul caz; semnal blocat peste tot plus `sigwait` pentru al doilea.",
+  "steps": [
+   {
+    "text": "Variantele: thread-ul la care se referă; toate; unele; unul desemnat.",
+    "why": "Alegerea depinde de semnal. Unul sincron, ca SIGSEGV, aparține thread-ului care l-a provocat."
+   },
+   {
+    "text": "Trimite `pthread_kill(t[1], SIGUSR1)`; handler-ul notează în ce thread rulează.",
+    "why": "Acțiunea este comună procesului, dar handler-ul rulează doar în thread-ul ales."
+   },
+   {
+    "text": "Blochează SIGUSR2 cu `pthread_sigmask` înainte de a crea thread-urile.",
+    "why": "Toate moștenesc masca, deci niciunul nu este întrerupt."
+   },
+   {
+    "text": "Un thread apelează `sigwait`, iar `main` trimite `kill(getpid(), SIGUSR2)`.",
+    "why": "Semnalul este luat de thread-ul dedicat, care poate folosi orice funcție, fiindcă nu este într-un handler."
+   }
+  ],
+  "code": {
+   "file": "curs-semnalfire.c",
+   "region": "solutie"
+  },
+  "result": "Doar thread-ul 1 primește SIGUSR1; thread-ul dedicat primește SIGUSR2.",
+  "check": "Un semnal trimis procesului este tratat o singură dată, nu de fiecare thread.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-anulare",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Anularea unui thread",
+  "source": {
+   "source": "C4",
+   "page": 54
+  },
+  "statement": "Arată comportamentul lui `pthread_cancel` în două cazuri: a) anulare amânată, cu `pthread_testcancel` și cleanup handler; b) thread care are anularea dezactivată când sosește cererea. Ce valoare dă `pthread_join`?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Tipul implicit este deferred.",
+   "`pthread_cleanup_push` și `pthread_cleanup_pop` se scriu în pereche."
+  ],
+  "approach": "Două thread-uri, anulate pe rând, care anunță ce se execută.",
+  "steps": [
+   {
+    "text": "a) Bucla apelează `pthread_testcancel()`.",
+    "why": "Este punctul în care cererea are efect."
+   },
+   {
+    "text": "La anulare rulează funcția înregistrată cu `pthread_cleanup_push`.",
+    "why": "Aici se eliberează memoria sau lacătele."
+   },
+   {
+    "text": "b) `pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, NULL)` înaintea părții protejate.",
+    "why": "Cererea rămâne în așteptare; nici `pthread_testcancel` nu are efect."
+   },
+   {
+    "text": "Reactivează și apelează `pthread_testcancel()`.",
+    "why": "Abia acum se execută anularea."
+   }
+  ],
+  "code": {
+   "file": "curs-anulare.c",
+   "region": "solutie"
+  },
+  "result": "În ambele cazuri rulează cleanup handler-ul, iar `pthread_join` dă `PTHREAD_CANCELED`. La b), partea protejată se termină întâi.",
+  "check": "Textul „nu se ajunge aici” nu trebuie să apară.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-tls",
+  "group": "curs",
+  "chapter": "06",
+  "title": "Thread-local storage",
+  "source": {
+   "source": "C4",
+   "page": 56
+  },
+  "statement": "Patru thread-uri apelează aceeași funcție de 1, 2, 3 și 4 ori. Funcția își numără apelurile într-o variabilă TLS. Ce vede fiecare thread? Ce vede `main`? Ce s-ar schimba cu o variabilă `static` obișnuită? Dar cu una locală?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "În C: `static _Thread_local int x;`."
+  ],
+  "approach": "Funcția crește variabila TLS, iar thread-ul întoarce valoarea ei finală.",
+  "steps": [
+   {
+    "text": "Declară `static _Thread_local int apeluri = 0;`.",
+    "why": "Fiecare thread primește propria copie, inițializată cu 0."
+   },
+   {
+    "text": "Apelează funcția de k ori și întoarce `apeluri`.",
+    "why": "Valoarea se păstrează între apeluri, spre deosebire de o variabilă locală."
+   },
+   {
+    "text": "Afișează și valoarea din `main`.",
+    "why": "`main` are copia lui, neatinsă."
+   }
+  ],
+  "code": {
+   "file": "curs-tls.c",
+   "region": "solutie"
+  },
+  "result": "1, 2, 3, 4, iar în `main` 0. Cu `static` ar fi o singură variabilă comună: total 10 dacă nu se pierd incrementări, plus un race condition. Cu una locală, fiecare apel ar porni de la 0.",
+  "check": "Rezultatul este același la orice rulare, fiindcă nu există date comune.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,648 @@
+[
+ {
+  "id": "so-curs-logice",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Câte procesoare vede sistemul de operare?",
+  "source": {
+   "source": "C5",
+   "page": 41
+  },
+  "statement": "1. Un procesor are 6 nuclee, fiecare cu 2 hardware threads. Câte procesoare logice vede sistemul de operare?\n2. Ce se decide la fiecare dintre cele două niveluri de planificare?\n3. Două fire software grele trebuie pornite pe acest procesor, altfel liber. Ce plasare este mai bună și de ce?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Pe slide: 4 nuclee cu câte 2 fire hardware dau 8 procesoare logice.",
+   "La punctul 3, ce împart două fire hardware ale aceluiași nucleu?"
+  ],
+  "approach": "Înmulțești nucleele cu firele hardware, apoi ții cont că firele hardware ale unui nucleu împart unitățile de execuție.",
+  "steps": [
+   {
+    "text": "6 × 2 = 12 procesoare logice.",
+    "why": "Sistemul vede fiecare hardware thread ca pe un CPU."
+   },
+   {
+    "text": "Nivelul 1: sistemul de operare alege ce fir software rulează pe fiecare CPU logic. Nivelul 2: nucleul alege ce fir hardware execută.",
+    "why": "Primul este software, al doilea ține de hardware."
+   },
+   {
+    "text": "Le pui pe nuclee diferite.",
+    "why": "Pe același nucleu, ele împart resursele nucleului și avansează împreună mai încet; al doilea nucleu ar sta degeaba."
+   }
+  ],
+  "result": "12 procesoare logice; două niveluri de planificare; fire pe nuclee fizice diferite.",
+  "check": "Un nucleu execută la un moment dat un singur fir hardware în modelul din curs: al doilea câștigă doar când primul are memory stall.",
+  "status": "neverificat",
+  "reason": "Întrebare de concept despre hardware; nu se verifică prin rulare."
+ },
+ {
+  "id": "so-curs-migrare",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Echilibrarea încărcării sau afinitatea?",
+  "source": {
+   "source": "C5",
+   "page": 44
+  },
+  "statement": "CPU0 are 6 fire în coadă, CPU1 niciunul. Fiecare CPU are coada lui.\n1. Cum ajunge un fir pe CPU1 prin pull migration? Dar prin push migration?\n2. Ce pierde firul mutat?\n3. Cum schimbă situația faptul că sistemul este NUMA?\n4. Cu o singură coadă comună ar mai fi nevoie de echilibrare?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Cine are inițiativa: procesorul liber sau o sarcină periodică?",
+   "Unde sunt datele folosite recent de fir?"
+  ],
+  "approach": "Pui în balanță folosirea tuturor procesoarelor și datele deja aduse în cache.",
+  "steps": [
+   {
+    "text": "Pull: CPU1, liber, ia un fir din coada lui CPU0. Push: o sarcină periodică vede dezechilibrul și mută fire.",
+    "why": "Diferă doar cine pornește mutarea."
+   },
+   {
+    "text": "Pierde conținutul cache-ului de pe CPU0.",
+    "why": "Pe CPU1 primele accesuri vor merge la memorie. De aceea există soft affinity."
+   },
+   {
+    "text": "Pe NUMA, dacă CPU1 este în alt nod, memoria firului rămâne departe: accesul este mai lent și după ce s-a umplut cache-ul.",
+    "why": "Un sistem NUMA-aware alocă memoria aproape de CPU-ul pe care rulează firul."
+   },
+   {
+    "text": "Nu: orice procesor liber ia următorul fir din coada comună.",
+    "why": "Prețul este accesul concurent la coadă, care trebuie protejat, și afinitatea slabă."
+   }
+  ],
+  "result": "Mutarea merită când câștigul din folosirea unui procesor liber depășește costul reîncălzirii cache-ului și, la NUMA, al accesului la memorie îndepărtată.",
+  "check": "Răspunsul trebuie să menționeze ambele părți ale compromisului.",
+  "status": "neverificat",
+  "reason": "Întrebare de concept; efectul depinde de hardware."
+ },
+ {
+  "id": "so-curs-afinitate",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Hard affinity pe Linux",
+  "source": {
+   "source": "C5",
+   "page": 44
+  },
+  "statement": "Scrie un program care afișează pe câte procesoare logice are voie să ruleze, apoi se fixează pe unul singur (hard affinity) și verifică de 1000 de ori că rulează acolo.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Pe Linux: `sched_getaffinity`, `sched_setaffinity`, `sched_getcpu`, cu `_GNU_SOURCE`.",
+   "Masca de procesoare se construiește cu `CPU_ZERO` și `CPU_SET`."
+  ],
+  "approach": "Citești masca permisă, alegi un procesor din ea, setezi o mască doar cu el și verifici.",
+  "steps": [
+   {
+    "text": "`sched_getaffinity(0, …)` dă mulțimea permisă.",
+    "why": "0 înseamnă firul apelant. Nu presupune că procesorul 0 este permis: într-un container poate lipsi."
+   },
+   {
+    "text": "Construiești o mască doar cu procesorul ales și apelezi `sched_setaffinity`.",
+    "why": "Aceasta este hard affinity: programul specifică mulțimea de procesoare."
+   },
+   {
+    "text": "Verifici cu `sched_getcpu`, cedând CPU-ul cu `sched_yield` între verificări.",
+    "why": "Dacă planificatorul ar putea muta firul, aici s-ar vedea."
+   }
+  ],
+  "code": {
+   "file": "curs-afinitate.c",
+   "region": "solutie"
+  },
+  "result": "Pe un calculator cu 8 procesoare logice:\n```text\nprocesoare logice permise: 8\ndupa fixare, 1000 de verificari pe acelasi procesor\n```",
+  "check": "După fixare, un copil creat cu `fork` moștenește masca: programul rulat din el ar afișa 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-latente",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Descompunerea latenței",
+  "source": {
+   "source": "C5",
+   "page": 49
+  },
+  "statement": "Un eveniment apare la momentul 0. Prelucrarea întreruperii durează 5 µs, faza de conflicte 40 µs, dispatch-ul propriu-zis 10 µs, iar procesul de timp real rulează 25 µs până răspunde.\n1. Cât este dispatch latency? Dar intervalul de răspuns?\n2. Ce se întâmplă în faza de conflicte?\n3. Ce componentă reduce un kernel preemptiv?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Refă figura de pe slide-ul 49: response interval = interrupt processing + dispatch latency + execuție.",
+   "Dispatch latency are două părți."
+  ],
+  "approach": "Pui componentele pe axa timpului, ca în figura din curs.",
+  "steps": [
+   {
+    "text": "Dispatch latency = conflicte + dispatch = 40 + 10 = 50 µs.",
+    "why": "Începe când procesul de timp real este gata de rulare și se termină când primește CPU-ul."
+   },
+   {
+    "text": "Intervalul de răspuns = 5 + 50 + 25 = 80 µs.",
+    "why": "Se măsoară de la eveniment la răspuns."
+   },
+   {
+    "text": "În faza de conflicte se întrerupe orice proces care rulează în kernel și procesele cu prioritate mică eliberează resursele necesare.",
+    "why": "Fără acești pași, procesul de timp real nu poate porni."
+   },
+   {
+    "text": "Un kernel preemptiv scurtează faza de conflicte.",
+    "why": "Nu mai trebuie așteptat ca un apel de sistem lung să se termine."
+   }
+  ],
+  "result": "Dispatch latency 50 µs, interval de răspuns 80 µs.",
+  "check": "Segmentele trebuie să se lipească: 0–5, 5–45, 45–55, 55–80.",
+  "status": "neverificat",
+  "reason": "Calcul direct din definiții (o sumă); nu are program."
+ },
+ {
+  "id": "so-curs-rm",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Rate monotonic pe hârtie",
+  "source": {
+   "source": "C5",
+   "page": 51
+  },
+  "statement": "Trei sarcini periodice sosesc prima dată la 0; termenul fiecărei instanțe este sfârșitul perioadei.\n\n| Sarcină | Perioadă | Durată |\n|---|---|---|\n| P1 | 4 | 1 |\n| P2 | 6 | 2 |\n| P3 | 12 | 3 |\n\n1. Calculează încărcarea. 2. Stabilește prioritățile RM. 3. Desenează diagrama pe intervalul 0–12 și verifică termenele.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Prioritatea este invers proporțională cu perioada.",
+   "P1 revine la 0, 4, 8; P2 la 0, 6; P3 la 0."
+  ],
+  "approach": "Verifici încărcarea, ordonezi după perioadă, apoi simulezi cu întrerupere până la cel mai mic multiplu comun.",
+  "steps": [
+   {
+    "text": "Încărcarea: 1/4 + 2/6 + 3/12 = 5/6 ≈ 0,833 ≤ 1.",
+    "why": "Dacă ar depăși 1, niciun algoritm nu ar putea respecta termenele."
+   },
+   {
+    "text": "Prioritate: P1, apoi P2, apoi P3.",
+    "why": "Perioada cea mai scurtă are prioritatea cea mai mare."
+   },
+   {
+    "text": "0–1 P1, 1–3 P2, 3–4 P3; la 4 revine P1 și îl întrerupe pe P3: 4–5 P1, 5–6 P3.",
+    "why": "P3 are prioritatea cea mai mică."
+   },
+   {
+    "text": "La 6 revine P2: 6–8 P2; 8–9 P1; 9–10 P3, terminat; 10–12 liber.",
+    "why": "P3 a primit 1 + 1 + 1 unități."
+   },
+   {
+    "text": "Termene: P1 la 4, 8, 12; P2 la 6, 12; P3 la 12. Toate respectate.",
+    "why": "După 12 (cmmmc) modelul se repetă."
+   }
+  ],
+  "code": {
+   "file": "curs-timpreal.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP1:0-1 P2:1-3 P3:3-4 P1:4-5 P3:5-6 P2:6-8 P1:8-9 P3:9-10 -:10-12\n```",
+  "check": "Timpul ocupat: 3·1 + 2·2 + 3 = 10 din 12, adică exact 5/6. Rulează `./prog rm 12`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-rmratat",
+  "group": "curs",
+  "chapter": "08",
+  "title": "De ce ratează RM un termen?",
+  "source": {
+   "source": "C5",
+   "page": 52
+  },
+  "statement": "Sarcinile din curs: P1 cu perioada 50 și durata 25, P2 cu perioada 80 și durata 35.\n1. Trece testul de încărcare?\n2. Simulează RM până la 100 și găsește termenul ratat.\n3. De ce nu ajunge testul „încărcare ≤ 1” pentru RM?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "P1 are prioritate permanentă, fiindcă 50 < 80.",
+   "Câte unități a primit P2 până la 80?"
+  ],
+  "approach": "Calculezi încărcarea, simulezi și numeri cât CPU primește P2 înaintea termenului.",
+  "steps": [
+   {
+    "text": "25/50 + 35/80 = 0,5 + 0,4375 = 0,9375 ≤ 1.",
+    "why": "Testul necesar este trecut."
+   },
+   {
+    "text": "P1 0–25, P2 25–50, P1 50–75, P2 75–…",
+    "why": "La 50 revine P1 și îl întrerupe pe P2, care mai are 10 unități."
+   },
+   {
+    "text": "Până la 80, P2 a primit 25 + 5 = 30 din 35. Ratează termenul 80; s-ar termina la 85.",
+    "why": "Îi lipseau 5 unități."
+   },
+   {
+    "text": "RM folosește priorități fixe: P1 rulează la 50, deși termenul lui (100) este mai târziu decât al lui P2 (80).",
+    "why": "Încărcarea ≤ 1 este necesară pentru orice algoritm, dar suficientă doar pentru unii, de exemplu EDF."
+   }
+  ],
+  "code": {
+   "file": "curs-timpreal.c",
+   "region": "solutie"
+  },
+  "result": "```gantt\nP1:0-25 P2:25-50 P1:50-75 P2:75-85\n```\n\nP2 ratează termenul 80.",
+  "check": "Rulează `./prog rm 160`: programul raportează exact un termen ratat, P2 la 80.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-edf",
+  "group": "curs",
+  "chapter": "08",
+  "title": "EDF pe hârtie, acolo unde RM ratează",
+  "source": {
+   "source": "C5",
+   "page": 53
+  },
+  "statement": "| Sarcină | Perioadă | Durată |\n|---|---|---|\n| P1 | 6 | 3 |\n| P2 | 9 | 4 |\n\nTermenul este sfârșitul perioadei.\n1. Arată că RM ratează un termen.\n2. Planifică EDF pe 0–18 și verifică termenele. La termene egale continuă sarcina curentă.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "La fiecare sosire recalculezi prioritățile după termenul absolut.",
+   "La 6: P1 are termenul 12, P2 are termenul 9."
+  ],
+  "approach": "Simulezi întâi RM până la primul termen ratat, apoi EDF până la cmmmc(6, 9) = 18.",
+  "steps": [
+   {
+    "text": "Încărcarea: 3/6 + 4/9 = 17/18 ≈ 0,944.",
+    "why": "Este sub 1, deci EDF trebuie să reușească."
+   },
+   {
+    "text": "RM: P1 0–3, P2 3–6, P1 6–9. La 9, P2 are doar 3 din 4 unități: termen ratat.",
+    "why": "P1 are perioada mai scurtă și îl întrerupe mereu."
+   },
+   {
+    "text": "EDF: P1 0–3 (termen 6), P2 3–7. La 6 revine P1 cu termenul 12, dar P2 are termenul 9 și continuă.",
+    "why": "Termenul mai apropiat câștigă."
+   },
+   {
+    "text": "P1 7–10. La 9 revine P2 cu termenul 18; P1 are 12, deci continuă. P2 10–14.",
+    "why": "Prioritățile sunt dinamice."
+   },
+   {
+    "text": "La 12 revine P1 cu termenul 18, egal cu al lui P2: continuă P2. P1 14–17, liber 17–18.",
+    "why": "Convenția la egalitate evită o schimbare de context inutilă."
+   }
+  ],
+  "code": {
+   "file": "curs-timpreal.c",
+   "region": "solutie"
+  },
+  "result": "RM ratează termenul lui P2 la 9. EDF respectă toate termenele:\n\n```gantt\nP1:0-3 P2:3-7 P1:7-10 P2:10-14 P1:14-17 -:17-18\n```",
+  "check": "Terminările EDF: P1 la 3, 10, 17 (termene 6, 12, 18); P2 la 7, 14 (termene 9, 18).",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cote",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Planificare proporțională",
+  "source": {
+   "source": "C5",
+   "page": 54
+  },
+  "statement": "Se împart $T = 80$ de cote (shares): A primește 40, B 12, C 20.\n1. Ce procent din CPU are fiecare?\n2. D cere 10 cote. Poate fi acceptat fără ca A, B sau C să piardă din ce li s-a promis?\n3. De ce trebuie verificat acest lucru înainte?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Fiecare aplicație primește $N/T$.",
+   "Câte cote au rămas?"
+  ],
+  "approach": "Împarți cotele la total, apoi compari cererea cu ce a rămas.",
+  "steps": [
+   {
+    "text": "A: 40/80 = 50%. B: 12/80 = 15%. C: 20/80 = 25%.",
+    "why": "$N/T$ din timpul total."
+   },
+   {
+    "text": "Rămân 80 − 72 = 8 cote. D cere 10, deci nu este acceptat.",
+    "why": "10 > 8."
+   },
+   {
+    "text": "Garanția $N/T$ este adevărată doar cât timp suma cotelor nu depășește $T$.",
+    "why": "De aceea schema are nevoie de control la intrare (admission control)."
+   }
+  ],
+  "result": "50%, 15%, 25%; cererea lui D este refuzată.",
+  "check": "40 + 12 + 20 + 10 = 82 > 80.",
+  "status": "neverificat",
+  "reason": "Calcul direct (rapoarte); nu are program."
+ },
+ {
+  "id": "so-curs-politica",
+  "group": "curs",
+  "chapter": "08",
+  "title": "SCHED_OTHER, SCHED_FIFO, SCHED_RR: programul din curs",
+  "source": {
+   "source": "C5",
+   "page": 56
+  },
+  "statement": "Corectează și rulează programul de pe slide-urile 56–57. Afișează politica implicită, cere `SCHED_FIFO`, creează 5 fire și află cu ce politică rulează **de fapt**. Ce lipsește din programul din curs ca cererea să aibă efect?",
+  "concepts": [
+   "08",
+   "06"
+  ],
+  "hints": [
+   "Firul poate afla politica lui cu `pthread_getschedparam(pthread_self(), …)`.",
+   "Caută atributul „inherit scheduler”.",
+   "Un proces obișnuit are voie să ceară timp real?"
+  ],
+  "approach": "Repeți pașii din curs, verifici din interiorul firului, apoi adaugi atributul de planificare explicită și o prioritate validă.",
+  "steps": [
+   {
+    "text": "Corectezi `pthread_t tid[NUM_THREADS];` și definești `runner` înainte de `main`.",
+    "why": "`pthread_t_tid` este o greșeală de tipar."
+   },
+   {
+    "text": "Setezi doar politica și creezi firele: ele rulează tot cu `SCHED_OTHER`.",
+    "why": "Pe Linux atributul implicit este `PTHREAD_INHERIT_SCHED`: firul nou moștenește politica creatorului, iar cea din `attr` este ignorată."
+   },
+   {
+    "text": "Adaugi o prioritate validă și `pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED)`.",
+    "why": "Pentru `SCHED_FIFO` prioritatea 0 nu este validă; minimul îl dă `sched_get_priority_min`."
+   },
+   {
+    "text": "Fără privilegii, `pthread_create` întoarce `EPERM`.",
+    "why": "Un fir `SCHED_FIFO` ar putea ține CPU-ul la nesfârșit, deci dreptul este restricționat."
+   }
+  ],
+  "code": {
+   "file": "curs-politica.c",
+   "region": "solutie"
+  },
+  "result": "Fără privilegii de timp real:\n```text\nimplicit: SCHED_OTHER\nmostenit: firele au rulat cu SCHED_OTHER\nexplicit: Operation not permitted\n```",
+  "check": "Cu drepturi de timp real, ultima linie devine `explicit: firele au rulat cu SCHED_FIFO`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cfs",
+  "group": "curs",
+  "chapter": "08",
+  "title": "CFS: cine rulează următorul?",
+  "source": {
+   "source": "C5",
+   "page": 61
+  },
+  "statement": "Model simplificat: trei sarcini mereu gata de rulare, `vruntime` inițial 0, felii de 10 ms. `vruntime` crește cu 10 × factor. T1 are factorul 1 (prioritate normală), T2 factorul 2, T3 factorul 4.\n1. Scrie ordinea primelor 7 felii. La egalitate, indicele mai mic.\n2. Cât timp real a primit fiecare?\n3. Unde se află în arborele roșu-negru sarcina aleasă?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Alegi mereu cel mai mic `vruntime`.",
+   "Prioritate mai mică înseamnă că `vruntime` crește mai repede."
+  ],
+  "approach": "Ții un tabel cu `vruntime` și alegi de fiecare dată minimul.",
+  "steps": [
+   {
+    "text": "T1 → 10, T2 → 20, T3 → 40.",
+    "why": "Toate pornesc de la 0; la egalitate, indicele mai mic."
+   },
+   {
+    "text": "Minimul este T1 (10) → 20. Acum T1 și T2 au 20: T1 → 30, apoi T2 → 40.",
+    "why": "La egalitate, T1 înaintea lui T2."
+   },
+   {
+    "text": "T1 (30) → 40. Toate au 40.",
+    "why": "7 felii, 70 ms."
+   },
+   {
+    "text": "Timp real: T1 40 ms, T2 20 ms, T3 10 ms.",
+    "why": "Raportul 4 : 2 : 1 este inversul factorilor 1 : 2 : 4."
+   },
+   {
+    "text": "Sarcina aleasă este nodul cel mai din stânga.",
+    "why": "Arborele are drept cheie `vruntime`; Linux reține acest nod în `rb_leftmost`."
+   }
+  ],
+  "code": {
+   "file": "curs-cfs.c",
+   "region": "solutie"
+  },
+  "result": "Ordinea: T1, T2, T3, T1, T1, T2, T1. Timp real: 40, 20 și 10 ms; `vruntime` egal, 40.",
+  "check": "După un număr întreg de cicluri, valorile `vruntime` se egalează. Rulează `./prog 10 7 1 2 4`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-ozprioritati",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Priorități în Linux, Windows și Solaris",
+  "source": {
+   "source": "C5",
+   "page": 68
+  },
+  "statement": "1. Ce prioritate globală au în Linux valorile nice −20, 0 și +19? Care rulează prima? Dar față de o sarcină de timp real cu prioritatea 50?\n2. În Windows, ce prioritate numerică are un fir HIGHEST din clasa ABOVE_NORMAL? Dar unul LOWEST din clasa HIGH? Care rulează?\n3. Poate un fir din clasele variabile să aibă prioritate mai mare decât unul din clasa REALTIME?\n4. În ce sens cresc prioritățile în fiecare sistem?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Linux: −20 corespunde lui 100, iar +19 lui 139.",
+   "Windows: citește tabelul de pe slide-ul 68 pe coloana clasei și pe rândul priorității relative."
+  ],
+  "approach": "Transformi fiecare descriere în prioritatea globală, apoi compari în sensul potrivit sistemului.",
+  "steps": [
+   {
+    "text": "Linux: prioritate = 120 + nice, deci 100, 120, 139. Prima este nice −20. Sarcina de timp real (50) le precede pe toate.",
+    "why": "Număr mai mic = prioritate mai mare; 0–99 este domeniul de timp real."
+   },
+   {
+    "text": "Windows: 12, respectiv 11. Rulează primul fir.",
+    "why": "Număr mai mare = prioritate mai mare. Clasa mai înaltă nu câștigă automat."
+   },
+   {
+    "text": "Nu: clasele variabile ajung cel mult la 15, iar REALTIME începe la 16.",
+    "why": "Cel mai slab fir REALTIME (idle) are 16."
+   },
+   {
+    "text": "Linux: numeric mai mic este mai important. Windows și Solaris: numeric mai mare.",
+    "why": "Verifică mereu convenția înainte să compari."
+   }
+  ],
+  "result": "100, 120, 139; 12 și 11; nu; Linux invers față de Windows și Solaris.",
+  "check": "Compară cu tabelul de pe slide-ul 68 și cu axa de pe slide-ul 63.",
+  "status": "neverificat",
+  "reason": "Citire de tabele; formula pentru nice și tabelul sunt verificate în ghid, dar exercițiul nu are program."
+ },
+ {
+  "id": "so-curs-solaris",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Tabela de dispatch Solaris",
+  "source": {
+   "source": "C5",
+   "page": 70
+  },
+  "statement": "Un fir din clasa time sharing are prioritatea 40. Folosește tabela din curs (valorile sunt pentru prioritățile afișate).\n1. Firul își consumă de patru ori la rând toată cuanta. Ce prioritate și ce cuantă are după fiecare pas?\n2. Apoi se blochează la I/O. Ce prioritate are la trezire?\n3. Ce fel de procese favorizează tabela?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Coloana „time quantum expired” dă prioritatea nouă.",
+   "Coloana „return from sleep” dă prioritatea la revenirea din așteptare."
+  ],
+  "approach": "Parcurgi tabela rând cu rând: fiecare eveniment te trimite la prioritatea din coloana lui.",
+  "steps": [
+   {
+    "text": "40 → 30 → 20 → 10 → 0.",
+    "why": "La fiecare cuantă consumată, prioritatea scade cu 10."
+   },
+   {
+    "text": "Cuantele noi: 80, 120, 160, 200 ms.",
+    "why": "Prioritate mai mică, cuantă mai mare: calculele lungi rulează rar, dar mult."
+   },
+   {
+    "text": "La trezire din prioritatea 0 ajunge la 50, cu cuanta 40 ms.",
+    "why": "Un fir care a așteptat I/O este considerat interactiv."
+   }
+  ],
+  "result": "| Eveniment | Prioritate | Cuantă (ms) |\n|---|---|---|\n| start | 40 | 40 |\n| cuantă consumată | 30 | 80 |\n| cuantă consumată | 20 | 120 |\n| cuantă consumată | 10 | 160 |\n| cuantă consumată | 0 | 200 |\n| revine din așteptare | 50 | 40 |\n\nSunt favorizate procesele interactive: răspuns bun pentru ele, throughput bun pentru cele CPU-bound.",
+  "check": "Este o coadă multinivel cu feedback: retrogradare la expirarea cuantei, promovare la trezire.",
+  "status": "neverificat",
+  "reason": "Citire de tabelă; nu are program."
+ },
+ {
+  "id": "so-curs-evaluare",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Evaluare deterministă pe date noi",
+  "source": {
+   "source": "C5",
+   "page": 74
+  },
+  "statement": "Patru procese sosesc la 0, în ordinea P1…P4, cu duratele 8, 20, 2, 5. Compară așteptarea medie pentru FCFS, SJF nonpreemptiv și RR cu $q = 5$. Ce algoritm alegi și cât de generală este concluzia?",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Pentru sosiri la 0, așteptarea = final − durată.",
+   "La RR, P1 are nevoie de două felii, iar P2 de patru."
+  ],
+  "approach": "Desenezi câte o diagramă pentru fiecare algoritm, pe aceleași date, și compari mediile.",
+  "steps": [
+   {
+    "text": "FCFS: așteptări 0, 8, 28, 30; media 66/4 = 16,5.",
+    "why": "Ordinea sosirii."
+   },
+   {
+    "text": "SJF: ordinea P3, P4, P1, P2; așteptări 7, 15, 0, 2; media 24/4 = 6.",
+    "why": "Ordinea crescătoare a duratelor."
+   },
+   {
+    "text": "RR(5): așteptări 12, 15, 10, 12; media 49/4 = 12,25.",
+    "why": "P1 termină la 20, P2 la 35, P3 la 12, P4 la 17."
+   },
+   {
+    "text": "Alegi SJF pentru acest criteriu și aceste date.",
+    "why": "Evaluarea deterministă este simplă și exactă, dar valabilă doar pentru intrarea dată."
+   }
+  ],
+  "code": {
+   "file": "curs-evaluare.c",
+   "region": "solutie"
+  },
+  "result": "FCFS:\n\n```gantt\nP1:0-8 P2:8-28 P3:28-30 P4:30-35\n```\n\nSJF:\n\n```gantt\nP3:0-2 P4:2-7 P1:7-15 P2:15-35\n```\n\nRR, q = 5:\n\n```gantt\nP1:0-5 P2:5-10 P3:10-12 P4:12-17 P1:17-20 P2:20-35\n```\n\n| Algoritm | Așteptare medie |\n|---|---|\n| FCFS | 16,5 |\n| SJF | 6 |\n| RR(5) | 12,25 |",
+  "check": "Toate diagramele se termină la 35. Rulează `./prog 5 8 20 2 5`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-little",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Formula lui Little",
+  "source": {
+   "source": "C5",
+   "page": 76
+  },
+  "statement": "1. Sosesc în medie 6 procese pe secundă, iar coada are în medie 18. Cât așteaptă un proces?\n2. Sosesc 12 procese pe secundă și fiecare așteaptă 0,5 s. Cât de lungă este coada?\n3. Verifică formula pe o planificare FCFS concretă: procesele (sosire, durată) (0, 4), (1, 3), (2, 1), (6, 2), pe intervalul 0–10.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "$n = \\lambda W$.",
+   "La punctul 3, lungimea medie a cozii = suma tuturor așteptărilor împărțită la 10."
+  ],
+  "approach": "Aplici formula în ambele sensuri, apoi măsori separat cei trei termeni pe un exemplu.",
+  "steps": [
+   {
+    "text": "$W = n / \\lambda = 18/6 = 3$ s.",
+    "why": "Unitățile: procese / (procese/s) = s."
+   },
+   {
+    "text": "$n = 12 \\cdot 0{,}5 = 6$ procese.",
+    "why": "Aceeași formulă."
+   },
+   {
+    "text": "FCFS: 0–4, 4–7, 7–8, 8–10. Așteptări 0, 3, 5, 2; $W = 10/4 = 2{,}5$.",
+    "why": "Start − sosire."
+   },
+   {
+    "text": "$\\lambda = 4/10 = 0{,}4$, deci $\\lambda W = 1$.",
+    "why": "4 procese în 10 unități."
+   },
+   {
+    "text": "Lungimea cozii pe unități de timp: 0, 1, 2, 2, 1, 1, 2, 1, 0, 0; suma 10, media 1.",
+    "why": "Fiecare unitate de așteptare a unui proces contribuie cu 1 la lungimea cozii în acel moment, de aceea formula nu depinde de algoritm."
+   }
+  ],
+  "code": {
+   "file": "curs-little.c",
+   "region": "solutie"
+  },
+  "result": "3 s; 6 procese; $n = 1 = 0{,}4 \\cdot 2{,}5$.",
+  "check": "Exemplul din curs: 14 procese în coadă la 7 pe secundă dau 2 s. Rulează `./prog 0:4 1:3 2:1 6:2`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-alegere",
+  "group": "curs",
+  "chapter": "08",
+  "title": "Cum alegi algoritmul pentru un sistem?",
+  "source": {
+   "source": "C5",
+   "page": 73
+  },
+  "statement": "Slide-ul întreabă: „How to select CPU-scheduling algorithm for an OS?” Descrie pașii și compară cele patru metode de evaluare: deterministă, modele de cozi (queueing models), simulare, implementare. Pentru fiecare: ce date cere, un avantaj, o limită.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Primul pas nu este evaluarea, ci alegerea criteriilor.",
+   "Metodele sunt ordonate de la cea mai simplă la cea mai fidelă."
+  ],
+  "approach": "Fixezi criteriile, apoi alegi metoda după cât de precis și de scump vrei răspunsul.",
+  "steps": [
+   {
+    "text": "Alegi criteriile și ponderea lor, de exemplu răspuns mic pentru un sistem interactiv.",
+    "why": "Un algoritm bun la un criteriu poate fi slab la altul."
+   },
+   {
+    "text": "Deterministă: o încărcare fixă, cu numere exacte. Rapidă, dar valabilă doar pentru ea.",
+    "why": "Calculezi direct mediile."
+   },
+   {
+    "text": "Modele de cozi: distribuții pentru sosiri și burst-uri. Dau medii (utilizare, lungimea cozii), dar ipotezele matematice sunt simplificate.",
+    "why": "Se bazează pe rate de sosire și de servire, de exemplu formula lui Little."
+   },
+   {
+    "text": "Simulare: un model programat, cu numere aleatoare sau cu trace-uri din sisteme reale. Mai precisă, dar costă timp și tot are precizie limitată.",
+    "why": "Aceeași înregistrare poate fi redată pentru fiecare algoritm."
+   },
+   {
+    "text": "Implementare: codul nou în sistemul real. Cea mai fidelă, dar cu cost și risc mari, iar mediul se schimbă.",
+    "why": "De aceea sunt utile planificatoarele configurabile și API-urile de modificare a priorităților."
+   }
+  ],
+  "result": "| Metodă | Date | Avantaj | Limită |\n|---|---|---|---|\n| deterministă | burst-uri exacte | simplă, rapidă | doar pentru acele date |\n| modele de cozi | rate și distribuții | rezultate generale, medii | ipoteze simplificate |\n| simulare | distribuții sau trace | mai precisă | cost de calcul, precizie limitată |\n| implementare | sistemul real | cea mai fidelă | cost și risc mari |",
+  "check": "Răspunsul începe cu criteriile și spune de ce nicio metodă nu este suficientă singură.",
+  "status": "neverificat",
+  "reason": "Întrebare de sinteză; nu se verifică prin rulare."
+ }
+]

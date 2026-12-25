@@ -1,0 +1,525 @@
+[
+ {
+  "id": "so-l11-cititori",
+  "group": "l11",
+  "chapter": "11",
+  "title": "Cititori și scriitori cu pthread_rwlock_t",
+  "source": {
+   "source": "L11",
+   "page": 4
+  },
+  "statement": "Scrie un program în care:\n- există o variabilă globală `a`;\n- pornești M fire cititoare și K fire scriitoare, cu id de la 1 la K, în ordine aleatoare, la câteva milisecunde distanță;\n- `a` este protejată cu un `pthread_rwlock_t`;\n- cititorii citesc `a` și o afișează;\n- scriitorii pun în `a` id-ul lor.\n\nUtilizare: `./prog M K`.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "`rdlock` pentru cititori, `wrlock` pentru scriitori, același `unlock` pentru amândoi.",
+   "Pentru ordine aleatoare: la fiecare pas, alegi cititor cu probabilitatea „cititori rămași / fire rămase”.",
+   "Fiecare fir are nevoie de propriul id, nu de adresa variabilei din buclă."
+  ],
+  "approach": "Amesteci cele M + K fire la pornire și ții lock-ul potrivit cât folosești variabila.",
+  "steps": [
+   {
+    "text": "Inițializează lock-ul și generatorul de numere aleatoare o singură dată, în main.",
+    "why": "Lock-ul trebuie să existe înainte de primul fir."
+   },
+   {
+    "text": "Pornește M + K fire, alegând la întâmplare tipul, cu `usleep` între ele.",
+    "why": "Așa cere enunțul și așa vezi intercalări diferite."
+   },
+   {
+    "text": "Cititorul afișează cât ține `rdlock`.",
+    "why": "Mai mulți cititori pot face asta în paralel, iar valoarea nu se poate schimba între citire și afișare."
+   },
+   {
+    "text": "Scriitorul modifică și afișează cât ține `wrlock`.",
+    "why": "Este singur, deci ordinea liniilor este chiar ordinea scrierilor."
+   },
+   {
+    "text": "La final, `join` pentru toate și `pthread_rwlock_destroy`.",
+    "why": "Un lock se distruge doar după ce nimeni nu îl mai folosește."
+   }
+  ],
+  "code": {
+   "file": "l11-cititori.c",
+   "region": "solutie"
+  },
+  "result": "Fiecare cititor afișează 0, dacă niciun scriitor nu a scris încă, sau id-ul ultimului scriitor.",
+  "check": "Parcurge ieșirea de sus în jos și ține minte ultima linie „Scriitorul”: toți cititorii care urmează trebuie să afișeze acel id.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l11-prioritate",
+  "group": "l11",
+  "chapter": "11",
+  "title": "Prioritate pentru scriitori, cu atribut",
+  "source": {
+   "source": "L11",
+   "page": 4
+  },
+  "statement": "Modifică programul cu cititori și scriitori astfel încât scriitorii să aibă prioritate și să nu fie blocați mult timp (starvation).\n\nCa să fie un test adevărat, cititorii citesc acum **fără pauză**, până când au scris toți scriitorii. Lecturile lor se suprapun, deci rareori există un moment fără cititori.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Ce fac cititorii noi când un scriitor așteaptă, în varianta implicită din Linux?",
+   "`pthread_rwlock_init` primește și atribute."
+  ],
+  "approach": "Păstrezi `pthread_rwlock_t` și îi schimbi politica la inițializare.",
+  "steps": [
+   {
+    "text": "Creează un `pthread_rwlockattr_t` și setează `PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP`.",
+    "why": "În glibc, implicit sunt preferați cititorii: un cititor nou intră chiar dacă un scriitor așteaptă."
+   },
+   {
+    "text": "Dă atributul la `pthread_rwlock_init`, apoi distruge-l.",
+    "why": "Lock-ul reține politica; atributul nu mai este necesar."
+   },
+   {
+    "text": "Definește `_GNU_SOURCE` înaintea antetelor.",
+    "why": "Funcția este o extensie glibc (`_np` = neportabil)."
+   },
+   {
+    "text": "Un fir care ține deja `rdlock` nu trebuie să îl ia din nou.",
+    "why": "Dacă între timp așteaptă un scriitor, a doua cerere se blochează după el, iar el după prima: deadlock. De aici „NONRECURSIVE”."
+   }
+  ],
+  "code": {
+   "file": "l11-prioritate.c",
+   "region": "solutie"
+  },
+  "result": "Toți scriitorii scriu, deși cititorii nu se opresc, iar programul se termină.",
+  "check": "Cititorii se opresc doar după ultimul scriitor, deci terminarea arată că niciunul nu a rămas pe dinafară. Varianta portabilă este în exercițiul următor.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l11-scriitori",
+  "group": "l11",
+  "chapter": "11",
+  "title": "Prioritate pentru scriitori, scrisă de tine",
+  "source": {
+   "source": "L11",
+   "page": 4
+  },
+  "statement": "Scrie propriul read-write lock, cu un mutex și două variabile condiție, în care scriitorii au prioritate. Regula din curs pentru „a doua problemă”: de îndată ce un scriitor este gata, niciun cititor nou nu mai intră [C7:11].\n\nFuncții: `start_citire`, `stop_citire`, `start_scriere`, `stop_scriere`. Arată prioritatea cu un scenariu fix: main citește, sosește un scriitor, apoi un cititor. Cine intră primul după main?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Ce trebuie să știe un cititor la intrare, în afară de „scrie cineva acum”?",
+   "Numără scriitorii care așteaptă.",
+   "La ieșirea unui scriitor: alt scriitor sau toți cititorii?"
+  ],
+  "approach": "Ții patru contoare sub un mutex și scrii condiția de intrare pentru fiecare tip.",
+  "steps": [
+   {
+    "text": "Cititorul așteaptă cât timp `scrie || scr_asteapta > 0`.",
+    "why": "A doua parte dă prioritatea: cititorul nou cedează și în fața scriitorilor care doar așteaptă."
+   },
+   {
+    "text": "Scriitorul crește `scr_asteapta`, așteaptă cât timp `scrie || citesc > 0`, apoi scade contorul.",
+    "why": "Se anunță înainte să aștepte, ca să oprească noii cititori."
+   },
+   {
+    "text": "Ultimul cititor care iese semnalizează un scriitor.",
+    "why": "Doar atunci poate intra unul."
+   },
+   {
+    "text": "Scriitorul care iese semnalizează alt scriitor sau, dacă nu există, face `broadcast` la cititori.",
+    "why": "Cititorii pot intra toți odată."
+   },
+   {
+    "text": "În scenariu, scriitorul intră primul, apoi cititorul.",
+    "why": "Cu preferință pentru cititori, cititorul ar fi intrat imediat, alături de main."
+   }
+  ],
+  "code": {
+   "file": "l11-scriitori.c",
+   "region": "solutie"
+  },
+  "result": "`scriitorul a intrat`, apoi `cititorul a intrat`. La testul cu multe fire, nicio nepotrivire.",
+  "check": "Scriitorii cresc a și b împreună; un cititor care vede a diferit de b ar dovedi că a intrat în timpul unei scrieri. Reține și prețul: acum cititorii pot suferi starvation.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-buffer",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Buffer limitat cu semafoare",
+  "source": {
+   "source": "C7",
+   "page": 5
+  },
+  "statement": "Un buffer are n locuri. Scrie producătorul și consumatorul cu semafoarele `mutex`, `full` și `empty`.\n\n1. Ce valori inițiale au?\n2. Ce se poate întâmpla dacă producătorul face `wait(mutex)` înainte de `wait(empty)`?\n3. Dar dacă schimbi între ele cele două `signal`?\n\nProgramul: `./prog n producători consumatori elemente`, unde fiecare producător pune numerele de la 1 la `elemente`.",
+  "concepts": [
+   "11",
+   "10"
+  ],
+  "hints": [
+   "`empty` numără locuri, `full` numără elemente.",
+   "La întrebarea 2, pornește cu bufferul plin și consumatorul în afara secțiunii critice.",
+   "Pentru oprire, main poate pune câte un element special pentru fiecare consumator."
+  ],
+  "approach": "Fiecare proces ia o permisiune de la un semafor și dă una pe celălalt; `mutex` protejează doar bufferul.",
+  "steps": [
+   {
+    "text": "`mutex` = 1, `full` = 0, `empty` = n.",
+    "why": "La început toate locurile sunt libere."
+   },
+   {
+    "text": "Producător: `wait(empty)`, `wait(mutex)`, pune, `signal(mutex)`, `signal(full)`.",
+    "why": "Așteaptă un loc fără să țină mutexul."
+   },
+   {
+    "text": "Consumator: `wait(full)`, `wait(mutex)`, ia, `signal(mutex)`, `signal(empty)`.",
+    "why": "Este imaginea în oglindă."
+   },
+   {
+    "text": "Ordinea inversă la `wait`: cu bufferul plin, producătorul ține `mutex` și așteaptă `empty`. Consumatorul nu poate lua `mutex`.",
+    "why": "Deadlock: fiecare așteaptă ceva ce doar celălalt poate da."
+   },
+   {
+    "text": "Ordinea inversă la `signal` este corectă.",
+    "why": "`signal` nu blochează niciodată. Cel mult, un fir trezit mai așteaptă puțin la `mutex`."
+   }
+  ],
+  "code": {
+   "file": "curs-buffer.c",
+   "region": "solutie"
+  },
+  "result": "Se consumă exact cât se produce, iar în buffer nu sunt niciodată mai mult de n elemente.",
+  "check": "Pentru p producători și e elemente, suma este p · e · (e + 1) / 2. Compară și maximul atins cu n.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-cititori",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Cititori-scriitori cu semafoare",
+  "source": {
+   "source": "C7",
+   "page": 10
+  },
+  "statement": "Rezolvă problema cititori-scriitori cu semafoarele `rw_mutex` = 1 și `mutex` = 1 și contorul `read_count` = 0.\n\n1. Un scriitor scrie și sosesc, pe rând, trei cititori. Unde așteaptă fiecare?\n2. De ce trebuie protejat `read_count`?\n3. Descrie o execuție în care un scriitor nu scrie niciodată.\n4. De ce nu poate fi `rw_mutex` un `pthread_mutex_t`?",
+  "concepts": [
+   "11",
+   "10"
+  ],
+  "hints": [
+   "Doar primul și ultimul cititor ating `rw_mutex`.",
+   "La întrebarea 3 ajung doi cititori care se suprapun mereu.",
+   "Cine ia `rw_mutex` și cine îl eliberează?"
+  ],
+  "approach": "Grupul de cititori se poartă ca un singur scriitor: primul ia accesul, ultimul îl dă înapoi.",
+  "steps": [
+   {
+    "text": "Primul cititor așteaptă la `rw_mutex`, ținând `mutex`. Al doilea și al treilea așteaptă la `mutex`.",
+    "why": "Primul nu eliberează `mutex` până nu primește accesul."
+   },
+   {
+    "text": "Fără `mutex`, doi cititori ar putea vedea `read_count` = 2 și niciunul nu ar opri scriitorii.",
+    "why": "Incrementarea și testul trebuie să fie atomice."
+   },
+   {
+    "text": "Starvation: C1 citește, sosește scriitorul, sosește C2, pleacă C1, sosește C1 din nou, pleacă C2 și tot așa.",
+    "why": "`read_count` nu ajunge niciodată la 0, deci nimeni nu face `signal(rw_mutex)`."
+   },
+   {
+    "text": "Primul cititor face `wait(rw_mutex)`, dar ultimul, care poate fi alt fir, face `signal`.",
+    "why": "Un mutex poate fi deblocat doar de firul care l-a blocat."
+   }
+  ],
+  "code": {
+   "file": "curs-cititorisemafor.c",
+   "region": "solutie"
+  },
+  "result": "Programul: a și b rămân egale și ajung la scriitori × repetări, fără nicio nepotrivire.",
+  "check": "Scriitorii cresc a și b împreună, deci un cititor care le vede diferite ar dovedi o greșeală.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-filosofi",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Filosofii: ce problemă are algoritmul?",
+  "source": {
+   "source": "C7",
+   "page": 13
+  },
+  "statement": "```text\nfilosoful i:\n    wait(chopstick[i]);\n    wait(chopstick[(i + 1) % 5]);\n    mănâncă;\n    signal(chopstick[i]);\n    signal(chopstick[(i + 1) % 5]);\n```\n\n1. Pot mânca doi vecini în același timp?\n2. Ce problemă are algoritmul? Arată intercalarea.\n3. Repară-l schimbând doar ordinea în care se iau bețișoarele și explică de ce merge.\n\nProgramul: `./prog naiv` forțează situația rea și numără filosofii blocați, `./prog ordonat [repetări]` rulează varianta corectă.",
+  "concepts": [
+   "11",
+   "12"
+  ],
+  "hints": [
+   "Ce ține fiecare filosof dacă toți execută doar prima linie?",
+   "Strică așteptarea circulară: numerotează bețișoarele și ia-le în ordine crescătoare."
+  ],
+  "approach": "Găsești circuitul, apoi îl rupi cu o ordine totală a resurselor.",
+  "steps": [
+   {
+    "text": "Vecinii i și i + 1 împart bețișorul i + 1, care este un semafor pornit de la 1.",
+    "why": "Doar unul îl poate avea, deci nu mănâncă simultan."
+   },
+   {
+    "text": "Toți cinci iau bețișorul i. Fiecare așteaptă bețișorul i + 1, ținut de vecin.",
+    "why": "Toate cele patru condiții sunt îndeplinite: deadlock."
+   },
+   {
+    "text": "Fiecare ia întâi bețișorul cu număr mai mic. Filosofii 0-3 nu se schimbă, 4 ia întâi 0, apoi 4.",
+    "why": "Filosoful 4 concurează acum cu 0 pentru primul bețișor, deci nu pot ține toți câte unul."
+   },
+   {
+    "text": "În orice moment, cel care ține bețișorul cu numărul cel mai mare dintre cele ocupate poate continua.",
+    "why": "El nu mai așteaptă decât, eventual, unul cu număr și mai mare, care este liber."
+   }
+  ],
+  "code": {
+   "file": "curs-filosofi.c",
+   "region": "solutie"
+  },
+  "result": "Naiv: 5 filosofi blocați din 5. Ordonat: 5 × repetări mese.",
+  "check": "Desenează cine după cine așteaptă. În varianta naivă ies arcele 0, 1, 2, 3, 4, 0: un circuit.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-filosofimonitor",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Filosofii cu monitor",
+  "source": {
+   "source": "C7",
+   "page": 14
+  },
+  "statement": "Soluția cu monitor folosește stările THINKING, HUNGRY, EATING, condițiile `self[5]` și operațiile `pickup`, `putdown`, `test`.\n\n1. Toți gândesc. Scrie stările după: pickup(0), pickup(1), pickup(2), putdown(0), pickup(0), putdown(2).\n2. De ce nu poate apărea deadlock?\n3. Arată că starvation este posibilă.\n4. Tradu monitorul în C.",
+  "concepts": [
+   "11",
+   "10"
+  ],
+  "hints": [
+   "Un filosof trece în EATING doar dacă niciun vecin nu mănâncă.",
+   "`(i + 4) % 5` este vecinul i - 1.",
+   "La întrebarea 3 folosește șirul de la întrebarea 1."
+  ],
+  "approach": "Urmărești tabloul `state`; în C, un mutex ține locul monitorului.",
+  "steps": [
+   {
+    "text": "Stările (0 la 4): ETTTT, EHTTT, EHETT, THETT, EHETT, EHTTT.",
+    "why": "La pickup(1), vecinul 0 mănâncă. La putdown(0), test(1) eșuează din cauza lui 2, iar la putdown(2) din cauza lui 0."
+   },
+   {
+    "text": "Fără deadlock: un filosof înfometat nu ține niciun bețișor.",
+    "why": "Dispare hold and wait. Cine mănâncă termină și îi verifică pe vecini."
+   },
+   {
+    "text": "Starvation: după ultimul pas starea este cea de după pickup(1). Șirul se poate repeta la nesfârșit, iar 1 nu mănâncă.",
+    "why": "Mereu cel puțin unul dintre vecinii lui mănâncă când este testat."
+   },
+   {
+    "text": "În C: `pthread_mutex_lock` la intrare, `unlock` la ieșire, câte un `pthread_cond_t` pentru fiecare filosof, `while (state[i] != EATING)`.",
+    "why": "POSIX permite treziri false, deci `if` din pseudocod nu ajunge."
+   }
+  ],
+  "code": {
+   "file": "curs-filosofimonitor.c",
+   "region": "solutie"
+  },
+  "result": "5 × repetări mese servite, vecinii nu mănâncă niciodată simultan.",
+  "check": "În orice stare, nu există doi vecini E. Cel mult doi filosofi mănâncă deodată.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-atomic",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Întregi atomici",
+  "source": {
+   "source": "C7",
+   "page": 20
+  },
+  "statement": "În kernelul Linux, `counter` este `atomic_t`. Ce valoare are `value` la final?\n\n```text\natomic_set(&counter, 5);\natomic_add(10, &counter);\natomic_sub(4, &counter);\natomic_inc(&counter);\nvalue = atomic_read(&counter);\n```\n\nScrie echivalentul în C, cu `<stdatomic.h>`. Apoi 4 fire incrementează același contor de câte 100000 de ori. Mai este nevoie de mutex? Când nu ajung variabilele atomice?",
+  "concepts": [
+   "11",
+   "09"
+  ],
+  "hints": [
+   "`atomic_fetch_add` face citirea, adunarea și scrierea ca o singură operație.",
+   "Gândește-te la două variabile care trebuie să rămână egale."
+  ],
+  "approach": "Aplici operațiile pe rând, apoi înlocuiești lock-ul cu o operație atomică.",
+  "steps": [
+   {
+    "text": "5, 15, 11, 12, 12.",
+    "why": "Fiecare operație pornește de la rezultatul celei dinainte."
+   },
+   {
+    "text": "`atomic_store`, `atomic_fetch_add`, `atomic_fetch_sub`, `atomic_load`.",
+    "why": "Sunt operațiile standard din C11; funcțiile `atomic_t` există doar în kernel."
+   },
+   {
+    "text": "Cele 4 fire adună exact 400000, fără mutex.",
+    "why": "O operație atomică nu poate fi întreruptă la jumătate, deci nu se pierd incrementări."
+   },
+   {
+    "text": "Pentru mai multe variabile legate între ele ai nevoie de lock.",
+    "why": "Fiecare operație este atomică, dar între două operații alt fir vede o stare intermediară."
+   }
+  ],
+  "code": {
+   "file": "curs-atomic.c",
+   "region": "solutie"
+  },
+  "result": "`value = 12`, iar după cele 4 fire contorul este 400012.",
+  "check": "Cu un `int` obișnuit, rezultatul ar fi de multe ori mai mic.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-numite",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Semafor cu nume între procese",
+  "source": {
+   "source": "C7",
+   "page": 24
+  },
+  "statement": "Mai multe procese incrementează un număr păstrat într-un fișier: citesc, adună 1, scriu. Protejează operația cu un semafor POSIX **cu nume**. Fiecare proces copil deschide semaforul după nume.\n\n1. Ce s-ar pierde fără semafor?\n2. Ce diferențe sunt între `sem_open` și `sem_init`?\n3. Ce rămâne în sistem dacă uiți `sem_unlink`?\n\nUtilizare: `./prog [procese] [repetări]`.",
+  "concepts": [
+   "11",
+   "04"
+  ],
+  "hints": [
+   "Numele începe cu `/`.",
+   "`sem_open` întoarce `SEM_FAILED` la eroare.",
+   "`O_EXCL` te asigură că semaforul este nou."
+  ],
+  "approach": "Părintele creează semaforul cu valoarea 1, copiii îl deschid după nume, părintele îl șterge la final.",
+  "steps": [
+   {
+    "text": "`sem_open(nume, O_CREAT | O_EXCL, 0600, 1)`.",
+    "why": "Fără `O_EXCL`, un semafor rămas de la altă rulare ar fi refolosit, cu valoarea lui veche."
+   },
+   {
+    "text": "În copil: `sem_open(nume, 0)`, apoi `sem_wait(s)`, citire, scriere, `sem_post(s)`.",
+    "why": "Fără semafor, două procese pot citi aceeași valoare și o incrementare se pierde."
+   },
+   {
+    "text": "Folosește `pread` și `pwrite`.",
+    "why": "Descriptorul moștenit are poziție comună; cu poziție explicită, procesele nu se încurcă."
+   },
+   {
+    "text": "Copilul face `sem_close`. Părintele așteaptă copiii, apoi `sem_close` și `sem_unlink`.",
+    "why": "Semaforul trăiește în sistem, nu în proces: rămâne până la `sem_unlink`."
+   },
+   {
+    "text": "`sem_init` primește adresa unui `sem_t` din memorie, `sem_open` întoarce un pointer.",
+    "why": "Cel fără nume cere memorie comună ca să fie folosit între procese; cel cu nume, nu."
+   }
+  ],
+  "code": {
+   "file": "curs-numite.c",
+   "region": "solutie"
+  },
+  "result": "Contorul este exact procese × repetări.",
+  "check": "După rulare, în `/dev/shm` nu trebuie să rămână semaforul (pe Linux apare acolo ca `sem.nume`).",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-notify",
+  "group": "curs",
+  "chapter": "11",
+  "title": "notify() sau notifyAll()?",
+  "source": {
+   "source": "C7",
+   "page": 34
+  },
+  "statement": "Clasa Java `BoundedBuffer` din curs are metodele `synchronized` insert și remove. Fiecare așteaptă cu `while (...) wait();` și se termină cu `notify();`.\n\n1. Cum este anunțat un fir? Ce se întâmplă cu el după `notify()`?\n2. Bufferul are **un** loc. Rulează doi producători și doi consumatori, fiecare cu câte o operație. Găsește o execuție în care programul se blochează, deși mai este de lucru.\n3. Repară. Tradu varianta corectă în C, cu un singur `pthread_cond_t`.",
+  "concepts": [
+   "11",
+   "10"
+  ],
+  "hints": [
+   "Producătorii și consumatorii stau în același wait set.",
+   "Începe cu ambii consumatori în așteptare.",
+   "Ce se întâmplă dacă `notify()` trezește un fir de același fel cu cel care îl apelează?"
+  ],
+  "approach": "Urmărești wait set-ul și cauți un `notify` irosit pe un fir care nu poate continua.",
+  "steps": [
+   {
+    "text": "`notify()` mută un fir oarecare din wait set în entry set. El concurează pentru lock, apoi testează din nou condiția.",
+    "why": "Nu pornește imediat și nu are prioritate."
+   },
+   {
+    "text": "C1 și C2 găsesc bufferul gol: wait set = {C1, C2}.",
+    "why": "Nu au ce lua."
+   },
+   {
+    "text": "P1 pune și îl trezește pe C1. P2 ia lock-ul înaintea lui C1, găsește plin și așteaptă: {C2, P2}.",
+    "why": "C1 este în entry set, dar nu are garanția că urmează."
+   },
+   {
+    "text": "C1 ia elementul, iar `notify()` îl alege pe C2. C2 găsește gol și adoarme: {C2, P2}.",
+    "why": "Semnalul era util doar lui P2 și s-a irosit."
+   },
+   {
+    "text": "Nu mai rulează nimeni: C2 și P2 rămân blocați, deși bufferul are loc.",
+    "why": "Cu `notifyAll()` s-ar fi trezit și P2."
+   },
+   {
+    "text": "În C, `pthread_cond_broadcast` în locul lui `notifyAll()`.",
+    "why": "Alternativa mai eficientă: două condiții, „nu este plin” și „nu este gol”, fiecare cu `signal`."
+   }
+  ],
+  "code": {
+   "file": "curs-notify.c",
+   "region": "solutie"
+  },
+  "result": "Cu `notify()` blocarea este posibilă. Cu trezirea tuturor, toate elementele sunt produse și consumate.",
+  "check": "Întreabă-te la fiecare `notify`: poate orice fir din wait set să profite de schimbare? Dacă nu, trezește-le pe toate.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-dowork",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Fire care lucrează pe rând",
+  "source": {
+   "source": "C7",
+   "page": 39
+  },
+  "statement": "Cinci fire, numerotate de la 0 la 4, lucrează pe rând, după variabila comună `turn`. Fiecare fir are propria variabilă condiție. Pseudocodul din curs [C7:40]:\n\n```java\nif (threadNumber != turn)\n    condVars[threadNumber].await();\n// lucrează\nturn = (turn + 1) % 5;\ncondVars[turn].signal();\n```\n\n1. Ce avantaj are câte o condiție pentru fiecare fir?\n2. Ce este fragil în acest cod?\n3. Scrie varianta în C, pentru N fire și mai multe runde.",
+  "concepts": [
+   "11",
+   "10"
+  ],
+  "hints": [
+   "Cu o singură condiție comună, câte fire ar trebui trezite de fiecare dată?",
+   "Ce se întâmplă la o trezire falsă?"
+  ],
+  "approach": "Fiecare fir doarme pe condiția lui; cel care termină îl trezește exact pe următorul.",
+  "steps": [
+   {
+    "text": "Cu câte o condiție pentru fiecare fir, `signal` îl trezește exact pe cel potrivit.",
+    "why": "Cu una comună, ar trebui trezite toate, iar toate în afară de unul ar adormi la loc."
+   },
+   {
+    "text": "`if` devine `while (nr != turn)`.",
+    "why": "La o trezire falsă, firul ar lucra când nu îi este rândul."
+   },
+   {
+    "text": "Sub mutex: așteaptă, lucrează, `turn = (turn + 1) % n`, `signal` pentru `turn`.",
+    "why": "`turn` se schimbă înainte de semnal, deci firul trezit găsește condiția adevărată."
+   },
+   {
+    "text": "Dacă următorul fir nu așteaptă încă, semnalul se pierde, dar nu contează.",
+    "why": "El va găsi `turn` egal cu numărul lui și nu va mai aștepta."
+   }
+  ],
+  "code": {
+   "file": "curs-dowork.c",
+   "region": "solutie"
+  },
+  "result": "Pentru 5 fire și 2 runde: `0 1 2 3 4 0 1 2 3 4`.",
+  "check": "Ordinea este aceeași la orice rulare, chiar dacă firele pornesc în ordine inversă.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,2680 @@
+[
+ {
+  "id": "so-c10-0001",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Semaforul S pornește de la 1 și este implementat așa:\n\n```text\nwait(S) {\n    while (S <= 0)\n        ;\n    S--;\n}\n```\n\nPresupunem că `wait` **nu** este atomică: un proces poate fi întrerupt între ieșirea din `while` și `S--` (dar `S--` se execută dintr-o bucată). P1 și P2 apelează `wait(S)`, fără niciun `signal`. Ce devine posibil?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic nou: al doilea proces vede mereu S = 0",
+    "correct": false,
+    "explanation": "Ar fi adevărat doar dacă testul și scăderea ar fi atomice împreună. Aici al doilea poate testa înainte ca primul să scadă."
+   },
+   {
+    "id": "b",
+    "text": "Ambele procese trec de `wait`, iar S ajunge -1",
+    "correct": true,
+    "explanation": "Corect. Amândouă pot citi S = 1 înainte ca vreunul să scadă, apoi scad pe rând: 0, apoi -1. Tocmai de aceea testul și scăderea trebuie să fie de nedespărțit."
+   },
+   {
+    "id": "c",
+    "text": "Un singur proces trece, dar S rămâne la valoarea 1",
+    "correct": false,
+    "explanation": "`S--` se execută dintr-o bucată, deci fiecare proces care trece scade sigur o unitate. Se confundă cu pierderea unei actualizări la un `--` neatomic."
+   },
+   {
+    "id": "d",
+    "text": "Ambele procese rămân în `while`, deși S este 1",
+    "correct": false,
+    "explanation": "Cu S = 1 condiția `S <= 0` este falsă, deci cel puțin primul proces iese din buclă. Problema este că trec prea multe, nu prea puține."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "C6",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0002",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un server are 4 conexiuni identice la baza de date. Fiecare fir face `wait(s)`, folosește o conexiune, apoi `signal(s)`. Cu ce valoare se inițializează `s`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ar putea intra 5 fire la 4 conexiuni. Nu se adaugă un loc „pentru cel care așteaptă”: acesta stă în coada semaforului."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "Cu 0 niciun fir nu trece de `wait`, deci nimeni nu mai ajunge la `signal`. Valoarea 0 se folosește la ordonarea a două acțiuni."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": false,
+    "explanation": "Așa ar lucra un singur fir odată, ca la un mutex, iar trei conexiuni ar sta nefolosite."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Valoarea inițială spune câte `wait` pot trece înainte de primul `signal`, adică exact câte conexiuni există."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 35
+   },
+   {
+    "source": "L10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0003",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Firele A1 și A2 pregătesc fiecare câte o jumătate dintr-un tabel. Firul B are voie să îl citească numai după ce **amândouă** au terminat. Ordinea dintre A1 și A2 nu contează. Se folosește un singur semafor `s`. Ce soluție este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`s = 0`; A1 și A2 fac `signal(s)` la final; B face `wait(s)` de două ori",
+    "correct": true,
+    "explanation": "Corect. B are nevoie de două permisiuni, iar fiecare apare doar când unul dintre fire a terminat."
+   },
+   {
+    "id": "b",
+    "text": "`s = 1`; A1 și A2 fac `signal(s)` la final; B face `wait(s)` de două ori",
+    "correct": false,
+    "explanation": "Prima permisiune există de la început, deci B trece după ce a terminat doar unul dintre fire."
+   },
+   {
+    "id": "c",
+    "text": "`s = 0`; A1 și A2 fac `signal(s)` la final; B face `wait(s)` o singură dată",
+    "correct": false,
+    "explanation": "Primul `signal` îl lasă deja pe B să treacă, deși celălalt fir poate încă să lucreze."
+   },
+   {
+    "id": "d",
+    "text": "`s = 2`; A1 și A2 fac `wait(s)` la final; B face `wait(s)` înainte de citire",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: B poate trece primul, cât timp s este 2, fără să fi terminat cineva."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0004",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un semafor pornește de la 1. Trei procese apelează `wait` unul după altul, fără niciun `signal`. Ce valoare are semaforul la final în implementarea cu busy waiting și ce valoare are în cea cu coadă, unde `wait` scade întâi și apoi testează `value < 0`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "-2 în ambele implementări",
+    "correct": false,
+    "explanation": "Cu busy waiting, al doilea și al treilea proces stau în `while` și nu ajung la `S--`."
+   },
+   {
+    "id": "b",
+    "text": "0 cu busy waiting și -2 cu coadă",
+    "correct": true,
+    "explanation": "Corect. Cu busy waiting scad doar procesele care trec, deci primul. Cu coadă scad toate trei, iar modulul valorii negative spune câte așteaptă."
+   },
+   {
+    "id": "c",
+    "text": "0 în ambele implementări",
+    "correct": false,
+    "explanation": "În implementarea cu coadă scăderea se face înainte de test, deci și procesele care se blochează scad valoarea."
+   },
+   {
+    "id": "d",
+    "text": "-2 cu busy waiting și 0 cu coadă",
+    "correct": false,
+    "explanation": "Sunt inversate: varianta cu coadă este cea în care valoarea poate deveni negativă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "C6",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0005",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un semafor cu coadă FIFO are `value` = 2. Operațiile se execută în ordinea: P1 `wait`, P2 `wait`, P3 `wait`, P4 `wait`, P2 `signal`, P5 `wait`, P1 `signal`. Care este starea finală?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`value` = -1; P3 și P5 folosesc resursa; P4 așteaptă",
+    "correct": false,
+    "explanation": "Coada este FIFO, iar P4 a intrat în ea înaintea lui P5."
+   },
+   {
+    "id": "b",
+    "text": "`value` = -2; P3 folosește resursa; P4 și P5 așteaptă",
+    "correct": false,
+    "explanation": "Aceasta este situația dinainte de ultimul `signal`. P1 eliberează locul lui, iar P4 este trezit."
+   },
+   {
+    "id": "c",
+    "text": "`value` = 0; P3 și P4 folosesc resursa; nimeni nu așteaptă",
+    "correct": false,
+    "explanation": "S-a uitat `wait`-ul lui P5: el scade valoarea și intră în coadă, pentru că ambele locuri sunt ocupate."
+   },
+   {
+    "id": "d",
+    "text": "`value` = -1; P3 și P4 folosesc resursa; P5 așteaptă",
+    "correct": true,
+    "explanation": "Corect. Valorile sunt 1, 0, -1, -2, -1 (pleacă P2, trece P3), -2 (se blochează P5), -1 (pleacă P1, trece P4)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 39
+   },
+   {
+    "source": "C6",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0006",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În implementarea cu coadă, `wait` scade `value` și se blochează dacă `value < 0`. Un student scrie `signal` așa:\n\n```c\nS->value++;\nif (S->value < 0) {\n    /* scoate un proces P din coadă și îl trezește */\n}\n```\n\nSemaforul pornește de la 1. P1 este în secțiunea critică, P2 așteaptă în coadă, apoi P1 face `signal`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`value` devine 1 și P2 rămâne în coadă, pentru că nu mai așteaptă nimeni",
+    "correct": false,
+    "explanation": "Valoarea era -1, pentru că și P2 a scăzut-o. După o incrementare ajunge 0, nu 1."
+   },
+   {
+    "id": "b",
+    "text": "`value` devine 0 și P2 rămâne în coadă, deși secțiunea critică este liberă",
+    "correct": true,
+    "explanation": "Corect. Înainte de `signal` valoarea era -1. După incrementare este 0, testul `< 0` este fals și nimeni nu îl trezește pe P2. Testul corect este `<= 0`."
+   },
+   {
+    "id": "c",
+    "text": "`value` devine 0 și P2 este trezit, pentru că 0 înseamnă că este un loc liber",
+    "correct": false,
+    "explanation": "Trezirea se face numai dacă testul este adevărat, iar `0 < 0` este fals."
+   },
+   {
+    "id": "d",
+    "text": "`value` rămâne -1 și sunt trezite toate procesele care așteaptă",
+    "correct": false,
+    "explanation": "`signal` incrementează mereu valoarea și trezește cel mult un proces."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0007",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La semaforul cu coadă, un student crede că procesul trezit trebuie să „ia” permisiunea și adaugă o linie în `wait`:\n\n```c\nS->value--;\nif (S->value < 0) {\n    /* adaugă procesul în coadă */\n    block();\n    S->value--;      /* linia adăugată */\n}\n```\n\n`signal` este cel corect. Semaforul pornește de la 1. P1 intră, P2 așteaptă, P1 iese, P2 intră și iese. Ce pățește P3, care face `wait` după aceea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se blochează, deși nimeni nu mai este în secțiunea critică",
+    "correct": true,
+    "explanation": "Corect. P2 a scăzut de două ori, deci după ieșirea lui valoarea este 0 în loc de 1. `wait`-ul lui P3 o duce la -1."
+   },
+   {
+    "id": "b",
+    "text": "Se blochează, dar îl trezește automat `block()`-ul lui P2",
+    "correct": false,
+    "explanation": "`block()` doar suspendă procesul care îl apelează. Trezirea vine numai dintr-un `signal`, iar nimeni nu mai este înăuntru ca să îl facă."
+   },
+   {
+    "id": "c",
+    "text": "Intră normal, pentru că fiecare `signal` a compensat câte un `wait`",
+    "correct": false,
+    "explanation": "Au fost trei scăderi (una la P1, două la P2) și numai două incrementări, deci lipsește o permisiune."
+   },
+   {
+    "id": "d",
+    "text": "Intră, dar poate intra și un al patrulea proces în același timp",
+    "correct": false,
+    "explanation": "Ar fi așa dacă valoarea ar fi prea mare. Aici scăderea în plus o face prea mică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0008",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Semaforul `mutex` pornește de la 1. Procesele B, C și D îl folosesc corect: `wait(mutex); CS; signal(mutex);`. Procesul A greșește și scrie `signal(mutex); CS; wait(mutex);`. Fiecare trece o singură dată. Câte procese pot fi cel mult, simultan, în secțiunea critică?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Ar fi așa dacă toate ar folosi corect semaforul. `signal` înainte de `wait` adaugă o permisiune care nu ar trebui să existe."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "S-au numărat doar cele două permisiuni ale semaforului. A este și el înăuntru, fără să fi consumat vreuna."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. A intră fără să verifice, iar `signal`-ul lui face valoarea 2 cât timp `mutex` nu este luat. Pe lângă A mai pot trece două procese corecte."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar trebui să treacă de `wait` toate cele trei procese corecte, dar există numai două permisiuni: cea inițială și cea adăugată de A."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0009",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate apelurile reușesc, iar `sold` pornește de la 100. Semaforul `m` a fost inițializat cu 1.\n\n```c\nint extrage(int suma) {\n    sem_wait(&m);\n    if (sold < suma)\n        return -1;\n    sold -= suma;\n    sem_post(&m);\n    return 0;\n}\n```\n\nUn singur fir apelează, pe rând, `extrage(50)`, `extrage(200)` și `extrage(10)`. Ce se întâmplă la al treilea apel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Întoarce -1, pentru că apelul precedent a eșuat",
+    "correct": false,
+    "explanation": "Eșecul precedent nu schimbă `sold`, iar funcția nici nu ajunge să compare: se oprește la prima linie."
+   },
+   {
+    "id": "b",
+    "text": "Întoarce 0, pentru că același fir ține deja semaforul",
+    "correct": false,
+    "explanation": "Un semafor nu are proprietar și nu recunoaște firul care a făcut `sem_wait`. La valoarea 0 se blochează oricine."
+   },
+   {
+    "id": "c",
+    "text": "Firul se blochează în `sem_wait`",
+    "correct": true,
+    "explanation": "Corect. Al doilea apel a ieșit prin `return -1` fără `sem_post`, deci semaforul a rămas 0. Fiecare cale de ieșire trebuie să elibereze."
+   },
+   {
+    "id": "d",
+    "text": "Întoarce 0, iar `sold` devine 40",
+    "correct": false,
+    "explanation": "Așa ar fi dacă semaforul ar fi fost eliberat și pe calea de eroare. `return` nu face `sem_post` în locul tău."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 41
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0010",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Se execută, într-un singur fir, cu toate apelurile reușite:\n\n```c\nsem_init(&s, 0, 2);\nsem_wait(&s);\nsem_post(&s);\nsem_post(&s);\n```\n\nCâte apeluri `sem_wait(&s)` mai pot trece acum fără să se blocheze, dacă nimeni nu mai face `sem_post`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar fi fără `sem_wait`-ul de la început, care a consumat o permisiune."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "S-au numărat numai scăderile. Cele două `sem_post` adaugă fiecare câte o permisiune."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": false,
+    "explanation": "S-a presupus că semaforul nu poate depăși valoarea inițială. `sem_post` incrementează întotdeauna."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Valoarea trece prin 2, 1, 2, 3. Contorul nu este plafonat la valoarea inițială."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 3
+   },
+   {
+    "source": "L10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0011",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Semaforul `s` pornește de la 0. Fiecare afișare apare imediat și dintr-o bucată.\n\n```text\nT1: print(\"1\"); signal(s); print(\"2\");\nT2: wait(s); print(\"3\");\n```\n\nCe ieșiri sunt posibile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`123`, `132` și `312`",
+    "correct": false,
+    "explanation": "3 nu poate fi primul: `wait(s)` trece abia după `signal(s)`, care vine după `print(\"1\")`."
+   },
+   {
+    "id": "b",
+    "text": "Doar `123`",
+    "correct": false,
+    "explanation": "`signal` nu îl oprește pe T2 până termină T1. El poate afișa 3 înainte ca T1 să ajungă la `print(\"2\")`."
+   },
+   {
+    "id": "c",
+    "text": "Doar `123` și `132`",
+    "correct": true,
+    "explanation": "Corect. `wait(s)` garantează numai că 1 apare înaintea lui 3. După `signal`, T1 și T2 rulează concurent, deci 2 și 3 pot apărea în orice ordine."
+   },
+   {
+    "id": "d",
+    "text": "Doar `132`",
+    "correct": false,
+    "explanation": "`signal` nu îi dă imediat procesorul lui T2. T1 poate continua și afișa 2 întâi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0012",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Semafoarele `A` și `B` pornesc de la 0.\n\n```text\nT1: a1; signal(A); wait(B); a2;\nT2: b1; signal(B); wait(A); b2;\n```\n\nCe garantează acest cod?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Atât a1, cât și b1 se execută înaintea lui a2 și înaintea lui b2",
+    "correct": true,
+    "explanation": "Corect. T1 nu trece la a2 fără `signal(B)`, făcut după b1, și invers. Cele două fire se așteaptă reciproc la jumătatea drumului."
+   },
+   {
+    "id": "b",
+    "text": "Nimic: cele două fire se pot bloca reciproc, fiecare la `wait`",
+    "correct": false,
+    "explanation": "Fiecare face `signal` înainte de `wait`, deci permisiunile sunt deja date când ajung să aștepte. Blocajul ar apărea dacă ordinea ar fi inversă."
+   },
+   {
+    "id": "c",
+    "text": "a1 se execută înaintea lui b1, iar a2 înaintea lui b2",
+    "correct": false,
+    "explanation": "Primele instrucțiuni nu sunt precedate de niciun `wait`, deci pot apărea în orice ordine. La fel ultimele două."
+   },
+   {
+    "id": "d",
+    "text": "T1 își execută ambele instrucțiuni înaintea lui T2",
+    "correct": false,
+    "explanation": "T1 așteaptă la `wait(B)` până când T2 a trecut de b1, deci nu poate termina primul în întregime."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0013",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Trei fire trebuie să afișeze la nesfârșit `ABCABC...`. Fiecare fir repetă: `wait` pe semaforul propriu, afișează litera, `signal` pe semaforul următorului (A pentru B, B pentru C, C pentru A). Ce valori inițiale au `sA`, `sB`, `sC`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, 1, 1",
+    "correct": false,
+    "explanation": "A nu poate începe, iar B și C pot afișa înaintea lui. Valorile sunt inversate: 0 înseamnă „așteaptă un semnal”."
+   },
+   {
+    "id": "b",
+    "text": "1, 0, 0",
+    "correct": true,
+    "explanation": "Corect. O singură permisiune circulă de la un fir la altul, iar la început o are A."
+   },
+   {
+    "id": "c",
+    "text": "1, 1, 1",
+    "correct": false,
+    "explanation": "Fiecare fir poate afișa imediat, deci pot apărea și ieșiri care încep cu B sau C."
+   },
+   {
+    "id": "d",
+    "text": "0, 0, 0",
+    "correct": false,
+    "explanation": "Toate trei se blochează la primul `wait`, iar nimeni nu ajunge la vreun `signal`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0014",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Firul T1 a făcut lock pe un `pthread_mutex_t` obișnuit și, separat, `sem_wait` pe un semafor. Ce are voie să facă firul T2?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Și `unlock` pe mutex, și `sem_post` pe semafor",
+    "correct": false,
+    "explanation": "Pentru mutex, numai firul care a făcut lock are voie să îl deblocheze."
+   },
+   {
+    "id": "b",
+    "text": "Niciuna dintre operații, cât timp T1 le ține",
+    "correct": false,
+    "explanation": "La semafor nu există „cel care îl ține”: `sem_post` din alt fir este folosirea normală pentru semnalizare."
+   },
+   {
+    "id": "c",
+    "text": "`sem_post` pe semafor, dar nu `unlock` pe mutex",
+    "correct": true,
+    "explanation": "Corect. Semaforul poate fi incrementat de orice fir. Mutexul are proprietar: deblocarea din alt fir este comportament nedefinit."
+   },
+   {
+    "id": "d",
+    "text": "`unlock` pe mutex, dar nu `sem_post` pe semafor",
+    "correct": false,
+    "explanation": "Este invers: mutexul are proprietar, semaforul nu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0015",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Firul principal vrea să aștepte până când un fir ajutător și-a terminat inițializarea. Un coleg propune: firul principal face `pthread_mutex_lock(&m)`, creează firul ajutător, acesta face `pthread_mutex_unlock(&m)` când e gata, iar firul principal așteaptă printr-un al doilea `pthread_mutex_lock(&m)`. Ce îi recomanzi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un semafor pornit de la 0: ajutătorul face `sem_post`, principalul `sem_wait`",
+    "correct": true,
+    "explanation": "Corect. Anunțarea unui eveniment între fire diferite este treaba semaforului. Mutexul are voie să fie deblocat numai de firul care l-a blocat."
+   },
+   {
+    "id": "b",
+    "text": "Soluția este bună, pentru că un mutex este un semafor care pornește de la 1",
+    "correct": false,
+    "explanation": "Seamănă doar efectul de excludere mutuală. La mutex, `unlock` din alt fir este comportament nedefinit."
+   },
+   {
+    "id": "c",
+    "text": "Un semafor pornit de la 1: ajutătorul face `sem_post`, principalul `sem_wait`",
+    "correct": false,
+    "explanation": "Cu valoarea inițială 1, `sem_wait` trece imediat, înainte să se termine inițializarea."
+   },
+   {
+    "id": "d",
+    "text": "Aceeași soluție, dar ajutătorul să facă și el `lock` înainte de `unlock`",
+    "correct": false,
+    "explanation": "Ajutătorul s-ar bloca la `lock`, pentru că mutexul este ținut de firul principal, care îl așteaptă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 4
+   },
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0016",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un semafor fără busy waiting are totuși nevoie ca `wait` și `signal` să fie protejate, iar pe un sistem cu mai multe procesoare protecția se poate face cu un spinlock. De ce este acceptabil acest busy waiting?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Spinlock-ul elimină nevoia ca `wait` și `signal` să fie atomice",
+    "correct": false,
+    "explanation": "Este invers: spinlock-ul este cel care le face atomice una față de alta."
+   },
+   {
+    "id": "b",
+    "text": "Codul lui `wait` și `signal` este scurt, deci învârtirea durează foarte puțin",
+    "correct": true,
+    "explanation": "Corect. Se așteaptă doar cât alt proces modifică valoarea și coada. Secțiunea critică a aplicației, care poate fi lungă, se așteaptă blocat, nu învârtindu-se."
+   },
+   {
+    "id": "c",
+    "text": "Secțiunile critice ale aplicațiilor sunt scurte, deci așteptarea totală este mică",
+    "correct": false,
+    "explanation": "Nu se poate presupune asta: aplicațiile pot sta mult în secțiunea critică. De aceea ele sunt blocate în coadă."
+   },
+   {
+    "id": "d",
+    "text": "Procesul care se învârte cedează singur procesorul la fiecare pas al buclei",
+    "correct": false,
+    "explanation": "Busy waiting înseamnă tocmai consum de procesor pe toată durata așteptării."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 37
+   },
+   {
+    "source": "C6",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0017",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "P1 iese din secțiunea critică și face `signal(S)`. Semaforul are o coadă în care așteaptă P2, iar `signal` apelează `wakeup(P2)`. În ce stare ajunge P2 imediat după `wakeup`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "running: ia imediat procesorul de la P1",
+    "correct": false,
+    "explanation": "`wakeup` nu face schimbare de context. P1 poate continua să ruleze, iar P2 își așteaptă rândul."
+   },
+   {
+    "id": "b",
+    "text": "new: este creat din nou, cu contextul inițial",
+    "correct": false,
+    "explanation": "Procesul nu este repornit. El continuă din punctul în care s-a blocat în `wait`."
+   },
+   {
+    "id": "c",
+    "text": "ready: așteaptă să fie ales de planificator",
+    "correct": true,
+    "explanation": "Corect. `wakeup` mută procesul din coada semaforului în ready queue. Când rulează efectiv decide planificatorul CPU."
+   },
+   {
+    "id": "d",
+    "text": "waiting: rămâne în coadă până la un nou `wait`",
+    "correct": false,
+    "explanation": "În coada semaforului se intră prin `block`. `wakeup` îl scoate de acolo."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 38
+   },
+   {
+    "source": "C6",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0018",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Sunt 5 resurse disponibile. Un student protejează doar scăderea:\n\n```c\nint decrease_count(int count) {\n    if (available_resources < count)\n        return -1;\n    pthread_mutex_lock(&mtx);\n    available_resources -= count;\n    pthread_mutex_unlock(&mtx);\n    return 0;\n}\n```\n\nDouă fire apelează simultan `decrease_count(3)` și niciunul nu dă resursele înapoi. Ce valori finale poate avea `available_resources`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 sau -1",
+    "correct": true,
+    "explanation": "Corect. Dacă ambele fire trec de test cât timp sunt 5 resurse, scad amândouă: 5 - 3 - 3 = -1. Testul și scăderea trebuie să fie în aceeași secțiune critică."
+   },
+   {
+    "id": "b",
+    "text": "2 sau 5",
+    "correct": false,
+    "explanation": "Valoarea 5 ar cere ca niciun fir să nu scadă, dar primul care testează vede 5 resurse și trece sigur."
+   },
+   {
+    "id": "c",
+    "text": "Doar -1",
+    "correct": false,
+    "explanation": "Dacă primul fir termină scăderea înainte de testul celuilalt, al doilea vede 2 < 3 și întoarce -1, fără să scadă."
+   },
+   {
+    "id": "d",
+    "text": "Doar 2",
+    "correct": false,
+    "explanation": "Așa ar fi cu testul sub mutex. Aici al doilea fir poate testa înainte ca primul să scadă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 4
+   },
+   {
+    "source": "L10",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0019",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce înseamnă argumentele 0 și 5 din `sem_init(&sem, 0, 5)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0: atribute implicite, ca la mutex; 5: numărul de procese care îl folosesc",
+    "correct": false,
+    "explanation": "La `pthread_mutex_init` atributele se dau prin `NULL`. Aici 0 spune că semaforul nu este partajat între procese."
+   },
+   {
+    "id": "b",
+    "text": "0: valoarea inițială; 5: valoarea maximă pe care o poate atinge",
+    "correct": false,
+    "explanation": "Valoarea inițială este ultimul parametru, iar o valoare maximă nu se poate cere."
+   },
+   {
+    "id": "c",
+    "text": "0: semaforul este folosit doar între firele procesului; 5: valoarea inițială",
+    "correct": true,
+    "explanation": "Corect. Al doilea parametru este `pshared`, al treilea este valoarea cu care pornește semaforul."
+   },
+   {
+    "id": "d",
+    "text": "0: valoarea minimă; 5: numărul de fire care pot aștepta în coadă",
+    "correct": false,
+    "explanation": "Numărul de fire care așteaptă nu este limitat prin `sem_init`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0020",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "multiple",
+  "prompt": "Semaforul `mutex` pornește de la 1, iar mai multe procese îl folosesc corect. Un proces greșește. Selectează toate greșelile care pot duce la **două procese simultan în secțiunea critică**.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scrie `signal(mutex)` înainte de secțiune și `wait(mutex)` după",
+    "correct": true,
+    "explanation": "Corect. Valoarea crește la 2 și lasă încă un proces să intre, pe lângă cel care greșește."
+   },
+   {
+    "id": "b",
+    "text": "Omite `wait(mutex)` și păstrează `signal(mutex)`",
+    "correct": true,
+    "explanation": "Corect. Procesul intră fără să verifice dacă mai este cineva înăuntru."
+   },
+   {
+    "id": "c",
+    "text": "Scrie `wait(mutex)` și înainte, și după secțiune",
+    "correct": false,
+    "explanation": "Al doilea `wait` blochează procesul, iar ceilalți nu mai pot intra. Este blocare, nu pierderea excluderii mutuale."
+   },
+   {
+    "id": "d",
+    "text": "Omite `signal(mutex)` și păstrează `wait(mutex)`",
+    "correct": false,
+    "explanation": "Valoarea rămâne 0 după ieșire: nimeni nu mai intră. Secțiunea critică nu are niciodată două procese."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0021",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "7 fire pornesc simultan. Fiecare face `sem_wait(&s)`, lucrează exact 2 secunde, apoi `sem_post(&s)`. Semaforul pornește de la 3, iar celelalte costuri sunt neglijabile. După câte secunde a terminat ultimul fir? (Există suficiente procesoare.)",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ar fi timpul fără nicio limită, dacă ar lucra toate 7 în paralel."
+   },
+   {
+    "id": "b",
+    "text": "14",
+    "correct": false,
+    "explanation": "Ar fi timpul cu un mutex, când firele lucrează unul câte unul."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Lucrează cel mult 3 deodată: 3, apoi 3, apoi 1. Sunt trei serii a câte 2 secunde."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "S-a rotunjit 7/3 în jos. Al șaptelea fir are nevoie de o a treia serie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 35
+   },
+   {
+    "source": "L10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0022",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "semafoare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Semaforul `m` pornește de la 1. Un singur fir apelează `actualizeaza()`.\n\n```c\nvoid scrie_jurnal(void) {\n    sem_wait(&m);\n    /* scrie în jurnal */\n    sem_post(&m);\n}\nvoid actualizeaza(void) {\n    sem_wait(&m);\n    /* modifică datele */\n    scrie_jurnal();\n    sem_post(&m);\n}\n```\n\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se blochează doar dacă alt fir apelează `scrie_jurnal` în același timp",
+    "correct": false,
+    "explanation": "Blocajul nu are nevoie de concurență: firul își cere lui însuși permisiunea pe care o ține deja."
+   },
+   {
+    "id": "b",
+    "text": "Firul se blochează singur, chiar dacă nu mai există alte fire",
+    "correct": true,
+    "explanation": "Corect. Primul `sem_wait` duce valoarea la 0, iar cel din `scrie_jurnal` așteaptă un `sem_post` pe care numai firul blocat l-ar putea face."
+   },
+   {
+    "id": "c",
+    "text": "Funcționează, pentru că ambele apeluri vin din același fir",
+    "correct": false,
+    "explanation": "Semaforul nu ține minte cine a făcut `sem_wait`. La valoarea 0 se blochează orice fir, inclusiv acesta."
+   },
+   {
+    "id": "d",
+    "text": "Funcționează, pentru că fiecare `sem_wait` are perechea lui `sem_post`",
+    "correct": false,
+    "explanation": "Numărul este egal, dar ordinea contează: al doilea `sem_wait` vine înaintea primului `sem_post`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 41
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0023",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care este avantajul principal al unui monitor față de folosirea directă a semafoarelor pentru excludere mutuală?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Mai multe procese pot executa simultan proceduri diferite ale aceluiași monitor",
+    "correct": false,
+    "explanation": "Regula este tocmai inversă: un singur proces este activ în monitor, indiferent de procedură."
+   },
+   {
+    "id": "b",
+    "text": "Un monitor elimină orice posibilitate de deadlock sau de folosire greșită a resurselor",
+    "correct": false,
+    "explanation": "Rămân posibile greșeli, de exemplu un `acquire` fără `release` sau două `acquire` la rând."
+   },
+   {
+    "id": "c",
+    "text": "Excluderea mutuală este asigurată de monitor, nu scrisă de programator la fiecare folosire",
+    "correct": true,
+    "explanation": "Corect. Cel mult un proces este activ în monitor, oricare procedură ar apela-o. Nu mai există perechi `wait`/`signal` care să fie uitate sau inversate."
+   },
+   {
+    "id": "d",
+    "text": "Variabilele comune ale monitorului pot fi citite direct din afară, fără nicio așteptare",
+    "correct": false,
+    "explanation": "Variabilele interne sunt accesibile doar prin procedurile monitorului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 42
+   },
+   {
+    "source": "C6",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0024",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Se execută de trei ori operația de semnalizare, când **nu** așteaptă nimeni. Apoi două fire execută, fiecare o dată, operația de așteptare. Comparăm un semafor pornit de la 0 cu o variabilă condiție folosită fără nicio variabilă de stare; nu există treziri false. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La semafor se blochează amândouă; la variabila condiție trec amândouă",
+    "correct": false,
+    "explanation": "Sunt inversate: semaforul este cel cu memorie."
+   },
+   {
+    "id": "b",
+    "text": "Trec amândouă în ambele cazuri, pentru că au fost trei semnale",
+    "correct": false,
+    "explanation": "Variabila condiție nu are contor: cele trei semnale nu au avut niciun efect."
+   },
+   {
+    "id": "c",
+    "text": "La semafor trece unul singur; la variabila condiție se blochează amândouă",
+    "correct": false,
+    "explanation": "Semaforul nu ține doar „a fost semnalizat sau nu”: valoarea lui a ajuns 3, deci ajunge pentru ambele fire."
+   },
+   {
+    "id": "d",
+    "text": "La semafor trec amândouă; la variabila condiție se blochează amândouă",
+    "correct": true,
+    "explanation": "Corect. Semaforul a memorat trei permisiuni (și mai rămâne una). Semnalele către o condiție pe care nu așteaptă nimeni se pierd."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0025",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Procesul P este activ într-un monitor și execută `x.wait()`. Procesul Q așteaptă în coada de intrare a monitorului. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P trece în coada de intrare, în spatele lui Q, și reia procedura de la început",
+    "correct": false,
+    "explanation": "Fiecare condiție are propria coadă. P continuă din punctul în care a făcut `x.wait()`, după un `x.signal()`."
+   },
+   {
+    "id": "b",
+    "text": "P trece în coada condiției x, iar Q poate intra în monitor",
+    "correct": true,
+    "explanation": "Corect. Un proces suspendat pe o condiție nu mai este activ, deci monitorul este cedat. Altfel nimeni nu ar mai putea intra ca să facă `x.signal()`."
+   },
+   {
+    "id": "c",
+    "text": "P rămâne activ, iar Q așteaptă până când P termină procedura",
+    "correct": false,
+    "explanation": "Dacă P ar păstra monitorul cât așteaptă, nimeni nu ar putea intra ca să facă `x.signal()`."
+   },
+   {
+    "id": "d",
+    "text": "P trece în coada condiției x, iar Q intră numai după ce P este reluat",
+    "correct": false,
+    "explanation": "Intrarea lui Q nu depinde de reluarea lui P. De obicei tocmai Q este cel care îl va relua."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 45
+   },
+   {
+    "source": "C6",
+    "page": 46
+   },
+   {
+    "source": "C6",
+    "page": 49
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0026",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un monitor trebuie să asigure că S1 (din F1) se execută înaintea lui S2 (din F2). Un student renunță la variabila booleană:\n\n```text\nF1:  S1; x.signal();\nF2:  x.wait(); S2;\n```\n\nF1 și F2 sunt apelate câte o dată, de procese diferite. Ce se poate întâmpla?",
+  "options": [
+   {
+    "id": "a",
+    "text": "S1 și S2 se execută simultan, dacă F1 și F2 pornesc deodată",
+    "correct": false,
+    "explanation": "În monitor este activ un singur proces la un moment dat, deci corpurile nu se suprapun."
+   },
+   {
+    "id": "b",
+    "text": "S2 se execută înaintea lui S1, dacă F2 a rulat prima",
+    "correct": false,
+    "explanation": "F2 se suspendă la `x.wait()` și este reluată abia de `x.signal()`, care vine după S1. Ordinea greșită nu poate apărea."
+   },
+   {
+    "id": "c",
+    "text": "Nimic rău: `x` ține minte semnalul până la primul `x.wait()`",
+    "correct": false,
+    "explanation": "Așa se comportă un semafor. O variabilă condiție nu are valoare și nu reține semnale."
+   },
+   {
+    "id": "d",
+    "text": "S2 nu se mai execută niciodată, dacă F1 a rulat prima",
+    "correct": true,
+    "explanation": "Corect. `x.signal()` nu are efect când nu așteaptă nimeni, iar F2 se suspendă după aceea. O variabilă `done` i-ar spune lui F2 că S1 a avut deja loc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 45
+   },
+   {
+    "source": "C6",
+    "page": 47
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0027",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un monitor cu o condiție x se construiește din semafoarele `mutex` (intrarea în monitor), `next` (unde așteaptă cei care au făcut `x.signal()`) și `x_sem` (unde așteaptă cei care au făcut `x.wait()`). Ce valori inițiale au?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mutex` = 1, `next` = 1, `x_sem` = 1",
+    "correct": false,
+    "explanation": "Cu 1, primul `x.wait()` ar trece direct, fără să aștepte niciun semnal."
+   },
+   {
+    "id": "b",
+    "text": "`mutex` = 0, `next` = 0, `x_sem` = 0",
+    "correct": false,
+    "explanation": "Cu `mutex` = 0 niciun proces nu ar putea intra vreodată în monitor."
+   },
+   {
+    "id": "c",
+    "text": "`mutex` = 1, `next` = 1, `x_sem` = 0",
+    "correct": false,
+    "explanation": "Cu `next` = 1, cel care semnalizează nu s-ar mai opri și ar fi activ odată cu procesul trezit."
+   },
+   {
+    "id": "d",
+    "text": "`mutex` = 1, `next` = 0, `x_sem` = 0",
+    "correct": true,
+    "explanation": "Corect. Primul proces trebuie să poată intra, iar la `next` și `x_sem` se așteaptă mereu până la un `signal`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 48
+   },
+   {
+    "source": "C6",
+    "page": 49
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0028",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un monitor este construit din semafoare:\n\n```text\nla ieșire:  if (next_count > 0) signal(next); else signal(mutex);\nx.signal(): if (x_count > 0) { next_count++; signal(x_sem);\n                               wait(next); next_count--; }\n```\n\nP este suspendat în `x.wait()`, Q este activ în monitor, iar R așteaptă la intrare (`mutex`). Q face `x.signal()`. Fiecare mai are puțin de lucru, apoi iese. În ce ordine își termină lucrul în monitor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Q, R, P",
+    "correct": false,
+    "explanation": "P a fost trezit prin `x_sem` și continuă primul. El nu trebuie să se întoarcă în coada de intrare."
+   },
+   {
+    "id": "b",
+    "text": "P, Q, R",
+    "correct": true,
+    "explanation": "Corect. Q se oprește la `next`, iar P continuă. La ieșire P găsește `next_count` = 1 și îl reia pe Q. Abia Q, cu `next_count` = 0, deschide `mutex` pentru R."
+   },
+   {
+    "id": "c",
+    "text": "Q, P, R",
+    "correct": false,
+    "explanation": "Ar fi așa dacă cel care semnalizează ar continua. Aici Q face `wait(next)` imediat după ce l-a trezit pe P."
+   },
+   {
+    "id": "d",
+    "text": "P, R, Q",
+    "correct": false,
+    "explanation": "La ieșire se verifică întâi `next_count`: cei din interior au prioritate față de cei de la intrare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 48
+   },
+   {
+    "source": "C6",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0029",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În monitorul construit din semafoare, codul de la ieșirea din procedură este\n\n`if (next_count > 0) signal(next); else signal(mutex);`\n\nUn student îl înlocuiește cu `signal(mutex);`, mereu. Un proces Q face `x.signal()` și trezește un proces P (Q așteaptă apoi la `next`), iar după aceea nimeni nu mai apelează `x.wait()`. Ce se strică?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Q rămâne blocat la `next`, deși monitorul funcționează pentru ceilalți",
+    "correct": true,
+    "explanation": "Corect. P iese și deschide doar `mutex`. Nimeni nu mai face `signal(next)`, deci Q nu își reia procedura."
+   },
+   {
+    "id": "b",
+    "text": "P și Q devin activi în același timp în monitor",
+    "correct": false,
+    "explanation": "Q este oprit la `next`, iar fără `signal(next)` nu mai pornește. Excluderea mutuală nu este problema aici."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: Q este reluat de următorul proces care intră în monitor",
+    "correct": false,
+    "explanation": "Cine intră prin `mutex` nu face automat `signal(next)`. La ieșire, toți fac doar `signal(mutex)`."
+   },
+   {
+    "id": "d",
+    "text": "P rămâne blocat la `x_sem`, pentru că Q nu a eliberat `mutex`",
+    "correct": false,
+    "explanation": "P a fost trezit prin `signal(x_sem)`, făcut de Q. El nu trece pe la `mutex`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 48
+   },
+   {
+    "source": "C6",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0030",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În monitorul construit din semafoare, `x.signal()` este:\n\n```text\nif (x_count > 0) {\n    next_count++;\n    signal(x_sem);\n    wait(next);\n    next_count--;\n}\n```\n\nCe s-ar întâmpla dacă am șterge testul `x_count > 0` și am executa mereu cele patru linii, iar un proces Q ar face `x.signal()` când nu așteaptă nimeni pe x?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Q se blochează la `next`, dar îl eliberează primul proces care intră și iese",
+    "correct": false,
+    "explanation": "Niciun proces nu mai poate intra: Q nu a făcut `signal(mutex)` înainte să se oprească."
+   },
+   {
+    "id": "b",
+    "text": "Q continuă normal, pentru că semnalul fără destinatar se pierde",
+    "correct": false,
+    "explanation": "Se pierde tocmai datorită testului. Fără el, Q ajunge la `wait(next)`, unde nu îl trezește nimeni."
+   },
+   {
+    "id": "c",
+    "text": "Q continuă, iar următorul `x.wait()` trece fără să aștepte",
+    "correct": false,
+    "explanation": "`x_sem` rămâne într-adevăr 1, dar Q nu mai ajunge să continue: se oprește la `wait(next)`."
+   },
+   {
+    "id": "d",
+    "text": "Q se blochează la `next`, ținând monitorul, și nimeni nu mai poate intra",
+    "correct": true,
+    "explanation": "Corect. Nu există un proces trezit care să facă `signal(next)` la ieșire, iar Q nu a deschis `mutex`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 48
+   },
+   {
+    "source": "C6",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0031",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O resursă unică este administrată de un monitor: `acquire(t)` face `x.wait(t)` dacă resursa este ocupată, iar `release()` face `x.signal()`. La reluare este ales procesul cu numărul t cel mai mic. A folosește resursa. Sosesc, în ordine, B cu t = 7, C cu t = 2 și D cu t = 5. A eliberează resursa. Cât timp o folosește următorul, sosește E cu t = 3. Nu mai vin alte cereri. În ce ordine primesc resursa?",
+  "options": [
+   {
+    "id": "a",
+    "text": "B, C, D, E",
+    "correct": false,
+    "explanation": "Este ordinea sosirii (FCFS), pe care `x.wait(t)` o înlocuiește."
+   },
+   {
+    "id": "b",
+    "text": "C, E, D, B",
+    "correct": true,
+    "explanation": "Corect. La fiecare `release` se alege minimul dintre cei care așteaptă atunci: 2, apoi din {7, 5, 3} este 3, apoi 5, apoi 7."
+   },
+   {
+    "id": "c",
+    "text": "B, D, E, C",
+    "correct": false,
+    "explanation": "S-a ales mereu numărul cel mai mare. Numărul cel mai mic înseamnă prioritatea cea mai mare."
+   },
+   {
+    "id": "d",
+    "text": "C, D, B, E",
+    "correct": false,
+    "explanation": "E a sosit ultimul, dar alegerea se reface la fiecare eliberare, iar 3 este mai mic decât 5 și 7."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 51
+   },
+   {
+    "source": "C6",
+    "page": 53
+   },
+   {
+    "source": "C6",
+    "page": 54
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0032",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Monitorul care alocă o resursă unică are procedurile:\n\n```text\nacquire(t): if (busy) x.wait(t); busy = true;\nrelease():  busy = false; x.signal();\n```\n\nA folosește resursa, iar B așteaptă pe x. Un proces C, care nu a apelat `acquire`, apelează din greșeală `release()`. Ce urmează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A este scos din secțiunea lui și trebuie să apeleze din nou `acquire`",
+    "correct": false,
+    "explanation": "A nu este anunțat în niciun fel. El continuă să folosească resursa odată cu B."
+   },
+   {
+    "id": "b",
+    "text": "B primește resursa cât timp A încă o folosește",
+    "correct": true,
+    "explanation": "Corect. `release` nu verifică cine îl apelează: pune `busy = false` și îl reia pe B. Monitorul protejează variabilele lui, nu și ordinea apelurilor."
+   },
+   {
+    "id": "c",
+    "text": "C se blochează până când A apelează și el `release()`",
+    "correct": false,
+    "explanation": "`release()` nu conține nicio așteptare după resursă, deci C nu are pe ce să se blocheze."
+   },
+   {
+    "id": "d",
+    "text": "Apelul lui C nu are niciun efect, pentru că nu el ține resursa",
+    "correct": false,
+    "explanation": "Monitorul nu ține minte cine a apelat `acquire`, deci nu poate face această verificare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 54
+   },
+   {
+    "source": "C6",
+    "page": 55
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0033",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un fir ține mutexul `mtx` și apelează `pthread_cond_wait(&cond, &mtx)`. În ce situație este mutexul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eliberat cât timp firul doarme și luat din nou înainte ca funcția să se întoarcă",
+    "correct": true,
+    "explanation": "Corect. Altfel nimeni nu ar putea modifica starea așteptată, iar la întoarcere firul verifică starea în siguranță."
+   },
+   {
+    "id": "b",
+    "text": "Ținut tot timpul, ca nimeni să nu schimbe condiția până la semnal",
+    "correct": false,
+    "explanation": "Condiția trebuie să poată fi schimbată de altcineva. Cu mutexul ținut, așteptarea nu s-ar termina niciodată."
+   },
+   {
+    "id": "c",
+    "text": "Eliberat cât timp firul doarme și rămas liber după întoarcerea funcției",
+    "correct": false,
+    "explanation": "Funcția reia mutexul înainte să se întoarcă. De aceea la final mai este nevoie de `pthread_mutex_unlock`."
+   },
+   {
+    "id": "d",
+    "text": "Ținut cât timp firul doarme și eliberat în momentul în care vine semnalul",
+    "correct": false,
+    "explanation": "Este invers: eliberarea se face la adormire, iar reluarea la trezire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0034",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Presupunem că `dormi(&cond)` adoarme firul pe condiție fără să știe de mutex. Un student o folosește așa (nu există treziri false):\n\n```text\nT1: lock(m);                      T2: lock(m);\n    while (!ready) {                  ready = 1;\n        unlock(m);                    signal(cond);\n        dormi(cond);                  unlock(m);\n        lock(m);\n    }\n    unlock(m);\n```\n\nCe problemă are față de `pthread_cond_wait(&cond, &m)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu are nicio problemă, pentru că `while` testează din nou condiția după trezire",
+    "correct": false,
+    "explanation": "Testul s-ar repeta doar dacă T1 s-ar trezi. După un semnal pierdut nu îl mai trezește nimeni."
+   },
+   {
+    "id": "b",
+    "text": "T2 poate trimite semnalul între `unlock` și `dormi`, iar T1 adoarme apoi definitiv",
+    "correct": true,
+    "explanation": "Corect. `pthread_cond_wait` face eliberarea și adormirea atomic, deci semnalul nu poate cădea între ele."
+   },
+   {
+    "id": "c",
+    "text": "T1 și T2 pot modifica `ready` simultan, pentru că mutexul este eliberat în buclă",
+    "correct": false,
+    "explanation": "T1 doar citește `ready`, și numai cu mutexul luat. Datele rămân protejate; se pierde semnalul."
+   },
+   {
+    "id": "d",
+    "text": "T1 și T2 se blochează reciproc, pentru că T1 doarme ținând mutexul",
+    "correct": false,
+    "explanation": "T1 a eliberat mutexul chiar înainte de `dormi`, deci T2 poate intra."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0035",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Firul care așteaptă este scris corect: `lock(m)`, `while (!ready) pthread_cond_wait(&cond, &m);`, `unlock(m)`. Firul care anunță face doar atât, **fără** să ia mutexul:\n\n```c\nready = 1;\npthread_cond_signal(&cond);\n```\n\nCe se poate întâmpla, chiar dacă scrierea lui `ready` este atomică?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`pthread_cond_signal` întoarce eroare, pentru că firul nu ține mutexul",
+    "correct": false,
+    "explanation": "Semnalul se poate trimite și fără mutex. Greșeala este modificarea stării în afara lui."
+   },
+   {
+    "id": "b",
+    "text": "Nimic rău: `ready` rămâne 1, deci `while` se oprește oricum la următorul test",
+    "correct": false,
+    "explanation": "Un următor test are loc numai dacă firul se trezește, iar singurul semnal s-a consumat fără efect."
+   },
+   {
+    "id": "c",
+    "text": "Firul care așteaptă trece de `while` înainte ca `ready` să devină 1",
+    "correct": false,
+    "explanation": "`while` îl ține acolo până când citește `ready` diferit de 0, orice trezire ar primi."
+   },
+   {
+    "id": "d",
+    "text": "Semnalul vine după test, dar înainte de adormire, și firul așteaptă la nesfârșit",
+    "correct": true,
+    "explanation": "Corect. Cel care așteaptă vede `ready == 0`, apoi se strecoară cele două linii, apoi el adoarme. Cu mutexul luat, anunțul nu ar putea cădea în acest interval."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0036",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Trei fire dorm deja în `pthread_cond_wait`, fiecare în bucla:\n\n```c\nwhile (disponibile == 0)\n    pthread_cond_wait(&cond, &mtx);\ndisponibile--;\n```\n\nUn al patrulea fir ia mutexul, pune `disponibile = 2`, face `pthread_cond_broadcast(&cond)` și eliberează mutexul. Nu mai vin alte resurse sau semnale. Ce rezultă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Două fire iau câte o resursă, al treilea adoarme la loc, `disponibile` = 0",
+    "correct": true,
+    "explanation": "Corect. Toate trei se trezesc, dar reiau mutexul pe rând. Ultimul găsește 0 și `while` îl trimite înapoi la așteptare."
+   },
+   {
+    "id": "b",
+    "text": "Trei fire trec de buclă, iar `disponibile` = -1",
+    "correct": false,
+    "explanation": "Așa ar fi cu `if`: firul trezit nu ar mai verifica dacă a rămas ceva."
+   },
+   {
+    "id": "c",
+    "text": "Un fir ia o resursă, celelalte două dorm în continuare, `disponibile` = 1",
+    "correct": false,
+    "explanation": "Așa se comportă un singur `pthread_cond_signal`. `broadcast` le trezește pe toate."
+   },
+   {
+    "id": "d",
+    "text": "Două fire iau câte o resursă, iar al treilea nici nu este trezit",
+    "correct": false,
+    "explanation": "`broadcast` nu știe câte resurse sunt. Trezește tot, iar selecția o face testul din `while`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   },
+   {
+    "source": "L11",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0037",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Consumatorii execută, sub mutex:\n\n```c\nif (n == 0)\n    pthread_cond_wait(&cond, &mtx);\nn--;\n```\n\nPresupunem că nu există treziri false și că nimeni nu folosește `broadcast`: producătorul face, sub mutex, `n++` și un singur `pthread_cond_signal`. Poate ajunge `n` la -1?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: un semnal trezește un singur fir, deci un element are un singur consumator",
+    "correct": false,
+    "explanation": "Consumatorii care nu au dormit nu au nevoie de semnal. Ei pot găsi `n` = 1 și lua elementul."
+   },
+   {
+    "id": "b",
+    "text": "Da: `pthread_cond_wait` se întoarce fără mutex, deci două fire scad simultan",
+    "correct": false,
+    "explanation": "Funcția se întoarce mereu cu mutexul luat. Problema este că starea s-a schimbat între timp."
+   },
+   {
+    "id": "c",
+    "text": "Nu: cel trezit primește mutexul direct de la producător, înaintea oricui",
+    "correct": false,
+    "explanation": "Firul trezit concurează pentru mutex ca oricare altul. Nu există o predare directă."
+   },
+   {
+    "id": "d",
+    "text": "Da: alt consumator poate lua mutexul și elementul înaintea celui trezit",
+    "correct": true,
+    "explanation": "Corect. Între semnal și reluarea mutexului, un consumator nou găsește n = 1 și îl ia. Cel trezit continuă apoi fără să verifice din nou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0038",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O barieră pentru 6 fire folosește o variabilă condiție. Primele 5 fire dorm în `pthread_cond_wait`, în bucla `while (mea == runda)`. Al șaselea incrementează `runda` și face `pthread_cond_signal` în loc de `pthread_cond_broadcast`. Nu există treziri false. Câte fire trec de barieră?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2: ultimul sosit și un singur fir trezit",
+    "correct": true,
+    "explanation": "Corect. `signal` trezește un fir. Celelalte patru dorm, deși condiția lor este deja îndeplinită, pentru că nimeni nu le mai anunță."
+   },
+   {
+    "id": "b",
+    "text": "6: condiția a devenit adevărată pentru toate",
+    "correct": false,
+    "explanation": "Un fir adormit nu își poate verifica singur condiția. El trebuie trezit."
+   },
+   {
+    "id": "c",
+    "text": "5: cele care dormeau, iar ultimul sosit rămâne în locul lor",
+    "correct": false,
+    "explanation": "Ultimul nu așteaptă la condiție: el a schimbat runda și merge mai departe."
+   },
+   {
+    "id": "d",
+    "text": "1: ultimul sosit, pentru că `signal` nu are efect la barieră",
+    "correct": false,
+    "explanation": "`signal` are efect când așteaptă cineva, iar aici așteaptă cinci fire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0039",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce linie lipsește?\n\n```c\npthread_mutex_lock(&mtx);\nwhile (!ready)\n    ____;\n/* aici ready este 1 */\npthread_mutex_unlock(&mtx);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`pthread_mutex_lock(&mtx)`",
+    "correct": false,
+    "explanation": "Firul ține deja mutexul. Un al doilea lock pe un mutex obișnuit îl poate bloca definitiv."
+   },
+   {
+    "id": "b",
+    "text": "`pthread_cond_signal(&cond)`",
+    "correct": false,
+    "explanation": "Semnalul se trimite de către firul care schimbă `ready`, nu de cel care așteaptă."
+   },
+   {
+    "id": "c",
+    "text": "`pthread_cond_wait(&cond)`",
+    "correct": false,
+    "explanation": "Lipsește mutexul: funcția are doi parametri. Fără el, condiția nu ar putea fi schimbată de alt fir."
+   },
+   {
+    "id": "d",
+    "text": "`pthread_cond_wait(&cond, &mtx)`",
+    "correct": true,
+    "explanation": "Corect. Funcția are nevoie și de mutex, ca să îl elibereze cât timp doarme și să îl reia la trezire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0040",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "O barieră pentru N = 5 fire folosește un semafor `poarta`, pornit de la 0. Fiecare fir numără sub mutex câte au ajuns. Primele 4 fac `sem_wait(&poarta)`, o singură dată. Al cincilea nu așteaptă, ci deschide poarta. Ce trebuie să facă al cincilea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`sem_post(&poarta)` o singură dată",
+    "correct": false,
+    "explanation": "Un `sem_post` lasă să treacă un singur fir, iar celelalte trei rămân blocate."
+   },
+   {
+    "id": "b",
+    "text": "`sem_wait(&poarta)`, ca toate celelalte",
+    "correct": false,
+    "explanation": "Nu ar mai rămâne nimeni care să facă `sem_post`, deci toate cele 5 fire ar aștepta la nesfârșit."
+   },
+   {
+    "id": "c",
+    "text": "`sem_post(&poarta)` de 4 ori",
+    "correct": true,
+    "explanation": "Corect. Sunt 4 fire care așteaptă, iar fiecare consumă câte o permisiune."
+   },
+   {
+    "id": "d",
+    "text": "`sem_post(&poarta)` de 5 ori",
+    "correct": false,
+    "explanation": "Al cincilea fir nu face `sem_wait`, deci o permisiune ar rămâne în plus. La o nouă folosire, un fir ar trece fără să aștepte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 5
+   },
+   {
+    "source": "L10",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0041",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student scrie o barieră pentru N fire (N > 1), cu `poarta` = 0:\n\n```c\npthread_mutex_lock(&mtx);\najunse++;\nif (ajunse == N)\n    for (int i = 0; i < N - 1; i++) sem_post(&poarta);\nelse\n    sem_wait(&poarta);\npthread_mutex_unlock(&mtx);\n```\n\nCe se întâmplă la rulare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se blochează doar uneori, când ultimul fir ajunge prea repede la barieră",
+    "correct": false,
+    "explanation": "Nu depinde de noroc: al doilea fir nu poate trece de `lock` la nicio rulare."
+   },
+   {
+    "id": "b",
+    "text": "Funcționează, pentru că `sem_wait` eliberează mutexul cât timp așteaptă",
+    "correct": false,
+    "explanation": "Se confundă cu `pthread_cond_wait`. `sem_wait` nu știe nimic despre mutex."
+   },
+   {
+    "id": "c",
+    "text": "Trec toate, dar unele fire pot trece înainte să ajungă ultimul",
+    "correct": false,
+    "explanation": "Fără `sem_post` nu trece nimeni, iar `sem_post` se face numai când au ajuns toate."
+   },
+   {
+    "id": "d",
+    "text": "Se blochează mereu: primul fir adoarme la `poarta` ținând mutexul",
+    "correct": true,
+    "explanation": "Corect. Celelalte nu pot trece de `lock`, deci `ajunse` rămâne 1 și nimeni nu face `sem_post`. Mutexul trebuie eliberat înainte de `sem_wait`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 5
+   },
+   {
+    "source": "L10",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0042",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "O barieră pentru 2 fire, cu `poarta` = 0 și `ajunse` = 0, este folosită de două ori la rând de aceleași fire:\n\n```c\npthread_mutex_lock(&mtx);\nint ultimul = (++ajunse == 2);\nif (ultimul) ajunse = 0;\npthread_mutex_unlock(&mtx);\nif (ultimul) sem_post(&poarta); else sem_wait(&poarta);\n```\n\nT1 ajunge primul și urmează să facă `sem_wait`. T2 ajunge, face `sem_post` și se întoarce imediat la barieră, înainte ca T1 să apuce să continue. Ce se poate întâmpla?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic greșit: semaforul păstrează permisiunea pentru T1",
+    "correct": false,
+    "explanation": "Semaforul păstrează o permisiune, dar nu ține minte pentru cine este. O ia oricine face `sem_wait`."
+   },
+   {
+    "id": "b",
+    "text": "T2 consumă permisiunea lui T1 și trece singur de a doua barieră",
+    "correct": true,
+    "explanation": "Corect. La a doua sosire T2 găsește `ajunse` = 0, deci este „primul” și face `sem_wait`, care trece datorită propriului `sem_post`. T1 rămâne în prima rundă."
+   },
+   {
+    "id": "c",
+    "text": "T2 se blochează la `lock`, pentru că T1 ține încă mutexul",
+    "correct": false,
+    "explanation": "T1 a eliberat mutexul înainte să ajungă la `sem_wait`. Aceasta este partea corectă a codului."
+   },
+   {
+    "id": "d",
+    "text": "T2 este considerat ultimul și face un al doilea `sem_post`",
+    "correct": false,
+    "explanation": "`ajunse` a fost pus pe 0 de T2, deci la întoarcere devine 1, nu 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 5
+   },
+   {
+    "source": "L10",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0043",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "O barieră cu variabilă condiție pentru `total` fire este scrisă așa:\n\n```c\npthread_mutex_lock(&mtx);\nif (++ajunse == total) {\n    ajunse = 0;\n    pthread_cond_broadcast(&cond);\n} else {\n    while (ajunse < total)\n        pthread_cond_wait(&cond, &mtx);\n}\npthread_mutex_unlock(&mtx);\n```\n\nCe fac firele care așteptau, după `broadcast`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se trezesc, găsesc `ajunse` = 0 și adorm din nou",
+    "correct": true,
+    "explanation": "Corect. Ultimul fir a resetat contorul înainte ca ele să reia mutexul, deci `ajunse < total` este încă adevărat. Trebuie testat altceva, de exemplu numărul rundei."
+   },
+   {
+    "id": "b",
+    "text": "Se trezesc și trec toate, pentru că `broadcast` le-a anunțat",
+    "correct": false,
+    "explanation": "După trezire, `while` verifică din nou condiția, iar contorul este deja 0."
+   },
+   {
+    "id": "c",
+    "text": "Nu se trezesc, pentru că `broadcast` a fost trimis cu mutexul luat",
+    "correct": false,
+    "explanation": "`broadcast` cu mutexul luat este folosirea obișnuită. Firele se trezesc și așteaptă mutexul."
+   },
+   {
+    "id": "d",
+    "text": "Trece doar primul care reia mutexul, iar celelalte adorm",
+    "correct": false,
+    "explanation": "Nici primul nu trece: contorul este 0 pentru oricare dintre ele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 4
+   },
+   {
+    "source": "L11",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0044",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`ready` pornește de la 0, iar afișările apar imediat, în ordinea execuției.\n\n```c\n/* T1 */                              /* T2 */\npthread_mutex_lock(&m);               pthread_mutex_lock(&m);\nwhile (!ready)                        ready = 1;\n    pthread_cond_wait(&c, &m);        pthread_cond_signal(&c);\nprintf(\"B\");                          printf(\"A\");\npthread_mutex_unlock(&m);             pthread_mutex_unlock(&m);\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`AB` sau `BA`, după planificare",
+    "correct": false,
+    "explanation": "Între semnal și A, T2 ține mutexul, iar T1 nu poate continua fără el, oricum ar fi planificat."
+   },
+   {
+    "id": "b",
+    "text": "`AB` sau doar `A`, dacă semnalul vine prea devreme",
+    "correct": false,
+    "explanation": "Dacă T2 rulează primul, T1 găsește `ready` = 1 și nu mai așteaptă. Semnalul pierdut nu contează."
+   },
+   {
+    "id": "c",
+    "text": "Mereu `AB`",
+    "correct": true,
+    "explanation": "Corect. `pthread_cond_signal` nu cedează mutexul. T1 se întoarce din așteptare abia după `unlock`-ul lui T2, deci după A. Dacă T2 rulează primul, este la fel."
+   },
+   {
+    "id": "d",
+    "text": "Mereu `BA`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă semnalul ar preda imediat controlul celui trezit, ca în monitorul în care semnalizatorul așteaptă. În POSIX semnalizatorul continuă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L11",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 50
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0045",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Într-un monitor cu condițiile x și y, un proces execută o procedură, trei procese au apelat proceduri și așteaptă să intre, două sunt suspendate prin `x.wait()` și unul prin `y.wait()`. Câte procese sunt **active** în monitor și câte sunt în coada de intrare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2 active, 3 în coada de intrare",
+    "correct": false,
+    "explanation": "Câte o condiție nu înseamnă câte un proces activ: regula de un singur proces este pe tot monitorul."
+   },
+   {
+    "id": "b",
+    "text": "1 activ, 3 în coada de intrare",
+    "correct": true,
+    "explanation": "Corect. Procesele suspendate pe condiții stau în cozile lui x și y, în interiorul monitorului, dar nu sunt active."
+   },
+   {
+    "id": "c",
+    "text": "4 active, 3 în coada de intrare",
+    "correct": false,
+    "explanation": "Un proces suspendat pe o condiție nu este activ, chiar dacă se află în interiorul monitorului."
+   },
+   {
+    "id": "d",
+    "text": "1 activ, 6 în coada de intrare",
+    "correct": false,
+    "explanation": "Fiecare condiție are propria coadă. În coada de intrare stau doar cei care nu au intrat încă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 43
+   },
+   {
+    "source": "C6",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0046",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "monitoare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un monitor păstrează un singur mesaj. `pune()` așteaptă pe condiția `gol` cât timp există deja un mesaj, iar `ia()` așteaptă pe condiția `plin` cât timp nu există. Ce trebuie să semnalizeze fiecare procedură la final?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna, pentru că ieșirea din monitor trezește procesele suspendate",
+    "correct": false,
+    "explanation": "Ieșirea lasă să intre pe cineva din coada de intrare. Cei suspendați pe o condiție au nevoie de `signal` pe ea."
+   },
+   {
+    "id": "b",
+    "text": "Ambele fac `plin.signal()`, pentru că doar mesajul interesează",
+    "correct": false,
+    "explanation": "Atunci cei care așteaptă pe `gol` nu ar mai fi reluați niciodată."
+   },
+   {
+    "id": "c",
+    "text": "`pune()` face `gol.signal()`, iar `ia()` face `plin.signal()`",
+    "correct": false,
+    "explanation": "Fiecare și-ar trezi propriul fel: un alt `pune()` ar fi reluat când locul este ocupat."
+   },
+   {
+    "id": "d",
+    "text": "`pune()` face `plin.signal()`, iar `ia()` face `gol.signal()`",
+    "correct": true,
+    "explanation": "Corect. După `pune` există un mesaj, exact ce așteaptă cei din coada lui `plin`. După `ia`, locul este liber pentru cei din coada lui `gol`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 45
+   },
+   {
+    "source": "C6",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0047",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Trei semafoare A, B, C pornesc de la 1. Fiecare proces face `wait` pe două dintre ele, în ordinea dată, lucrează, apoi le eliberează pe amândouă. Care grup de procese poate ajunge în deadlock?",
+  "options": [
+   {
+    "id": "a",
+    "text": "P0: C, B; P1: B, A; P2: C, A",
+    "correct": false,
+    "explanation": "Toate respectă ordinea C, B, A. Contează să fie aceeași pentru toți, nu să fie alfabetică."
+   },
+   {
+    "id": "b",
+    "text": "P0: A, B; P1: B, C; P2: C, A",
+    "correct": true,
+    "explanation": "Corect. Dacă fiecare își ia primul semafor, P0 așteaptă după P1, P1 după P2, iar P2 după P0."
+   },
+   {
+    "id": "c",
+    "text": "P0: A, B; P1: A, C; P2: B, C",
+    "correct": false,
+    "explanation": "Și aici ordinea A, B, C este respectată de toți, deci nu se poate închide un cerc."
+   },
+   {
+    "id": "d",
+    "text": "P0: A, B; P1: B, C; P2: A, C",
+    "correct": false,
+    "explanation": "Toate respectă ordinea A, B, C. Cine ține C nu mai cere nimic, deci termină și îi eliberează pe ceilalți."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 57
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0048",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Semafoarele `A` și `B` pornesc de la 0.\n\n```text\nT1: wait(B); signal(A); ...\nT2: wait(A); signal(B); ...\n```\n\nCe se întâmplă la rulare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se blochează la orice rulare, oricare fir ar porni primul",
+    "correct": true,
+    "explanation": "Corect. Fiecare așteaptă un `signal` pe care celălalt îl face abia după propriul `wait`."
+   },
+   {
+    "id": "b",
+    "text": "Nu se blochează, dar T1 termină mereu înaintea lui T2",
+    "correct": false,
+    "explanation": "Niciunul nu trece de primul `wait`, deci nu termină niciunul."
+   },
+   {
+    "id": "c",
+    "text": "Nu se blochează: primul fir care pornește îl eliberează pe celălalt",
+    "correct": false,
+    "explanation": "Primul fir se oprește chiar la prima linie, înainte de `signal`."
+   },
+   {
+    "id": "d",
+    "text": "Se blochează doar la unele rulări, când `wait`-urile se suprapun",
+    "correct": false,
+    "explanation": "Așa este la două mutexuri luate în ordine inversă. Aici semafoarele pornesc de la 0, deci nici firul care rulează singur nu trece."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 57
+   },
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0049",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "S și Q pornesc de la 1. P0 și P1 iau amândouă semafoarele în ordinea S, Q, dar le eliberează diferit: P0 face `signal(S); signal(Q);`, iar P1 face `signal(Q); signal(S);`. Un coleg spune că există risc de deadlock din cauza ordinii diferite la eliberare. Are dreptate?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: două semafoare pornite de la 1 nu pot produce niciodată deadlock",
+    "correct": false,
+    "explanation": "Pot, dacă un proces le ia în ordinea S, Q, iar celălalt în ordinea Q, S."
+   },
+   {
+    "id": "b",
+    "text": "Nu: `signal` nu blochează, deci ordinea eliberărilor nu poate crea deadlock",
+    "correct": true,
+    "explanation": "Corect. Contează ordinea în care se fac `wait`-urile, iar aceasta este aceeași la ambele procese."
+   },
+   {
+    "id": "c",
+    "text": "Da: după `signal(S)`, P1 poate lua S și apoi așteaptă la nesfârșit după Q",
+    "correct": false,
+    "explanation": "P1 așteaptă după Q doar până la `signal(Q)`, pe care P0 îl face imediat, fără să aștepte nimic."
+   },
+   {
+    "id": "d",
+    "text": "Da: eliberarea trebuie făcută mereu în ordinea inversă luării",
+    "correct": false,
+    "explanation": "Ordinea inversă este un obicei bun, dar nu o condiție pentru evitarea deadlock-ului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 57
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0050",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Coada unui semafor este servită LIFO: `signal` îl trezește pe cel sosit ultimul. Procesele sosesc continuu, iar fiecare își termină secțiunea critică în timp finit. Un proces sosit devreme nu este trezit niciodată. Cum se numește situația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Race condition: rezultatul depinde de ordinea în care sosesc procesele",
+    "correct": false,
+    "explanation": "Datele rămân corecte, pentru că secțiunea critică este protejată. Problema este așteptarea nemărginită."
+   },
+   {
+    "id": "b",
+    "text": "Starvation: un proces așteaptă nedefinit, deși celelalte înaintează",
+    "correct": true,
+    "explanation": "Corect. Sistemul merge, dar politica de alegere îl ocolește mereu pe același proces. O coadă FIFO ar rezolva."
+   },
+   {
+    "id": "c",
+    "text": "Inversarea priorității: un proces mai puțin important trece înainte",
+    "correct": false,
+    "explanation": "Nu este vorba despre priorități și nici despre un lock ținut de un proces cu prioritate mică."
+   },
+   {
+    "id": "d",
+    "text": "Deadlock: un proces așteaptă un eveniment care nu mai poate avea loc",
+    "correct": false,
+    "explanation": "Evenimentul (`signal`) are loc mereu, doar că este primit de alții. La deadlock nu mai înaintează niciunul dintre cei implicați."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 58
+   },
+   {
+    "source": "C6",
+    "page": 56
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0051",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un sistem are un singur procesor și planificare preemptivă cu priorități. Un proces de prioritate mare așteaptă un lock ținut de unul de prioritate mică. Acesta nu apucă să ruleze, pentru că procesorul este ocupat de un proces de prioritate medie, care nu folosește lock-ul. Ce este și cum se tratează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Starvation; se tratează mărind prioritatea procesului mediu",
+    "correct": false,
+    "explanation": "Mărirea priorității procesului mediu ar înrăutăți situația: tocmai el îl ține pe loc pe cel care are lock-ul."
+   },
+   {
+    "id": "b",
+    "text": "Deadlock; se tratează luând lock-urile în aceeași ordine",
+    "correct": false,
+    "explanation": "Există un singur lock și nicio așteptare circulară. După ce procesul mediu termină, toate continuă."
+   },
+   {
+    "id": "c",
+    "text": "Inversarea priorității; se tratează prin mărirea priorității procesului care așteaptă",
+    "correct": false,
+    "explanation": "Cel care așteaptă are deja prioritatea cea mai mare. Trebuie ajutat cel care ține lock-ul."
+   },
+   {
+    "id": "d",
+    "text": "Inversarea priorității; se tratează prin moștenirea priorității",
+    "correct": true,
+    "explanation": "Corect. Cel care ține lock-ul primește temporar prioritatea mare, deci procesul mediu nu îl mai poate întrerupe."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 58
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0052",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un procesor, planificare preemptivă cu priorități, **fără** moștenirea priorității. Schimbările de context nu costă nimic.\n\n| Proces | Prioritate | Sosire | Lucru |\n|---|---|---|---|\n| L | mică | 0 | 1 unitate, apoi 4 cu lock-ul X, apoi 1 |\n| H | mare | 3 | 2 unități, toate cu lock-ul X |\n| M | medie | 4 | 5 unități, fără lock |\n\nLa ce moment termină H?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "S-a ignorat lock-ul: H nu poate rula imediat la sosire, pentru că X este ținut de L."
+   },
+   {
+    "id": "b",
+    "text": "12",
+    "correct": true,
+    "explanation": "Corect. L ține X de la 1. H se blochează la 3, L continuă până la 4, M rulează între 4 și 9, L mai are o unitate cu X (9 la 10), apoi H rulează 10 la 12."
+   },
+   {
+    "id": "c",
+    "text": "13",
+    "correct": false,
+    "explanation": "S-a presupus că L își termină tot lucrul înaintea lui H. H are prioritate mai mare și pornește imediat ce X este eliberat, la 10."
+   },
+   {
+    "id": "d",
+    "text": "7",
+    "correct": false,
+    "explanation": "Este rezultatul cu moștenirea priorității, când M nu îl poate întrerupe pe L, iar X se eliberează la 5."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 58
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0053",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un procesor, planificare preemptivă cu priorități, **cu** moștenirea priorității: cine ține lock-ul are, cât îl ține, prioritatea celui mai important proces care îl așteaptă.\n\n| Proces | Prioritate | Sosire | Lucru |\n|---|---|---|---|\n| L | mică | 0 | 2 unități, apoi 3 cu lock-ul X, apoi 2 |\n| H | mare | 3 | 3 unități, toate cu lock-ul X |\n| M | medie | 4 | 4 unități, fără lock |\n\nLa ce moment termină M?",
+  "options": [
+   {
+    "id": "a",
+    "text": "9",
+    "correct": false,
+    "explanation": "S-a presupus că M rulează imediat după ce L eliberează X. Atunci pornește H, care are prioritate mai mare."
+   },
+   {
+    "id": "b",
+    "text": "14",
+    "correct": false,
+    "explanation": "S-a presupus că L păstrează prioritatea moștenită până termină tot. Ea se pierde la eliberarea lock-ului."
+   },
+   {
+    "id": "c",
+    "text": "8",
+    "correct": false,
+    "explanation": "Este rezultatul fără moștenire: M l-ar întrerupe pe L la sosire și ar rula între 4 și 8."
+   },
+   {
+    "id": "d",
+    "text": "12",
+    "correct": true,
+    "explanation": "Corect. L ține X până la 5, H rulează 5 la 8, apoi M rulează 8 la 12. L a revenit la prioritatea mică, deci își face ultimele 2 unități după M."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 58
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "so-c10-0054",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce înseamnă că un sistem are proprietăți de liveness?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Datele comune sunt corecte: două procese nu le modifică simultan",
+    "correct": false,
+    "explanation": "Aceasta este excluderea mutuală. Un sistem blocat complet o respectă, dar nu are liveness."
+   },
+   {
+    "id": "b",
+    "text": "Procesele care se termină cu eroare sunt repornite automat de sistem",
+    "correct": false,
+    "explanation": "Liveness descrie așteptarea la sincronizare, nu repornirea programelor."
+   },
+   {
+    "id": "c",
+    "text": "Procesele înaintează: niciunul nu așteaptă la nesfârșit",
+    "correct": true,
+    "explanation": "Corect. Așteptarea nedefinită după un mutex sau un semafor este un eșec de liveness și încalcă progresul și așteptarea mărginită."
+   },
+   {
+    "id": "d",
+    "text": "Procesele termină în ordinea sosirii, indiferent de prioritate",
+    "correct": false,
+    "explanation": "Liveness cere ca fiecare să înainteze până la urmă, nu o anumită ordine."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 56
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "so-c10-0055",
+  "subject": "so",
+  "chapter": "10",
+  "topic": "liveness",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O resursă unică este dată mereu celui care o cere pentru timpul cel mai scurt, prin `x.wait(t)`, unde t este durata folosirii. Cererile cu t = 1 și t = 2 vin fără oprire, astfel încât așteaptă mereu cel puțin una. Ce pățește o cerere cu t = 50 și ce ar ajuta?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Produce deadlock; ar ajuta să fie eliberată resursa înainte de `x.wait(t)`",
+    "correct": false,
+    "explanation": "Resursa este folosită continuu, deci sistemul înaintează. Cel care așteaptă nu ține nimic."
+   },
+   {
+    "id": "b",
+    "text": "Poate aștepta la nesfârșit; ar ajuta ca numărul ei să scadă pe măsură ce așteaptă",
+    "correct": true,
+    "explanation": "Corect. Este starvation: mereu există cineva cu t mai mic. Dacă vechimea îmbunătățește prioritatea, cererea lungă ajunge la un moment dat prima."
+   },
+   {
+    "id": "c",
+    "text": "Este servită după cel mult 50 de unități de timp, pentru că așteptarea este mărginită de t",
+    "correct": false,
+    "explanation": "t este durata folosirii, nu o limită pentru așteptare. Nimic nu mărginește așteptarea."
+   },
+   {
+    "id": "d",
+    "text": "Poate aștepta la nesfârșit; ar ajuta ca numărul ei să crească pe măsură ce așteaptă",
+    "correct": false,
+    "explanation": "Un număr mai mare înseamnă prioritate mai mică, deci ar aștepta și mai mult."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 51
+   },
+   {
+    "source": "C6",
+    "page": 53
+   },
+   {
+    "source": "C6",
+    "page": 58
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

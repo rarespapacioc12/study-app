@@ -1,0 +1,798 @@
+[
+ {
+  "id": "so-l4-forkls",
+  "group": "l4",
+  "chapter": "03",
+  "title": "forkls: lista fișierelor, dintr-un proces copil",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Creează un proces nou cu `fork(2)` și afișează fișierele din directorul curent cu `execve(2)`. Din procesul inițial afișează pid-ul propriu și pid-ul copilului.\n\n```bash\n$ ./forkls\nMy PID=41875, Child PID=62668\nMakefile   collatz.c   forkls.c     so-lab-4.tex\ncollatz    forkls      ncollatz.c\nChild 62668 finished\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Ce valoare întoarce `fork` în copil și ce valoare în părinte?",
+   "Programul pentru listă este `/bin/ls`. `execve` are nevoie de cale, de `argv` și de `envp`.",
+   "Mesajul „finished” se poate afișa numai după `wait`."
+  ],
+  "approach": "Copilul se transformă în `ls`, părintele afișează pid-urile și așteaptă.",
+  "steps": [
+   {
+    "text": "Apelează `fork` și tratează cazul negativ.",
+    "why": "Negativ înseamnă că nu există copil."
+   },
+   {
+    "text": "În copil: `argv = {\"/bin/ls\", NULL}`, apoi `execve`.",
+    "why": "`execve` înlocuiește programul, dar păstrează pid-ul, deci `ls` rulează cu pid-ul copilului."
+   },
+   {
+    "text": "După `execve` pune `perror` și `_exit(127)`.",
+    "why": "Codul se execută doar dacă `execve` a eșuat. Fără ieșire, copilul ar continua codul părintelui."
+   },
+   {
+    "text": "În părinte: afișează pid-urile, golește bufferul, apoi `waitpid`.",
+    "why": "`fork` a întors pid-ul copilului. `fflush` scrie linia înainte de așteptare."
+   },
+   {
+    "text": "Afișează `Child ... finished`.",
+    "why": "După `waitpid` copilul s-a terminat sigur."
+   }
+  ],
+  "code": {
+   "file": "l4-forkls.c",
+   "region": "solutie"
+  },
+  "result": "Pid-urile, lista fișierelor și, mereu la final, `Child <pid> finished`.",
+  "check": "Ultima linie conține același pid ca prima. Prima linie poate apărea și după listă: între părinte și copil ordinea nu este garantată până la `wait`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l4-collatz",
+  "group": "l4",
+  "chapter": "03",
+  "title": "collatz: șirul calculat în copil",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Ipoteza Collatz: pornind de la orice număr natural nenul și aplicând repetat $n \\mapsto n/2$ dacă $n$ este par, $n \\mapsto 3n + 1$ dacă este impar, se ajunge la 1. Scrie un program care generează în procesul **copil** șirul numărului dat.\n\n```bash\n$ ./collatz 24\n24: 24 12 6 3 10 5 16 8 4 2 1.\nChild 52923 finished\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Citește numărul înainte de `fork`.",
+   "Copilul face tot calculul și se termină; părintele doar așteaptă.",
+   "Ce se întâmplă cu $3n + 1$ dacă $n$ este foarte mare?"
+  ],
+  "approach": "Validezi argumentul, creezi copilul, copilul afișează șirul, părintele așteaptă.",
+  "steps": [
+   {
+    "text": "Verifică argumentul: exact un număr natural nenul.",
+    "why": "Pentru 0 șirul nu ajunge niciodată la 1, deci bucla ar fi infinită."
+   },
+   {
+    "text": "Copilul afișează $n$, apoi aplică regula până la 1.",
+    "why": "Este definiția șirului."
+   },
+   {
+    "text": "Înainte de $3n + 1$ verifică dacă încape în tip.",
+    "why": "Altfel rezultatul s-ar trunchia și șirul ar fi greșit."
+   },
+   {
+    "text": "Copilul se termină cu `return`, părintele face `waitpid` și afișează mesajul.",
+    "why": "`return` din `main` golește bufferul lui `printf`."
+   }
+  ],
+  "code": {
+   "file": "l4-collatz.c",
+   "region": "solutie"
+  },
+  "result": "Pentru 24: `24: 24 12 6 3 10 5 16 8 4 2 1.`, apoi `Child <pid> finished`.",
+  "check": "Pentru 27 șirul are 112 termeni, cel mai mare fiind 9232. Pentru 1 șirul este doar `1.`",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l4-ncollatz",
+  "group": "l4",
+  "chapter": "03",
+  "title": "ncollatz: câte un copil pentru fiecare număr",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Testează ipoteza Collatz pentru mai multe numere. Un singur proces părinte creează câte un copil pentru fiecare număr, apoi așteaptă terminarea tuturor. Demonstrează acest lucru cu `getpid(2)` și `getppid(2)`.\n\n```bash\n$ ./ncollatz 9 16 25 36\nStarting parent 6202\n9: 9 28 14 7 22 11 34 17 52 26 13 40 20 10 5 16 8 4 2 1.\n36: 36 18 9 28 14 7 22 11 34 17 52 26 13 40 20 10 5 16 8 4 2 1.\nDone Parent 6202 Me 40018\nDone Parent 6202 Me 30735\n16: 16 8 4 2 1.\n...\nDone Parent 58543 Me 6202\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Cine trebuie să continue bucla după `fork`: părintele, copilul sau ambii?",
+   "Dacă pui `wait` în bucla de creare, copiii mai rulează în același timp?",
+   "Ce este în bufferul lui `printf` în momentul `fork`?"
+  ],
+  "approach": "O buclă creează copiii, a doua îi așteaptă.",
+  "steps": [
+   {
+    "text": "Afișează linia de start și golește bufferul cu `fflush`.",
+    "why": "Când ieșirea merge în fișier, linia nescrisă s-ar copia în fiecare copil."
+   },
+   {
+    "text": "În buclă: `fork`; copilul calculează, afișează `Done` și iese.",
+    "why": "Dacă nu ar ieși, ar continua bucla și ar crea la rândul lui copii."
+   },
+   {
+    "text": "Părintele continuă bucla fără să aștepte.",
+    "why": "Așa rulează copiii în același timp."
+   },
+   {
+    "text": "După buclă: `while (wait(&status) > 0)`.",
+    "why": "Un `wait` culege un singur copil. Când nu mai sunt copii, întoarce -1."
+   }
+  ],
+  "code": {
+   "file": "l4-ncollatz.c",
+   "region": "solutie"
+  },
+  "result": "Toți copiii afișează `Parent` egal cu pid-ul din prima linie. Ultima linie este a părintelui, cu alt `Parent` (de obicei shell-ul).",
+  "check": "Ordinea copiilor poate diferi de la o rulare la alta, dar linia părintelui este mereu ultima. Cu $n$ numere apar $n + 1$ linii `Done`.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l4-ordine",
+  "group": "l4",
+  "chapter": "03",
+  "title": "wait impune ordinea: First, Last",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Fragmentul din laborator:\n\n```c\npid_t pid = fork();\nif (pid < 0)\n    return errno;\nelse if (pid == 0)\n    printf(\"First!\");\nelse {\n    wait(NULL);\n    printf(\"Last!\");\n}\n```\n\n1. Poate apărea „Last!” înaintea lui „First!”?\n2. Ce se schimbă dacă ștergi `wait(NULL)`?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Ce face părintele cât timp copilul rulează?",
+   "Când scrie copilul efectiv textul: la `printf` sau la terminare?"
+  ],
+  "approach": "Urmărești ce garantează `wait`.",
+  "steps": [
+   {
+    "text": "Copilul afișează și se termină.",
+    "why": "La terminare se golește și bufferul lui `printf`."
+   },
+   {
+    "text": "Părintele trece de `wait` abia după terminarea copilului.",
+    "why": "Așa este definit `wait`."
+   },
+   {
+    "text": "Fără `wait`, cele două procese rulează independent.",
+    "why": "Planificatorul decide cine scrie primul."
+   }
+  ],
+  "code": {
+   "file": "l4-ordine.c",
+   "region": "solutie"
+  },
+  "result": "1. Nu, ordinea este mereu First, Last. 2. Sunt posibile ambele ordini, iar copilul poate rămâne orfan.",
+  "check": "Rulează de multe ori: cu `wait` ieșirea este mereu aceeași.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-l4-execve",
+  "group": "l4",
+  "chapter": "03",
+  "title": "execve: calea, argumentele și erorile",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "1. De ce `execve(\"pwd\", argv, NULL)` eșuează, iar `execve(\"/bin/pwd\", argv, NULL)` merge?\n2. Trebuie calea să fie neapărat absolută?\n3. Ce valoare întoarce `execve` când reușește?\n\nScrie un program care primește o cale și o execută într-un copil, cu tratarea erorii.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "`which pwd` arată unde se află programul.",
+   "Încearcă o copie a programului în directorul curent."
+  ],
+  "approach": "Încerci pe rând o cale absolută, un nume simplu și o cale relativă.",
+  "steps": [
+   {
+    "text": "`/bin/pwd` există, deci se execută.",
+    "why": "Kernelul deschide exact fișierul indicat."
+   },
+   {
+    "text": "`pwd` este căutat în directorul curent, nu în `PATH`.",
+    "why": "Căutarea în `PATH` o fac shell-ul și funcțiile `execlp`, `execvp`."
+   },
+   {
+    "text": "`./altpwd` merge, dacă fișierul există în directorul curent și este executabil.",
+    "why": "O cale relativă se interpretează față de directorul curent, ca la `open`."
+   },
+   {
+    "text": "La eroare, copilul afișează mesajul și iese cu 127.",
+    "why": "127 este codul folosit și de shell pentru „comandă negăsită”."
+   }
+  ],
+  "code": {
+   "file": "l4-execve.c",
+   "region": "solutie"
+  },
+  "result": "1. `pwd` nu există în directorul curent (`ENOENT`). 2. Nu; laboratorul o cere, dar merge și una relativă. 3. Niciuna: dacă reușește, nu se mai întoarce.",
+  "check": "`./prog /bin/pwd` afișează directorul; `./prog pwd` afișează „No such file or directory” și are codul 127.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-forkexec",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Programul din curs: fork, exec, wait",
+  "source": {
+   "source": "C3",
+   "page": 23
+  },
+  "statement": "```c\nint main() {\n    pid_t pid;\n    pid = fork();\n    if (pid < 0) { fprintf(stderr, \"Fork Failed\"); return 1; }\n    else if (pid == 0) { execlp(\"/bin/ls\",\"ls\",NULL); }\n    else { wait(NULL); printf(\"Child Complete\"); }\n    return 0;\n}\n```\n\n1. Ce se afișează și în ce ordine?\n2. Câte procese execută ultimul `return 0` dacă `execlp` reușește? Dar dacă eșuează?\n3. Ce antet lipsește de pe slide?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Ce mai rămâne din codul copilului după un `execlp` reușit?",
+   "Unde este declarată funcția `wait`?"
+  ],
+  "approach": "Urmărești separat părintele și copilul.",
+  "steps": [
+   {
+    "text": "Copilul devine `ls` și afișează fișierele.",
+    "why": "`execlp` înlocuiește tot codul copilului."
+   },
+   {
+    "text": "Părintele așteaptă, apoi afișează „Child Complete”.",
+    "why": "`wait` revine după terminarea lui `ls`."
+   },
+   {
+    "text": "Dacă `execlp` eșuează, copilul ajunge și el la `return 0`.",
+    "why": "Nimic nu îl oprește, iar codul 0 ascunde eroarea. De aceea adaugi `perror` și `_exit(127)`."
+   },
+   {
+    "text": "Adaugă `#include <sys/wait.h>`.",
+    "why": "Fără el, `wait` nu este declarată."
+   }
+  ],
+  "code": {
+   "file": "curs-forkexec.c",
+   "region": "solutie"
+  },
+  "result": "1. Lista fișierelor, apoi „Child Complete”. 2. Unul (părintele), respectiv două. 3. `sys/wait.h`.",
+  "check": "Rulat de mai multe ori, „Child Complete” este mereu ultima linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-memorie",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Unde stă fiecare variabilă",
+  "source": {
+   "source": "C3",
+   "page": 7
+  },
+  "statement": "În programul din curs, spune în ce zonă a memoriei se află: `x`, `y`, `values`, `values[0]`, `i`, codul lui `main`, șirurile din `argv`.\n\n```c\nint x;\nint y = 15;\nint main(int argc, char *argv[]) {\n    int *values;\n    int i;\n    values = (int *)malloc(sizeof(int)*5);\n    for (i = 0; i < 5; i++) values[i] = i;\n    return 0;\n}\n```\n\nApoi ordonează zonele după adresă și verifică prin program.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Deosebește variabilele globale de cele locale.",
+   "Un pointer și zona spre care arată pot fi în locuri diferite."
+  ],
+  "approach": "Aplici regulile: globale în date, locale pe stivă, `malloc` pe heap.",
+  "steps": [
+   {
+    "text": "`x`: date neinițializate; `y`: date inițializate.",
+    "why": "Sunt globale; numai `y` are o valoare inițială."
+   },
+   {
+    "text": "`values` și `i`: stivă.",
+    "why": "Sunt locale funcției `main`."
+   },
+   {
+    "text": "`values[0]`: heap.",
+    "why": "Zona vine de la `malloc`."
+   },
+   {
+    "text": "`main`: text; șirurile din `argv`: deasupra stivei.",
+    "why": "Codul este în zona text, iar argumentele sunt puse acolo la pornire."
+   }
+  ],
+  "code": {
+   "file": "curs-memorie.c",
+   "region": "solutie"
+  },
+  "result": "De la adrese mici la mari: text, date inițializate, date neinițializate, heap, stivă, argumente.",
+  "check": "Adresele afișate de program sunt în ordine crescătoare. Valorile exacte se schimbă la fiecare rulare, ordinea nu.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-stari",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Tranziții între stări",
+  "source": {
+   "source": "C3",
+   "page": 9
+  },
+  "statement": "1. Urmărește stările unui proces: este admis, primește procesorul, cere date de la disc, datele sosesc, primește procesorul, îi expiră cuanta (întrerupere), primește procesorul, se termină.\n2. Care treceri sunt imposibile: ready → waiting, waiting → running, running → ready, ready → terminated? De ce?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Desenează cele cinci stări și arcele dintre ele.",
+   "Ca să ceri I/O trebuie să execuți o instrucțiune."
+  ],
+  "approach": "Parcurgi diagrama arc cu arc.",
+  "steps": [
+   {
+    "text": "new → ready → running.",
+    "why": "Admitere, apoi dispatch."
+   },
+   {
+    "text": "running → waiting → ready → running.",
+    "why": "Cererea de I/O, terminarea ei, din nou dispatch. După așteptare procesul intră la rând."
+   },
+   {
+    "text": "running → ready → running → terminated.",
+    "why": "Întreruperea nu îl blochează: ar putea continua imediat."
+   },
+   {
+    "text": "Pentru subpunctul 2, caută arcul în diagramă.",
+    "why": "Dintre cele patru există numai running → ready."
+   }
+  ],
+  "code": {
+   "file": "curs-stari.c",
+   "region": "solutie"
+  },
+  "result": "1. new, ready, running, waiting, ready, running, ready, running, terminated. 2. Imposibile în diagramă: ready → waiting, waiting → running, ready → terminated.",
+  "check": "Programul primește evenimentele `admitted dispatch wait completion dispatch interrupt dispatch exit` și respinge orice eveniment fără arc în diagramă.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-context",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Costul schimbării de context",
+  "source": {
+   "source": "C3",
+   "page": 17
+  },
+  "statement": "O schimbare de context durează 0,1 ms. Fiecare proces rulează o cuantă întreagă, apoi se schimbă contextul.\n\n1. Ce procent din timpul procesorului se pierde dacă cuanta este de 4 ms?\n2. Dar dacă este de 0,4 ms?\n3. La trecerea P0 → P1 → P0, câte salvări și câte încărcări de stare au loc?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Un ciclu este format din cuantă plus schimbare.",
+   "Pentru subpunctul 3, urmărește figura de pe slide-ul 16."
+  ],
+  "approach": "Raportezi timpul schimbării la durata unui ciclu întreg.",
+  "steps": [
+   {
+    "text": "$0{,}1 / (4 + 0{,}1) = 2{,}44\\%$.",
+    "why": "În fiecare 4,1 ms, sistemul face muncă utilă 4 ms."
+   },
+   {
+    "text": "$0{,}1 / (0{,}4 + 0{,}1) = 20\\%$.",
+    "why": "Cu o cuantă mică, schimbările sunt mai dese."
+   },
+   {
+    "text": "P0 → P1: salvează în PCB0, încarcă din PCB1. P1 → P0: salvează în PCB1, încarcă din PCB0.",
+    "why": "Fiecare schimbare are o salvare și o încărcare."
+   }
+  ],
+  "code": {
+   "file": "curs-context.c",
+   "region": "solutie"
+  },
+  "result": "1. 2,44%. 2. 20%. 3. Două salvări și două încărcări.",
+  "check": "Partea utilă plus partea pierdută trebuie să dea 100%: 97,56% + 2,44%.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-variabile",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Variabile după fork",
+  "extra": true,
+  "source": {
+   "source": "C3",
+   "page": 21
+  },
+  "statement": "Ce afișează programul și de ce?\n\n```c\nint global = 5;\nint main(void) {\n    int local = 5, *heap = malloc(sizeof(int));\n    *heap = 5;\n    if (fork() == 0) {\n        global += 15; local += 15; *heap += 15;\n        printf(\"copil: %d %d %d %p\\n\", global, local, *heap, (void *)&global);\n    } else {\n        wait(NULL);\n        printf(\"parinte: %d %d %d %p\\n\", global, local, *heap, (void *)&global);\n    }\n}\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Spațiul de adrese al copilului este o copie sau este comun?",
+   "Adresele afișate sunt virtuale."
+  ],
+  "approach": "Tratezi memoria celor două procese ca pe două copii separate.",
+  "steps": [
+   {
+    "text": "La `fork`, copilul primește o copie a datelor, a heap-ului și a stivei.",
+    "why": "Copilul este un duplicat al părintelui."
+   },
+   {
+    "text": "Copilul modifică numai copia lui: 20 20 20.",
+    "why": "Scrierile lui nu ajung în memoria părintelui."
+   },
+   {
+    "text": "Părintele afișează 5 5 5.",
+    "why": "`wait` garantează doar ordinea, nu transferă date."
+   },
+   {
+    "text": "Adresa lui `global` este aceeași.",
+    "why": "Este o adresă virtuală; în fiecare proces corespunde altei zone fizice după modificare."
+   }
+  ],
+  "code": {
+   "file": "curs-variabile.c",
+   "region": "solutie"
+  },
+  "result": "`copil: 20 20 20`, apoi `parinte: 5 5 5`, cu aceeași adresă.",
+  "check": "Dacă vrei ca părintele să vadă modificarea, ai nevoie de memorie partajată sau de un pipe.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-forksir",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Trei fork-uri la rând",
+  "extra": true,
+  "source": {
+   "source": "C3",
+   "page": 21
+  },
+  "statement": "Câte procese există, inclusiv cel inițial?\n\n```c\nint main(void) {\n    fork();\n    fork();\n    fork();\n    return 0;\n}\n```\n\nGeneralizează pentru $k$ apeluri. Câte dintre procese sunt noi și câte apeluri `fork` se execută în total?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Câte procese execută al doilea `fork`?",
+   "Desenează arborele după fiecare linie."
+  ],
+  "approach": "Numeri procesele după fiecare linie.",
+  "steps": [
+   {
+    "text": "După primul `fork`: 2 procese.",
+    "why": "Părintele și copilul."
+   },
+   {
+    "text": "Al doilea este executat de ambele: 4. Al treilea este executat de 4: 8.",
+    "why": "Copilul continuă cu instrucțiunea de după `fork`."
+   },
+   {
+    "text": "General: $2^k$ procese, dintre care $2^k - 1$ noi.",
+    "why": "Fiecare linie dublează numărul."
+   },
+   {
+    "text": "Apeluri `fork` executate: $1 + 2 + 4 = 7$.",
+    "why": "Fiecare apel reușit creează exact un proces, deci numărul lor este cel al proceselor noi."
+   }
+  ],
+  "code": {
+   "file": "curs-forksir.c",
+   "region": "solutie"
+  },
+  "result": "8 procese, 7 noi, 7 apeluri. În general $2^k$, $2^k - 1$, $2^k - 1$.",
+  "check": "În program, fiecare proces scrie un octet într-un pipe, iar procesul inițial numără octeții.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-forklogic",
+  "group": "curs",
+  "chapter": "03",
+  "title": "fork într-o expresie logică",
+  "extra": true,
+  "source": {
+   "source": "C3",
+   "page": 21
+  },
+  "statement": "Câte procese există la final, inclusiv cel inițial?\n\n```c\nif ((fork() && fork()) || fork()) { }\n```",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "`fork()` este adevărat în părinte și fals în copil.",
+   "`&&` nu evaluează partea a doua dacă prima este falsă, iar `||` nu o evaluează dacă prima este adevărată."
+  ],
+  "approach": "Urmărești fiecare proces cu valoarea parțială a expresiei.",
+  "steps": [
+   {
+    "text": "Primul `fork`: P (nenul) și C1 (0).",
+    "why": "Două procese, cu valori diferite."
+   },
+   {
+    "text": "P execută al doilea `fork`: rezultă P (nenul) și C2 (0).",
+    "why": "`nenul && ...` cere evaluarea părții a doua. C1 are `0 && ...`, deci sare peste ea."
+   },
+   {
+    "text": "P are partea stângă adevărată și se oprește.",
+    "why": "La `||` nu mai este nevoie de partea dreaptă."
+   },
+   {
+    "text": "C1 și C2 au partea stângă falsă, deci execută al treilea `fork`: apar C3 și C4.",
+    "why": "`0 || fork()` trebuie evaluat."
+   }
+  ],
+  "code": {
+   "file": "curs-forklogic.c",
+   "region": "solutie"
+  },
+  "result": "5 procese: P, C1, C2, C3 (copilul lui C1), C4 (copilul lui C2).",
+  "check": "Se execută 4 apeluri `fork`: 1 + 1 + 2. Deci 1 + 4 = 5 procese.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-lant",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Evantai sau lanț de procese",
+  "extra": true,
+  "source": {
+   "source": "C3",
+   "page": 20
+  },
+  "statement": "Scrie două variante de buclă care creează $n$ procese noi:\n- **evantai**: toate sunt copii ai procesului inițial;\n- **lanț**: fiecare proces are un singur copil, care îl creează pe următorul.\n\nFiecare proces afișează pid-ul lui și pe al părintelui. Părintele nu se termină înaintea copiilor.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "În ambele cazuri, după `fork` unul dintre procese trebuie să iasă din buclă.",
+   "Care iese la evantai și care la lanț?"
+  ],
+  "approach": "Alegi cine continuă bucla.",
+  "steps": [
+   {
+    "text": "Evantai: `if (pid == 0) break;`",
+    "why": "Doar părintele inițial mai creează copii."
+   },
+   {
+    "text": "Lanț: `if (pid > 0) break;`",
+    "why": "Părintele are deja copilul lui, copilul continuă."
+   },
+   {
+    "text": "Fiecare face `while (wait(NULL) > 0);` înainte să afișeze.",
+    "why": "Astfel nu apar orfani, iar `getppid` dă părintele adevărat."
+   }
+  ],
+  "code": {
+   "file": "curs-lant.c",
+   "region": "solutie"
+  },
+  "result": "Evantai: $n$ linii cu același părinte. Lanț: părintele de pe o linie este procesul de pe linia următoare.",
+  "check": "La lanț, primul care afișează este ultimul creat, pentru că fiecare își așteaptă copilul. Fără `break` ar rezulta $2^n$ procese.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-stdio",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Textul afișat de două ori",
+  "extra": true,
+  "source": {
+   "source": "C3",
+   "page": 21
+  },
+  "statement": "```c\nint main(void) {\n    printf(\"Salut\\n\");\n    printf(\"A\");\n    fork();\n    printf(\"B\\n\");\n    while (wait(NULL) > 0);\n    return 0;\n}\n```\n\n1. Ce se afișează în terminal?\n2. Ce ajunge în fișier la `./prog > f.txt`?\n3. Cum repari programul?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "`printf` scrie întâi într-un buffer din memoria procesului.",
+   "În terminal bufferul se golește la fiecare `\\n`. Într-un fișier, nu.",
+   "Ce este în buffer în momentul `fork`, în fiecare caz?"
+  ],
+  "approach": "Notezi conținutul bufferului chiar înainte de `fork`.",
+  "steps": [
+   {
+    "text": "Terminal: „Salut” a fost scris deja, în buffer este „A”.",
+    "why": "`\\n` golește bufferul legat de un terminal."
+   },
+   {
+    "text": "După `fork`, fiecare proces are „A” și adaugă „B”.",
+    "why": "Bufferul s-a copiat odată cu memoria."
+   },
+   {
+    "text": "Fișier: în buffer este „Salut\\nA”.",
+    "why": "Spre fișier bufferul se golește doar când se umple sau la ieșire."
+   },
+   {
+    "text": "Repară cu `fflush(stdout)` înainte de `fork`.",
+    "why": "În buffer nu mai rămâne nimic de copiat."
+   }
+  ],
+  "code": {
+   "file": "curs-stdio.c",
+   "region": "solutie"
+  },
+  "result": "1. `Salut`, `AB`, `AB`. 2. `Salut`, `AB`, `Salut`, `AB`. 3. Cu `fflush(stdout)` înainte de `fork`: `Salut`, apoi un singur `A` și două `B`.",
+  "check": "Testul rulează programul și cu un pseudo-terminal, și cu ieșirea într-un pipe.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-liniute",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Câte liniuțe se afișează",
+  "extra": true,
+  "source": {
+   "source": "C3",
+   "page": 21
+  },
+  "statement": "```c\nfor (int i = 0; i < 2; i++) {\n    fork();\n    printf(\"-\");\n}\n```\n\nCâte liniuțe apar? Dar dacă după `printf` se adaugă `fflush(stdout)`? Generalizează pentru $n$ iterații.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Câte procese execută `printf` la fiecare iterație?",
+   "Liniuța din prima iterație mai este în buffer la al doilea `fork`?"
+  ],
+  "approach": "Numeri întâi apelurile `printf`, apoi copiile bufferului.",
+  "steps": [
+   {
+    "text": "Cu `fflush`: iterația 1 are 2 procese, iterația 2 are 4. Total 6.",
+    "why": "Fiecare liniuță este scrisă imediat, o singură dată."
+   },
+   {
+    "text": "Fără `fflush`: după iterația 1, cele 2 procese au câte o liniuță în buffer.",
+    "why": "`printf(\"-\")` nu conține `\\n`."
+   },
+   {
+    "text": "Al doilea `fork` copiază bufferul: 4 procese au câte o liniuță și mai adaugă una.",
+    "why": "Bufferul face parte din memorie."
+   },
+   {
+    "text": "La ieșire: 4 procese × 2 liniuțe = 8.",
+    "why": "Fiecare își golește bufferul la terminare."
+   }
+  ],
+  "code": {
+   "file": "curs-liniute.c",
+   "region": "solutie"
+  },
+  "result": "8 fără `fflush`, 6 cu `fflush`. General: $n \\cdot 2^n$, respectiv $2^{n+1} - 2$.",
+  "check": "Pentru $n = 3$: 24, respectiv 14.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-status",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Cum s-a terminat copilul",
+  "source": {
+   "source": "C3",
+   "page": 26
+  },
+  "statement": "`pid = wait(&status)` întoarce pid-ul copilului terminat și starea lui.\n\n1. Cum afli codul de ieșire din `status`?\n2. Cum afli dacă a fost oprit de un semnal?\n3. Ce cod vede părintele dacă un copil apelează `exit(256)`? Dar `exit(-1)`?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Există macrouri în `sys/wait.h` pentru asta.",
+   "Codul de ieșire ocupă un singur octet."
+  ],
+  "approach": "Verifici întâi felul terminării, apoi citești valoarea potrivită.",
+  "steps": [
+   {
+    "text": "`WIFEXITED(status)` este adevărat la terminare normală; atunci `WEXITSTATUS(status)` este codul.",
+    "why": "Valoarea lui `status` combină mai multe informații."
+   },
+   {
+    "text": "Altfel, `WIFSIGNALED(status)` și `WTERMSIG(status)`.",
+    "why": "Un proces oprit de un semnal nu are cod de ieșire."
+   },
+   {
+    "text": "Se păstrează ultimii 8 biți: 256 devine 0, -1 devine 255.",
+    "why": "Părintele primește codul modulo 256."
+   }
+  ],
+  "code": {
+   "file": "curs-status.c",
+   "region": "solutie"
+  },
+  "result": "1. `WEXITSTATUS`, dacă `WIFEXITED`. 2. `WTERMSIG`, dacă `WIFSIGNALED`. 3. 0, respectiv 255.",
+  "check": "`./prog cod 3` afișează codul 3, iar `./prog semnal 9` spune că a fost oprit de semnalul 9.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-curs-zombie",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Zombie și orfan",
+  "source": {
+   "source": "C3",
+   "page": 26
+  },
+  "statement": "Scrie un program cu două moduri:\n- `zombie`: arată starea unui copil terminat, înainte și după `wait`;\n- `orfan`: arată că un proces al cărui părinte s-a terminat primește alt părinte.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "În Linux, starea unui proces se citește din `/proc/<pid>/stat`; Z înseamnă zombie.",
+   "Pentru orfan ai nevoie de trei procese: inițial, intermediar, nepot.",
+   "`waitid` cu `WNOWAIT` îți spune că s-a terminat copilul, fără să îl elimine."
+  ],
+  "approach": "Provoci fiecare situație și o observi înainte să dispară.",
+  "steps": [
+   {
+    "text": "Zombie: copilul iese cu `_exit(7)`, părintele nu apelează încă `wait`.",
+    "why": "Intrarea din tabela de procese se păstrează pentru codul de ieșire."
+   },
+   {
+    "text": "Afișează starea: `Z`. Apoi `waitpid` și afișează din nou.",
+    "why": "După `wait`, intrarea dispare, iar părintele are codul 7."
+   },
+   {
+    "text": "Orfan: intermediarul creează nepotul și se termină imediat.",
+    "why": "Nepotul rămâne fără părinte, dar continuă să ruleze."
+   },
+   {
+    "text": "Nepotul afișează `getppid()` după ce se schimbă.",
+    "why": "Sistemul îl dă altui proces, care va apela `wait` pentru el."
+   }
+  ],
+  "code": {
+   "file": "curs-zombie.c",
+   "region": "solutie"
+  },
+  "result": "`inainte de wait: Z`, `dupa wait: -, cod 7`, respectiv `orfan: parintele era X, acum este Y`, cu Y de obicei 1.",
+  "check": "Pe unele sisteme Y nu este 1, ci un proces al sesiunii, desemnat să preia orfanii. Important este că diferă de X.",
+  "status": "verificat"
+ },
+ {
+  "id": "so-m1-fork",
+  "group": "m1",
+  "chapter": "03",
+  "title": "Model, problema 1: câte procese creează bucla",
+  "source": {
+   "source": "M1",
+   "page": 1
+  },
+  "statement": "```c\n#include <unistd.h>\n\nint main(void)\n{\n    int n = 5;\n    while (n > 0)\n        n -= (fork() == 0 ? 2 : 1);\n    return 0;\n}\n```\n\nExplică ce se întâmplă la fiecare apel `fork()` și cum se modifică `n` în părinte și în copil. Câte procese există în total, inclusiv părintele, dacă toate apelurile reușesc? Justifică.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "După `fork`, fiecare proces are propria copie a lui `n`. Cu cât scade în fiecare?",
+   "Notează cu $P(n)$ câte procese rezultă dintr-unul care ajunge la testul buclei cu valoarea $n$.",
+   "Calculează de la valori mici spre 5."
+  ],
+  "approach": "Scrii o recurență după valoarea lui `n`.",
+  "steps": [
+   {
+    "text": "La `fork`, copilul primește o copie a lui `n`. Expresia are valoarea 2 în copil și 1 în părinte.",
+    "why": "`fork()` întoarce 0 numai în copil."
+   },
+   {
+    "text": "Părintele continuă bucla cu $n - 1$, copilul cu $n - 2$.",
+    "why": "Copilul nu reia programul, ci termină aceeași atribuire și revine la test."
+   },
+   {
+    "text": "$P(n) = P(n-1) + P(n-2)$ pentru $n > 0$, iar $P(0) = P(-1) = 1$.",
+    "why": "Cu $n \\le 0$ procesul iese din buclă fără alt `fork`."
+   },
+   {
+    "text": "$P(1) = 2$, $P(2) = 3$, $P(3) = 5$, $P(4) = 8$, $P(5) = 13$.",
+    "why": "Fiecare valoare este suma celor două dinainte."
+   },
+   {
+    "text": "Copiii procesului inițial au, la naștere, $n$ = 3, 2, 1, 0, -1.",
+    "why": "El execută `fork` pentru $n$ = 5, 4, 3, 2, 1, iar copilul scade 2."
+   }
+  ],
+  "code": {
+   "file": "m1-fork.c",
+   "region": "solutie"
+  },
+  "result": "**13 procese**, dintre care 12 noi.\n\n```tree\n(5 (3 (1 -1) 0 -1) (2 0 -1) (1 -1) 0 -1)\n```\n\nFiecare nod este un proces, notat cu valoarea lui `n` la naștere.",
+  "check": "Arborele are $1 + 5 + 3 + 2 + 1 + 1 = 13$ noduri: rădăcina, plus $P(3), P(2), P(1), P(0), P(-1)$. Rularea confirmă: 8 procese ies din buclă cu `n = 0` și 5 cu `n = -1`.",
+  "status": "verificat"
+ }
+]
