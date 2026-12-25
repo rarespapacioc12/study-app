@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { Check, Lightbulb } from 'lucide-react'
 import { Loading, Page, useProgress, useSubject } from '../components/ui'
 import { Md } from '../components/Md'
-import { loadCode, loadExercises, refText, useLoad } from '../lib/content'
+import { languageOf, loadCode, loadExercises, refText, useLoad } from '../lib/content'
+import { codeRefs } from '../schema'
 
 export default function ExercisePage() {
   const s = useSubject(), { id } = useParams(), p = useProgress(s.id)
@@ -11,7 +12,7 @@ export default function ExercisePage() {
   const { data, error } = useLoad(async () => {
     const all = await loadExercises(s.id), i = all.findIndex(e => e.id === id), e = all[i]
     if (!e) throw new Error('Exercițiul nu există.')
-    return { e, next: all[i + 1], code: e.code ? await loadCode(s.id, e.code.file, e.code.region) : undefined }
+    return { e, next: all[i + 1], code: await Promise.all(codeRefs(e.code).map(async c => ({ file: c.file, lang: languageOf(c.file, s), text: await loadCode(s.id, c.file, c.region) }))) }
   }, [s.id, id])
   if (!data) return <Loading error={error} />
   const { e, code, next } = data, key = `done:${e.id}`, done = !!p.marks?.has(key), md = (x: string) => <Md subject={s.id}>{x}</Md>
@@ -28,7 +29,8 @@ export default function ExercisePage() {
     {open && <section>
       <h2>Abordare</h2>{md(e.approach)}
       <h2>Pași</h2><ol className="steps">{e.steps.map(x => <li key={x.text} className="step">{md(x.text)}<div className="muted">{md(x.why)}</div></li>)}</ol>
-      {code && <><h2>Cod</h2>{md('```' + s.language + '\n' + code + '\n```')}</>}
+      {code.length > 0 && <h2>Cod</h2>}
+      {code.map((c, i) => <div key={i}>{code.length > 1 && <p className="muted small">{c.file.split('/').slice(1).join('/') || c.file}</p>}{md('```' + c.lang + '\n' + c.text + '\n```')}</div>)}
       <h2>Rezultat și verificare</h2>{md(e.result)}{md(e.check)}
       <p className="status bine">{e.status === 'verificat' ? <><i aria-hidden>✓</i>Codul a fost rulat cu {s.runner}.</> : <>Neverificat prin rulare. {e.reason}</>}</p>
     </section>}

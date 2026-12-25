@@ -42,6 +42,10 @@ export const Question = z.strictObject({
   verification: z.strictObject({ blind: z.boolean(), executed: z.boolean() }),
 })
 
+/** Un fragment din code/; la aplicațiile cu mai multe fișiere, o listă. */
+export const CodeRef = z.strictObject({ file: z.string(), region: z.string() })
+export const codeRefs = (c?: z.infer<typeof CodeRef> | z.infer<typeof CodeRef>[]) => c ? [c].flat() : []
+
 export const Exercise = z.strictObject({
   id: z.string().regex(/^[a-z]+-[a-z0-9]+-[a-z0-9]+$/),
   group: z.string(),
@@ -54,7 +58,7 @@ export const Exercise = z.strictObject({
   hints: z.array(z.string()).min(1),
   approach: z.string().min(8),
   steps: z.array(z.strictObject({ text: z.string(), why: z.string() })).min(1),
-  code: z.strictObject({ file: z.string(), region: z.string() }).optional(),
+  code: z.union([CodeRef, z.array(CodeRef).min(1)]).optional(),
   result: z.string(),
   check: z.string(),
   status: z.enum(['verificat', 'neverificat']),
@@ -70,7 +74,7 @@ export const Issue = z.strictObject({
   ref: Ref, chapter: z.string(), problem: z.string(), fix: z.string(), confirmed: z.enum(['rulat', 'raționament']),
 })
 
-/** Verificare automată a unei întrebări: expresia (GHCi, Python, instrucțiuni C/C++ sau comenzi SQL*Plus) trebuie să dea exact rezultatul sau să fie respinsă. */
+/** Verificare automată a unei întrebări: expresia (GHCi, Python, instrucțiuni C/C++/C# sau comenzi SQL*Plus) trebuie să dea exact rezultatul sau să fie respinsă. */
 export const Check = z.strictObject({
   lang: z.enum(['python', 'cpp', 'c', 'sql']).optional(),
   decl: z.string().optional(), expr: z.string(), expect: z.string().optional(), error: z.string().optional(),

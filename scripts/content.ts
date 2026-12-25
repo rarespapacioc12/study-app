@@ -2,8 +2,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
-import { parseGantt, parseGraph } from '../src/lib/text'
-import { Check, Exercise, GlossaryEntry, Issue, MapEntry, Question, Subject, type Ref } from '../src/schema'
+import { parseGantt, parseGraph, regionName } from '../src/lib/text'
+import { Check, codeRefs, Exercise, GlossaryEntry, Issue, MapEntry, Question, Subject, type Ref } from '../src/schema'
 
 const json = (f: string) => JSON.parse(readFileSync(f, 'utf8'))
 export const subjectIds = () => readdirSync('content').filter(d => existsSync(path.join('content', d, 'subject.json')))
@@ -62,10 +62,9 @@ export function checkSubject(id: string) {
     graphs(e.id, JSON.stringify(e).replaceAll('\\n', '\n')); ref(e.id, e.source); chapter(e.id, e.chapter); e.concepts.forEach(c => chapter(e.id, c))
     if (e.status === 'neverificat' && !e.reason) errors.push(`${e.id}: lipsește motivul pentru „neverificat”`)
     if (e.status === 'verificat' && !e.code) errors.push(`${e.id}: verificat, dar fără cod`)
-    if (e.code) {
-      const f = path.join(dir, 'code', e.code.file)
-      if (!existsSync(f) || !readFileSync(f, 'utf8').split(/\r?\n/).some(l => /^(--|\/\/|#) #region /.test(l.trim()) && l.trim().split(' #region ')[1] === e.code!.region))
-        errors.push(`${e.id}: lipsește ${e.code.file}#${e.code.region}`)
+    for (const c of codeRefs(e.code)) {
+      const f = path.join(dir, 'code', c.file)
+      if (!existsSync(f) || !readFileSync(f, 'utf8').split(/\r?\n/).some(l => regionName(l) === c.region)) errors.push(`${e.id}: lipsește ${c.file}#${c.region}`)
     }
   }
   const exIds = new Set(exercises.map(e => e.id))

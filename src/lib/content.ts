@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { regionName } from './text'
 import type { Exercise, GlossaryEntry, Issue, MapEntry, Question, Ref, Subject } from '../schema'
 
 const subjectFiles = import.meta.glob<Subject>('../../content/*/subject.json', { eager: true, import: 'default' })
 const guides = import.meta.glob<string>('../../content/*/guide/*.md', { query: '?raw', import: 'default' })
 const questions = import.meta.glob<Question[]>('../../content/*/questions/*.json', { import: 'default' })
 const exercises = import.meta.glob<Exercise[]>('../../content/*/exercises/*.json', { import: 'default' })
-const code = import.meta.glob<string>('../../content/*/code/*', { query: '?raw', import: 'default' })
+const code = import.meta.glob<string>(['../../content/*/code/*', '../../content/*/code/**/*.{cs,cshtml,css,js,json}', '!../../content/*/code/tests/**'], { query: '?raw', import: 'default' })
 const extra = import.meta.glob<unknown>('../../content/*/{map,glossary,issues}.json', { import: 'default' })
 
 export const subjects = Object.values(subjectFiles).sort((a, b) => a.order - b.order)
@@ -28,10 +29,11 @@ export const loadIssues = (s: string) => extra[p(s, 'issues.json')]() as Promise
 
 export function extractRegion(src: string, region: string) {
   const lines = src.split(/\r?\n/)
-  const a = lines.findIndex(l => /^(--|\/\/|#) #region /.test(l.trim()) && l.trim().split(' #region ')[1] === region)
-  const b = lines.findIndex((l, i) => i > a && /^(--|\/\/|#) #endregion$/.test(l.trim()))
+  const a = lines.findIndex(l => regionName(l) === region), b = lines.findIndex((l, i) => i > a && /^(--|\/\/|#|@\*|\/\*) #endregion( \*[@/])?$/.test(l.trim()))
   if (a < 0 || b < 0) throw new Error(`Lipsește regiunea ${region}`)
-  return lines.slice(a + 1, b).join('\n').trim()
+  // fragmentele din interiorul claselor își pierd indentarea comună
+  const body = lines.slice(a + 1, b), pad = Math.min(...body.filter(l => l.trim()).map(l => l.length - l.trimStart().length))
+  return body.map(l => l.slice(pad)).join('\n').trim()
 }
 
 export const refLabel = (src: Subject['sources'][string], page: number) => `${src.label}, ${src.files?.[page - 1] ?? `${src.unit} ${page}`}`
@@ -48,3 +50,6 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data?: T;
   }, [key])
   return state.key === key ? state : {}
 }
+
+const languages: Record<string, string> = { cs: 'csharp', cshtml: 'xml', css: 'css', js: 'javascript', json: 'json' }
+export const languageOf = (file: string, subject: Subject) => languages[file.split('.').pop()!] ?? subject.language

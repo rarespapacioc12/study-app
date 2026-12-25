@@ -67,3 +67,6 @@ export function parseTree(src: string): Node {
 
 /** Un rând întreg `$$…$$` devine formulă pe rând propriu; altfel ar fi tratat ca text în rând și nu ar putea fi derulat pe telefon. */
 export const displayMath = (s: string) => s.replace(/^([> \t]*)\$\$(.+?)\$\$[ \t]*$/gm, (_, p: string, f: string) => `${p}$$\n${p}${f}\n${p}$$`)
+
+/** Începutul unei regiuni: „// #region x”, „-- #region x”, „@* #region x *@”, „/* #region x *\/”. */
+export const regionName = (l: string) => /^(?:--|\/\/|#|@\*|\/\*) #region (\S+)(?: \*[@/])?$/.exec(l.trim())?.[1]

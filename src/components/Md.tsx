@@ -4,6 +4,11 @@ import Markdown, { defaultUrlTransform } from 'react-markdown'
 import bash from 'highlight.js/lib/languages/bash'
 import c from 'highlight.js/lib/languages/c'
 import cpp from 'highlight.js/lib/languages/cpp'
+import csharp from 'highlight.js/lib/languages/csharp'
+import css from 'highlight.js/lib/languages/css'
+import javascript from 'highlight.js/lib/languages/javascript'
+import json from 'highlight.js/lib/languages/json'
+import xml from 'highlight.js/lib/languages/xml'
 import haskell from 'highlight.js/lib/languages/haskell'
 import java from 'highlight.js/lib/languages/java'
 import sqlBase from 'highlight.js/lib/languages/sql'
@@ -119,7 +124,7 @@ export function Md({ children, subject = '', inline }: { children: string; subje
   const Box = inline ? 'span' : 'div'
   return <Box className={inline ? 'md inline' : 'md'}><Markdown
     remarkPlugins={[remarkGfm, remarkMath]}
-    rehypePlugins={[rehypeKatex, [rehypeHighlight, { languages: { haskell, cpp, c, java, bash, sql }, plainText: ['quiz', 'tree', 'graf', 'gantt', 'text'] }]]}
+    rehypePlugins={[rehypeKatex, [rehypeHighlight, { languages: { haskell, cpp, c, java, bash, sql, csharp, css, javascript, json, xml, cshtml: xml }, plainText: ['quiz', 'tree', 'graf', 'gantt', 'text'] }]]}
     urlTransform={u => u.startsWith('ref:') ? u : defaultUrlTransform(u)}
     components={{
       a: ({ href, children }) => href?.startsWith('ref:') ? <span className="ref">{children}</span> : <a href={href} {...(href?.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
