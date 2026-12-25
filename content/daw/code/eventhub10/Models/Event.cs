@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using EventHub.Validations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace EventHub.Models;
@@ -31,8 +32,11 @@ public class Event : IValidatableObject
     public int? CategoryId { get; set; }
 
     // formularul nu trimite categoria, deci proprietatea de navigare este opțională
+    // [BindNever]: nu se completează din cerere, altfel un POST direct ar crea o categorie nouă
+    [BindNever]
     public virtual Category? Category { get; set; }
 
+    [BindNever]
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
     [NotMapped]
@@ -43,17 +47,21 @@ public class Event : IValidatableObject
     // PASUL 6: un eveniment este publicat de un organizator
     // valoarea se setează în Controller, din contul autentificat (nu din formular)
     public string? UserId { get; set; }
+    [BindNever]
     public virtual ApplicationUser? User { get; set; }
     // #endregion
 
     // #region imagine
-    // în bază se salvează calea fișierului din wwwroot/images
+    // în bază se salvează calea fișierului din wwwroot/images, stabilită în Controller
+    // [BindNever]: un text trimis în câmpul Image nu ajunge în proprietate
+    [BindNever]
     [Required(ErrorMessage = "Imaginea este obligatorie")]
     public string Image { get; set; } = string.Empty;
     // #endregion
 
     // #region agende
     // relația many-to-many cu Agenda, prin tabelul asociativ EventAgenda
+    [BindNever]
     public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>();
     // #endregion
 

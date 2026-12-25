@@ -22,6 +22,12 @@ export default async ({ w, ok, egal, sql }) => {
     ok(`descriere ${n}`, r.status === 200 && r.text.includes('Descrierea evenimentului este obligatorie'), r.text)
   }
 
+  const fn = (await org.get('/Events/New')).html, fe = (await org.get('/Events/Edit/1')).html, poz = ['jquery.min.js', 'summernote-lite.min.js', '/js/Summernote.js'].map(x => fn.search(new RegExp(x.replaceAll('.', '[.a-z0-9]*[.]'))))
+  ok('editorul: clasa, CSS-ul și scripturile în ordine', [fn, fe].every(x => /<textarea class="form-control summernote"[^>]*name="Description"/.test(x)) && fn.includes('summernote-lite.min.css') && poz[0] > 0 && poz[0] < poz[1] && poz[1] < poz[2], poz)
+  ok('logo și footer', /<a [^>]*class="navbar-brand font-logo"[^>]*href="\/"[^>]*>EventHub/.test(fn) && /<footer [^>]*class="border-top footer text-muted footer-position"/.test(fn) && new RegExp(`${new Date().getFullYear()} - <span [^>]*class="font-logo"[^>]*>EventHub`).test(fn), fn.slice(fn.indexOf('<footer'), fn.indexOf('</footer>')))
+  const css = (await w.get('/css/site.css')).html
+  ok('fontul se importă înaintea oricărei reguli', css.indexOf('@import') > 0 && css.indexOf('@import') < css.indexOf('{'))
+
   // paginare
   const titluri = async u => [...(await user.get(u)).html.matchAll(/card-title">Eveniment (\d)/g)].map(m => m[1]).join('')
   egal('paginile', [await titluri('/Events/Index'), await titluri('/Events/Index?page=2'), await titluri('/Events/Index?page=3'), await titluri('/Events/Index?page=99'), await titluri('/Events/Index?page=abc'), await titluri('/Events/Index?page=-1')], ['123', '456', '7', '7', '123', '123'])
@@ -31,6 +37,7 @@ export default async ({ w, ok, egal, sql }) => {
   // căutare
   await user.post('/Events/Show/5', { Content: 'Muzică Rock & Roll' }, '/Events/Show/5')
   egal('căutare', [await titluri('/Events/Index?search=eveniment+3'), await titluri('/Events/Index?search=permis'), await titluri('/Events/Index?search=' + encodeURIComponent('Rock & Roll')), await titluri('/Events/Index?search=inexistent')], ['3', '7', '5', ''])
+  egal('căutarea nu ține cont de majuscule, dar vede și tagurile din descriere', [await titluri('/Events/Index?search=EVENIMENT+3'), await titluri('/Events/Index?search=' + encodeURIComponent('</b>'))], ['3', '123'])
   ok('paginarea păstrează textul căutat', (await user.get('/Events/Index?search=even+iment')).html.includes('/Events/Index/?search=even%20iment&amp;page=1'))
 
   // agende
@@ -49,9 +56,26 @@ export default async ({ w, ok, egal, sql }) => {
   egal('editare agendă', (await user.post('/Agendas/Edit/1', { Name: 'Noiembrie' }, '/Agendas/Edit/1')).la, '/Agendas')
   egal('cheia primară compusă', sql("SELECT COL_NAME(ic.object_id, ic.column_id) FROM sys.index_columns ic JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id WHERE i.name = 'PK_EventAgendas' ORDER BY ic.key_ordinal"), ['EventId', 'AgendaId'])
 
+  // câmpuri în plus, trimise direct: proprietățile de navigare nu se completează din cerere
+  const nr = () => sql('SELECT (SELECT COUNT(*) FROM Events), (SELECT COUNT(*) FROM Categories), (SELECT COUNT(*) FROM AspNetUsers), (SELECT COUNT(*) FROM EventAgendas)')[0]
+  const fals = p => ({ [p + 'Title']: 'Eveniment fals', [p + 'Description']: 'Furat', [p + 'Date']: '2031-01-01T10:00', [p + 'Location']: 'Parc', [p + 'CategoryId']: '1', [p + 'Image']: '/images/x.png' })
+  const n0 = nr()
+  await user.post('/Agendas/New', { Name: 'Atac', ...fals('EventAgendas[0].Event.') }, '/Agendas/New')
+  egal('agenda nu poate aduce un eveniment nou', nr(), n0)
+  await user.post('/Events/Show/3', { Content: 'Atac', ...fals('Event.') }, '/Events/Show/3')
+  egal('recenzia nu poate aduce un eveniment nou', nr(), n0)
+  await org.post('/Events/New', ev(9, { Title: 'Atac cu categorie', 'Category.CategoryName': 'Furat', 'User.UserName': 'fals' }), '/Events/New')
+  egal('evenimentul nu aduce categorii sau conturi și rămâne al organizatorului', [nr(), sql("SELECT u.UserName FROM Events e JOIN AspNetUsers u ON u.Id = e.UserId WHERE e.Title = 'Atac cu categorie'")], [n0.replace(/^\d+/, x => +x + 1), ['organizer@test.com']])
+  egal('un text în câmpul Image nu ține loc de fișier', [(await org.post('/Events/New', ev(9, { Title: 'Atac cu imagine', Image: '/images/x.png' }), '/Events/New')).status, sql("SELECT COUNT(*) FROM Events WHERE Title = 'Atac cu imagine'")], [200, ['0']])
+  const exe = await org.post('/Events/New', ev(9, { Image: new File([new Uint8Array(9)], 'a.exe') }), '/Events/New')
+  egal('fișier refuzat: un singur mesaj', [exe.text.includes('Fișierul trebuie să fie'), exe.text.includes('Imaginea este obligatorie')], [true, false])
+  sql("DELETE FROM Agendas WHERE Name = 'Atac'; DELETE FROM Reviews WHERE Content = 'Atac'; DELETE FROM Events WHERE Title LIKE 'Atac%'")
+
   // pagina principală, pentru vizitatori
   const h = await w.get('/')
   egal('primele trei evenimente', [...h.text.matchAll(/Eveniment (\d) Descriere/g)].map(m => m[1]).join(''), '123')
+  ok('primul eveniment, cu pictograma', /col-md-8[\s\S]*Eveniment 1[\s\S]*bi-calendar-event/.test(h.html), h.html)
+  egal('vizitatorul care deschide un eveniment ajunge la Login', (await w.get('/Events/Show/1')).la, '/Identity/Account/Login?ReturnUrl=%2FEvents%2FShow%2F1')
 
   // utilizatori
   egal('doar Admin', (await org.get('/Users')).la, '/Identity/Account/AccessDenied?ReturnUrl=%2FUsers')
@@ -63,6 +87,7 @@ export default async ({ w, ok, egal, sql }) => {
   egal('și câmpurile normalizate', sql(`SELECT u.UserName, u.NormalizedUserName, u.NormalizedEmail, u.FirstName, r.Name FROM AspNetUsers u JOIN AspNetUserRoles ur ON ur.UserId = u.Id JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE u.Id = '${idU}'`), ['nou@test.com|NOU@TEST.COM|NOU@TEST.COM|Ana|Organizer'])
   const nou = await w.nou().login('nou@test.com', 'User1!')
   egal('se autentifică și are drepturile noi', (await nou.get('/Events/New')).status, 200)
+  egal('sesiunea veche păstrează rolul vechi până la o nouă autentificare', (await user.get('/Events/New')).la, '/Identity/Account/AccessDenied?ReturnUrl=%2FEvents%2FNew')
   sql(`DELETE FROM AspNetUserRoles WHERE UserId = '${idU}'`)
   egal('pagina merge și pentru un utilizator fără rol', (await admin.get(url)).status, 200)
   egal('ștergerea organizatorului', (await admin.post('/Users/Delete/8e445865-a24d-4543-a6c6-9443d048cdb1', {}, '/Users')).la, '/Users')

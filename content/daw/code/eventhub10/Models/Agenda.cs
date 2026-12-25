@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace EventHub.Models;
 
@@ -13,9 +14,12 @@ public class Agenda
 
     // utilizatorul care a creat agenda; se setează în Controller, din contul autentificat
     public string? UserId { get; set; }
+    // [BindNever]: proprietățile de navigare nu se completează din cerere
+    [BindNever]
     public virtual ApplicationUser? User { get; set; }
 
     // relația many-to-many cu Event, prin tabelul asociativ
+    [BindNever]
     public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>();
 }
 // #endregion

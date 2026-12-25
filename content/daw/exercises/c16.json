@@ -1,0 +1,446 @@
+[
+ {
+  "id": "daw-l9-diagrama",
+  "group": "l9",
+  "chapter": "16",
+  "title": "Diagrama aplicației cu utilizatori și roluri",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Aplicația EventHub are utilizatori, roluri, evenimente, categorii și recenzii. Un utilizator poate publica mai multe evenimente și poate scrie mai multe recenzii. Un eveniment are o categorie și mai multe recenzii. Un utilizator poate avea mai multe roluri.\n\nProiectează diagrama: tabele, chei primare, chei externe, relații. Apoi spune ce tabele create de Identity corespund entităților USERS, ROLES și USER_IN_ROLE din diagrama laboratorului.",
+  "concepts": [
+   "16",
+   "09"
+  ],
+  "hints": [
+   "Ce relație este între utilizatori și roluri și ce tabel cere ea?",
+   "Cheia externă stă pe partea „mai mulți”."
+  ],
+  "approach": "Iei relațiile pe rând și pui cheia externă pe partea „many”.",
+  "steps": [
+   {
+    "text": "USERS, ROLES și USER_IN_ROLE(UserId, RoleId).",
+    "why": "Relația este many-to-many, deci cere un tabel asociativ, cu cheie primară compusă."
+   },
+   {
+    "text": "EVENTS(Id, Title, Description, Date, Location, UserId, CategoryId).",
+    "why": "Un eveniment are un organizator și o categorie: două chei externe."
+   },
+   {
+    "text": "REVIEWS(Id, Content, Date, EventId, UserId).",
+    "why": "O recenzie aparține unui eveniment și unui autor."
+   },
+   {
+    "text": "CATEGORIES(Id, CategoryName).",
+    "why": "Este partea „one”, deci nu are cheie externă."
+   },
+   {
+    "text": "**Răspuns:** `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`.",
+    "why": "Identity le creează singur; tu adaugi doar `UserId` în Event și Review."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Data/ApplicationDbContext.cs",
+    "region": "context"
+   },
+   {
+    "file": "eventhub9/Models/Event.cs",
+    "region": "user"
+   },
+   {
+    "file": "eventhub9/Models/Review.cs",
+    "region": "user"
+   }
+  ],
+  "result": "Șase entități: patru relații one-to-many (utilizator cu eveniment, utilizator cu recenzie, eveniment cu recenzie, categorie cu eveniment) și una many-to-many (utilizator cu rol).",
+  "check": "Fiecare cheie externă trimite la o cheie primară existentă și niciun tabel de pe partea „one” nu are liste de id-uri.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-pasi13",
+  "group": "l9",
+  "chapter": "16",
+  "title": "1a. Pașii 1–3: ApplicationUser, servicii, context",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Pornind de la EventHub din Laboratorul 8, parcurge primii trei pași din Cursul 9:\n\n1. creează clasa `ApplicationUser` în folderul Models;\n2. adaugă în `Program.cs` serviciul pentru roluri și folosește noua clasă;\n3. modifică `ApplicationDbContext` ca să lucreze cu `ApplicationUser`.\n\nCe directive `using` sunt necesare?",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Clasa moștenește ceva din Microsoft.AspNetCore.Identity.",
+   "În Program.cs există deja AddDefaultIdentity și AddEntityFrameworkStores."
+  ],
+  "approach": "Înlocuiești `IdentityUser` cu `ApplicationUser` în fiecare loc și adaugi rolurile.",
+  "steps": [
+   {
+    "text": "`public class ApplicationUser : IdentityUser`.",
+    "why": "Moștenești toate proprietățile și poți adăuga altele. Colecțiile Reviews și Events le poți pune acum sau la pasul 6."
+   },
+   {
+    "text": "`AddDefaultIdentity<ApplicationUser>(...)`, apoi `.AddRoles<IdentityRole>()`.",
+    "why": "Fără AddRoles, rolurile nu se încarcă la autentificare."
+   },
+   {
+    "text": "`ApplicationDbContext : IdentityDbContext<ApplicationUser>`.",
+    "why": "Altfel, clasa ApplicationUser nu face parte din model."
+   },
+   {
+    "text": "**Răspuns:** `using Microsoft.AspNetCore.Identity;` în ApplicationUser.cs, `using EventHub.Models;` în Program.cs și în context.",
+    "why": "Tipurile se află în alte namespace-uri."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Models/ApplicationUser.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub9/Program.cs",
+    "region": "identity"
+   },
+   {
+    "file": "eventhub9/Data/ApplicationDbContext.cs",
+    "region": "context"
+   }
+  ],
+  "result": "Proiectul compilează, dar nu îl porni încă: `_LoginPartial` cere managerii vechi.",
+  "check": "Caută `IdentityUser` în proiect: rămâne doar ca bază a clasei ApplicationUser și în `_LoginPartial.cshtml`, până la pasul 7.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-seed",
+  "group": "l9",
+  "chapter": "16",
+  "title": "1a. Pașii 4–5: SeedData și apelul din Program.cs",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Creează clasa `SeedData`, cu metoda statică `Initialize(IServiceProvider serviceProvider)`, care adaugă în baza de date:\n\n- rolurile Admin, Organizer, User;\n- conturile admin@test.com (Admin1!), organizer@test.com (Organizer1!), user@test.com (User1!);\n- asocierea fiecărui cont cu rolul lui.\n\nMetoda trebuie să își facă treaba o singură dată. Apeleaz-o din `Program.cs`. De ce nu ai voie să rulezi aplicația înainte de pasul 8?",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Cum afli dacă metoda a mai rulat?",
+   "Parola nu se salvează ca text: folosește PasswordHasher.",
+   "La pornire nu există o cerere HTTP, deci creezi tu un scop."
+  ],
+  "approach": "Verifici dacă există roluri, apoi inserezi roluri, utilizatori și perechi.",
+  "steps": [
+   {
+    "text": "`if (context.Roles.Any()) return;`.",
+    "why": "Metoda rulează la fiecare pornire; a doua oară ar insera aceleași chei primare."
+   },
+   {
+    "text": "Adaugă rolurile și utilizatorii, cu `Id`-uri fixe.",
+    "why": "Ai nevoie de ele în UserRoles."
+   },
+   {
+    "text": "Completează câmpurile `Normalized...`, `EmailConfirmed = true` și `PasswordHash`.",
+    "why": "Identity caută după numele normalizat și cere cont confirmat."
+   },
+   {
+    "text": "Adaugă perechile `IdentityUserRole<string>` și apelează `SaveChanges()` o dată.",
+    "why": "Totul se inserează într-o singură tranzacție."
+   },
+   {
+    "text": "În Program.cs, după `Build()`: `CreateScope()`, apoi `SeedData.Initialize(scope.ServiceProvider)`.",
+    "why": "Opțiunile contextului sunt un serviciu scoped."
+   },
+   {
+    "text": "**Răspuns:** la pornire, metoda citește `AspNetRoles`, iar aplicația folosește deja `UserId`.",
+    "why": "Pe o bază goală, tabelul lipsește și aplicația se oprește. Dacă baza are migrația inițială, tabelul există, dar lipsesc coloanele `UserId`."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Models/SeedData.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub9/Program.cs",
+    "region": "seed"
+   }
+  ],
+  "result": "După prima pornire: 3 roluri, 3 utilizatori, 3 perechi. După a doua, tot atâtea.",
+  "check": "În AspNetUsers, `PasswordHash` este un șir lung, nu parola.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-proprietati",
+  "group": "l9",
+  "chapter": "16",
+  "title": "1a. Pașii 6–8: UserId, _LoginPartial și migrația UsersAndRoles",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Adaugă în `Event` și `Review` cheia externă și proprietatea de navigare către utilizator, iar în `ApplicationUser` colecțiile corespunzătoare. Modifică `_LoginPartial.cshtml`. Creează migrația `UsersAndRoles` și actualizează baza. De ce sunt `UserId` și `User` nullable?",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Ce tip are Id-ul din IdentityUser?",
+   "Ce tip cer liniile @inject din _LoginPartial?"
+  ],
+  "approach": "Întâi modelele, apoi View-ul, la final migrația.",
+  "steps": [
+   {
+    "text": "`string? UserId` și `ApplicationUser? User` în ambele clase.",
+    "why": "**Răspuns:** UserId nu vine din formular, iar User are valoare doar după Include. Rândurile vechi nu au utilizator."
+   },
+   {
+    "text": "`ICollection<Review> Reviews` și `ICollection<Event> Events` în ApplicationUser.",
+    "why": "Sunt celelalte capete ale relațiilor."
+   },
+   {
+    "text": "În _LoginPartial: `SignInManager<ApplicationUser>` și `UserManager<ApplicationUser>`.",
+    "why": "Containerul nu mai conține variantele cu IdentityUser; fiecare pagină ar da eroare."
+   },
+   {
+    "text": "`Add-Migration UsersAndRoles`, `Update-Database` (sau `dotnet ef migrations add UsersAndRoles`, `dotnet ef database update`).",
+    "why": "Abia acum poți porni aplicația."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Models/Event.cs",
+    "region": "user"
+   },
+   {
+    "file": "eventhub9/Models/Review.cs",
+    "region": "user"
+   },
+   {
+    "file": "eventhub9/Models/ApplicationUser.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub9/Views/Shared/_LoginPartial.cshtml",
+    "region": "manageri"
+   }
+  ],
+  "result": "Migrația adaugă `UserId nvarchar(450) NULL` în Events și Reviews, câte un index și câte o cheie externă către AspNetUsers. `[BindNever]` din cod este explicat la [overposting](#/daw/exercitii/daw-curs-overposting).",
+  "check": "Migrația nu conține niciun CreateTable și niciun DropTable.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-register",
+  "group": "l9",
+  "chapter": "16",
+  "title": "1a. Pasul 9: rolul User la înregistrare",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Orice utilizator care își creează cont trebuie să primească automat rolul User. Adu în proiect codul paginii Register și modifică-l.",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Pagina Register vine dintr-o bibliotecă: codul ei se obține prin scaffolding.",
+   "Caută în OnPostAsync locul în care contul a fost creat cu succes."
+  ],
+  "approach": "Scaffolding pentru Account\\Register, apoi o singură linie.",
+  "steps": [
+   {
+    "text": "Add, New Scaffolded Item, Identity; bifează `Account\\Register`, alege ApplicationDbContext.",
+    "why": "Sau `dotnet aspnet-codegenerator identity -dc EventHub.Data.ApplicationDbContext --files \"Account.Register\"`. Fereastra din Visual Studio și comanda nu au fost rulate aici; codul rezultat, da."
+   },
+   {
+    "text": "În `Register.cshtml.cs`, în `if (result.Succeeded)`: `await _userManager.AddToRoleAsync(user, \"User\");`.",
+    "why": "Înainte de creare, utilizatorul nu există în bază, deci nu poate primi un rol."
+   },
+   {
+    "text": "Verifică tipul: `UserManager<ApplicationUser>`.",
+    "why": "Cu IdentityUser, serviciul nu este găsit."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Areas/Identity/Pages/Account/Register.cshtml.cs",
+   "region": "rol"
+  },
+  "result": "Contul ana@test.com, creat din pagina Register, are rolul User în AspNetUserRoles.",
+  "check": "Rolul „User” trebuie să existe deja (SeedData). Altfel apare InvalidOperationException: Role USER does not exist.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-manageri",
+  "group": "l9",
+  "chapter": "16",
+  "title": "1a. Pasul 10: UserManager și RoleManager în Controller",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Configurează `EventsController` să primească prin constructor contextul bazei, managerul de utilizatori și managerul de roluri. Ce faci cu fiecare?",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Urmează modelul deja folosit pentru context.",
+   "Tipurile generice trebuie să fie exact cele din Program.cs."
+  ],
+  "approach": "Dependency Injection prin constructor, câte un câmp privat readonly.",
+  "steps": [
+   {
+    "text": "Adaugă `using Microsoft.AspNetCore.Identity;`.",
+    "why": "Acolo sunt UserManager, RoleManager și IdentityRole."
+   },
+   {
+    "text": "Trei câmpuri `private readonly` și trei parametri.",
+    "why": "Containerul creează obiectele și le transmite la fiecare cerere."
+   },
+   {
+    "text": "**Răspuns:** `_userManager.GetUserId(User)` dă id-ul contului curent; `_roleManager.Roles` dă rolurile existente.",
+    "why": "În Laboratorul 9 folosești doar UserManager. RoleManager devine util la administrarea utilizatorilor, în [capitolul 18](#/daw/ghid/18)."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Controllers/EventsController.cs",
+   "region": "constructor"
+  },
+  "result": "Controller-ul se creează la fiecare cerere. Codul are și IWebHostEnvironment, necesar la încărcarea imaginii.",
+  "check": "Dacă apare „Unable to resolve service”, compară tipul cerut cu cel înregistrat în Program.cs.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-testconturi",
+  "group": "l9",
+  "chapter": "16",
+  "title": "1b. Testarea conturilor",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Autentifică-te pe rând cu cele trei conturi inițiale. Creează apoi un cont nou din pagina Register, confirmă-l cu linkul afișat în pagină și verifică în tabelul `AspNetUserRoles` că are rolul User. Ce se observă în acest moment despre accesul la pagini?",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "AspNetUserRoles conține doar id-uri: ai nevoie de un JOIN ca să vezi numele.",
+   "Încearcă autentificarea și înainte de confirmare."
+  ],
+  "approach": "Verifici în browser, apoi în bază.",
+  "steps": [
+   {
+    "text": "Autentificare cu admin, organizer și user.",
+    "why": "EmailConfirmed este true din SeedData, deci intră direct."
+   },
+   {
+    "text": "Register cu un email nou; încearcă Login înainte de a deschide linkul.",
+    "why": "RequireConfirmedAccount refuză contul neconfirmat."
+   },
+   {
+    "text": "Deschide linkul de confirmare, apoi autentifică-te.",
+    "why": "Acum contul este acceptat."
+   },
+   {
+    "text": "`SELECT u.UserName, r.Name FROM AspNetUserRoles ur JOIN AspNetUsers u ON u.Id = ur.UserId JOIN AspNetRoles r ON r.Id = ur.RoleId`.",
+    "why": "Transformă perechile de id-uri în nume."
+   },
+   {
+    "text": "**Răspuns:** autentificarea merge, dar orice pagină este accesibilă și fără cont, iar toți au aceleași drepturi.",
+    "why": "Nicio acțiune nu are încă [Authorize]."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Models/SeedData.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub9/Areas/Identity/Pages/Account/Register.cshtml.cs",
+    "region": "rol"
+   }
+  ],
+  "result": "Cele trei conturi au rolurile Admin, Organizer și User; contul nou are User. Neconfirmat este refuzat, confirmat intră. (Rulat pe forma finală a aplicației, care are deja restricțiile.)",
+  "check": "Interogarea întoarce câte un rând pentru fiecare cont.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-fararoluri",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Ce se întâmplă fără AddRoles",
+  "source": {
+   "source": "C9",
+   "page": 9
+  },
+  "statement": "În `Program.cs` lipsește `.AddRoles<IdentityRole>()`. Baza conține rolurile și perechile corecte. Contul admin@test.com accesează o acțiune cu `[Authorize(Roles = \"Admin\")]`. Reușește autentificarea? Ce pagină primește? Dar dacă Controller-ul cere în constructor `RoleManager<IdentityRole>`?",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Autentificarea și încărcarea rolurilor sunt lucruri diferite.",
+   "Cine înregistrează RoleManager în container?"
+  ],
+  "approach": "Separi trei momente: autentificarea, citirea rolurilor, crearea Controller-ului.",
+  "steps": [
+   {
+    "text": "**Autentificarea reușește.**",
+    "why": "Depinde doar de utilizator și de parolă."
+   },
+   {
+    "text": "**Primește Access denied.**",
+    "why": "Rolurile nu se încarcă la autentificare, deci User.IsInRole(\"Admin\") este false, chiar dacă rândul există în bază."
+   },
+   {
+    "text": "**Cu RoleManager în constructor, Controller-ul nu poate fi creat.**",
+    "why": "AddRoles este cel care înregistrează RoleManager. Autorizarea se verifică însă înainte, deci eroarea o vede doar cine trece de ea."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Program.cs",
+   "region": "identity"
+  },
+  "result": "Cu AddRoles: 200. Fără: redirecționare la /Identity/Account/AccessDenied, deși autentificarea întoarce Succeeded.",
+  "check": "După ce adaugi AddRoles, autentifică-te din nou: rolurile intră în cookie la autentificare.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-atributeuser",
+  "group": "curs",
+  "chapter": "16",
+  "title": "Atribute proprii pentru utilizator",
+  "source": {
+   "source": "C9",
+   "page": 8
+  },
+  "statement": "Cursul dă ca exemple de atribute suplimentare data nașterii, poza de profil și o descriere (bio). Cum le adaugi utilizatorului și ce pași urmează în baza de date?",
+  "concepts": [
+   "16"
+  ],
+  "hints": [
+   "Clasa potrivită există deja și este a ta.",
+   "Conturile existente nu au aceste date."
+  ],
+  "approach": "Proprietăți noi în ApplicationUser, apoi o migrație.",
+  "steps": [
+   {
+    "text": "`public DateTime? BirthDate { get; set; }`, `public string? ProfilePicture { get; set; }`, `public string? Bio { get; set; }`.",
+    "why": "Nullable: conturile existente nu au valori. Pentru poză păstrezi calea fișierului, ca la imaginea evenimentului."
+   },
+   {
+    "text": "`Add-Migration`, `Update-Database`.",
+    "why": "Coloanele se adaugă în AspNetUsers, nu într-un tabel nou."
+   },
+   {
+    "text": "Dacă vrei să fie completate la înregistrare, adaugi câmpuri și în pagina Register.",
+    "why": "Clasa InputModel conține doar email și parolă."
+   }
+  ],
+  "code": {
+   "file": "eventhub10/Models/ApplicationUser.cs",
+   "region": "clasa"
+  },
+  "result": "Migrația conține trei `ALTER TABLE [AspNetUsers] ADD`, toate NULL. În EventHub, același lucru se face în Laboratorul 10 cu FirstName și LastName (codul alăturat).",
+  "check": "Migrația nu creează un tabel ApplicationUser.",
+  "status": "verificat"
+ }
+]

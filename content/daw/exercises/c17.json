@@ -1,0 +1,1010 @@
+[
+ {
+  "id": "daw-l9-cerinte",
+  "group": "l9",
+  "chapter": "17",
+  "title": "Cerințele aplicației: cine ce poate face",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Aplicația are cel puțin patru tipuri de utilizatori: vizitator neînregistrat, utilizator înregistrat, organizator, administrator.\n\n- Pe pagina principală apar cele mai apropiate x evenimente. Vizitatorii văd doar această pagină; pentru detalii sunt trimiși la autentificare.\n- Evenimentele sunt împărțite pe categorii, create dinamic de administrator (CRUD).\n- Organizatorii publică evenimente și le pot vizualiza, edita și șterge pe ale lor.\n- Utilizatorii cu cont adaugă recenzii și le pot edita și șterge pe ale lor.\n- Administratorii au CRUD pe evenimente, categorii și utilizatori și pot activa sau revoca drepturi.\n\nTransformă cerințele într-un tabel de drepturi și spune cum se implementează fiecare regulă.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Separă regulile care depind doar de rol de cele care depind de proprietar.",
+   "Pentru „propriile evenimente” ai nevoie de rândul din bază."
+  ],
+  "approach": "Un tabel acțiune × rol, apoi mecanismul potrivit pentru fiecare linie.",
+  "steps": [
+   {
+    "text": "Lista și detaliile: `[Authorize(Roles = \"User,Organizer,Admin\")]`.",
+    "why": "Vizitatorul este trimis la Login."
+   },
+   {
+    "text": "Adăugarea unui eveniment: `Roles = \"Organizer,Admin\"`, la GET și la POST.",
+    "why": "Depinde doar de rol."
+   },
+   {
+    "text": "Editarea și ștergerea: același atribut, plus proprietar sau Admin.",
+    "why": "Rolul nu spune al cui este evenimentul."
+   },
+   {
+    "text": "Categoriile: `[Authorize(Roles = \"Admin\")]` pe întregul Controller.",
+    "why": "Toate acțiunile au aceeași regulă."
+   },
+   {
+    "text": "Recenziile: adăugare pentru toate rolurile; editare și ștergere pentru autor sau Admin.",
+    "why": "Aceeași idee de proprietar."
+   },
+   {
+    "text": "Pagina principală și administrarea utilizatorilor nu sunt între exercițiile Laboratorului 9.",
+    "why": "Se implementează în Laboratorul 10: utilizatorii în [capitolul 18](#/daw/ghid/18), pagina principală în [capitolul 19](#/daw/ghid/19)."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "autorizare"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "editpost"
+   },
+   {
+    "file": "eventhub9/Controllers/CategoriesController.cs",
+    "region": "controller"
+   },
+   {
+    "file": "eventhub9/Controllers/ReviewsController.cs",
+    "region": "verificare"
+   }
+  ],
+  "result": "Pentru fiecare rol au fost trimise direct cererile POST interzise, cu token valid: vizitatorul ajunge la Login, User și Organizer la AccessDenied sau la mesajul de refuz, iar baza rămâne neschimbată.",
+  "check": "Parcurge tabelul cu fiecare cont; pentru vizitator folosește o fereastră privată.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-index",
+  "group": "l9",
+  "chapter": "17",
+  "title": "2. Accesul la evenimente: Index și Show",
+  "source": {
+   "source": "L9",
+   "page": 4
+  },
+  "statement": "a. Adaugă `[Authorize]` la nivelul `EventsController`, astfel încât doar utilizatorii autentificați să aibă acces.\n\nb. Metodele Index (lista evenimentelor) și Show (un eveniment, cu categoria lui) trebuie să fie accesibile tuturor rolurilor.\n\nc. Testează: accesează `/Events/Index` fără cont, apoi cu user@test.com.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Namespace-ul este Microsoft.AspNetCore.Authorization.",
+   "Mai multe roluri se scriu în același atribut, separate prin virgulă."
+  ],
+  "approach": "Un atribut pe clasă, unul pe fiecare metodă.",
+  "steps": [
+   {
+    "text": "`[Authorize]` deasupra clasei.",
+    "why": "Protejează și acțiunile pe care le vei adăuga mai târziu."
+   },
+   {
+    "text": "`[Authorize(Roles = \"User,Organizer,Admin\")]` pe Index și Show.",
+    "why": "Virgula înseamnă SAU: ajunge unul dintre roluri."
+   },
+   {
+    "text": "Accesează pagina fără cont.",
+    "why": "Serverul răspunde cu o redirecționare, iar acțiunea nu rulează."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "autorizare"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "show"
+   }
+  ],
+  "result": "Fără cont: redirecționare la `/Identity/Account/Login?ReturnUrl=%2FEvents%2FIndex`. Cu user@test.com: lista evenimentelor.",
+  "check": "După autentificare ajungi direct la listă, datorită lui ReturnUrl.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-new",
+  "group": "l9",
+  "chapter": "17",
+  "title": "3. New: cine adaugă și al cui este evenimentul",
+  "source": {
+   "source": "L9",
+   "page": 4
+  },
+  "statement": "a. Doar rolurile Organizer și Admin pot adăuga evenimente. Pune atributul pe ambele metode New.\n\nb. La POST, reține id-ul utilizatorului care a publicat evenimentul, luat din contul autentificat, niciodată din formular.\n\nc. Testează: cu user@test.com accesează `/Events/New`. Cu admin@test.com adaugă 2–3 categorii și un eveniment, apoi unul cu organizer@test.com. Verifică în tabelul Events coloana UserId.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "De ce nu ajunge atributul doar pe GET?",
+   "_userManager.GetUserId(User) întoarce id-ul contului curent."
+  ],
+  "approach": "Atribut pe GET și POST, apoi UserId pus în Controller, după binding.",
+  "steps": [
+   {
+    "text": "`[Authorize(Roles = \"Organizer,Admin\")]` pe ambele metode.",
+    "why": "Altfel un User poate trimite POST direct."
+   },
+   {
+    "text": "`ev.UserId = _userManager.GetUserId(User);` la începutul metodei POST.",
+    "why": "Suprascrie orice UserId trimis în cerere."
+   },
+   {
+    "text": "Restul rămâne: validare, Add, SaveChangesAsync, mesaj, redirecționare.",
+    "why": "Când validarea eșuează, completezi din nou lista de categorii."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "newget"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "newpost"
+   }
+  ],
+  "result": "User: redirecționare la AccessDenied. Un POST al organizatorului cu UserId-ul administratorului a fost salvat pe numele organizatorului. (Codul include și încărcarea imaginii, din Cursul 9.)",
+  "check": "`SELECT e.Title, u.UserName FROM Events e JOIN AspNetUsers u ON u.Id = e.UserId` arată contul care a adăugat fiecare eveniment.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-organizator",
+  "group": "l9",
+  "chapter": "17",
+  "title": "4. Afișarea organizatorului",
+  "source": {
+   "source": "L9",
+   "page": 5
+  },
+  "statement": "a. În Index și Show afișează și utilizatorul care a publicat evenimentul. Încarcă-l în Controller și afișează-l în Partial View-ul `_EventInfo`.\n\nb. Testează: ce apare fără `Include`? De ce?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Proprietatea de navigare User nu se completează singură.",
+   "Ce afișezi când User este null?"
+  ],
+  "approach": "Include în Controller, `?.` în View.",
+  "steps": [
+   {
+    "text": "`.Include(e => e.User)` în Index, în Show GET și în Show POST, pe ramura de eroare.",
+    "why": "Toate trei afișează _EventInfo."
+   },
+   {
+    "text": "`@(Model.User?.UserName ?? \"organizator necunoscut\")`.",
+    "why": "Evenimentele vechi au UserId null."
+   },
+   {
+    "text": "**Răspuns:** fără Include, numele nu apare.",
+    "why": "User rămâne null: Entity Framework Core nu încarcă relațiile necerute. UserId are totuși valoare, fiindcă este o coloană a tabelului Events."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "eventhub9/Views/Shared/_EventInfo.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Lista arată admin@test.com și organizer@test.com. Fără Include apare textul de rezervă la toate.",
+  "check": "SQL-ul din consolă conține LEFT JOIN cu AspNetUsers.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-edit",
+  "group": "l9",
+  "chapter": "17",
+  "title": "5a, 5d. Edit: proprietar sau Admin",
+  "source": {
+   "source": "L9",
+   "page": 6
+  },
+  "statement": "Organizatorii pot edita doar propriile evenimente, iar Admin pe toate. Cine nu are dreptul primește mesajul „Nu aveți dreptul să faceți modificări asupra unui eveniment care nu vă aparține”. Verifică în ambele metode Edit.\n\nTestează: cu organizer@test.com, scrie în bara de adrese `/Events/Edit/{id}` pentru evenimentul administratorului. Cu admin@test.com, editează evenimentul organizatorului.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Condiția are două părți legate prin SAU.",
+   "La POST, ce obiect îți spune cine este proprietarul: cel din cerere sau cel din bază?"
+  ],
+  "approach": "Încarci evenimentul din bază, compari UserId, apoi continui sau refuzi.",
+  "steps": [
+   {
+    "text": "`[Authorize(Roles = \"Organizer,Admin\")]` pe ambele metode.",
+    "why": "Rolul User este oprit înainte de acțiune."
+   },
+   {
+    "text": "GET: `ev.UserId == _userManager.GetUserId(User) || User.IsInRole(\"Admin\")`.",
+    "why": "Proprietar sau administrator."
+   },
+   {
+    "text": "POST: `ev.UserId != ... && !User.IsInRole(\"Admin\")`, pe rândul din bază.",
+    "why": "O cerere POST poate fi trimisă fără formular. Valorile din cerere pot fi falsificate."
+   },
+   {
+    "text": "La refuz: TempData cu mesaj și `alert-danger`, apoi redirecționare la Index.",
+    "why": "Mesajul trebuie să supraviețuiască redirecționării."
+   },
+   {
+    "text": "Copiază doar câmpurile editabile.",
+    "why": "UserId nu se schimbă: evenimentul editat de Admin rămâne al organizatorului."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "editget"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "editpost"
+   }
+  ],
+  "result": "Organizatorul este refuzat la evenimentul 1, și la GET, și la POST; titlul din bază rămâne neschimbat. Administratorul modifică evenimentul 2.",
+  "check": "După refuz, verifică și în baza de date, nu doar mesajul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-delete",
+  "group": "l9",
+  "chapter": "17",
+  "title": "5b, 5c. Delete și alertele colorate",
+  "source": {
+   "source": "L9",
+   "page": 6
+  },
+  "statement": "b. Organizatorii își pot șterge propriile evenimente, iar Admin pe oricare. Altfel apare mesajul „Nu aveți dreptul să ștergeți un eveniment care nu vă aparține”.\n\nc. Mesajele se afișează în Index: verde la succes, roșu la eroare. Controller-ul trimite și clasa alertei, în `TempData[\"messageType\"]`.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Este aceeași condiție ca la Edit cu POST.",
+   "Clasele Bootstrap sunt alert-success și alert-danger."
+  ],
+  "approach": "Verificare înainte de Remove; două chei TempData.",
+  "steps": [
+   {
+    "text": "Metoda Delete are `[HttpPost]` și `[Authorize(Roles = \"Organizer,Admin\")]`.",
+    "why": "Un link GET nu trebuie să poată șterge."
+   },
+   {
+    "text": "Caută evenimentul, apoi verifică proprietarul sau rolul Admin.",
+    "why": "Verificarea stă înaintea lui Remove."
+   },
+   {
+    "text": "Pune `TempData[\"message\"]` și `TempData[\"messageType\"]` pe ambele ramuri.",
+    "why": "Altfel mesajul apare fără culoare."
+   },
+   {
+    "text": "În Index: `<h3 class=\"alert @ViewBag.Alert\">`.",
+    "why": "Clasa vine din Controller."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub9/Views/Events/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Organizatorul nu poate șterge evenimentul administratorului: apare alerta roșie și rândul rămâne. Pe al lui îl șterge.",
+  "check": "Numără rândurile din Events înainte și după.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-butoane",
+  "group": "l9",
+  "chapter": "17",
+  "title": "6. Butoanele de editare și ștergere",
+  "source": {
+   "source": "L9",
+   "page": 6
+  },
+  "statement": "a. Modifică Show (Controller și View) astfel încât Admin să vadă butoanele la orice eveniment, Organizer doar la ale lui, iar User niciodată.\n\nb. Condițiile se pun în Controller, într-o metodă ajutătoare apelată din Show.\n\nc. Deschide același eveniment cu cele trei conturi.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "View-ul are nevoie de trei informații: rolul permite butoane, cine este utilizatorul, este Admin?",
+   "O metodă privată nu este acțiune."
+  ],
+  "approach": "Metoda pune trei valori în ViewBag; View-ul le combină cu Model.UserId.",
+  "steps": [
+   {
+    "text": "`private void SetAccessRights()` cu AfisareButoane, UserCurent, EsteAdmin.",
+    "why": "Codul se scrie o singură dată."
+   },
+   {
+    "text": "Apeleaz-o în Show GET și în Show POST, pe ramura cu View(ev).",
+    "why": "Altfel butoanele dispar după o recenzie invalidă."
+   },
+   {
+    "text": "În View: `(AfisareButoane && Model.UserId == UserCurent) || EsteAdmin`.",
+    "why": "Organizatorul doar la ale lui, Admin la toate."
+   },
+   {
+    "text": "Păstrează verificările din Edit și Delete.",
+    "why": "Butonul ascuns nu oprește o cerere directă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "drepturi"
+   },
+   {
+    "file": "eventhub9/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Evenimentul 1 este al administratorului, 2 al organizatorului. User: niciun buton. Organizer: doar la 2. Admin: la ambele.",
+  "check": "Vezi sursa paginii: pentru User, formularul de ștergere lipsește din HTML, nu este doar ascuns.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-meniu",
+  "group": "l9",
+  "chapter": "17",
+  "title": "7. Meniul în funcție de rol",
+  "source": {
+   "source": "L9",
+   "page": 7
+  },
+  "statement": "a. Scoate din Index și Show legăturile către lista de evenimente, lista de categorii și pagina de adăugare. Mută-le în meniul din `_Layout.cshtml`.\n\nb. User vede „Afișare evenimente”; Organizer vede „Afișare evenimente” și „Adăugare eveniment”; Admin vede în plus „Afișare categorii”. Folosește `@if (User.IsInRole(\"...\"))`.\n\nc. Stilul meniului este cel din laboratorul anterior (`site.css`).\n\nd. Testează cu cele trei conturi.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "User este disponibil direct în orice View.",
+   "Scrie câte o condiție pentru fiecare link, nu pentru fiecare rol."
+  ],
+  "approach": "Trei linkuri, fiecare cu rolurile care îl văd.",
+  "steps": [
+   {
+    "text": "„Afișare evenimente”: oricare dintre cele trei roluri.",
+    "why": "Vizitatorul nu are niciun rol, deci nu îl vede."
+   },
+   {
+    "text": "„Adăugare eveniment”: Organizer sau Admin.",
+    "why": "Aceleași roluri ca în atributul acțiunii New."
+   },
+   {
+    "text": "„Afișare categorii”: Admin.",
+    "why": "Aceeași regulă ca pe CategoriesController."
+   },
+   {
+    "text": "Folosește `asp-controller` și `asp-action`, cu `asp-area=\"\"`.",
+    "why": "Fără asp-area gol, din paginile Identity linkurile s-ar putea genera pentru zona Identity."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Views/Shared/_Layout.cshtml",
+   "region": "meniu"
+  },
+  "result": "Meniul are 1, 2 și 3 linkuri pentru User, Organizer și Admin și niciunul pentru vizitator.",
+  "check": "Un cont cu două roluri vede fiecare link o singură dată.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-categorii",
+  "group": "l9",
+  "chapter": "17",
+  "title": "8. Categorii: doar pentru Admin",
+  "source": {
+   "source": "L9",
+   "page": 8
+  },
+  "statement": "a. Doar rolul Admin poate face CRUD pe categorii (concert, conferință, workshop, hackathon, sport etc.).\n\nb. Modifică `CategoriesController`.\n\nc. Testează: cu organizer@test.com, accesează `/Categories/Index`. De ce se afișează Access denied, deși linkul nu apare în meniu?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Toate acțiunile au aceeași regulă: unde pui atributul?"
+  ],
+  "approach": "Un singur atribut, pe clasă.",
+  "steps": [
+   {
+    "text": "`[Authorize(Roles = \"Admin\")]` deasupra clasei.",
+    "why": "Acoperă Index, Show, New, Edit și Delete, GET și POST."
+   },
+   {
+    "text": "**Răspuns:** meniul doar ascunde linkul; adresa poate fi scrisă de mână.",
+    "why": "Atributul verifică rolul la fiecare cerere, indiferent de unde vine."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Controllers/CategoriesController.cs",
+   "region": "controller"
+  },
+  "result": "Organizer: redirecționare la AccessDenied. Cererile POST directe la New, Edit și Delete, trimise de User și de Organizer, au același rezultat. Admin adaugă și editează.",
+  "check": "Tabelul Categories rămâne neschimbat după încercările organizatorului.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-recenziinew",
+  "group": "l9",
+  "chapter": "17",
+  "title": "9a, 9b. Adăugarea recenziilor",
+  "source": {
+   "source": "L9",
+   "page": 8
+  },
+  "statement": "a. Toți utilizatorii autentificați pot adăuga recenzii, indiferent de rol.\n\nb. Metoda `Show` cu `[HttpPost]` din EventsController primește `[Authorize(Roles = \"User,Organizer,Admin\")]`, iar autorul recenziei se ia din contul autentificat.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Este aceeași idee ca la UserId din New.",
+   "Data recenziei, spre deosebire de data evenimentului, o pune serverul."
+  ],
+  "approach": "Completezi Date și UserId în Controller, înainte de salvare.",
+  "steps": [
+   {
+    "text": "Adaugă atributul și păstrează `[FromForm] Review rev`.",
+    "why": "[FromForm] împiedică id-ul din rută să ajungă în Review.Id."
+   },
+   {
+    "text": "`rev.Date = DateTime.Now; rev.UserId = _userManager.GetUserId(User);`.",
+    "why": "Orice valoare trimisă este suprascrisă."
+   },
+   {
+    "text": "Dacă validarea eșuează, reîncarcă evenimentul cu toate Include-urile.",
+    "why": "Pagina are nevoie de categorie, organizator, recenzii și autori."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Controllers/EventsController.cs",
+   "region": "showpost"
+  },
+  "result": "Recenziile trimise cu UserId=altcineva au fost salvate pe numele conturilor reale: user@test.com și organizer@test.com.",
+  "check": "JOIN între Reviews și AspNetUsers arată autorii corecți.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-recenziishow",
+  "group": "l9",
+  "chapter": "17",
+  "title": "9c. Autorii și butoanele recenziilor",
+  "source": {
+   "source": "L9",
+   "page": 8
+  },
+  "statement": "În Show (GET și POST) încarcă și autorii recenziilor și afișează autorul fiecăreia. Butoanele de editare și ștergere ale unei recenzii sunt vizibile doar pentru autorul ei și pentru Admin.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Autorul este la două niveluri de eveniment: recenzii, apoi utilizator.",
+   "Ai deja în ViewBag utilizatorul curent."
+  ],
+  "approach": "ThenInclude în Controller, condiție în bucla din View.",
+  "steps": [
+   {
+    "text": "`.Include(e => e.Reviews).ThenInclude(r => r.User)`.",
+    "why": "Include aduce recenziile, ThenInclude autorul fiecăreia."
+   },
+   {
+    "text": "`@rev.User?.UserName` în buclă.",
+    "why": "Recenziile vechi nu au autor."
+   },
+   {
+    "text": "`@if (rev.UserId == ViewBag.UserCurent || ViewBag.EsteAdmin == true)`.",
+    "why": "Nu verifici rolul Organizer: organizatorul nu are drepturi pe recenziile altora, nici la evenimentul lui."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "eventhub9/Views/Events/Show.cshtml",
+    "region": "recenzii"
+   }
+  ],
+  "result": "Cu recenzia 1 a contului user și recenzia 2 a organizatorului: user vede butoane la 1, organizer la 2, admin la ambele.",
+  "check": "Deschide aceeași pagină cu cele trei conturi.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l9-recenziiedit",
+  "group": "l9",
+  "chapter": "17",
+  "title": "9d, 9e. Editarea și ștergerea recenziilor",
+  "source": {
+   "source": "L9",
+   "page": 9
+  },
+  "statement": "d. În `ReviewsController` injectează `UserManager<ApplicationUser>` și verifică, în Edit (GET și POST) și în Delete, că utilizatorul curent este autorul sau are rolul Admin. Altfel, revino la pagina evenimentului cu un mesaj de eroare, afișat în Show.\n\ne. Testează: cu organizer@test.com accesează `/Reviews/Edit/{id}` pentru recenzia contului user@test.com.",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Condiția se repetă de trei ori: merită o metodă.",
+   "Show trebuie să citească TempData ca Index."
+  ],
+  "approach": "O metodă pentru condiție, una pentru refuz, apelate în toate cele trei acțiuni.",
+  "steps": [
+   {
+    "text": "`[Authorize]` pe Controller.",
+    "why": "Vizitatorul este trimis la Login; rolul nu contează."
+   },
+   {
+    "text": "`ArePermisiune(rev)`: autor sau Admin.",
+    "why": "Regula este scrisă într-un singur loc."
+   },
+   {
+    "text": "`Refuz(rev, mesaj)`: TempData și `Redirect(\"/Events/Show/\" + rev.EventId)`.",
+    "why": "Revii la evenimentul recenziei."
+   },
+   {
+    "text": "Verifică în Edit GET, Edit POST și Delete.",
+    "why": "Dacă uiți una, regula poate fi ocolită prin ea."
+   },
+   {
+    "text": "Afișează mesajul în Show.",
+    "why": "Altfel ar apărea mai târziu, în altă pagină care citește TempData."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/ReviewsController.cs",
+    "region": "constructor"
+   },
+   {
+    "file": "eventhub9/Controllers/ReviewsController.cs",
+    "region": "verificare"
+   },
+   {
+    "file": "eventhub9/Controllers/ReviewsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "eventhub9/Controllers/ReviewsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub9/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Organizatorul revine la /Events/Show/1 cu mesajul „Nu aveți dreptul să modificați o recenzie care nu vă aparține”. POST-urile directe la Edit și Delete nu schimbă nimic. Autorul și Admin reușesc.",
+  "check": "După editarea de către Admin, autorul recenziei rămâne același.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-authorize",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Combinarea atributelor Authorize",
+  "source": {
+   "source": "C9",
+   "page": 22
+  },
+  "statement": "Un Controller are `[Authorize]`, iar acțiunile lui:\n\n1. Index: `[Authorize(Roles = \"User,Organizer,Admin\")]`\n2. New: `[Authorize(Roles = \"Organizer,Admin\")]`\n3. o acțiune fără atribut propriu.\n\nAlt Controller are `[Authorize(Roles = \"Admin\")]`, iar o acțiune a lui `[Authorize(Roles = \"User\")]`.\n\nCine poate accesa fiecare acțiune? Unde este trimis vizitatorul și unde un User care cere New?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Virgula: SAU. Atribute diferite: ȘI."
+  ],
+  "approach": "Pentru fiecare acțiune, aduni toate atributele care i se aplică.",
+  "steps": [
+   {
+    "text": "Index: oricare dintre cele trei roluri.",
+    "why": "Ajunge un rol din listă; condiția Controller-ului, autentificat, este și ea îndeplinită."
+   },
+   {
+    "text": "New: Organizer sau Admin.",
+    "why": "User este trimis la /Identity/Account/AccessDenied."
+   },
+   {
+    "text": "Acțiunea fără atribut: orice utilizator autentificat, chiar fără rol.",
+    "why": "Moștenește doar condiția Controller-ului."
+   },
+   {
+    "text": "Al doilea Controller: doar cine are și Admin, și User.",
+    "why": "Cele două atribute se combină cu ȘI. Un administrator obișnuit este refuzat."
+   },
+   {
+    "text": "Vizitatorul ajunge mereu la /Identity/Account/Login?ReturnUrl=...",
+    "why": "Întâi trebuie să se știe cine este."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "autorizare"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "newget"
+   },
+   {
+    "file": "eventhub9/Controllers/CategoriesController.cs",
+    "region": "controller"
+   }
+  ],
+  "result": "Confirmat prin rulare pentru vizitator, cont fără rol, fiecare rol și un cont cu User și Admin.",
+  "check": "Ca să permiți Admin sau User, scrii ambele roluri în același atribut.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-postdirect",
+  "group": "curs",
+  "chapter": "17",
+  "title": "POST trimis direct, fără formular",
+  "source": {
+   "source": "C9",
+   "page": 25
+  },
+  "statement": "Un organizator deschide pagina propriului eveniment, copiază tokenul antiforgery și trimite un POST la `/Events/Edit/1`, evenimentul administratorului. Ce se întâmplă dacă verificarea proprietarului există doar în metoda GET? Dar dacă există în ambele? Ce răspuns primesc un vizitator și un cont User?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Tokenul dovedește că cererea vine din aplicație, nu că ai dreptul.",
+   "Cine verifică rolul și când?"
+  ],
+  "approach": "Urmărești cererea: autorizare, antiforgery, acțiune.",
+  "steps": [
+   {
+    "text": "Verificare doar la GET: modificarea **se salvează**.",
+    "why": "Metoda POST rulează independent; faptul că formularul nu s-a afișat nu contează."
+   },
+   {
+    "text": "Verificare în ambele: mesaj de refuz, baza neschimbată.",
+    "why": "Rândul din bază arată alt proprietar."
+   },
+   {
+    "text": "Vizitatorul: Login. User: AccessDenied.",
+    "why": "Atributul oprește cererea înaintea acțiunii."
+   },
+   {
+    "text": "Fără token, un cont cu drept de acces primește 400.",
+    "why": "Filtrul antiforgery rulează după autorizare."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "editpost"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub9/Controllers/ReviewsController.cs",
+    "region": "verificare"
+   }
+  ],
+  "result": "În EventHub, toate cererile directe interzise au lăsat neschimbate tabelele Events, Categories, Reviews și AspNetUsers. Varianta cu verificare doar la GET a salvat titlul „Furat”.",
+  "check": "În Developer Tools poți schimba atributul action al unui formular propriu și îl poți trimite.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-overposting",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Ce mai poate ajunge în model din cerere",
+  "source": {
+   "source": "C9",
+   "page": 24
+  },
+  "statement": "Cursul cere ca `UserId` să fie setat în Controller, fiindcă valoarea din formular poate fi modificată. Un organizator trimite la `/Events/New` și câmpurile `Category.CategoryName=Furat` și `User.UserName=fals`. Ce se salvează? Cum repari?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Binder-ul completează și proprietățile obiectelor din interior.",
+   "db.Events.Add(ev) adaugă doar evenimentul?"
+  ],
+  "approach": "Urmărești obiectele create de binder până la SaveChanges.",
+  "steps": [
+   {
+    "text": "Binder-ul creează `ev.Category` și `ev.User`.",
+    "why": "Numele cu punct descriu proprietăți imbricate."
+   },
+   {
+    "text": "`db.Events.Add(ev)` marchează pentru inserare tot graful de obiecte.",
+    "why": "Apar o categorie și un utilizator noi, iar cheile externe se iau din ele, chiar dacă ai setat UserId."
+   },
+   {
+    "text": "Pune `[BindNever]` pe proprietățile de navigare.",
+    "why": "Binder-ul le ignoră, indiferent ce conține cererea."
+   },
+   {
+    "text": "Alternativ, folosește un ViewModel doar cu câmpurile formularului.",
+    "why": "Ce nu există în clasă nu poate fi completat."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Models/Event.cs",
+    "region": "proprietati"
+   },
+   {
+    "file": "eventhub9/Models/Event.cs",
+    "region": "user"
+   },
+   {
+    "file": "eventhub9/Models/Review.cs",
+    "region": "user"
+   }
+  ],
+  "result": "Fără [BindNever], categoria „Furat” apare în bază și evenimentul aparține contului „fals”. Cu el, se salvează doar evenimentul, pe numele organizatorului.",
+  "check": "Numără rândurile din Categories și AspNetUsers înainte și după cerere.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-imagineform",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Imaginea evenimentului: model, migrație, formular",
+  "source": {
+   "source": "C9",
+   "page": 25
+  },
+  "statement": "Adaugă evenimentelor o imagine sau un videoclip obligatoriu. În baza de date se păstrează doar calea fișierului. Scrie proprietatea, spune ce face migrația `AddEventImage` și modifică formularul din New. Ce rol are `enctype`?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Ce tip are o cale?",
+   "Ce primește serverul pentru un câmp type=\"file\" dacă formularul are codificarea implicită?"
+  ],
+  "approach": "Proprietate string, migrație, formular multipart.",
+  "steps": [
+   {
+    "text": "`[Required(ErrorMessage = \"Imaginea este obligatorie\")] public string Image { get; set; } = string.Empty;`.",
+    "why": "Fișierul stă în wwwroot/images; în bază, doar calea."
+   },
+   {
+    "text": "Migrația adaugă o coloană nvarchar(max) NOT NULL, cu valoarea implicită șir gol.",
+    "why": "Rândurile existente trebuie să primească o valoare."
+   },
+   {
+    "text": "`<input asp-for=\"Image\" class=\"form-control\" type=\"file\" />`.",
+    "why": "Numele câmpului devine Image, ca parametrul IFormFile."
+   },
+   {
+    "text": "`enctype=\"multipart/form-data\"` pe formular.",
+    "why": "**Răspuns:** stabilește codificarea datelor. Fără el ajunge la server doar numele fișierului, nu și conținutul."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Models/Event.cs",
+    "region": "imagine"
+   },
+   {
+    "file": "eventhub9/Views/Events/New.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Coloana Image apare în Events; formularul trimite fișierul. `[BindNever]` împiedică un text din câmpul Image să treacă drept cale.",
+  "check": "Dacă trimiți formularul fără fișier, apare „Imaginea este obligatorie”.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-imaginenew",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Salvarea fișierului încărcat",
+  "source": {
+   "source": "C9",
+   "page": 29
+  },
+  "statement": "Modifică metoda New cu `[HttpPost]` astfel încât să primească fișierul, să accepte doar jpg, jpeg, png, gif, mp4 și mov, de cel mult 10 MB, să îl salveze în `wwwroot/images` și să păstreze calea în bază. De ce nu folosești numele trimis de browser?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Parametrul are tipul IFormFile? și numele câmpului.",
+   "Calea folderului wwwroot vine din IWebHostEnvironment.",
+   "Generează un nume cu Guid.NewGuid()."
+  ],
+  "approach": "Verifici, generezi numele, copiezi pe disc, reții calea, revalidezi.",
+  "steps": [
+   {
+    "text": "Injectează `IWebHostEnvironment env`.",
+    "why": "`_env.WebRootPath` este calea lui wwwroot, oriunde rulează aplicația."
+   },
+   {
+    "text": "Extensia: `Path.GetExtension(Image.FileName).ToLowerInvariant()`, căutată în listă.",
+    "why": "Fără litere mici, `.PNG` ar fi respins."
+   },
+   {
+    "text": "Dimensiunea: `Image.Length > 10 * 1024 * 1024`.",
+    "why": "Length este în octeți."
+   },
+   {
+    "text": "La refuz: `AddModelError`, `ev.Categ = await GetAllCategories()`, `View(ev)`.",
+    "why": "Fără Categ, dropdown-ul ar fi gol."
+   },
+   {
+    "text": "**Răspuns:** numele salvat este `Guid` + extensia.",
+    "why": "Numele browserului ar putea suprascrie un fișier sau conține `../`."
+   },
+   {
+    "text": "`CopyToAsync`, `ModelState.Remove`, `ev.Image = \"/images/\" + fileName`, `TryValidateModel`.",
+    "why": "Validarea trebuie refăcută pe calea nouă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "constructor"
+   },
+   {
+    "file": "eventhub9/Controllers/EventsController.cs",
+    "region": "newpost"
+   }
+  ],
+  "result": "`a.PNG` se salvează ca `/images/<guid>.png`; la fel și un fișier numit `../../b.png`. `virus.exe` și un fișier mai mare de 10 MB sunt refuzate, cu mesajul potrivit și cu lista de categorii completă.",
+  "check": "În wwwroot/images apare un fișier nou, iar coloana Image conține calea lui.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-modelstate",
+  "group": "curs",
+  "chapter": "17",
+  "title": "De ce ModelState.Remove înainte de TryValidateModel",
+  "source": {
+   "source": "C9",
+   "page": 31
+  },
+  "statement": "În metoda New, după salvarea fișierului, apar trei linii: `ModelState.Remove(nameof(ev.Image)); ev.Image = ...; if (TryValidateModel(ev))`. Ce conține ModelState înainte de prima linie? Ce se întâmplă dacă o ștergi?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Fișierul se leagă de IFormFile, nu de proprietatea string.",
+   "TryValidateModel nu șterge erorile vechi."
+  ],
+  "approach": "Urmărești eroarea câmpului Image de la binding până la if.",
+  "steps": [
+   {
+    "text": "După binding: `ev.Image` este `\"\"`, cu eroarea „Imaginea este obligatorie”.",
+    "why": "[Required] respinge șirul gol."
+   },
+   {
+    "text": "Remove șterge intrarea.",
+    "why": "Dispare și eroarea."
+   },
+   {
+    "text": "Atribui calea, apoi `TryValidateModel(ev)` validează din nou.",
+    "why": "Regulile se aplică pe valoarea nouă și întoarce true."
+   },
+   {
+    "text": "**Fără Remove, TryValidateModel întoarce false.**",
+    "why": "Eroarea veche rămâne. Fișierul este deja pe disc, dar evenimentul nu se salvează."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Controllers/EventsController.cs",
+   "region": "newpost"
+  },
+  "result": "Cu Remove: true și nicio eroare. Fără: false, cu „Imaginea este obligatorie”, deși ev.Image are valoare. În EventHub, Remove stă la începutul blocului, ca mesajul despre extensie să nu apară lângă unul greșit.",
+  "check": "Oprește programul la if și inspectează ModelState[\"Image\"].Errors.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-statice",
+  "group": "curs",
+  "chapter": "17",
+  "title": "UseStaticFiles pentru imaginile încărcate",
+  "source": {
+   "source": "C9",
+   "page": 31
+  },
+  "statement": "`MapStaticAssets()` servește fișierele din wwwroot. De ce o imagine încărcată de un utilizator apare pe calculatorul tău, dar dă 404 în aplicația publicată? Ce adaugi în `Program.cs`?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Când se face lista folosită de MapStaticAssets?"
+  ],
+  "approach": "Compari momentul compilării cu momentul încărcării.",
+  "steps": [
+   {
+    "text": "MapStaticAssets folosește o listă generată la compilare.",
+    "why": "Imaginea apare mai târziu, deci nu este în listă."
+   },
+   {
+    "text": "În Development, aplicația o servește totuși, cu un avertisment în consolă.",
+    "why": "De aceea problema trece neobservată."
+   },
+   {
+    "text": "Adaugă `app.UseStaticFiles();` înainte de `app.UseRouting();`.",
+    "why": "Citește direct din wwwroot, inclusiv fișierele noi."
+   }
+  ],
+  "code": {
+   "file": "eventhub9/Program.cs",
+   "region": "statice"
+  },
+  "result": "Verificat pe un proiect mic: fără UseStaticFiles, 200 în Development și 404 în varianta publicată; cu el, 200 în ambele. În EventHub, imaginea se descarcă și fără cont, fiindcă wwwroot este public.",
+  "check": "Publică cu `dotnet publish` și deschide adresa unei imagini încărcate după pornire.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-imagineshow",
+  "group": "curs",
+  "chapter": "17",
+  "title": "Afișarea imaginii sau a videoclipului",
+  "source": {
+   "source": "C9",
+   "page": 32
+  },
+  "statement": "Afișează imaginea sau videoclipul evenimentului atât în Index, cât și în Show. Evenimentele fără fișier au `Image = \"\"`. Unde scrii codul și cum alegi tipul videoclipului?",
+  "concepts": [
+   "17"
+  ],
+  "hints": [
+   "Ce fișier folosesc ambele pagini?",
+   "Decizia se ia după extensie."
+  ],
+  "approach": "O singură modificare, în `_EventInfo.cshtml`.",
+  "steps": [
+   {
+    "text": "**Răspuns:** în Partial View-ul `_EventInfo`.",
+    "why": "Este inclus și în Index, și în Show."
+   },
+   {
+    "text": "`.mp4` sau `.mov`: `<video controls>` cu `<source>`.",
+    "why": "Tipul este video/quicktime pentru .mov și video/mp4 pentru .mp4."
+   },
+   {
+    "text": "Altfel, dacă `Model.Image != \"\"`: `<img src=\"@Model.Image\">`.",
+    "why": "Un src gol ar afișa o imagine stricată."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub9/Views/Shared/_EventInfo.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub9/Views/Events/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Pentru `/images/a.png` se generează `<img>`, pentru `/images/a.mov` un `<source>` cu `type=\"video/quicktime\"`, iar pentru șirul gol nimic.",
+  "check": "Verifică și un eveniment adăugat înainte de migrație.",
+  "status": "verificat"
+ }
+]

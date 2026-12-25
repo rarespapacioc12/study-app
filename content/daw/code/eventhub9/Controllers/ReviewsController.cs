@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EventHub.Controllers;
 
+// #region constructor
 [Authorize]
 public class ReviewsController : Controller
 {
@@ -17,6 +18,7 @@ public class ReviewsController : Controller
         db = context;
         _userManager = userManager;
     }
+    // #endregion
 
     // #region verificare
     // recenzia aparține utilizatorului curent sau acesta este administrator
@@ -67,6 +69,7 @@ public class ReviewsController : Controller
             await db.SaveChangesAsync();
             return Redirect("/Events/Show/" + rev.EventId);
         }
+        requestReview.EventId = rev.EventId; // pentru linkul „Înapoi la eveniment”
         return View(requestReview);
     }
     // #endregion

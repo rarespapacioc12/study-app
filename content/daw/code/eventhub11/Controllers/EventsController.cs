@@ -208,6 +208,8 @@ public class EventsController : Controller
 
         if (Image != null && Image.Length > 0)
         {
+            // a venit un fișier: eroarea „Imaginea este obligatorie”, pusă la binding, se elimină
+            ModelState.Remove(nameof(ev.Image));
             // extensia, dintr-o listă permisă
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".mp4", ".mov" };
             var fileExtension = Path.GetExtension(Image.FileName).ToLowerInvariant();
@@ -232,8 +234,7 @@ public class EventsController : Controller
             {
                 await Image.CopyToAsync(fileStream);
             }
-            // starea veche a câmpului Image se elimină, apoi se salvează calea
-            ModelState.Remove(nameof(ev.Image));
+            // în bază ajunge doar calea
             ev.Image = "/images/" + fileName;
         }
 

@@ -10,6 +10,8 @@ export default async ({ w, ok, egal, sql }) => {
   ok('Admin vede eticheta', /badge bg-success/.test(h.html) && /positive \(85\s?%\)/.test(h.text), h.text)
   ok('User nu o vede', !(await user.get('/Events/Show/1')).html.includes('badge'))
   egal('editarea fără cheie șterge eticheta veche', [(await user.post('/Reviews/Edit/1', { Content: 'Slab' }, '/Reviews/Edit/1')).la, sql('SELECT Content, SentimentLabel FROM Reviews')], ['/Events/Show/1', ['Slab|NULL']])
+  await user.post('/Events/Show/1', { Content: 'Atac', SentimentLabel: 'positive', SentimentConfidence: '1', 'Event.Title': 'Eveniment fals', 'Event.Description': 'x', 'Event.Date': '2031-01-01T10:00', 'Event.Location': 'x', 'Event.CategoryId': '1', 'Event.Image': 'x' }, '/Events/Show/1')
+  egal('eticheta și evenimentul nu se pot trimite din formular', [sql("SELECT EventId, SentimentLabel FROM Reviews WHERE Content = 'Atac'"), sql('SELECT COUNT(*) FROM Events')], [['1|NULL'], ['1']])
   const rg = await user.post('/Reviews/Edit/1', { Content: '' }, '/Reviews/Edit/1')
   ok('recenzie golită: din nou formularul, cu linkul către eveniment', rg.status === 200 && rg.html.includes('href="/Events/Show/1">Înapoi'), rg.html)
 }
