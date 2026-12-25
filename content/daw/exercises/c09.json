@@ -1,0 +1,270 @@
+[
+ {
+  "id": "daw-l6-proiect",
+  "group": "l6",
+  "chapter": "09",
+  "title": "1. Proiectul EventHub cu autentificare",
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Creează un proiect nou numit **EventHub**, de tipul ASP.NET Core Web App (Model-View-Controller), care conține sistem de autentificare. Identifică în `Program.cs` liniile care înregistrează contextul și serviciile Identity și linia care face posibile paginile de cont.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Ce opțiune din fereastra de creare aduce conturile?",
+   "În linia de comandă, opțiunea se numește `--auth`."
+  ],
+  "approach": "Șablonul MVC cu Individual Accounts generează tot ce trebuie.",
+  "steps": [
+   {
+    "text": "În Visual Studio: ASP.NET Core Web App (Model-View-Controller), .NET 10.0, Authentication type: **Individual Accounts**.",
+    "why": "Cu None, proiectul nu ar avea contextul, migrația și paginile Identity."
+   },
+   {
+    "text": "Sau, din terminal: `dotnet new mvc --auth Individual --use-local-db -o EventHub`.",
+    "why": "Fără `--use-local-db`, șablonul alege SQLite în loc de SQL Server."
+   },
+   {
+    "text": "Verifică `DefaultConnection` din `appsettings.json`.",
+    "why": "LocalDB există doar pe Windows; altundeva pui stringul serverului tău."
+   },
+   {
+    "text": "În `Program.cs` găsești `AddDbContext`, `AddDefaultIdentity<IdentityUser>` și `MapRazorPages()`.",
+    "why": "Primele două înregistrează serviciile; ultima face disponibile paginile Register și Login, care sunt Razor Pages."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6linq/Program.cs",
+    "region": "identity"
+   },
+   {
+    "file": "eventhub6linq/Program.cs",
+    "region": "pipeline"
+   }
+  ],
+  "result": "Proiectul compilează și are `Data/ApplicationDbContext.cs`, derivat din `IdentityDbContext`, `Data/Migrations` cu migrația inițială și linkurile Register și Login în meniu.",
+  "check": "Pagina `/Identity/Account/Register` arată un formular, deși nu găsești niciun fișier Register.cshtml în proiect: vine din pachetul Identity.UI.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-pachete",
+  "group": "l6",
+  "chapter": "09",
+  "title": "2. Pachetele necesare",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Verifică existența pachetelor, toate cu aceeași versiune 10.0.x: `Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore`, `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.AspNetCore.Identity.UI`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Tools`. La ce folosește fiecare?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Caută `PackageReference` în fișierul `.csproj`."
+  ],
+  "approach": "Pachetele se văd în fișierul `.csproj` sau în NuGet Package Manager, fila Installed.",
+  "steps": [
+   {
+    "text": "Deschide `EventHub.csproj` și caută elementele `PackageReference`, sau rulează `dotnet list package`.",
+    "why": "Fișierul proiectului este sursa adevărată; fereastra din Visual Studio doar îl afișează."
+   },
+   {
+    "text": "`SqlServer`: furnizorul care traduce în SQL pentru SQL Server.",
+    "why": "Fără el, `UseSqlServer` nu există."
+   },
+   {
+    "text": "`Design` și `Tools`: comenzile de migrare, din linia de comandă și din Package Manager Console.",
+    "why": "Sunt folosite la dezvoltare, nu de paginile aplicației."
+   },
+   {
+    "text": "`Identity.EntityFrameworkCore`: `IdentityDbContext` și tabelele. `Identity.UI`: paginile Register, Login etc.",
+    "why": "Primul se ocupă de date, al doilea de interfață."
+   },
+   {
+    "text": "`Diagnostics.EntityFrameworkCore`: pagina care anunță migrațiile neaplicate, în modul Development.",
+    "why": "Corespunde lui `UseMigrationsEndPoint()` din `Program.cs`."
+   }
+  ],
+  "result": "Toate cele șase sunt deja în proiectul generat cu Individual Accounts, cu aceeași versiune.",
+  "check": "Numărul versiunii este același la toate șase. Versiuni diferite pot da conflicte la restaurare.",
+  "status": "neverificat",
+  "reason": "Lista a fost comparată cu proiectul generat de șablon, unde apar toate cele șase pachete; pasul nu produce cod."
+ },
+ {
+  "id": "daw-l6-migratie",
+  "group": "l6",
+  "chapter": "09",
+  "title": "3. Aplicarea migrației inițiale",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Rulează `Update-Database` pentru a actualiza baza de date, apoi vizualizează tabelele create. De ce se rulează doar `Update-Database`, fără `Add-Migration`?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Caută în proiect un folder Migrations.",
+   "Ce comandă creează o migrație și care o aplică?"
+  ],
+  "approach": "Migrația inițială există deja în `Data/Migrations`; trebuie doar aplicată.",
+  "steps": [
+   {
+    "text": "Uită-te în `Data/Migrations`: există `00000000000000_CreateIdentitySchema.cs`.",
+    "why": "**Răspuns:** `Add-Migration` generează o migrație, iar aceasta a fost deja generată de șablon."
+   },
+   {
+    "text": "Rulează `Update-Database` sau `dotnet ef database update`.",
+    "why": "Execută pe server migrațiile care nu au fost încă aplicate."
+   },
+   {
+    "text": "Vezi tabelele în SQL Server Object Explorer sau cu cererea alăturată.",
+    "why": "Tabelele Identity au prefixul AspNet."
+   }
+  ],
+  "code": {
+   "file": "eventhub6linq/Data/date.sql",
+   "region": "tabele"
+  },
+  "result": "Apar cele șapte tabele Identity: AspNetUsers, AspNetRoles, AspNetUserRoles, AspNetUserClaims, AspNetRoleClaims, AspNetUserLogins, AspNetUserTokens, plus `__EFMigrationsHistory`. După exercițiul 7, aceeași cerere arată și Categories, Events, Reviews.",
+  "check": "În `__EFMigrationsHistory` există un rând cu numele migrației aplicate.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-cont",
+  "group": "l6",
+  "chapter": "09",
+  "title": "4. Primul cont",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Rulează proiectul și înregistrează un cont. Vizualizează noul utilizator în tabelul `dbo.AspNetUsers`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "După Register nu ești încă autentificat: citește pagina de confirmare.",
+   "Ce coloană din AspNetUsers se schimbă la confirmare?"
+  ],
+  "approach": "Register, confirmare, apoi Login. Urmărești coloana EmailConfirmed.",
+  "steps": [
+   {
+    "text": "Register: completezi emailul și parola de două ori.",
+    "why": "Regulile implicite cer minimum 6 caractere, literă mare, literă mică, cifră și un caracter special."
+   },
+   {
+    "text": "Apeși **Click here to confirm your account**.",
+    "why": "Aplicația nu trimite emailuri, iar `RequireConfirmedAccount` este true. Fără acest pas, Login răspunde „Invalid login attempt.”."
+   },
+   {
+    "text": "Te autentifici.",
+    "why": "Meniul arată „Hello ...!” în locul linkurilor Register și Login."
+   },
+   {
+    "text": "Citești rândul din AspNetUsers.",
+    "why": "EmailConfirmed este 0 înainte de confirmare și 1 după."
+   }
+  ],
+  "code": {
+   "file": "eventhub6linq/Data/date.sql",
+   "region": "cont"
+  },
+  "result": "Un rând cu UserName și Email egale cu adresa introdusă și EmailConfirmed = 1. PasswordHash nu conține parola, ci o valoare calculată din ea.",
+  "check": "Încearcă să te autentifici înainte de confirmare: trebuie să fii refuzat.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-diagramaer",
+  "group": "curs",
+  "chapter": "09",
+  "title": "C6. Diagrama entitate-relație pentru EventHub",
+  "source": {
+   "source": "C6",
+   "page": 5
+  },
+  "statement": "Proiectează baza de date pentru **EventHub**, o platformă de evenimente studențești și locale (concerte, conferințe, workshopuri, hackathoane), cu regulile:\n\n- Să existe cel puțin 4 tipuri de utilizatori: vizitator neînregistrat, utilizator înregistrat, organizator și administrator.\n- Orice utilizator poate vizualiza evenimentele publicate. Pe pagina principală apar cele mai apropiate x evenimente, după dată.\n- Evenimentele sunt împărțite pe categorii (concert, conferință, workshop, hackathon, sport etc.), create dinamic de administrator, care poate face CRUD pe categorii.\n- Evenimentele se afișează paginat, câte x pe pagină.\n- La publicarea unui eveniment există un editor de text; descrierea poate conține markup.\n- Organizatorii publică evenimente noi și pot vizualiza, edita și șterge propriile evenimente.\n- Utilizatorii cu cont pot adăuga recenzii la evenimente și își pot edita și șterge propriile recenzii.\n- Utilizatorii fără cont văd doar pagina principală; pentru detalii sunt redirecționați la înregistrare/autentificare.\n- Evenimentele pot fi căutate după titlu, descriere sau conținutul recenziilor.\n- Administratorii gestionează întreaga aplicație (CRUD pe evenimente, categorii, utilizatori) și pot activa sau revoca drepturi.\n\nIdentifică entitățile, apoi relațiile și cardinalitățile, apoi desenează diagrama E-R.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Subliniază substantivele din cerințe. Care trebuie păstrate în baza de date?",
+   "Pentru fiecare pereche întreabă: un X câte Y are? Un Y câte X are?",
+   "Sunt cinci entități și cinci relații."
+  ],
+  "approach": "Trei pași: substantive, verbe, câte o întrebare din fiecare capăt.",
+  "steps": [
+   {
+    "text": "Entitățile: USER, ROLE, EVENT, CATEGORY, REVIEW.",
+    "why": "Vizitatorul nu are cont, deci nu este stocat. Paginarea, editorul și căutarea se rezolvă în cod."
+   },
+   {
+    "text": "USER deține ROLE: many-to-many.",
+    "why": "Așa este construit Identity; în aplicație dai fiecărui utilizator un singur rol."
+   },
+   {
+    "text": "USER publică EVENT: one-to-many.",
+    "why": "Un organizator are mai multe evenimente, un eveniment are un singur organizator. Faptul că toți le pot vedea ține de cod, nu de o relație."
+   },
+   {
+    "text": "CATEGORY conține EVENT: one-to-many.",
+    "why": "Un eveniment face parte dintr-o singură categorie."
+   },
+   {
+    "text": "EVENT conține REVIEW și USER postează REVIEW: ambele one-to-many.",
+    "why": "O recenzie este despre un singur eveniment și are un singur autor."
+   }
+  ],
+  "result": "USERS M:M ROLES; USERS 1:M EVENTS; USERS 1:M REVIEWS; EVENTS 1:M REVIEWS; CATEGORIES 1:M EVENTS.\n\n```graf\nUSR(0,0) ROL(4,0) EVT(0,2) REV(4,2) CAT(0,4)\nUSR-ROL:M:M USR-EVT:1:M USR-REV:1:M EVT-REV:1:M CAT-EVT:1:M\n```",
+  "check": "Fiecare cerință despre date se regăsește într-o entitate sau într-o relație. EVENTS are trei legături.",
+  "status": "neverificat",
+  "reason": "Diagramă desenată pe hârtie; rezultatul a fost comparat cu diagrama din curs. Tabelele rezultate sunt verificate la exercițiul despre diagrama conceptuală."
+ },
+ {
+  "id": "daw-curs-conceptuala",
+  "group": "curs",
+  "chapter": "09",
+  "title": "C6. Din diagrama E-R în diagrama conceptuală",
+  "source": {
+   "source": "C6",
+   "page": 10
+  },
+  "statement": "Transformă diagrama E-R a platformei EventHub în diagramă conceptuală: tabelele, cheile primare și cheile externe. Relațiile sunt USERS M:M ROLES, USERS 1:M EVENTS, USERS 1:M REVIEWS, EVENTS 1:M REVIEWS, CATEGORIES 1:M EVENTS. Apoi scrie clasele corespunzătoare.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Care relație produce un tabel nou?",
+   "În fiecare relație 1:M găsește partea many: acolo pui cheia externă."
+  ],
+  "approach": "Aplici câte o regulă pentru fiecare tip de relație.",
+  "steps": [
+   {
+    "text": "Entitățile devin tabele.",
+    "why": "Cinci entități, cinci tabele."
+   },
+   {
+    "text": "USERS M:M ROLES devine tabelul USER_IN_ROLE, cu cheia compusă (user_id, role_id).",
+    "why": "O coloană nu poate ține o listă de roluri."
+   },
+   {
+    "text": "EVENTS primește user_id și category_id; REVIEWS primește event_id și user_id.",
+    "why": "La one-to-many, cheia externă stă pe partea many."
+   },
+   {
+    "text": "În cod, tabelele utilizatorilor vin din Identity, iar `UserId` este `string`.",
+    "why": "Cheia primară din AspNetUsers este un text, nu un int."
+   }
+  ],
+  "code": {
+   "file": "c6-schema.cs",
+   "region": "solutie"
+  },
+  "result": "Șase tabele: USERS, ROLES, USER_IN_ROLE, EVENTS (user_id, category_id), REVIEWS (event_id, user_id), CATEGORIES. Cheile obținute din cod sunt:\n\n```text\nAspNetUserRoles: PK(UserId, RoleId)\nEvents: CategoryId -> Categories; UserId -> AspNetUsers\nReviews: EventId -> Events; UserId -> AspNetUsers\n```",
+  "check": "Categories și Users nu au nicio cheie externă.",
+  "status": "verificat"
+ }
+]

@@ -4,16 +4,18 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EventHub.Controllers;
 
-// #region controller
 public class ReviewsController : Controller
 {
+    // #region constructor
     private readonly ApplicationDbContext db;
 
     public ReviewsController(ApplicationDbContext context)
     {
         db = context;
     }
+    // #endregion
 
+    // #region new
     // formularul de adăugare se află în pagina evenimentului (Events/Show)
     [HttpPost]
     public IActionResult New(Review rev)
@@ -30,7 +32,9 @@ public class ReviewsController : Controller
             return Redirect("/Events/Show/" + rev.EventId);
         }
     }
+    // #endregion
 
+    // #region edit
     [HttpGet]
     public IActionResult Edit(int id)
     {
@@ -62,7 +66,9 @@ public class ReviewsController : Controller
             return RedirectToAction("Edit", new { id });
         }
     }
+    // #endregion
 
+    // #region delete
     [HttpPost]
     public IActionResult Delete(int id)
     {
@@ -75,5 +81,5 @@ public class ReviewsController : Controller
         db.SaveChanges();
         return Redirect("/Events/Show/" + rev.EventId);
     }
+    // #endregion
 }
-// #endregion

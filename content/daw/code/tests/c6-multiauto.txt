@@ -1,0 +1,22 @@
+<<<
+>>>
+-- many-to-many, varianta 2
+CREATE TABLE [Categories] (
+    [Id] int NOT NULL IDENTITY,
+    [CategoryName] nvarchar(max) NOT NULL,
+    CONSTRAINT [PK_Categories] PRIMARY KEY ([Id])
+);
+CREATE TABLE [Events] (
+    [Id] int NOT NULL IDENTITY,
+    [Title] nvarchar(max) NOT NULL,
+    CONSTRAINT [PK_Events] PRIMARY KEY ([Id])
+);
+CREATE TABLE [CategoryEvent] (
+    [CategoriesId] int NOT NULL,
+    [EventsId] int NOT NULL,
+    CONSTRAINT [PK_CategoryEvent] PRIMARY KEY ([CategoriesId], [EventsId]),
+    CONSTRAINT [FK_CategoryEvent_Categories_CategoriesId] FOREIGN KEY ([CategoriesId]) REFERENCES [Categories] ([Id]) ON DELETE CASCADE,
+    CONSTRAINT [FK_CategoryEvent_Events_EventsId] FOREIGN KEY ([EventsId]) REFERENCES [Events] ([Id]) ON DELETE CASCADE
+);
+CREATE INDEX [IX_CategoryEvent_EventsId] ON [CategoryEvent] ([EventsId]);
+Caritabil, Concert

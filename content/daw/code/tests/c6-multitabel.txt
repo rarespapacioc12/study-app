@@ -1,0 +1,23 @@
+<<<
+>>>
+-- many-to-many, varianta 1
+CREATE TABLE [Categories] (
+    [Id] int NOT NULL IDENTITY,
+    [CategoryName] nvarchar(max) NOT NULL,
+    CONSTRAINT [PK_Categories] PRIMARY KEY ([Id])
+);
+CREATE TABLE [Events] (
+    [Id] int NOT NULL IDENTITY,
+    [Title] nvarchar(max) NOT NULL,
+    CONSTRAINT [PK_Events] PRIMARY KEY ([Id])
+);
+CREATE TABLE [EventCategories] (
+    [EventId] int NOT NULL,
+    [CategoryId] int NOT NULL,
+    CONSTRAINT [PK_EventCategories] PRIMARY KEY ([EventId], [CategoryId]),
+    CONSTRAINT [FK_EventCategories_Categories_CategoryId] FOREIGN KEY ([CategoryId]) REFERENCES [Categories] ([Id]) ON DELETE CASCADE,
+    CONSTRAINT [FK_EventCategories_Events_EventId] FOREIGN KEY ([EventId]) REFERENCES [Events] ([Id]) ON DELETE CASCADE
+);
+CREATE INDEX [IX_EventCategories_CategoryId] ON [EventCategories] ([CategoryId]);
+Caritabil, Concert
+a doua oară aceeași pereche: SQLite Error 19: 'UNIQUE constraint failed: EventCategories.EventId, EventCategories.CategoryId'.

@@ -1,0 +1,676 @@
+[
+ {
+  "id": "daw-l6-modele",
+  "group": "l6",
+  "chapter": "11",
+  "title": "5. Clasele Event, Category și Review",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Implementează în folderul Models clasele:\n\n- **Event**: Id (int, primary key), Title (string, obligatoriu), Description (string, obligatorie), Date (DateTime, data și ora evenimentului), Location (string, obligatoriu), CategoryId (int, cheie externă: categoria evenimentului).\n- **Category**: Id (int, primary key), CategoryName (string, obligatoriu).\n- **Review**: Id (int, primary key), Content (string, obligatoriu), Date (DateTime, data postării), EventId (int, cheie externă: evenimentul recenziei).\n\nAdaugă și proprietățile de navigare. Cerințele aplicației sunt cele de la [diagrama E-R](#/daw/exercitii/daw-curs-diagramaer). Laboratorul cere apoi migrația: când o poți face?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Pe care parte a relației stă cheia externă?",
+   "O categorie are mai multe evenimente: ce tip are proprietatea ei?"
+  ],
+  "approach": "Proprietăți simple, cheia externă pe partea many, navigare în ambele sensuri.",
+  "steps": [
+   {
+    "text": "Scrie coloanele, cu `[Key]` și `[Required(ErrorMessage = ...)]`.",
+    "why": "Atributele descriu constrângerile și mesajele pentru utilizator."
+   },
+   {
+    "text": "`CategoryId` și `Category` în Event; `EventId` și `Event` în Review.",
+    "why": "Numele potrivite permit convențiilor să recunoască relația."
+   },
+   {
+    "text": "Colecțiile: `Reviews` în Event, `Events` în Category.",
+    "why": "Permit drumul invers, de la „one” la „many”. Nu devin coloane."
+   },
+   {
+    "text": "Inițializează: `string.Empty`, `null!`, `new List<...>()`.",
+    "why": "Evită avertismentele de tip nullable și colecțiile null."
+   },
+   {
+    "text": "**Răspuns:** migrația se face după exercițiul 6.",
+    "why": "Până când nu există proprietățile DbSet, contextul nu știe de clase și migrația iese goală."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Models/Event.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub6/Models/Category.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub6/Models/Review.cs",
+    "region": "clasa"
+   }
+  ],
+  "result": "Trei clase cu două relații one-to-many: Category cu Event, Event cu Review.",
+  "check": "Proiectul compilează fără avertismente CS8618.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-context",
+  "group": "l6",
+  "chapter": "11",
+  "title": "6. Proprietățile DbSet în ApplicationDbContext",
+  "source": {
+   "source": "L6",
+   "page": 5
+  },
+  "statement": "Adaugă în `ApplicationDbContext` (folderul Data) câte o proprietate `DbSet` pentru Event, Category și Review, pentru realizarea migrațiilor. Clasa este derivată din `IdentityDbContext`, iar șablonul .NET 10 îi scrie constructorul direct în declarație (constructor primar). Ce directivă trebuie la începutul fișierului?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Contextul are deja un constructor: între acolade scrii doar proprietățile.",
+   "Forma este `public DbSet<Tip> Nume { get; set; }`."
+  ],
+  "approach": "Folosești contextul existent; nu creezi altul.",
+  "steps": [
+   {
+    "text": "Adaugă `using EventHub.Models;`.",
+    "why": "**Răspuns:** fără ea, compilatorul nu găsește tipurile Event, Category și Review."
+   },
+   {
+    "text": "Scrie cele trei proprietăți în corpul clasei.",
+    "why": "Numele lor devin numele tabelelor: Events, Categories, Reviews."
+   },
+   {
+    "text": "Lasă `IdentityDbContext(options)` neschimbat.",
+    "why": "Cu DbContext, următoarea migrație ar șterge tabelele Identity."
+   }
+  ],
+  "code": {
+   "file": "eventhub6/Data/ApplicationDbContext.cs",
+   "region": "context"
+  },
+  "result": "Contextul cunoaște cele trei entități, pe lângă cele Identity.",
+  "check": "O migrație nouă conține CreateTable pentru Categories, Events și Reviews și niciun DropTable.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-date",
+  "group": "l6",
+  "chapter": "11",
+  "title": "7. Migrația și datele de început",
+  "source": {
+   "source": "L6",
+   "page": 5
+  },
+  "statement": "Rulează sistemul de migrații (ambele comenzi), apoi inserează manual 2–3 intrări în fiecare tabel: din SQL Server Object Explorer (click dreapta pe tabel, View Data) sau cu instrucțiuni INSERT. În ce ordine completezi tabelele și de ce?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Care tabel nu are nicio cheie externă?",
+   "Ce ar trebui să pui în CategoryId dacă tabelul Categories este gol?"
+  ],
+  "approach": "Add-Migration, Update-Database, apoi datele, în ordinea cheilor externe.",
+  "steps": [
+   {
+    "text": "`Add-Migration AddEventHubModels`, apoi `Update-Database`.",
+    "why": "Acum sunt necesare ambele: modelul s-a schimbat, deci trebuie o migrație nouă."
+   },
+   {
+    "text": "**Răspuns:** Categories, apoi Events, apoi Reviews.",
+    "why": "Un eveniment are nevoie de o categorie existentă, iar o recenzie de un eveniment existent."
+   },
+   {
+    "text": "Nu completa Id.",
+    "why": "Coloana este IDENTITY: serverul generează valoarea."
+   },
+   {
+    "text": "Folosește N înaintea textelor cu diacritice.",
+    "why": "Coloanele sunt nvarchar; N păstrează caracterele românești."
+   }
+  ],
+  "code": {
+   "file": "eventhub6linq/Data/date.sql",
+   "region": "date"
+  },
+  "result": "3 categorii, 3 evenimente, 2 recenzii. Inserarea unui eveniment înaintea categoriilor este respinsă cu un mesaj care numește `FK_Events_Categories_CategoryId`.",
+  "check": "`SELECT Id, CategoryId, Title FROM Events` arată doar valori CategoryId care există în Categories.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-categorii",
+  "group": "l6",
+  "chapter": "11",
+  "title": "10. CRUD pentru Category",
+  "source": {
+   "source": "L6",
+   "page": 7
+  },
+  "statement": "Implementează operațiile C.R.U.D. pentru entitatea Category: lista categoriilor, afișarea uneia, adăugarea și editarea. Ștergerea este tratată [separat](#/daw/exercitii/daw-l6-cascada).",
+  "concepts": [
+   "11",
+   "08"
+  ],
+  "hints": [
+   "Pornește de la Controller-ul din Laboratorul 5.",
+   "Numele câmpului din formular trebuie să fie CategoryName."
+  ],
+  "approach": "Același CRUD ca la un singur tabel: Category nu are cheie externă.",
+  "steps": [
+   {
+    "text": "Index: categoriile ordonate după nume, trimise prin ViewBag.",
+    "why": "View-ul le parcurge cu foreach."
+   },
+   {
+    "text": "Show și Edit (GET): `Find(id)`, apoi `NotFound()` dacă este null.",
+    "why": "O adresă cu un id inexistent trebuie să dea 404, nu o excepție."
+   },
+   {
+    "text": "New (POST): `Add`, `SaveChanges`, redirecționare la Index.",
+    "why": "După redirecționare, reîncărcarea paginii nu mai trimite formularul."
+   },
+   {
+    "text": "Edit (POST): copiezi numele nou în obiectul găsit.",
+    "why": "Obiectul este urmărit de context, deci SaveChanges trimite UPDATE."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/CategoriesController.cs",
+    "region": "crud"
+   },
+   {
+    "file": "eventhub6/Views/Categories/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub6/Views/Categories/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub6/Views/Categories/Edit.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub6/Views/Categories/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "După adăugarea categoriilor Concert și Workshop și redenumirea celei de-a doua, în bază sunt „1 Concert” și „2 Atelier”. `/Categories/Show/99` dă 404.",
+  "check": "Categoria nouă apare imediat în dropdown-ul din `/Events/New`.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-cascada",
+  "group": "l6",
+  "chapter": "11",
+  "title": "10. Ștergerea unei categorii, în cascadă",
+  "source": {
+   "source": "L6",
+   "page": 7
+  },
+  "statement": "Implementează ștergerea unei categorii. Atenție: când se șterge o categorie, se șterg automat și toate evenimentele din ea. Unde este configurată această comportare și ce se întâmplă cu recenziile acelor evenimente?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Este CategoryId de tip int sau int?? Ce urmează de aici?",
+   "Urmărește lanțul: categorie, evenimente, recenzii."
+  ],
+  "approach": "Ștergi doar categoria; baza de date face restul.",
+  "steps": [
+   {
+    "text": "Formular cu `method=\"post\"` spre `/Categories/Delete/{id}`.",
+    "why": "O operație care modifică date nu se face prin GET."
+   },
+   {
+    "text": "`Find`, `NotFound()`, `Remove`, `SaveChanges`.",
+    "why": "Nu ștergi tu evenimentele."
+   },
+   {
+    "text": "**Răspuns:** Entity Framework Core configurează cascada singur, fiindcă `CategoryId` este `int`, deci obligatorie.",
+    "why": "În migrație apare `onDelete: ReferentialAction.Cascade`."
+   },
+   {
+    "text": "**Răspuns:** recenziile se șterg și ele.",
+    "why": "`EventId` din Review este tot obligatorie, deci cascada continuă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/CategoriesController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub6/Views/Categories/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "La ștergerea categoriei 2 dispar evenimentele ei și recenziile lor. Rămâne doar evenimentul din categoria 1. Ambele chei externe au acțiunea CASCADE în baza de date.",
+  "check": "Numără rândurile din Events și Reviews înainte și după.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-recenziishow",
+  "group": "l6",
+  "chapter": "11",
+  "title": "Temă: recenziile în pagina evenimentului",
+  "source": {
+   "source": "L6",
+   "page": 7
+  },
+  "statement": "Afișează toate recenziile unui eveniment. Fiecare eveniment are un buton „Afișare eveniment” (Show), care duce la o pagină cu evenimentul și toate recenziile lui.",
+  "concepts": [
+   "11",
+   "10"
+  ],
+  "hints": [
+   "Ce trebuie adăugat interogării ca să aducă și recenziile?",
+   "Colecția se numește Reviews."
+  ],
+  "approach": "Recenziile nu au pagină proprie: vin odată cu evenimentul.",
+  "steps": [
+   {
+    "text": "În lista evenimentelor, linkul `/Events/Show/@ev.Id`.",
+    "why": "Id-ul din adresă alege evenimentul."
+   },
+   {
+    "text": "În acțiunea Show adaugi `.Include(e => e.Reviews)`.",
+    "why": "Fără el, colecția ar fi goală, fără nicio eroare."
+   },
+   {
+    "text": "În View, foreach peste `ViewBag.Event.Reviews`, cu butoane de editare și ștergere la fiecare.",
+    "why": "Butoanele au nevoie de `rev.Id`, nu de id-ul evenimentului."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/EventsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "eventhub6/Views/Events/Show.cshtml",
+    "region": "recenzii"
+   }
+  ],
+  "result": "Pagina `/Events/Show/1` arată evenimentul, categoria lui și recenziile „Excelent” și „A doua”.",
+  "check": "Un eveniment fără recenzii se afișează normal, cu lista goală.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-recenziinew",
+  "group": "l6",
+  "chapter": "11",
+  "title": "Temă: adăugarea unei recenzii",
+  "source": {
+   "source": "L6",
+   "page": 7
+  },
+  "statement": "Adaugă posibilitatea de a scrie o recenzie nouă pentru un eveniment, din pagina evenimentului. De unde știe serverul cărui eveniment îi aparține recenzia?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Ce valoare are cheia externă dacă formularul nu o trimite?",
+   "Un câmp poate fi trimis fără să fie vizibil."
+  ],
+  "approach": "Formular în Show, cu EventId într-un câmp ascuns.",
+  "steps": [
+   {
+    "text": "Formular POST spre `/Reviews/New`, cu un textarea numit `Content`.",
+    "why": "Numele câmpului este numele proprietății."
+   },
+   {
+    "text": "`<input type=\"hidden\" name=\"EventId\" value=\"...\">`.",
+    "why": "**Răspuns:** din câmpul ascuns, prin model binding, în `rev.EventId`."
+   },
+   {
+    "text": "`rev.Date = DateTime.Now` în acțiune.",
+    "why": "Data se stabilește pe server, nu o scrie utilizatorul."
+   },
+   {
+    "text": "`Redirect(\"/Events/Show/\" + rev.EventId)`.",
+    "why": "Utilizatorul revine la eveniment și vede recenzia nouă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/ReviewsController.cs",
+    "region": "constructor"
+   },
+   {
+    "file": "eventhub6/Controllers/ReviewsController.cs",
+    "region": "new"
+   },
+   {
+    "file": "eventhub6/Views/Events/Show.cshtml",
+    "region": "recenzii"
+   }
+  ],
+  "result": "POST-ul răspunde cu redirecționare la `/Events/Show/1`, iar recenzia apare în listă.",
+  "check": "Șterge temporar câmpul ascuns: EventId devine 0 și baza respinge recenzia.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-recenziiedit",
+  "group": "l6",
+  "chapter": "11",
+  "title": "Temă: editarea și ștergerea unei recenzii",
+  "source": {
+   "source": "L6",
+   "page": 7
+  },
+  "statement": "Adaugă posibilitatea de a edita și de a șterge o recenzie existentă. După fiecare operație se revine la pagina evenimentului.",
+  "concepts": [
+   "11",
+   "08"
+  ],
+  "hints": [
+   "De unde iei id-ul evenimentului după ștergere?"
+  ],
+  "approach": "CRUD obișnuit, cu întoarcere la părinte prin cheia externă.",
+  "steps": [
+   {
+    "text": "Edit (GET): găsești recenzia și o trimiți în View.",
+    "why": "Formularul pornește cu textul curent."
+   },
+   {
+    "text": "Edit (POST): copiezi doar `Content`.",
+    "why": "EventId și Date rămân cele din bază."
+   },
+   {
+    "text": "Delete (POST): `Remove`, `SaveChanges`.",
+    "why": "Se șterge un singur rând; evenimentul nu este atins."
+   },
+   {
+    "text": "Redirecționezi cu `rev.EventId`.",
+    "why": "Obiectul citit din bază știe cărui eveniment îi aparține, deci formularul nu trebuie să îl trimită."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/ReviewsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "eventhub6/Controllers/ReviewsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub6/Views/Reviews/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Recenzia 1 devine „Excelent”, recenzia 2 dispare. În bază rămâne `1|Excelent|1`.",
+  "check": "După editare, data recenziei și evenimentul ei sunt neschimbate.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-unumulti",
+  "group": "curs",
+  "chapter": "11",
+  "title": "C6. One-to-many în două variante",
+  "source": {
+   "source": "C6",
+   "page": 32
+  },
+  "statement": "O categorie are mai multe evenimente, iar un eveniment face parte dintr-o singură categorie. Implementează relația:\n\n1. cu Fluent API, în `OnModelCreating`;\n2. folosind doar proprietățile din clase (convenții).\n\nCompară baza de date rezultată.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Citește lanțul ca pe o propoziție: un eveniment are o categorie, care are mai multe evenimente."
+  ],
+  "approach": "Aceleași clase, două contexte.",
+  "steps": [
+   {
+    "text": "Clasele: cheia externă și obiectul în Event, colecția în Category.",
+    "why": "Sunt identice în ambele variante."
+   },
+   {
+    "text": "Varianta 1: `HasOne`, `WithMany`, `HasForeignKey`, după `base.OnModelCreating`.",
+    "why": "Descrie explicit cele două capete și coloana."
+   },
+   {
+    "text": "Varianta 2: nimic în context.",
+    "why": "Entity Framework Core recunoaște perechea CategoryId și Category."
+   }
+  ],
+  "code": [
+   {
+    "file": "c6-unumulti.cs",
+    "region": "modele"
+   },
+   {
+    "file": "c6-unumulti.cs",
+    "region": "context"
+   },
+   {
+    "file": "c6-unumulti.cs",
+    "region": "conventii"
+   }
+  ],
+  "result": "Schemele sunt identice: coloana `CategoryId int NOT NULL`, cheia externă cu ON DELETE CASCADE și indexul obișnuit `IX_Events_CategoryId`.",
+  "check": "Tabelul Categories nu are nicio coloană pentru Events.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-multitabel",
+  "group": "curs",
+  "chapter": "11",
+  "title": "C6. Many-to-many cu tabel asociativ propriu",
+  "source": {
+   "source": "C6",
+   "page": 28
+  },
+  "statement": "Un eveniment are mai multe categorii, iar o categorie are mai multe evenimente. Implementează relația de la zero, cu o clasă `EventCategory` și Fluent API. De ce sunt cheile de tip `int`, nu `int?`? Când alegi această variantă?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Ce coloane identifică unic un rând din tabelul asociativ?",
+   "Desfă relația m:m în două relații 1:m."
+  ],
+  "approach": "Două relații one-to-many spre tabelul din mijloc, plus o cheie primară compusă.",
+  "steps": [
+   {
+    "text": "Clasa EventCategory: EventId, CategoryId și cele două obiecte.",
+    "why": "Un rând înseamnă o pereche."
+   },
+   {
+    "text": "Colecția `EventCategories` în Event și în Category.",
+    "why": "Ambele sunt pe partea „one” a câte unei relații."
+   },
+   {
+    "text": "`HasKey(ec => new { ec.EventId, ec.CategoryId })`.",
+    "why": "**Răspuns:** coloanele unei chei primare nu pot fi null, deci `int`."
+   },
+   {
+    "text": "De două ori `HasOne ... WithMany ... HasForeignKey`.",
+    "why": "Câte o cheie externă spre fiecare tabel."
+   },
+   {
+    "text": "Legarea: `db.EventCategories.Add(...)`.",
+    "why": "**Răspuns:** o alegi când tabelul are coloane proprii, de exemplu data adăugării într-o agendă."
+   }
+  ],
+  "code": [
+   {
+    "file": "c6-multitabel.cs",
+    "region": "modele"
+   },
+   {
+    "file": "c6-multitabel.cs",
+    "region": "context"
+   },
+   {
+    "file": "c6-multitabel.cs",
+    "region": "folosire"
+   }
+  ],
+  "result": "Tabelul EventCategories cu PK(EventId, CategoryId) și două chei externe. Evenimentul de probă afișează „Caritabil, Concert”. Aceeași pereche, inserată a doua oară, este respinsă.",
+  "check": "Fără HasKey, contextul nu pornește: „requires a primary key to be defined”.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-multiauto",
+  "group": "curs",
+  "chapter": "11",
+  "title": "C6. Many-to-many prin convenții",
+  "source": {
+   "source": "C6",
+   "page": 31
+  },
+  "statement": "Implementează aceeași relație many-to-many folosind doar proprietățile din clase. Ce tabel generează Entity Framework Core și ce coloane are?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Nu este nevoie de nicio clasă nouă."
+  ],
+  "approach": "Câte o colecție în fiecare clasă.",
+  "steps": [
+   {
+    "text": "`ICollection<Category> Categories` în Event.",
+    "why": "Un eveniment are mai multe categorii."
+   },
+   {
+    "text": "`ICollection<Event> Events` în Category.",
+    "why": "Două colecții care se referă reciproc înseamnă many-to-many."
+   },
+   {
+    "text": "Legarea: `ev.Categories.Add(categorie)`.",
+    "why": "Rândul din tabelul asociativ se inserează singur."
+   },
+   {
+    "text": "**Răspuns:** tabelul `CategoryEvent`, cu CategoriesId și EventsId.",
+    "why": "Numele tabelului vine din cele două clase, iar al coloanelor din numele colecțiilor și Id."
+   }
+  ],
+  "code": [
+   {
+    "file": "c6-multiauto.cs",
+    "region": "modele"
+   },
+   {
+    "file": "c6-multiauto.cs",
+    "region": "folosire"
+   }
+  ],
+  "result": "Tabelul CategoryEvent, cu cheia primară compusă (CategoriesId, EventsId). Evenimentul de probă afișează „Caritabil, Concert”.",
+  "check": "În cod nu apare nicăieri numele tabelului asociativ.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-unuunu",
+  "group": "curs",
+  "chapter": "11",
+  "title": "C6. One-to-one în două variante",
+  "source": {
+   "source": "C6",
+   "page": 35
+  },
+  "statement": "O categorie poate fi asociată unui singur eveniment, iar un eveniment are o singură categorie. Implementează relația cu Fluent API, apoi prin convenții. Ce diferență apare în baza de date față de one-to-many?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Ce metodă este perechea lui WithMany?",
+   "Ce trebuie să interzică baza de date?"
+  ],
+  "approach": "Obiect în ambele clase, cheia externă într-una singură.",
+  "steps": [
+   {
+    "text": "`Event? Event` în Category, în locul colecției.",
+    "why": "Capătul nu mai este „many”."
+   },
+   {
+    "text": "`HasOne ... WithOne ... HasForeignKey<Event>`.",
+    "why": "Tipul din paranteze unghiulare spune în ce clasă se află cheia."
+   },
+   {
+    "text": "Varianta prin convenții: fără OnModelCreating.",
+    "why": "CategoryId este în Event, deci Event este entitatea dependentă."
+   },
+   {
+    "text": "**Răspuns:** indexul de pe CategoryId devine UNIQUE.",
+    "why": "Altfel, două evenimente ar putea avea aceeași categorie."
+   }
+  ],
+  "code": [
+   {
+    "file": "c6-unuunu.cs",
+    "region": "modele"
+   },
+   {
+    "file": "c6-unuunu.cs",
+    "region": "context"
+   },
+   {
+    "file": "c6-unuunu.cs",
+    "region": "conventii"
+   }
+  ],
+  "result": "`CREATE UNIQUE INDEX [IX_Events_CategoryId]`. Al doilea eveniment cu aceeași categorie este respins. Ambele variante dau aceeași schemă.",
+  "check": "Compară cu one-to-many: singura diferență este cuvântul UNIQUE.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-optional",
+  "group": "curs",
+  "chapter": "11",
+  "title": "C6. Cheia externă opțională",
+  "source": {
+   "source": "C6",
+   "page": 34
+  },
+  "statement": "Cursul spune că, dacă CategoryId ar fi `int?`, ștergerea în cascadă nu s-ar mai configura implicit. Verifică: scrie modelul cu `int? CategoryId`, compară constrângerea generată, apoi șterge o categorie care are un eveniment, întâi fără `Include`, apoi cu `Include(c => c.Events)`.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Ce valoare poate primi o cheie externă opțională când părintele dispare?",
+   "Entity Framework Core modifică doar obiectele pe care le urmărește."
+  ],
+  "approach": "Aceeași ștergere, în două contexte noi.",
+  "steps": [
+   {
+    "text": "`int? CategoryId` și `Category? Category`.",
+    "why": "Un eveniment poate exista fără categorie."
+   },
+   {
+    "text": "Compară cheile externe.",
+    "why": "La int apare ON DELETE CASCADE; la int? nu."
+   },
+   {
+    "text": "Ștergi fără Include: excepție.",
+    "why": "Contextul nu știe de evenimente, iar baza nu lasă o cheie externă fără corespondent."
+   },
+   {
+    "text": "Ștergi cu Include: reușește.",
+    "why": "Contextul pune întâi CategoryId = null la evenimentele încărcate, apoi șterge categoria."
+   }
+  ],
+  "code": [
+   {
+    "file": "c6-optional.cs",
+    "region": "modele"
+   },
+   {
+    "file": "c6-optional.cs",
+    "region": "neincarcate"
+   },
+   {
+    "file": "c6-optional.cs",
+    "region": "incarcate"
+   }
+  ],
+  "result": "Fără Include: `FOREIGN KEY constraint failed` (pe SQLite; SQL Server dă un mesaj echivalent). Cu Include: 0 categorii, iar evenimentul „Primul” are CategoryId null.",
+  "check": "Evenimentul există și după ștergerea categoriei.",
+  "status": "verificat"
+ }
+]

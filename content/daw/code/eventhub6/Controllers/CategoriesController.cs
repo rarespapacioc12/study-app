@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EventHub.Controllers;
 
-// #region controller
+// #region crud
 public class CategoriesController : Controller
 {
     private readonly ApplicationDbContext db;
@@ -85,7 +85,9 @@ public class CategoriesController : Controller
             return RedirectToAction("Edit", new { id });
         }
     }
+    // #endregion
 
+    // #region delete
     [HttpPost]
     public IActionResult Delete(int id)
     {
@@ -98,5 +100,5 @@ public class CategoriesController : Controller
         db.SaveChanges();
         return RedirectToAction("Index");
     }
+    // #endregion
 }
-// #endregion

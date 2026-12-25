@@ -1,0 +1,18 @@
+<<<
+>>>
+-- one-to-one, varianta 1
+CREATE TABLE [Categories] (
+    [Id] int NOT NULL IDENTITY,
+    [CategoryName] nvarchar(max) NOT NULL,
+    CONSTRAINT [PK_Categories] PRIMARY KEY ([Id])
+);
+CREATE TABLE [Events] (
+    [Id] int NOT NULL IDENTITY,
+    [Title] nvarchar(max) NOT NULL,
+    [CategoryId] int NOT NULL,
+    CONSTRAINT [PK_Events] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_Events_Categories_CategoryId] FOREIGN KEY ([CategoryId]) REFERENCES [Categories] ([Id]) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX [IX_Events_CategoryId] ON [Events] ([CategoryId]);
+varianta 2 dă aceeași schemă: True
+al doilea eveniment în aceeași categorie: SQLite Error 19: 'UNIQUE constraint failed: Events.CategoryId'.

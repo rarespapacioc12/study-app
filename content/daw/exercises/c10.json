@@ -1,0 +1,698 @@
+[
+ {
+  "id": "daw-l6-controllere",
+  "group": "l6",
+  "chapter": "10",
+  "title": "8 și 9. Controller-ele și folderele din Views",
+  "source": {
+   "source": "L6",
+   "page": 5
+  },
+  "statement": "Adaugă câte un Controller pentru fiecare clasă (`EventsController`, `CategoriesController`, `ReviewsController`), în care vei implementa operațiile CRUD, și câte un folder în Views pentru fiecare. Cum ajunge contextul bazei de date în Controller?",
+  "concepts": [
+   "10",
+   "06"
+  ],
+  "hints": [
+   "Ce folder caută acțiunea Index din EventsController?",
+   "Constructorul are un parametru de tipul contextului."
+  ],
+  "approach": "Numele leagă totul: Controller, folder, adresă.",
+  "steps": [
+   {
+    "text": "Creezi cele trei clase în Controllers, derivate din Controller.",
+    "why": "Sufixul Controller nu apare în adresă: EventsController răspunde la /Events."
+   },
+   {
+    "text": "Creezi `Views/Events`, `Views/Categories`, `Views/Reviews`.",
+    "why": "`return View()` caută în folderul cu numele Controller-ului."
+   },
+   {
+    "text": "Constructorul primește `ApplicationDbContext`.",
+    "why": "**Răspuns:** prin Dependency Injection. Contextul este înregistrat în Program.cs cu AddDbContext."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/EventsController.cs",
+    "region": "constructor"
+   },
+   {
+    "file": "eventhub6/Controllers/ReviewsController.cs",
+    "region": "constructor"
+   }
+  ],
+  "result": "Adresele /Events și /Categories răspund, fiecare cu View-ul din folderul ei. Folderul Reviews conține doar Edit, fiindcă recenziile apar în pagina evenimentului.",
+  "check": "Dacă greșești numele folderului, eroarea „The view ... was not found” arată locurile căutate.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-icons",
+  "group": "l6",
+  "chapter": "10",
+  "title": "10. Bootstrap Icons în Layout",
+  "source": {
+   "source": "L6",
+   "page": 6
+  },
+  "statement": "Include biblioteca Bootstrap Icons în `Views/Shared/_Layout.cshtml`, în secțiunea `<head>`, apoi folosește o iconiță în lista evenimentelor. De ce se pune linkul în Layout?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Unde se află partea comună tuturor paginilor?"
+  ],
+  "approach": "Un singur link, disponibil în toate paginile.",
+  "steps": [
+   {
+    "text": "Adaugi elementul `<link>` în head.",
+    "why": "**Răspuns:** Layout-ul este comun tuturor paginilor, deci îl incluzi o singură dată."
+   },
+   {
+    "text": "Folosești `<i class=\"bi bi-geo-alt\"></i>`.",
+    "why": "`bi` este clasa de bază, iar `bi-geo-alt` alege desenul."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Views/Shared/_Layout.cshtml",
+    "region": "icons"
+   },
+   {
+    "file": "eventhub6/Views/Events/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Iconițele apar lângă categorie și locație. Laboratorul scrie în text versiunea 1.13.1, dar linkul este pentru 1.13.2.",
+  "check": "În sursa paginii, linkul apare o singură dată, în head.",
+  "status": "neverificat",
+  "reason": "Aplicația cu acest link rulează, dar aspectul iconițelor se vede doar în browser, cu acces la internet."
+ },
+ {
+  "id": "daw-l6-eventindex",
+  "group": "l6",
+  "chapter": "10",
+  "title": "10. Index: evenimentele cu numele categoriei",
+  "source": {
+   "source": "L6",
+   "page": 6
+  },
+  "statement": "Afișează toate evenimentele, împreună cu denumirea categoriei din care fac parte. Poți folosi componenta Card din Bootstrap.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce proprietate de navigare duce de la eveniment la categorie?",
+   "Ce metodă o încarcă odată cu evenimentele?"
+  ],
+  "approach": "Include pentru categorie, foreach în View.",
+  "steps": [
+   {
+    "text": "`db.Events.Include(e => e.Category).OrderBy(e => e.Date)`.",
+    "why": "Numele categoriei este în alt tabel; Include îl aduce cu un INNER JOIN."
+   },
+   {
+    "text": "Interogarea se pune în `ViewBag.Events`.",
+    "why": "Se execută abia la foreach, în View."
+   },
+   {
+    "text": "În View: câte un card, cu `@ev.Category.CategoryName`.",
+    "why": "Fără Include, aici ar apărea NullReferenceException."
+   },
+   {
+    "text": "Data: `ToString(\"dd.MM.yyyy HH:mm\")`.",
+    "why": "HH este ora în format de 24 de ore, MM este luna."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub6/Views/Events/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Lista ordonată după dată: „Concert de toamnă ... Concert ... 31.10.2030 19:00”, apoi „Hackathon FMI ... Atelier”.",
+  "check": "Scoate Include și reîncarcă pagina: trebuie să apară eroarea.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-eventshow",
+  "group": "l6",
+  "chapter": "10",
+  "title": "10. Show: un singur eveniment",
+  "source": {
+   "source": "L6",
+   "page": 6
+  },
+  "statement": "Afișează un singur eveniment, într-o pagină separată, împreună cu denumirea categoriei din care face parte.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ai nevoie de date din două tabele: Find nu ajunge.",
+   "Ce răspuns HTTP potrivești pentru un id inexistent?"
+  ],
+  "approach": "Aceeași interogare, filtrată după id.",
+  "steps": [
+   {
+    "text": "`Include(e => e.Category)`, apoi `FirstOrDefault(e => e.Id == id)`.",
+    "why": "Find nu se poate combina cu Include."
+   },
+   {
+    "text": "`if (ev is null) return NotFound();`.",
+    "why": "FirstOrDefault întoarce null când nu găsește nimic."
+   },
+   {
+    "text": "View-ul afișează detaliile și butoanele de editare și ștergere.",
+    "why": "Ștergerea este un formular POST, nu un link."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/EventsController.cs",
+    "region": "show"
+   },
+   {
+    "file": "eventhub6/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "`/Events/Show/1` arată evenimentul și categoria; `/Events/Show/99` dă 404.",
+  "check": "Numele categoriei apare ca text, nu ca id.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-eventnew",
+  "group": "l6",
+  "chapter": "10",
+  "title": "10. New: categoria aleasă din dropdown",
+  "source": {
+   "source": "L6",
+   "page": 6
+  },
+  "statement": "Adaugă un eveniment nou. Categoria se selectează dintr-o listă existentă de categorii (dropdown), data și ora se completează într-un câmp `<input type=\"datetime-local\">`, iar locația într-un câmp text.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce nume trebuie să aibă elementul select ca valoarea să ajungă în cheia externă?",
+   "Ce pui în value și ce pui între taguri?"
+  ],
+  "approach": "GET pregătește lista, POST salvează cheia externă aleasă.",
+  "steps": [
+   {
+    "text": "New (GET): `ViewBag.Categories` cu categoriile ordonate.",
+    "why": "Dropdown-ul se construiește din baza de date, deci o categorie nouă apare singură."
+   },
+   {
+    "text": "`<select name=\"CategoryId\">` cu câte un `<option value=\"@category.Id\">`.",
+    "why": "Utilizatorul vede numele, dar formularul trimite value, adică id-ul."
+   },
+   {
+    "text": "New (POST): `Add`, `SaveChanges`, redirecționare.",
+    "why": "Model binding completează `ev.CategoryId` din câmpul cu același nume."
+   },
+   {
+    "text": "La excepție, înapoi la formular.",
+    "why": "Un titlu gol ajunge null și este respins de baza de date. Validarea adevărată vine în capitolul 14."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/EventsController.cs",
+    "region": "new"
+   },
+   {
+    "file": "eventhub6/Views/Events/New.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Formularul conține `<option value=\"2\">Atelier</option>`. După trimitere, redirecționare la `/Events`. Cu titlul gol, redirecționare la `/Events/New` și niciun rând nou.",
+  "check": "În tabelul Events, CategoryId este id-ul categoriei alese.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-eventedit",
+  "group": "l6",
+  "chapter": "10",
+  "title": "10. Edit: categoria curentă preselectată",
+  "source": {
+   "source": "L6",
+   "page": 7
+  },
+  "statement": "Editează un eveniment. Categoria se selectează dintr-o listă existentă de categorii (dropdown), iar formularul pornește cu valorile curente.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce atribut HTML marchează opțiunea aleasă?",
+   "Formatul datei trebuie să conțină litera T."
+  ],
+  "approach": "Ca la New, dar cu valori completate și cu opțiunea curentă marcată.",
+  "steps": [
+   {
+    "text": "Edit (GET): evenimentul și lista de categorii.",
+    "why": "View-ul are nevoie de ambele."
+   },
+   {
+    "text": "În foreach, `if (category.Id == ViewBag.Event.CategoryId)` pui `selected=\"selected\"`.",
+    "why": "Altfel browserul alege prima opțiune, iar salvarea ar schimba categoria pe ascuns."
+   },
+   {
+    "text": "Data: `ToString(\"yyyy-MM-ddTHH:mm\")`.",
+    "why": "Este formatul acceptat de datetime-local; altul lasă câmpul gol."
+   },
+   {
+    "text": "Edit (POST): copiezi valorile în obiectul găsit și salvezi.",
+    "why": "Change Tracker vede ce s-a schimbat și trimite UPDATE."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/EventsController.cs",
+    "region": "edit"
+   },
+   {
+    "file": "eventhub6/Views/Events/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Formularul conține `<option value=\"2\" selected=\"selected\">Atelier` și `value=\"2030-11-14T10:00\"`.",
+  "check": "Deschide Edit și salvează fără să schimbi nimic: categoria și data rămân la fel.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l6-eventdelete",
+  "group": "l6",
+  "chapter": "10",
+  "title": "10. Delete: ștergerea unui eveniment",
+  "source": {
+   "source": "L6",
+   "page": 7
+  },
+  "statement": "Adaugă posibilitatea ștergerii unui eveniment. Ce se întâmplă cu recenziile lui?",
+  "concepts": [
+   "10",
+   "11"
+  ],
+  "hints": [
+   "Este nevoie să aduci și categoria?"
+  ],
+  "approach": "Formular POST, Find, Remove, SaveChanges.",
+  "steps": [
+   {
+    "text": "Butonul este într-un formular cu `method=\"post\"`.",
+    "why": "Un link ar trimite GET, iar GET nu trebuie să modifice date."
+   },
+   {
+    "text": "`Find(id)` ajunge: nu afișezi nimic.",
+    "why": "Nu ai nevoie de categorie, deci nici de Include."
+   },
+   {
+    "text": "`Remove`, `SaveChanges`, redirecționare la Index.",
+    "why": "**Răspuns:** recenziile se șterg odată cu evenimentul, în cascadă, fiindcă EventId este obligatorie."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6/Controllers/EventsController.cs",
+    "region": "delete"
+   },
+   {
+    "file": "eventhub6/Views/Events/Show.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "POST pe `/Events/Delete/2` redirecționează la `/Events`, iar evenimentul nu mai există.",
+  "check": "`/Events/Show/{id}` pentru evenimentul șters dă 404.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-join",
+  "group": "curs",
+  "chapter": "10",
+  "title": "C6, JOIN 1. Evenimentele cu categoria lor",
+  "source": {
+   "source": "C6",
+   "page": 19
+  },
+  "statement": "Afișează evenimentele împreună cu categoria din care fac parte. Întoarce rezultatul în browser cu `return Json(query);`. Ce SQL se generează? De ce serializarea are nevoie de `IgnoreCycles`? Ce diferă între `Include(\"Category\")` și `Include(e => e.Category)`?\n\nClasele `Event`, `Category` și `Review` sunt cele din EventHub: `Event` are `CategoryId`, `Category`, `Reviews`; `Category` are `Events`; `Review` are `EventId`, `Event`.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce proprietate din Event este de tipul Category?"
+  ],
+  "approach": "O singură metodă: Include.",
+  "steps": [
+   {
+    "text": "`db.Events.Include(\"Category\")`.",
+    "why": "Parametrul este numele proprietății de navigare."
+   },
+   {
+    "text": "**Răspuns:** SQL-ul are `INNER JOIN [Categories] AS [c] ON [e].[CategoryId] = [c].[Id]`.",
+    "why": "Cheia externă este obligatorie, deci orice eveniment are pereche."
+   },
+   {
+    "text": "**Răspuns:** evenimentul duce la categorie, iar categoria înapoi la eveniment.",
+    "why": "Fără IgnoreCycles apare JsonException: „A possible object cycle was detected”. Cu el, referința care închide ciclul devine null."
+   },
+   {
+    "text": "**Răspuns:** SQL-ul este același; la lambda, o greșeală de scriere este prinsă la compilare.",
+    "why": "La varianta cu string apare o excepție abia la rulare."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub6linq/Controllers/CereriController.cs",
+    "region": "categorie"
+   },
+   {
+    "file": "eventhub6linq/Program.cs",
+    "region": "json"
+   }
+  ],
+  "result": "Trei evenimente, fiecare cu obiectul category completat. `reviews` este `[]` la toate, chiar și la evenimentul 1, care are recenzii: nu au fost cerute.",
+  "check": "În categoria evenimentului 1, `events` este `[null]`: acolo s-a oprit ciclul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-proiectie",
+  "group": "curs",
+  "chapter": "10",
+  "title": "C6, JOIN 2. Titlu, categorie și recenzii",
+  "source": {
+   "source": "C6",
+   "page": 21
+  },
+  "statement": "Afișează evenimentele, categoria din care fac parte și recenziile asociate: titlul evenimentului, numele categoriei, conținutul recenziei și data la care a fost postată. Ce tipuri de JOIN apar în SQL și de ce?\n\nClasele `Event`, `Category` și `Review` sunt cele din EventHub: `Event` are `CategoryId`, `Category`, `Reviews`; `Category` are `Events`; `Review` are `EventId`, `Event`.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Rezultatul este un obiect anonim cu trei câmpuri.",
+   "Al treilea câmp este el însuși o cerere, peste item.Reviews."
+  ],
+  "approach": "O proiecție cu select new, cu o a doua cerere pentru recenzii.",
+  "steps": [
+   {
+    "text": "`select new { EventTitle = ..., CategoryTitle = item.Category.CategoryName, ... }`.",
+    "why": "Alegi doar câmpurile cerute."
+   },
+   {
+    "text": "`Reviews = (from rev in item.Reviews select new { ... })`.",
+    "why": "Un eveniment are mai multe recenzii, deci câmpul este o listă."
+   },
+   {
+    "text": "**Răspuns:** INNER JOIN la Categories, LEFT JOIN la Reviews.",
+    "why": "Categoria există mereu; recenziile pot lipsi, iar evenimentul trebuie păstrat."
+   }
+  ],
+  "code": {
+   "file": "eventhub6linq/Controllers/CereriController.cs",
+   "region": "recenzii"
+  },
+  "result": "Hackathon FMI 2026 are două recenzii; celelalte două evenimente au `\"reviews\": []`.",
+  "check": "Descrierea și locația nu apar nici în JSON, nici în SQL.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-includeignorat",
+  "group": "curs",
+  "chapter": "10",
+  "title": "C6. Include ignorat la proiecție",
+  "source": {
+   "source": "C6",
+   "page": 23
+  },
+  "statement": "În cererea de la [exercițiul anterior](#/daw/exercitii/daw-curs-proiectie), comentează linia `CategoryTitle = item.Category.CategoryName`, dar păstrează `Include(\"Category\")`. Mai apare tabelul Categories în SQL? De ce?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Cine hotărăște ce se aduce: Include sau select?"
+  ],
+  "approach": "Compari textul SQL cu `ToQueryString()`.",
+  "steps": [
+   {
+    "text": "Scoți câmpul din select.",
+    "why": "Categoria nu mai este folosită nicăieri."
+   },
+   {
+    "text": "Afișezi `query.ToQueryString()`.",
+    "why": "Arată SQL-ul fără să execute cererea."
+   },
+   {
+    "text": "**Răspuns:** nu. Rămâne doar LEFT JOIN cu Reviews.",
+    "why": "Include are efect când rezultatul conține entități Event. La o proiecție se aduce doar ce apare în select."
+   }
+  ],
+  "code": {
+   "file": "eventhub6linq/Controllers/CereriController.cs",
+   "region": "faracategorie"
+  },
+  "result": "`SELECT [e].[Title], [e].[Id], [r].[Content], [r].[Date], [r].[Id] FROM [Events] AS [e] LEFT JOIN [Reviews] ... ORDER BY [e].[Id]`",
+  "check": "Cuvântul Categories nu apare deloc în SQL.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-lazy",
+  "group": "curs",
+  "chapter": "10",
+  "title": "C6. Problema N+1, numărată",
+  "source": {
+   "source": "C6",
+   "page": 24
+  },
+  "statement": "Cu lazy loading activat, afișează titlul fiecărui eveniment și numele categoriei. Ai 5 evenimente, fiecare din altă categorie. Câte interogări se execută? Câte cu `Include`? Câte ar fi, cel mult, la 1000 de evenimente?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Numără separat interogarea pentru listă.",
+   "În foreach, ce linie are nevoie de date care nu au fost încă citite?"
+  ],
+  "approach": "Activezi proxies, apoi numeri comenzile trimise.",
+  "steps": [
+   {
+    "text": "`UseLazyLoadingProxies()` și navigare `virtual`.",
+    "why": "Fără proxies, Category ar fi null. Cu proxies, dar fără virtual, contextul aruncă o excepție."
+   },
+   {
+    "text": "`ToList()`, apoi `ev.Category.CategoryName` în foreach.",
+    "why": "**Răspuns:** 6 interogări. Una pentru listă, apoi una la prima folosire a fiecărei categorii."
+   },
+   {
+    "text": "Aceeași listă cu `Include(e => e.Category)`.",
+    "why": "**Răspuns:** una singură, cu INNER JOIN."
+   },
+   {
+    "text": "**Răspuns:** cel mult 1001 la 1000 de evenimente.",
+    "why": "O categorie deja încărcată nu se mai cere, deci pot fi mai puține."
+   }
+  ],
+  "code": [
+   {
+    "file": "c6-lazy.cs",
+    "region": "lazy"
+   },
+   {
+    "file": "c6-lazy.cs",
+    "region": "include"
+   },
+   {
+    "file": "c6-lazy.cs",
+    "region": "proiectie"
+   }
+  ],
+  "result": "Lazy loading: 6 interogări. Include: 1. Proiecție: 1.",
+  "check": "Într-o aplicație web, numeri mesajele „Executed DbCommand” din consolă.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-grupare",
+  "group": "curs",
+  "chapter": "10",
+  "title": "C6, GROUP BY. Numărul de evenimente pe categorie",
+  "source": {
+   "source": "C6",
+   "page": 25
+  },
+  "statement": "Pentru fiecare categorie, afișează numărul de evenimente care fac parte din ea: id-ul și numele categoriei, împreună cu numărul de evenimente. Apar și categoriile fără evenimente?\n\nClasele `Event`, `Category` și `Review` sunt cele din EventHub: `Event` are `CategoryId`, `Category`, `Reviews`; `Category` are `Events`; `Review` are `EventId`, `Event`.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "De la ce tabel pornești ca să numeri evenimente?",
+   "Numele categoriei trebuie să fie în cheia grupului."
+  ],
+  "approach": "Grupezi evenimentele după categorie și numeri fiecare grup.",
+  "steps": [
+   {
+    "text": "`group ev by new { ev.CategoryId, ev.Category.CategoryName } into groupedEvents`.",
+    "why": "Grupezi după ambele câmpuri, ca să le poți afișa pe amândouă."
+   },
+   {
+    "text": "`groupedEvents.Key` și `groupedEvents.Count()`.",
+    "why": "Key conține câmpurile grupării; Count devine COUNT(*)."
+   },
+   {
+    "text": "**Răspuns:** nu apar.",
+    "why": "Grupurile se formează din rândurile tabelului Events; Concert nu are niciunul."
+   }
+  ],
+  "code": {
+   "file": "eventhub6linq/Controllers/CereriController.cs",
+   "region": "grupare"
+  },
+  "result": "Hackathon: 1, Workshop: 2. Concert lipsește.",
+  "check": "Suma numerelor este egală cu numărul total de evenimente.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-toatecategoriile",
+  "group": "curs",
+  "chapter": "10",
+  "title": "C6, GROUP BY. Toate categoriile, cu evenimentele lor",
+  "source": {
+   "source": "C6",
+   "page": 26
+  },
+  "statement": "Afișează toate categoriile, inclusiv cele fără evenimente, împreună cu numărul de evenimente și cu titlul și data fiecărui eveniment.\n\nClasele `Event`, `Category` și `Review` sunt cele din EventHub: `Event` are `CategoryId`, `Category`, `Reviews`; `Category` are `Events`; `Review` are `EventId`, `Event`.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce tabel trebuie să apară complet?",
+   "Nu mai ai nevoie de group by."
+  ],
+  "approach": "Pornești de la Categories și folosești colecția Events.",
+  "steps": [
+   {
+    "text": "`from category in db.Categories`.",
+    "why": "Tabelul de pornire apare întreg în rezultat."
+   },
+   {
+    "text": "`category.Events.Count()`.",
+    "why": "Devine o subinterogare SELECT COUNT(*)."
+   },
+   {
+    "text": "`from ev in category.Events select new { ... }`.",
+    "why": "Legătura este LEFT JOIN, deci categoriile goale rămân."
+   }
+  ],
+  "code": {
+   "file": "eventhub6linq/Controllers/CereriController.cs",
+   "region": "toate"
+  },
+  "result": "Hackathon: 1 eveniment; Workshop: 2; Concert: 0, cu lista goală.",
+  "check": "Numărul de elemente din categoryEvents este egal cu eventsCount.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-executie",
+  "group": "l7",
+  "chapter": "10",
+  "title": "Temă, 1 și 2. Când se execută interogarea",
+  "source": {
+   "source": "L7",
+   "page": 14
+  },
+  "statement": "Citește și urmărește în cod: `DbSet<T>` reprezintă colecția de entități din tabel, iar metodele LINQ construiesc interogarea fără să o execute. În care linie se execută cererea din Index? Ce SQL se generează și de ce apare INNER JOIN? Ce s-ar schimba cu `ViewBag.Events = query;`, ca în Laboratorul 6?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Ce metode întorc date, nu o altă interogare?",
+   "foreach este și el o materializare."
+  ],
+  "approach": "Scrii un mesaj între construire și materializare și urmărești jurnalul SQL.",
+  "steps": [
+   {
+    "text": "`var query = db.Events.Include(...).OrderBy(...)`.",
+    "why": "Doar construiește: în jurnal nu apare nimic."
+   },
+   {
+    "text": "**Răspuns:** se execută la `await query.ToListAsync()`.",
+    "why": "Este materializarea: datele trebuie să existe în memorie."
+   },
+   {
+    "text": "**Răspuns:** SELECT din Events cu INNER JOIN Categories și ORDER BY [e].[Date].",
+    "why": "CategoryId este obligatorie, deci fiecare eveniment are o categorie."
+   },
+   {
+    "text": "**Răspuns:** interogarea s-ar executa în View, la foreach, sincron.",
+    "why": "Cu ToListAsync, datele se citesc în Controller, asincron, iar View-ul primește o listă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub7/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "l7-dbset.cs",
+    "region": "executie"
+   },
+   {
+    "file": "l7-dbset.cs",
+    "region": "dbset"
+   }
+  ],
+  "result": "„interogare construită” apare înaintea comenzii SQL, iar „listă cu 2 evenimente” după ea.",
+  "check": "Mută mesajul după ToListAsync: ordinea se schimbă.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l7-dbset",
+  "group": "l7",
+  "chapter": "10",
+  "title": "Temă, 3 și 4. Operațiile pe DbSet și Change Tracker",
+  "source": {
+   "source": "L7",
+   "page": 15
+  },
+  "statement": "Urmărește ce fac `FindAsync`, `Add`, `Remove` și `SaveChangesAsync`. Când trimite FindAsync o cerere SQL? De ce rămâne `Add` sincronă? Ce stare are obiectul după fiecare pas? De ce ajunge, la Edit, să schimbi proprietățile obiectului găsit?",
+  "concepts": [
+   "10",
+   "08"
+  ],
+  "hints": [
+   "Există patru stări importante: Unchanged, Added, Modified, Deleted.",
+   "Numără comenzile SQL, nu apelurile de metode."
+  ],
+  "approach": "Afișezi `db.Entry(obiect).State` după fiecare operație.",
+  "steps": [
+   {
+    "text": "`FindAsync(1)` de două ori.",
+    "why": "**Răspuns:** SQL doar prima dată. A doua oară găsește obiectul deja încărcat și întoarce exact același obiect."
+   },
+   {
+    "text": "Schimbi Title: starea trece din Unchanged în Modified.",
+    "why": "**Răspuns:** contextul compară valorile cu cele citite, deci la SaveChangesAsync trimite UPDATE singur."
+   },
+   {
+    "text": "`Remove`: Deleted. `Add`: Added.",
+    "why": "**Răspuns:** Add nu accesează baza de date, doar marchează; accesul are loc la SaveChangesAsync."
+   },
+   {
+    "text": "`SaveChangesAsync()` trimite DELETE și INSERT.",
+    "why": "Modificările adunate se scriu împreună."
+   },
+   {
+    "text": "`FindAsync(99)` întoarce null.",
+    "why": "De aceea acțiunile verifică și întorc NotFound()."
+   }
+  ],
+  "code": {
+   "file": "l7-dbset.cs",
+   "region": "tracker"
+  },
+  "result": "Unchanged, Modified, UPDATE, Unchanged, Deleted, Added, apoi DELETE și INSERT la un singur SaveChangesAsync.",
+  "check": "UPDATE-ul conține doar coloana Title, nu toate coloanele.",
+  "status": "verificat"
+ }
+]
