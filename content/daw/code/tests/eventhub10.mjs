@@ -1,0 +1,70 @@
+export default async ({ w, ok, egal, sql }) => {
+  egal('pagina principală fără evenimente', [(await w.get('/')).status, (await w.get('/')).text.includes('Momentan nu există evenimente programate.')], [200, true])
+  ok('vizitatorul vede doar logo-ul în meniu', !/Agende|Afișare|Adăugare/.test((await w.get('/')).text))
+  const admin = await w.nou().login('admin@test.com', 'Admin1!'), org = await w.nou().login('organizer@test.com', 'Organizer1!'), user = await w.nou().login('user@test.com', 'User1!')
+  const toate = ['Afișare evenimente', 'Adăugare eveniment', 'Afișare categorii', 'Afișare utilizatori', 'Agende']
+  for (const [n, c, m] of [['User', user, [0, 4]], ['Organizer', org, [0, 1, 4]], ['Admin', admin, [0, 1, 2, 3, 4]]]) {
+    const h = (await c.get('/Events')).html
+    egal('meniul pentru ' + n, toate.filter(x => h.includes(`>${x}</a>`)), m.map(i => toate[i]))
+  }
+  egal('autentificat: pagina principală trimite la evenimente', (await user.get('/')).la, '/Events')
+
+  // evenimente: editor și sanitizare
+  await admin.post('/Categories/New', { CategoryName: 'Concert' }, '/Categories/New')
+  const png = new File([new Uint8Array(100)], 'a.png', { type: 'image/png' })
+  const ev = (i, d = {}) => ({ Title: `Eveniment ${i}`, Description: `<p>Descriere <b>${i}</b></p>`, Date: `2030-01-0${i}T10:00`, Location: 'Parc', CategoryId: '1', Image: png, ...d })
+  for (let i = 1; i <= 7; i++) egal('adăugare ' + i, (await org.post('/Events/New', ev(i), '/Events/New')).la, '/Events')
+  egal('descriere cu cod periculos', (await org.post('/Events/Edit/7', ev(7, { Description: `<p>Text <b>permis</b></p><script>alert('Atac XSS!');</script><img src=x onerror="alert('XSS img')"><a href="javascript:alert(1)">link</a>`, Image: '' }), '/Events/Edit/7')).la, '/Events')
+  egal('ce s-a salvat', sql('SELECT Description FROM Events WHERE Id = 7'), ['<p>Text <b>permis</b></p><img src="x"><a>link</a>'])
+  ok('Html.Raw păstrează formatarea', (await user.get('/Events/Show/7')).html.includes('<p>Text <b>permis</b></p>'))
+  for (const [n, d] of [['doar script', '<script>alert(1)</script>'], ['goală', '']]) {
+    const r = await org.post('/Events/New', ev(8, { Description: d }), '/Events/New')
+    ok(`descriere ${n}`, r.status === 200 && r.text.includes('Descrierea evenimentului este obligatorie'), r.text)
+  }
+
+  // paginare
+  const titluri = async u => [...(await user.get(u)).html.matchAll(/card-title">Eveniment (\d)/g)].map(m => m[1]).join('')
+  egal('paginile', [await titluri('/Events/Index'), await titluri('/Events/Index?page=2'), await titluri('/Events/Index?page=3'), await titluri('/Events/Index?page=99'), await titluri('/Events/Index?page=abc'), await titluri('/Events/Index?page=-1')], ['123', '456', '7', '7', '123', '123'])
+  const p2 = await user.get('/Events/Index?page=2')
+  ok('linkurile de paginare, pagina curentă activă', p2.html.includes('href="/Events/Index/?page=3"') && /<li class="page-item active">\s*<a class="page-link" href="\/Events\/Index\/\?page=2">2/.test(p2.html), p2.html)
+
+  // căutare
+  await user.post('/Events/Show/5', { Content: 'Muzică Rock & Roll' }, '/Events/Show/5')
+  egal('căutare', [await titluri('/Events/Index?search=eveniment+3'), await titluri('/Events/Index?search=permis'), await titluri('/Events/Index?search=' + encodeURIComponent('Rock & Roll')), await titluri('/Events/Index?search=inexistent')], ['3', '7', '5', ''])
+  ok('paginarea păstrează textul căutat', (await user.get('/Events/Index?search=even+iment')).html.includes('/Events/Index/?search=even%20iment&amp;page=1'))
+
+  // agende
+  egal('agendă nouă', (await user.post('/Agendas/New', { Name: 'Octombrie', UserId: 'altcineva' }, '/Agendas/New')).la, '/Agendas')
+  await org.post('/Agendas/New', { Name: 'A organizatorului' }, '/Agendas/New')
+  ok('agendă fără nume', (await user.post('/Agendas/New', { Name: '' }, '/Agendas/New')).text.includes('Numele agendei este obligatoriu'))
+  const ag = async c => [...(await c.get('/Agendas')).html.matchAll(/Agendas\/Show\/(\d)/g)].map(m => m[1]).join('')
+  egal('fiecare își vede agendele, Admin pe toate', [await ag(user), await ag(org), await ag(admin)], ['1', '2', '21'])
+  egal('agenda altuia', [(await org.get('/Agendas/Show/1')).la, (await org.get('/Agendas')).text.includes('Agenda nu există sau nu aveți drepturi')], ['/Agendas', true])
+  const adauga = async (c, a) => { await c.post('/Events/AddAgenda', { eventId: '3', agendaId: a }, '/Events/Show/3'); return (await c.get('/Events/Show/3')).text }
+  ok('adăugare în agendă', (await adauga(user, '1')).includes('Evenimentul a fost adăugat în agendă'))
+  ok('a doua oară', (await adauga(user, '1')).includes('Evenimentul este deja în agendă'))
+  ok('în agenda altuia', (await adauga(user, '2')).includes('nu a putut fi adăugat'))
+  egal('legătura din bază', sql('SELECT EventId, AgendaId FROM EventAgendas'), ['3|1'])
+  ok('agenda arată evenimentul', (await user.get('/Agendas/Show/1')).text.includes('Eveniment 3'))
+  egal('editare agendă', (await user.post('/Agendas/Edit/1', { Name: 'Noiembrie' }, '/Agendas/Edit/1')).la, '/Agendas')
+  egal('cheia primară compusă', sql("SELECT COL_NAME(ic.object_id, ic.column_id) FROM sys.index_columns ic JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id WHERE i.name = 'PK_EventAgendas' ORDER BY ic.key_ordinal"), ['EventId', 'AgendaId'])
+
+  // pagina principală, pentru vizitatori
+  const h = await w.get('/')
+  egal('primele trei evenimente', [...h.text.matchAll(/Eveniment (\d) Descriere/g)].map(m => m[1]).join(''), '123')
+
+  // utilizatori
+  egal('doar Admin', (await org.get('/Users')).la, '/Identity/Account/AccessDenied?ReturnUrl=%2FUsers')
+  const idU = '8e445865-a24d-4543-a6c6-9443d048cdb2', rolO = '2c5e174e-3b0e-446f-86af-483d56fd7211', url = '/Users/Edit/' + idU
+  const date = { UserName: 'nou@test.com', Email: 'nou@test.com', FirstName: 'Ana', LastName: 'Pop' }
+  ok('rolul curent e selectat', /<option value="[^"]*7212" selected="selected">User/.test((await admin.get(url)).html), (await admin.get(url)).html)
+  ok('fără rol ales nu se salvează', (await admin.post(url, { ...date, newRole: '' }, url)).text.includes('Selectați un rol'))
+  egal('modificare', (await admin.post(url, { ...date, newRole: rolO }, url)).la, '/Users')
+  egal('și câmpurile normalizate', sql(`SELECT u.UserName, u.NormalizedUserName, u.NormalizedEmail, u.FirstName, r.Name FROM AspNetUsers u JOIN AspNetUserRoles ur ON ur.UserId = u.Id JOIN AspNetRoles r ON r.Id = ur.RoleId WHERE u.Id = '${idU}'`), ['nou@test.com|NOU@TEST.COM|NOU@TEST.COM|Ana|Organizer'])
+  const nou = await w.nou().login('nou@test.com', 'User1!')
+  egal('se autentifică și are drepturile noi', (await nou.get('/Events/New')).status, 200)
+  sql(`DELETE FROM AspNetUserRoles WHERE UserId = '${idU}'`)
+  egal('pagina merge și pentru un utilizator fără rol', (await admin.get(url)).status, 200)
+  egal('ștergerea organizatorului', (await admin.post('/Users/Delete/8e445865-a24d-4543-a6c6-9443d048cdb1', {}, '/Users')).la, '/Users')
+  egal('și a datelor lui', [sql('SELECT COUNT(*) FROM Events'), sql('SELECT COUNT(*) FROM EventAgendas'), sql('SELECT Name FROM Agendas')], [['0'], ['0'], ['Noiembrie']])
+}

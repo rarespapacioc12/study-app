@@ -1,0 +1,90 @@
+@* #region view *@
+@model EventHub.Models.Event
+@{
+    ViewBag.Title = "Afișare eveniment";
+}
+@if (ViewBag.Message != null)
+{
+    <h3 class="alert @ViewBag.Alert">@ViewBag.Message</h3>
+}
+<div class="card mb-3">
+    <partial name="_EventInfo" model="Model" />
+</div>
+
+@* organizatorul vede butoanele doar la evenimentele lui, administratorul la toate *@
+@if ((ViewBag.AfisareButoane == true && Model.UserId == ViewBag.UserCurent) || ViewBag.EsteAdmin == true)
+{
+    <a class="btn btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil-square"></i> Editează</a>
+    <form method="post" asp-controller="Events" asp-action="Delete" asp-route-id="@Model.Id">
+        <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Șterge</button>
+    </form>
+}
+@* #endregion *@
+
+@* #region agenda *@
+@if (ViewBag.UserAgendas != null && ViewBag.UserAgendas.Count > 0)
+{
+    <form method="post" asp-controller="Events" asp-action="AddAgenda" asp-route-id="">
+        <input type="hidden" name="eventId" value="@Model.Id" />
+        <select class="form-select" name="agendaId">
+            @foreach (var agenda in ViewBag.UserAgendas)
+            {
+                <option value="@agenda.Id">@agenda.Name</option>
+            }
+        </select>
+        <button class="btn btn-success" type="submit">Adaugă în agendă</button>
+    </form>
+}
+else
+{
+    <p>Nu aveți nicio agendă. <a asp-controller="Agendas" asp-action="New" asp-route-id="">Creați o agendă</a></p>
+}
+@* #endregion *@
+
+@* #region recenzii *@
+<h4>Recenzii</h4>
+@foreach (var rev in Model.Reviews)
+{
+    <div class="recenzie">
+        <p>@rev.Content</p>
+        <small>@rev.Date</small>
+        <strong><i class="bi bi-person"></i> @rev.User?.UserName</strong>
+        @* eticheta de sentiment, doar pentru Admin; recenziile neanalizate nu au etichetă *@
+        @if (ViewBag.EsteAdmin == true && rev.SentimentLabel != null)
+        {
+            var badgeClass = rev.SentimentLabel switch
+            {
+                "positive" => "bg-success",
+                "negative" => "bg-danger",
+                _ => "bg-secondary"
+            };
+            var sentimentIcon = rev.SentimentLabel switch
+            {
+                "positive" => "bi-emoji-smile",
+                "negative" => "bi-emoji-frown",
+                _ => "bi-emoji-neutral"
+            };
+            <span class="badge @badgeClass ms-2">
+                <i class="bi @sentimentIcon"></i> @rev.SentimentLabel (@(rev.SentimentConfidence?.ToString("P0")))
+            </span>
+        }
+        @if (rev.UserId == ViewBag.UserCurent || ViewBag.EsteAdmin == true)
+        {
+            <a class="btn btn-outline-primary" asp-controller="Reviews" asp-action="Edit" asp-route-id="@rev.Id">Editează</a>
+            <form method="post" asp-controller="Reviews" asp-action="Delete" asp-route-id="@rev.Id">
+                <button class="btn btn-outline-danger" type="submit">Șterge</button>
+            </form>
+        }
+    </div>
+}
+@* #endregion *@
+
+@* #region recenzie *@
+<form method="post" asp-controller="Events" asp-action="Show">
+    <input type="hidden" name="EventId" value="@Model.Id" />
+    <label>Conținutul recenziei</label>
+    <textarea class="form-control" name="Content"></textarea>
+    @Html.ValidationMessage("Content", null, new { @class = "text-danger" })
+    <button class="btn btn-success" type="submit">Adaugă recenzia</button>
+</form>
+@* #endregion *@

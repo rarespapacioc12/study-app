@@ -84,4 +84,4 @@
 DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (80–115). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
-- DAW, abia început: textul celor 11 cursuri și 9 laboratoare (2–10) a fost extras, dar nu a fost încă citit; nu există conținut scris. Proiectul din Laboratorul 5 cere `net10.0` și EF Core SqlServer 10.0.14. SDK-ul .NET 10 nu este instalat (există doar 6.0.100). Scriptul oficial de instalare este în `D:\Unelte\dotnet-install` (semnătură Microsoft validă); se instalează pe D:, pentru că pe C: sunt sub 6 GB liberi. De decis: baza de date pentru rulare.
+- DAW: toate cursurile și laboratoarele au fost citite. SDK-ul .NET 10 este în `D:\Unelte\dotnet10`, pachetele în `D:\Unelte\nuget`; baza de date este SQL Server 2022, în containerul `study-mssql`. LocalDB și Visual Studio nu se folosesc la verificare. Etapele EventHub (Lab 6–10 și Cursul 11) sunt scrise și trec 154 de teste (23, 23, 25, 33, 43, 7). Serviciul AI a fost verificat fără cheie și cu răspunsuri false, niciodată cu un API real. Urmează ghidul și exercițiile.

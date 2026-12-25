@@ -1,0 +1,37 @@
+@* #region view *@
+@model EventHub.Models.Event
+@{
+    ViewBag.Title = "Afișare eveniment";
+}
+<div class="card mb-3">
+    <partial name="_EventInfo" model="Model" />
+</div>
+
+<a class="btn btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil-square"></i> Editează</a>
+<form method="post" asp-controller="Events" asp-action="Delete" asp-route-id="@Model.Id">
+    <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Șterge</button>
+</form>
+@* #endregion *@
+
+<h4>Recenzii</h4>
+@foreach (var rev in Model.Reviews)
+{
+    <div class="recenzie">
+        <p>@rev.Content</p>
+        <small>@rev.Date</small>
+        <a class="btn btn-outline-primary" asp-controller="Reviews" asp-action="Edit" asp-route-id="@rev.Id">Editează</a>
+        <form method="post" asp-controller="Reviews" asp-action="Delete" asp-route-id="@rev.Id">
+            <button class="btn btn-outline-danger" type="submit">Șterge</button>
+        </form>
+    </div>
+}
+
+@* #region recenzie *@
+<form method="post" asp-controller="Events" asp-action="Show">
+    <input type="hidden" name="EventId" value="@Model.Id" />
+    <label>Conținutul recenziei</label>
+    <textarea class="form-control" name="Content"></textarea>
+    @Html.ValidationMessage("Content", null, new { @class = "text-danger" })
+    <button class="btn btn-success" type="submit">Adaugă recenzia</button>
+</form>
+@* #endregion *@

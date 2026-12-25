@@ -1,0 +1,42 @@
+@* #region view *@
+@{
+    ViewBag.Title = "Afișare eveniment";
+}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="card-title">@ViewBag.Event.Title</h3>
+        <div class="card-text">@ViewBag.Event.Description</div>
+        <div><i class="bi bi-globe"></i> @ViewBag.Event.Category.CategoryName</div>
+        <div><i class="bi bi-geo-alt"></i> @ViewBag.Event.Location</div>
+        <div>@ViewBag.Event.Date.ToString("dd.MM.yyyy HH:mm")</div>
+    </div>
+</div>
+
+<a class="btn btn-outline-primary" href="/Events/Edit/@ViewBag.Event.Id"><i class="bi bi-pencil-square"></i> Editează</a>
+<form method="post" action="/Events/Delete/@ViewBag.Event.Id">
+    <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Șterge</button>
+</form>
+@* #endregion *@
+
+@* #region recenzii *@
+<h4>Recenzii</h4>
+@foreach (var rev in ViewBag.Event.Reviews)
+{
+    <div class="recenzie">
+        <p>@rev.Content</p>
+        <small>@rev.Date</small>
+        <a class="btn btn-outline-primary" href="/Reviews/Edit/@rev.Id">Editează</a>
+        <form method="post" action="/Reviews/Delete/@rev.Id">
+            <button class="btn btn-outline-danger" type="submit">Șterge</button>
+        </form>
+    </div>
+}
+
+<form method="post" action="/Reviews/New">
+    @* id-ul evenimentului: devine cheia externă a recenziei *@
+    <input type="hidden" name="EventId" value="@ViewBag.Event.Id" />
+    <label>Conținutul recenziei</label>
+    <textarea class="form-control" name="Content"></textarea>
+    <button class="btn btn-success" type="submit">Adaugă recenzia</button>
+</form>
+@* #endregion *@

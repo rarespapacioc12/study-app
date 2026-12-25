@@ -1,0 +1,47 @@
+@* #region view *@
+@{
+    ViewBag.Title = "Afișare evenimente";
+}
+<h2>Afișare evenimente</h2>
+
+@if (ViewBag.Message != null)
+{
+    <h3 class="alert @ViewBag.Alert">@ViewBag.Message</h3>
+}
+
+@* textul căutat se trimite prin GET, în parametrul search *@
+<form method="get" asp-controller="Events" asp-action="Index">
+    <div class="input-group mb-3">
+        <input type="text" class="form-control" name="search" placeholder="Căutați după titlu, descriere sau recenzii" value="@ViewBag.SearchString">
+        <button class="btn btn-outline-success" type="submit">Caută</button>
+    </div>
+</form>
+
+@* tipul explicit Event: parțialul primește un Model tipizat *@
+@foreach (EventHub.Models.Event ev in ViewBag.Events)
+{
+    <div class="card mb-3">
+        <partial name="_EventInfo" model="ev" />
+        <a class="btn btn-success" asp-controller="Events" asp-action="Show" asp-route-id="@ev.Id">Afișare eveniment</a>
+    </div>
+}
+@* #endregion *@
+
+@* #region paginare *@
+<nav aria-label="Paginare">
+    <ul class="pagination">
+        <li class="page-item">
+            <a class="page-link" href="@ViewBag.PaginationBaseUrl=1" aria-label="Previous"><span aria-hidden="true">&laquo;</span></a>
+        </li>
+        @for (int i = 1; i <= ViewBag.lastPage; i++)
+        {
+            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                <a class="page-link" href="@ViewBag.PaginationBaseUrl=@i">@(i)</a>
+            </li>
+        }
+        <li class="page-item">
+            <a class="page-link" href="@ViewBag.PaginationBaseUrl=@(ViewBag.lastPage)" aria-label="Next"><span aria-hidden="true">&raquo;</span></a>
+        </li>
+    </ul>
+</nav>
+@* #endregion *@

@@ -123,6 +123,32 @@ Cursurile 0–2 sunt doar imagini, citite vizual. Scripturile SQL ale laboratoar
 | 14 | Triggeri LMD | 9 | Lab 9 |
 | 15 | Pachete | 10 | Lab 10 |
 
+## DAW
+Materialele folosesc ASP.NET Core MVC pe .NET 10, EF Core 10, SQL Server LocalDB și Visual Studio. Rularea se face din linia de comandă, cu SDK-ul .NET 10 de pe `D:` și SQL Server 2022 în container (`scripts/dotnet.ts`): verificări scurte de C#, LINQ și MVC în memorie și aplicații întregi, pornite și testate prin cereri HTTP. Șabloanele EventHubLab6–9 lipsesc din materiale: aplicația EventHub este reconstituită din laboratoare, câte o etapă (`content/daw/code/eventhub6` … `eventhub11`).
+
+| Cap. | Conținut | Surse |
+|---|---|---|
+| 1 | Aplicații web și platforma .NET | C1 |
+| 2 | C#: program, tipuri și conversii | C2, L2 |
+| 3 | C#: control, colecții și clase | C2, L2 |
+| 4 | Arhitectura MVC și structura proiectului | C3, L3 |
+| 5 | Program.cs, middleware și rutare | C3, L3 |
+| 6 | Controller și acțiuni | C4, L4 |
+| 7 | Entity Framework Core: model, context, migrații | C5, L5 |
+| 8 | CRUD cu Entity Framework și async | C5, L5 |
+| 9 | Proiectarea bazei de date și Identity | C6, L6 |
+| 10 | Interogări LINQ cu EF Core | C6, L6, L7 |
+| 11 | Relații între entități | C6, L6 |
+| 12 | View, Razor și transferul datelor | C7, L7 |
+| 13 | HTML Helpers și Tag Helpers | C7, L7 |
+| 14 | Validarea datelor | C8, L8 |
+| 15 | CSRF, Layout și Partial View | C8, L8 |
+| 16 | Utilizatori și roluri | C9, L9 |
+| 17 | Autorizare și încărcarea fișierelor | C9, L9 |
+| 18 | Agende, paginare, editor și căutare | C10, L10 |
+| 19 | Design și pagina principală | C10, L10 |
+| 20 | Integrarea unui serviciu AI | C11 |
+
 ## Fișiere excluse
 - `DAW/Laboratoare/Laborator_5.pdf` (duplicat al `Laborator_5-1.pdf`)
 - `PS/Proiect/` (proiect personal și copii ale cursurilor)

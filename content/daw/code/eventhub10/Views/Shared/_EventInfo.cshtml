@@ -1,0 +1,24 @@
+@* #region view *@
+@model EventHub.Models.Event
+<div class="card-body">
+    <h3 class="card-title">@Model.Title</h3>
+    @* evenimentele fără fișier au Image = "" *@
+    @if (Model.Image.EndsWith(".mp4") || Model.Image.EndsWith(".mov"))
+    {
+        <video width="550" height="300" controls>
+            <source src="@Model.Image" type="@(Model.Image.EndsWith(".mov") ? "video/quicktime" : "video/mp4")">
+            Browserul nu poate reda acest videoclip.
+        </video>
+    }
+    else if (Model.Image != "")
+    {
+        <img src="@Model.Image" alt="Imaginea evenimentului" style="width: 100%; height: 450px; object-fit: cover" />
+    }
+    @* HTML din editor, sanitizat la salvare *@
+    <div class="card-text">@Html.Raw(Model.Description)</div>
+    <div><i class="bi bi-globe"></i> @Model.Category?.CategoryName</div>
+    <div><i class="bi bi-geo-alt"></i> @Model.Location</div>
+    <div><i class="bi bi-person"></i> @(Model.User?.UserName ?? "organizator necunoscut")</div>
+    <div>@Model.Date?.ToString("dd.MM.yyyy HH:mm")</div>
+</div>
+@* #endregion *@
