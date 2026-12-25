@@ -22,6 +22,8 @@ function ready() {
       const s = `ALTER SESSION SET CONTAINER = FREEPDB1;\nBEGIN FOR x IN (SELECT 1 FROM dual WHERE NOT EXISTS (SELECT 1 FROM dba_tablespaces WHERE tablespace_name = 'USERS')) LOOP EXECUTE IMMEDIATE 'CREATE TABLESPACE users DATAFILE ''/opt/oracle/oradata/FREE/users_studiu.dbf'' SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 1G'; END LOOP; END;\n/\n`
       const c = spawnSync('docker', ['exec', '-i', NAME, 'sqlplus', '-s', '/', 'as', 'sysdba'], { input: s, encoding: 'utf8' })
       if (/ORA-/.test(c.stdout)) throw new Error(c.stdout)
+      // Jurnalele arhivate cresc cu gigaocteți și nu folosesc la nimic într-o bază de test.
+      docker(['exec', NAME, 'bash', '-c', "find /opt/oracle/oradata/dbconfig/FREE/dbs -name 'arch1_*.dbf' -mmin +2 -delete"])
       return
     }
     spawnSync(process.execPath, ['-e', 'setTimeout(()=>{},3000)'])
@@ -30,7 +32,7 @@ function ready() {
 }
 
 /** Comenzile care lasă urme după ROLLBACK cer o schemă curată pentru lucrarea următoare. */
-const dirty = /\b(create|alter|drop|truncate|commit|grant|nextval|immediate|purge|autonomous_transaction|rename|(add|scrie|log)_\w+)\b/i
+const dirty = /\b(create|alter|drop|truncate|commit|grant|nextval|immediate|purge|autonomous_transaction|rename|dbms_errlog|(add|scrie|log)_\w+)\b/i
 function batch(files: Record<string, string>, forced = false) {
   ready()
   const name = `l${process.pid}`, dir = path.join(jobs, name)
@@ -68,6 +70,8 @@ export function runPrograms(subject: string, only: string[] = [], write = false)
   const code = path.resolve('content', subject, 'code'), tests = path.join(code, 'tests')
   const names = readdirSync(code).filter(f => f.endsWith('.sql')).map(f => f.slice(0, -4)).filter(n => !only.length || only.includes(n))
   if (!names.length) return 'niciun program'
+  const unknown = only.filter(n => !names.includes(n))
+  if (unknown.length) return `programe inexistente: ${unknown.join(', ')}`
   const { out, log } = batch(Object.fromEntries(names.map(n => {
     const t = path.join(tests, `${n}.sql`)
     return [n, existsSync(t) ? readFileSync(t, 'utf8') : `@/w/code/${n}.sql`]

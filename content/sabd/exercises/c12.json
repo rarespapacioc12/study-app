@@ -1,0 +1,603 @@
+[
+ {
+  "id": "sabd-l7-dictionar",
+  "group": "l7",
+  "chapter": "12",
+  "title": "4.1 Subprogramele în dicționarul datelor",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Listează din `user_objects` subprogramele create (tip și stare). Afișează textul funcției `get_anual_pnu` din `user_source`. Află parametrii procedurii `add_emp_pnu` cu `user_arguments` și cu `DESCRIBE`. Din `user_procedures` află care subprograme sunt DETERMINISTIC și ce valoare are AUTHID.\n\n`get_anual_pnu` și `add_emp_pnu` sunt cele create la 3.3 și 3.4.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Numele sunt păstrate cu majuscule.",
+   "user_source are câte o linie pentru fiecare linie de cod: ordonează după line."
+  ],
+  "approach": "Câte o cerere pe fiecare vizualizare.",
+  "steps": [
+   {
+    "text": "user_objects, filtrat pe object_type.",
+    "why": "Coloana status spune VALID sau INVALID."
+   },
+   {
+    "text": "user_source, WHERE name = 'GET_ANUAL_PNU' ORDER BY line.",
+    "why": "Fără ORDER BY, liniile pot veni amestecate."
+   },
+   {
+    "text": "user_arguments, ORDER BY position.",
+    "why": "in_out arată modul, defaulted arată dacă există valoare implicită. DESCRIBE arată același lucru pe scurt."
+   },
+   {
+    "text": "user_procedures: deterministic și authid.",
+    "why": "DEFINER apare și când nu ai scris AUTHID, fiindcă este implicit."
+   }
+  ],
+  "code": {
+   "file": "l7-dictionar.sql",
+   "region": "solutie"
+  },
+  "result": "get_anual_pnu are DETERMINISTIC = YES; toate au AUTHID = DEFINER. add_emp_pnu are opt parametri IN, ultimii cinci cu DEFAULT. În listă apare și verifica_program_pnu, creată de scriptul de pregătire.",
+  "check": "Parametrii din user_arguments și din DESCRIBE sunt aceiași, în aceeași ordine.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-gresit",
+  "group": "l7",
+  "chapter": "12",
+  "title": "4.2 Găsirea unei erori de compilare",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Creează procedura `gresit_pnu` care selectează o coloană inexistentă din `emp_pnu`. Observă mesajul la creare. Află eroarea cu `SHOW ERRORS` și din `user_errors`, verifică starea din `user_objects` și încearcă să o execuți. Corectează procedura și execut-o din nou.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Crearea reușește chiar dacă compilarea eșuează: ce avertisment primești?",
+   "În user_errors, coloana sequence dă ordinea mesajelor."
+  ],
+  "approach": "Creare, diagnostic, corectare.",
+  "steps": [
+   {
+    "text": "CREATE dă doar un avertisment: „created with compilation errors”.",
+    "why": "Obiectul se salvează, cu starea INVALID."
+   },
+   {
+    "text": "SHOW ERRORS sau SELECT din user_errors.",
+    "why": "Primești linia, coloana și mesajul: ORA-00904, SALARIU nu există."
+   },
+   {
+    "text": "Executarea: PLS-00905, obiectul este invalid.",
+    "why": "Oracle încearcă întâi recompilarea, care eșuează din nou."
+   },
+   {
+    "text": "CREATE OR REPLACE cu numele corect, salary.",
+    "why": "Compilarea reușită golește user_errors pentru acest obiect."
+   }
+  ],
+  "code": {
+   "file": "l7-gresit.sql",
+   "region": "solutie"
+  },
+  "result": "Eroare la linia 4, coloana 10. Stare INVALID, apoi VALID; după corectare afișează 24000.",
+  "check": "SHOW ERRORS spune „No errors.” după corectare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-dependente",
+  "group": "l7",
+  "chapter": "12",
+  "title": "4.3 Invalidare și recompilare",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Creează funcțiile `helper_pnu(p_x NUMBER)` și `dependent_pnu(p_x NUMBER)`, în care a doua o apelează pe prima. Verifică că ambele sunt VALID. Recreează `helper_pnu` cu un al doilea parametru: ce stare are acum `dependent_pnu`? Recompileaz-o (`ALTER FUNCTION ... COMPILE`) și interpretează eroarea. Adaptează `dependent_pnu` și verifică că funcționează. Apoi adaugă o coloană nouă în `emp_pnu` (`ALTER TABLE ... ADD (test_col NUMBER)`) și observă dacă subprogramele care referă tabelul rămân VALID; șterge coloana după observație.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Dependenta nu s-a schimbat, dar apelul ei nu mai are numărul bun de argumente.",
+   "La coloana nouă, compară o procedură fără variabile în cerere cu una care folosește un parametru în WHERE."
+  ],
+  "approach": "Schimbi obiectul referit și urmărești starea celui dependent.",
+  "steps": [
+   {
+    "text": "helper_pnu cu doi parametri: dependent_pnu devine INVALID.",
+    "why": "S-a schimbat antetul pe care se baza."
+   },
+   {
+    "text": "ALTER FUNCTION dependent_pnu COMPILE: PLS-00306.",
+    "why": "Recompilarea nu repară codul; apelul are un argument în loc de două."
+   },
+   {
+    "text": "Rescrii apelul: helper_pnu(p_x, 2) + 1.",
+    "why": "dependent_pnu(5) = 11."
+   },
+   {
+    "text": "ALTER TABLE ... ADD: maxim_pnu rămâne VALID, salariu_pnu devine INVALID.",
+    "why": "În `WHERE employee_id = p_cod`, o coloană nouă s-ar putea numi chiar p_cod și ar avea prioritate, deci Oracle trebuie să refacă analiza numelor."
+   },
+   {
+    "text": "Apelezi salariu_pnu(100).",
+    "why": "Un obiect INVALID se recompilează automat la primul apel; aici reușește."
+   }
+  ],
+  "code": {
+   "file": "l7-dependente.sql",
+   "region": "solutie"
+  },
+  "result": "dependent_pnu: VALID, INVALID, apoi 11 după adaptare. La coloana nouă nu se invalidează toate subprogramele, ci doar cele al căror sens ar putea fi schimbat de ea.",
+  "check": "După ștergerea coloanei, ambele proceduri sunt VALID.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-indirecte",
+  "group": "l7",
+  "chapter": "12",
+  "title": "4.4 Dependențe directe și indirecte",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Află dependențele directe ale procedurii `add_emp_pnu` din `user_dependencies`. Cu o cerere ierarhică (`START WITH referenced_name = 'HELPER_PNU' CONNECT BY referenced_name = PRIOR name`) determină obiectele care depind direct sau indirect de `helper_pnu` (creată la 4.3). Recompilează toate obiectele invalide din schemă cu `DBMS_UTILITY.COMPILE_SCHEMA`.",
+  "concepts": [
+   "12",
+   "02"
+  ],
+  "hints": [
+   "name este cel care depinde, referenced_name este cel de care depinde.",
+   "Ca să vezi o dependență indirectă, ai nevoie de încă un nivel."
+  ],
+  "approach": "O cerere simplă, una ierarhică, apoi recompilarea.",
+  "steps": [
+   {
+    "text": "WHERE name = 'ADD_EMP_PNU'.",
+    "why": "Apar tabelul, secvența, funcția de validare, plus obiecte ale sistemului (STANDARD, DBMS_OUTPUT)."
+   },
+   {
+    "text": "Creezi nivel3_pnu, care apelează dependent_pnu.",
+    "why": "Adăugat aici, ca lanțul să aibă două niveluri."
+   },
+   {
+    "text": "CONNECT BY referenced_name = PRIOR name.",
+    "why": "De la un obiect urci la cei care îl folosesc."
+   },
+   {
+    "text": "COMPILE_SCHEMA(schema => USER, compile_all => FALSE).",
+    "why": "Implicit compile_all este TRUE și recompilează tot, nu doar ce este invalid."
+   }
+  ],
+  "code": {
+   "file": "l7-indirecte.sql",
+   "region": "solutie"
+  },
+  "result": "Nivel 1: DEPENDENT_PNU. Nivel 2: NIVEL3_PNU. După schimbarea lui helper_pnu ambele sunt INVALID; după COMPILE_SCHEMA, VALID.",
+  "check": "Nu mai rămâne niciun obiect INVALID în schemă.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-resultcache",
+  "group": "l7",
+  "chapter": "12",
+  "title": "5.1 RESULT_CACHE",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează două funcții identice, `nume_job_pnu` (cu RESULT_CACHE) și `nume_job_nocache_pnu`, care întorc titlul unui job din `jobs_pnu`. Apelează fiecare de 100000 de ori într-un bloc și măsoară timpul cu `DBMS_UTILITY.GET_TIME`. Care este raportul? Modifică un titlu în `jobs_pnu`, validează și apelează funcția cu cache: ce rezultat primești? Cine invalidează memoria cache?",
+  "concepts": [
+   "12",
+   "08"
+  ],
+  "hints": [
+   "GET_TIME întoarce sutimi de secundă; contează doar diferența.",
+   "RESULT_CACHE se scrie după tipul întors."
+  ],
+  "approach": "Același corp, două antete, două bucle cronometrate.",
+  "steps": [
+   {
+    "text": "Creezi funcțiile; diferă doar cuvântul RESULT_CACHE.",
+    "why": "Așa măsori doar efectul cache-ului."
+   },
+   {
+    "text": "Două bucle cu același argument, IT_PROG.",
+    "why": "Funcția cu cache execută SELECT o singură dată; restul apelurilor citesc rezultatul din memorie."
+   },
+   {
+    "text": "UPDATE și COMMIT, apoi un nou apel.",
+    "why": "Primești titlul nou."
+   }
+  ],
+  "code": {
+   "file": "l7-resultcache.sql",
+   "region": "solutie"
+  },
+  "result": "Funcția cu cache este mult mai rapidă; într-o rulare aici, 0.11 secunde față de 4.55, deci de circa 40 de ori (raportul diferă de la un calculator la altul). După COMMIT, rezultatul este „Programator”: serverul știe din ce tabele a citit funcția și invalidează singur rezultatele.",
+  "check": "Dacă ai primi titlul vechi după COMMIT, cache-ul nu ar fi corect.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-udf",
+  "group": "l7",
+  "chapter": "12",
+  "title": "5.2 PRAGMA UDF și WITH FUNCTION",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează două funcții, `f_plain_pnu` și `f_udf_pnu` (cu PRAGMA UDF), care întorc dublul argumentului. Compară timpii pentru `SELECT SUM(f(LEVEL)) FROM dual CONNECT BY LEVEL <= 200000` cu cele două funcții și cu expresia SQL `LEVEL * 2`. Rescrie apoi o interogare pe `employees` cu WITH FUNCTION (calculul unui bonus în funcție de salariu) și ruleaz-o cu F5. Ce avantaj are WITH FUNCTION?",
+  "concepts": [
+   "12",
+   "08"
+  ],
+  "hints": [
+   "PRAGMA UDF stă în zona de declarații a funcției.",
+   "O cerere WITH FUNCTION se încheie cu / pe linie separată."
+  ],
+  "approach": "Trei măsurători, apoi cererea cu funcția în ea.",
+  "steps": [
+   {
+    "text": "PRAGMA UDF; în f_udf_pnu.",
+    "why": "Funcția este compilată pentru apel din SQL, cu schimb de context mai ieftin."
+   },
+   {
+    "text": "Măsori cele trei variante, de mai multe ori.",
+    "why": "Diferența dintre funcții este mică, iar o singură măsurătoare poate înșela."
+   },
+   {
+    "text": "Expresia SQL este cea mai rapidă.",
+    "why": "Nu există niciun schimb de context."
+   },
+   {
+    "text": "WITH FUNCTION bonus ... SELECT ... /",
+    "why": "Funcția conține punct și virgulă, deci / arată unde se termină cererea."
+   }
+  ],
+  "code": {
+   "file": "l7-udf.sql",
+   "region": "solutie"
+  },
+  "result": "Sumele sunt egale: 40000200000. Ordinea: expresia SQL, apoi UDF, apoi funcția simplă; într-o rulare aici 0.09, 0.95 și 1.23 secunde. WITH FUNCTION nu cere obiect stocat și nici privilegiul CREATE PROCEDURE, iar codul este lângă cererea care îl folosește.",
+  "check": "Raphaely: 11000 * 0.05 = 550. Khoo: 3100 * 0.10 = 310. Baida: 2900 * 0.20 = 580.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-pipelined",
+  "group": "l7",
+  "chapter": "12",
+  "title": "5.3 Funcție tabel conductă",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează tipurile `ang_row_pnu` (obiect cu cod, nume, salariu) și `ang_tab_pnu` (tablou imbricat de `ang_row_pnu`), apoi funcția `angajati_dep_pnu(p_dep)` de tip PIPELINED, care întoarce angajații unui departament prin PIPE ROW. Interogheaz-o cu `SELECT * FROM TABLE(angajati_dep_pnu(90))` și într-un join cu `dep_pnu`. Când este preferabilă față de o colecție întoarsă integral?",
+  "concepts": [
+   "12",
+   "07"
+  ],
+  "hints": [
+   "Tipurile se creează în schemă, înaintea funcției.",
+   "PIPE ROW primește un obiect ang_row_pnu, nu valori separate."
+  ],
+  "approach": "Două tipuri, funcția, două cereri.",
+  "steps": [
+   {
+    "text": "CREATE TYPE ... AS OBJECT, apoi AS TABLE OF.",
+    "why": "SQL trebuie să cunoască forma liniilor."
+   },
+   {
+    "text": "RETURN ang_tab_pnu PIPELINED.",
+    "why": "Tipul întors este colecția, dar trimiți element cu element."
+   },
+   {
+    "text": "PIPE ROW în bucla FOR, RETURN fără valoare la final.",
+    "why": "Fiecare linie pleacă spre cerere imediat."
+   },
+   {
+    "text": "dep_pnu d CROSS JOIN TABLE(angajati_dep_pnu(d.department_id)).",
+    "why": "Funcția primește ca argument o coloană din tabelul din stânga."
+   }
+  ],
+  "code": {
+   "file": "l7-pipelined.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru 90: King, Kochhar, De Haan. Join-ul arată și Marketing: Hartstein, Fay. Este preferabilă când rezultatul este mare sau când primele linii trebuie să apară repede: nu ține toată colecția în memorie.",
+  "check": "Dacă folosești tipul cu trei atribute și PIPE ROW cu două valori, ca pe slide, primești PLS-00306.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-autonoma",
+  "group": "l7",
+  "chapter": "12",
+  "title": "5.4 Tranzacție autonomă pentru jurnal",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează tabelul `log_tab_pnu (data_ora TIMESTAMP, mesaj VARCHAR2(200))` și procedura `scrie_log_pnu` cu `PRAGMA AUTONOMOUS_TRANSACTION` (INSERT + COMMIT). Într-un bloc: inserează un departament nou (301) în `dep_pnu`, apelează `scrie_log_pnu` și fă ROLLBACK. Ce găsești în `dep_pnu` și în `log_tab_pnu`? Repetă cu o procedură fără pragma (departamentul 302): ce se întâmplă cu inserarea și de ce? Șterge rândurile de test.",
+  "concepts": [
+   "12",
+   "03"
+  ],
+  "hints": [
+   "Ce tranzacție încheie COMMIT-ul din fiecare procedură?"
+  ],
+  "approach": "Același scenariu, cu și fără pragma.",
+  "steps": [
+   {
+    "text": "Cu pragma: COMMIT încheie doar tranzacția autonomă.",
+    "why": "Inserarea 301 rămâne în tranzacția principală și este anulată."
+   },
+   {
+    "text": "Fără pragma: COMMIT încheie tranzacția apelantului.",
+    "why": "Inserarea 302 este validată înainte de ROLLBACK."
+   },
+   {
+    "text": "Ștergi rândurile și validezi.",
+    "why": "Rândul 302 este permanent, deci trebuie șters explicit."
+   }
+  ],
+  "code": {
+   "file": "l7-autonoma.sql",
+   "region": "solutie"
+  },
+  "result": "În dep_pnu rămâne doar 302. În log_tab_pnu apar ambele mesaje.",
+  "check": "După curățare: 27 de departamente și jurnalul gol.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-authid",
+  "group": "l7",
+  "chapter": "12",
+  "title": "5.5 AUTHID CURRENT_USER",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează procedura `sterge_tabel_pnu(p_nume)` cu `AUTHID CURRENT_USER` care șterge dinamic un tabel (numele validat cu DBMS_ASSERT). Verifică valoarea `authid` în `user_procedures`. Care este diferența față de AUTHID DEFINER în privința privilegiilor și a rezolvării numelor?",
+  "concepts": [
+   "12",
+   "10"
+  ],
+  "hints": [
+   "AUTHID se scrie în antet, înainte de IS.",
+   "SIMPLE_SQL_NAME verifică forma numelui, nu existența obiectului."
+  ],
+  "approach": "Procedura din curs, testată pe un tabel creat special.",
+  "steps": [
+   {
+    "text": "AUTHID CURRENT_USER IS.",
+    "why": "Se decide la creare, pentru tot subprogramul."
+   },
+   {
+    "text": "DROP TABLE cu DBMS_ASSERT.SIMPLE_SQL_NAME(p_nume).",
+    "why": "LDD nu acceptă variabile de legătură pentru nume."
+   },
+   {
+    "text": "Testezi pe de_sters_pnu și cu un text care conține mai mult decât un nume.",
+    "why": "Al doilea este refuzat cu ORA-44003."
+   }
+  ],
+  "code": {
+   "file": "l7-authid.sql",
+   "region": "solutie"
+  },
+  "result": "authid = CURRENT_USER. DEFINER: privilegiile proprietarului, fără roluri, iar numele necalificate se caută în schema lui. CURRENT_USER: privilegiile apelantului, cu rolurile active, iar numele din SQL se caută în schema apelantului.",
+  "check": "Cu DEFINER, oricine are EXECUTE ar putea șterge tabelele proprietarului. Comportamentul între doi utilizatori diferiți nu a fost rulat: aplicația are o singură schemă.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-nocopy",
+  "group": "l7",
+  "chapter": "12",
+  "title": "5.6 (*) IN OUT cu și fără NOCOPY",
+  "extra": true,
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Compară timpul de apel al unei proceduri cu un parametru IN OUT de tip tablou imbricat de 500000 de elemente, cu și fără NOCOPY, apelată de 200 de ori. Ce se întâmplă cu modificările făcute în procedură dacă apare o excepție și parametrul a fost transmis cu NOCOPY?",
+  "concepts": [
+   "12",
+   "11"
+  ],
+  "hints": [
+   "IN OUT obișnuit copiază colecția la intrare și încă o dată la ieșire.",
+   "NOCOPY se scrie între mod și tip."
+  ],
+  "approach": "Două proceduri aproape goale, cronometrate, apoi două care ridică o excepție.",
+  "steps": [
+   {
+    "text": "EXTEND(500000) și umplerea tabloului.",
+    "why": "Costul copierii trebuie să fie vizibil."
+   },
+   {
+    "text": "200 de apeluri fără NOCOPY, 200 cu NOCOPY.",
+    "why": "Procedurile schimbă un singur element, deci diferența vine din copiere."
+   },
+   {
+    "text": "Procedurile care ridică VALUE_ERROR după ce pun -1.",
+    "why": "Fără NOCOPY se modifică o copie, care se pierde. Cu NOCOPY se modifică direct colecția apelantului."
+   }
+  ],
+  "code": {
+   "file": "l7-nocopy.sql",
+   "region": "solutie"
+  },
+  "result": "NOCOPY este mai rapid. După excepție, primul element este 1 fără NOCOPY și -1 cu NOCOPY: modificările rămân.",
+  "check": "NOCOPY este doar o sugestie; nu scrie cod care se bazează pe efectul lui.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-invalidare",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Ce modificări invalidează un subprogram",
+  "source": {
+   "source": "C7",
+   "page": 13
+  },
+  "statement": "Tabelul din curs [C7:13] spune ce se întâmplă cu un subprogram când se schimbă obiectul de care depinde, iar slide-ul următor adaugă că o coloană nouă nu invalidează toate dependențele [C7:14]. Verifică. Creează un tabel `tinta_pnu (a, b)`, o funcție `baza_pnu` și patru proceduri: una care citește doar coloana `a`, una care are în cerere un parametru necalificat (`WHERE b = p_x`), una cu `tinta_pnu%ROWTYPE` și una care apelează funcția. Afișează starea lor și rezultatul recompilării după:\n1. o coloană nouă;\n2. schimbarea tipului coloanei `a`;\n3. alt corp pentru funcție, cu același antet;\n4. alți parametri pentru funcție;\n5. redenumirea coloanei `a`;\n6. ștergerea tabelului.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Citește starea din USER_OBJECTS, apoi recompilează doar ce este INVALID.",
+   "Un cod corect poate deveni INVALID și totuși să se recompileze fără erori."
+  ],
+  "approach": "O procedură ajutătoare afișează starea și încearcă recompilarea după fiecare pas.",
+  "steps": [
+   {
+    "text": "Coloană nouă: devin INVALID procedura cu %ROWTYPE și cea cu parametru necalificat; ambele se recompilează.",
+    "why": "Pentru ele lista de coloane contează. Procedura care citește doar `a` rămâne VALID."
+   },
+   {
+    "text": "Alt tip pentru `a`: INVALID, dar recompilarea reușește.",
+    "why": "MAX(a) se poate converti și din VARCHAR2. Slide-ul spune că recompilarea eșuează, ceea ce este adevărat doar dacă noul tip este incompatibil."
+   },
+   {
+    "text": "Alt corp: apelantul rămâne VALID. Alți parametri: INVALID și recompilarea eșuează.",
+    "why": "Contează antetul, nu implementarea."
+   },
+   {
+    "text": "Coloană dispărută sau tabel șters: recompilarea eșuează pentru cine le folosește.",
+    "why": "Referința nu mai există."
+   }
+  ],
+  "code": {
+   "file": "curs-invalidare.sql",
+   "region": "solutie"
+  },
+  "result": "Starea depinde de ce folosește subprogramul din obiectul referit, nu doar de faptul că îl referă.",
+  "check": "La pasul 5, procedura cu %ROWTYPE se recompilează (nu numește coloana), iar cea care citește `a` nu.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-pipecursor",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Funcție conductă cu argument REF CURSOR",
+  "source": {
+   "source": "C7",
+   "page": 15
+  },
+  "statement": "Cursul spune că argumentul unei funcții tabel conductă poate fi un REF CURSOR sau o expresie cursor și că funcția „nu apare în INSERT / UPDATE / DELETE” [C7:15]. Scrie o funcție PIPELINED care primește un `SYS_REFCURSOR` cu nume și salariu și întoarce numele și salariul anual. Apeleaz-o cu o expresie cursor pe departamentul 90. Apoi verifică dacă rezultatul ei poate alimenta un INSERT.",
+  "concepts": [
+   "12",
+   "10"
+  ],
+  "hints": [
+   "Argumentul din apel este `CURSOR(SELECT ...)`.",
+   "Funcția nu știe ce cerere citește, ci doar ce coloane vin."
+  ],
+  "approach": "Transformare de date: cursor la intrare, linii la ieșire.",
+  "steps": [
+   {
+    "text": "FETCH din p_c, PIPE ROW cu valoarea transformată, CLOSE.",
+    "why": "Liniile trec prin funcție una câte una."
+   },
+   {
+    "text": "TABLE(anual_pnu(CURSOR(SELECT ...))).",
+    "why": "Expresia cursor este deschisă automat și dată ca parametru."
+   },
+   {
+    "text": "INSERT INTO anuale_pnu SELECT ... FROM TABLE(...).",
+    "why": "Funcția este aici sursă de date, ceea ce este permis. Nu poate fi ținta: `DELETE FROM TABLE(f())` dă eroare."
+   }
+  ],
+  "code": {
+   "file": "curs-pipecursor.sql",
+   "region": "solutie"
+  },
+  "result": "King 288000, De Haan 204000, Kochhar 204000. INSERT ... SELECT adaugă 5 linii pentru departamentul 60.",
+  "check": "24000 * 12 = 288000.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-accesibil",
+  "group": "curs",
+  "chapter": "12",
+  "title": "ACCESSIBLE BY",
+  "source": {
+   "source": "C7",
+   "page": 11
+  },
+  "statement": "Cursul prezintă clauza ACCESSIBLE BY (12c+), care restrânge cine poate apela un subprogram intern [C7:11]. Creează procedura `intern_pnu`, accesibilă doar din procedura `public_pnu`. Apeleaz-o prin `public_pnu`, apoi direct. Ce eroare apare?",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Clauza stă în antet, înainte de IS.",
+   "Procedura din listă nu trebuie să existe când creezi intern_pnu."
+  ],
+  "approach": "Două proceduri, două apeluri.",
+  "steps": [
+   {
+    "text": "PROCEDURE intern_pnu ACCESSIBLE BY (PROCEDURE public_pnu) IS.",
+    "why": "Lista numește unitățile permise."
+   },
+   {
+    "text": "public_pnu apelează intern_pnu: funcționează.",
+    "why": "Este în listă."
+   },
+   {
+    "text": "EXECUTE intern_pnu: PLS-00904.",
+    "why": "Un bloc anonim nu este în listă, deși aparține aceluiași utilizator."
+   }
+  ],
+  "code": {
+   "file": "curs-accesibil.sql",
+   "region": "solutie"
+  },
+  "result": "Prin public_pnu: „subprogram intern”. Direct: PLS-00904, privilegiu insuficient, la compilarea apelului.",
+  "check": "Eroarea apare chiar și pentru proprietarul ambelor proceduri.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-deadlock",
+  "group": "curs",
+  "chapter": "12",
+  "title": "Limitele tranzacției autonome",
+  "source": {
+   "source": "C7",
+   "page": 16
+  },
+  "statement": "Verifică trei afirmații din curs despre tranzacțiile autonome [C7:16]: nu văd modificările necomise ale tranzacției principale; pot intra în deadlock cu ea; trebuie să se încheie cu COMMIT sau ROLLBACK. Într-un bloc, modifică salariul angajatului 100 fără COMMIT, apoi apelează trei subprograme autonome: unul care citește salariul, unul care încearcă să îl modifice și unul care inserează o linie fără COMMIT.",
+  "concepts": [
+   "12",
+   "03"
+  ],
+  "hints": [
+   "Tranzacția autonomă este ca o altă sesiune în privința datelor și a blocărilor.",
+   "Prinde erorile în blocuri interioare și afișează SQLCODE."
+  ],
+  "approach": "Trei subprograme autonome, apelate din aceeași tranzacție principală.",
+  "steps": [
+   {
+    "text": "Citirea dă 24000, nu 30000.",
+    "why": "Modificarea principală nu este validată, deci nu se vede."
+   },
+   {
+    "text": "UPDATE pe aceeași linie: ORA-00060.",
+    "why": "Linia este blocată de apelant, care este suspendat până se termină procedura. Așteptarea este circulară."
+   },
+   {
+    "text": "INSERT fără COMMIT: ORA-06519, iar inserarea este anulată.",
+    "why": "La ieșire, o tranzacție autonomă activă nu este permisă."
+   }
+  ],
+  "code": {
+   "file": "curs-deadlock.sql",
+   "region": "solutie"
+  },
+  "result": "24000; ORA-60; ORA-6519. La final salariul este 24000 și nu există niciun mesaj inserat.",
+  "check": "Un subprogram autonom care doar citește nu are nevoie de COMMIT.",
+  "status": "verificat"
+ }
+]

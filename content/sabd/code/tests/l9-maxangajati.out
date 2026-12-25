@@ -1,0 +1,54 @@
+INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id)
+            *
+ERROR at line 1:
+ORA-04091: table STUDENT.EMP_PNU is mutating, trigger/function may not see it
+ORA-06512: at "STUDENT.TR_MAX_ANG_PNU", line 4
+ORA-04088: error during execution of trigger 'STUDENT.TR_MAX_ANG_PNU'
+
+
+UPDATE emp_pnu SET department_id = 50 WHERE department_id = 60
+       *
+ERROR at line 1:
+ORA-04091: table STUDENT.EMP_PNU is mutating, trigger/function may not see it
+ORA-06512: at "STUDENT.TR_MAX_ANG_PNU", line 4
+ORA-04088: error during execution of trigger 'STUDENT.TR_MAX_ANG_PNU'
+
+
+--- 5 angajati noi in 50
+
+5 rows created.
+
+
+Rollback complete.
+
+--- 6 angajati noi in 50
+INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id)
+            *
+ERROR at line 1:
+ORA-20850: departamentul 50 ar avea 51 de angajati; maximum 50
+ORA-06512: at "STUDENT.TR_MAX_ANG_PNU", line 20
+ORA-04088: error during execution of trigger 'STUDENT.TR_MAX_ANG_PNU'
+
+
+--- mutarea celor din 60
+
+5 rows updated.
+
+
+Rollback complete.
+
+--- mutarea celor din 60 si 90
+UPDATE emp_pnu SET department_id = 50 WHERE department_id IN (60, 90)
+       *
+ERROR at line 1:
+ORA-20850: departamentul 50 ar avea 53 de angajati; maximum 50
+ORA-06512: at "STUDENT.TR_MAX_ANG_PNU", line 20
+ORA-04088: error during execution of trigger 'STUDENT.TR_MAX_ANG_PNU'
+
+
+
+DEPARTMENT_ID           NR
+------------- ------------
+           50           45
+           60            5
+           90            3

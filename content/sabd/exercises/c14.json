@@ -1,0 +1,984 @@
+[
+ {
+  "id": "sabd-l9-program",
+  "group": "l9",
+  "chapter": "14",
+  "title": "1.1 Program de lucru: trigger la nivel de instrucțiune",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Creează triggerul `tr_program_pnu` care asigură că inserarea de angajați în `emp_pnu` se poate realiza numai în zilele lucrătoare, între orele 8 și 18. Verificarea este deja scrisă în procedura `verifica_program_pnu` (citește programul din `program_pnu` și ridică o eroare în afara lui); triggerul doar o apelează. Testează inserarea în timpul programului; apoi simulează ieșirea din program (`UPDATE program_pnu SET zile_permise = 'NONE'`, `COMMIT`) și repetă.\n\n**Întrebări.** Ce eroare apare? De ce este triggerul la nivel de instrucțiune?",
+  "concepts": [
+   "14",
+   "13"
+  ],
+  "hints": [
+   "Fără FOR EACH ROW triggerul este la nivel de instrucțiune.",
+   "Ca testul să nu depindă de oră, schimbă rândul din `program_pnu`."
+  ],
+  "approach": "Un trigger BEFORE INSERT cu un singur apel de procedură.",
+  "steps": [
+   {
+    "text": "Scrii `BEFORE INSERT ON emp_pnu`, fără `FOR EACH ROW`.",
+    "why": "Verificarea oprește comanda înainte să se modifice ceva."
+   },
+   {
+    "text": "Corpul conține doar apelul procedurii.",
+    "why": "Logica stă în procedură, unde se poate refolosi."
+   },
+   {
+    "text": "Pentru testul „în program” pui toate zilele și orele 0-24.",
+    "why": "Rezultatul nu mai depinde de momentul rulării."
+   },
+   {
+    "text": "Cu NONE apare ORA-20810, însoțită de ORA-06512 și ORA-04088.",
+    "why": "Procedura ridică eroarea, iar triggerul o transmite."
+   },
+   {
+    "text": "Nivelul de instrucțiune este potrivit pentru că verificarea nu depinde de valorile liniilor.",
+    "why": "Un INSERT cu 1000 de linii are nevoie de o singură verificare."
+   }
+  ],
+  "code": {
+   "file": "l9-program.sql",
+   "region": "solutie"
+  },
+  "result": "În program: 108 angajați (apoi ROLLBACK). În afara lui: ORA-20810 și tot 107.",
+  "check": "Numărul de angajați nu se schimbă după eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-faralinii",
+  "group": "l9",
+  "chapter": "14",
+  "title": "1.2 INSERT care nu inserează nicio linie",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Observă că triggerul `tr_program_pnu` din 1.1 se declanșează și pentru un `INSERT ... SELECT ... WHERE 1 = 0`, care nu inserează nicio linie.\n\n**Întrebare.** Ce ar fi fost diferit la un trigger la nivel de linie?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Câte linii afectează comanda?",
+   "Testează în afara programului, ca triggerul să lase o urmă."
+  ],
+  "approach": "Aceeași comandă, cu trigger de instrucțiune și apoi de linie.",
+  "steps": [
+   {
+    "text": "Cu triggerul de instrucțiune apare ORA-20810, deși nu există linii.",
+    "why": "Rulează o dată pentru comandă, oricâte linii ar fi, inclusiv zero."
+   },
+   {
+    "text": "Recreezi triggerul cu `FOR EACH ROW`.",
+    "why": "Acum rulează o dată pentru fiecare linie."
+   },
+   {
+    "text": "Aceeași comandă reușește, cu 0 linii create.",
+    "why": "Zero linii înseamnă zero execuții ale triggerului."
+   }
+  ],
+  "code": {
+   "file": "l9-faralinii.sql",
+   "region": "solutie"
+  },
+  "result": "Nivel de instrucțiune: ORA-20810. Nivel de linie: „0 rows created”.",
+  "check": "Mesajul FEEDBACK de la a doua comandă confirmă că a reușit.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-mesaje",
+  "group": "l9",
+  "chapter": "14",
+  "title": "1.3 Mesaje diferite cu predicate condiționale",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Modifică triggerul `tr_program_pnu` astfel încât să se declanșeze la `INSERT`, `UPDATE` și `DELETE` pe `emp_pnu`, cu mesaje de eroare diferite (coduri −20811…−20814) pentru: inserare, actualizare, actualizarea salariului și ștergere (`INSERTING`, `UPDATING`, `UPDATING('SALARY')`, `DELETING`). Testează toate cele patru cazuri în afara programului, inclusiv o ștergere care nu afectează nicio linie. Restabilește apoi programul și șterge triggerul.\n\n**Întrebare.** Atenție la ordinea condițiilor: de ce testul pentru salariu trebuie plasat înaintea celui general pentru actualizare?",
+  "concepts": [
+   "14",
+   "13"
+  ],
+  "hints": [
+   "Procedura ridică mereu -20810; triggerul trebuie să o prindă.",
+   "Un IF/ELSIF se oprește la prima condiție adevărată."
+  ],
+  "approach": "Prinzi -20810 în trigger și o înlocuiești cu codul potrivit operației.",
+  "steps": [
+   {
+    "text": "Asociezi o excepție cu -20810 și o tratezi în corpul triggerului.",
+    "why": "Astfel nu copiezi verificarea programului."
+   },
+   {
+    "text": "În handler alegi cu INSERTING, UPDATING('SALARY'), UPDATING, altfel DELETING.",
+    "why": "Predicatele sunt vizibile în tot corpul triggerului."
+   },
+   {
+    "text": "Testul pentru salariu stă primul.",
+    "why": "La un UPDATE pe salariu și `UPDATING` este TRUE. Pus primul, ar câștiga mereu și mesajul pentru salariu nu ar apărea niciodată."
+   },
+   {
+    "text": "Ștergerea pentru 9999 dă și ea eroare.",
+    "why": "Trigger de instrucțiune: rulează și fără linii."
+   }
+  ],
+  "code": {
+   "file": "l9-mesaje.sql",
+   "region": "solutie"
+  },
+  "result": "INSERT: -20811. UPDATE pe nume: -20812. UPDATE pe salariu: -20813. DELETE fără linii: -20814.",
+  "check": "Patru comenzi, patru coduri diferite; la final niciun trigger în `user_triggers`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-ordine",
+  "group": "l9",
+  "chapter": "14",
+  "title": "1.4 Ordinea de execuție a celor patru triggeri",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Creează patru triggeri pe `dep_pnu` pentru `UPDATE`: `BEFORE STATEMENT`, `BEFORE EACH ROW`, `AFTER EACH ROW`, `AFTER STATEMENT`. Fiecare inserează în `ordine_pnu` câte un mesaj („BEFORE STATEMENT”, „BEFORE ROW <cod>” etc.). Execută `UPDATE dep_pnu SET department_name = department_name WHERE department_id IN (10, 20)` și afișează `ordine_pnu` în ordinea `nr`.\n\n**Întrebări.** Care este secvența? Repetă pentru un departament inexistent (999): ce triggeri se execută? Șterge triggerii și fă `ROLLBACK`. [L9:1] [L9:2]",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Coloana `nr` este generată automat, în ordinea inserării.",
+   "DROP este o comandă LDD: ce face cu tranzacția curentă?"
+  ],
+  "approach": "Fiecare trigger lasă o urmă numerotată, pe care o citești la final.",
+  "steps": [
+   {
+    "text": "Creezi cei patru triggeri; cei de linie scriu și `:OLD.department_id`.",
+    "why": "Se vede cărei linii îi aparține fiecare mesaj."
+   },
+   {
+    "text": "Rulezi UPDATE și citești tabelul după `nr`.",
+    "why": "Perechea BEFORE/AFTER ROW se repetă pentru fiecare linie."
+   },
+   {
+    "text": "Pentru 999 rămân doar BEFORE STATEMENT și AFTER STATEMENT.",
+    "why": "Nicio linie afectată, deci niciun trigger de linie."
+   },
+   {
+    "text": "Faci ROLLBACK **înainte** de DROP TRIGGER.",
+    "why": "DROP face COMMIT implicit. În ordinea din enunț, mesajele ar rămâne în `ordine_pnu`; verificat prin rulare."
+   }
+  ],
+  "code": {
+   "file": "l9-ordine.sql",
+   "region": "solutie"
+  },
+  "result": "BEFORE STATEMENT, BEFORE ROW 10, AFTER ROW 10, BEFORE ROW 20, AFTER ROW 20, AFTER STATEMENT.",
+  "check": "Sunt 2 + 2 × 2 = 6 mesaje, iar pentru 999 sunt 2.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-saljob",
+  "group": "l9",
+  "chapter": "14",
+  "title": "2.1 Limită de salariu pe job, cu WHEN",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Creează un trigger `tr_sal_job_pnu` care permite ca numai salariații cu jobul AD_PRES sau AD_VP să câștige mai mult de 15000. Declanșarea: inserare, modificarea salariului sau a jobului; excluderea celor două joburi se face cu clauza `WHEN`. Testează: creșterea salariului angajatului 101 la 20000 (reușește), a angajatului 145 la 16000 (eșuează), mutarea angajatului 101 pe jobul IT_PROG cu salariu 16000 (eșuează).\n\n**Întrebări.** De ce triggerul trebuie să fie la nivel de linie? Ce se întâmplă la un `UPDATE` care dublează salariile din departamentul 80?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "În WHEN se scrie NEW, fără două puncte.",
+   "Contează jobul de după modificare."
+  ],
+  "approach": "BEFORE, la nivel de linie, pentru INSERT sau UPDATE OF salary, job_id.",
+  "steps": [
+   {
+    "text": "Pui `job_id` în lista de coloane, alături de `salary`.",
+    "why": "Altfel mutarea pe alt job ar ocoli regula."
+   },
+   {
+    "text": "În WHEN testezi `NEW.job_id NOT IN (...)`.",
+    "why": "Pentru directori corpul nici nu pornește."
+   },
+   {
+    "text": "În corp compari `:NEW.salary` cu 15000.",
+    "why": "Este nevoie de valorile fiecărei linii, disponibile doar la nivel de linie."
+   },
+   {
+    "text": "Dublarea în departamentul 80 eșuează în întregime.",
+    "why": "Prima linie care depășește ridică eroarea și toată comanda se anulează, inclusiv pentru cei 12 angajați care ar fi ajuns la cel mult 15000."
+   }
+  ],
+  "code": {
+   "file": "l9-saljob.sql",
+   "region": "solutie"
+  },
+  "result": "101 are 20000. Celelalte trei comenzi dau ORA-20210; salariile din 80 rămân neschimbate.",
+  "check": "Suma salariilor din departamentul 80 este tot 304500.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-salnescazut",
+  "group": "l9",
+  "chapter": "14",
+  "title": "2.2 Salariul nu poate scădea: trei variante",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Implementează cu trigger constrângerea că salariile nu pot fi reduse, în trei variante:\n- (a) condiția în clauza `WHEN (NEW.salary < OLD.salary)`;\n- (b) condiția într-un `IF` în corp;\n- (c) cu `WHEN` și apel de procedură (`CALL verifica_sal_pnu(:OLD.salary, :NEW.salary)`, fără `;` la final), procedura ridicând eroarea.\n\nTestează cu o reducere și cu o mărire a salariului angajatului 100.\n\n**Întrebare.** Care variantă este cea mai eficientă și de ce? După testare, șterge triggerii și procedura.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "În WHEN fără două puncte, în corp și în CALL cu două puncte.",
+   "Testează câte o variantă pe rând: șterge triggerul înainte de următoarea."
+  ],
+  "approach": "Aceeași regulă, cu condiția pusă în locuri diferite.",
+  "steps": [
+   {
+    "text": "(a) WHEN în antet; corpul doar ridică eroarea.",
+    "why": "Condiția se evaluează înainte de a porni corpul."
+   },
+   {
+    "text": "(b) IF în corp, cu `:NEW` și `:OLD`.",
+    "why": "Corpul pornește la fiecare linie, chiar și la măriri."
+   },
+   {
+    "text": "(c) `CALL` în locul blocului, terminat doar cu `/`.",
+    "why": "Cu `;` triggerul nu s-ar crea corect. Logica se poate refolosi."
+   },
+   {
+    "text": "Cele mai eficiente sunt variantele cu WHEN, (a) și (c).",
+    "why": "Corpul PL/SQL nu se execută pentru liniile care respectă regula. Dintre ele, (a) nu are nici apelul de procedură."
+   }
+  ],
+  "code": {
+   "file": "l9-salnescazut.sql",
+   "region": "solutie"
+  },
+  "result": "La scădere: ORA-20222 în toate variantele. La mărire: o linie actualizată.",
+  "check": "Pentru fiecare variantă vezi o eroare și un „1 row updated”.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-audit",
+  "group": "l9",
+  "chapter": "14",
+  "title": "2.3 Jurnalul modificărilor de salariu",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Creează un trigger `AFTER UPDATE OF salary ... FOR EACH ROW` care înregistrează în `audit_sal_pnu` utilizatorul, data, codul angajatului, salariul vechi și cel nou, doar dacă salariul s-a schimbat efectiv. Mărește cu 10% salariile departamentului 90 și afișează jurnalul. Fă `ROLLBACK` și interoghează din nou jurnalul.\n\n**Întrebări.** De ce a dispărut conținutul? Cum l-ai păstra (tranzacție autonomă)?",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "`salary = salary` declanșează triggerul, dar nu schimbă nimic.",
+   "Ce dă `NULL <> 5`?"
+  ],
+  "approach": "AFTER ROW cu WHEN și INSERT în jurnal; apoi varianta autonomă.",
+  "steps": [
+   {
+    "text": "În WHEN compari valorile, cu cazurile NULL scrise separat.",
+    "why": "`<>` cu NULL nu este TRUE, deci o trecere de la NULL la 5000 ar scăpa."
+   },
+   {
+    "text": "Inserezi `USER`, `SYSDATE`, codul și cele două salarii.",
+    "why": "În AFTER ROW valorile sunt cele finale."
+   },
+   {
+    "text": "După ROLLBACK jurnalul este gol.",
+    "why": "INSERT-ul din trigger face parte din tranzacția comenzii UPDATE."
+   },
+   {
+    "text": "Pentru păstrare adaugi `PRAGMA AUTONOMOUS_TRANSACTION` și COMMIT în trigger.",
+    "why": "Tranzacția separată supraviețuiește. Prețul: jurnalul conține și modificări anulate."
+   }
+  ],
+  "code": {
+   "file": "l9-audit.sql",
+   "region": "solutie"
+  },
+  "result": "100: 24000 și 26400; 101 și 102: 17000 și 18700. După ROLLBACK: 0 linii, iar în varianta autonomă 3.",
+  "check": "Trei angajați în departamentul 90, trei linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-comision",
+  "group": "l9",
+  "chapter": "14",
+  "title": "2.4 Comision calculat în BEFORE ROW",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Creează un trigger care calculează comisionul unui angajat SA_REP când este adăugată o linie în `emp_pnu` sau când este modificat salariul: sub 7000, 0.10; între 7000 și 10000, 0.15; altfel 0.20. Testează pe angajatul 173. Încearcă apoi să scrii același trigger ca `AFTER ROW`.\n\n**Întrebări.** Ce eroare apare (ORA-04084)? De ce valorile `:NEW` pot fi modificate doar în `BEFORE ROW`?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "`:NEW.coloana := ...` schimbă valoarea care se va scrie.",
+   "Un CASE cu condiții este mai scurt decât IF."
+  ],
+  "approach": "BEFORE ROW, WHEN pentru SA_REP, atribuire în :NEW.",
+  "steps": [
+   {
+    "text": "Restrângi cu `WHEN (NEW.job_id = 'SA_REP')`.",
+    "why": "Ceilalți angajați nu sunt atinși."
+   },
+   {
+    "text": "Atribui `:NEW.commission_pct` cu un CASE.",
+    "why": "Nu este nevoie de alt UPDATE, care ar da ORA-04091."
+   },
+   {
+    "text": "Varianta AFTER dă ORA-04084 chiar la creare.",
+    "why": "La AFTER ROW linia a fost deja scrisă; o atribuire în `:NEW` nu ar mai avea niciun efect, deci este interzisă."
+   }
+  ],
+  "code": {
+   "file": "l9-comision.sql",
+   "region": "solutie"
+  },
+  "result": "6500: 0.10. 8000: 0.15. 10500: 0.20. Varianta AFTER: ORA-04084, triggerul nu se creează.",
+  "check": "Testează și limitele: 7000 și 10000 dau 0.15.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-limite",
+  "group": "l9",
+  "chapter": "14",
+  "title": "3.1 Limitele de salariu ale unui job",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Implementează cu un trigger constrângerea că, dacă salariul minim și cel maxim ale unui job s-ar modifica în `jobs_pnu`, orice angajat având jobul respectiv trebuie să aibă salariul între noile limite (`RAISE_APPLICATION_ERROR`). Testează: `min_salary = 5000` pentru IT_PROG (cel mai mic salariu real este 4200), `max_salary = 3000` pentru ST_CLERK (maximul actual este 3600) și o modificare validă.\n\n**Întrebare.** De ce nu apare aici eroare de tabel mutating, deși triggerul citește `emp_pnu`?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Caută angajații care ar rămâne în afara noilor limite.",
+   "Care tabel este modificat de comandă?"
+  ],
+  "approach": "Trigger pe jobs_pnu care numără angajații din afara intervalului nou.",
+  "steps": [
+   {
+    "text": "BEFORE UPDATE OF min_salary, max_salary, FOR EACH ROW.",
+    "why": "Ai nevoie de `:NEW` pentru jobul modificat."
+   },
+   {
+    "text": "Numeri angajații cu salariul sub minim sau peste maxim.",
+    "why": "Dacă există măcar unul, modificarea este refuzată, cu numărul lor în mesaj."
+   },
+   {
+    "text": "Nu apare ORA-04091.",
+    "why": "Tabelul mutating este `jobs_pnu`, cel modificat de comandă. `emp_pnu` este alt tabel, neatins, deci poate fi citit."
+   }
+  ],
+  "code": {
+   "file": "l9-limite.sql",
+   "region": "solutie"
+  },
+  "result": "IT_PROG cu 5000: ORA-20310, 3 angajați. ST_CLERK cu 3000: ORA-20310, 7 angajați. IT_PROG cu 4200: reușește.",
+  "check": "4200 este chiar minimul real, deci limita egală trebuie acceptată.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-total",
+  "group": "l9",
+  "chapter": "14",
+  "title": "3.2 Totalul salariilor pe departament",
+  "source": {
+   "source": "L9",
+   "page": 2
+  },
+  "statement": "Adaugă în `dep_pnu` coloana `total_sal NUMBER(12,2)` care păstrează suma salariilor angajaților departamentului și inițializeaz-o dintr-o interogare. Creează procedura `ajusteaza_total_pnu(p_dep, p_delta)` și un trigger `AFTER INSERT OR DELETE OR UPDATE OF salary, department_id ON emp_pnu FOR EACH ROW` care o apelează: la inserare cu +salary, la ștergere cu −salary, la actualizare scade valoarea veche din departamentul vechi și adaugă valoarea nouă în departamentul nou. Testează: creșterea cu 1000 a salariului angajatului 100, mutarea angajatului 141 în departamentul 90, o inserare și o ștergere. Verifică consistența cu o interogare care compară `total_sal` cu `SUM(salary)`.\n\n**Întrebare.** De ce nu este problemă că triggerul modifică `dep_pnu` (tabelul părinte al cheii externe)? La final șterge triggerul, procedura și coloana.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Un UPDATE înseamnă două ajustări, nu una.",
+   "Salariul poate fi NULL.",
+   "Pentru verificare este nevoie de LEFT JOIN: există departamente fără angajați."
+  ],
+  "approach": "Triggerul propagă fiecare schimbare ca o diferență, fără să recalculeze suma.",
+  "steps": [
+   {
+    "text": "Adaugi coloana și o umpli cu `NVL(SUM(salary), 0)`.",
+    "why": "Diferențele au sens doar dacă punctul de plecare este corect."
+   },
+   {
+    "text": "Procedura adună `p_delta` la total.",
+    "why": "Aceeași operație servește toate cele trei cazuri."
+   },
+   {
+    "text": "La UPDATE faci două apeluri: minus vechiul, plus noul.",
+    "why": "Merge și când se schimbă doar salariul, și când se schimbă departamentul."
+   },
+   {
+    "text": "Verifici cu o interogare care afișează doar diferențele.",
+    "why": "Nicio linie înseamnă că totul este corect. Nu poți citi `emp_pnu` în trigger, căci acolo este mutating."
+   },
+   {
+    "text": "Modificarea părintelui este permisă.",
+    "why": "Tabelul modificat de comandă este `emp_pnu`. `dep_pnu` este doar consultat de cheia externă, iar valoarea ei, `department_id`, nu se schimbă."
+   }
+  ],
+  "code": {
+   "file": "l9-total.sql",
+   "region": "solutie"
+  },
+  "result": "50: 152900 (156400 - 3500). 60: 29600 (28800 + 5000 - 4200). 90: 62500 (58000 + 1000 + 3500). Verificarea nu dă nicio linie.",
+  "check": "Refă cele trei calcule de mână.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-vizualizare",
+  "group": "l9",
+  "chapter": "14",
+  "title": "4.1 Inserare printr-o vizualizare cu join",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Creează copiile `new_emp_pnu` și `new_dep_pnu` ale tabelelor `emp_pnu` și `dep_pnu` și adaugă chei primare pe ele. Creează vizualizarea `view_emp_pnu` cu coloanele: cod angajat, nume, salariu, cod departament, e-mail, cod job (din `new_emp_pnu`), numele departamentului și codul locației (din `new_dep_pnu`). Încearcă să inserezi o linie prin vizualizare, cu valori pentru coloanele din ambele tabele.\n\n**Întrebare.** Ce eroare apare (ORA-01776)?",
+  "concepts": [
+   "14",
+   "03"
+  ],
+  "hints": [
+   "Copiile făcute cu CREATE TABLE AS SELECT nu au cheie primară.",
+   "Câte tabele ar trebui să modifice INSERT-ul?"
+  ],
+  "approach": "Construiești vizualizarea și provoci eroarea.",
+  "steps": [
+   {
+    "text": "Creezi copiile și le adaugi cheile primare.",
+    "why": "Cu cheia pe departamente, Oracle știe că fiecare angajat apare o singură dată în join."
+   },
+   {
+    "text": "Creezi vizualizarea cu JOIN.",
+    "why": "Sunt 106 linii: angajatul fără departament lipsește."
+   },
+   {
+    "text": "INSERT-ul dă ORA-01776.",
+    "why": "O comandă LMD printr-o vizualizare cu join poate modifica un singur tabel de bază. Aici valorile merg în două."
+   }
+  ],
+  "code": {
+   "file": "l9-vizualizare.sql",
+   "region": "solutie"
+  },
+  "result": "ORA-01776: cannot modify more than one base table through a join view.",
+  "check": "În `user_updatable_columns`, coloanele angajatului au YES, iar cele ale departamentului NO.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-insteadof",
+  "group": "l9",
+  "chapter": "14",
+  "title": "4.2 Trigger INSTEAD OF",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Creează triggerul `INSTEAD OF INSERT OR UPDATE OR DELETE` pe `view_emp_pnu` (vizualizarea din 4.1) astfel încât:\n- la inserare, să se adauge angajatul în `new_emp_pnu` (cu `hire_date = SYSDATE`) și, dacă departamentul nu există, și în `new_dep_pnu`;\n- la modificare, să se actualizeze `new_emp_pnu` (și `new_dep_pnu` dacă s-au schimbat numele sau locația departamentului);\n- la ștergere, să se șteargă angajatul din `new_emp_pnu`.\n\nTestează cu un angajat nou într-un departament nou (cod 300), apoi cu o modificare de salariu și de nume al departamentului, apoi cu o ștergere. Verifică tabelele de bază după fiecare operație.\n\n**Întrebare.** Ce rămâne în `new_dep_pnu` după ștergerea ultimului angajat? Fă `ROLLBACK` și șterge triggerul, vizualizarea și copiile.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Predicatele INSERTING, UPDATING, DELETING merg și aici.",
+   "La inserare, întâi departamentul, apoi angajatul."
+  ],
+  "approach": "Triggerul înlocuiește comanda: scrii tu DML-ul pe fiecare tabel de bază.",
+  "steps": [
+   {
+    "text": "INSERTING: numeri departamentul, îl adaugi dacă lipsește, apoi inserezi angajatul.",
+    "why": "Vizualizarea arată angajatul doar dacă departamentul există."
+   },
+   {
+    "text": "UPDATING: actualizezi angajatul după `:OLD.employee_id`.",
+    "why": "Codul vechi identifică linia chiar dacă s-ar schimba."
+   },
+   {
+    "text": "Dacă s-au schimbat numele sau locația, actualizezi și departamentul.",
+    "why": "Atenție: se schimbă pentru **toți** angajații lui."
+   },
+   {
+    "text": "DELETING: ștergi doar angajatul.",
+    "why": "Departamentul poate avea alți angajați."
+   },
+   {
+    "text": "După ștergerea lui 901, departamentul 300 rămâne în `new_dep_pnu`.",
+    "why": "Vizualizarea nu îl mai arată, pentru că nu are angajați, dar în tabel există."
+   }
+  ],
+  "code": {
+   "file": "l9-insteadof.sql",
+   "region": "solutie"
+  },
+  "result": "901 inserat în 300 Cercetare; salariu 6000; nume Dezvoltare; după ștergere 0 angajați și 1 departament.",
+  "check": "Verifică tabelele de bază, nu vizualizarea.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-mutating",
+  "group": "l9",
+  "chapter": "14",
+  "title": "5.1 ORA-04091: tabel mutating",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Creează un trigger `check_sal_pnu` care garantează că, la inserarea unui angajat în `emp_pnu` sau la modificarea salariului ori a jobului, salariul se încadrează între minimul și maximul salariilor celorlalți angajați cu același job (se exclud angajații AD_PRES; dacă nu există alți angajați cu jobul respectiv, nu se verifică). Scrie-l ca trigger `BEFORE ... FOR EACH ROW` care interoghează `emp_pnu` și testează cu `UPDATE emp_pnu SET salary = 3500 WHERE last_name = 'Stiles'`.\n\n**Întrebare.** Ce eroare obții și de ce (tabelul `emp_pnu` este mutating)?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Triggerul se compilează fără probleme. Eroarea apare la execuție."
+  ],
+  "approach": "Scrii varianta firească, dar greșită, ca să recunoști eroarea.",
+  "steps": [
+   {
+    "text": "Calculezi MIN și MAX pentru ceilalți angajați cu același job.",
+    "why": "`employee_id <> :NEW.employee_id` îl exclude pe cel modificat."
+   },
+   {
+    "text": "Dacă nu există alții, MIN și MAX sunt NULL.",
+    "why": "Comparațiile cu NULL nu sunt TRUE, deci nu se ridică eroarea, așa cum se cere."
+   },
+   {
+    "text": "UPDATE dă ORA-04091.",
+    "why": "`emp_pnu` este în curs de modificare. Un trigger de linie ar vedea o stare intermediară, care depinde de ordinea liniilor, așa că Oracle interzice citirea."
+   }
+  ],
+  "code": {
+   "file": "l9-mutating.sql",
+   "region": "solutie"
+  },
+  "result": "ORA-04091: table EMP_PNU is mutating, trigger/function may not see it.",
+  "check": "Un INSERT ... VALUES cu o singură linie trece de această eroare: de aceea testarea doar cu el nu ajunge.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-compus",
+  "group": "l9",
+  "chapter": "14",
+  "title": "5.2 Aceeași regulă cu trigger compus",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Rescrie `check_sal_pnu` (regula din 5.1) ca trigger compus: în `AFTER EACH ROW` memorează într-un tablou indexat de înregistrări (cod, job, salariu) valorile `:NEW`; în `AFTER STATEMENT` parcurge tabloul, interoghează `emp_pnu` și ridică eroarea dacă este cazul. Testează cu salariul 3500 (reușește) și 5000 (eșuează) pentru angajatul Stiles (ceilalți ST_CLERK câștigă între 2100 și 3600). Fă `ROLLBACK`.\n\n**Întrebare.** Ce avantaj are triggerul compus față de varianta cu pachet și doi triggeri?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Începe cu `FOR INSERT OR UPDATE OF ...`, nu cu BEFORE sau AFTER.",
+   "`:NEW` există doar în secțiunile EACH ROW.",
+   "`WHEN` se pune înainte de `COMPOUND TRIGGER`."
+  ],
+  "approach": "Aduni liniile cât timp tabelul este mutating și verifici la sfârșit.",
+  "steps": [
+   {
+    "text": "Declari tipul RECORD, tabloul și variabilele în partea comună.",
+    "why": "Sunt văzute de toate secțiunile și trăiesc cât comanda."
+   },
+   {
+    "text": "AFTER EACH ROW adaugă o linie în tablou.",
+    "why": "Nu atinge tabelul."
+   },
+   {
+    "text": "AFTER STATEMENT face interogările.",
+    "why": "La nivel de instrucțiune tabelul nu mai este mutating."
+   },
+   {
+    "text": "Avantajul: un singur obiect, iar starea se golește singură la fiecare comandă.",
+    "why": "Cu pachet, variabilele țin cât sesiunea. Dacă o comandă eșuează între cei doi triggeri, în pachet rămân date vechi. Vezi [varianta clasică](#/sabd/exercitii/sabd-curs-triggeripachet)."
+   }
+  ],
+  "code": {
+   "file": "l9-compus.sql",
+   "region": "solutie"
+  },
+  "result": "3500 reușește. 5000: ORA-20330, salariul nu este intre 2100 si 3600.",
+  "check": "După eroare salariul lui Stiles este tot 3500, din comanda dinainte.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-maxangajati",
+  "group": "l9",
+  "chapter": "14",
+  "title": "5.3 Cel mult 50 de angajați pe departament",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Implementează restricția că într-un departament pot lucra cel mult 50 de angajați. Creează întâi un trigger de linie care numără angajații cu `SELECT COUNT(*)` și testează cu: o inserare `INSERT ... VALUES` pe o linie, un `INSERT ... SELECT ... FROM dual CONNECT BY LEVEL <= 3` în departamentul 50 și un `UPDATE emp_pnu SET department_id = 50 WHERE department_id = 60`.\n\n**Întrebare.** În ce cazuri apare ORA-04091?\n\nȘterge triggerul și rezolvă cu un trigger compus. Departamentul 50 are 45 de angajați: verifică faptul că adăugarea a 5 angajați reușește, iar a 6 eșuează; verifică și mutarea angajaților din departamentul 60 (5 angajați), apoi din 60 și 90 (8 angajați).",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Un tablou cu indicele egal cu codul departamentului scapă de dubluri.",
+   "Codul departamentului poate fi NULL, iar un indice nu.",
+   "La sfârșitul comenzii numărul include deja liniile noi: compari cu > 50."
+  ],
+  "approach": "Întâi varianta greșită, apoi compusul care verifică fiecare departament atins.",
+  "steps": [
+   {
+    "text": "Triggerul de linie merge la INSERT ... VALUES cu o linie.",
+    "why": "Este excepția: înainte de singura linie inserată tabelul este stabil."
+   },
+   {
+    "text": "La INSERT ... SELECT și la UPDATE apare ORA-04091.",
+    "why": "Pot fi mai multe linii, deci tabelul este mutating."
+   },
+   {
+    "text": "În compus, AFTER EACH ROW marchează departamentul în `g_dep`.",
+    "why": "Pentru 6 linii în același departament se face o singură numărare."
+   },
+   {
+    "text": "AFTER STATEMENT parcurge cu FIRST și NEXT și numără.",
+    "why": "Indicii nu sunt consecutivi, deci un FOR 1..COUNT nu ar merge."
+   }
+  ],
+  "code": {
+   "file": "l9-maxangajati.sql",
+   "region": "solutie"
+  },
+  "result": "+5: 5 linii create. +6: ORA-20850, ar avea 51. Din 60: 5 linii actualizate. Din 60 și 90: ORA-20850, ar avea 53.",
+  "check": "45 + 5 = 50 (permis), 45 + 6 = 51, 45 + 8 = 53.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-cascada",
+  "group": "l9",
+  "chapter": "14",
+  "title": "5.4 Cascadă prin trigger și cheie externă amânată",
+  "source": {
+   "source": "L9",
+   "page": 3
+  },
+  "statement": "Creează un departament de test (cod 310) cu doi angajați noi. Implementează un trigger `BEFORE DELETE OR UPDATE OF department_id ON dep_pnu FOR EACH ROW` care, la ștergerea unui departament, șterge angajații lui, iar la schimbarea codului, modifică codul pentru angajații lui. Testează ștergerea departamentului 310, apoi (după recrearea lui) schimbarea codului în 311.\n\n**Întrebare.** Ce eroare apare la schimbarea codului, cu cheia externă `fk_emp_dep_pnu` activă?\n\n(*) Transformă cheia externă în `DEFERRABLE INITIALLY DEFERRED` și repetă: de ce reușește acum? Restabilește cheia originală și curăță datele de test.",
+  "concepts": [
+   "14",
+   "03"
+  ],
+  "hints": [
+   "Încearcă schimbarea codului și fără trigger.",
+   "Când verifică Oracle o cheie externă obișnuită: după fiecare linie sau la sfârșitul comenzii?",
+   "ALTER TABLE face COMMIT implicit."
+  ],
+  "approach": "Rulezi schimbarea codului în trei situații: fără trigger, cu trigger, cu cheia amânată.",
+  "steps": [
+   {
+    "text": "Fără trigger: ORA-02292.",
+    "why": "Codul 310 este folosit de doi angajați."
+   },
+   {
+    "text": "Ștergerea cu trigger: angajații dispar înaintea departamentului.",
+    "why": "La verificare nu mai există copii."
+   },
+   {
+    "text": "Schimbarea codului cu trigger **reușește** în versiunea în care am rulat (Oracle Free), chiar cu cheia obișnuită.",
+    "why": "O cheie ne-amânată se verifică la sfârșitul comenzii, cu tot cu efectele triggerilor. Atunci și părintele, și copiii au 311. Enunțul presupune o eroare; dacă o primești, este ORA-02291 (copilul are un cod fără părinte)."
+   },
+   {
+    "text": "(*) Cu DEFERRABLE INITIALLY DEFERRED verificarea se face la COMMIT.",
+    "why": "Între timp datele pot fi inconsistente. De aceea merge și fără trigger, cu două comenzi separate: întâi părintele, apoi copiii."
+   },
+   {
+    "text": "Cureți datele și recreezi cheia inițială.",
+    "why": "O constrângere nu poate deveni amânabilă cu ALTER; se șterge și se creează din nou."
+   }
+  ],
+  "code": {
+   "file": "l9-cascada.sql",
+   "region": "solutie"
+  },
+  "result": "Fără trigger ORA-02292. Cu trigger, angajații 901 și 902 ajung în 311. Cu cheia amânată, schimbarea reușește și fără trigger.",
+  "check": "La final: 107 angajați, 27 de departamente, cheia NOT DEFERRABLE.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-gestionare",
+  "group": "l9",
+  "chapter": "14",
+  "title": "5.5 Gestionarea triggerilor",
+  "source": {
+   "source": "L9",
+   "page": 4
+  },
+  "statement": "Creează un trigger de demonstrație și gestionează-l: afișează-l din `user_triggers` (tip, eveniment, stare), dezactivează-l cu `ALTER TRIGGER ... DISABLE`, dezactivează și reactivează toți triggerii tabelului cu `ALTER TABLE emp_pnu DISABLE/ENABLE ALL TRIGGERS`, afișează definiția cu `DBMS_METADATA.GET_DDL` și coloanele din `user_trigger_cols`; șterge-l.\n\n**Întrebare.** În ce situații este justificată dezactivarea temporară a triggerilor?",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "În dicționar numele sunt cu majuscule.",
+   "Definiția este CLOB: mărește `LONG`."
+  ],
+  "approach": "Un trigger care afișează un mesaj, ca să vezi când este activ.",
+  "steps": [
+   {
+    "text": "Interoghezi `user_triggers`.",
+    "why": "Vezi BEFORE EACH ROW, UPDATE, ENABLED."
+   },
+   {
+    "text": "DISABLE, apoi un UPDATE.",
+    "why": "Nu apare mesajul: triggerul există, dar nu se execută."
+   },
+   {
+    "text": "ENABLE ALL TRIGGERS, apoi același UPDATE.",
+    "why": "Mesajul apare din nou."
+   },
+   {
+    "text": "`GET_DDL` reconstruiește comanda CREATE.",
+    "why": "Utilă când nu mai ai scriptul."
+   },
+   {
+    "text": "Dezactivarea se justifică la încărcări mari de date deja validate, la migrări sau corecții administrative și la depanare.",
+    "why": "Cât timp este oprit, regula nu se aplică: verifici datele după reactivare, iar alte sesiuni nu ar trebui să lucreze în tabel."
+   }
+  ],
+  "code": {
+   "file": "l9-gestionare.sql",
+   "region": "solutie"
+  },
+  "result": "BEFORE EACH ROW, UPDATE, ENABLED, apoi DISABLED. Mesajul „trigger: 100” apare doar când este activ.",
+  "check": "După DROP nu mai există triggeri.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-arhiva",
+  "group": "l9",
+  "chapter": "14",
+  "title": "Temă 1. Arhivarea angajaților șterși",
+  "source": {
+   "source": "L9",
+   "page": 4
+  },
+  "statement": "Creează un trigger care, la ștergerea unui angajat din `emp_pnu`, înregistrează linia ștearsă într-un tabel de arhivă `emp_arhiva_pnu` (cu data și utilizatorul), într-o tranzacție autonomă dacă este nevoie ca arhiva să rămână după un `ROLLBACK`. Discută avantajele și riscurile.",
+  "concepts": [
+   "14",
+   "12"
+  ],
+  "hints": [
+   "La DELETE folosești `:OLD`.",
+   "`CREATE TABLE ... AS SELECT ... WHERE 1 = 0` copiază doar structura."
+  ],
+  "approach": "AFTER DELETE la nivel de linie, cu INSERT în arhivă și COMMIT autonom.",
+  "steps": [
+   {
+    "text": "Creezi tabelul gol, cu două coloane în plus.",
+    "why": "Data și utilizatorul spun când și cine."
+   },
+   {
+    "text": "Inserezi coloană cu coloană din `:OLD`.",
+    "why": "`:OLD` nu se poate folosi ca o înregistrare întreagă."
+   },
+   {
+    "text": "Pragma și COMMIT fac arhiva independentă.",
+    "why": "Fără COMMIT, un trigger autonom dă eroare la ieșire."
+   },
+   {
+    "text": "Avantaj: rămâne o urmă și a încercărilor anulate.",
+    "why": "Util pentru audit."
+   },
+   {
+    "text": "Risc: arhiva spune că angajatul a fost șters, deși el există.",
+    "why": "Aici 107 apare în arhivă după ROLLBACK, iar 100 apare deși cheia externă a respins ștergerea. Dacă vrei doar ștergeri reale, renunță la pragma."
+   }
+  ],
+  "code": {
+   "file": "l9-arhiva.sql",
+   "region": "solutie"
+  },
+  "result": "După ROLLBACK: 107 Lorentz este în arhivă și este încă angajat.",
+  "check": "Compară arhiva cu `emp_pnu`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-subordonati",
+  "group": "l9",
+  "chapter": "14",
+  "title": "Temă 2. Cel mult 10 subordonați direcți",
+  "source": {
+   "source": "L9",
+   "page": 4
+  },
+  "statement": "Implementează cu trigger regula „un manager nu poate avea mai mult de 10 subordonați directi”, folosind un trigger compus. Testează cu un `UPDATE` care mută mai mulți angajați sub același manager.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Aceeași schemă ca la limita de 50 de angajați.",
+   "Ce faci cu managerii care încălcau deja regula?"
+  ],
+  "approach": "Aduni managerii care primesc subordonați și îi numeri la sfârșit.",
+  "steps": [
+   {
+    "text": "AFTER EACH ROW marchează `:NEW.manager_id`, dacă nu este NULL.",
+    "why": "Contează doar managerul nou; cel vechi pierde un om."
+   },
+   {
+    "text": "AFTER STATEMENT numără pentru fiecare manager marcat.",
+    "why": "Triggerul verifică doar comenzile noi. Angajatul 100 are deja 14 subordonați și nu este atins."
+   },
+   {
+    "text": "Muți 4 angajați la 145, apoi pe toți cei 6 ai lui 146.",
+    "why": "6 + 4 = 10 este permis; 6 + 6 = 12 nu."
+   }
+  ],
+  "code": {
+   "file": "l9-subordonati.sql",
+   "region": "solutie"
+  },
+  "result": "4 mutați: 145 are 10. 6 mutați: ORA-20860, ar avea 12.",
+  "check": "După eroare 145 are tot 6.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-reguli",
+  "group": "l9",
+  "chapter": "14",
+  "title": "Temă 3. Cinci reguli: constrângere sau trigger?",
+  "source": {
+   "source": "L9",
+   "page": 4
+  },
+  "statement": "Scrie o listă cu cinci reguli de business și stabilește pentru fiecare dacă se implementează cu o constrângere declarativă sau cu un trigger; justifică alegerea.",
+  "concepts": [
+   "14",
+   "03"
+  ],
+  "hints": [
+   "Regula privește o singură linie sau mai multe?",
+   "Este nevoie de valoarea veche?"
+  ],
+  "approach": "Alegi constrângerea ori de câte ori regula se poate declara; altfel, trigger.",
+  "steps": [
+   {
+    "text": "1. Salariul este cel mult 50000: `CHECK`.",
+    "why": "Depinde doar de linia curentă."
+   },
+   {
+    "text": "2. Numele departamentului este unic: `UNIQUE`.",
+    "why": "Constrângerea este corectă și cu mai multe sesiuni simultane; un trigger nu vede liniile neconfirmate ale altora."
+   },
+   {
+    "text": "3. La ștergerea angajatului dispare și istoricul: cheie externă cu `ON DELETE CASCADE`.",
+    "why": "Cascada la ștergere se poate declara."
+   },
+   {
+    "text": "4. Salariul nu scade: trigger de linie.",
+    "why": "Compară valoarea veche cu cea nouă, iar CHECK vede doar starea finală."
+   },
+   {
+    "text": "5. Cel mult 50 de angajați pe departament: trigger compus.",
+    "why": "Numără mai multe linii; CHECK nu acceptă subcereri."
+   }
+  ],
+  "code": {
+   "file": "l9-reguli.sql",
+   "region": "solutie"
+  },
+  "result": "Trei constrângeri și doi triggeri. Încălcările dau ORA-02290, ORA-00001 și ORA-20222.",
+  "check": "Pentru fiecare regulă, încearcă o comandă care o încalcă.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l9-sistem",
+  "group": "l9",
+  "chapter": "14",
+  "title": "Temă 4. Triggeri sistem: privire înainte",
+  "source": {
+   "source": "L9",
+   "page": 4
+  },
+  "statement": "Pregătire pentru întâlnirea următoare: citește despre triggerii sistem (`AFTER LOGON`, `AFTER SERVERERROR`, `BEFORE | AFTER DDL`), atributele de eveniment (`ORA_SYSEVENT`, `ORA_DICT_OBJ_NAME`) și despre auditul unificat din Oracle 19c.",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Triggerul se asociază cu `ON SCHEMA`, nu cu un tabel."
+  ],
+  "approach": "Un exemplu mic: jurnalul comenzilor LDD din schema proprie.",
+  "steps": [
+   {
+    "text": "Creezi un trigger `AFTER DDL ON SCHEMA`.",
+    "why": "Pornește la CREATE, ALTER, DROP, pe orice obiect al schemei."
+   },
+   {
+    "text": "Inserezi `ORA_SYSEVENT`, `ORA_DICT_OBJ_TYPE` și `ORA_DICT_OBJ_NAME`.",
+    "why": "Atributele spun ce comandă și asupra cărui obiect. Aici nu există `:OLD` și `:NEW`."
+   },
+   {
+    "text": "`AFTER LOGON` pornește la conectare, `AFTER SERVERERROR` la o eroare a serverului.",
+    "why": "Se scriu la fel, cu alt eveniment."
+   },
+   {
+    "text": "Auditul unificat înregistrează acțiunile prin politici, fără triggeri.",
+    "why": "Este administrat de baza de date; materialele nu îl detaliază, doar îl anunță."
+   }
+  ],
+  "code": {
+   "file": "l9-sistem.sql",
+   "region": "solutie"
+  },
+  "result": "Trei linii pentru tabelul de probă: CREATE, ALTER, DROP.",
+  "check": "La final șterge întâi triggerul, apoi tabelul jurnal: invers, triggerul ar rămâne activ, dar fără tabelul în care scrie.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-triggeripachet",
+  "group": "curs",
+  "chapter": "14",
+  "title": "Varianta clasică: pachet cu doi triggeri",
+  "source": {
+   "source": "C9",
+   "page": 12
+  },
+  "statement": "Cursul descrie soluția clasică pentru tabelul mutating: un trigger de linie care salvează `:NEW` în variabile de pachet și un trigger de instrucțiune care le interoghează și resetează contorul [C9:12].\n\nScrie această variantă pentru regula „cel mult 50 de angajați pe departament”. Testează cu mutarea departamentului 60 în 50 (45 + 5) și a departamentelor 60 și 90 (45 + 8). Ce se întâmplă cu variabilele din pachet dacă o constrângere oprește comanda între cei doi triggeri?",
+  "concepts": [
+   "14",
+   "15"
+  ],
+  "hints": [
+   "Pachetul are doar specificație: un tablou și un contor.",
+   "Resetează contorul înainte de a ridica eroarea."
+  ],
+  "approach": "Starea trece de la triggerul de linie la cel de instrucțiune prin pachet.",
+  "steps": [
+   {
+    "text": "Pachetul declară tabloul și contorul.",
+    "why": "Doi triggeri diferiți nu au alte variabile comune."
+   },
+   {
+    "text": "AFTER ROW memorează departamentul.",
+    "why": "Nu citește tabelul mutating."
+   },
+   {
+    "text": "AFTER STATEMENT copiază contorul, îl pune pe 0, apoi verifică.",
+    "why": "Resetat după verificare, contorul ar rămâne murdar la eroare: variabilele de pachet nu se anulează cu ROLLBACK."
+   },
+   {
+    "text": "Dacă o cheie externă oprește comanda, triggerul de instrucțiune nu mai rulează.",
+    "why": "Contorul rămâne 1. Un trigger BEFORE de instrucțiune care îl resetează rezolvă problema; triggerul compus nu o are deloc."
+   }
+  ],
+  "code": {
+   "file": "curs-triggeripachet.sql",
+   "region": "solutie"
+  },
+  "result": "60 în 50 reușește. 60 și 90: ORA-20850. După o încălcare a cheii externe contorul rămâne 1.",
+  "check": "Afișează contorul după fiecare comandă.",
+  "status": "verificat"
+ }
+]

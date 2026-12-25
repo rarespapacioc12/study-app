@@ -1,0 +1,1143 @@
+[
+ {
+  "id": "sabd-l1-orase",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.1 Angajați pe orașe",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Pentru fiecare oraș în care lucrează angajați, afișează țara și numărul de angajați, în ordine descrescătoare după număr. Modifică cererea astfel încât să apară și orașele fără angajați (cu 0).",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Drumul este employees, departments, locations, countries.",
+   "Pentru a doua variantă, din ce tabel trebuie să pornești?",
+   "Ce numără COUNT(*) pe o linie completată cu NULL?"
+  ],
+  "approach": "Join pe lanțul de tabele, grupare pe oraș; apoi join extern pornind din `locations`.",
+  "steps": [
+   {
+    "text": "INNER JOIN pe cele patru tabele, GROUP BY oraș și țară.",
+    "why": "Orice coloană din SELECT care nu este agregat trebuie să apară în GROUP BY."
+   },
+   {
+    "text": "Pentru varianta cu 0, `locations` stă în stânga, iar toate join-urile sunt LEFT.",
+    "why": "Un singur INNER JOIN pe drum ar elimina la loc orașele fără departamente sau angajați."
+   },
+   {
+    "text": "`COUNT(e.employee_id)`, nu `COUNT(*)`.",
+    "why": "COUNT(*) numără și linia completată cu NULL și ar da 1 în loc de 0."
+   },
+   {
+    "text": "Grupezi și după `location_id`.",
+    "why": "Două locații din același oraș ar rămâne separate; aici fiecare oraș apare o dată."
+   }
+  ],
+  "code": {
+   "file": "l1-orase.sql",
+   "region": "solutie"
+  },
+  "result": "7 orașe: South San Francisco 45, Oxford 34, Seattle 18, Southlake 5, Toronto 2, London 1, Munich 1. Cu cele fără angajați: 23 de linii, 16 cu 0.",
+  "check": "Suma este 106, nu 107: Grant (178) nu are departament, deci nici oraș.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-top5",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.2 Primii 5 cel mai bine plătiți",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Care sunt primii 5 cei mai bine plătiți angajați? Rezolvă cu `FETCH FIRST 5 ROWS ONLY`, apoi cu `ROWNUM` (într-o subcerere). Ce se schimbă dacă folosești `WITH TIES`? De ce nu merge `WHERE ROWNUM <= 5` direct împreună cu `ORDER BY`?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "În ce ordine se execută WHERE și ORDER BY?",
+   "WITH TIES compară după expresiile din ORDER BY."
+  ],
+  "approach": "Sortezi întâi, tai după.",
+  "steps": [
+   {
+    "text": "`ORDER BY salary DESC FETCH FIRST 5 ROWS ONLY`.",
+    "why": "FETCH se aplică după sortare."
+   },
+   {
+    "text": "Cu ROWNUM: sortarea în subcerere, `WHERE ROWNUM <= 5` în afară.",
+    "why": "ROWNUM numerotează liniile pe măsură ce ies; în afară ies deja sortate."
+   },
+   {
+    "text": "Direct: `WHERE ROWNUM <= 5 ORDER BY salary DESC` ia 5 linii oarecare și le sortează doar pe acelea.",
+    "why": "WHERE se execută înainte de ORDER BY."
+   },
+   {
+    "text": "WITH TIES adaugă liniile egale cu ultima după cheia de sortare.",
+    "why": "Aici locul 5 (13500) nu are egali, deci rezultatul este același. La primii 2 apar 3 linii: Kochhar și De Haan au câte 17000."
+   },
+   {
+    "text": "Cu WITH TIES nu adăuga `employee_id` în ORDER BY.",
+    "why": "Atunci cheia este unică și nu mai există egali."
+   }
+  ],
+  "code": {
+   "file": "l1-top5.sql",
+   "region": "solutie"
+  },
+  "result": "King 24000, Kochhar 17000, De Haan 17000, Russell 14000, Partners 13500, în toate cele trei variante.",
+  "check": "Testează WITH TIES cu 2 în loc de 5: trebuie să apară 3 linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-treijoburi",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.3 Cel puțin trei job-uri",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Câți angajați au avut cel puțin trei job-uri, luând în considerare și job-ul curent? (`job_history` conține doar job-urile anterioare.)",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Job-ul curent este în `employees`. Cum pui cele două surse una sub alta?",
+   "Un angajat s-a întors la un job vechi: îl numeri o dată sau de două ori?"
+  ],
+  "approach": "Aduni job-urile din ambele tabele, grupezi pe angajat, apoi numeri grupurile.",
+  "steps": [
+   {
+    "text": "UNION între (angajat, job) din `employees` și din `job_history`.",
+    "why": "UNION elimină dublurile, deci numără job-uri diferite."
+   },
+   {
+    "text": "`GROUP BY employee_id HAVING COUNT(*) >= 3`.",
+    "why": "Filtrăm grupuri, deci HAVING."
+   },
+   {
+    "text": "În afară, `COUNT(*)`.",
+    "why": "Întrebarea este „câți”, nu „care”."
+   },
+   {
+    "text": "Cu UNION ALL numeri perioade.",
+    "why": "176 a fost SA_REP, apoi SA_MAN, apoi iar SA_REP: trei perioade, două job-uri. La fel 200 cu AD_ASST."
+   }
+  ],
+  "code": {
+   "file": "l1-treijoburi.sql",
+   "region": "solutie"
+  },
+  "result": "Job-uri diferite: **1** angajat (101: AC_ACCOUNT, AC_MGR, AD_VP). Pe perioade: 3 angajați (101, 176, 200). Enunțul spune „trei job-uri”, deci răspunsul firesc este 1; la examen scrie ce interpretare ai ales.",
+  "check": "Afișează cu LISTAGG job-urile celor trei și numără-le cu mâna.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-depmare",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.4 Departamentul cu cei mai mulți angajați",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Cum se numește și în ce țară se află departamentul cu cei mai mulți angajați?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Maximul unui COUNT se obține cu MAX(COUNT(*)) într-o subcerere.",
+   "Angajatul fără departament formează și el un grup."
+  ],
+  "approach": "Numeri pe departament și păstrezi grupul al cărui număr este maximul.",
+  "steps": [
+   {
+    "text": "Join până la `countries`, GROUP BY departament.",
+    "why": "Țara vine prin `locations`."
+   },
+   {
+    "text": "`HAVING COUNT(*) = (SELECT MAX(COUNT(*)) FROM employees ... GROUP BY department_id)`.",
+    "why": "Funcțiile de grup se pot imbrica pe două niveluri în Oracle, numai cu GROUP BY."
+   },
+   {
+    "text": "În subcerere excluzi `department_id` NULL.",
+    "why": "Altfel, dacă cei fără departament ar fi cei mai mulți, nu ar ieși nimic."
+   },
+   {
+    "text": "Alternativă: `ORDER BY COUNT(*) DESC FETCH FIRST 1 ROW WITH TIES`.",
+    "why": "WITH TIES păstrează și un eventual al doilea departament la egalitate, ca HAVING."
+   }
+  ],
+  "code": {
+   "file": "l1-depmare.sql",
+   "region": "solutie"
+  },
+  "result": "Shipping, United States of America, 45 de angajați.",
+  "check": "`SELECT COUNT(*) FROM employees WHERE department_id = 50` dă 45.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-sefi",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.5 Șefi și comisionul mediu",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Câți angajați sunt șefi? Calculează apoi comisionul mediu al firmei, luând în considerare toate liniile din tabel. Compară `AVG(commission_pct)` cu `AVG(NVL(commission_pct,0))`: care dintre ele răspunde cerinței și de ce diferă?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Un șef apare ca `manager_id` la altcineva.",
+   "Ce fac funcțiile de grup cu NULL?"
+  ],
+  "approach": "Numeri valorile distincte din `manager_id`; la medie decizi ce faci cu NULL.",
+  "steps": [
+   {
+    "text": "`COUNT(DISTINCT manager_id)`.",
+    "why": "Un șef cu mai mulți subordonați se numără o dată; NULL-ul lui King este ignorat."
+   },
+   {
+    "text": "`AVG(commission_pct)` împarte la 35.",
+    "why": "Funcțiile de grup ignoră NULL, deci ies doar cei cu comision."
+   },
+   {
+    "text": "`AVG(NVL(commission_pct, 0))` împarte la 107.",
+    "why": "NVL transformă NULL în 0, deci toate liniile contează. Aceasta răspunde cerinței."
+   }
+  ],
+  "code": {
+   "file": "l1-sefi.sql",
+   "region": "solutie"
+  },
+  "result": "18 șefi. 0.2229 (numai cei cu comision) față de **0.0729** (toată firma).",
+  "check": "Suma comisioanelor este 7.8: 7.8 / 35 = 0.2229 și 7.8 / 107 = 0.0729.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-pivot",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.6 Salarii pe job și departament: CASE și PIVOT",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Afișează, pentru fiecare job, salariul total pe departamentele 30, 60 și 90 și salariul total pe job, cu coloanele `Job`, `Dep30`, `Dep60`, `Dep90`, `Total`. Rezolvă în două moduri: cu `SUM(CASE ...)` și cu `PIVOT`.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "SUM peste un CASE fără ELSE adună numai liniile care îndeplinesc condiția.",
+   "PIVOT grupează după toate coloanele rămase. Cum strecori totalul printre ele?"
+  ],
+  "approach": "Transformi valorile lui `department_id` în coloane.",
+  "steps": [
+   {
+    "text": "a) Câte un `SUM(CASE WHEN department_id = 30 THEN salary END)` pe coloană și `GROUP BY job_id`.",
+    "why": "Unde condiția e falsă, CASE dă NULL, iar SUM îl ignoră."
+   },
+   {
+    "text": "Totalul este `SUM(salary)`, pe toate departamentele.",
+    "why": "Enunțul cere „salariul total pe job”, nu suma celor trei coloane."
+   },
+   {
+    "text": "b) În subcerere păstrezi doar `job_id`, `department_id`, `salary` și totalul calculat cu `SUM(salary) OVER (PARTITION BY job_id)`.",
+    "why": "PIVOT grupează implicit după coloanele nefolosite: `job_id` și `total`. Totalul este același pentru tot jobul, deci nu sparge grupul."
+   },
+   {
+    "text": "`PIVOT (SUM(salary) FOR department_id IN (30 AS dep30, ...))`.",
+    "why": "Lista de valori trebuie scrisă explicit; aliasul dă numele coloanei."
+   },
+   {
+    "text": "Ghilimele duble la alias: `\"Job\"`.",
+    "why": "Altfel antetul apare cu majuscule."
+   }
+  ],
+  "code": {
+   "file": "l1-pivot.sql",
+   "region": "solutie"
+  },
+  "result": "19 linii, identice în ambele variante. De exemplu PU_CLERK: Dep30 13900, Total 13900; AD_VP: Dep90 34000, Total 34000; SA_REP: numai Total 250500.",
+  "check": "Compară cele două rezultate linie cu linie. Dacă la PIVOT apar mai multe linii pentru un job, ai lăsat o coloană în plus în subcerere.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-rollup",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.7 Subtotaluri cu ROLLUP și GROUPING",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Afișează numele departamentelor, titlurile job-urilor și salariul mediu pentru: fiecare departament și, în cadrul lui, fiecare job; fiecare departament; întregul tabel. Folosește `ROLLUP` și funcția `GROUPING`. Cu ce diferă `CUBE` de `ROLLUP`?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Cele trei niveluri cerute sunt chiar cele ale lui ROLLUP(a, b).",
+   "Un NULL în rezultat poate fi subtotal sau valoare lipsă din date. Cine le deosebește?"
+  ],
+  "approach": "`GROUP BY ROLLUP(departament, job)`, iar GROUPING pune etichetele.",
+  "steps": [
+   {
+    "text": "LEFT JOIN cu `departments`.",
+    "why": "Angajatul 178 nu are departament. Cu INNER JOIN ar lipsi din media generală."
+   },
+   {
+    "text": "`GROUP BY ROLLUP(d.department_name, j.job_title)`.",
+    "why": "Dă grupurile (dep, job), (dep) și (). Ordinea contează."
+   },
+   {
+    "text": "`GROUPING(coloana) = 1` înseamnă că linia este subtotal peste acea coloană.",
+    "why": "Pentru grupul fără departament GROUPING este 0, deși numele este NULL. Fără GROUPING l-ai confunda cu totalul."
+   },
+   {
+    "text": "Sortezi întâi după GROUPING.",
+    "why": "Subtotalul ajunge sub detaliile lui, iar totalul la sfârșit."
+   },
+   {
+    "text": "CUBE(dep, job) adaugă și grupurile (job).",
+    "why": "CUBE dă toate cele 4 combinații, ROLLUP numai 3, ierarhice."
+   }
+  ],
+  "code": {
+   "file": "l1-rollup.sql",
+   "region": "solutie"
+  },
+  "result": "33 de linii: 20 de detaliu, 12 subtotaluri (11 departamente și grupul fără departament) și totalul general 6461.68. CUBE ar avea 52: în plus 19, câte una pe job.",
+  "check": "Totalul general trebuie să fie egal cu `SELECT ROUND(AVG(salary), 2) FROM employees`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-medie3000",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.8 Departamente cu medie peste 3000",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Determină departamentele cu salariul mediu mai mare decât 3000. Observă grupul fără cod de departament: la ce angajat se referă?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Condiția este pe un agregat.",
+   "GROUP BY strânge toate valorile NULL într-un singur grup."
+  ],
+  "approach": "GROUP BY și HAVING, apoi cauți liniile cu `department_id IS NULL`.",
+  "steps": [
+   {
+    "text": "`GROUP BY department_id HAVING AVG(salary) > 3000`.",
+    "why": "WHERE nu poate conține funcții de grup; se execută înainte de grupare."
+   },
+   {
+    "text": "Al doisprezecelea grup are codul gol.",
+    "why": "GROUP BY tratează NULL ca pe o valoare comună, deși `NULL = NULL` nu este adevărat."
+   },
+   {
+    "text": "`WHERE department_id IS NULL`.",
+    "why": "`= NULL` nu ar găsi nimic."
+   }
+  ],
+  "code": {
+   "file": "l1-medie3000.sql",
+   "region": "solutie"
+  },
+  "result": "Toate cele 12 grupuri trec: cel mai mic este departamentul 50, cu 3475.56. Grupul fără cod este angajatul 178, Kimberely Grant, SA_REP, 7000.",
+  "check": "Suma numărului de angajați pe grupuri este 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-primii2",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.9 (*) Primii 2 pe departament: RANK și ROW_NUMBER",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Pentru fiecare departament, listează primii 2 angajați ca salariu, cu o funcție analitică (`RANK()` sau `ROW_NUMBER() OVER (PARTITION BY ...)`). Care e diferența între `RANK` și `ROW_NUMBER` în cazul egalităților?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "PARTITION BY repornește numerotarea la fiecare departament.",
+   "O funcție analitică nu poate sta în WHERE."
+  ],
+  "approach": "Calculezi rangul în subcerere și filtrezi în afară.",
+  "steps": [
+   {
+    "text": "`RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)`.",
+    "why": "Spre deosebire de GROUP BY, liniile rămân toate."
+   },
+   {
+    "text": "Pui cererea într-o subcerere și filtrezi `rk <= 2`.",
+    "why": "Funcțiile analitice se calculează după WHERE și HAVING, deci rangul nu există încă acolo (ORA-30483)."
+   },
+   {
+    "text": "RANK dă egalilor același rang și sare după ei: 1, 2, 2, 4.",
+    "why": "În departamentul 90, King, De Haan și Kochhar: trei linii."
+   },
+   {
+    "text": "ROW_NUMBER dă numere diferite: 1, 2, 3.",
+    "why": "Exact cel mult 2 linii, dar unul dintre egali este lăsat pe dinafară. Fără un al doilea criteriu (`employee_id`), alegerea este arbitrară."
+   },
+   {
+    "text": "DENSE_RANK nu sare: 1, 2, 2, 3.",
+    "why": "Este potrivit când vrei primele două **salarii**, nu primii doi oameni."
+   }
+  ],
+  "code": {
+   "file": "l1-primii2.sql",
+   "region": "solutie"
+  },
+  "result": "RANK: 21 de linii; ROW_NUMBER: 20. Singura diferență este în departamentul 90, unde De Haan și Kochhar au câte 17000.",
+  "check": "Departamentele cu un singur angajat (10, 40, 70 și grupul fără cod) au o singură linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-listagg",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.10 (*) Numele pe departament într-un șir",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Pentru departamentele 10, 20, 30, 40 și 60, afișează într-un singur șir numele angajaților, separate prin virgulă (`LISTAGG ... WITHIN GROUP`).",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "LISTAGG este o funcție de grup, ca SUM.",
+   "Ordinea numelor se dă în WITHIN GROUP."
+  ],
+  "approach": "Filtrezi departamentele, grupezi și concatenezi.",
+  "steps": [
+   {
+    "text": "`WHERE department_id IN (10, 20, 30, 40, 60)`.",
+    "why": "Filtrul este pe linii, deci WHERE."
+   },
+   {
+    "text": "`LISTAGG(last_name, ', ') WITHIN GROUP (ORDER BY last_name)`.",
+    "why": "Primul argument este valoarea, al doilea separatorul. ORDER BY de la sfârșitul cererii ordonează liniile, nu numele din șir."
+   }
+  ],
+  "code": {
+   "file": "l1-listagg.sql",
+   "region": "solutie"
+  },
+  "result": "10: Whalen. 20: Fay, Hartstein. 30: Baida, Colmenares, Himuro, Khoo, Raphaely, Tobias. 40: Mavris. 60: Austin, Ernst, Hunold, Lorentz, Pataballa.",
+  "check": "Numărul de nume din șir este egal cu `COUNT(*)` pe departament: 1, 2, 6, 1, 5.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-ierarhie",
+  "group": "l1",
+  "chapter": "02",
+  "title": "2.11 (*) Ierarhia sub Steven King",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Afișează ierarhia angajaților sub Steven King (cod 100) cu indentare în funcție de nivel (`START WITH`, `CONNECT BY PRIOR`, `LEVEL`, `LPAD`).",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "PRIOR stă lângă coloana liniei deja găsite (părintele).",
+   "Rădăcina are LEVEL 1 și nu trebuie indentată."
+  ],
+  "approach": "Pornești de la 100 și cobori: codul părintelui este șeful copilului.",
+  "steps": [
+   {
+    "text": "`START WITH employee_id = 100`.",
+    "why": "Alege rădăcina."
+   },
+   {
+    "text": "`CONNECT BY PRIOR employee_id = manager_id`.",
+    "why": "Citește: codul liniei anterioare = `manager_id` al liniei noi. Invers, cererea urcă, iar King nu are șef: ar ieși o singură linie."
+   },
+   {
+    "text": "`LPAD(' ', 3 * (LEVEL - 1)) || last_name`.",
+    "why": "La nivelul 1 lungimea este 0, LPAD dă NULL, iar `||` îl ignoră."
+   },
+   {
+    "text": "`ORDER SIBLINGS BY last_name`.",
+    "why": "Ordonează frații fără să strice arborele. Un ORDER BY obișnuit ar amesteca nivelurile."
+   }
+  ],
+  "code": {
+   "file": "l1-ierarhie.sql",
+   "region": "solutie"
+  },
+  "result": "107 linii: 1 pe nivelul 1, 14 pe nivelul 2, 82 pe nivelul 3, 10 pe nivelul 4. Începe cu King, Cambrault, Bates, Bloom...",
+  "check": "Numărul de linii este tot tabelul: toți ajung, direct sau nu, la King.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-nelivrate",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.1 Cel puțin două proiecte nelivrate la termen",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Listează codurile și numele angajaților care au lucrat la cel puțin două proiecte nelivrate la termen (`delivery_date > deadline`).\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Întâi găsește proiectele întârziate.",
+   "„Cel puțin două” este o condiție pe grup."
+  ],
+  "approach": "Join pe trei tabele, filtru pe linii, apoi filtru pe grup.",
+  "steps": [
+   {
+    "text": "Leagă `employees`, `works_on` și `projects`.",
+    "why": "`works_on` este tabelul de legătură."
+   },
+   {
+    "text": "`WHERE p.delivery_date > p.deadline`.",
+    "why": "Filtrează linii. Un proiect încă nelivrat (`delivery_date` NULL) dă UNKNOWN și nu se numără."
+   },
+   {
+    "text": "`GROUP BY` angajat, `HAVING COUNT(*) >= 2`.",
+    "why": "Perechea (proiect, angajat) este cheie primară în `works_on`, deci nu apar dubluri."
+   }
+  ],
+  "code": {
+   "file": "l1-nelivrate.sql",
+   "region": "solutie"
+  },
+  "result": "101 Kochhar (2), 125 Nayer (2), 176 Taylor (3), 200 Whalen (2). Proiecte întârziate: 1, 3 și 5.",
+  "check": "Taylor a lucrat la 1, 3 și 5, deci are 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-totiangajatii",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.2 Angajați și proiecte, inclusiv cei fără proiect",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Listează codurile angajaților și codurile proiectelor la care au lucrat. Lista trebuie să cuprindă și angajații care nu au lucrat la niciun proiect.\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Care tabel trebuie păstrat întreg?"
+  ],
+  "approach": "LEFT JOIN cu `employees` în stânga.",
+  "steps": [
+   {
+    "text": "`employees e LEFT JOIN works_on w ON ...`.",
+    "why": "Liniile din stânga fără pereche rămân, cu NULL la coloanele din dreapta."
+   },
+   {
+    "text": "Codul angajatului îl iei din `e`, nu din `w`.",
+    "why": "La cei fără proiecte, `w.employee_id` este NULL."
+   },
+   {
+    "text": "O condiție pe `w` s-ar pune în ON, nu în WHERE.",
+    "why": "În WHERE ar elimina liniile completate cu NULL și ar transforma join-ul în INNER."
+   }
+  ],
+  "code": {
+   "file": "l1-totiangajatii.sql",
+   "region": "solutie"
+  },
+  "result": "118 linii: 23 de participări ale celor 12 angajați cu proiecte și 95 de angajați fără proiect.",
+  "check": "`COUNT(DISTINCT employee_id)` din rezultat este 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-colegimanager",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.3 Colegi cu un manager de proiect: EXISTS",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Afișează angajații care lucrează în același departament cu cel puțin un manager de proiect, apoi pe cei care nu lucrează în același departament cu niciun manager de proiect. Folosește `EXISTS` / `NOT EXISTS`. De ce este mai sigur `NOT EXISTS` decât `NOT IN` aici?\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Departamentul managerului se află din `employees`.",
+   "Ce valoare are `50 NOT IN (90, NULL)`?",
+   "Ce se întâmplă cu angajatul fără departament?"
+  ],
+  "approach": "Subcerere corelată: caută un manager de proiect cu departamentul angajatului curent.",
+  "steps": [
+   {
+    "text": "În subcerere: `projects` JOIN `employees m` pe `project_manager`, cu `m.department_id = e.department_id`.",
+    "why": "Corelarea este comparația cu `e` din cererea exterioară."
+   },
+   {
+    "text": "a) `WHERE EXISTS (...)`.",
+    "why": "Contează doar dacă există o linie; de aceea `SELECT 1`."
+   },
+   {
+    "text": "b) `WHERE NOT EXISTS (...)`.",
+    "why": "Aceeași subcerere, deci cele două liste sunt complementare."
+   },
+   {
+    "text": "`NOT IN` pierde linii în două situații.",
+    "why": "Dacă un manager de proiect nu are departament, lista conține NULL și NOT IN nu mai întoarce nimic. Iar angajatul 178, cu departament NULL, dispare și cu lista curată: `NULL NOT IN (...)` este UNKNOWN. NOT EXISTS dă în ambele cazuri răspunsul corect."
+   },
+   {
+    "text": "Managerul de proiect apare și el în prima listă.",
+    "why": "Lucrează în același departament cu el însuși. Dacă vrei numai colegii, adaugă `AND m.employee_id <> e.employee_id`."
+   }
+  ],
+  "code": {
+   "file": "l1-colegimanager.sql",
+   "region": "solutie"
+  },
+  "result": "a) 87 de angajați, din departamentele 50, 60, 80 și 90. b) 20 de angajați, între care Grant (178). Cu NOT IN ies numai 19; dacă managerul 145 ar rămâne fără departament, NOT IN ar da 0 linii.",
+  "check": "87 + 20 = 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-douaproiecte",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.4 Manageri cu exact 2 proiecte",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Afișează informații despre managerii de proiect care au condus exact 2 proiecte.\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Numeri în `projects`, după `project_manager`."
+  ],
+  "approach": "Compari cu 2 numărul de proiecte ale fiecărui angajat.",
+  "steps": [
+   {
+    "text": "Subcerere scalară corelată: `(SELECT COUNT(*) FROM projects p WHERE p.project_manager = e.employee_id) = 2`.",
+    "why": "Poți afișa orice coloană din `employees`, fără GROUP BY."
+   },
+   {
+    "text": "Alternativă: `employee_id IN (SELECT project_manager FROM projects GROUP BY project_manager HAVING COUNT(*) = 2)`.",
+    "why": "Același rezultat; subcererea nu mai este corelată."
+   }
+  ],
+  "code": {
+   "file": "l1-douaproiecte.sql",
+   "region": "solutie"
+  },
+  "result": "102 De Haan (proiectele 1 și 2) și 145 Russell (5 și 6).",
+  "check": "Numără proiectele pe manager: 102 are 2, 103 are 1, 120 are 1, 145 are 2.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-numai102",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.5 Numai pe proiecte conduse de 102",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Listează angajații care au lucrat **numai** pe proiecte conduse de managerul cu codul 102.\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "„Numai” = nu există o participare la un proiect condus de altcineva.",
+   "Ce spune această condiție despre cineva care nu a lucrat deloc?"
+  ],
+  "approach": "Negi excepția, apoi ceri să existe cel puțin o participare.",
+  "steps": [
+   {
+    "text": "`NOT EXISTS` o participare la un proiect cu alt manager.",
+    "why": "`WHERE project_manager = 102` ar însemna „la cel puțin unul”, nu „numai”."
+   },
+   {
+    "text": "Adaugi `EXISTS` o participare oarecare.",
+    "why": "Pentru cine nu are proiecte, NOT EXISTS este adevărat în gol."
+   },
+   {
+    "text": "Tratezi și `project_manager IS NULL`.",
+    "why": "`NULL <> 102` este UNKNOWN, deci un proiect fără manager ar trece neobservat."
+   }
+  ],
+  "code": {
+   "file": "l1-numai102.sql",
+   "region": "solutie"
+  },
+  "result": "104 Ernst, 148 Cambrault, 150 Tucker.",
+  "check": "Mulțimile lor de proiecte sunt {1, 2}, {1, 2} și {1}, iar 102 conduce proiectele 1 și 2. Fără EXISTS ar ieși 98 de angajați.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-incluziune",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.6 Aceleași proiecte ca angajatul 200",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Fie angajatul cu codul 200. Obține numele angajaților care au lucrat:\n\na) cel puțin pe aceleași proiecte ca el (incluziune);\nb) cel mult pe aceleași proiecte ca el (cu cel puțin un proiect);\nc) exact pe aceleași proiecte ca el (egalitate de mulțimi).\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Scrie pe hârtie mulțimea de proiecte a fiecărui angajat.",
+   "A inclus în B: nu există element din A care să nu fie în B.",
+   "Egalitatea înseamnă ambele incluziuni."
+  ],
+  "approach": "Notăm P(x) proiectele lui x. a) P(200) inclus în P(e); b) P(e) inclus în P(200); c) amândouă.",
+  "steps": [
+   {
+    "text": "a) Nu există proiect al lui 200 la care e să nu fi lucrat: dublu NOT EXISTS.",
+    "why": "Este diviziunea, cu mulțimea cerută P(200)."
+   },
+   {
+    "text": "b) Nu există proiect al lui e care să nu fie printre ale lui 200.",
+    "why": "Rolurile se inversează. `NOT IN` este sigur aici, fiindcă `project_id` face parte din cheia primară și nu poate fi NULL."
+   },
+   {
+    "text": "b) Adaugi EXISTS.",
+    "why": "Mulțimea vidă este inclusă în orice mulțime; enunțul cere cel puțin un proiect."
+   },
+   {
+    "text": "c) Condițiile de la a) și b) împreună.",
+    "why": "La c) nu mai trebuie EXISTS: a) obligă deja la proiectele lui 200."
+   },
+   {
+    "text": "Excluzi angajatul 200.",
+    "why": "El îndeplinește mereu condițiile."
+   }
+  ],
+  "code": {
+   "file": "l1-incluziune.sql",
+   "region": "solutie"
+  },
+  "result": "P(200) = {1, 3}. a) 101 Kochhar, 125 Nayer, 176 Taylor. b) 125 Nayer, 140 Patel, 150 Tucker. c) 125 Nayer.",
+  "check": "Lista de la c) este intersecția listelor a) și b).",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-diviziune",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.7 Diviziunea în două metode",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Obține codurile angajaților atașați tuturor proiectelor cu buget egal cu 10000. Implementează operatorul de diviziune în două metode: dublu `NOT EXISTS` și numărare (`GROUP BY ... HAVING COUNT(...) = (SELECT COUNT(*) ...)`).\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "„La toate” = nu există unul la care să nu fi lucrat.",
+   "La numărare, filtrezi întâi proiectele cu buget 10000."
+  ],
+  "approach": "Metoda 1 neagă excepția, metoda 2 compară două numere.",
+  "steps": [
+   {
+    "text": "Metoda 1: nu există proiect cu buget 10000 pentru care nu există participarea angajatului.",
+    "why": "Subcererea din interior este corelată cu amândouă cele exterioare: `p.project_id` și `e.employee_id`."
+   },
+   {
+    "text": "Metoda 2: numeri proiectele cu buget 10000 ale fiecărui angajat și compari cu numărul total al lor.",
+    "why": "Filtrul de buget trebuie să apară în ambele părți; altfel compari mulțimi diferite."
+   },
+   {
+    "text": "`COUNT(DISTINCT w.project_id)`.",
+    "why": "Necesar dacă aceeași pereche ar putea apărea de mai multe ori."
+   },
+   {
+    "text": "Diferența: când nu există niciun proiect cu bugetul cerut.",
+    "why": "Metoda 1 îi întoarce pe toți cei 107 („toate” dintr-o mulțime vidă este adevărat), metoda 2 pe nimeni, fiindcă nu rămân linii de grupat."
+   }
+  ],
+  "code": {
+   "file": "l1-diviziune.sql",
+   "region": "solutie"
+  },
+  "result": "101, 125, 176 și 200, la ambele metode. Proiectele cu buget 10000 sunt 1 și 3.",
+  "check": "Verifică în mulțimile de la 3.6: cele patru conțin și 1, și 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-semestru",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.8 Toate proiectele din primul semestru 2006",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Listează angajații care au lucrat la toate proiectele demarate în primele 6 luni ale anului 2006.\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Tot diviziune. Ce s-a schimbat este mulțimea cerută.",
+   "Scrie intervalul cu capătul din dreapta exclus."
+  ],
+  "approach": "Dublu NOT EXISTS, cu proiectele filtrate după `start_date`.",
+  "steps": [
+   {
+    "text": "`start_date >= DATE '2006-01-01' AND start_date < DATE '2006-07-01'`.",
+    "why": "DATE conține și ora. `BETWEEN ... AND DATE '2006-06-30'` ar pierde ziua de 30 iunie după miezul nopții."
+   },
+   {
+    "text": "Literalul `DATE 'AAAA-LL-ZZ'`.",
+    "why": "Nu depinde de NLS_DATE_FORMAT, spre deosebire de un șir oarecare."
+   },
+   {
+    "text": "Restul este schema de la 3.7.",
+    "why": "Se schimbă doar condiția pe `p`."
+   }
+  ],
+  "code": {
+   "file": "l1-semestru.sql",
+   "region": "solutie"
+  },
+  "result": "101 Kochhar. Proiectele demarate în interval: 1, 2 și 3.",
+  "check": "P(101) = {1, 2, 3} este singura mulțime care le conține pe toate.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-totiveteranii",
+  "group": "l1",
+  "chapter": "02",
+  "title": "3.9 (*) Proiecte cu toți angajații care au avut alte 2 posturi",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Listează proiectele la care au participat **toți** angajații care au deținut alte 2 posturi în firmă (adică au exact 2 linii în `job_history`).\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Diviziune cu rolurile schimbate: acum cauți proiecte, iar „toți” se referă la angajați.",
+   "Angajații ceruți: GROUP BY pe `job_history` cu HAVING COUNT(*) = 2."
+  ],
+  "approach": "Nu există angajat cu 2 linii în istoric care să nu fi lucrat la proiect.",
+  "steps": [
+   {
+    "text": "Mulțimea cerută: `GROUP BY employee_id HAVING COUNT(*) = 2`.",
+    "why": "Enunțul definește „alte 2 posturi” prin numărul de linii din istoric."
+   },
+   {
+    "text": "Excepția: un asemenea angajat care nu este printre cei de la proiectul p.",
+    "why": "`NOT IN` este sigur: `works_on.employee_id` face parte din cheia primară."
+   },
+   {
+    "text": "Cererea exterioară pe `projects`, cu NOT EXISTS excepția.",
+    "why": "Rezultatul sunt proiecte, deci `projects` este tabelul din exterior."
+   }
+  ],
+  "code": {
+   "file": "l1-totiveteranii.sql",
+   "region": "solutie"
+  },
+  "result": "Proiectele 1 (Migrare ERP) și 3 (Audit intern). Angajații ceruți: 101, 176 și 200.",
+  "check": "Metoda prin numărare dă același rezultat: 3 din cei 3 au lucrat la 1 și la 3; la 2 numai 101.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-joinvechi",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Tema 1. Sintaxa veche cu (+) și planurile",
+  "source": {
+   "source": "L1",
+   "page": 5
+  },
+  "statement": "Rescrie interogările 1, 2 și 3 din Exercițiul 3 folosind sintaxa Oracle veche pentru join-uri (condiția în `WHERE` și operatorul `(+)`) și compară planurile de execuție (`EXPLAIN PLAN` / F10 în SQL Developer).\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "(+) se pune de partea tabelului care poate să nu aibă pereche.",
+   "EXPLAIN PLAN scrie planul în `plan_table`, fără să execute cererea."
+  ],
+  "approach": "Tabelele separate prin virgulă, condițiile în WHERE, apoi compari operațiile din cele două planuri.",
+  "steps": [
+   {
+    "text": "3.1: `FROM employees e, works_on w, projects p`, cu două condiții de join în WHERE.",
+    "why": "Pentru n tabele trebuie cel puțin n - 1 condiții. Dacă uiți una, iese produsul cartezian."
+   },
+   {
+    "text": "3.2: `w.employee_id (+) = e.employee_id`.",
+    "why": "Angajatul rămâne chiar fără pereche în `works_on`; este LEFT JOIN."
+   },
+   {
+    "text": "3.3: aceleași subcereri cu EXISTS, cu join-ul scris în WHERE. Pentru NOT EXISTS merge și un anti-join: join extern plus `x.department_id IS NULL`.",
+    "why": "Liniile fără pereche sunt exact cele completate cu NULL."
+   },
+   {
+    "text": "`EXPLAIN PLAN SET STATEMENT_ID = 'ansi' FOR ...`, apoi `SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)` sau `plan_table`.",
+    "why": "Compari operațiile și ordinea lor."
+   },
+   {
+    "text": "Limite: (+) nu poate face FULL OUTER JOIN.",
+    "why": "ANSI este mai clar și mai complet: condiția de join stă separat de filtre."
+   }
+  ],
+  "code": {
+   "file": "l1-joinvechi.sql",
+   "region": "solutie"
+  },
+  "result": "Rezultate identice cu cele de la 3.1, 3.2 și 3.3. Pentru perechile comparate (3.1, 3.2 și 3.3 a) planurile au aceleași operații: sintaxa nu schimbă planul.",
+  "check": "Interogarea care face MINUS între cele două planuri nu găsește nicio diferență.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-minus",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Tema 2. Egalitate de mulțimi cu MINUS și INTERSECT",
+  "source": {
+   "source": "L1",
+   "page": 5
+  },
+  "statement": "Rezolvă cerința 3.6.c (aceleași proiecte ca angajatul 200) și cu operatorii pe mulțimi `MINUS` / `INTERSECT`. Care variantă este mai ușor de citit?\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "A = B exact când A MINUS B și B MINUS A sunt vide.",
+   "Lista de la c) este intersecția listelor a) și b)."
+  ],
+  "approach": "Fie verifici că ambele diferențe sunt vide, fie intersectezi cele două liste.",
+  "steps": [
+   {
+    "text": "Varianta 1: `NOT EXISTS (P(200) MINUS P(e))` și `NOT EXISTS (P(e) MINUS P(200))`.",
+    "why": "O singură diferență vidă ar însemna doar incluziune."
+   },
+   {
+    "text": "Varianta 2: cei care au toate proiectele lui 200 INTERSECT cei care nu au niciunul în plus.",
+    "why": "A doua listă se obține tot cu MINUS: toți cei cu proiecte, fără cei care au unul străin."
+   },
+   {
+    "text": "La sfârșit scoți angajatul 200.",
+    "why": "El este în ambele liste."
+   },
+   {
+    "text": "Parantezele sunt obligatorii.",
+    "why": "În Oracle 19c, operatorii pe mulțimi au aceeași prioritate și se evaluează de la stânga la dreapta."
+   }
+  ],
+  "code": {
+   "file": "l1-minus.sql",
+   "region": "solutie"
+  },
+  "result": "125 Nayer, la fel ca la 3.6.c. Varianta 1 este cea mai ușor de citit: se vede direct definiția egalității. Dublul NOT EXISTS cere două negații suprapuse.",
+  "check": "Rezultatul trebuie să coincidă cu cel de la 3.6.c.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-lantmanageri",
+  "group": "l1",
+  "chapter": "02",
+  "title": "Tema 3. Lanțul de manageri: CONNECT BY și WITH recursiv",
+  "source": {
+   "source": "L1",
+   "page": 5
+  },
+  "statement": "Afișează pentru fiecare angajat lanțul de manageri până la director, cu `SYS_CONNECT_BY_PATH`, apoi rescrie cererea cu `WITH` recursiv.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "De la angajat în sus: linia următoare este șeful celei curente.",
+   "Fără START WITH, fiecare linie este rădăcină.",
+   "La WITH recursiv, ține în fiecare linie codul șefului încă nevizitat."
+  ],
+  "approach": "Urci din fiecare angajat și păstrezi numai drumurile ajunse la cine nu are șef.",
+  "steps": [
+   {
+    "text": "`CONNECT BY employee_id = PRIOR manager_id`, fără START WITH.",
+    "why": "Pornește câte un drum din fiecare angajat."
+   },
+   {
+    "text": "`CONNECT_BY_ROOT employee_id` este angajatul de pornire, iar `SYS_CONNECT_BY_PATH(last_name, ' > ')` drumul.",
+    "why": "Drumul începe cu separatorul; îl tăiem cu SUBSTR(..., 4)."
+   },
+   {
+    "text": "`WHERE CONNECT_BY_ISLEAF = 1`.",
+    "why": "Păstrează doar capătul drumului, adică directorul. Fără el ar apărea și drumurile parțiale."
+   },
+   {
+    "text": "WITH recursiv: ancora ia fiecare angajat cu `sef = manager_id`; membrul recursiv leagă `m.employee_id = u.sef` și lipește numele.",
+    "why": "Recursia se oprește singură când `sef` este NULL: join-ul nu mai găsește nimic."
+   },
+   {
+    "text": "În ancoră, `CAST(last_name AS VARCHAR2(200))`.",
+    "why": "Tipul coloanei se fixează la ancoră. Cu VARCHAR2(25), lanțul nu ar mai încăpea."
+   },
+   {
+    "text": "La final, `WHERE sef IS NULL`.",
+    "why": "Rămâne câte un lanț complet pentru fiecare angajat."
+   }
+  ],
+  "code": {
+   "file": "l1-lantmanageri.sql",
+   "region": "solutie"
+  },
+  "result": "107 linii în fiecare variantă, de exemplu `Ernst > Hunold > De Haan > King`; pentru 100, doar `King`.",
+  "check": "Cele două rezultate sunt identice. Ultimul nume este mereu King.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-notin",
+  "group": "curs",
+  "chapter": "02",
+  "title": "NOT IN cu NULL: angajații care nu sunt șefi",
+  "extra": true,
+  "source": {
+   "source": "C1",
+   "page": 12
+  },
+  "statement": "Cursul avertizează: „Atenție la NOT IN cu valori NULL în subcerere: preferați NOT EXISTS”. Numără angajații care **nu** sunt șefi în trei feluri: cu `NOT IN (SELECT manager_id FROM employees)`, cu `NOT EXISTS` și cu `NOT IN` reparat. Explică diferența.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Cine are `manager_id` NULL?",
+   "`x NOT IN (a, NULL)` înseamnă `x <> a AND x <> NULL`."
+  ],
+  "approach": "Rulezi varianta greșită, găsești NULL-ul, apoi o repari în două feluri.",
+  "steps": [
+   {
+    "text": "`NOT IN` cu subcererea directă dă 0.",
+    "why": "King nu are șef, deci lista conține NULL. `x <> NULL` este UNKNOWN, iar AND cu UNKNOWN nu poate fi TRUE."
+   },
+   {
+    "text": "`NOT EXISTS` corelat dă 89.",
+    "why": "Verifică dacă există o linie, nu compară valori cu NULL."
+   },
+   {
+    "text": "`NOT IN` cu `WHERE manager_id IS NOT NULL` în subcerere dă tot 89.",
+    "why": "Lista nu mai conține NULL."
+   },
+   {
+    "text": "`IN` nu are problema.",
+    "why": "`x IN (a, NULL)` este TRUE dacă x = a; UNKNOWN nu strică un OR."
+   }
+  ],
+  "code": {
+   "file": "curs-notin.sql",
+   "region": "solutie"
+  },
+  "result": "0, 89, 89.",
+  "check": "107 angajați - 18 șefi (exercițiul 2.5) = 89.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-gsets",
+  "group": "curs",
+  "chapter": "02",
+  "title": "GROUPING SETS: exact grupările dorite",
+  "extra": true,
+  "source": {
+   "source": "C1",
+   "page": 11
+  },
+  "statement": "Cursul enumeră `GROUPING SETS` fără exemplu. Pentru departamentele 20, 90 și 110, afișează într-o singură cerere salariul total pe departament, salariul total pe job și totalul general, **fără** detaliul (departament, job). Etichetează subtotalurile.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Fiecare paranteză din GROUPING SETS este un GROUP BY separat.",
+   "Grupul fără coloane se scrie ()."
+  ],
+  "approach": "Enumeri cele trei grupări în GROUPING SETS și pui etichete cu GROUPING.",
+  "steps": [
+   {
+    "text": "`GROUP BY GROUPING SETS ((department_id), (job_id), ())`.",
+    "why": "Nici ROLLUP, nici CUBE nu dau exact aceste trei niveluri fără detaliu."
+   },
+   {
+    "text": "`GROUPING(col) = 1` devine „toate”.",
+    "why": "Coloana absentă din grupare apare ca NULL."
+   },
+   {
+    "text": "`GROUPING_ID(department_id, job_id)` citește biții GROUPING ca număr: 1, 2, 3.",
+    "why": "Util la sortare și filtrare."
+   },
+   {
+    "text": "Echivalent: trei SELECT-uri cu GROUP BY legate cu UNION ALL.",
+    "why": "GROUPING SETS este mai scurt."
+   }
+  ],
+  "code": {
+   "file": "curs-gsets.sql",
+   "region": "solutie"
+  },
+  "result": "10 linii: 3 departamente (20300, 19000, 58000), 6 job-uri și totalul 97300.",
+  "check": "Suma departamentelor, suma job-urilor și totalul sunt toate 97300.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-analitice",
+  "group": "curs",
+  "chapter": "02",
+  "title": "LAG, LEAD și sumă cumulată",
+  "extra": true,
+  "source": {
+   "source": "C1",
+   "page": 12
+  },
+  "statement": "Cursul enumeră `LAG/LEAD` și `SUM() OVER (PARTITION BY … ORDER BY …)`. Pentru departamentul 60, în ordinea angajării, afișează la fiecare angajat salariul celui angajat înainte, al celui angajat după, suma cumulată și totalul departamentului.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "LAG privește în urmă, LEAD înainte.",
+   "Ce schimbă ORDER BY în OVER la SUM?"
+  ],
+  "approach": "Aceeași ordine în toate ferestrele; totalul are fereastra goală.",
+  "steps": [
+   {
+    "text": "`LAG(salary) OVER (ORDER BY hire_date, employee_id)`; LEAD la fel.",
+    "why": "Prima linie nu are precedent, ultima nu are următor: NULL."
+   },
+   {
+    "text": "`SUM(salary) OVER (ORDER BY ...)` este suma de la început până la linia curentă.",
+    "why": "Cu ORDER BY, fereastra implicită se termină la linia curentă și la egalii ei."
+   },
+   {
+    "text": "`SUM(salary) OVER ()` este totalul, repetat pe fiecare linie.",
+    "why": "Fără ORDER BY, fereastra este toată partiția."
+   },
+   {
+    "text": "`employee_id` ca al doilea criteriu.",
+    "why": "Dă o ordine unică; la egalitate, suma cumulată ar aduna egalii deodată."
+   }
+  ],
+  "code": {
+   "file": "curs-analitice.sql",
+   "region": "solutie"
+  },
+  "result": "Cumulat: 9000, 15000, 19800, 24600, 28800. Total: 28800 pe toate liniile.",
+  "check": "Ultima valoare cumulată este egală cu totalul.",
+  "status": "verificat"
+ }
+]

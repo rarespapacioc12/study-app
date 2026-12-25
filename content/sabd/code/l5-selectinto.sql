@@ -1,0 +1,22 @@
+-- #region solutie
+DECLARE
+  v_ang employees%ROWTYPE;
+BEGIN
+  SELECT * INTO v_ang FROM employees WHERE employee_id = 100;
+  DBMS_OUTPUT.PUT_LINE('Angajatul 100: ROWCOUNT=' || SQL%ROWCOUNT ||
+    ' FOUND=' || CASE WHEN SQL%FOUND THEN 'TRUE' ELSE 'FALSE' END);
+  BEGIN
+    SELECT * INTO v_ang FROM employees WHERE employee_id = 999;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      DBMS_OUTPUT.PUT_LINE('NO_DATA_FOUND: ROWCOUNT=' || SQL%ROWCOUNT);
+  END;
+  BEGIN
+    SELECT * INTO v_ang FROM employees WHERE department_id = 50;
+  EXCEPTION
+    WHEN TOO_MANY_ROWS THEN
+      DBMS_OUTPUT.PUT_LINE('TOO_MANY_ROWS: ROWCOUNT=' || SQL%ROWCOUNT);
+  END;
+END;
+/
+-- #endregion

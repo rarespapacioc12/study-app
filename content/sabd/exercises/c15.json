@@ -1,0 +1,1020 @@
+[
+ {
+  "id": "sabd-l10-deptpkg",
+  "group": "l10",
+  "chapter": "15",
+  "title": "1.1 Pachetul dept_pkg_pnu",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "Creează specificația și corpul pachetului `dept_pkg_pnu`, care conține: procedurile `add_dept` (parametri: nume, manager și locație, ultimii doi cu `DEFAULT NULL`; codul se ia din `dep_seq_pnu`), `upd_dept` (modificarea numelui) și `del_dept` (ștergerea) pentru tabelul `dep_pnu`, și funcția `get_dept`, care întoarce denumirea unui departament pe baza codului (`NULL` dacă nu există).",
+  "concepts": [
+   "15",
+   "11"
+  ],
+  "hints": [
+   "În specificație apar doar antetele, terminate cu `;`.",
+   "Antetele din corp trebuie să fie identice, cu tot cu DEFAULT."
+  ],
+  "approach": "Întâi interfața, apoi implementarea, fiecare cu `/`.",
+  "steps": [
+   {
+    "text": "Scrii specificația cu patru antete și `%TYPE`.",
+    "why": "Aplicațiile depind doar de ea."
+   },
+   {
+    "text": "Scrii corpul cu cele patru implementări.",
+    "why": "`add_dept` ia codul cu `dep_seq_pnu.NEXTVAL`."
+   },
+   {
+    "text": "În `get_dept` tratezi NO_DATA_FOUND cu `RETURN NULL`.",
+    "why": "Așa cere enunțul; altfel eroarea ar ajunge la apelant."
+   },
+   {
+    "text": "Testezi cu `p_loc => 1700`.",
+    "why": "Asocierea pe nume sare peste manager."
+   }
+  ],
+  "code": {
+   "file": "l10-deptpkg.sql",
+   "region": "solutie"
+  },
+  "result": "Departamentul 400, Cercetare, locația 1700. `get_dept(999)` este NULL.",
+  "check": "`SHOW ERRORS` spune „No errors”, iar ambele obiecte sunt VALID.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-depterori",
+  "group": "l10",
+  "chapter": "15",
+  "title": "1.2 Erori proprii în pachet",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "În `upd_dept` și `del_dept` (din pachetul de la 1.1) ridică o eroare proprie (−20310) dacă departamentul nu există. În `del_dept` tratează eroarea de integritate referențială (ORA-02292) cu o excepție asociată prin `PRAGMA EXCEPTION_INIT` și transform-o într-o eroare proprie (−20311). Testează într-un bloc anonim: adaugă un departament, citește-i numele cu `get_dept`, modifică-l, șterge-l, apoi încearcă ștergerea departamentului 50 și modificarea departamentului 999. Fă `ROLLBACK`.",
+  "concepts": [
+   "15",
+   "13"
+  ],
+  "hints": [
+   "UPDATE și DELETE fără linii nu ridică excepții.",
+   "Excepția declarată în corp, în afara subprogramelor, este văzută de toate."
+  ],
+  "approach": "Schimbi doar corpul; specificația rămâne aceeași.",
+  "steps": [
+   {
+    "text": "Testezi `SQL%ROWCOUNT = 0` după UPDATE și DELETE.",
+    "why": "Este singurul semn că departamentul nu există."
+   },
+   {
+    "text": "Declari `e_copii` în corp și o legi de -2292.",
+    "why": "Este privată: din exterior se vede doar codul -20311."
+   },
+   {
+    "text": "În test afli codul cu `dep_seq_pnu.CURRVAL`.",
+    "why": "Nu depinzi de valoarea la care a ajuns secvența."
+   },
+   {
+    "text": "Cele două erori stau în subblocuri separate.",
+    "why": "Prima nu trebuie să o oprească pe a doua."
+   }
+  ],
+  "code": {
+   "file": "l10-depterori.sql",
+   "region": "solutie"
+  },
+  "result": "Adăugat, modificat, șters; apoi ORA-20311 pentru 50 și ORA-20310 pentru 999.",
+  "check": "După ROLLBACK sunt 27 de departamente.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-nuexista",
+  "group": "l10",
+  "chapter": "15",
+  "title": "1.3 Apelul unui obiect inexistent",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "Încearcă să apelezi dintr-un bloc anonim un obiect care nu există în pachet (`dept_pkg_pnu.nu_exista`).\n\n**Întrebare.** Ce eroare apare și când (la compilare sau la execuție)? Afișează specificația pachetului cu `DESCRIBE`.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Pune un PUT_LINE înaintea apelului și vezi dacă apare."
+  ],
+  "approach": "Un mesaj înaintea apelului arată dacă blocul a pornit.",
+  "steps": [
+   {
+    "text": "Rulezi blocul: PLS-00302, component must be declared.",
+    "why": "Numele se caută în specificație la **compilare**."
+   },
+   {
+    "text": "Mesajul „inainte” nu apare.",
+    "why": "Blocul nu s-a compilat, deci nu s-a executat nimic. Un handler nu ar ajuta."
+   },
+   {
+    "text": "`DESCRIBE dept_pkg_pnu` listează subprogramele și parametrii.",
+    "why": "Arată doar partea publică."
+   }
+  ],
+  "code": {
+   "file": "l10-nuexista.sql",
+   "region": "solutie"
+  },
+  "result": "ORA-06550 cu PLS-00302. DESCRIBE afișează trei proceduri și o funcție.",
+  "check": "Lista DESCRIBE coincide cu specificația.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-emppkg1",
+  "group": "l10",
+  "chapter": "15",
+  "title": "2.1 emp_pkg_pnu, etapa 1: obiecte publice și private",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Creează specificația și corpul pachetului `emp_pkg_pnu` cu:\n- procedura publică `add_emp`, care adaugă o înregistrare în `emp_pnu` (codul din `emp_seq_pnu`, data angajării `TRUNC(SYSDATE)`; parametri `p_fname`, `p_lname`, `p_email`, `p_job` (SA_REP), `p_mgr` (145), `p_sal` (1000), `p_comm` (0), `p_dept` (30), cei cu valori implicite la sfârșit);\n- procedura publică `get_emp`, care pe baza unui cod de angajat întoarce prin doi parametri `OUT` salariul și jobul;\n- funcția privată `valid_job_id`, care verifică dacă un cod de job există în `jobs_pnu` și este folosită în `add_emp`.\n\nTratează excepțiile (job invalid −20320, e-mail duplicat −20321, angajat inexistent −20322). Testează cu un job valid, cu un job invalid și cu `get_emp` pentru 100 și 999.\n\n**Întrebare.** Ce se întâmplă dacă apelezi din exterior `emp_pkg_pnu.valid_job_id`?",
+  "concepts": [
+   "15",
+   "11"
+  ],
+  "hints": [
+   "Privat înseamnă: apare doar în corp.",
+   "Funcția privată se scrie înaintea procedurii care o apelează."
+  ],
+  "approach": "Specificația are două antete, corpul are trei subprograme.",
+  "steps": [
+   {
+    "text": "Pui `valid_job_id` prima în corp.",
+    "why": "Un subprogram privat trebuie definit sau declarat înainte de apel."
+   },
+   {
+    "text": "`add_emp` verifică jobul și ridică -20320.",
+    "why": "Mesajul propriu este mai clar decât ORA-02291."
+   },
+   {
+    "text": "DUP_VAL_ON_INDEX devine -20321, NO_DATA_FOUND devine -20322.",
+    "why": "Codurile sunt parte din interfața pachetului."
+   },
+   {
+    "text": "Apelul din exterior al lui `valid_job_id` dă PLS-00302.",
+    "why": "Pentru exterior obiectul nu există: compilatorul privește doar specificația."
+   }
+  ],
+  "code": {
+   "file": "l10-emppkg1.sql",
+   "region": "solutie"
+  },
+  "result": "APOP adăugat cu SA_REP, 145, 1000, 0, 30. 100: 24000 AD_PRES. Apoi ORA-20320, ORA-20321, ORA-20322.",
+  "check": "Linia adăugată are toate valorile implicite.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-emppkg2",
+  "group": "l10",
+  "chapter": "15",
+  "title": "2.2 Etapa 2: supraîncărcarea lui add_emp",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Supraîncarcă `add_emp` cu o variantă cu trei parametri: nume, prenume și cod job. Procedura formatează câmpul email cu majuscule, prin concatenarea primei litere a prenumelui și a primelor 7 litere ale numelui, și apelează varianta inițială pentru inserare. Testează cu `p_nume => 'Ionescu', p_prenume => 'Ana', p_job => 'IT_PROG'`.\n\n**Întrebări.** Ce se întâmplă la un apel pozițional cu trei șiruri? Care este soluția (asocierea pe nume sau schimbarea semnăturii)?",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Varianta inițială are cinci parametri cu valori implicite: câți sunt obligatorii?",
+   "`SUBSTR` și `UPPER`."
+  ],
+  "approach": "A doua variantă pregătește datele și o apelează pe prima, cu parametri numiți.",
+  "steps": [
+   {
+    "text": "Adaugi antetul în specificație și implementarea în corp.",
+    "why": "Aceeași denumire, alți parametri."
+   },
+   {
+    "text": "Apelul intern folosește `p_fname => ...`.",
+    "why": "Numele parametrilor aleg varianta. Pozițional ar fi ambiguu și aici."
+   },
+   {
+    "text": "Apelul pozițional cu trei șiruri dă PLS-00307.",
+    "why": "Prima variantă are exact trei parametri obligatorii, toți VARCHAR2. Ambele se potrivesc."
+   },
+   {
+    "text": "Soluția imediată: asocierea pe nume. Soluția durabilă: altă semnătură sau alt nume.",
+    "why": "Asocierea pe nume cere disciplină de la fiecare apelant; o semnătură distinctă elimină problema."
+   }
+  ],
+  "code": {
+   "file": "l10-emppkg2.sql",
+   "region": "solutie"
+  },
+  "result": "Ana Ionescu, AIONESCU, IT_PROG. Apelul pozițional: PLS-00307.",
+  "check": "E-mailul are 1 + 7 = 8 caractere: A + IONESCU.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-emppkg3",
+  "group": "l10",
+  "chapter": "15",
+  "title": "2.3 Etapa 3: funcții care întorc %ROWTYPE",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Adaugă două funcții `get_emp` supraîncărcate, cu parametrul `p_emp_id` și, respectiv, `p_nume_familie`, care regăsesc linia corespunzătoare și o întorc ca `emp_pnu%ROWTYPE`, și procedura `print_employee(p_rec emp_pnu%ROWTYPE)` care afișează codul departamentului, codul angajatului, prenumele, numele, codul jobului și salariul cu `DBMS_OUTPUT`. Pentru nume ambigue ridică o eroare proprie (−20324). Într-un bloc anonim apelează funcțiile pentru codul 100, numele Austin și numele King și tipărește rezultatele.\n\n**Întrebare.** Cum se deosebește procedura `get_emp` de funcțiile cu același nume?",
+  "concepts": [
+   "15",
+   "06"
+  ],
+  "hints": [
+   "NUMBER și VARCHAR2 sunt familii diferite de tipuri.",
+   "Câți angajați se numesc King?"
+  ],
+  "approach": "Două funcții cu tipuri diferite de parametru, plus o procedură de afișare.",
+  "steps": [
+   {
+    "text": "Scrii funcțiile cu `SELECT * INTO v_rec`.",
+    "why": "O înregistrare %ROWTYPE se întoarce ca o singură valoare."
+   },
+   {
+    "text": "TOO_MANY_ROWS devine -20324 doar la căutarea după nume.",
+    "why": "Codul este cheie primară, deci nu poate fi ambiguu."
+   },
+   {
+    "text": "Apelezi `print_employee(get_emp(...))`.",
+    "why": "Rezultatul funcției se transmite direct."
+   },
+   {
+    "text": "Procedura are trei parametri, doi de tip OUT, și se apelează ca instrucțiune.",
+    "why": "Funcțiile au un parametru și apar într-o expresie. Compilatorul alege după numărul și tipul argumentelor și după locul apelului."
+   }
+  ],
+  "code": {
+   "file": "l10-emppkg3.sql",
+   "region": "solutie"
+  },
+  "result": "90 100 Steven King..., 60 105 David Austin..., apoi ORA-20324: nume ambiguu: King.",
+  "check": "King apare de două ori: 100 și 156.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-emppkg4",
+  "group": "l10",
+  "chapter": "15",
+  "title": "2.4 Etapa 4: funcție de pachet în SQL",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Adaugă funcția publică `nume_job(p_job)` (titlul jobului din `jobs_pnu`) și folosește-o într-un `SELECT`: `SELECT last_name, emp_pkg_pnu.nume_job(job_id) FROM emp_pnu WHERE department_id = 90`.\n\n**Întrebare.** Ce restricții trebuie respectate de o funcție de pachet apelată din SQL?",
+  "concepts": [
+   "15",
+   "11"
+  ],
+  "hints": [
+   "Numai funcțiile publice pot apărea în SQL."
+  ],
+  "approach": "O funcție simplă, fără efecte, apelată pentru fiecare linie.",
+  "steps": [
+   {
+    "text": "Declari funcția în specificație.",
+    "why": "SQL nu vede obiectele private."
+   },
+   {
+    "text": "Întorci NULL dacă jobul nu există.",
+    "why": "O excepție ar opri toată interogarea."
+   },
+   {
+    "text": "Restricții: să fie funcție, publică, cu parametri IN și cu tipuri SQL.",
+    "why": "BOOLEAN și %ROWTYPE nu merg în SQL în 19c."
+   },
+   {
+    "text": "Într-un SELECT: fără DML asupra bazei, fără COMMIT, ROLLBACK sau LDD.",
+    "why": "Altfel apar ORA-14551 și ORA-14552 (excepție: tranzacțiile autonome)."
+   }
+  ],
+  "code": {
+   "file": "l10-emppkg4.sql",
+   "region": "solutie"
+  },
+  "result": "King: President. Kochhar și De Haan: Administration Vice President.",
+  "check": "Un join cu `jobs_pnu` dă același rezultat și este mai rapid pe multe linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-validdep",
+  "group": "l10",
+  "chapter": "15",
+  "title": "3.1 Validarea departamentului cu COUNT(*)",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Introdu în `emp_pkg_pnu` funcția `valid_deptid(p_dep)` (întoarce `TRUE` dacă departamentul există în `dep_pnu`) și modifică prima procedură `add_emp` astfel încât un angajat nou să se poată introduce doar dacă departamentul este valid (eroare −20323 altfel). Întâi folosește un `SELECT COUNT(*)` în funcție.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Funcția întoarce o expresie booleană, fără IF.",
+   "Va fi apelată și din exterior (exercițiul 5.3), deci o faci publică."
+  ],
+  "approach": "Aceeași schemă ca la valid_job_id.",
+  "steps": [
+   {
+    "text": "Funcția numără și întoarce `v_nr = 1`.",
+    "why": "Codul este cheie primară: 0 sau 1."
+   },
+   {
+    "text": "`add_emp` ridică -20323 înainte de INSERT.",
+    "why": "Mesaj propriu în loc de ORA-02291."
+   },
+   {
+    "text": "Observi costul: o interogare la fiecare apel.",
+    "why": "Exercițiul următor o elimină."
+   }
+  ],
+  "code": {
+   "file": "l10-validdep.sql",
+   "region": "solutie"
+  },
+  "result": "80: adăugat. 15: ORA-20323.",
+  "check": "Departamentul 15 nu există în `dep_pnu`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-cachedep",
+  "group": "l10",
+  "chapter": "15",
+  "title": "3.2 Cache cu tablou privat și inițializare",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Presupunând că departamentele se modifică rar, îmbunătățește pachetul: adaugă procedura publică `init_dept`, care populează un tablou privat PL/SQL (indexat) cu codurile departamentelor existente, iar `valid_deptid` folosește acest tablou (`EXISTS`). Adaugă o secțiune de inițializare a pachetului (`BEGIN init_dept; END;`). Testează `add_emp` pentru departamentul 15 și pentru departamentul 80.",
+  "concepts": [
+   "15",
+   "06"
+  ],
+  "hints": [
+   "Indicele tabloului este chiar codul departamentului.",
+   "Inițializarea este ultima parte a corpului."
+  ],
+  "approach": "Muți verificarea din SQL în memorie.",
+  "steps": [
+   {
+    "text": "Declari tipul și tabloul în corp, în afara subprogramelor.",
+    "why": "Sunt private și persistă cât sesiunea."
+   },
+   {
+    "text": "`init_dept` golește tabloul și îl reumple.",
+    "why": "Fără `DELETE`, departamentele șterse ar rămâne."
+   },
+   {
+    "text": "`valid_deptid` devine `RETURN g_dep.EXISTS(p_dep)`.",
+    "why": "Nicio interogare la apel."
+   },
+   {
+    "text": "La sfârșitul corpului: `BEGIN init_dept;`.",
+    "why": "Rulează o dată, la prima folosire a pachetului în sesiune."
+   }
+  ],
+  "code": {
+   "file": "l10-cachedep.sql",
+   "region": "solutie"
+  },
+  "result": "Aceleași rezultate ca la 3.1: 80 adăugat, 15 dă ORA-20323.",
+  "check": "Apelantul nu observă nicio diferență, semn de încapsulare bună.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-cacheinvechit",
+  "group": "l10",
+  "chapter": "15",
+  "title": "3.3 Date învechite în cache",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Inserează direct în `dep_pnu` un departament nou (cod 400), apoi încearcă să adaugi un angajat în el, cu `emp_pkg_pnu.add_emp` din 3.2.\n\n**Întrebări.** Ce se întâmplă și de ce? Rezolvă apelând `init_dept`. Care este avantajul performanței și care este riscul acestei soluții? Fă `ROLLBACK`.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Când a fost umplut tabloul?",
+   "Ce știe pachetul după ROLLBACK?"
+  ],
+  "approach": "Arăți că tabloul nu se actualizează singur.",
+  "steps": [
+   {
+    "text": "`add_emp` cu 400 dă ORA-20323.",
+    "why": "Tabloul a fost umplut înainte de INSERT."
+   },
+   {
+    "text": "Apelezi `init_dept` și reîncerci: reușește.",
+    "why": "Tabloul conține acum și 400."
+   },
+   {
+    "text": "Avantaj: verificarea nu mai face SQL, deci nu mai trece de la motorul PL/SQL la cel SQL.",
+    "why": "Contează când se apelează de mii de ori."
+   },
+   {
+    "text": "Risc: date învechite, în ambele sensuri.",
+    "why": "După ROLLBACK tabloul îl are încă pe 400, iar verificarea spune TRUE. Doar cheia externă mai oprește inserarea. În plus, fiecare sesiune are copia ei."
+   }
+  ],
+  "code": {
+   "file": "l10-cacheinvechit.sql",
+   "region": "solutie"
+  },
+  "result": "Întâi ORA-20323, apoi adăugat. După ROLLBACK: valid_deptid(400) este TRUE, iar INSERT dă ORA-02291.",
+  "check": "Variabilele de pachet nu participă la tranzacție.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-stare",
+  "group": "l10",
+  "chapter": "15",
+  "title": "3.4 Contor de sesiune și RESET_PACKAGE",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "Creează pachetul `stare_pkg_pnu` cu o variabilă publică `g_contor` și funcția `urmator`, care o incrementează și o returnează. Apelează funcția de trei ori dintr-un `SELECT ... FROM dual`; modifică direct variabila din exterior într-un bloc anonim și apelează din nou funcția. Resetează starea cu `EXEC DBMS_SESSION.RESET_PACKAGE`.\n\n**Întrebări.** Ce valoare dă acum funcția? De ce este discutabil să declari variabile publice? [L10:2] [L10:3]",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Starea rămâne între apeluri, în aceeași sesiune."
+  ],
+  "approach": "Urmărești o variabilă care supraviețuiește apelurilor.",
+  "steps": [
+   {
+    "text": "Trei apeluri: 1, 2, 3.",
+    "why": "Variabila persistă pe durata sesiunii."
+   },
+   {
+    "text": "Un bloc pune 100, iar funcția dă 101.",
+    "why": "Oricine poate schimba variabila publică, fără nicio verificare."
+   },
+   {
+    "text": "După RESET_PACKAGE funcția dă 1.",
+    "why": "Starea a fost eliminată, iar pachetul se inițializează din nou."
+   },
+   {
+    "text": "De aceea variabila se ține în corp, cu funcții pentru acces.",
+    "why": "Astfel pachetul controlează valorile posibile și poți schimba implementarea."
+   }
+  ],
+  "code": {
+   "file": "l10-stare.sql",
+   "region": "solutie"
+  },
+  "result": "1, 2, 3, 101, 1.",
+  "check": "RESET_PACKAGE șterge starea **tuturor** pachetelor, inclusiv DBMS_OUTPUT: în SQL*Plus dă din nou `SET SERVEROUTPUT ON`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-stare04068",
+  "group": "l10",
+  "chapter": "15",
+  "title": "3.5 (*) ORA-04068 cu două sesiuni",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "(*) Demonstrează ORA-04068 cu două sesiuni: în sesiunea A apelează `stare_pkg_pnu.urmator`; în sesiunea B recompilează corpul pachetului (`CREATE OR REPLACE PACKAGE BODY`); în A apelează din nou funcția.\n\n**Întrebări.** Ce eroare apare la primul apel și ce la al doilea? De ce valoarea contorului revine la 1?",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "În SQL Developer, Ctrl+Shift+N deschide o foaie cu sesiune proprie.",
+   "Sesiunea A trebuie să aibă deja starea încărcată."
+  ],
+  "approach": "B schimbă pachetul cât timp A ține o copie a stării.",
+  "steps": [
+   {
+    "text": "A apelează de două ori: 1, 2.",
+    "why": "Acum are starea încărcată."
+   },
+   {
+    "text": "B recreează corpul.",
+    "why": "Starea lui A aparține unei versiuni care nu mai există."
+   },
+   {
+    "text": "Primul apel al lui A: ORA-04068, cu ORA-04061 și ORA-04065.",
+    "why": "Oracle avertizează că valorile s-au pierdut, în loc să continue cu altele."
+   },
+   {
+    "text": "Al doilea apel reușește și dă 1.",
+    "why": "Eroarea a eliminat starea veche; pachetul s-a inițializat din nou, cu `g_contor := 0`."
+   }
+  ],
+  "code": {
+   "file": "l10-stare04068.sql",
+   "region": "solutie"
+  },
+  "result": "1, 2, ORA-04068, 1.",
+  "check": "În programul de aici sesiunea B este pornită cu `HOST`; manual, folosește două ferestre.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-oras",
+  "group": "l10",
+  "chapter": "15",
+  "title": "4.1 Cursor public cu RETURN",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Creează pachetul `oras_pkg_pnu` care conține:\n- funcția `sal_max_oras(p_oras)`, care întoarce salariul maxim al angajaților care lucrează într-un oraș dat (eroare −20330 dacă nu există angajați în oraș);\n- cursorul public `c_ang(p_sal NUMBER) RETURN emp_pnu%ROWTYPE`, care întoarce angajații cu salariul mai mare sau egal cu valoarea dată;\n- procedura `afiseaza(p_oras)`, care afișează salariul maxim al orașului și lista acestor angajați.\n\nTestează cu Seattle, Oxford și Sydney. Folosește cursorul public și din exteriorul pachetului, într-un ciclu `FOR`.",
+  "concepts": [
+   "15",
+   "09"
+  ],
+  "hints": [
+   "În specificație cursorul are doar antetul, cu RETURN.",
+   "MAX fără linii întoarce NULL, nu ridică NO_DATA_FOUND."
+  ],
+  "approach": "Funcția dă pragul, cursorul dă lista, procedura le leagă.",
+  "steps": [
+   {
+    "text": "În specificație: `CURSOR c_ang (p_sal NUMBER) RETURN emp_pnu%ROWTYPE;`.",
+    "why": "Interogarea rămâne ascunsă în corp."
+   },
+   {
+    "text": "În corp repeți antetul și adaugi `IS SELECT * ...`.",
+    "why": "`SELECT *` corespunde lui %ROWTYPE."
+   },
+   {
+    "text": "Funcția testează `v_max IS NULL`.",
+    "why": "Este singurul semn că orașul nu are angajați."
+   },
+   {
+    "text": "`afiseaza` parcurge `c_ang(v_max)`.",
+    "why": "Lista conține angajații din **toată** firma cu salariul cel puțin egal cu maximul orașului."
+   },
+   {
+    "text": "Din exterior: `FOR r IN oras_pkg_pnu.c_ang(17000)`.",
+    "why": "Cursorul public se folosește ca unul local."
+   }
+  ],
+  "code": {
+   "file": "l10-oras.sql",
+   "region": "solutie"
+  },
+  "result": "Seattle: 24000, King. Oxford: 14000, patru angajați. Sydney: ORA-20330.",
+  "check": "Russell (14000) apare ultimul la Oxford: el dă maximul.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-verif",
+  "group": "l10",
+  "chapter": "15",
+  "title": "4.2 Verificare cu date încărcate la inițializare",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Creează pachetul `verif_pkg_pnu` care conține procedura `verifica(p_job, p_dep)`, care verifică dacă o combinație de valori `job_id` și `department_id` există în `emp_pnu`. Combinațiile se încarcă o singură dată într-un tablou privat, prin secțiunea de inițializare (cu un cursor privat și `BULK COLLECT`). Procedura ridică eroarea −20777 dacă combinația nu există. Adaugă procedura publică `reincarca`. Testează ('IT_PROG', 60) și ('IT_PROG', 50).\n\n**Întrebări.** Câte combinații sunt încărcate? Ce se întâmplă dacă apoi se schimbă datele din tabel și nu se reîncarcă?",
+  "concepts": [
+   "15",
+   "08"
+  ],
+  "hints": [
+   "`SELECT DISTINCT` în cursorul privat.",
+   "Tipul elementelor poate fi `c_comb%ROWTYPE`.",
+   "Ieși din procedură cu `RETURN` când ai găsit."
+  ],
+  "approach": "Tablou privat, umplut de reincarca, apelată și la inițializare.",
+  "steps": [
+   {
+    "text": "Declari cursorul, tipul și tabloul în corp.",
+    "why": "Nimeni din exterior nu le poate modifica."
+   },
+   {
+    "text": "`reincarca` face OPEN, FETCH ... BULK COLLECT, CLOSE.",
+    "why": "Un cursor de pachet rămas deschis ar da ORA-06511 la a doua încărcare."
+   },
+   {
+    "text": "`verifica` caută liniar și iese la prima potrivire.",
+    "why": "Pentru 20 de elemente este suficient."
+   },
+   {
+    "text": "Se încarcă **20** de combinații.",
+    "why": "Una are departamentul NULL (Grant); nu va fi găsită niciodată cu `=`."
+   },
+   {
+    "text": "Fără reîncărcare, pachetul răspunde după datele vechi.",
+    "why": "După mutarea lui 104 în 50, (IT_PROG, 50) este respins până la `reincarca`, care găsește 21."
+   }
+  ],
+  "code": {
+   "file": "l10-verif.sql",
+   "region": "solutie"
+  },
+  "result": "(IT_PROG, 60) trece. (IT_PROG, 50): ORA-20777.",
+  "check": "Compară cu `SELECT COUNT(*) FROM (SELECT DISTINCT job_id, department_id FROM emp_pnu)`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-dictionar",
+  "group": "l10",
+  "chapter": "15",
+  "title": "5.1 Pachetele în dicționar",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Din `user_objects` afișează pachetele create (tip, stare). Din `user_procedures` afișează subprogramele din `emp_pkg_pnu`, cu coloanele `procedure_name` și `overload`. Afișează din `user_source` textul specificației pachetului `dept_pkg_pnu`.\n\n**Întrebare.** Care subprograme sunt supraîncărcate și cu câte variante?",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Specificația și corpul sunt obiecte separate: PACKAGE și PACKAGE BODY.",
+   "`overload` este NULL la subprogramele cu o singură variantă."
+  ],
+  "approach": "Trei interogări pe trei vizualizări din dicționar.",
+  "steps": [
+   {
+    "text": "`user_objects` cu `object_type LIKE 'PACKAGE%'`.",
+    "why": "Fiecare pachet cu corp apare de două ori, cu stări independente."
+   },
+   {
+    "text": "`user_procedures` pentru EMP_PKG_PNU.",
+    "why": "Apar doar subprogramele publice; `valid_job_id` lipsește."
+   },
+   {
+    "text": "`user_source` cu `type = 'PACKAGE'`, ordonat după `line`.",
+    "why": "Fără ORDER BY liniile pot veni amestecate."
+   },
+   {
+    "text": "Supraîncărcate: `add_emp` cu 2 variante și `get_emp` cu 3.",
+    "why": "Procedura `get_emp` și cele două funcții cu același nume."
+   }
+  ],
+  "code": {
+   "file": "l10-dictionar.sql",
+   "region": "solutie"
+  },
+  "result": "ADD_EMP 1, 2; GET_EMP 1, 2, 3; restul fără număr.",
+  "check": "Pachetul folosit este cel din 3.2, cu toate etapele.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-invalidare",
+  "group": "l10",
+  "chapter": "15",
+  "title": "5.2 Ce se invalidează la schimbarea specificației",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Creează funcția independentă `dep_test_pnu(p_id)`, care apelează `dept_pkg_pnu.get_dept`. Verifică faptul că este `VALID`. Recompilează corpul pachetului (`ALTER PACKAGE ... COMPILE BODY`) și verifică starea funcției. Apoi modifică specificația (adaugă funcția `nr_dept RETURN NUMBER`, fără a o implementa în corp) și interoghează din nou starea funcției, a specificației și a corpului.\n\n**Întrebări.** Ce se invalidează și de ce? Cum readuci totul în stare validă?",
+  "concepts": [
+   "15",
+   "12"
+  ],
+  "hints": [
+   "Notează starea celor trei obiecte după fiecare pas.",
+   "Funcția nouă schimbă ceva pentru `get_dept`?"
+  ],
+  "approach": "Trei fotografii ale dicționarului: la început, după corp, după specificație.",
+  "steps": [
+   {
+    "text": "După COMPILE BODY totul rămâne VALID.",
+    "why": "Funcția depinde de specificație, nu de corp."
+   },
+   {
+    "text": "După schimbarea specificației corpul devine INVALID.",
+    "why": "Nu implementează `nr_dept`: PLS-00323."
+   },
+   {
+    "text": "Funcția `dep_test_pnu` rămâne **VALID** când `nr_dept` este adăugată la sfârșit.",
+    "why": "De la 11g dependențele se urmăresc pe elemente: `get_dept` nu s-a schimbat. Pusă la începutul specificației, funcția o invalidează."
+   },
+   {
+    "text": "Chiar VALID, apelul eșuează cu ORA-04063.",
+    "why": "Corpul pachetului are erori."
+   },
+   {
+    "text": "Refaci: implementezi `nr_dept` în corp sau revii la specificația veche, recompilezi corpul, apoi dependenții.",
+    "why": "Un obiect invalid se recompilează și singur la primul apel, dacă sursa lui este corectă."
+   }
+  ],
+  "code": {
+   "file": "l10-invalidare.sql",
+   "region": "solutie"
+  },
+  "result": "Corp INVALID, specificație VALID, funcție VALID. Cu `nr_dept` pusă prima, și funcția devine INVALID.",
+  "check": "După refacere toate trei sunt VALID, iar `dep_test_pnu(50)` dă Shipping. Răspunsul așteptat după curs este „corpul și toate unitățile care o folosesc devin INVALID” [C10:11]; explică ambele.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-eroricentral",
+  "group": "l10",
+  "chapter": "15",
+  "title": "5.3 Pachet cu erori centralizate",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Creează pachetul `erori_pkg_pnu` cu constanta `c_dep_invalid` (−20323) și excepția `e_dep_invalid` asociată prin `PRAGMA EXCEPTION_INIT`. Scrie procedura `test_err_pnu(p_dep)`, care ridică eroarea cu constanta din pachet dacă departamentul nu este valid (`emp_pkg_pnu.valid_deptid`), și un bloc anonim care o apelează și tratează `erori_pkg_pnu.e_dep_invalid`.\n\n**Întrebare.** Ce avantaje are centralizarea?",
+  "concepts": [
+   "15",
+   "13"
+  ],
+  "hints": [
+   "Pachetul are doar specificație.",
+   "În pragmă scrii numărul, nu constanta."
+  ],
+  "approach": "Constanta pentru cine ridică, excepția pentru cine tratează.",
+  "steps": [
+   {
+    "text": "Declari constanta, excepția și pragma în specificație.",
+    "why": "Un pachet doar cu declarații nu cere corp."
+   },
+   {
+    "text": "Procedura ridică `RAISE_APPLICATION_ERROR(erori_pkg_pnu.c_dep_invalid, ...)`.",
+    "why": "Numele spune ce eroare este."
+   },
+   {
+    "text": "Blocul tratează `WHEN erori_pkg_pnu.e_dep_invalid`.",
+    "why": "Nu mai declari excepția și pragma în fiecare bloc."
+   },
+   {
+    "text": "Avantaje: coduri unice, un singur loc de modificat, handler-e care se citesc ușor, documentație pentru toată aplicația.",
+    "why": "Fără pachet, două programe ar putea folosi -20323 cu înțelesuri diferite."
+   }
+  ],
+  "code": {
+   "file": "l10-eroricentral.sql",
+   "region": "solutie"
+  },
+  "result": "departament valid: 80, apoi tratat: ORA-20323: departament invalid: 15.",
+  "check": "Schimbă codul doar în pachet: programele continuă să funcționeze după recompilare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-conditionata",
+  "group": "l10",
+  "chapter": "15",
+  "title": "5.4 Compilare condiționată",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Setează `ALTER SESSION SET PLSQL_CCFLAGS = 'debug:TRUE'` și creează procedura `test_cc_pnu` care afișează, între `$IF $$debug $THEN` și `$END`, un mesaj de depanare cu `$$PLSQL_UNIT` și `$$PLSQL_LINE`, apoi mesajul „executie”. Rulează-o. Schimbă flag-ul în `debug:FALSE`, recompilează procedura (`ALTER PROCEDURE ... COMPILE`) și rulează din nou.\n\n**Întrebări.** Ce diferență observi? Ce ar face `COMPILE REUSE SETTINGS`? Resetează `PLSQL_CCFLAGS`.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Directiva se încheie cu `$END`, fără `;`.",
+   "Decizia se ia la compilare, nu la execuție."
+  ],
+  "approach": "Aceeași sursă, compilată cu două valori ale flag-ului.",
+  "steps": [
+   {
+    "text": "Cu TRUE apar ambele mesaje.",
+    "why": "Codul de depanare a intrat în versiunea compilată."
+   },
+   {
+    "text": "Cu FALSE, după recompilare, apare doar „executie”.",
+    "why": "Codul a fost exclus; nu costă nimic la execuție."
+   },
+   {
+    "text": "Fără recompilare, schimbarea parametrului nu are efect.",
+    "why": "Procedura păstrează valorile cu care a fost compilată."
+   },
+   {
+    "text": "`COMPILE REUSE SETTINGS` recompilează cu valorile **salvate** ale procedurii, nu cu cele ale sesiunii.",
+    "why": "Verificat: sesiunea avea debug:TRUE, dar procedura a rămas cu debug:FALSE."
+   }
+  ],
+  "code": {
+   "file": "l10-conditionata.sql",
+   "region": "solutie"
+  },
+  "result": "debug: TEST_CC_PNU, linia 4 și executie; apoi doar executie.",
+  "check": "Valoarea salvată se vede în `user_plsql_object_settings`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-accesibil",
+  "group": "l10",
+  "chapter": "15",
+  "title": "5.5 (*) ACCESSIBLE BY pentru o procedură",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "(*) Fă specificația `emp_pkg_pnu` să poată fi folosită doar dintr-un pachet `aplicatie_pnu`, cu `ACCESSIBLE BY` (12c+), pentru o procedură nouă.\n\n**Întrebare.** Ce eroare apare la apelul din alt loc?",
+  "concepts": [
+   "15",
+   "12"
+  ],
+  "hints": [
+   "Clauza se poate pune pe tot pachetul sau pe un singur subprogram.",
+   "În corp repeți clauza."
+  ],
+  "approach": "O procedură nouă, cu lista albă a apelanților în antet.",
+  "steps": [
+   {
+    "text": "Adaugi `sterge_toti(p_dep) ACCESSIBLE BY (PACKAGE aplicatie_pnu)`.",
+    "why": "Pusă pe subprogram (12.2 sau mai nou), nu îi blochează pe ceilalți apelanți ai pachetului."
+   },
+   {
+    "text": "Creezi `aplicatie_pnu`, care o apelează.",
+    "why": "Pachetul numit nu trebuie să existe când scrii clauza."
+   },
+   {
+    "text": "Din blocul anonim: PLS-00904, insufficient privilege to access object.",
+    "why": "Eroare de compilare. Un bloc anonim nu poate fi niciodată în listă, chiar dacă rulează proprietarul."
+   }
+  ],
+  "code": {
+   "file": "l10-accesibil.sql",
+   "region": "solutie"
+  },
+  "result": "Din aplicatie_pnu: stersi 2. Din blocul anonim: PLS-00904.",
+  "check": "`print_employee` se poate apela în continuare de oriunde.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-mutapkg",
+  "group": "l10",
+  "chapter": "15",
+  "title": "Temă 1. muta_angajat în emp_pkg_pnu",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "Adaugă în `emp_pkg_pnu` o procedură `muta_angajat(p_emp, p_dep_nou)` care folosește `valid_deptid` și excepțiile centralizate din `erori_pkg_pnu`.\n\n**Întrebări.** Ce modificări de specificație sunt necesare și ce dependențe se invalidează?",
+  "concepts": [
+   "15",
+   "13"
+  ],
+  "hints": [
+   "Procedura este publică.",
+   "`erori_pkg_pnu` trebuie creat înainte."
+  ],
+  "approach": "Un antet nou la sfârșitul specificației și implementarea în corp.",
+  "steps": [
+   {
+    "text": "Adaugi antetul la sfârșitul specificației.",
+    "why": "Este singura schimbare publică; `valid_deptid` există deja."
+   },
+   {
+    "text": "În corp ridici eroarea cu `erori_pkg_pnu.c_dep_invalid`.",
+    "why": "Apelantul o prinde cu numele din pachet."
+   },
+   {
+    "text": "Verifici `SQL%ROWCOUNT` după UPDATE.",
+    "why": "Angajatul poate să nu existe: -20322."
+   },
+   {
+    "text": "Corpul se invalidează până îl recreezi; `test_err_pnu`, care folosește `valid_deptid`, rămâne VALID.",
+    "why": "Elementele pe care le folosește nu s-au schimbat. După curs, răspunsul scurt este „toți dependenții specificației” [C10:11]. În plus, corpul depinde acum și de `erori_pkg_pnu`."
+   }
+  ],
+  "code": {
+   "file": "l10-mutapkg.sql",
+   "region": "solutie"
+  },
+  "result": "141 ajunge în 80; pentru 15: tratat ORA-20323.",
+  "check": "`user_dependencies` arată cine folosește pachetul.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-statistici",
+  "group": "l10",
+  "chapter": "15",
+  "title": "Temă 2. Pachetul stat_pkg_pnu",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "Scrie pachetul `stat_pkg_pnu` cu funcții (număr de angajați pe departament, salariul mediu pe job, vechime medie) și o procedură `raport` care le afișează pentru un departament dat. Funcțiile trebuie să poată fi apelate din SQL.",
+  "concepts": [
+   "15",
+   "11"
+  ],
+  "hints": [
+   "Vechimea: `MONTHS_BETWEEN(data, hire_date) / 12`.",
+   "Pentru SQL: funcții publice, parametri IN, rezultat NUMBER."
+  ],
+  "approach": "Trei funcții fără efecte și o procedură care le combină.",
+  "steps": [
+   {
+    "text": "Scrii funcțiile, fiecare cu un SELECT de agregare.",
+    "why": "COUNT și AVG întorc mereu o linie, deci nu cer handler."
+   },
+   {
+    "text": "Vechimea primește data de referință, implicit SYSDATE.",
+    "why": "Astfel rezultatul poate fi verificat la o dată fixă."
+   },
+   {
+    "text": "`raport` parcurge joburile departamentului.",
+    "why": "Salariul mediu este cerut pe job, iar raportul pe departament."
+   },
+   {
+    "text": "Testezi funcția și într-un SELECT.",
+    "why": "Dovedește că respectă restricțiile SQL."
+   }
+  ],
+  "code": {
+   "file": "l10-statistici.sql",
+   "region": "solutie"
+  },
+  "result": "Departamentul 50, la 01-01-2001: 45 de angajați, 2.9 ani, trei joburi cu mediile 3215, 2785 și 7280.",
+  "check": "Mediile coincid cu un GROUP BY pe job.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-contor",
+  "group": "l10",
+  "chapter": "15",
+  "title": "Temă 3. Contor privat de apeluri",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "Adaugă în `verif_pkg_pnu` un contor de apeluri (variabilă privată) și o funcție publică care îl întoarce.\n\n**Întrebări.** Cum se comportă contorul în două sesiuni diferite? Ce soluție ai folosi pentru un contor comun tuturor sesiunilor?",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Variabila stă în corp, în afara subprogramelor."
+  ],
+  "approach": "Variabilă privată, incrementată la fiecare apel, citită printr-o funcție.",
+  "steps": [
+   {
+    "text": "Declari `g_apeluri` în corp și o incrementezi în `verifica`.",
+    "why": "Fiind privată, nu poate fi modificată din exterior."
+   },
+   {
+    "text": "Funcția `nr_apeluri` o întoarce.",
+    "why": "Acces doar pentru citire."
+   },
+   {
+    "text": "Două sesiuni: A are 2, B are 0.",
+    "why": "Fiecare sesiune are propria copie a stării."
+   },
+   {
+    "text": "Contor comun: un tabel actualizat într-o procedură cu tranzacție autonomă, sau o secvență.",
+    "why": "Tabelul este exact, dar sesiunile se așteaptă la aceeași linie. Secvența este rapidă, dar poate avea goluri."
+   }
+  ],
+  "code": {
+   "file": "l10-contor.sql",
+   "region": "solutie"
+  },
+  "result": "Sesiunea A: 2. Sesiunea B: 0.",
+  "check": "Reconectează-te: contorul pornește din nou de la 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l10-pregatire",
+  "group": "l10",
+  "chapter": "15",
+  "title": "Temă 4. Pachete predefinite: scenarii",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "Pregătire pentru întâlnirea următoare: citește despre `DBMS_OUTPUT`, `DBMS_SQL`, `DBMS_SCHEDULER` și `UTL_FILE` (și despre obiectele `DIRECTORY`) și notează pentru fiecare un scenariu de utilizare.",
+  "concepts": [
+   "15"
+  ],
+  "hints": [
+   "Gândește-te ce nu poate face SQL-ul simplu."
+  ],
+  "approach": "Câte un scenariu scurt pentru fiecare pachet.",
+  "steps": [
+   {
+    "text": "`DBMS_OUTPUT`: mesaje de depanare și rapoarte scurte în consolă.",
+    "why": "Textul se vede abia după terminarea blocului."
+   },
+   {
+    "text": "`DBMS_SQL`: comenzi dinamice la care numărul coloanelor sau al parametrilor nu se știe dinainte.",
+    "why": "`EXECUTE IMMEDIATE` cere să știi lista lor."
+   },
+   {
+    "text": "`DBMS_SCHEDULER`: o procedură de arhivare rulată în fiecare noapte.",
+    "why": "Înlocuiește vechiul DBMS_JOB."
+   },
+   {
+    "text": "`UTL_FILE`: export într-un fișier de pe server.",
+    "why": "Folderul se indică printr-un obiect DIRECTORY, pe care primești drepturi de citire sau scriere."
+   }
+  ],
+  "result": "Patru scenarii, unul pentru fiecare pachet.",
+  "check": "Fiecare scenariu are nevoie chiar de pachetul respectiv.",
+  "status": "neverificat",
+  "reason": "temă de lectură; pachetele predefinite nu sunt tratate în materialele primite"
+ }
+]

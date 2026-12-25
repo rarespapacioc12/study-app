@@ -1,0 +1,30 @@
+LINII        TOTAL
+------------ ------------
+          45        19555
+== cate un exemplu pentru fiecare prag
+
+ EMPLOYEE_ID       SALARY      VALOARE
+------------ ------------ ------------
+         128         2200          440
+         187         3000          300
+         123         6500          650
+         121         8200          410
+== GENERATED ALWAYS: nu dam noi valoarea
+INSERT INTO bonus_pnu (id_bonus, cod_ang, valoare) VALUES (1000, 100, 1)
+                       *
+ERROR at line 1:
+ORA-32795: cannot insert into a generated always identity column
+
+
+== cheia externa
+INSERT INTO bonus_pnu (cod_ang, valoare) VALUES (999, 1)
+*
+ERROR at line 1:
+ORA-02291: integrity constraint (PNU.FK_BONUS_EMP_PNU) violated - parent key not found
+
+
+== un angajat cu bonus nu mai poate fi sters
+DELETE FROM emp_pnu WHERE employee_id = 128
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (PNU.FK_BONUS_EMP_PNU) violated - child record found

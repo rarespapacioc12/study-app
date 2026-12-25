@@ -1,0 +1,342 @@
+[
+ {
+  "ref": {
+   "source": "C1",
+   "page": 7
+  },
+  "chapter": "01",
+  "problem": "În desenul schemei HR, săgeata din locations duce la jobs.",
+  "fix": "Între ele nu există legătură. Corect: departments.location_id trimite la locations.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C1",
+   "page": 8
+  },
+  "chapter": "01",
+  "problem": "Codul adaugă cheia externă fk_emp_dep_&sufix fără ca dep_&sufix să aibă cheie primară; rulat așa dă ORA-02270.",
+  "fix": "Înainte se adaugă ALTER TABLE dep_&sufix ADD CONSTRAINT pk_dep_&sufix PRIMARY KEY (department_id);",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C1",
+   "page": 8
+  },
+  "chapter": "01",
+  "problem": "„CREATE TABLE ... AS SELECT copiază doar structura de coloane și datele”: afirmația omite NOT NULL.",
+  "fix": "Restricțiile NOT NULL puse explicit se copiază; PK, FK, UNIQUE și CHECK nu.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C1",
+   "page": 9
+  },
+  "chapter": "02",
+  "problem": "„Orice expresie cu NULL dă NULL” este prea general.",
+  "fix": "Este valabil la aritmetică. Concatenarea ignoră NULL ('a' || NULL este 'a'), comparațiile dau UNKNOWN, iar NVL, COALESCE, CASE și DECODE pot da o valoare.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C1",
+   "page": 9
+  },
+  "chapter": "02",
+  "problem": "În exemplu, comentariul stă după ; pe aceeași linie. În SQL*Plus comanda nu se mai încheie și se lipește de linia următoare.",
+  "fix": "Comentariul se scrie pe o linie separată, înaintea comenzii.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C2",
+   "page": 3
+  },
+  "chapter": "04",
+  "problem": "Pentru SQL dinamic, slide-ul trimite la întâlnirea 12.",
+  "fix": "SQL dinamic nativ (EXECUTE IMMEDIATE) este predat în întâlnirea 6; pentru întâlnirea 12 este anunțat doar DBMS_SQL (C6:13).",
+  "confirmed": "raționament"
+ },
+ {
+  "ref": {
+   "source": "C2",
+   "page": 12
+  },
+  "chapter": "05",
+  "problem": "La „hire_date = hire_date” slide-ul spune că numele din bloc are prioritate.",
+  "fix": "În comanda SQL are prioritate numele coloanei; coloana se compară cu ea însăși.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C2",
+   "page": 15
+  },
+  "chapter": "05",
+  "problem": "GOTO este interzis „din handler de excepție”, fără nuanțe.",
+  "fix": "Din handler nu se poate sări în blocul curent (PLS-00375), dar se poate sări într-un bloc care îl conține.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C3",
+   "page": 6
+  },
+  "chapter": "06",
+  "problem": "Tabelul spune că tablourile indexate nu se pot folosi în SQL cu TABLE.",
+  "fix": "Se poate din 12c, pentru INDEX BY PLS_INTEGER, dacă tipul este declarat în specificația unui pachet.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L3",
+   "page": 2
+  },
+  "chapter": "06",
+  "problem": "Sarcina 2.1 spune că afișarea tabloului imbricat este deja în exemplul din curs.",
+  "fix": "În Cursul 3 niciun exemplu nu afișează acea colecție; exercițiul le afișează pe toate trei.",
+  "confirmed": "raționament"
+ },
+ {
+  "ref": {
+   "source": "C4",
+   "page": 9
+  },
+  "chapter": "07",
+  "problem": "Slide-ul spune că a = b compară tablourile imbricate „ca mulțimi (aceleași elemente, indiferent de ordine)”.",
+  "fix": "Contează și numărul de apariții: (1,1,2) = (2,1,1) este TRUE, dar (1,1,2) = (1,2) este FALSE. Pentru comparație ca mulțimi: SET(a) = SET(b).",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L4",
+   "page": 1
+  },
+  "chapter": "07",
+  "problem": "Sarcina 1.5 cere CARDINALITY pe coloana info de tip list_ang_pnu, care este VARRAY; comanda dă ORA-00932.",
+  "fix": "CARDINALITY acceptă doar tablouri imbricate. Se numără cu (SELECT COUNT(*) FROM TABLE(info)) sau după conversia cu CAST(MULTISET(SELECT COLUMN_VALUE FROM TABLE(info)) AS numtab_pnu).",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L4",
+   "page": 3
+  },
+  "chapter": "07",
+  "problem": "Sarcina 5.3 cere MULTISET EXCEPT între colecții de tip sys.odcivarchar2list, care este un vector; comanda dă ORA-00932.",
+  "fix": "Se folosește un tip tablou imbricat, de exemplu CREATE TYPE joburi_pnu AS TABLE OF VARCHAR2(10).",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L4",
+   "page": 4
+  },
+  "chapter": "07",
+  "problem": "Tema 1 cere CARDINALITY pe coloana telefoane de tip VARRAY(5); comanda dă ORA-00932.",
+  "fix": "Vectorul se convertește întâi cu CAST într-un tip TABLE OF VARCHAR2(20) sau se numără cu COUNT(*) peste TABLE(telefoane).",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C5",
+   "page": 4
+  },
+  "chapter": "09",
+  "problem": "„Înainte de prima comandă SQL din sesiune, atributele sunt NULL”: atributele sunt NULL la începutul fiecărui bloc rulat, chiar dacă sesiunea a executat deja SQL, iar SQL%ISOPEN nu este NULL.",
+  "fix": "Înainte de prima comandă SQL din bloc, SQL%FOUND, SQL%NOTFOUND și SQL%ROWCOUNT sunt NULL, iar SQL%ISOPEN este FALSE.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L5",
+   "page": 4
+  },
+  "chapter": "09",
+  "problem": "Sarcina 4.4 întreabă ce eroare poate apărea pentru alte locații, dar cu datele HR cel mai lung nume rezultat are 28 de caractere, deci nu apare eroare la nicio locație.",
+  "fix": "ORA-12899 apare doar dacă blocul se rulează de două ori fără ROLLBACK sau dacă numele unui departament este mai lung.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C6",
+   "page": 5
+  },
+  "chapter": "10",
+  "problem": "Slide-ul spune că unei variabile cursor nu i se poate atribui NULL.",
+  "fix": "Atribuirea v_c := NULL compilează și rulează; după ea, v_c IS NULL este adevărat.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C6",
+   "page": 12
+  },
+  "chapter": "10",
+  "problem": "Slide-ul spune că un cursor imbricat „se consumă la FETCH-ul părintelui” și nu se închide manual.",
+  "fix": "Cursorul imbricat rămâne deschis până la închiderea părintelui sau până la CLOSE pe el (cum spune slide-ul 11). La mulți părinți, fără CLOSE apare ORA-01000.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C7",
+   "page": 7
+  },
+  "chapter": "11",
+  "problem": "Slide-ul spune că „o funcție fără RETURN nu compilează”.",
+  "fix": "Doar lipsa lui RETURN din antet oprește compilarea. Fără RETURN în corp, funcția compilează și dă ORA-06503 la execuție.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C7",
+   "page": 9
+  },
+  "chapter": "11",
+  "problem": "Slide-ul spune că subprogramele supraîncărcate nu pot diferi doar prin numele parametrilor.",
+  "fix": "Declarațiile sunt acceptate, iar apelul prin nume alege varianta corectă. Doar apelul prin poziție dă PLS-00307.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L7",
+   "page": 1
+  },
+  "chapter": "11",
+  "problem": "Procedura rez testează un parametru OUT cu IS NOT NULL. Un parametru OUT este NULL la intrare, deci condiția nu este niciodată adevărată.",
+  "fix": "Parametrul se declară IN OUT dacă procedura are nevoie de valoarea primită.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C7",
+   "page": 13
+  },
+  "chapter": "12",
+  "problem": "Tabelul spune că o coloană nouă invalidează subprogramul dependent, iar slide-ul 14 spune că nu invalidează toate dependențele.",
+  "fix": "Slide-ul 14 are dreptate: devin INVALID doar cele care depind de lista de coloane (%ROWTYPE, SELECT *, INSERT fără listă) sau au variabile PL/SQL necalificate în cereri.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C7",
+   "page": 13
+  },
+  "chapter": "12",
+  "problem": "Tabelul spune că, după schimbarea tipului unei coloane referite, recompilarea eșuează.",
+  "fix": "Subprogramul devine INVALID, dar recompilarea reușește dacă noul tip este compatibil cu codul, de exemplu când folosește %TYPE.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C7",
+   "page": 14
+  },
+  "chapter": "12",
+  "problem": "Slide-ul spune că invalidarea fină există din 10g.",
+  "fix": "Urmărirea fină a dependențelor a apărut în 11g.",
+  "confirmed": "raționament"
+ },
+ {
+  "ref": {
+   "source": "C7",
+   "page": 15
+  },
+  "chapter": "12",
+  "problem": "Slide-ul spune că o funcție tabel conductă nu apare în INSERT, UPDATE sau DELETE.",
+  "fix": "Nu poate fi ținta comenzii, dar poate fi sursa: INSERT INTO t SELECT ... FROM TABLE(f(...)) funcționează.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C7",
+   "page": 15
+  },
+  "chapter": "12",
+  "problem": "Slide-ul construiește ang_row_pnu cu două valori, iar Laboratorul 7 (pagina 4) definește tipul cu trei atribute.",
+  "fix": "Cu tipul din laborator, codul de pe slide dă PLS-00306; se adaugă salariul în cerere și în PIPE ROW.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L8",
+   "page": 4
+  },
+  "chapter": "13",
+  "problem": "Se spune că pachetele se studiază în întâlnirile 11–12.",
+  "fix": "Pachetele definite de utilizator sunt în întâlnirea 10 (C10).",
+  "confirmed": "raționament"
+ },
+ {
+  "ref": {
+   "source": "C9",
+   "page": 4
+  },
+  "chapter": "14",
+  "problem": "Triggerii sistem sunt trimiși la întâlnirea 10 (la fel în C9:15 și L9:4).",
+  "fix": "Întâlnirea 10 este despre pachete; triggerii sistem nu sunt tratați în materiale.",
+  "confirmed": "raționament"
+ },
+ {
+  "ref": {
+   "source": "C9",
+   "page": 11
+  },
+  "chapter": "14",
+  "problem": "INSERT … VALUES cu o linie este prezentat ca excepție de la ORA-04091, fără condiții.",
+  "fix": "Excepția este valabilă doar pentru triggerul BEFORE ROW; cu AFTER ROW apare ORA-04091 și la o singură linie.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L9",
+   "page": 2
+  },
+  "chapter": "14",
+  "problem": "1.4 cere ștergerea triggerilor și apoi ROLLBACK.",
+  "fix": "DROP TRIGGER confirmă implicit tranzacția, deci mesajele rămân. Întâi ROLLBACK, apoi DROP.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "L9",
+   "page": 3
+  },
+  "chapter": "14",
+  "problem": "5.4 presupune o eroare la schimbarea codului departamentului cu cheia externă activă.",
+  "fix": "Cu triggerul care modifică angajații, comanda reușește (rulat pe Oracle Free): cheia se verifică la sfârșitul comenzii. Fără trigger apare ORA-02292.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C10",
+   "page": 8
+  },
+  "chapter": "15",
+  "problem": "DBMS_OUTPUT.PUT_LINE este dat ca exemplu de supraîncărcare (VARCHAR2, NUMBER, DATE).",
+  "fix": "În baza rulată există o singură variantă, cu VARCHAR2; celelalte tipuri se convertesc implicit. TO_CHAR este un exemplu corect.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C10",
+   "page": 11
+  },
+  "chapter": "15",
+  "problem": "Tabelul spune că orice modificare a specificației, a unui subprogram apelat sau a unui tabel invalidează toate unitățile dependente (la fel C10:4 și C10:15).",
+  "fix": "De la 11g dependențele se urmăresc pe elemente: o funcție adăugată la sfârșitul specificației nu invalidează dependenții, o coloană nouă nefolosită nu invalidează corpul, iar un subprogram cu antet neschimbat nu invalidează apelantul.",
+  "confirmed": "rulat"
+ },
+ {
+  "ref": {
+   "source": "C10",
+   "page": 13
+  },
+  "chapter": "15",
+  "problem": "DBMS_DB_VERSION este numit funcție.",
+  "fix": "Este un pachet cu constante: VERSION, RELEASE, VER_LE_12 și altele.",
+  "confirmed": "rulat"
+ }
+]

@@ -1,0 +1,885 @@
+[
+ {
+  "id": "sabd-l4-tipvector",
+  "group": "l4",
+  "chapter": "07",
+  "title": "1.1 Un tip vector în schemă și un tabel care îl folosește",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Creează tipul `proiect_pnu`, un vector de maximum 50 de valori `VARCHAR2(15)`. Creează apoi tabelul `test_pnu` cu coloanele `cod_ang NUMBER(4)` și `proiecte_alocate proiect_pnu`.\n\nCe relație se modelează în acest fel și ce avantaje și dezavantaje are față de un tabel copil?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Un tip din schemă se creează cu CREATE TYPE, nu într-un bloc.",
+   "Vectorul stă în linie: are nevoie tabelul de clauza NESTED TABLE?"
+  ],
+  "approach": "Întâi tipul, urmat de `/`, apoi tabelul care îl folosește ca tip de coloană.",
+  "steps": [
+   {
+    "text": "CREATE OR REPLACE TYPE ... AS VARRAY(50) OF VARCHAR2(15), apoi o linie cu `/`.",
+    "why": "Tipul trebuie să existe înaintea tabelului. Fără `/`, SQL*Plus nu trimite comanda."
+   },
+   {
+    "text": "CREATE TABLE cu o coloană de tipul creat, fără clauză de stocare.",
+    "why": "Vectorul se păstrează în linie; clauza STORE AS este doar pentru tablouri imbricate."
+   },
+   {
+    "text": "Relația: one-to-many, un angajat cu mai multe proiecte, într-o singură linie.",
+    "why": "Colecția înlocuiește tabelul copil."
+   },
+   {
+    "text": "Avantaje: o singură linie, fără tabel de legătură și fără join, ordinea elementelor se păstrează. Dezavantaje: schemă mai puțin portabilă, interogări cu TABLE, modificare doar atomică, limită de 50, fără cheie externă pe elemente.",
+    "why": "Alegi colecția pentru liste scurte, citite odată cu părintele."
+   }
+  ],
+  "code": {
+   "file": "l4-tipvector.sql",
+   "region": "solutie"
+  },
+  "result": "Tipul apare în `USER_COLL_TYPES` ca `VARYING ARRAY`, limita 50, element `VARCHAR2(15)`. Coloana `PROIECTE_ALOCATE` are tipul `PROIECT_PNU`.",
+  "check": "`SELECT coll_type, upper_bound FROM user_coll_types WHERE type_name = 'PROIECT_PNU'` dă VARYING ARRAY și 50.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-proiecte",
+  "group": "l4",
+  "chapter": "07",
+  "title": "1.2 Inserarea unui vector și afișarea cu TABLE",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Tipul `proiect_pnu` este `VARRAY(50) OF VARCHAR2(15)`, iar tabelul `test_pnu` are coloanele `cod_ang NUMBER(4)` și `proiecte_alocate proiect_pnu`.\n\nScrie un bloc PL/SQL care declară o variabilă de tip `proiect_pnu`, introduce în ea cinci proiecte (cu `EXTEND`) și o inserează într-o linie a tabelului `test_pnu`, cu codul 100. Afișează tabelul, apoi, cu `TABLE`, câte o linie pentru fiecare proiect (pseudocoloana `COLUMN_VALUE`).",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "O variabilă de tip vector este NULL până apelezi constructorul.",
+   "EXTEND(5) face loc pentru cinci elemente.",
+   "În FROM pui tabelul, apoi TABLE(t.coloana)."
+  ],
+  "approach": "Inițializezi, extinzi, atribui, inserezi variabila întreagă; apoi unnest.",
+  "steps": [
+   {
+    "text": "Declari `v_proiecte proiect_pnu := proiect_pnu();`.",
+    "why": "Fără constructor, EXTEND dă ORA-06531."
+   },
+   {
+    "text": "`EXTEND(5)` și cinci atribuiri.",
+    "why": "Un element trebuie să existe înainte să primească valoare."
+   },
+   {
+    "text": "INSERT cu variabila pe poziția coloanei colecție.",
+    "why": "Colecția intră întreagă, ca o singură valoare."
+   },
+   {
+    "text": "SELECT * arată colecția ca apel de constructor; `FROM test_pnu t, TABLE(t.proiecte_alocate) p` dă o linie pe element.",
+    "why": "TABLE transformă colecția în linii."
+   }
+  ],
+  "code": {
+   "file": "l4-proiecte.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nPROIECT_PNU('Alfa', 'Beta', 'Gama', 'Delta', 'Epsilon')\n```\nCu TABLE: cinci linii, toate cu codul 100.",
+  "check": "Numărul de linii din a doua interogare este egal cu numărul de elemente.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-atomic",
+  "group": "l4",
+  "chapter": "07",
+  "title": "1.3 Modificarea atomică a unui vector și DROP TYPE",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Tipul `proiect_pnu` este `VARRAY(50) OF VARCHAR2(15)`, iar tabelul `test_pnu` are coloanele `cod_ang NUMBER(4)` și `proiecte_alocate proiect_pnu`. Linia cu `cod_ang = 100` are proiectele Alfa, Beta, Gama, Delta, Epsilon.\n\nSchimbă al doilea proiect și adaugă un al șaselea. Observă că pentru un vector operația este atomică: citești colecția într-o variabilă, o modifici și o rescrii cu UPDATE.\n\nÎncearcă apoi să ștergi tipul `proiect_pnu` cu `DROP TYPE`. Ce eroare apare și de ce?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Trei pași: SELECT INTO, modificare, UPDATE.",
+   "Al șaselea element cere EXTEND.",
+   "Cine mai folosește tipul?"
+  ],
+  "approach": "Citești, modifici în memorie, rescrii.",
+  "steps": [
+   {
+    "text": "SELECT proiecte_alocate INTO v_proiecte ... WHERE cod_ang = 100.",
+    "why": "Un UPDATE pe un singur element al vectorului dă ORA-25015."
+   },
+   {
+    "text": "v_proiecte(2) := ...; EXTEND; atribui ultimul element.",
+    "why": "Elementul 2 există deja, al șaselea nu."
+   },
+   {
+    "text": "UPDATE cu variabila întreagă.",
+    "why": "Se înlocuiește toată colecția."
+   },
+   {
+    "text": "DROP TYPE proiect_pnu dă ORA-02303.",
+    "why": "Coloana din test_pnu depinde de tip. Ștergi întâi tabelul, sau folosești FORCE, care lasă coloana imposibil de citit."
+   }
+  ],
+  "code": {
+   "file": "l4-atomic.sql",
+   "region": "solutie"
+  },
+  "result": "Proiectele devin Alfa, Beta2, Gama, Delta, Epsilon, Zeta. Apoi:\n```text\nORA-02303: Cannot DROP or REPLACE a type with type or table dependents.\n```",
+  "check": "Interogarea cu TABLE dă șase linii, iar tipul există în continuare după DROP.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-tabjob",
+  "group": "l4",
+  "chapter": "07",
+  "title": "1.4 Tipul list_ang_pnu și tabelul job_emp_pnu",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Creează tipul `list_ang_pnu` (vector de maximum 10 componente `NUMBER(4)`) și tabelul `job_emp_pnu` cu coloanele `cod_job NUMBER(3)`, `titlu_job VARCHAR2(25)` și `info list_ang_pnu`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Același tipar ca la proiect_pnu."
+  ],
+  "approach": "Tip, `/`, tabel.",
+  "steps": [
+   {
+    "text": "CREATE OR REPLACE TYPE list_ang_pnu AS VARRAY(10) OF NUMBER(4);",
+    "why": "Limita și tipul elementului fac parte din definiția tipului."
+   },
+   {
+    "text": "CREATE TABLE cu coloana info de tipul nou.",
+    "why": "Un vector nu cere clauză de stocare."
+   }
+  ],
+  "code": {
+   "file": "l4-tabjob.sql",
+   "region": "solutie"
+  },
+  "result": "`LIST_ANG_PNU`: VARYING ARRAY, limita 10, element NUMBER(4). Coloana `INFO` are tipul `LIST_ANG_PNU`.",
+  "check": "`DESCRIBE job_emp_pnu` arată trei coloane, ultima de tip LIST_ANG_PNU.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-metode",
+  "group": "l4",
+  "chapter": "07",
+  "title": "1.5 Patru moduri de a insera o colecție",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Tabelul `job_emp_pnu` are coloanele `cod_job NUMBER(3)`, `titlu_job VARCHAR2(25)` și `info list_ang_pnu` (vector de cel mult 10 `NUMBER(4)`).\n\nÎntr-un bloc PL/SQL declară două variabile de tip `list_ang_pnu`, o variabilă de tipul coloanei info (`job_emp_pnu.info%TYPE`) și una de tipul coloanei `cod_job`. Inserează trei înregistrări prin metode diferite: constructor direct în VALUES, variabilă de tip colecție, variabilă de tipul coloanei. Apoi inserează o a patra linie cu `CAST(MULTISET(SELECT ...) AS list_ang_pnu)`, având codurile angajaților cu jobul AC_ACCOUNT.\n\nAfișează numărul de componente al fiecărei linii cu `CARDINALITY`. Fă ROLLBACK.\n\n**Atenție:** `CARDINALITY` aplicată direct pe `info` dă ORA-00932, pentru că `info` este vector. Găsește o cale corectă.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Variabila de tipul coloanei este NULL până îi atribui ceva.",
+   "CARDINALITY acceptă numai tablouri imbricate; `numtab_pnu` este TABLE OF NUMBER.",
+   "Poți număra și cu COUNT(*) peste TABLE(info)."
+  ],
+  "approach": "Patru INSERT-uri, apoi conversia vectorului înainte de numărare.",
+  "steps": [
+   {
+    "text": "Metoda 1: `VALUES (v_cod, '...', list_ang_pnu(100))`.",
+    "why": "Constructorul creează colecția pe loc."
+   },
+   {
+    "text": "Metoda 2: variabilă inițializată goală, EXTEND(3), trei atribuiri.",
+    "why": "Potrivită când elementele se calculează."
+   },
+   {
+    "text": "Metoda 3: `v_info := v_lista1`, apoi INSERT.",
+    "why": "`%TYPE` urmează automat tipul coloanei. Atribuirea merge pentru că este același tip."
+   },
+   {
+    "text": "Metoda 4: CAST(MULTISET(SELECT employee_id ...) AS list_ang_pnu).",
+    "why": "Colecția vine dintr-o interogare. Pentru AC_ACCOUNT: angajatul 206."
+   },
+   {
+    "text": "Numărarea: `CARDINALITY(CAST(MULTISET(SELECT COLUMN_VALUE FROM TABLE(j.info)) AS numtab_pnu))` sau `(SELECT COUNT(*) FROM TABLE(j.info))`.",
+    "why": "Enunțul cere CARDINALITY, dar funcția nu există pentru vectori [C4:9]. Conversia o face posibilă; a doua formă este mai simplă."
+   },
+   {
+    "text": "ROLLBACK.",
+    "why": "Tabelul rămâne gol."
+   }
+  ],
+  "code": {
+   "file": "l4-metode.sql",
+   "region": "solutie"
+  },
+  "result": "```text\n1 Presedinte  LIST_ANG_PNU(100)            1\n2 Programator LIST_ANG_PNU(103, 104, 105)  3\n3 Conducere   LIST_ANG_PNU(100, 101)       2\n4 Contabil    LIST_ANG_PNU(206)            1\n```",
+  "check": "Cele două coloane de numărare sunt egale pe fiecare linie. După ROLLBACK, COUNT(*) este 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-date",
+  "group": "l4",
+  "chapter": "07",
+  "title": "2.1 Tablou imbricat de date calendaristice",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Creează tipul `datetab_pnu` (tablou imbricat de DATE) și tabelul `famous_dates_pnu` cu o coloană `id` și o coloană `dates datetab_pnu`. Care este clauza de stocare obligatorie?\n\nÎntr-un bloc: inițializează o variabilă cu 5 date calendaristice (`EXTEND(5)`), șterge al doilea element, afișează colecția (FIRST/NEXT), inserează-o în tabel, regăsește-o într-o altă variabilă și afișează din nou. Ce observi la indicii colecției regăsite?",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Fără clauza de stocare primești ORA-22913.",
+   "După DELETE(2), o buclă FOR 1..COUNT ar da NO_DATA_FOUND.",
+   "Compară indicii înainte și după citire."
+  ],
+  "approach": "Colecție rară în memorie, stocată și recitită.",
+  "steps": [
+   {
+    "text": "Clauza: `NESTED TABLE dates STORE AS famous_dates_nt_pnu`.",
+    "why": "Elementele unui tablou imbricat stau într-un tabel separat, căruia îi dai nume."
+   },
+   {
+    "text": "EXTEND(5), cinci atribuiri, DELETE(2).",
+    "why": "Rămân indicii 1, 3, 4, 5; COUNT este 4, LAST este 5."
+   },
+   {
+    "text": "Parcurgi cu FIRST și NEXT, într-un WHILE.",
+    "why": "NEXT sare peste goluri."
+   },
+   {
+    "text": "INSERT, apoi SELECT dates INTO v_citite.",
+    "why": "Citirea creează o colecție nouă."
+   },
+   {
+    "text": "Indicii regăsiți: 1, 2, 3, 4.",
+    "why": "Se stochează elementele, nu și pozițiile, deci golul dispare."
+   }
+  ],
+  "code": {
+   "file": "l4-date.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nInainte de stocare: 4 elemente\n  (1) 24-01-1859\n  (3) 01-12-1918\n  (4) 20-07-1969\n  (5) 22-12-1989\nDupa citire: 4 elemente\n  (1) 24-01-1859\n  (2) 01-12-1918\n  (3) 20-07-1969\n  (4) 22-12-1989\n```",
+  "check": "Aceleași patru date, dar indici diferiți. COUNT = LAST numai la colecția citită.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-obiecte",
+  "group": "l4",
+  "chapter": "07",
+  "title": "2.2 Tip obiect, tablou de obiecte și coloană nouă",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Creează tipurile `ang_job_pnu` (obiect cu atributele `cod_ang NUMBER(6)` și `job VARCHAR2(10)`) și `info_pnu` (tablou imbricat de `ang_job_pnu`). Adaugă în `dep_pnu` coloana `info info_pnu` (clauza `NESTED TABLE ... STORE AS dep_info_nt_pnu`).",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ordinea: obiectul, apoi tabloul de obiecte, apoi coloana.",
+   "După NESTED TABLE vine numele coloanei, după STORE AS numele tabelului de stocare."
+  ],
+  "approach": "Două tipuri, apoi ALTER TABLE.",
+  "steps": [
+   {
+    "text": "CREATE TYPE ang_job_pnu AS OBJECT (...).",
+    "why": "Descrie un element: o pereche cod, job."
+   },
+   {
+    "text": "CREATE TYPE info_pnu AS TABLE OF ang_job_pnu.",
+    "why": "Depinde de primul, deci se creează după el."
+   },
+   {
+    "text": "ALTER TABLE dep_pnu ADD (info info_pnu) NESTED TABLE info STORE AS dep_info_nt_pnu.",
+    "why": "Fără clauză: ORA-22913."
+   }
+  ],
+  "code": {
+   "file": "l4-obiecte.sql",
+   "region": "solutie"
+  },
+  "result": "`USER_TYPES`: ANG_JOB_PNU este OBJECT, INFO_PNU este COLLECTION. `USER_NESTED_TABLES`: DEP_INFO_NT_PNU aparține coloanei INFO din DEP_PNU.",
+  "check": "În `dep_pnu` apare coloana `info`, NULL în toate cele 27 de linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-nulatomic",
+  "group": "l4",
+  "chapter": "07",
+  "title": "2.3 INSERT INTO TABLE pe o colecție NULL",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "`dep_pnu` are coloana `info info_pnu` (tablou imbricat de `ang_job_pnu(cod_ang NUMBER(6), job VARCHAR2(10))`). Coloana tocmai a fost adăugată.\n\nInserează o linie în tabelul imbricat al departamentului 10 cu `INSERT INTO TABLE(SELECT info FROM dep_pnu WHERE department_id = 10) VALUES (...)`. Ce eroare apare și de ce?\n\nInițializează coloana (`UPDATE dep_pnu SET info = info_pnu()`) și repetă inserarea.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ce valoare are info imediat după ALTER TABLE?",
+   "NULL și vid sunt lucruri diferite."
+  ],
+  "approach": "Provoci eroarea, inițializezi, repeți.",
+  "steps": [
+   {
+    "text": "Primul INSERT dă ORA-22908: reference to NULL table value.",
+    "why": "Colecția este NULL atomic: nu există un tablou în care să adaugi."
+   },
+   {
+    "text": "UPDATE dep_pnu SET info = info_pnu().",
+    "why": "Constructorul fără argumente creează o colecție vidă în fiecare linie."
+   },
+   {
+    "text": "Repeți INSERT-ul cu ang_job_pnu(200, 'AD_ASST').",
+    "why": "Acum există o colecție care primește elementul."
+   }
+  ],
+  "code": {
+   "file": "l4-nulatomic.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nORA-22908: reference to NULL table value\n```\nDupă inițializare: `10  200  AD_ASST`.",
+  "check": "Interogarea unnest dă exact o linie, pentru departamentul 10.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-completare",
+  "group": "l4",
+  "chapter": "07",
+  "title": "2.4 Toate departamentele, cu un singur UPDATE",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "`dep_pnu` are coloana `info info_pnu` (tablou imbricat de `ang_job_pnu(cod_ang NUMBER(6), job VARCHAR2(10))`).\n\nCompletează coloana `info` pentru toate departamentele cu angajații din `emp_pnu` (cod și job), cu un singur UPDATE care folosește `CAST(MULTISET(SELECT ...) AS info_pnu)`. Listează codul departamentului și numărul de angajați din colecție (`CARDINALITY`). Ce valoare au departamentele fără angajați?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "SELECT-ul din MULTISET trebuie să dea obiecte: folosește constructorul ang_job_pnu.",
+   "Subcererea este corelată cu linia din dep_pnu."
+  ],
+  "approach": "UPDATE cu subcerere corelată transformată în colecție.",
+  "steps": [
+   {
+    "text": "Scrii SELECT ang_job_pnu(e.employee_id, e.job_id) FROM emp_pnu e WHERE e.department_id = d.department_id.",
+    "why": "Un element de tip info_pnu este un obiect, nu două coloane."
+   },
+   {
+    "text": "Îl îmbraci în CAST(MULTISET(...) AS info_pnu).",
+    "why": "MULTISET adună liniile, CAST le dă tipul coloanei."
+   },
+   {
+    "text": "CARDINALITY(info) pentru fiecare departament.",
+    "why": "info este tablou imbricat, deci funcția merge direct."
+   },
+   {
+    "text": "Departamentele fără angajați: colecție vidă, CARDINALITY 0.",
+    "why": "O subcerere fără linii dă o colecție vidă, nu NULL."
+   }
+  ],
+  "code": {
+   "file": "l4-completare.sql",
+   "region": "solutie"
+  },
+  "result": "10: 1, 20: 2, 30: 6, 40: 1, 50: 45, 60: 5, 70: 1, 80: 34, 90: 3, 100: 6, 110: 2; de la 120 la 270: 0 (16 departamente).",
+  "check": "Suma este 106: cei 107 angajați fără 178, care nu are departament.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-unnest",
+  "group": "l4",
+  "chapter": "07",
+  "title": "2.5 Departamentele și angajații lor, cu TABLE",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "`dep_pnu` are coloana `info info_pnu` (tablou imbricat de `ang_job_pnu(cod_ang NUMBER(6), job VARCHAR2(10))`). Coloana este completată cu angajații fiecărui departament.\n\nCu operatorul TABLE și un join implicit (`FROM dep_pnu d, TABLE(d.info) i`) afișează departamentele și angajații lor. Calculează câți angajați cu jobul SA_REP are fiecare departament.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Atributele obiectului se citesc cu i.cod_ang și i.job.",
+   "După unnest poți folosi WHERE și GROUP BY obișnuite."
+  ],
+  "approach": "Desfaci colecțiile în linii, apoi agregi.",
+  "steps": [
+   {
+    "text": "SELECT din dep_pnu d, TABLE(d.info) i.",
+    "why": "TABLE se evaluează pentru fiecare d; nu scrii condiție de join."
+   },
+   {
+    "text": "WHERE i.job = 'SA_REP' GROUP BY d.department_id.",
+    "why": "Rămân doar departamentele care au agenți."
+   },
+   {
+    "text": "Pentru toate departamentele: subcerere scalară `(SELECT COUNT(*) FROM TABLE(d.info) i WHERE ...)`.",
+    "why": "GROUP BY după WHERE pierde departamentele cu zero."
+   }
+  ],
+  "code": {
+   "file": "l4-unnest.sql",
+   "region": "solutie"
+  },
+  "result": "106 linii la prima interogare. SA_REP: departamentul 80 are 29, toate celelalte 0.",
+  "check": "`SELECT department_id, COUNT(*) FROM emp_pnu WHERE job_id = 'SA_REP' GROUP BY department_id` dă tot 29 la 80, plus angajatul 178, fără departament.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-elemente",
+  "group": "l4",
+  "chapter": "07",
+  "title": "2.6 UPDATE și DELETE pe un element",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "`dep_pnu` are coloana `info info_pnu` (tablou imbricat de `ang_job_pnu(cod_ang NUMBER(6), job VARCHAR2(10))`). Departamentul 10 are un singur element: (200, AD_ASST).\n\nModifică jobul unui element al colecției din departamentul 10 (`UPDATE TABLE(SELECT ...) i SET ...`), apoi șterge-l (`DELETE FROM TABLE(...) i WHERE ...`). Cum ar trebui procedat dacă `info` ar fi fost un vector?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "În TABLE pui o subcerere care alege colecția unui singur departament.",
+   "Aliasul i îți dă acces la atribute."
+  ],
+  "approach": "DML pe elemente, prin TABLE.",
+  "steps": [
+   {
+    "text": "UPDATE TABLE(SELECT info ... WHERE department_id = 10) i SET i.job = 'AD_VP' WHERE i.cod_ang = 200.",
+    "why": "Se modifică linia din tabelul de stocare, nu toată colecția."
+   },
+   {
+    "text": "DELETE FROM TABLE(...) i WHERE i.cod_ang = 200.",
+    "why": "Colecția rămâne vidă, nu NULL."
+   },
+   {
+    "text": "La un vector: SELECT info INTO v, modifici sau reconstruiești v fără element, UPDATE dep_pnu SET info = v.",
+    "why": "Vectorul acceptă doar operații atomice; DML prin TABLE dă ORA-25015. Nici DELETE(i) nu merge pe vector: muți elementele și folosești TRIM."
+   }
+  ],
+  "code": {
+   "file": "l4-elemente.sql",
+   "region": "solutie"
+  },
+  "result": "După UPDATE: `200 AD_VP`. După DELETE: CARDINALITY = 0.",
+  "check": "CARDINALITY este 0, nu NULL, deci un nou INSERT INTO TABLE ar merge.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-colectie90",
+  "group": "l4",
+  "chapter": "07",
+  "title": "2.7 Colecția departamentului 90 într-o variabilă",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "`dep_pnu` are coloana `info info_pnu` (tablou imbricat de `ang_job_pnu(cod_ang NUMBER(6), job VARCHAR2(10))`). Coloana este completată.\n\nÎntr-un bloc PL/SQL, regăsește colecția departamentului 90 într-o variabilă de tip `info_pnu` și afișează, cu un FOR, perechile (cod_ang, job). Fă ROLLBACK.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "SELECT INTO simplu: colecția este o singură valoare.",
+   "v(i) este un obiect; atributul se citește cu punct."
+  ],
+  "approach": "SELECT INTO, apoi FOR 1..COUNT.",
+  "steps": [
+   {
+    "text": "SELECT info INTO v_info ... WHERE department_id = 90.",
+    "why": "O linie, o coloană. Nu este nevoie de BULK COLLECT."
+   },
+   {
+    "text": "FOR i IN 1..v_info.COUNT și v_info(i).cod_ang, v_info(i).job.",
+    "why": "O colecție citită din tabel este densă, deci bucla simplă este sigură."
+   },
+   {
+    "text": "ROLLBACK.",
+    "why": "Anulează completarea coloanei info; structura rămâne, pentru că ALTER TABLE a făcut COMMIT."
+   }
+  ],
+  "code": {
+   "file": "l4-colectie90.sql",
+   "region": "solutie"
+  },
+  "result": "```text\n(100, AD_PRES)\n(101, AD_VP)\n(102, AD_VP)\n```",
+  "check": "Aceleași trei coduri ca în `SELECT employee_id FROM emp_pnu WHERE department_id = 90`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-multinivel",
+  "group": "l4",
+  "chapter": "07",
+  "title": "3.1 Patru tipuri de colecții multinivel",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Într-un bloc declară: `t_numbers` (tablou indexat de numere), `t_multinumbers` (tablou indexat de `t_numbers`), `t_multivarray` (vector cu maximum 5 elemente `t_numbers`) și `t_multinested` (tablou imbricat de `t_numbers`). Declară câte o variabilă de fiecare tip multinivel, inițializează-le (atenție la EXTEND) și afișează conținutul cu bucle încuibate.\n\nCare dintre ele cere inițializare și extindere?",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Regula se aplică pe nivelul exterior: indexat, vector sau imbricat.",
+   "Interiorul este indexat la toate trei."
+  ],
+  "approach": "Același conținut-tip în trei containere diferite.",
+  "steps": [
+   {
+    "text": "Variabila indexată: atribui direct v(i)(j).",
+    "why": "Un tablou indexat nu se inițializează și nu se extinde."
+   },
+   {
+    "text": "Vectorul și imbricatul: constructor gol, apoi EXTEND la fiecare i.",
+    "why": "Fără constructor: ORA-06531. Fără EXTEND: ORA-06533."
+   },
+   {
+    "text": "Interiorul: atribuire directă la toate trei.",
+    "why": "Elementele sunt t_numbers, indexate."
+   },
+   {
+    "text": "Afișare: FOR i, FOR j, cu v(i).COUNT la interior.",
+    "why": "Fiecare v(i) este o colecție cu metodele ei."
+   }
+  ],
+  "code": {
+   "file": "l4-multinivel.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nTablou indexat de tablouri indexate\n1 2 3 4\n2 4 6 8\n3 6 9 12\nVector de tablouri indexate\n2 3 4 5\n3 4 5 6\n4 5 6 7\nTablou imbricat de tablouri indexate\n11 12 13 14\n21 22 23 24\n31 32 33 34\n```\nCer inițializare și EXTEND: vectorul și tabloul imbricat. Cel indexat nu.",
+  "check": "Șterge constructorul de la vector: trebuie să apară ORA-06531.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-linii",
+  "group": "l4",
+  "chapter": "07",
+  "title": "3.2 Tablou indexat de tablouri imbricate de linii",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Declară un tip tablou indexat de tablouri imbricate de linii din employees (`TABLE OF employees%ROWTYPE`). Încarcă într-un element informațiile angajatului 200 (`SELECT * INTO v(1)(1) ...`) și atribuie doar `last_name` și `first_name` pentru un element al altui tablou imbricat. Afișează toate elementele.",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Două tipuri: întâi tabloul imbricat, apoi cel indexat.",
+   "v(1) trebuie inițializat și extins înainte de SELECT INTO.",
+   "Un câmp se scrie v(2)(1).last_name."
+  ],
+  "approach": "Exterior indexat, interior imbricat.",
+  "steps": [
+   {
+    "text": "TYPE t_linii IS TABLE OF employees%ROWTYPE; TYPE t_grupuri IS TABLE OF t_linii INDEX BY PLS_INTEGER.",
+    "why": "Tipul interior trebuie declarat primul."
+   },
+   {
+    "text": "v(1) := t_linii(); v(1).EXTEND; SELECT * INTO v(1)(1).",
+    "why": "Exteriorul indexat acceptă direct v(1), dar interiorul imbricat cere constructor."
+   },
+   {
+    "text": "La fel pentru v(2), apoi două atribuiri pe câmpuri.",
+    "why": "Câmpurile neatribuite rămân NULL."
+   },
+   {
+    "text": "Două bucle, cu NVL la câmpurile care pot fi NULL.",
+    "why": "Altfel lipsa valorii nu se vede."
+   }
+  ],
+  "code": {
+   "file": "l4-linii.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nv(1)(1): cod 200, Whalen Jennifer, job AD_ASST\nv(2)(1): cod NULL, Popescu Ana, job NULL\n```",
+  "check": "Al doilea element are doar numele; codul este NULL.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-spirala",
+  "group": "l4",
+  "chapter": "07",
+  "title": "3.3 (*) Matricea parcursă în spirală",
+  "source": {
+   "source": "L4",
+   "page": 2
+  },
+  "statement": "Definește un tip care să permită stocarea unei matrice pătratice de dimensiune n (tablou imbricat de tablouri imbricate). Inițializează matricea cu primele n × n valori ale coloanei `employees.employee_id`, în ordine, pe linii. Afișează elementele parcurgând matricea în spirală (n citit de la tastatură; pentru n = 4 ordinea este 100 101 102 103 107 111 115 114 113 112 108 104 105 106 110 109).",
+  "concepts": [
+   "07",
+   "08"
+  ],
+  "hints": [
+   "Elementul (i, j) este valoarea cu numărul (i - 1) * n + j.",
+   "Ține patru margini: sus, dreapta, jos, stânga.",
+   "După fiecare latură, muți marginea; verifică dacă mai există linii și coloane."
+  ],
+  "approach": "Matrice construită pe linii, apoi patru margini care se strâng.",
+  "steps": [
+   {
+    "text": "BULK COLLECT din subcererea sortată, cu ROWNUM <= n * n.",
+    "why": "ROWNUM se aplică după sortare numai dacă ORDER BY este în subcerere."
+   },
+   {
+    "text": "Verifici că există n * n coduri.",
+    "why": "Sunt 107 angajați, deci n este cel mult 10."
+   },
+   {
+    "text": "Pentru fiecare linie: v_m.EXTEND, constructor, EXTEND(n).",
+    "why": "Interiorul imbricat este NULL după EXTEND pe exterior."
+   },
+   {
+    "text": "Bucla: sus spre dreapta, dreapta în jos, jos spre stânga, stânga în sus. După fiecare latură mută marginea.",
+    "why": "Colțurile nu se repetă."
+   },
+   {
+    "text": "Înainte de latura de jos verifici sus <= jos, înainte de cea din stânga, stanga <= dreapta.",
+    "why": "La o singură linie sau coloană rămasă, elementele s-ar afișa de două ori."
+   }
+  ],
+  "code": {
+   "file": "l4-spirala.sql",
+   "region": "solutie"
+  },
+  "result": "n = 4: `100 101 102 103 107 111 115 114 113 112 108 104 105 106 110 109`\n\nn = 3: `100 101 102 105 108 107 106 103 104`. n = 1: `100`.",
+  "check": "Fiecare cod apare exact o dată. Testează și n impar: elementul din centru este ultimul.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-multimesql",
+  "group": "l4",
+  "chapter": "07",
+  "title": "5.1 Operatorii MULTISET în SQL",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Cu a = `numtab_pnu(1,2,2,3,4)` și b = `numtab_pnu(3,4,5)` afișează, în SQL (`SELECT COLUMN_VALUE FROM TABLE(...)`), rezultatele operațiilor MULTISET UNION, UNION DISTINCT, INTERSECT și EXCEPT, precum și `SET(a)`. Tipul `numtab_pnu` este `TABLE OF NUMBER`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Expresia cu MULTISET se scrie direct în TABLE(...).",
+   "Notează întâi rezultatele pe hârtie."
+  ],
+  "approach": "Câte o interogare pentru fiecare operator.",
+  "steps": [
+   {
+    "text": "UNION: toate elementele din a, apoi cele din b.",
+    "why": "MULTISET UNION păstrează dublurile."
+   },
+   {
+    "text": "UNION DISTINCT: fiecare valoare o dată.",
+    "why": "DISTINCT se aplică rezultatului."
+   },
+   {
+    "text": "INTERSECT: 3 și 4.",
+    "why": "Sunt singurele valori comune."
+   },
+   {
+    "text": "EXCEPT: 1, 2, 2.",
+    "why": "Se scot 3 și 4; 2 nu este în b, deci rămâne de două ori."
+   },
+   {
+    "text": "SET(a): 1, 2, 3, 4.",
+    "why": "Elimină dublurile dintr-o singură colecție."
+   }
+  ],
+  "code": {
+   "file": "l4-multimesql.sql",
+   "region": "solutie"
+  },
+  "result": "| Operație | Rezultat |\n|---|---|\n| UNION | 1 2 2 3 4 3 4 5 |\n| UNION DISTINCT | 1 2 3 4 5 |\n| INTERSECT | 3 4 |\n| EXCEPT | 1 2 2 |\n| SET(a) | 1 2 3 4 |",
+  "check": "UNION are 5 + 3 = 8 elemente.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-multimeplsql",
+  "group": "l4",
+  "chapter": "07",
+  "title": "5.2 Operatorii MULTISET în PL/SQL",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Într-un bloc PL/SQL, cu a = `numtab_pnu(1,2,2,3,4)` și b = `numtab_pnu(3,4,5)`, atribuie rezultatele operațiilor MULTISET UNION, UNION DISTINCT, INTERSECT, EXCEPT și SET(a) unei variabile c și afișează `CARDINALITY(c)`. Evaluează și afișează `a IS A SET`, `SET(a) IS A SET` și `b SUBMULTISET OF a`.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "v_c := v_a MULTISET UNION v_b; este o atribuire obișnuită.",
+   "PUT_LINE nu afișează BOOLEAN: transformă cu CASE."
+  ],
+  "approach": "Atribuiri, apoi condiții convertite în text.",
+  "steps": [
+   {
+    "text": "Atribui fiecare rezultat lui v_c și afișezi CARDINALITY(v_c).",
+    "why": "Operatorii există și în PL/SQL, pe tablouri imbricate."
+   },
+   {
+    "text": "Scrii o procedură locală care primește BOOLEAN și afișează TRUE, FALSE sau NULL.",
+    "why": "Condițiile pot fi și NULL, dacă o colecție este NULL."
+   },
+   {
+    "text": "a IS A SET este FALSE, SET(a) IS A SET este TRUE.",
+    "why": "2 apare de două ori în a."
+   },
+   {
+    "text": "b SUBMULTISET OF a este FALSE.",
+    "why": "5 este în b, dar nu în a."
+   }
+  ],
+  "code": {
+   "file": "l4-multimeplsql.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nUNION: 8\nUNION DISTINCT: 5\nINTERSECT: 2\nEXCEPT: 3\nSET(a): 4\na IS A SET: FALSE\nSET(a) IS A SET: TRUE\nb SUBMULTISET OF a: FALSE\n```",
+  "check": "Cardinalitățile sunt numărul de linii de la sarcina 5.1.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-joburi",
+  "group": "l4",
+  "chapter": "07",
+  "title": "5.3 Joburi din 50 care nu apar în 80",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Determină, într-o singură interogare, joburile din departamentul 50 care nu apar în departamentul 80, cu `CAST(MULTISET(SELECT DISTINCT job_id ...) AS tip)` și `MULTISET EXCEPT`. Verifică cu o interogare MINUS.\n\nEnunțul original propune tipul `sys.odcivarchar2list`. Încearcă-l: apare ORA-00932. De ce? Ce tip folosești în loc?",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Ce fel de colecție este sys.odcivarchar2list?",
+   "MULTISET EXCEPT cere tablouri imbricate.",
+   "Creează un tip TABLE OF VARCHAR2(10)."
+  ],
+  "approach": "Două colecții din interogări, diferența lor, apoi TABLE.",
+  "steps": [
+   {
+    "text": "sys.odcivarchar2list este VARRAY(32767) OF VARCHAR2(4000).",
+    "why": "Operatorii MULTISET nu există pentru vectori [C4:9], de aici ORA-00932."
+   },
+   {
+    "text": "Creezi `joburi_pnu AS TABLE OF VARCHAR2(10)`.",
+    "why": "Un tablou imbricat propriu respectă regula. (Există și tipul imbricat `sys.dbms_debug_vc2coll`.)"
+   },
+   {
+    "text": "CAST(MULTISET(...50...) AS joburi_pnu) MULTISET EXCEPT CAST(MULTISET(...80...) AS joburi_pnu), în TABLE.",
+    "why": "Ambii operanzi trebuie să aibă același tip."
+   },
+   {
+    "text": "Verifici cu MINUS.",
+    "why": "MINUS face același lucru direct pe linii și este varianta naturală în SQL."
+   }
+  ],
+  "code": {
+   "file": "l4-joburi.sql",
+   "region": "solutie"
+  },
+  "result": "SH_CLERK, ST_CLERK, ST_MAN, în ambele interogări.",
+  "check": "În departamentul 80 sunt doar SA_MAN și SA_REP, deci toate joburile din 50 trebuie să rămână.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-telefoane",
+  "group": "l4",
+  "chapter": "07",
+  "title": "Tema 1: telefoanele angajaților într-un vector",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Stochează în `emp_pnu` o coloană `telefoane` de tip vector (`VARRAY(5) OF VARCHAR2(20)`) și populeaz-o pentru 10 angajați dintr-o interogare. Afișează angajații cu cel puțin 2 telefoane, cu TABLE și CARDINALITY.\n\nÎn HR fiecare angajat are un singur telefon. Aici punem telefonul propriu și pe cel al șefului direct, pentru angajații 100-109. Atenție: `CARDINALITY` nu acceptă vectori.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "O coloană VARRAY nu cere NESTED TABLE.",
+   "CAST(MULTISET(...)) poate produce și un vector.",
+   "Pentru CARDINALITY convertește vectorul într-un tip TABLE OF VARCHAR2(20)."
+  ],
+  "approach": "ALTER TABLE, UPDATE cu CAST(MULTISET), două moduri de numărare.",
+  "steps": [
+   {
+    "text": "Creezi tipul vector și adaugi coloana.",
+    "why": "Vectorul stă în linie."
+   },
+   {
+    "text": "UPDATE cu subcerere corelată: phone_number pentru employee_id IN (e.employee_id, e.manager_id).",
+    "why": "Subcererea citește din employees, deci nu interferează cu UPDATE-ul."
+   },
+   {
+    "text": "Cu TABLE: unnest, GROUP BY, HAVING COUNT(*) >= 2.",
+    "why": "Merge direct pe vector."
+   },
+   {
+    "text": "Cu CARDINALITY: întâi `CAST(telefoane AS telefoane_nt_pnu)`, un tablou imbricat cu același tip de element.",
+    "why": "Direct pe vector apare ORA-00932."
+   },
+   {
+    "text": "Angajații cu telefoane NULL nu apar.",
+    "why": "CARDINALITY(NULL) este NULL, deci condiția nu este adevărată."
+   }
+  ],
+  "code": {
+   "file": "l4-telefoane.sql",
+   "region": "solutie"
+  },
+  "result": "Nouă angajați, 101-109, fiecare cu 2 telefoane. King (100) are unul singur, pentru că nu are șef.",
+  "check": "Ambele interogări dau aceleași nouă coduri; 10 angajați au colecția completată.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-transpusa",
+  "group": "l4",
+  "chapter": "07",
+  "title": "Tema 3: transpusa unei matrice",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Transpune o matrice pătratică (tablou imbricat de tablouri imbricate) și afișează atât matricea, cât și transpusa ei. Matricea are pe linii valorile 1, 2, ..., n × n, iar n se citește de la tastatură.",
+  "concepts": [
+   "07"
+  ],
+  "hints": [
+   "Transpusa: t(j)(i) = a(i)(j).",
+   "Pregătește toate liniile transpusei înainte să atribui: valorile vin pe coloane."
+  ],
+  "approach": "Inițializezi ambele matrice complet, apoi copiezi cu indicii inversați.",
+  "steps": [
+   {
+    "text": "EXTEND(n) pe exterior, apoi constructor și EXTEND(n) pentru fiecare linie, la ambele matrice.",
+    "why": "În prima linie din a scrii deja în toate liniile lui t."
+   },
+   {
+    "text": "Două bucle: v_t(j)(i) := v_a(i)(j).",
+    "why": "Linia i devine coloana i."
+   },
+   {
+    "text": "O procedură locală de afișare, apelată de două ori.",
+    "why": "Nu repeți buclele."
+   }
+  ],
+  "code": {
+   "file": "l4-transpusa.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nMatricea\n   1   2   3\n   4   5   6\n   7   8   9\nTranspusa\n   1   4   7\n   2   5   8\n   3   6   9\n```",
+  "check": "Diagonala rămâne pe loc, iar transpusa transpusei este matricea inițială.",
+  "status": "verificat"
+ }
+]

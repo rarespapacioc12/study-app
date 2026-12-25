@@ -1,0 +1,3 @@
+SET SERVEROUTPUT ON FEEDBACK OFF
+@/w/code/l5-blocari.sql
+EXIT

@@ -13,7 +13,8 @@
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
-| SABD, DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
+| SABD | 0 | ghidul și exercițiile sunt gata; urmează întrebările |
+| DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
 - 14 capitole de ghid, 135 de exerciții, 100 de întrebări (30 ușoare, 50 medii, 20 grele).
@@ -61,8 +62,18 @@
 - Browser: fiecare întrebare, desktop și telefon, fără erori.
 - Loc estimat de autori: încă 70–108 întrebări fără repetări.
 
+## SABD, ghid și exerciții: ce s-a verificat
+- 15 capitole de ghid, 318 exerciții (toate cele 301 sarcini din laboratoare, inclusiv temele), 197 de termeni în glosar, 34 de greșeli semnalate în materiale.
+- Cod: 307 programe SQL și PL/SQL, toate cu ieșirea comparată; ghid: 529 de verificări. Rulare în Oracle Database Free 26ai (`scripts/oracle.ts`), în container local.
+- Materia este pentru Oracle 19c. Nimic nu a fost rulat pe 19c; diferențele cunoscute sunt marcate „Completare”, iar răspunsul este cel pentru 19c.
+- Toate ghidurile și exercițiile au fost recitite integral.
+- 6 exerciții apar ca „neverificat”: interfața SQL Developer, întrebările deschise din introducere și temele de lectură.
+- Scripturile profesorului (`hr_create.sql`, `01_init_tabele.sql`, `02_verificare.sql`) lipsesc. Schema HR vine din exemplele publice Oracle; copiile `_pnu` sunt reconstruite, iar rândurile din `projects` și `works_on` sunt inventate, deci rezultatele care depind de ele pot diferi la laborator.
+- Neverificate prin rulare: afișarea în SQL Developer și AUTHID între doi utilizatori.
+- Browser: 25 de pagini de bază pe desktop și telefon, toate exercițiile pe desktop și fiecare al patrulea pe telefon. Reparat: numele lungi ieșeau din desenul arborilor.
+
 ## Urmează
-SABD, apoi DAW, PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) și la SO (70–108). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+Întrebările SABD, apoi DAW, PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) și la SO (70–108). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
-- Mediile de rulare pentru SABD (Oracle) și DAW (.NET 10) nu sunt pregătite.
+- Mediul de rulare pentru DAW (.NET 10) nu este pregătit.

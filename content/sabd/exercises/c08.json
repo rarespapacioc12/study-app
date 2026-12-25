@@ -1,0 +1,427 @@
+[
+ {
+  "id": "sabd-l4-marire",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.1 Mărire cu BULK COLLECT și FORALL",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Scrie un bloc care mărește cu 10% salariile angajaților din departamentul 50 din `emp_pnu` al căror salariu este mai mic decât 5000. Păstrează codurile într-un vector (`VARRAY(60)`) încărcat cu BULK COLLECT și folosește FORALL. Afișează `SQL%ROWCOUNT` și `SQL%BULK_ROWCOUNT(1)`. Fă ROLLBACK.",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "BULK COLLECT inițializează și un vector, dacă limita ajunge.",
+   "FORALL nu are LOOP și END LOOP.",
+   "Afișează atributele înainte de ROLLBACK."
+  ],
+  "approach": "Citire în bloc, scriere în bloc, atribute.",
+  "steps": [
+   {
+    "text": "TYPE t_coduri IS VARRAY(60) OF emp_pnu.employee_id%TYPE.",
+    "why": "Departamentul 50 are 45 de angajați, deci 60 ajunge."
+   },
+   {
+    "text": "SELECT employee_id BULK COLLECT INTO v_coduri, cu ambele condiții.",
+    "why": "Un schimb de context pentru toate codurile."
+   },
+   {
+    "text": "FORALL i IN 1..v_coduri.COUNT UPDATE ... WHERE employee_id = v_coduri(i).",
+    "why": "Un al doilea schimb de context pentru toate modificările."
+   },
+   {
+    "text": "SQL%ROWCOUNT este totalul, SQL%BULK_ROWCOUNT(1) numărul de linii ale primei iterații.",
+    "why": "Condiția este pe cheia primară, deci fiecare iterație modifică o linie."
+   },
+   {
+    "text": "ROLLBACK după bloc.",
+    "why": "Datele revin."
+   }
+  ],
+  "code": {
+   "file": "l4-marire.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nLinii actualizate: 40\nIteratia 1: 1\n```",
+  "check": "Cei cinci șefi de depozit (ST_MAN) au peste 5000: 45 - 5 = 40. După ROLLBACK suma salariilor este din nou 156400.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-temporar",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.2 Tabel temporar și înregistrări în FORALL",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Creează un tabel temporar `temp_table_pnu` cu datele persistente la nivel de sesiune (`ON COMMIT PRESERVE ROWS`), având o coloană numerică `id` și una de tip șir `text`. Printr-un tablou indexat de înregistrări `temp_table_pnu%ROWTYPE` adaugă 500 de linii cu FORALL. Fă COMMIT și verifică dacă datele sunt încă acolo.\n\nDeschide o a doua conexiune și numără liniile: ce observi? Ce s-ar întâmpla cu `ON COMMIT DELETE ROWS`?",
+  "concepts": [
+   "08",
+   "06"
+  ],
+  "hints": [
+   "Umple întâi colecția într-o buclă FOR obișnuită.",
+   "O înregistrare întreagă se inserează cu VALUES v(i), fără paranteze."
+  ],
+  "approach": "GTT, colecție de înregistrări, un singur FORALL.",
+  "steps": [
+   {
+    "text": "CREATE GLOBAL TEMPORARY TABLE ... ON COMMIT PRESERVE ROWS.",
+    "why": "Implicit ar fi DELETE ROWS."
+   },
+   {
+    "text": "Buclă FOR care completează v_linii(i).id și v_linii(i).text.",
+    "why": "Bucla rulează doar în motorul PL/SQL, fără schimburi de context."
+   },
+   {
+    "text": "FORALL ... INSERT INTO temp_table_pnu VALUES v_linii(i).",
+    "why": "%ROWTYPE garantează aceeași ordine a coloanelor."
+   },
+   {
+    "text": "COMMIT, apoi COUNT(*): 500.",
+    "why": "PRESERVE ROWS păstrează datele până la sfârșitul sesiunii."
+   },
+   {
+    "text": "A doua sesiune: 0 linii, fără eroare.",
+    "why": "Structura este comună, datele sunt private."
+   },
+   {
+    "text": "Cu DELETE ROWS: 500 înainte de COMMIT, 0 după.",
+    "why": "Datele aparțin tranzacției, nu sesiunii."
+   }
+  ],
+  "code": {
+   "file": "l4-temporar.sql",
+   "region": "solutie"
+  },
+  "result": "După COMMIT: 500 în sesiunea A, 0 în sesiunea B. Cu ON COMMIT DELETE ROWS: 500, apoi 0 după COMMIT.",
+  "check": "A doua conexiune nu primește ORA-00942, deci tabelul există și pentru ea.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-timp",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.3 Buclă FOR sau FORALL: timpii",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Tabelul temporar `temp_table_pnu(id NUMBER, text VARCHAR2(50))` păstrează datele la COMMIT.\n\nCompară timpii: inserează 20000 de linii în `temp_table_pnu` o dată cu un INSERT pe linie într-o buclă FOR și o dată cu FORALL. Măsoară cu `DBMS_UTILITY.GET_TIME` (sutimi de secundă). Care este raportul? De ce?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "GET_TIME are sens doar ca diferență.",
+   "Pregătește colecția înainte să pornești cronometrul."
+  ],
+  "approach": "Aceleași date, două moduri de inserare, două cronometre.",
+  "steps": [
+   {
+    "text": "Umpli colecția de 20000 de înregistrări o singură dată.",
+    "why": "Altfel ai măsura și construirea ei."
+   },
+   {
+    "text": "v_start := GET_TIME, bucla, apoi diferența.",
+    "why": "O sutime de secundă este unitatea."
+   },
+   {
+    "text": "La fel pentru FORALL.",
+    "why": "Aceleași valori, aceeași tabelă."
+   },
+   {
+    "text": "Compari.",
+    "why": "Bucla face 20000 de schimburi de context, FORALL unul singur. Munca de inserare este aceeași; dispare drumul dintre motoare."
+   }
+  ],
+  "code": {
+   "file": "l4-timp.sql",
+   "region": "solutie"
+  },
+  "result": "`FORALL mai rapid: da`; în tabel sunt 40000 de linii. Raportul depinde de calculator; la o probă cu 20000 de linii într-un tabel obișnuit, bucla a durat circa 0,3 s, iar FORALL cel mult 0,02 s, deci de peste zece ori mai puțin.",
+  "check": "Rulează de mai multe ori: valorile variază, dar FORALL rămâne de câteva ori mai rapid.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-loturi",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.4 Citire pe loturi cu LIMIT 20",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Parcurge `emp_pnu` cu un cursor și `FETCH ... BULK COLLECT INTO ... LIMIT 20`. Afișează pentru fiecare lot numărul de linii și numele primului și ultimului angajat. De ce se testează `v.COUNT = 0` și nu `c%NOTFOUND`? Câte loturi se obțin?",
+  "concepts": [
+   "08",
+   "09"
+  ],
+  "hints": [
+   "Ordonează cursorul, ca primul și ultimul să aibă sens.",
+   "Ce valoare are c%NOTFOUND după lotul de 7 linii?"
+  ],
+  "approach": "OPEN, FETCH cu LIMIT, test pe COUNT, CLOSE.",
+  "steps": [
+   {
+    "text": "Tipul colecției: TABLE OF c%ROWTYPE.",
+    "why": "Fiecare element este o linie a cursorului."
+   },
+   {
+    "text": "FETCH c BULK COLLECT INTO v LIMIT 20; EXIT WHEN v.COUNT = 0.",
+    "why": "Colecția vidă înseamnă că nu mai sunt date."
+   },
+   {
+    "text": "Primul: v(v.FIRST), ultimul: v(v.LAST).",
+    "why": "Colecția nu este vidă după test, deci accesul este sigur."
+   },
+   {
+    "text": "c%NOTFOUND devine TRUE când vin mai puțin de 20 de linii.",
+    "why": "Cu EXIT WHEN c%NOTFOUND după FETCH s-ar pierde ultimul lot: 100 de linii în loc de 107."
+   },
+   {
+    "text": "107 = 5 × 20 + 7, deci 6 loturi.",
+    "why": "Al șaptelea FETCH aduce 0 linii și oprește bucla."
+   }
+  ],
+  "code": {
+   "file": "l4-loturi.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nLotul 1: 20 linii, King ... Colmenares\nLotul 2: 20 linii, Weiss ... Seo\nLotul 3: 20 linii, Patel ... Smith\nLotul 4: 20 linii, Doran ... Johnson\nLotul 5: 20 linii, Taylor ... Grant\nLotul 6: 7 linii, Whalen ... Gietz\nLoturi: 6\n```",
+  "check": "Suma loturilor este 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-returning",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.5 RETURNING ... BULK COLLECT INTO",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Mărește cu 5% salariile din departamentul 90 (în `emp_pnu`) și preia codurile și noile salarii cu `RETURNING ... BULK COLLECT INTO` în două colecții. Afișează perechile. Fă ROLLBACK.",
+  "concepts": [
+   "08",
+   "03"
+  ],
+  "hints": [
+   "RETURNING stă la sfârșitul comenzii UPDATE.",
+   "Două coloane, două colecții, în aceeași ordine."
+  ],
+  "approach": "Un singur UPDATE care întoarce și valorile.",
+  "steps": [
+   {
+    "text": "Două tipuri TABLE OF, pentru coduri și salarii.",
+    "why": "BULK COLLECT le inițializează."
+   },
+   {
+    "text": "UPDATE ... RETURNING employee_id, salary BULK COLLECT INTO v_coduri, v_salarii.",
+    "why": "RETURNING dă valorile de **după** modificare și scutește un SELECT."
+   },
+   {
+    "text": "Afișezi v_coduri(i) și v_salarii(i).",
+    "why": "Cele două colecții au aceiași indici."
+   }
+  ],
+  "code": {
+   "file": "l4-returning.sql",
+   "region": "solutie"
+  },
+  "result": "```text\n100: 25200\n101: 17850\n102: 17850\n```",
+  "check": "24000 × 1,05 = 25200 și 17000 × 1,05 = 17850.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-exceptii",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.6 SAVE EXCEPTIONS",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Modifică salariile angajaților 100, 101 și 102 din `emp_pnu` la valorile 25000, -1 și 18000 cu `FORALL ... SAVE EXCEPTIONS`. Tratează excepția ORA-24381 (`PRAGMA EXCEPTION_INIT`) și afișează, pentru fiecare eroare din `SQL%BULK_EXCEPTIONS`, iterația și mesajul. Câte linii s-au actualizat? Ce constrângere a produs eroarea?",
+  "concepts": [
+   "08",
+   "13"
+  ],
+  "hints": [
+   "Două colecții paralele: coduri și salarii.",
+   "ERROR_CODE este pozitiv.",
+   "Constrângerile CHECK sunt în USER_CONSTRAINTS."
+  ],
+  "approach": "FORALL care continuă, apoi un handler care parcurge erorile.",
+  "steps": [
+   {
+    "text": "Declari e_bulk și PRAGMA EXCEPTION_INIT(e_bulk, -24381).",
+    "why": "ORA-24381 nu are nume predefinit."
+   },
+   {
+    "text": "FORALL i IN 1..v_id.COUNT SAVE EXCEPTIONS UPDATE ...",
+    "why": "Iterația 2 eșuează, iar 3 se execută totuși."
+   },
+   {
+    "text": "În handler: ERROR_INDEX și SQLERRM(-ERROR_CODE).",
+    "why": "SQLERRM cere cod negativ pentru erorile Oracle."
+   },
+   {
+    "text": "SQL%ROWCOUNT în handler este 2.",
+    "why": "S-au actualizat 100 și 102; 101 rămâne la 17000."
+   },
+   {
+    "text": "Constrângerea CHECK salary > 0, aici `ck_emp_sal_pnu`.",
+    "why": "Mesajul arată `(.)` în loc de nume, deci îl cauți în dicționar."
+   }
+  ],
+  "code": {
+   "file": "l4-exceptii.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nLinii actualizate: 2\nIteratia 2: ORA-02290: check constraint (.) violated\n```\nSalarii: 25000, 17000, 18000. Constrângerea: `ck_emp_sal_pnu`, `salary > 0`.",
+  "check": "Fără SAVE EXCEPTIONS, angajatul 102 nu ar mai fi fost modificat.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-rare",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.7 Colecție rară: INDICES OF și VALUES OF",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Creează un tablou imbricat cu codurile 100-104, șterge elementele 2 și 4, apoi încearcă `FORALL i IN 1..v.LAST`. Ce eroare apare? Rezolvă cu `INDICES OF` și apoi cu `VALUES OF` (o a doua colecție cu pozițiile dorite). Câte linii sunt actualizate în fiecare caz?",
+  "concepts": [
+   "08",
+   "06"
+  ],
+  "hints": [
+   "Ce poziții mai există după ștergere?",
+   "Colecția de poziții are elemente PLS_INTEGER."
+  ],
+  "approach": "Provoci eroarea, apoi două remedii.",
+  "steps": [
+   {
+    "text": "După DELETE(2) și DELETE(4) rămân pozițiile 1, 3, 5, cu codurile 100, 102, 104.",
+    "why": "LAST este tot 5."
+   },
+   {
+    "text": "FORALL i IN 1..v_coduri.LAST dă ORA-22160 la indicele 2.",
+    "why": "FORALL cere ca fiecare indice să existe. Iterația 1 se executase deja, de aceea ROLLBACK."
+   },
+   {
+    "text": "FORALL i IN INDICES OF v_coduri: 3 linii.",
+    "why": "Parcurge doar indicii existenți."
+   },
+   {
+    "text": "FORALL i IN VALUES OF v_pozitii, cu pozițiile (1, 5): 2 linii.",
+    "why": "Alegi tu un subset. Cu pozițiile (1, 3, 5) ar fi tot 3."
+   }
+  ],
+  "code": {
+   "file": "l4-rare.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nORA-22160: element at index [2] does not exist\nINDICES OF: 3 linii\nVALUES OF: 2 linii\n```",
+  "check": "INDICES OF actualizează exact v_coduri.COUNT linii, VALUES OF exact v_pozitii.COUNT.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-variante",
+  "group": "l4",
+  "chapter": "08",
+  "title": "4.8 (*) Buclă, FORALL sau un singur UPDATE",
+  "source": {
+   "source": "L4",
+   "page": 3
+  },
+  "statement": "Ce alternativă în SQL pur are cerința din sarcina 4.1 (mărire cu 10% pentru angajații din departamentul 50 cu salariul sub 5000)? Compară cele trei variante: buclă, FORALL, un singur UPDATE. În ce situații nu se mai poate evita PL/SQL?",
+  "concepts": [
+   "08"
+  ],
+  "hints": [
+   "Condiția din SELECT poate sta direct în WHERE-ul UPDATE-ului.",
+   "Numără schimburile de context."
+  ],
+  "approach": "Aceeași modificare în trei moduri, cu ROLLBACK între ele.",
+  "steps": [
+   {
+    "text": "Buclă: un UPDATE pentru fiecare angajat, 40 de schimburi de context plus citirea.",
+    "why": "Cea mai lentă."
+   },
+   {
+    "text": "BULK COLLECT și FORALL: două schimburi.",
+    "why": "Utilă dacă între citire și scriere ai calcule."
+   },
+   {
+    "text": "UPDATE emp_pnu SET ... WHERE department_id = 50 AND salary < 5000: unul singur.",
+    "why": "Cea mai scurtă și cea mai rapidă."
+   },
+   {
+    "text": "PL/SQL rămâne necesar pentru: logică procedurală greu de exprimat în CASE, reguli care depind de rezultatul liniilor anterioare, tratarea erorilor pe linie, COMMIT pe loturi, apeluri de proceduri (jurnal, e-mail, fișiere).",
+    "why": "Regula din curs: întâi SQL pur [C4:10]."
+   }
+  ],
+  "code": {
+   "file": "l4-variante.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nBucla   40 linii, total 168400\nFORALL  40 linii, total 168400\nUPDATE  40 linii, total 168400\n```",
+  "check": "Același număr de linii și aceeași sumă: 156400 + 10% din salariile mici (120000) = 168400.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l4-mesaje",
+  "group": "l4",
+  "chapter": "08",
+  "title": "Tema 2: erorile din FORALL scrise în tabel",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Rescrie sarcina 4.6 (angajații 100, 101, 102 primesc salariile 25000, -1, 18000, cu SAVE EXCEPTIONS) astfel încât erorile să fie scrise în tabelul `mesaje_pnu(rezultate VARCHAR2(500))`, apoi repetă operația doar pentru liniile valide.",
+  "concepts": [
+   "08",
+   "13"
+  ],
+  "hints": [
+   "Copiază erorile într-o colecție înainte de orice alt SQL.",
+   "Șterge din colecția de coduri elementele greșite.",
+   "Colecția devine rară: cum scrii al doilea FORALL?"
+  ],
+  "approach": "Prima încercare găsește erorile, a doua lucrează doar cu ce a rămas.",
+  "steps": [
+   {
+    "text": "FORALL cu SAVE EXCEPTIONS într-un subbloc cu handler e_bulk.",
+    "why": "Subblocul îți permite să continui după eroare."
+   },
+   {
+    "text": "În handler, buclă peste SQL%BULK_EXCEPTIONS: construiești mesajele și faci v_id.DELETE(ERROR_INDEX).",
+    "why": "Următoarea comandă SQL schimbă atributele cursorului implicit."
+   },
+   {
+    "text": "ROLLBACK.",
+    "why": "Iterațiile reușite s-ar executa de două ori. Aici valorile sunt fixe, dar la `salary * 1.1` ar conta."
+   },
+   {
+    "text": "FORALL INSERT INTO mesaje_pnu.",
+    "why": "Mesajele se scriu după ROLLBACK, altfel ar dispărea."
+   },
+   {
+    "text": "FORALL i IN INDICES OF v_id UPDATE ...",
+    "why": "v_id are acum un gol pe poziția 2; indicii corespund în continuare cu v_sal."
+   }
+  ],
+  "code": {
+   "file": "l4-mesaje.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nA doua incercare: 2 linii\nAngajatul 101, salariul -1: ORA-02290: check constraint (.) violated\n```\nSalarii: 25000, 17000, 18000.",
+  "check": "Un mesaj în tabel pentru fiecare eroare și linii actualizate = total - erori.",
+  "status": "verificat"
+ }
+]

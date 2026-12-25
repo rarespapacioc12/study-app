@@ -35,7 +35,7 @@ function refs(src: string, subject: string) {
 }
 
 function Tree({ src }: { src: string }) {
-  const W = 54, H = 58
+  const W = Math.max(54, ...src.split(/[\s()]+/).map(l => l.length * 10 + 14)), H = 58
   let next = 0, depth = 0
   const nodes: { x: number; y: number; label: string }[] = [], edges: [number, number, number, number][] = []
   const place = (n: Node, d: number): number => {

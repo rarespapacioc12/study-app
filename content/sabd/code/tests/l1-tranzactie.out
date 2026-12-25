@@ -1,0 +1,77 @@
+== 4.3: job_id inexistent
+INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, salary) VALUES (300, 'Ionescu', 'IIONESCU', SYSDATE, 'NIMIC', 5000)
+*
+ERROR at line 1:
+ORA-02291: integrity constraint (PNU.FK_EMP_JOB_PNU) violated - parent key not found
+
+
+== 4.3-4.8
+
+ EMPLOYEE_ID LAST_NAME                 JOB_ID           SALARY DEPARTMENT_ID
+------------ ------------------------- ---------- ------------ -------------
+         300 Ionescu                   IT_PROG            5000
+
+           X
+------------
+        2100
+
+
+       LINII
+------------
+         107
+
+           Y
+------------
+         166
+
+
+       LINII
+------------
+         106
+
+       LINII  ANGAJAT_300
+------------ ------------
+         108            1
+ROLLBACK TO b
+*
+ERROR at line 1:
+ORA-01086: savepoint 'B' never established in this session or is invalid
+
+
+
+       LINII  ANGAJAT_300
+------------ ------------
+         107            0
+== 4.5: doi angajati cu salariul minim, DELETE direct dupa salariu
+DELETE FROM emp_pnu WHERE salary = (SELECT MIN(salary) FROM emp_pnu) RETURNING salary INTO :z
+*
+ERROR at line 1:
+ORA-24369: required callbacks not registered for one or more  bind handles
+
+
+
+       LINII
+------------
+         105
+== 4.7: cel mai apropiat de medie, fara excluderi
+
+ EMPLOYEE_ID LAST_NAME                       SALARY
+------------ ------------------------- ------------
+         123 Vollman                           6500
+         203 Mavris                            6500
+         166 Ande                              6400
+DELETE FROM emp_pnu WHERE employee_id = 123
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (PNU.FK_EMP_MGR_PNU) violated - child record found
+
+
+== 4.8: tranzactia este inca activa dupa ROLLBACK TO?
+
+AC
+--
+da
+
+AC
+--
+nu

@@ -1,0 +1,14 @@
+-- #region solutie
+DECLARE
+  TYPE NumTab IS TABLE OF NUMBER;
+  a NumTab := NumTab(1, 2, 3);
+  b NumTab := NumTab(3, 2, 1);
+  c NumTab := NumTab();
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('a = b: ' || CASE WHEN a = b THEN 'TRUE' ELSE 'FALSE' END);
+  DBMS_OUTPUT.PUT_LINE('2 MEMBER OF a: ' || CASE WHEN 2 MEMBER OF a THEN 'TRUE' ELSE 'FALSE' END);
+  DBMS_OUTPUT.PUT_LINE('c IS EMPTY: ' || CASE WHEN c IS EMPTY THEN 'TRUE' ELSE 'FALSE' END);
+  DBMS_OUTPUT.PUT_LINE('CARDINALITY(a): ' || CARDINALITY(a));
+END;
+/
+-- #endregion

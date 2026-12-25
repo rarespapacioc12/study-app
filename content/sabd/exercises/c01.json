@@ -1,0 +1,465 @@
+[
+ {
+  "id": "sabd-l1-conexiune",
+  "group": "l1",
+  "chapter": "01",
+  "title": "1.1 Conexiunea în SQL Developer",
+  "source": {
+   "source": "L1",
+   "page": 1
+  },
+  "statement": "Creează în SQL Developer o conexiune nouă (Connections → New Connection) cu utilizator, parolă, host, port 1521 și **Service name** (serviciul PDB-ului, nu SID). Apasă Test, apoi Connect. Ce informații identifică baza la care te conectezi și de ce se cere serviciul?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Ce primește cererea de conectare pe portul 1521?",
+   "SID-ul numește o instanță. Câte PDB-uri poate avea o instanță?"
+  ],
+  "approach": "Completezi datele primite la laborator și verifici cu Test înainte de Connect.",
+  "steps": [
+   {
+    "text": "Alegi tipul de conexiune Basic și scrii host-ul și portul 1521.",
+    "why": "La această adresă ascultă listener-ul."
+   },
+   {
+    "text": "Bifezi Service name și scrii serviciul PDB-ului, de exemplu `orclpdb`.",
+    "why": "SID-ul este numele instanței, comună tuturor PDB-urilor. Serviciul spune în ce PDB intri."
+   },
+   {
+    "text": "Apeși Test, aștepți „Success”, apoi Connect.",
+    "why": "Test verifică datele fără să deschidă o sesiune de lucru."
+   }
+  ],
+  "result": "Conexiunea apare în listă, iar foaia de lucru deschisă este legată de ea. Echivalentul în SQL*Plus: `sqlplus utilizator/parola@//host:1521/serviciu`.",
+  "check": "Rulează `SHOW CON_NAME`: trebuie să apară numele PDB-ului, nu `CDB$ROOT`.",
+  "status": "neverificat",
+  "reason": "Sarcină de interfață, fără rezultat care să poată fi verificat prin rulare aici."
+ },
+ {
+  "id": "sabd-l1-container",
+  "group": "l1",
+  "chapter": "01",
+  "title": "1.2 Containerul și versiunea",
+  "source": {
+   "source": "L1",
+   "page": 1
+  },
+  "statement": "Verifică containerul și versiunea:\n\n```sql\nSELECT SYS_CONTEXT('USERENV','CON_NAME')     AS container,\n       SYS_CONTEXT('USERENV','SESSION_USER') AS utilizator\nFROM   dual;\n\nSELECT banner_full FROM v$version;\n```\n\nEste containerul un PDB sau `CDB$ROOT`? De ce nu lucrăm în `CDB$ROOT`?",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Rădăcina are mereu același nume.",
+   "Ce ține rădăcina: datele aplicațiilor sau dicționarul comun?"
+  ],
+  "approach": "Citești numele containerului din contextul sesiunii.",
+  "steps": [
+   {
+    "text": "`SYS_CONTEXT('USERENV', 'CON_NAME')` întoarce containerul sesiunii. Orice alt nume decât `CDB$ROOT` și `PDB$SEED` este un PDB obișnuit.",
+    "why": "`USERENV` este contextul care descrie sesiunea curentă."
+   },
+   {
+    "text": "`dual` este un tabel cu o singură linie.",
+    "why": "În 19c, SELECT cere FROM. Cu `dual` obții exact o linie."
+   },
+   {
+    "text": "`v$version` arată versiunea serverului.",
+    "why": "Codul din curs este pentru 19c; pe alt server pot diferi mesajele de eroare."
+   },
+   {
+    "text": "Nu lucrăm în rădăcină: acolo stau dicționarul și obiectele comune ale tuturor PDB-urilor.",
+    "why": "Completare: în rădăcină poți crea doar utilizatori comuni, cu prefixul C##, iar o greșeală îi afectează pe toți. PDB-urile sunt izolate între ele."
+   }
+  ],
+  "code": {
+   "file": "l1-container.sql",
+   "region": "solutie"
+  },
+  "result": "Un PDB: `ORCLPDB` în exemplul din curs, `FREEPDB1` pe serverul pe care am rulat aici.",
+  "check": "Containerul nu este `CDB$ROOT`, iar utilizatorul este al tău.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-tabele",
+  "group": "l1",
+  "chapter": "01",
+  "title": "1.3 Tabelele schemei",
+  "source": {
+   "source": "L1",
+   "page": 1
+  },
+  "statement": "Listează tabelele schemei tale și numără-le (`user_tables`). Identifică cele 9 tabele HR plus `job_grades` și vizualizarea `emp_details_view` (`user_views`).",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Dicționarul are vizualizări USER_*, ALL_* și DBA_*. Care arată doar obiectele tale?",
+   "Numele obiectelor sunt păstrate cu majuscule."
+  ],
+  "approach": "Interoghezi dicționarul datelor ca pe orice tabel.",
+  "steps": [
+   {
+    "text": "`SELECT table_name FROM user_tables`, apoi `COUNT(*)`.",
+    "why": "`user_tables` are o linie pentru fiecare tabel al tău."
+   },
+   {
+    "text": "Filtrezi cu `IN` lista celor 10 nume, scrise cu majuscule.",
+    "why": "`table_name = 'jobs'` nu găsește nimic: în dicționar este `JOBS`."
+   },
+   {
+    "text": "Cauți vizualizarea în `user_views`.",
+    "why": "O vizualizare nu este tabel, deci nu apare în `user_tables`."
+   }
+  ],
+  "code": {
+   "file": "l1-tabele.sql",
+   "region": "solutie"
+  },
+  "result": "Cele 10: COUNTRIES, DEPARTMENTS, EMPLOYEES, JOBS, JOB_GRADES, JOB_HISTORY, LOCATIONS, PROJECTS, REGIONS, WORKS_ON. Vizualizarea: EMP_DETAILS_VIEW. Numărul total depinde de ce ai deja: aici sunt 29, fiindcă există și copiile `_pnu`; într-o schemă doar cu HR sunt 10.",
+  "check": "A treia interogare întoarce exact 10 linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-copii",
+  "group": "l1",
+  "chapter": "01",
+  "title": "1.4 Copiile cu sufix: CREATE TABLE AS SELECT",
+  "source": {
+   "source": "L1",
+   "page": 1
+  },
+  "statement": "Deschide `01_init_tabele.sql`, schimbă linia `DEFINE sufix = pnu` cu sufixul tău și rulează scriptul cu F5. Ce face `CREATE TABLE ... AS SELECT`? Ce se copiază și ce nu? Ce rol are blocul PL/SQL de la începutul scriptului?\n\nScriptul profesorului lipsește din materiale. Scrie tu varianta pentru `emp`, `dep` și `jobs`: ștergerea copiilor vechi, copierea, constrângerile.",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "`&sufix` este înlocuit ca text, înainte ca serverul să vadă comanda.",
+   "Compară `user_constraints` pentru original și pentru copie.",
+   "Ce s-ar întâmpla la a doua rulare, fără ștergere?"
+  ],
+  "approach": "Ștergi ce există, copiezi, apoi pui la loc constrângerile, întâi cheile primare.",
+  "steps": [
+   {
+    "text": "Blocul caută copiile în `user_tables` și le șterge cu `EXECUTE IMMEDIATE`.",
+    "why": "Fără el, a doua rulare ar da ORA-00955 (nume deja folosit). Cu el, scriptul este idempotent și servește la resetare."
+   },
+   {
+    "text": "`CREATE TABLE emp_&sufix AS SELECT * FROM employees` creează tabelul și îl umple.",
+    "why": "Se copiază coloanele, tipurile, liniile și restricțiile NOT NULL puse explicit."
+   },
+   {
+    "text": "Adaugi cu ALTER TABLE cheile primare, apoi CHECK și cheile externe.",
+    "why": "PK, FK, UNIQUE și CHECK nu se copiază; nici indecșii, triggerii și valorile DEFAULT. O cheie externă cere ca tabelul referit să aibă deja cheia primară."
+   },
+   {
+    "text": "`CASCADE CONSTRAINTS` elimină și cheile externe care trimit spre tabelul șters.",
+    "why": "Altfel `dep_pnu` nu se poate șterge cât timp `emp_pnu` îl referă."
+   }
+  ],
+  "code": {
+   "file": "l1-copii.sql",
+   "region": "solutie"
+  },
+  "result": "107, 27 și 19 linii. Imediat după CTAS, copia lui `employees` are numai 4 constrângeri, toate NOT NULL, și niciun index. După script: 3 chei primare, 3 externe și 7 de tip C.",
+  "check": "Rulează scriptul de două ori: a doua oară nu apare nicio eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-verificare",
+  "group": "l1",
+  "chapter": "01",
+  "title": "1.5 Verificarea copiilor",
+  "source": {
+   "source": "L1",
+   "page": 1
+  },
+  "statement": "Rulează `02_verificare.sql` (cu același sufix). Toate liniile din primul rezultat trebuie să aibă starea `OK`. Câte constrângeri de fiecare tip au copiile tale?\n\nScriptul lipsește din materiale; îl scriem noi: primul rezultat compară numărul de linii, al doilea numără constrângerile.",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Un SELECT COUNT(*) poate sta ca subcerere scalară în lista SELECT.",
+   "`constraint_type`: P, R, U, C."
+  ],
+  "approach": "Compari numărul de linii original/copie, apoi grupezi `user_constraints` după tip.",
+  "steps": [
+   {
+    "text": "Pentru fiecare tabel, două subcereri scalare și un CASE care scrie OK sau DIFERIT.",
+    "why": "Un număr egal de linii nu dovedește că datele sunt identice, dar prinde o copiere eșuată."
+   },
+   {
+    "text": "Numeri în `user_constraints` cu GROUP BY `constraint_type`.",
+    "why": "P = cheie primară, R = cheie externă (referential), U = unicitate, C = CHECK."
+   },
+   {
+    "text": "La tipul C intră și NOT NULL.",
+    "why": "Oracle păstrează NOT NULL ca CHECK cu condiția `\"COLOANA\" IS NOT NULL`."
+   }
+  ],
+  "code": {
+   "file": "l1-verificare.sql",
+   "region": "solutie"
+  },
+  "result": "Toate cele 10 copii: OK. Cu scriptul reconstituit: 9 P, 11 R, 1 U, 10 C (un CHECK propriu-zis și 9 NOT NULL). Cu scriptul profesorului numerele pot diferi.",
+  "check": "Șterge două linii dintr-o copie și rulează iar: starea devine DIFERIT. Apoi ROLLBACK.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-constrangeri",
+  "group": "l1",
+  "chapter": "01",
+  "title": "1.6 Constrângerile lui EMP_PNU",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Interoghează `user_constraints` pentru tabelul `EMP_PNU` și identifică cheia primară, cheile externe (inclusiv cea auto-referențială) și constrângerea `CHECK`. La ce tabel trimite fiecare cheie externă? (coloana `r_constraint_name`)",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "`r_constraint_name` este numele unei constrângeri, nu al unui tabel.",
+   "Leagă `user_constraints` cu ea însăși."
+  ],
+  "approach": "Self-join pe `user_constraints`: din numele constrângerii referite afli tabelul ei.",
+  "steps": [
+   {
+    "text": "Filtrezi `table_name = 'EMP_PNU'`, cu majuscule.",
+    "why": "Numele scrise fără ghilimele sunt păstrate cu majuscule."
+   },
+   {
+    "text": "LEFT JOIN cu a doua copie pe `r.constraint_name = c.r_constraint_name`.",
+    "why": "O cheie externă referă o cheie primară sau unică. Tabelul care o deține este tabelul referit."
+   },
+   {
+    "text": "LEFT, nu INNER.",
+    "why": "Constrângerile P, C și U nu au `r_constraint_name` și ar dispărea."
+   },
+   {
+    "text": "Citești condiția din `search_condition_vc`.",
+    "why": "Completare: `search_condition` este de tip LONG și nu se poate folosi în WHERE sau în funcții; varianta `_vc` este VARCHAR2."
+   }
+  ],
+  "code": {
+   "file": "l1-constrangeri.sql",
+   "region": "solutie"
+  },
+  "result": "PK_EMP_PNU (P). FK_EMP_DEP_PNU trimite la DEP_PNU, FK_EMP_JOB_PNU la JOBS_PNU, FK_EMP_MGR_PNU la EMP_PNU însuși (auto-referențială: `manager_id`). CK_EMP_SAL_PNU: `salary > 0`. În plus, patru NOT NULL și unicitatea emailului.",
+  "check": "Cheia auto-referențială este cea la care `trimite_la` este chiar EMP_PNU.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-inconsistente",
+  "group": "l1",
+  "chapter": "01",
+  "title": "1.7 Date inconsistente în works_on",
+  "source": {
+   "source": "L1",
+   "page": 2
+  },
+  "statement": "Caută în `works_on` liniile cu date inconsistente (`end_date < start_date`). Ce proiect și ce angajat sunt afectați? Cum ai împiedica astfel de date la nivelul bazei de date?\n\nRândurile din `projects` și `works_on` sunt date de exemplu, deci pe serverul facultății codurile pot fi altele.",
+  "concepts": [
+   "01",
+   "03"
+  ],
+  "hints": [
+   "Regula compară două coloane ale aceleiași linii. Ce constrângere poate face asta?",
+   "Ce face ALTER TABLE dacă există deja linii greșite?"
+  ],
+  "approach": "Găsești linia, o repari pe copie, apoi adaugi un CHECK pe tabel.",
+  "steps": [
+   {
+    "text": "`WHERE end_date < start_date`, cu join-uri pentru nume.",
+    "why": "Dacă una dintre date este NULL, condiția este UNKNOWN și linia nu apare."
+   },
+   {
+    "text": "Pe copia `lucreaza_pnu` corectezi linia înainte de ALTER.",
+    "why": "Constrângerea se verifică și pe liniile existente; altfel apare ORA-02293."
+   },
+   {
+    "text": "`CHECK (end_date >= start_date)`.",
+    "why": "CHECK poate compara coloane din aceeași linie. NOT NULL, UNIQUE sau o cheie externă nu pot exprima regula."
+   },
+   {
+    "text": "Un `end_date` NULL (munca nu s-a terminat) este acceptat.",
+    "why": "CHECK respinge numai FALSE. UNKNOWN trece."
+   }
+  ],
+  "code": {
+   "file": "l1-inconsistente.sql",
+   "region": "solutie"
+  },
+  "result": "Proiectul 4 (Depozit nou), angajatul 162 (Vishney): 02-AUG-2006 până la 23-JUL-2006. După constrângere, o asemenea linie dă ORA-02290.",
+  "check": "Încearcă să inserezi o linie greșită: trebuie să fie respinsă.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-intro",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Introducere: baza de date în viața de zi cu zi",
+  "source": {
+   "source": "C0",
+   "page": 7
+  },
+  "statement": "Întrebările din cursul introductiv (cursul nu dă răspunsuri):\n\n1. Ce pondere consideri că au bazele de date în viața de zi cu zi? [C0:5]\n2. Ai folosit astăzi o bază de date? La ce? [C0:6]\n3. Ce este o bază de date? [C0:7]\n4. Ce funcționalități trebuie să îndeplinească o bază de date? [C0:8]",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Gândește-te ce s-a păstrat undeva după ce ai plătit, ai căutat sau ai trimis ceva.",
+   "La 4: ce ți-ar lipsi dacă ai ține datele într-un fișier text folosit de 100 de oameni odată?"
+  ],
+  "approach": "Pornești de la un exemplu concret și scoți din el cerințele.",
+  "steps": [
+   {
+    "text": "1. Foarte mare: aproape orice aplicație care ține minte ceva are o bază de date în spate.",
+    "why": "Banca, magazinul, catalogul, rețelele sociale, telefonul."
+   },
+   {
+    "text": "2. Aproape sigur da: o plată cu cardul, un mesaj, o căutare, agenda telefonului.",
+    "why": "Tu folosești aplicația; aplicația folosește baza de date."
+   },
+   {
+    "text": "3. O colecție organizată de date legate între ele, păstrate durabil și folosite în comun de mai multe aplicații și utilizatori.",
+    "why": "„Organizată” și „legate între ele” o deosebesc de o grămadă de fișiere."
+   },
+   {
+    "text": "4. Definirea structurii; adăugare, modificare, ștergere, căutare; integritate (constrângeri); acces concurent (tranzacții); securitate (utilizatori, drepturi); recuperare după defecte; performanță (indecși).",
+    "why": "Strict vorbind, le asigură sistemul de gestiune (SGBD), nu datele în sine."
+   }
+  ],
+  "result": "Răspunsuri redactate de noi (Completare), nu preluate din curs.",
+  "check": "Pentru fiecare funcționalitate, dă un exemplu din SQL: CREATE TABLE, INSERT, CHECK, COMMIT, GRANT.",
+  "status": "neverificat",
+  "reason": "Întrebări deschise, fără cod; cursul nu dă răspunsurile."
+ },
+ {
+  "id": "sabd-curs-tabel",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Introducere: tabel, sac, relațional",
+  "source": {
+   "source": "C0",
+   "page": 9
+  },
+  "statement": "1. Ce deosebiri consideri că există între un tabel al unei baze de date și un „sac”? [C0:9]\n2. Ce este o bază de date relațională? [C0:12]\n3. De ce consideri că într-o bază de date sunt necesare mai multe tabele? [C0:13]",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Poți pune orice într-un sac. Dar într-o coloană NUMBER?",
+   "La 3: imaginează-ți numele și adresa departamentului scrise la fiecare dintre cei 45 de angajați ai lui."
+  ],
+  "approach": "Compari proprietățile, apoi vezi ce se strică dacă pui totul într-un singur tabel.",
+  "steps": [
+   {
+    "text": "1. Tabelul are coloane cu nume și tip, reguli (constrângeri), o cheie care identifică linia și un limbaj de căutare. În sac arunci orice, iar ca să găsești ceva scotocești prin tot.",
+    "why": "Asemănare: liniile unui tabel nu au o ordine garantată, ca obiectele din sac. De aceea există ORDER BY. Fără cheie sunt posibile și dubluri: în teorie, un tabel SQL este chiar o multimulțime („bag”)."
+   },
+   {
+    "text": "2. Datele stau în tabele (relații), iar legăturile dintre ele sunt valori comune: cheie primară și cheie externă.",
+    "why": "`employees.department_id` trimite la `departments.department_id`."
+   },
+   {
+    "text": "3. Fiecare fel de lucru are tabelul lui. Într-un singur tabel, datele departamentului s-ar repeta.",
+    "why": "Repetarea aduce anomalii: la modificare schimbi în 45 de locuri, la ștergerea ultimului angajat pierzi departamentul, iar un departament nou nu se poate înregistra fără angajat."
+   },
+   {
+    "text": "Tabelele se recombină la nevoie prin JOIN.",
+    "why": "Relațiile mulți la mulți, ca angajați și proiecte, cer chiar un tabel de legătură: `works_on`."
+   }
+  ],
+  "result": "Răspunsuri redactate de noi (Completare), nu preluate din curs.",
+  "check": "În schema HR: 16 departamente nu au niciun angajat. Unde le-ai ține dacă ar exista un singur tabel?",
+  "status": "neverificat",
+  "reason": "Întrebări deschise, fără cod; cursul nu dă răspunsurile."
+ },
+ {
+  "id": "sabd-curs-sgbd",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Introducere: SGBD, SQL, PL/SQL",
+  "source": {
+   "source": "C0",
+   "page": 10
+  },
+  "statement": "1. Ce este un SGBD? Dar SQL? [C0:10]\n2. Ce este PL/SQL? [C0:10]\n3. Ce SGBD-uri cunoști? [C0:11]",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "SGBD = sistem de gestiune a bazelor de date (în engleză DBMS).",
+   "SQL spune ce vrei, nu cum se obține."
+  ],
+  "approach": "Separi programul (SGBD), datele (baza) și limbajele (SQL, PL/SQL).",
+  "steps": [
+   {
+    "text": "SGBD-ul este programul care creează baza, execută cererile, verifică regulile și controlează accesul. Exemplu: Oracle Database.",
+    "why": "Baza de date este conținutul, SGBD-ul este cel care îl administrează."
+   },
+   {
+    "text": "SQL este limbajul standard, declarativ, pentru baze relaționale.",
+    "why": "SQL spune ce date vrem [C1:15]. Drumul îl alege optimizatorul."
+   },
+   {
+    "text": "PL/SQL este extensia procedurală a lui Oracle.",
+    "why": "Adaugă variabile, condiții, bucle, tratarea erorilor și cod stocat [C1:15]."
+   },
+   {
+    "text": "Relaționale: Oracle, MySQL, PostgreSQL, SQL Server, SQLite, MariaDB. Nerelaționale: MongoDB (documente), Redis (cheie-valoare), Neo4j (grafuri).",
+    "why": "PL/SQL este specific Oracle. PostgreSQL are PL/pgSQL, SQL Server are T-SQL."
+   }
+  ],
+  "result": "Răspunsuri redactate de noi (Completare), cu excepția rolului lui PL/SQL, care apare în C1.",
+  "check": "Poți spune care dintre cele trei este program, care este limbaj standard și care este limbaj specific Oracle?",
+  "status": "neverificat",
+  "reason": "Întrebări deschise, fără cod; cursul nu dă răspunsurile."
+ },
+ {
+  "id": "sabd-curs-variabile",
+  "group": "curs",
+  "chapter": "01",
+  "title": "Substituție și legătură: media unui departament",
+  "source": {
+   "source": "C1",
+   "page": 6
+  },
+  "statement": "Cursul prezintă variabilele de substituție (`&nume`) și cele de legătură (`VARIABLE g_x NUMBER`, referite ca `:g_x`). Folosește-le pe amândouă: pentru departamentul `&p_dep`, pune salariul mediu rotunjit în `:g_medie`, afișează-l cu `PRINT`, apoi numără angajații peste medie.",
+  "concepts": [
+   "01",
+   "04"
+  ],
+  "hints": [
+   "`SELECT ... INTO :g_medie` merge numai într-un bloc PL/SQL.",
+   "PRINT este comandă SQL*Plus, deci stă în afara blocului."
+  ],
+  "approach": "Blocul completează variabila de legătură; ea trăiește până la sfârșitul sesiunii și se folosește apoi în SQL.",
+  "steps": [
+   {
+    "text": "`VARIABLE g_medie NUMBER` o declară în SQL*Plus.",
+    "why": "Aparține clientului, nu blocului."
+   },
+   {
+    "text": "În bloc: `SELECT ROUND(AVG(salary)) INTO :g_medie ...`.",
+    "why": "Cele două puncte arată că numele vine din afara blocului."
+   },
+   {
+    "text": "`&p_dep` este înlocuit cu textul tastat, înainte de trimitere.",
+    "why": "Serverul vede direct `department_id = 50`. De aceea o valoare ca `50 OR 1 = 1` schimbă însăși condiția."
+   },
+   {
+    "text": "După `/`, folosești `:g_medie` într-un SELECT.",
+    "why": "Variabila de legătură este trimisă ca valoare; textul cererii rămâne același."
+   }
+  ],
+  "code": {
+   "file": "curs-variabile.sql",
+   "region": "solutie"
+  },
+  "result": "Departamentul 50: media 3476, 13 angajați peste ea. Departamentul 90: 19333, unul singur. Cu textul `50 OR 1 = 1` apar toți cei 107 angajați.",
+  "check": "Pentru 90: 24000, 17000, 17000 au media 19333 și doar King este peste.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,1141 @@
+[
+ {
+  "id": "sabd-l1-bonusang",
+  "group": "l1",
+  "chapter": "05",
+  "title": "L1 5.5 (*) Bonusul unui angajat, cu CASE",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Într-un bloc, citește un cod de angajat și calculează bonusul lui, cu `CASE`, după regulile din Exercițiul 4, sarcina 12: 20% pentru salarii sub 3000, 10% sub 7000, 5% în rest. Compară cu soluția în SQL pur: ce avantaj aduce PL/SQL când regulile devin mai complexe?",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "Ramurile CASE se verifică în ordine: a doua condiție nu mai trebuie să spună „și cel puțin 3000”.",
+   "Expresia CASE dă procentul, nu bonusul."
+  ],
+  "approach": "Aduci salariul într-o variabilă, calculezi cu expresia CASE, apoi scrii aceeași regulă într-un SELECT.",
+  "steps": [
+   {
+    "text": "`SELECT salary INTO v_salariu`.",
+    "why": "Regula se aplică pe o singură valoare."
+   },
+   {
+    "text": "`v_bonus := v_salariu * CASE WHEN v_salariu < 3000 THEN 0.20 WHEN v_salariu < 7000 THEN 0.10 ELSE 0.05 END`.",
+    "why": "Se oprește la prima condiție adevărată."
+   },
+   {
+    "text": "În SQL pur, aceeași expresie CASE stă în lista SELECT.",
+    "why": "Pentru o regulă simplă este mai scurt și lucrează pe toți angajații odată."
+   },
+   {
+    "text": "PL/SQL câștigă când regula are mai mulți pași: rezultate intermediare cu nume, IF-uri imbricate, mesaje, tratarea erorilor, cod reutilizabil într-o funcție.",
+    "why": "În SQL totul ar trebui înghesuit într-o singură expresie."
+   }
+  ],
+  "code": {
+   "file": "l1-bonusang.sql",
+   "region": "solutie"
+  },
+  "result": "100: 24000 și 1200. 104: 6000 și 600. 128: 2200 și 440.",
+  "check": "Blocul și SELECT-ul trebuie să dea aceeași valoare. Verifică pragurile: 3000 intră la 10%, 7000 la 5%.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-capcana",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 2.5 Variabile cu nume de coloane",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Rulează blocul de mai jos. De ce apare ORA-01422, deși codul compilează? Corectează-l în două moduri (prefix `v_` și calificare cu eticheta blocului).\n\n```sql\nDECLARE\n  hire_date   employees.hire_date%TYPE;\n  employee_id employees.employee_id%TYPE := 176;\nBEGIN\n  SELECT hire_date INTO hire_date\n  FROM   employees\n  WHERE  employee_id = employee_id;\nEND;\n/\n```",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "Câte linii găsește WHERE employee_id = employee_id?",
+   "Într-o comandă SQL, cine are prioritate: coloana sau variabila?"
+  ],
+  "approach": "Afli cine este `employee_id` din WHERE, apoi elimini ambiguitatea.",
+  "steps": [
+   {
+    "text": "În comanda SQL, numele se caută întâi printre coloane. Condiția compară coloana cu ea însăși.",
+    "why": "Este adevărată pentru toate cele 107 linii, deci SELECT INTO dă TOO_MANY_ROWS."
+   },
+   {
+    "text": "Corectura 1: `v_hire_date`, `v_employee_id`.",
+    "why": "Numele diferite elimină confuzia. Este soluția recomandată."
+   },
+   {
+    "text": "Corectura 2: etichetă `<<bloc>>` și `bloc.employee_id`.",
+    "why": "Calificarea spune explicit că este variabila blocului."
+   },
+   {
+    "text": "După INTO, `hire_date` este variabila și fără calificare.",
+    "why": "Acolo nu poate sta o coloană."
+   }
+  ],
+  "code": {
+   "file": "l2-capcana.sql",
+   "region": "solutie"
+  },
+  "result": "Blocul greșit: ORA-01422. Ambele corecturi: 24-03-1998.",
+  "check": "Înlocuiește SELECT-ul cu `SELECT COUNT(*)` și aceeași condiție: dă 107. Cu DELETE, aceeași greșeală ar goli tabelul.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-dimensiune",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 3.1 Departament mare, mediu sau mic",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Stabilește dacă un departament este mare, mediu sau mic, după numărul angajaților: mai mult de 30, între 10 și 30, respectiv mai puțin de 10. Codul departamentului se citește de la tastatură. Testează toate departamentele existente.\n\nCe observi? Ce rezultat primești pentru un cod inexistent și cum l-ai trata?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "COUNT(*) dă 0 și pentru un cod inexistent.",
+   "Cum deosebești un departament gol de unul care nu există?"
+  ],
+  "approach": "Verifici întâi că departamentul există, apoi numeri angajații și alegi ramura.",
+  "steps": [
+   {
+    "text": "Numeri liniile din `departments` cu acel cod.",
+    "why": "Pentru 999, numărul de angajați este 0, deci fără verificare ar ieși „mic”."
+   },
+   {
+    "text": "Numeri angajații și compari de sus în jos: `> 30`, apoi `>= 10`, apoi ELSE.",
+    "why": "La a doua ramură știi deja că sunt cel mult 30."
+   },
+   {
+    "text": "Observație: 50 (45 de angajați) și 80 (34) sunt mari, celelalte 25 sunt mici. Niciun departament nu este mediu.",
+    "why": "Următoarele ca mărime, 30 și 100, au doar câte 6 angajați."
+   }
+  ],
+  "code": {
+   "file": "l2-dimensiune.sql",
+   "region": "solutie"
+  },
+  "result": "50: mare (45). 80: mare (34). 30: mic (6). 120: mic (0). 999: nu există.",
+  "check": "Compară cu `SELECT department_id, COUNT(*) FROM employees GROUP BY department_id;`. Atenție: departamentele goale lipsesc de acolo.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-ziua",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 3.2 Ziua săptămânii cu CASE",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Citește o abreviere (L, Ma, Mi, J, V, S, D) și afișează cu `CASE` ziua săptămânii corespunzătoare. Folosește `UPPER` pentru a accepta și litere mici. Ce se întâmplă fără ramura `ELSE`, la o abreviere necunoscută?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "După UPPER, Ma devine MA: valorile din WHEN trebuie scrise cu majuscule.",
+   "Răspunsul depinde de forma aleasă: expresie sau instrucțiune."
+  ],
+  "approach": "Expresie CASE cu selector, pe textul transformat cu UPPER.",
+  "steps": [
+   {
+    "text": "`v_abr := UPPER('&p_zi')`.",
+    "why": "Ma, MA și ma devin aceeași valoare."
+   },
+   {
+    "text": "`CASE v_abr WHEN 'L' THEN 'Luni' ... ELSE ... END`.",
+    "why": "Selectorul se compară pe rând cu fiecare valoare."
+   },
+   {
+    "text": "Fără ELSE, **expresia** CASE dă NULL.",
+    "why": "Nu este eroare: variabila rămâne NULL."
+   },
+   {
+    "text": "Fără ELSE, **instrucțiunea** CASE (cu END CASE) lansează CASE_NOT_FOUND, ORA-06592.",
+    "why": "O instrucțiune trebuie să execute o ramură."
+   }
+  ],
+  "code": {
+   "file": "l2-ziua.sql",
+   "region": "solutie"
+  },
+  "result": "L: Luni. ma: Marti. Mi: Miercuri. d: Duminica. X: abreviere necunoscuta.",
+  "check": "Încearcă toate cele șapte abrevieri, cu majuscule și cu litere mici.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-functie",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 3.3 f(x, y)",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Citește două numere x și y (prin variabile de substituție) și calculează f(x, y) = x/y + y dacă y ≠ 0, respectiv f(x, y) = x² dacă y = 0. Rezultatul se reține într-o variabilă PL/SQL și se afișează. Testează cu (6, 3) și (4, 0).",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "De ce trebuie testat y înainte de împărțire?"
+  ],
+  "approach": "IF pe y, calcul în ramura potrivită, o singură afișare la final.",
+  "steps": [
+   {
+    "text": "Pui valorile în `v_x` și `v_y`.",
+    "why": "Fiecare `&` se scrie o singură dată."
+   },
+   {
+    "text": "`IF v_y <> 0 THEN v_f := v_x / v_y + v_y; ELSE v_f := v_x * v_x; END IF;`",
+    "why": "Împărțirea la 0 ar da ORA-01476."
+   },
+   {
+    "text": "Afișezi `v_f` după END IF.",
+    "why": "Codul comun ambelor ramuri se scrie o dată."
+   }
+  ],
+  "code": {
+   "file": "l2-functie.sql",
+   "region": "solutie"
+  },
+  "result": "f(6, 3) = 5; f(4, 0) = 16.",
+  "check": "6/3 + 3 = 5; 4² = 16.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-comision",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 3.4 Comision pentru un departament",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Citește un cod de departament (`&p_cod_dep`) și un procent (`&p_com`). Pentru angajații acelui departament din `emp_pnu` care nu au comision, setează `commission_pct` la p_com / 100. Afișează numărul de linii actualizate, iar dacă acesta este 0 scrie „Nicio linie actualizata”. Încheie cu `ROLLBACK`. Testează cu departamentele 50 și 80 și cu procentul 100.\n\nCe eroare apare pentru 100 și de ce (`NUMBER(2,2)`)?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "„Nu au comision” se scrie cu IS NULL.",
+   "NUMBER(2,2) are două cifre în total, ambele zecimale. Care este cea mai mare valoare?"
+  ],
+  "approach": "Un singur UPDATE, apoi SQL%ROWCOUNT.",
+  "steps": [
+   {
+    "text": "`WHERE department_id = &p_cod_dep AND commission_pct IS NULL`.",
+    "why": "`= NULL` nu ar găsi nicio linie."
+   },
+   {
+    "text": "Verifici `SQL%ROWCOUNT` imediat după UPDATE.",
+    "why": "Un UPDATE fără linii nu dă eroare."
+   },
+   {
+    "text": "50: 45 de linii. 80: nicio linie.",
+    "why": "Toți cei 34 de angajați din 80 au deja comision."
+   },
+   {
+    "text": "100: valoarea ar fi 1, iar coloana acceptă cel mult 0.99: ORA-01438.",
+    "why": "Precizia 2 cu 2 zecimale nu lasă nicio cifră întreagă."
+   },
+   {
+    "text": "`ROLLBACK;` după bloc.",
+    "why": "Datele revin la starea inițială."
+   }
+  ],
+  "code": {
+   "file": "l2-comision.sql",
+   "region": "solutie"
+  },
+  "result": "50 cu 10: `45 linii actualizate`. 80: `Nicio linie actualizata`. 50 cu 100: ORA-01438.",
+  "check": "După ROLLBACK, `COUNT(commission_pct)` pentru departamentul 50 este 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-suma",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 3.5 Suma salariilor unui job",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Calculează suma salariilor pentru un job al cărui cod este introdus de utilizator, fără sensibilitate la majuscule (testează `it_prog` și `xyz`). De ce nu apare `NO_DATA_FOUND` pentru un job inexistent?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Câte linii dă SELECT SUM(...) fără GROUP BY, când nu se potrivește nimic?",
+   "Ce valoare are acea linie?"
+  ],
+  "approach": "SUM într-o variabilă, apoi test cu IS NULL.",
+  "steps": [
+   {
+    "text": "`WHERE UPPER(job_id) = UPPER('&p_job')`.",
+    "why": "Ambele părți devin majuscule."
+   },
+   {
+    "text": "Funcția de grup fără GROUP BY dă mereu exact o linie.",
+    "why": "De aceea SELECT INTO este mulțumit și nu apare NO_DATA_FOUND."
+   },
+   {
+    "text": "Pentru xyz, suma este NULL: tratezi cu `IF v_suma IS NULL`.",
+    "why": "SUM pe zero linii este NULL, nu 0."
+   }
+  ],
+  "code": {
+   "file": "l2-suma.sql",
+   "region": "solutie"
+  },
+  "result": "it_prog: 28800. xyz: `Niciun angajat cu jobul xyz`.",
+  "check": "Adaugă `GROUP BY job_id`: pentru xyz apare acum ORA-01403, pentru că nu mai există niciun grup.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-comisionsalariu",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 3.6 Comision în funcție de salariu",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Pentru un angajat din `emp_pnu` al cărui cod este citit de la tastatură, calculează și modifică valoarea comisionului pe baza salariului: sub 1000 → 10%; între 1000 și 1500 → 15%; peste 1500 → 20%; salariu NULL → 0. Atenție: coloana `commission_pct` memorează o fracție (0.10 = 10%).",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Unde ajunge un salariu NULL dacă nu îl tratezi separat?",
+   "1500 aparține intervalului din mijloc."
+  ],
+  "approach": "Citești salariul, alegi procentul cu IF, apoi UPDATE.",
+  "steps": [
+   {
+    "text": "Prima ramură: `IF v_salariu IS NULL THEN v_com := 0`.",
+    "why": "Altfel toate comparațiile dau NULL și s-ar ajunge pe ELSE, la 20%."
+   },
+   {
+    "text": "Apoi `< 1000`, `<= 1500`, ELSE.",
+    "why": "Ordinea crescătoare face condițiile scurte."
+   },
+   {
+    "text": "`UPDATE ... SET commission_pct = v_com WHERE employee_id = v_cod`.",
+    "why": "Un singur angajat, după cheie."
+   }
+  ],
+  "code": {
+   "file": "l2-comisionsalariu.sql",
+   "region": "solutie"
+  },
+  "result": "100 (24000): 0.20. Cu salarii de probă: 999 → 0.10, 1000 → 0.15, 1500 → 0.15, NULL → 0.",
+  "check": "Testează exact pragurile 999, 1000, 1500 și NULL, apoi `ROLLBACK`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-trivalent",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 3.7 (*) Logica cu trei valori",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Rulează un bloc cu `v_a NUMBER` (neinițializată) și `v_b NUMBER := 5` care testează `IF v_a = v_a`, `IF NOT (v_a = v_b)` și `IF v_a IS NULL`, plus concatenarea `'[' || v_a || 'x]'`. Explică ce ramuri se execută, în logica cu trei valori.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Orice comparație cu NULL dă NULL.",
+   "Cât este NOT NULL, ca valoare logică?"
+  ],
+  "approach": "Evaluezi fiecare condiție la TRUE, FALSE sau NULL, apoi aplici regula lui IF.",
+  "steps": [
+   {
+    "text": "`v_a = v_a` este NULL: ELSE.",
+    "why": "Necunoscut comparat cu necunoscut rămâne necunoscut."
+   },
+   {
+    "text": "`v_a = v_b` este NULL, iar NOT NULL este tot NULL: ELSE.",
+    "why": "Negarea nu transformă necunoscutul în adevăr."
+   },
+   {
+    "text": "`v_a IS NULL` este TRUE: THEN.",
+    "why": "IS NULL este testul făcut pentru asta și nu dă niciodată NULL."
+   },
+   {
+    "text": "Concatenarea dă `[x]`.",
+    "why": "La `||`, NULL se comportă ca șirul vid."
+   }
+  ],
+  "code": {
+   "file": "l2-trivalent.sql",
+   "region": "solutie"
+  },
+  "result": "1: ELSE. 2: ELSE. 3: THEN. `[x]`.",
+  "check": "Inițializează v_a cu 5: primul test merge pe THEN, celelalte două pe ELSE.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-factorial",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 4.1 Factorial cu trei bucle",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Calculează n! cu o instrucțiune `LOOP` (n citit de la tastatură; testează cu 0, 5 și 12). Rescrie cu `WHILE` și cu `FOR`. Schimbă tipul rezultatului din `NUMBER` în `PLS_INTEGER`: de la ce valoare a lui n apare ORA-01426? Cu `NUMBER`, de la ce valoare a lui n apare depășirea?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Rezultatul pornește de la 1, nu de la 0 sau NULL.",
+   "La LOOP, pune EXIT WHEN înaintea înmulțirii, ca să meargă și pentru n = 0.",
+   "Cel mai mare PLS_INTEGER este 2147483647."
+  ],
+  "approach": "Aceeași înmulțire în trei bucle, apoi cauți pragul de depășire.",
+  "steps": [
+   {
+    "text": "LOOP: `EXIT WHEN i > v_n` la început.",
+    "why": "Pentru n = 0 bucla iese imediat și rezultatul rămâne 1."
+   },
+   {
+    "text": "WHILE: `i <= v_n`.",
+    "why": "Condiția este negarea celei din EXIT WHEN."
+   },
+   {
+    "text": "FOR: `FOR k IN 1..v_n`.",
+    "why": "Fără contor declarat sau incrementat. Pentru 1..0 nu se execută."
+   },
+   {
+    "text": "PLS_INTEGER: 12! = 479001600 încape, 13! = 6227020800 nu. Deci de la n = 13, ORA-01426.",
+    "why": "Limita este 2147483647."
+   },
+   {
+    "text": "NUMBER: 83! este aproximativ 3.95E+124 și încape; depășirea apare la n = 84.",
+    "why": "Un NUMBER reține valori sub 1E126."
+   }
+  ],
+  "code": {
+   "file": "l2-factorial.sql",
+   "region": "solutie"
+  },
+  "result": "0! = 1, 5! = 120, 12! = 479001600. PLS_INTEGER: ORA-01426 la 13. NUMBER: depășire la 84.\n\nCompletare: în versiunea pe care rulează aplicația, depășirea unei variabile `NUMBER` nu dă eroare, ci valoarea infinit, afișată `~`. Pe 19c nu am putut verifica. Cu `NUMBER(38)` eroarea este ORA-06502, de la n = 34. Peste aproximativ 38 de cifre semnificative, valorile sunt aproximative.",
+  "check": "13! = 12! · 13 = 6227020800, mai mare decât 2147483647.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-vechime",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 4.2 Câte un „#” pentru fiecare an",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Coloana `vechime` (`VARCHAR2(200)`) a fost adăugată în `emp_pnu`. Scrie un bloc care, pentru un angajat al cărui cod este citit, actualizează coloana introducând câte un „#” pentru fiecare an de vechime (`MONTHS_BETWEEN`, `TRUNC`). Rezolvă cu buclă `FOR` și apoi cu `RPAD`. Ce se întâmplă pentru un angajat cu vechime 0?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Anii întregi: luni împărțite la 12, apoi trunchiate.",
+   "Variabila text pornește cu NULL; concatenarea cu NULL merge.",
+   "Construiește textul în memorie și fă un singur UPDATE."
+  ],
+  "approach": "Calculezi anii, construiești șirul, actualizezi o dată.",
+  "steps": [
+   {
+    "text": "`TRUNC(MONTHS_BETWEEN(SYSDATE, hire_date) / 12)`.",
+    "why": "TRUNC păstrează doar anii împliniți; ROUND ar rotunji în sus."
+   },
+   {
+    "text": "Bucla: `FOR i IN 1..v_ani LOOP v_text := v_text || '#'; END LOOP;`, apoi UPDATE.",
+    "why": "Un UPDATE în buclă ar face câte o comandă SQL pentru fiecare an."
+   },
+   {
+    "text": "RPAD: `RPAD('#', ani, '#')` completează până la lungimea dată.",
+    "why": "Un singur UPDATE, fără buclă."
+   },
+   {
+    "text": "Vechime 0: `FOR i IN 1..0` nu se execută, deci v_text rămâne NULL; `RPAD('#', 0, '#')` dă tot NULL.",
+    "why": "În Oracle șirul vid este NULL. Coloana devine NULL, fără eroare."
+   }
+  ],
+  "code": {
+   "file": "l2-vechime.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru o angajare de acum 65 de luni: `#####`. Pentru una de acum 5 luni: NULL.",
+  "check": "`LENGTH(vechime)` trebuie să fie egal cu numărul de ani. Rezultatul depinde de data rulării.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-inserari",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 4.3 70 de înregistrări, cu LOOP și WHILE",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Introdu 70 de înregistrări în `org_tab_pnu` (`cod_tab` de la 1 la 70, `text_tab` = „Inregistrarea nr. i”). Rezolvă în două moduri: cu `LOOP` și cu `WHILE` (șterge conținutul tabelului între cele două rulări).",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Unde pui EXIT WHEN, ca să ai exact 70 de linii?",
+   "cod_tab este cheie primară: ce se întâmplă dacă nu ștergi?"
+  ],
+  "approach": "Contor de la 1, INSERT, incrementare, condiție de oprire.",
+  "steps": [
+   {
+    "text": "LOOP: INSERT, `i := i + 1`, `EXIT WHEN i > 70`.",
+    "why": "Ieși după ce contorul a trecut de 70, deci linia 70 este inserată."
+   },
+   {
+    "text": "`DELETE FROM org_tab_pnu;`",
+    "why": "Altfel a doua rulare dă ORA-00001 pe cheia primară."
+   },
+   {
+    "text": "WHILE: `WHILE i <= 70`.",
+    "why": "Condiția se verifică înainte de fiecare pas."
+   }
+  ],
+  "code": {
+   "file": "l2-inserari.sql",
+   "region": "solutie"
+  },
+  "result": "De ambele dăți: 70 de linii, de la 1 la 70.",
+  "check": "Verifică `COUNT(*)`, `MIN` și `MAX`: prind greșeala „cu unu mai mult sau mai puțin”.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-paritate",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 4.4 Par sau impar: 70 de UPDATE-uri sau unul",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Actualizează coloana `text_tab` cu „par” sau „impar”, după valoarea lui `cod_tab`. Rezolvă o dată cu o buclă `FOR` care execută 70 de `UPDATE`-uri, apoi cu un singur `UPDATE` și `CASE`. Care variantă face mai puține apeluri către motorul SQL?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "MOD(i, 2) dă 0 pentru numerele pare.",
+   "În varianta a doua, decizia se ia în comanda SQL."
+  ],
+  "approach": "Aceeași regulă, o dată în PL/SQL, o dată în SQL.",
+  "steps": [
+   {
+    "text": "Bucla: IF pe `MOD(i, 2)` și un UPDATE pe `cod_tab = i`.",
+    "why": "La fiecare pas, blocul trece la motorul SQL și înapoi."
+   },
+   {
+    "text": "`UPDATE ... SET text_tab = CASE MOD(cod_tab, 2) WHEN 0 THEN 'par' ELSE 'impar' END`.",
+    "why": "O singură comandă pe toată mulțimea."
+   },
+   {
+    "text": "A doua variantă: 1 apel față de 70.",
+    "why": "Mai puține schimburi de context, deci mai rapid."
+   }
+  ],
+  "code": {
+   "file": "l2-paritate.sql",
+   "region": "solutie"
+  },
+  "result": "35 de linii „par” și 35 „impar”, în ambele variante; `70 linii cu un singur UPDATE`.",
+  "check": "Verifică individual: 7 este impar, 70 este par.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-impare",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 4.5 Numere impare cu CONTINUE",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Afișează pe o singură linie numerele impare de la 1 la 20, folosind `CONTINUE WHEN` pentru a sări peste cele pare.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "PUT pentru numere, NEW_LINE la final."
+  ],
+  "approach": "Buclă FOR, CONTINUE WHEN la început.",
+  "steps": [
+   {
+    "text": "`CONTINUE WHEN MOD(i, 2) = 0;`",
+    "why": "Restul corpului se sare, bucla trece la numărul următor."
+   },
+   {
+    "text": "`DBMS_OUTPUT.PUT(i || ' ')`.",
+    "why": "Rămâi pe aceeași linie."
+   },
+   {
+    "text": "`NEW_LINE` după END LOOP.",
+    "why": "Fără el, linia nu apare."
+   }
+  ],
+  "code": {
+   "file": "l2-impare.sql",
+   "region": "solutie"
+  },
+  "result": "`1 3 5 7 9 11 13 15 17 19`",
+  "check": "Trebuie să fie 10 numere.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-triunghi",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 4.6 (*) Triunghi cu bucle etichetate",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Cu bucle etichetate (`<<extern>>`, `<<intern>>`) afișează un triunghi al produselor i * j (pentru j ≤ i, cu i și j de la 1 la 5). Ieși din ambele bucle (`EXIT extern WHEN ...`) când produsul depășește 12.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Un EXIT simplu din bucla interioară ar continua cu următorul i.",
+   "Ce se întâmplă cu linia începută în momentul ieșirii?"
+  ],
+  "approach": "Două FOR încuibate, cu EXIT pe eticheta exterioară.",
+  "steps": [
+   {
+    "text": "`FOR j IN 1..i`.",
+    "why": "j ≤ i dă forma de triunghi."
+   },
+   {
+    "text": "`EXIT extern WHEN i * j > 12;` înainte de afișare.",
+    "why": "Primul produs peste 12 este 4 * 4 = 16: nu se afișează și ambele bucle se opresc."
+   },
+   {
+    "text": "NEW_LINE după bucla interioară și încă o dată la final.",
+    "why": "Linia lui i = 4 a rămas deschisă când EXIT a sărit peste NEW_LINE."
+   }
+  ],
+  "code": {
+   "file": "l2-triunghi.sql",
+   "region": "solutie"
+  },
+  "result": "```text\n1\n2 4\n3 6 9\n4 8 12\n```",
+  "check": "Înlocuiește `EXIT extern` cu `EXIT`: apare și linia lui i = 5 (5 10).",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-prime",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 4.7 (*) Numere prime",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Afișează numerele prime mai mici sau egale cu n (n citit de la tastatură), cu două bucle `FOR` încuibate, o variabilă `BOOLEAN` și `EXIT`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Presupune că numărul este prim și caută un contraexemplu.",
+   "Variabila BOOLEAN trebuie resetată pentru fiecare număr.",
+   "Până unde trebuie căutați divizorii?"
+  ],
+  "approach": "Pentru fiecare i, cauți un divizor; dacă nu găsești, îl afișezi.",
+  "steps": [
+   {
+    "text": "`v_prim := TRUE` la începutul fiecărui i.",
+    "why": "Altfel ar rămâne FALSE de la numărul precedent."
+   },
+   {
+    "text": "Bucla interioară: d de la 2 la `TRUNC(SQRT(i))`.",
+    "why": "Dacă i are un divizor mai mare decât radicalul, are și unul mai mic."
+   },
+   {
+    "text": "La primul divizor: `v_prim := FALSE; EXIT;`.",
+    "why": "Nu mai are rost să cauți."
+   },
+   {
+    "text": "`IF v_prim THEN` afișezi.",
+    "why": "Un BOOLEAN se testează direct, fără `= TRUE`."
+   }
+  ],
+  "code": {
+   "file": "l2-prime.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru 50: `2 3 5 7 11 13 17 19 23 29 31 37 41 43 47`. Pentru 2: `2`. Pentru 1: nimic.",
+  "check": "Sunt 15 numere prime până la 50. Verifică și n = 4: 4 nu trebuie să apară.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-maxdep",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 5.1 Codul maxim de departament",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie un bloc care selectează codul maxim de departament din `dep_pnu` și îl stochează într-o variabilă de legătură `g_max_dep`. Afișeaz-o cu `PRINT`.",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "MAX fără GROUP BY dă o singură linie."
+  ],
+  "approach": "SELECT MAX INTO :g_max_dep.",
+  "steps": [
+   {
+    "text": "`VARIABLE g_max_dep NUMBER` în afara blocului.",
+    "why": "Variabila trebuie să supraviețuiască blocului: o folosește sarcina 5.2."
+   },
+   {
+    "text": "`SELECT MAX(department_id) INTO :g_max_dep FROM dep_pnu`.",
+    "why": "Lucrezi pe copie."
+   },
+   {
+    "text": "`PRINT g_max_dep`.",
+    "why": "Afișare în client."
+   }
+  ],
+  "code": {
+   "file": "l2-maxdep.sql",
+   "region": "solutie"
+  },
+  "result": "`G_MAX_DEP` este 270.",
+  "check": "`SELECT MAX(department_id) FROM dep_pnu;` dă aceeași valoare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-depnou",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 5.2 Departament nou",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie un bloc care inserează un departament nou în `dep_pnu`. Numele se citește cu `&p_nume`, codul este `:g_max_dep + 10`, iar locația este NULL. Afișează numărul de linii inserate și apoi conținutul tabelului pentru codurile cel puțin egale cu 270.\n\nCe eroare apare dacă rulezi blocul a doua oară?",
+  "concepts": [
+   "05",
+   "04"
+  ],
+  "hints": [
+   "Rulează întâi 5.1, altfel g_max_dep este NULL.",
+   "După prima rulare, s-a schimbat valoarea lui g_max_dep?"
+  ],
+  "approach": "INSERT cu variabila de legătură, SQL%ROWCOUNT, apoi SELECT.",
+  "steps": [
+   {
+    "text": "`VALUES (:g_max_dep + 10, '&p_nume', NULL)`.",
+    "why": "Numele este text, deci între apostrofuri."
+   },
+   {
+    "text": "Afișezi `SQL%ROWCOUNT`.",
+    "why": "Un INSERT ... VALUES reușit dă 1."
+   },
+   {
+    "text": "A doua rulare: ORA-00001, cheia primară `pk_dep_pnu`.",
+    "why": "g_max_dep este tot 270, deci codul este tot 280. Trebuie rulat din nou blocul de la 5.1."
+   }
+  ],
+  "code": {
+   "file": "l2-depnou.sql",
+   "region": "solutie"
+  },
+  "result": "`1 linie inserata`; apar 270 (Payroll) și 280 (Cercetare). A doua oară: ORA-00001.",
+  "check": "După a doua rulare există tot un singur departament 280.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-locatie",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 5.3 Locația, cu RETURNING INTO",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Reactualizează locația unui departament existent (cod și locație prin variabile de substituție), preluând numele departamentului cu `RETURNING INTO`. Afișează codul, numele și locația. Tratează cu `SQL%NOTFOUND` cazul unui departament inexistent. Testează cu 280/1800, 999/1800 și 280/9999. Ce eroare apare ultima dată?\n\n(Departamentul 280 este cel creat la sarcina 5.2.)",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "UPDATE pe un cod inexistent nu dă eroare.",
+   "Ce constrângere are location_id?"
+  ],
+  "approach": "UPDATE cu RETURNING, apoi IF SQL%NOTFOUND.",
+  "steps": [
+   {
+    "text": "`UPDATE dep_pnu SET location_id = ... RETURNING department_name INTO v_nume`.",
+    "why": "Afli numele fără un SELECT în plus."
+   },
+   {
+    "text": "`IF SQL%NOTFOUND` afișezi că departamentul nu există.",
+    "why": "RETURNING nu lansează NO_DATA_FOUND; variabila rămâne neschimbată."
+   },
+   {
+    "text": "280/9999: ORA-02291, cheia externă `fk_dep_loc_pnu`.",
+    "why": "Locația 9999 nu există în `loc_pnu`: parent key not found."
+   }
+  ],
+  "code": {
+   "file": "l2-locatie.sql",
+   "region": "solutie"
+  },
+  "result": "`280 Cercetare 1800`; `Departamentul 999 nu exista`; ORA-02291.",
+  "check": "După eroare, locația lui 280 rămâne 1800: comanda greșită a fost anulată.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-stergere",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 5.4 Ștergerea unui departament",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Șterge departamentul creat la sarcina 5.2 (codul printr-o variabilă de substituție) și afișează numărul de linii șterse. Ce se întâmplă pentru un cod inexistent? Dar pentru departamentul 50? Încheie cu `ROLLBACK`.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "DELETE fără linii găsite: eroare sau 0?",
+   "Cine trimite la departamentul 50?"
+  ],
+  "approach": "DELETE după cheie, apoi SQL%ROWCOUNT.",
+  "steps": [
+   {
+    "text": "280: o linie ștearsă.",
+    "why": "Niciun angajat nu lucrează acolo."
+   },
+   {
+    "text": "999: 0 linii șterse, fără eroare.",
+    "why": "DELETE se comportă ca UPDATE: zero linii este un rezultat normal."
+   },
+   {
+    "text": "50: ORA-02292, `fk_emp_dep_pnu`.",
+    "why": "Există 45 de angajați care trimit la el: child record found."
+   },
+   {
+    "text": "`ROLLBACK;`",
+    "why": "Departamentul revine."
+   }
+  ],
+  "code": {
+   "file": "l2-stergere.sql",
+   "region": "solutie"
+  },
+  "result": "1, apoi 0, apoi ORA-02292.",
+  "check": "Diferența dintre coduri: 02291 lipsește părintele (INSERT, UPDATE), 02292 există copii (DELETE).",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-bonus",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 5.5 Bonus cu un singur INSERT ... SELECT",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Rezolvă cerința: pentru un departament citit de la tastatură, acordă fiecărui angajat un bonus în `bonus_pnu`: 10% din salariu dacă salariul este cel puțin egal cu media departamentului, altfel 5%. Calculează media într-o variabilă, șterge bonusurile anterioare ale departamentului și inserează noile valori cu un singur `INSERT ... SELECT` (cu `CASE`). Afișează numărul de bonusuri acordate. Testează cu departamentul 90 și cu un departament fără angajați.\n\n(În aplicație `bonus_pnu` are coloanele `id_bonus`, generată automat, `cod_ang` și `valoare`.)",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Coloana IDENTITY nu se completează.",
+   "bonus_pnu nu are coloana departament: cum găsești bonusurile lui?",
+   "SQL%ROWCOUNT se citește imediat după INSERT."
+  ],
+  "approach": "Media, DELETE, INSERT ... SELECT cu CASE, număr.",
+  "steps": [
+   {
+    "text": "`SELECT AVG(salary) INTO v_media`.",
+    "why": "Media se calculează o singură dată."
+   },
+   {
+    "text": "DELETE cu subcerere pe `cod_ang`.",
+    "why": "Fără el, a doua rulare ar dubla bonusurile."
+   },
+   {
+    "text": "`INSERT INTO bonus_pnu (cod_ang, valoare) SELECT employee_id, salary * CASE WHEN salary >= v_media THEN 0.10 ELSE 0.05 END`.",
+    "why": "O singură comandă pentru tot departamentul."
+   },
+   {
+    "text": "Departament gol (120): media este NULL, iar SELECT-ul nu dă linii.",
+    "why": "AVG nu dă eroare, INSERT-ul inserează 0 linii."
+   }
+  ],
+  "code": {
+   "file": "l2-bonus.sql",
+   "region": "solutie"
+  },
+  "result": "90: 3 bonusuri (100: 2400; 101: 850; 102: 850). 120: 0 bonusuri.",
+  "check": "Media în 90 este 19333.33: doar King o depășește. Rulează de două ori: rămân tot 3 linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-bonusbucla",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 5.6 (*) Același bonus, cu buclă",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Rezolvă aceeași cerință (bonus 10% de la medie în sus, altfel 5%) cu o buclă `FOR r IN (SELECT ...) LOOP`, care inserează câte o linie la fiecare iterație. Compară cu soluția precedentă: câte comenzi `INSERT` execută fiecare variantă?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "r.salary este salariul din linia curentă.",
+   "După buclă, SQL%ROWCOUNT se referă doar la ultimul INSERT."
+  ],
+  "approach": "Parcurgi angajații, decizi cu IF, inserezi, numeri.",
+  "steps": [
+   {
+    "text": "`FOR r IN (SELECT employee_id, salary ...) LOOP`.",
+    "why": "r este declarat automat, ca înregistrare cu cele două coloane."
+   },
+   {
+    "text": "IF cu două INSERT-uri, apoi `v_nr := v_nr + SQL%ROWCOUNT`.",
+    "why": "Totalul trebuie adunat de noi."
+   },
+   {
+    "text": "Buclă: câte un INSERT pe angajat (3 pentru 90, 45 pentru 50). INSERT ... SELECT: unul singur.",
+    "why": "Fiecare INSERT din buclă este un schimb de context."
+   }
+  ],
+  "code": {
+   "file": "l2-bonusbucla.sql",
+   "region": "solutie"
+  },
+  "result": "90: 3 bonusuri. 50: 45. 120: 0. Valorile sunt identice cu cele de la 5.5.",
+  "check": "Compară `bonus_pnu` cu formula scrisă în SQL: 0 diferențe.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-savepoint",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 5.7 SAVEPOINT într-un bloc",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Într-un bloc, mărește cu 100 salariile din departamentul 90, definește un `SAVEPOINT`, mărește din nou cu 100, apoi revino la punctul intermediar și afișează salariul angajatului 100. Încheie cu `ROLLBACK` și afișează salariul din nou.",
+  "concepts": [
+   "05",
+   "03"
+  ],
+  "hints": [
+   "Salariul de pornire este 24000.",
+   "ROLLBACK TO nu încheie tranzacția."
+  ],
+  "approach": "Urmărești salariul după fiecare comandă.",
+  "steps": [
+   {
+    "text": "Prima mărire: 24100, apoi `SAVEPOINT s1`.",
+    "why": "Punctul marchează starea curentă."
+   },
+   {
+    "text": "A doua mărire: 24200. `ROLLBACK TO s1`: 24100.",
+    "why": "Se anulează doar ce s-a făcut după punct."
+   },
+   {
+    "text": "`ROLLBACK`: 24000.",
+    "why": "Se anulează toată tranzacția."
+   }
+  ],
+  "code": {
+   "file": "l2-savepoint.sql",
+   "region": "solutie"
+  },
+  "result": "`dupa ROLLBACK TO s1: 24100`, `dupa ROLLBACK: 24000`.",
+  "check": "Schimbă ROLLBACK final în COMMIT, pe copie: ar rămâne 24100.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-raport",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 tema 1: raport despre un departament",
+  "source": {
+   "source": "L2",
+   "page": 4
+  },
+  "statement": "Scrie un bloc care citește un cod de departament și afișează câte un mesaj despre dimensiunea departamentului, media salariilor și angajatul cu cel mai mare salariu. Tratează, doar cu `IF`, cazul unui departament fără angajați.\n\n(Dimensiunea: ca la 3.1, mare peste 30, mediu între 10 și 30, mic sub 10.)",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Un singur SELECT poate aduce COUNT, AVG și MAX.",
+   "Doi angajați pot avea același salariu maxim: ce face atunci SELECT INTO?"
+  ],
+  "approach": "Aduci statisticile, tratezi cazul 0, apoi cauți numele.",
+  "steps": [
+   {
+    "text": "`SELECT COUNT(*), AVG(salary), MAX(salary) INTO ...`.",
+    "why": "Funcțiile de grup dau o linie și pentru un departament gol."
+   },
+   {
+    "text": "`IF v_nr = 0` afișezi mesajul și nu continui.",
+    "why": "Căutarea numelui ar da NO_DATA_FOUND."
+   },
+   {
+    "text": "Numele: angajatul cu salariul maxim și codul cel mai mic (`MIN(employee_id)`).",
+    "why": "La egalitate rămâne tot o singură linie, deci fără TOO_MANY_ROWS."
+   }
+  ],
+  "code": {
+   "file": "l2-raport.sql",
+   "region": "solutie"
+  },
+  "result": "50: mare (45), 3475.56, Fripp 8200. 90: mic (3), 19333.33, King 24000. 120: nu are angajati.",
+  "check": "Verifică în SQL cu `ORDER BY salary DESC` pentru același departament.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-fibonacci",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 tema 2: suma termenilor Fibonacci",
+  "source": {
+   "source": "L2",
+   "page": 5
+  },
+  "statement": "Calculează cu o buclă suma primilor n termeni ai șirului lui Fibonacci și afișează termenii pe o singură linie. Cum alegi tipul variabilelor?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Ții minte doar ultimii doi termeni.",
+   "Ai nevoie de o variabilă auxiliară."
+  ],
+  "approach": "Doi termeni care avansează împreună și o sumă. Aici șirul începe cu 1, 1.",
+  "steps": [
+   {
+    "text": "`v_a` termenul curent, `v_b` următorul, `v_suma := 0`.",
+    "why": "O sumă neinițializată ar rămâne NULL."
+   },
+   {
+    "text": "La fiecare pas: afișezi v_a, îl aduni, apoi `v_aux := v_a + v_b; v_a := v_b; v_b := v_aux`.",
+    "why": "Fără auxiliar ai pierde o valoare."
+   },
+   {
+    "text": "Tipul: PLS_INTEGER pentru contor, NUMBER pentru termeni și sumă.",
+    "why": "Termenul 47 este 2971215073 și depășește 2147483647, limita lui PLS_INTEGER."
+   }
+  ],
+  "code": {
+   "file": "l2-fibonacci.sql",
+   "region": "solutie"
+  },
+  "result": "n = 10: `1 1 2 3 5 8 13 21 34 55`, suma 143. n = 1: suma 1.",
+  "check": "Suma primilor n termeni este termenul n + 2 minus 1: pentru 10, 144 - 1 = 143.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-bonusprag",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 tema 3: bonus cu constante și prag citit",
+  "source": {
+   "source": "L2",
+   "page": 5
+  },
+  "statement": "Rescrie sarcina 5.5 (bonus pe departament, în `bonus_pnu`) astfel încât ratele de bonus (10% și 5%) să fie constante declarate în bloc, iar pragul de comparare cu media departamentului să se citească de la tastatură, ca procent din medie.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Pragul este media înmulțită cu procent / 100.",
+   "Constantele se pot folosi direct în INSERT ... SELECT."
+  ],
+  "approach": "Aceeași structură ca la 5.5, cu pragul calculat în SELECT INTO.",
+  "steps": [
+   {
+    "text": "`c_rata_mare CONSTANT NUMBER(3,2) := 0.10`, `c_rata_mica ... := 0.05`.",
+    "why": "Regula se schimbă într-un singur loc."
+   },
+   {
+    "text": "`SELECT AVG(salary) * &p_procent / 100 INTO v_prag`.",
+    "why": "Procent 100 înseamnă exact regula de la 5.5."
+   },
+   {
+    "text": "CASE compară `salary >= v_prag`.",
+    "why": "Restul rămâne neschimbat."
+   }
+  ],
+  "code": {
+   "file": "l2-bonusprag.sql",
+   "region": "solutie"
+  },
+  "result": "90 cu 100%: prag 19333.33, bonusuri 2400, 850, 850. 90 cu 80%: prag 15466.67, bonusuri 2400, 1700, 1700.",
+  "check": "Cu 100 trebuie să obții exact rezultatul de la 5.5.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-exceptii",
+  "group": "l2",
+  "chapter": "05",
+  "title": "L2 tema 4: ce excepții pot apărea",
+  "source": {
+   "source": "L2",
+   "page": 5
+  },
+  "statement": "Notează, pentru blocurile cu `SELECT INTO` din Exercițiul 2, ce excepții pot apărea (`NO_DATA_FOUND`, `TOO_MANY_ROWS`) și în ce condiții:\n\n- 2.1: orașul departamentului 30;\n- 2.2: media salariilor din departamentul 50;\n- 2.5: data angajării, cu variabile numite ca niște coloane;\n- 2.6: numele angajatului cu codul citit.",
+  "concepts": [
+   "05",
+   "13"
+  ],
+  "hints": [
+   "Pentru fiecare: poate SELECT-ul să dea 0 linii? Dar mai multe?",
+   "Căutarea după cheie primară exclude una dintre excepții."
+  ],
+  "approach": "Judeci numărul de linii posibil: 0, 1 sau mai multe.",
+  "steps": [
+   {
+    "text": "2.1: NO_DATA_FOUND, dacă departamentul nu există sau nu are locație. TOO_MANY_ROWS nu.",
+    "why": "Filtrul este pe cheia primară, iar fiecare departament are cel mult o locație."
+   },
+   {
+    "text": "2.2: niciuna.",
+    "why": "AVG fără GROUP BY dă mereu o linie, eventual cu NULL."
+   },
+   {
+    "text": "2.5: TOO_MANY_ROWS, din cauza condiției mereu adevărate. După corectare, NO_DATA_FOUND dacă angajatul nu există.",
+    "why": "Forma corectată caută după cheie."
+   },
+   {
+    "text": "2.6: NO_DATA_FOUND, pentru un cod inexistent (999).",
+    "why": "Codul este cheie primară, deci niciodată mai multe linii."
+   }
+  ],
+  "code": {
+   "file": "l2-exceptii.sql",
+   "region": "solutie"
+  },
+  "result": "2.1 și 2.6: NO_DATA_FOUND. 2.2: nicio excepție, media NULL. 2.5: TOO_MANY_ROWS.",
+  "check": "Programul provoacă fiecare situație și o prinde cu EXCEPTION, tema capitolului 13.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,2 @@
+CREATE GLOBAL TEMPORARY TABLE temp_table_pnu (id NUMBER, text VARCHAR2(50)) ON COMMIT PRESERVE ROWS;
+@/w/code/l4-timp.sql

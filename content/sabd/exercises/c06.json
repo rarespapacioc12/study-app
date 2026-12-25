@@ -1,0 +1,1227 @@
+[
+ {
+  "id": "sabd-l3-record",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 1.1 Un RECORD cu valori implicite",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Definește un tip `RECORD` cu câmpurile `cod`, `nume` (de tipurile coloanelor din `employees`), `salariu` (cu valoare implicită 0) și `oras` (`VARCHAR2(30) NOT NULL` cu valoare implicită). Încarcă o înregistrare cu `SELECT ... INTO` pentru angajatul 100 și afișează câmpurile. Ce se întâmplă dacă elimini valoarea implicită a câmpului `oras`?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Întâi TYPE, apoi variabila de acel tip.",
+   "Orașul se află prin departments și locations."
+  ],
+  "approach": "Declari tipul, variabila, apoi umpli toate câmpurile cu un SELECT.",
+  "steps": [
+   {
+    "text": "`TYPE t_ang IS RECORD (...)`, apoi `v_ang t_ang`.",
+    "why": "Tipul este doar un tipar; memoria este a variabilei."
+   },
+   {
+    "text": "Înainte de SELECT, salariul este 0 și orașul `Sibiu`.",
+    "why": "Valorile implicite se aplică la declararea variabilei."
+   },
+   {
+    "text": "`SELECT cod, nume, salariu, oraș INTO v_ang`.",
+    "why": "Coloanele se potrivesc cu câmpurile după poziție."
+   },
+   {
+    "text": "Fără valoare implicită la `oras`: PLS-00218, la compilare.",
+    "why": "Un câmp NOT NULL nu poate porni cu NULL."
+   }
+  ],
+  "code": {
+   "file": "l3-record.sql",
+   "region": "solutie"
+  },
+  "result": "`inainte: 0, Sibiu`, apoi `dupa: 100 King 24000 Seattle`.",
+  "check": "Schimbă ordinea a două coloane de tip diferit din SELECT: apare o eroare de conversie sau de tip.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-stergere",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 1.2 DELETE cu RETURNING într-un RECORD",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Șterge din `emp_pnu` angajatul cu codul 206 și păstrează într-o variabilă de tip `RECORD` codul, numele, salariul și departamentul lui (clauza `RETURNING ... INTO`). Afișează înregistrarea și fă `ROLLBACK`.\n\nÎncearcă apoi aceeași ștergere pentru angajatul 200: ce eroare apare și de ce (verifică constrângerile din `user_constraints` și tabelele care îl referă)?\n\n(Rândurile din tabelele cu proiecte sunt date de exemplu.)",
+  "concepts": [
+   "06",
+   "03"
+  ],
+  "hints": [
+   "RETURNING poate umple direct o înregistrare.",
+   "Caută constrângerile de tip R care trimit la cheia primară a lui emp_pnu."
+  ],
+  "approach": "RECORD cu patru câmpuri, DELETE ... RETURNING, apoi analiza cheilor externe.",
+  "steps": [
+   {
+    "text": "`DELETE ... RETURNING employee_id, last_name, salary, department_id INTO v_ang`.",
+    "why": "După DELETE linia nu mai poate fi citită; RETURNING o salvează."
+   },
+   {
+    "text": "ROLLBACK în bloc, după afișare.",
+    "why": "Înregistrarea din memorie nu este afectată de ROLLBACK."
+   },
+   {
+    "text": "200: ORA-02292, child record found.",
+    "why": "Alte tabele trimit la el."
+   },
+   {
+    "text": "În `user_constraints`: `constraint_type = 'R'` și `r_constraint_name = 'PK_EMP_PNU'` dau șase chei externe.",
+    "why": "Acestea sunt tabelele care pot bloca ștergerea."
+   },
+   {
+    "text": "200 este șef de departament (`dep_pnu`), are istoric (`istoric_pnu`) și proiecte (`lucreaza_pnu`).",
+    "why": "Oricare dintre ele ajunge. Mesajul o numește doar pe prima verificată."
+   }
+  ],
+  "code": {
+   "file": "l3-stergere.sql",
+   "region": "solutie"
+  },
+  "result": "`Sters: 206 Gietz 8300 110`. Pentru 200: ORA-02292.",
+  "check": "După ROLLBACK, `emp_pnu` are din nou 107 linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-rowtype",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 1.3 INSERT VALUES v_emp și SET ROW",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Declară o variabilă `v_emp emp_pnu%ROWTYPE`, completează-i câmpurile obligatorii (`employee_id` = 400, `last_name`, `email`, `hire_date`, `job_id`) plus salariul și departamentul, și inserează linia cu `INSERT INTO emp_pnu VALUES v_emp`. Modifică apoi salariul din înregistrare și actualizează linia cu `UPDATE emp_pnu SET ROW = v_emp WHERE ...`. Verifică în tabel. Ce constrângeri `NOT NULL` ai întâlnit?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "VALUES v_emp se scrie fără paranteze.",
+   "job_id și department_id trebuie să existe în tabelele lor."
+  ],
+  "approach": "Completezi înregistrarea, o inserezi, o modifici, o scrii înapoi.",
+  "steps": [
+   {
+    "text": "Atribuiri câmp cu câmp.",
+    "why": "Câmpurile necompletate rămân NULL."
+   },
+   {
+    "text": "`INSERT INTO emp_pnu VALUES v_emp`.",
+    "why": "Înregistrarea are exact coloanele tabelului, în ordine."
+   },
+   {
+    "text": "`v_emp.salary := 5500`, apoi `SET ROW = v_emp WHERE employee_id = 400`.",
+    "why": "SET ROW scrie toate coloanele din înregistrare."
+   },
+   {
+    "text": "NOT NULL: `employee_id` (cheie primară), `last_name`, `email`, `hire_date`, `job_id`.",
+    "why": "Fără ele, INSERT dă ORA-01400."
+   }
+  ],
+  "code": {
+   "file": "l3-rowtype.sql",
+   "region": "solutie"
+  },
+  "result": "Ionescu, 5500, departamentul 60.",
+  "check": "Șterge atribuirea lui `last_name`: ORA-01400 pe `LAST_NAME`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-arhivare",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 1.4 Arhivarea angajatului 124",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Arhivează în `retired_emps_pnu` angajatul 124: selectează în `v_r retired_emps_pnu%ROWTYPE` coloanele `employee_id`, `last_name`, `job_id`, `manager_id`, `hire_date`, `NULL` (pentru `leavedate`), `salary`, `commission_pct`, `department_id` și inserează înregistrarea. Setează apoi `v_r.leavedate := CURRENT_DATE` și actualizează linia cu `SET ROW`. Încheie cu `COMMIT`. De ce trebuie respectată ordinea coloanelor?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ordinea este cea din retired_emps_pnu, nu din emp_pnu.",
+   "Ce s-ar întâmpla dacă ai inversa două coloane numerice?"
+  ],
+  "approach": "SELECT INTO pe poziții, INSERT, modificare, SET ROW, COMMIT.",
+  "steps": [
+   {
+    "text": "`NULL` stă pe poziția a șasea.",
+    "why": "Acolo este `leavedate`, care nu există în emp_pnu."
+   },
+   {
+    "text": "INSERT, apoi `v_r.leavedate := CURRENT_DATE` și `SET ROW = v_r`.",
+    "why": "Restul câmpurilor sunt deja corecte în înregistrare."
+   },
+   {
+    "text": "Ordinea contează pentru că potrivirea se face după poziție, nu după nume.",
+    "why": "Tipuri incompatibile dau eroare. Tipuri compatibile (employee_id și manager_id) dau date greșite, fără nicio eroare."
+   },
+   {
+    "text": "`COMMIT`.",
+    "why": "Arhivarea rămâne; tabelul se folosește și mai târziu."
+   }
+  ],
+  "code": {
+   "file": "l3-arhivare.sql",
+   "region": "solutie"
+  },
+  "result": "O linie: 124, Mourgos, ST_MAN, 5800, cu data plecării completată.",
+  "check": "Citește linia din `retired_emps_pnu` și compară fiecare coloană cu `emp_pnu`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-comparare",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 1.5 Compararea a două înregistrări",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Atribuie o înregistrare `emp_pnu%ROWTYPE` unei alte variabile de același tip. Încearcă apoi `IF v_a = v_b THEN ...`. Ce eroare de compilare apare? Cum compari două înregistrări?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Atribuirea merge, comparația nu.",
+   "Două câmpuri NULL nu sunt „egale” cu `=`."
+  ],
+  "approach": "Provoci eroarea, apoi scrii comparația pe câmpuri.",
+  "steps": [
+   {
+    "text": "`v_b := v_a` copiază toate câmpurile.",
+    "why": "Tipurile sunt identice."
+   },
+   {
+    "text": "`v_a = v_b`: PLS-00306, wrong number or types of arguments in call to '='.",
+    "why": "Operatorul = nu este definit pentru înregistrări. Nici IS NULL."
+   },
+   {
+    "text": "Compari câmp cu câmp, legate cu AND.",
+    "why": "Alegi câmpurile care contează."
+   },
+   {
+    "text": "Pentru câmpuri care pot fi NULL adaugi `OR (a IS NULL AND b IS NULL)`.",
+    "why": "King nu are comision: NULL = NULL ar da NULL, deci „diferite”."
+   }
+  ],
+  "code": {
+   "file": "l3-comparare.sql",
+   "region": "solutie"
+  },
+  "result": "Varianta directă: PLS-00306. Varianta corectă: `egale pe campurile verificate`.",
+  "check": "Schimbă un câmp al lui v_b după copiere: rezultatul devine „diferite”.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-rowid",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 1.6 Lucrul cu ROWID",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Inserează un angajat nou (cod 401) și obține `ROWID`-ul liniei cu `RETURNING ROWID INTO`. Afișează valoarea. Mărește cu 30% salariul angajatului cu `ROWID`-ul respectiv și obține numele și prenumele lui prin `RETURNING`. Șterge linia după `ROWID` și afișează din nou numele și prenumele. Încheie cu `ROLLBACK`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Există tipul ROWID pentru variabile.",
+   "RETURNING merge la INSERT, UPDATE și DELETE."
+  ],
+  "approach": "Trei comenzi DML legate prin aceeași variabilă v_rowid.",
+  "steps": [
+   {
+    "text": "`INSERT ... RETURNING ROWID INTO v_rowid`.",
+    "why": "ROWID este adresa fizică a liniei: cea mai rapidă cale de acces."
+   },
+   {
+    "text": "`UPDATE ... WHERE ROWID = v_rowid RETURNING last_name, first_name, salary INTO ...`.",
+    "why": "Afli valorile de după modificare."
+   },
+   {
+    "text": "`DELETE ... WHERE ROWID = v_rowid RETURNING last_name, first_name INTO ...`.",
+    "why": "La DELETE primești valorile de dinainte."
+   },
+   {
+    "text": "`ROLLBACK`.",
+    "why": "Tabelul rămâne neschimbat."
+   }
+  ],
+  "code": {
+   "file": "l3-rowid.sql",
+   "region": "solutie"
+  },
+  "result": "Un ROWID de 18 caractere (diferit la fiecare rulare), apoi `Marit: Popescu Ana, 1300` și `Sters: Popescu Ana`.",
+  "check": "Salariul 1000 mărit cu 30% este 1300.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-treicolectii",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 2.1 Cele trei colecții într-un bloc",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Analizează și rulează blocul. Completează-l cu afișarea tuturor celor trei colecții. Care dintre colecții nu cere inițializare? De ce?\n\n```sql\nDECLARE\n  TYPE tab_index IS TABLE OF NUMBER INDEX BY BINARY_INTEGER;\n  TYPE tab_imbri IS TABLE OF NUMBER;\n  TYPE vector    IS VARRAY(15) OF NUMBER;\n  v_tab_index tab_index;\n  v_tab_imbri tab_imbri;\n  v_vector    vector;\nBEGIN\n  v_tab_index(1) := 72;\n  v_tab_index(2) := 23;\n  v_tab_imbri    := tab_imbri(5, 3, 2, 8, 7);\n  v_vector       := vector(1, 2);\n  -- afișează valorile celor trei variabile\nEND;\n/\n```\n\n(Enunțul spune că afișarea tabloului imbricat este deja în exemplul din curs; în curs nu există un astfel de exemplu, deci le afișăm pe toate.)",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "La tabloul indexat, parcurge cu FIRST și NEXT.",
+   "Tabloul imbricat și vectorul sunt dense aici: ajunge FOR până la COUNT."
+  ],
+  "approach": "Câte o buclă pentru fiecare colecție.",
+  "steps": [
+   {
+    "text": "Indexat: WHILE cu FIRST și NEXT.",
+    "why": "Cheile pot fi oricare; aici sunt 1 și 2."
+   },
+   {
+    "text": "Imbricat și vector: `FOR k IN 1..v.COUNT`.",
+    "why": "Imediat după constructor, indicii sunt consecutivi."
+   },
+   {
+    "text": "Tabloul indexat nu cere inițializare.",
+    "why": "Variabila declarată este deja o colecție vidă, iar elementele apar prin atribuire. Celelalte două pornesc cu NULL și au nevoie de constructor."
+   }
+  ],
+  "code": {
+   "file": "l3-treicolectii.sql",
+   "region": "solutie"
+  },
+  "result": "indexat: 72 23; imbricat: 5 3 2 8 7; vector: 1 2.",
+  "check": "Șterge linia cu `tab_imbri(...)`: apare ORA-06531.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-patrate",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 2.2 Pătrate și DELETE",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Definește un tablou indexat cu elemente `NUMBER` (index `PLS_INTEGER`). Introdu 20 de elemente (`v(k) := k * k`) și afișează `COUNT`, `FIRST` și `LAST`. Șterge apoi elementul 5, afișează `COUNT`, `LAST` și `EXISTS(5)`. Șterge intervalul 10–15 și afișează elementele rămase cu `FIRST`/`NEXT`. În final șterge toate elementele cu `DELETE`. Ce valoare are `COUNT` după fiecare pas?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "EXISTS dă BOOLEAN: nu îl poți trimite la PUT_LINE.",
+   "Câte elemente sunt între 10 și 15, inclusiv?"
+  ],
+  "approach": "Umpli, ștergi pe rând, afișezi COUNT după fiecare pas.",
+  "steps": [
+   {
+    "text": "Bucla FOR pune 20 de elemente: COUNT 20, FIRST 1, LAST 20.",
+    "why": "Fără EXTEND: la tabloul indexat atribuirea creează elementul."
+   },
+   {
+    "text": "`v.DELETE(5)`: COUNT 19, LAST tot 20.",
+    "why": "LAST este un indice, nu un număr de elemente."
+   },
+   {
+    "text": "`v.DELETE(10, 15)`: șase elemente, COUNT 13.",
+    "why": "Intervalul este închis la ambele capete."
+   },
+   {
+    "text": "Afișezi cu WHILE și NEXT.",
+    "why": "NEXT sare peste goluri."
+   },
+   {
+    "text": "`v.DELETE`: COUNT 0.",
+    "why": "Fără argumente șterge tot."
+   }
+  ],
+  "code": {
+   "file": "l3-patrate.sql",
+   "region": "solutie"
+  },
+  "result": "COUNT: 20, 19, 13, 0. Lipsesc 5 și 10–15.",
+  "check": "În lista afișată trebuie să fie 13 perechi, de la 1:1 la 20:400.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-tabdep",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 2.3 Tablou indexat de departamente",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Definește un tablou indexat de înregistrări de tipul liniilor din `dep_pnu` (`dep_pnu%ROWTYPE`). Inițializează primul element (departamentul 300, „Cercetare”, fără manager și fără locație), inserează-l în `dep_pnu` cu `INSERT ... VALUES v_dep(1)` și șterge elementele colecției. Câte elemente rămân? Fă `ROLLBACK`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Un câmp al unui element: v_dep(1).department_name."
+  ],
+  "approach": "Colecție de înregistrări: întâi indicele, apoi câmpul.",
+  "steps": [
+   {
+    "text": "`TYPE t_dep IS TABLE OF dep_pnu%ROWTYPE INDEX BY PLS_INTEGER`.",
+    "why": "Fiecare element este o linie întreagă."
+   },
+   {
+    "text": "Completezi `v_dep(1).department_id` și `.department_name`.",
+    "why": "Prima atribuire creează elementul 1."
+   },
+   {
+    "text": "`INSERT INTO dep_pnu VALUES v_dep(1)`.",
+    "why": "Elementul este o înregistrare, deci merge direct."
+   },
+   {
+    "text": "`v_dep.DELETE`: rămân 0 elemente.",
+    "why": "Linia din tabel nu este afectată: colecția este doar în memorie."
+   }
+  ],
+  "code": {
+   "file": "l3-tabdep.sql",
+   "region": "solutie"
+  },
+  "result": "`1 linie inserata`, `elemente ramase: 0`, iar în tabel apare 300 Cercetare până la ROLLBACK.",
+  "check": "După ROLLBACK, `SELECT` pe codul 300 nu mai dă nimic.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-totaljob",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 2.4 Salariul total pe job, cu cheie text",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Calculează într-un tablou indexat cu cheie `VARCHAR2(10)` salariul total pe fiecare `job_id` (parcurge `employees`, folosește `EXISTS` pentru a decide dacă inițializezi sau aduni). Afișează rezultatele în ordinea cheilor cu `FIRST`/`NEXT`, apoi compară cu `SELECT job_id, SUM(salary) ... GROUP BY job_id`. Ce se întâmplă dacă accesezi direct o cheie absentă?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "La prima apariție a unui job nu ai la ce aduna.",
+   "Variabila cu care parcurgi cheile este VARCHAR2, nu număr."
+  ],
+  "approach": "Dicționar job → total, actualizat la fiecare angajat.",
+  "steps": [
+   {
+    "text": "`IF v_tot.EXISTS(r.job_id)` aduni, altfel pui salariul.",
+    "why": "Citirea unui element absent ar da eroare."
+   },
+   {
+    "text": "Parcurgi cu `v_k := v_tot.FIRST` și `NEXT(v_k)`.",
+    "why": "Cheile text sunt ordonate alfabetic."
+   },
+   {
+    "text": "Cheie absentă: ORA-01403, NO_DATA_FOUND.",
+    "why": "Aceeași excepție ca la SELECT INTO fără linii."
+   }
+  ],
+  "code": {
+   "file": "l3-totaljob.sql",
+   "region": "solutie"
+  },
+  "result": "19 joburi, de la `AC_ACCOUNT 8300` la `ST_MAN 36400`, identice cu GROUP BY.",
+  "check": "Suma tuturor totalurilor trebuie să fie `SUM(salary)` pe tot tabelul.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-mediedep",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 2.5 Media pe departament, cu elemente RECORD",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Calculează salariul mediu pe departament folosind un tablou indexat cu cheia `department_id` și elemente de tip `RECORD` (suma, numărul de angajați). Atenție la angajatul fără departament: ce eroare apare pentru o cheie NULL și cum o eviți? Compară rezultatele cu cele ale interogării `GROUP BY`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Media nu se poate actualiza direct: ține suma și numărul.",
+   "Angajatul 178 are department_id NULL."
+  ],
+  "approach": "Tablou indexat de înregistrări (suma, nr), apoi împărțire la afișare.",
+  "steps": [
+   {
+    "text": "`TYPE t_stat IS RECORD (suma NUMBER := 0, nr PLS_INTEGER := 0)`, apoi `TABLE OF t_stat INDEX BY PLS_INTEGER`.",
+    "why": "Un element poate avea mai multe câmpuri."
+   },
+   {
+    "text": "EXISTS: aduni la sumă și la număr; altfel pui salariul și 1.",
+    "why": "Același tipar ca la totalul pe job."
+   },
+   {
+    "text": "Cheia NULL: ORA-06502 (VALUE_ERROR). Eviți cu `WHERE department_id IS NOT NULL`.",
+    "why": "Un tablou indexat nu acceptă cheia NULL."
+   },
+   {
+    "text": "GROUP BY are o linie în plus, cu departament NULL și media 7000.",
+    "why": "În SQL, NULL formează un grup."
+   }
+  ],
+  "code": {
+   "file": "l3-mediedep.sql",
+   "region": "solutie"
+  },
+  "result": "11 departamente, de exemplu 50: 3475.56 și 90: 19333.33.",
+  "check": "Fiecare linie din colecție trebuie să apară identic la GROUP BY, minus grupul NULL.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-zile",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 2.6 (*) Inițializare cu qualified expression",
+  "source": {
+   "source": "L3",
+   "page": 2
+  },
+  "statement": "Inițializează un tablou indexat direct la declarare, cu „qualified expression” (Oracle 18c și ulterior): `t_zile(1 => 'Luni', 2 => 'Marti', 3 => 'Miercuri')`. Afișează `COUNT` și elementul 2.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Numele din față este al tipului, nu al variabilei."
+  ],
+  "approach": "Declarare cu atribuire, apoi două afișări.",
+  "steps": [
+   {
+    "text": "`v_zile t_zile := t_zile(1 => 'Luni', ...)`.",
+    "why": "Perechi cheie => valoare, fără trei atribuiri separate."
+   },
+   {
+    "text": "`v_zile.COUNT` și `v_zile(2)`.",
+    "why": "COUNT este o metodă, 2 este o cheie."
+   }
+  ],
+  "code": {
+   "file": "l3-zile.sql",
+   "region": "solutie"
+  },
+  "result": "`3 elemente, al doilea: Marti`",
+  "check": "Merge din 18c. În versiuni mai vechi, scrii atribuiri în corpul blocului.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-vector",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 3.1 COUNT, LIMIT și locul erorii",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Analizează, comentează și rulează blocul. Înainte de execuție, prevezi valorile lui `COUNT` și `LIMIT` după fiecare instrucțiune și locul unde apare eroarea. Tratează eroarea într-un subbloc (`WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLERRM)`) și identifică codul ei.\n\n```sql\nDECLARE\n  TYPE secventa IS VARRAY(5) OF VARCHAR2(10);\n  v_sec secventa := secventa('alb', 'negru', 'rosu', 'verde');\nBEGIN\n  v_sec(3) := 'rosu';\n  v_sec.EXTEND;              -- adaugă un element NULL\n  v_sec(5) := 'albastru';\n  v_sec.EXTEND;              -- extinderea la 6 elemente\nEND;\n/\n```",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "LIMIT nu se schimbă niciodată.",
+   "Doar EXTEND, TRIM, DELETE și atribuirea întregii colecții schimbă COUNT."
+  ],
+  "approach": "Tabel cu COUNT și LIMIT după fiecare linie.",
+  "steps": [
+   {
+    "text": "Inițial: COUNT 4, LIMIT 5.",
+    "why": "Constructorul a primit patru valori."
+   },
+   {
+    "text": "`v_sec(3) := ...`: COUNT 4.",
+    "why": "Înlocuiește un element existent, chiar cu aceeași valoare."
+   },
+   {
+    "text": "Primul EXTEND: COUNT 5.",
+    "why": "Adaugă un element NULL, completat apoi."
+   },
+   {
+    "text": "Al doilea EXTEND: ORA-06532, SUBSCRIPT_OUTSIDE_LIMIT.",
+    "why": "Al șaselea element depășește LIMIT."
+   },
+   {
+    "text": "Subblocul cu EXCEPTION lasă programul să continue; COUNT rămâne 5.",
+    "why": "Comanda eșuată nu a modificat vectorul."
+   }
+  ],
+  "code": {
+   "file": "l3-vector.sql",
+   "region": "solutie"
+  },
+  "result": "COUNT: 4, 4, 5, 5. LIMIT: 5. Eroarea: ORA-06532.",
+  "check": "Declară VARRAY(6): eroarea dispare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-luni",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 3.2 Lunile anului: EXTEND, TRIM, element din mijloc",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Declară un vector `t_luni` de maximum 12 elemente `VARCHAR2(12)`, inițializat cu primele patru luni ale anului. Extinde-l cu `EXTEND(3)` și completează lunile 5–7. Afișează `COUNT` și `LIMIT`. Redu-l cu `TRIM(2)`. Încearcă `v_luni.DELETE(3)`: ce observi? Cum elimini totuși un element din mijlocul unui vector?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Un vector nu poate avea goluri.",
+   "Mută elementele de după poziția 3 cu un loc spre stânga."
+  ],
+  "approach": "EXTEND, completare, TRIM, apoi eliminare prin deplasare.",
+  "steps": [
+   {
+    "text": "`EXTEND(3)`: COUNT 7, LIMIT 12.",
+    "why": "Trei elemente NULL deodată."
+   },
+   {
+    "text": "`TRIM(2)`: COUNT 5, ultima lună este mai.",
+    "why": "TRIM taie de la sfârșit."
+   },
+   {
+    "text": "`DELETE(3)`: PLS-00306, eroare de compilare.",
+    "why": "La vector DELETE există doar fără argumente."
+   },
+   {
+    "text": "Deplasare: `v(i) := v(i + 1)` de la 3 la COUNT - 1, apoi TRIM.",
+    "why": "Vectorul rămâne dens. Alternativ, îl reconstruiești într-o variabilă nouă."
+   }
+  ],
+  "code": {
+   "file": "l3-luni.sql",
+   "region": "solutie"
+  },
+  "result": "`COUNT 7, LIMIT 12`; după TRIM: 5, mai; după eliminarea lui martie: ianuarie februarie aprilie mai.",
+  "check": "Elementul 3 trebuie să fie acum aprilie, iar COUNT 4.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-palindrom",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 4.1 Madam, I'm Adam",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Declară un tablou imbricat de `CHAR(1)` inițializat cu caracterele șirului „Madam, I'm Adam” (atenție la apostrof: `''''`). Afișează conținutul de la primul la ultimul element (`FIRST`, `NEXT`) și apoi invers (`LAST`, `PRIOR`). (*) Verifică dacă șirul este palindrom, ignorând spațiile, semnele de punctuație și diferența dintre majuscule și minuscule.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Apostroful într-un șir se scrie dublat, deci caracterul apostrof este `''''`.",
+   "Ce se întâmplă dacă ștergi din colecție tot ce nu este literă?",
+   "Compară primul cu ultimul și avansează din ambele capete."
+  ],
+  "approach": "Două parcurgeri, apoi curățare cu DELETE și comparare din capete.",
+  "steps": [
+   {
+    "text": "Constructor cu 15 caractere.",
+    "why": "Fiecare literă, spațiu și semn este un element."
+   },
+   {
+    "text": "FIRST/NEXT înainte, LAST/PRIOR înapoi, cu PUT.",
+    "why": "Tiparul standard de parcurgere."
+   },
+   {
+    "text": "Ștergi elementele care nu sunt litere.",
+    "why": "NEXT și PRIOR sar singure peste goluri."
+   },
+   {
+    "text": "`i` de la FIRST, `j` de la LAST, cât timp `i < j`: compari cu UPPER.",
+    "why": "La prima diferență, nu este palindrom și ieși cu EXIT."
+   }
+  ],
+  "code": {
+   "file": "l3-palindrom.sql",
+   "region": "solutie"
+  },
+  "result": "`Madam, I'm Adam`, `madA m'I ,madaM`, `este palindrom`.",
+  "check": "Schimbă o literă din constructor: rezultatul devine „nu este palindrom”.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-numtab",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 4.2 NumTab: DELETE, EXISTS, ordine inversă",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Creează un tip tablou imbricat `NumTab` cu elemente `NUMBER` și inițializează o variabilă cu valorile 5, 3, 2, 8, 7. Șterge al doilea element, afișează restul cu un `FOR` și `EXISTS`, apoi copiază valorile într-un tablou indexat și afișează-l în ordine inversă.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Până unde merge FOR: până la COUNT sau până la LAST?",
+   "Copierea se face element cu element: tipurile sunt diferite."
+  ],
+  "approach": "FOR până la LAST cu EXISTS, copiere, LAST/PRIOR.",
+  "steps": [
+   {
+    "text": "`v_nr.DELETE(2)`: COUNT 4, LAST 5.",
+    "why": "Apare un gol."
+   },
+   {
+    "text": "`FOR k IN 1..v_nr.LAST` cu `IF v_nr.EXISTS(k)`.",
+    "why": "Până la COUNT ai pierde ultimul element."
+   },
+   {
+    "text": "`v_idx(k) := v_nr(k)`.",
+    "why": "Tabloul indexat păstrează aceiași indici, fără EXTEND."
+   },
+   {
+    "text": "Parcurgi cu LAST și PRIOR.",
+    "why": "Ordine inversă, peste gol."
+   }
+  ],
+  "code": {
+   "file": "l3-numtab.sql",
+   "region": "solutie"
+  },
+  "result": "`1:5 3:2 4:8 5:7`, apoi `5:7 4:8 3:2 1:5`.",
+  "check": "Valoarea 3 (elementul 2) nu trebuie să apară.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-atomicnull",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 4.3 Colecție NULL sau vidă",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Analizează și rulează blocul: ce afișează? Explică diferența dintre `tab1` și `tab2`. Ce excepție apare dacă apelezi `tab1.COUNT`?\n\n```sql\nDECLARE\n  TYPE alfa IS TABLE OF VARCHAR2(50);\n  tab1 alfa;            -- colecție atomic NULL\n  tab2 alfa := alfa();  -- colecție vidă, dar inițializată\nBEGIN\n  IF tab1 IS NULL THEN DBMS_OUTPUT.PUT_LINE('tab1 este NULL');\n  ELSE DBMS_OUTPUT.PUT_LINE('tab1 este NOT NULL'); END IF;\n  IF tab2 IS NULL THEN DBMS_OUTPUT.PUT_LINE('tab2 este NULL');\n  ELSE DBMS_OUTPUT.PUT_LINE('tab2 este NOT NULL'); END IF;\nEND;\n/\n```",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ce face constructorul fără argumente?"
+  ],
+  "approach": "Compari starea celor două variabile.",
+  "steps": [
+   {
+    "text": "tab1 nu a fost inițializată: colecția nu există, este NULL.",
+    "why": "Nu are unde să primească elemente."
+   },
+   {
+    "text": "tab2 a trecut prin constructor: există și are zero elemente.",
+    "why": "`tab2.COUNT` este 0, `tab2.EXTEND` merge."
+   },
+   {
+    "text": "`tab1.COUNT`: COLLECTION_IS_NULL, ORA-06531.",
+    "why": "Metodele au nevoie de o colecție inițializată. Excepție: EXISTS dă FALSE."
+   }
+  ],
+  "code": {
+   "file": "l3-atomicnull.sql",
+   "region": "solutie"
+  },
+  "result": "tab1 este NULL; tab2 este NOT NULL; `tab1.COUNT`: ORA-06531.",
+  "check": "Adaugă `tab1 := alfa();` înainte de `tab1.COUNT`: dă 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-exceptii",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 4.4 Șase instrucțiuni, șase excepții",
+  "source": {
+   "source": "L3",
+   "page": 3
+  },
+  "statement": "Fiecare dintre instrucțiunile marcate produce o excepție. Introdu-le în subblocuri separate cu `EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLERRM)` și asociază fiecare mesaj cu excepția predefinită corespunzătoare (`COLLECTION_IS_NULL`, `VALUE_ERROR`, `SUBSCRIPT_BEYOND_COUNT`, `SUBSCRIPT_OUTSIDE_LIMIT`, `NO_DATA_FOUND`).\n\n```sql\nDECLARE\n  TYPE numar IS TABLE OF INTEGER;\n  alfa numar;\nBEGIN\n  alfa(1) := 77;                      -- a)\n  alfa := numar(15, 26, 37);\n  alfa(1) := ASCII('X');\n  alfa(2) := 10 * alfa(1);\n  alfa('P') := 77;                    -- b)\n  alfa(4) := 47;                      -- c)\n  alfa(NULL) := 7;                    -- d)\n  alfa(0) := 7;                       -- e)\n  alfa.DELETE(1);\n  IF alfa(1) = 1 THEN NULL; END IF;   -- f)\nEND;\n/\n```",
+  "concepts": [
+   "06",
+   "13"
+  ],
+  "hints": [
+   "La a) colecția nu a fost încă inițializată.",
+   "Indicele greșit poate fi: peste COUNT, în afara limitelor sau neconvertibil."
+  ],
+  "approach": "Pentru fiecare linie întrebi: există colecția? Se poate converti indicele? Este în limite? Există elementul?",
+  "steps": [
+   {
+    "text": "a) COLLECTION_IS_NULL, ORA-06531.",
+    "why": "alfa este NULL."
+   },
+   {
+    "text": "b) VALUE_ERROR, ORA-06502.",
+    "why": "`'P'` nu se poate converti la întreg."
+   },
+   {
+    "text": "c) SUBSCRIPT_BEYOND_COUNT, ORA-06533.",
+    "why": "Sunt 3 elemente și nu s-a făcut EXTEND."
+   },
+   {
+    "text": "d) VALUE_ERROR, ORA-06502.",
+    "why": "Indicele este NULL."
+   },
+   {
+    "text": "e) SUBSCRIPT_OUTSIDE_LIMIT, ORA-06532.",
+    "why": "Indicii încep de la 1."
+   },
+   {
+    "text": "f) NO_DATA_FOUND, ORA-01403.",
+    "why": "Elementul 1 a fost șters și este citit."
+   }
+  ],
+  "code": {
+   "file": "l3-exceptii.sql",
+   "region": "solutie"
+  },
+  "result": "a) 06531, b) 06502, c) 06533, d) 06502, e) 06532, f) 01403.",
+  "check": "Prinde excepțiile după nume, nu cu OTHERS: fiecare trebuie să ajungă la handler-ul așteptat.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-rara",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 4.5 Parcurgere greșită și corectă",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Creează `nr_tab` cu valorile 10, 20, 30, 40, 50 și șterge elementul 2. Afișează `COUNT` și `LAST`. Parcurge colecția greșit (`FOR k IN 1..v.COUNT`) și observă eroarea, apoi corect (`FIRST`/`NEXT`). Adaugă un element cu `EXTEND` și afișează din nou `COUNT` și `LAST`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "EXTEND umple golul sau adaugă la sfârșit?"
+  ],
+  "approach": "Ștergi, compari cele două parcurgeri, extinzi.",
+  "steps": [
+   {
+    "text": "După DELETE(2): COUNT 4, LAST 5.",
+    "why": "COUNT numără, LAST este un indice."
+   },
+   {
+    "text": "FOR până la COUNT: afișează 10, apoi ORA-01403 la k = 2.",
+    "why": "Elementul 2 nu mai există. Oricum, elementul 5 nu ar fi fost vizitat."
+   },
+   {
+    "text": "FIRST/NEXT: 1, 3, 4, 5.",
+    "why": "NEXT sare peste gol."
+   },
+   {
+    "text": "EXTEND: COUNT 5, LAST 6.",
+    "why": "Elementul nou se pune după ultimul indice, nu în gol."
+   }
+  ],
+  "code": {
+   "file": "l3-rara.sql",
+   "region": "solutie"
+  },
+  "result": "`COUNT 4, LAST 5`; greșit: 10, apoi ORA-01403; corect: 10, 30, 40, 50; după EXTEND: `COUNT 5, LAST 6`.",
+  "check": "v.EXISTS(2) este FALSE și după EXTEND.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-multimi",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 4.6 Comparații între tablouri imbricate",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Fie `a = NumTab(1,2,3)`, `b = NumTab(3,2,1)` și `c = NumTab()`. Evaluează și afișează: `a = b`, `2 MEMBER OF a`, `c IS EMPTY` și `CARDINALITY(a)`. Ce rezultat dă `a = b` și de ce ordinea nu contează?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "BOOLEAN nu se afișează direct: folosește CASE."
+  ],
+  "approach": "Transformi fiecare BOOLEAN în text și afișezi.",
+  "steps": [
+   {
+    "text": "`CASE WHEN a = b THEN 'TRUE' ELSE 'FALSE' END`.",
+    "why": "PUT_LINE nu primește BOOLEAN."
+   },
+   {
+    "text": "`a = b` este TRUE.",
+    "why": "Un tablou imbricat este tratat ca o mulțime neordonată: contează ce elemente are și de câte ori."
+   },
+   {
+    "text": "`2 MEMBER OF a` TRUE, `c IS EMPTY` TRUE, `CARDINALITY(a)` 3.",
+    "why": "CARDINALITY numără elementele, ca și COUNT."
+   }
+  ],
+  "code": {
+   "file": "l3-multimi.sql",
+   "region": "solutie"
+  },
+  "result": "TRUE, TRUE, TRUE, 3.",
+  "check": "NumTab(1, 2) = NumTab(1, 2, 2) este FALSE: repetițiile contează.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-nume",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 5.1 Primii 10 angajați din departamentul 50",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Încarcă într-un tablou imbricat de `emp_pnu.last_name%TYPE` numele primilor 10 angajați din departamentul 50, în ordinea codului (`FOR r IN (SELECT ...)`, `EXTEND`). Afișează numărul de elemente, primul și ultimul nume.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "ORDER BY și FETCH FIRST 10 ROWS ONLY stau în SELECT.",
+   "Fiecare element nou cere EXTEND."
+  ],
+  "approach": "Colecție vidă, apoi EXTEND și atribuire la fiecare linie.",
+  "steps": [
+   {
+    "text": "`v_nume t_nume := t_nume()`.",
+    "why": "Fără constructor, EXTEND ar da ORA-06531."
+   },
+   {
+    "text": "În buclă: `EXTEND`, apoi `v_nume(v_nume.LAST) := r.last_name`.",
+    "why": "LAST este indicele elementului tocmai adăugat."
+   },
+   {
+    "text": "Afișezi `COUNT`, `v_nume(v_nume.FIRST)` și `v_nume(v_nume.LAST)`.",
+    "why": "FIRST și LAST sunt indici; valoarea se ia din colecție."
+   }
+  ],
+  "code": {
+   "file": "l3-nume.sql",
+   "region": "solutie"
+  },
+  "result": "`10 nume, primul Weiss, ultimul Bissot`",
+  "check": "Codurile sunt 120–129; 129 este Bissot.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-tabrowtype",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 5.2 O linie întreagă într-o colecție",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Definește un tablou imbricat de înregistrări `emp_pnu%ROWTYPE`. Încarcă în primul element linia angajatului 206 (`SELECT * INTO v_emp(1)`), schimbă `employee_id` în 400 și `email` în `COPIE400`, apoi inserează linia în `emp_pnu`. Fă `ROLLBACK`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Înainte de SELECT INTO v_emp(1), elementul 1 trebuie să existe.",
+   "De ce trebuie schimbat și emailul?"
+  ],
+  "approach": "Constructor, EXTEND, SELECT INTO, două modificări, INSERT.",
+  "steps": [
+   {
+    "text": "`t_emp()` și `EXTEND`.",
+    "why": "Altfel `v_emp(1)` dă ORA-06533."
+   },
+   {
+    "text": "`SELECT * INTO v_emp(1)`.",
+    "why": "Elementul este o înregistrare cu toate coloanele."
+   },
+   {
+    "text": "Schimbi codul și emailul.",
+    "why": "Primul este cheie primară, al doilea are UNIQUE."
+   },
+   {
+    "text": "`INSERT INTO emp_pnu VALUES v_emp(1)`, apoi ROLLBACK.",
+    "why": "Înregistrarea se inserează întreagă."
+   }
+  ],
+  "code": {
+   "file": "l3-tabrowtype.sql",
+   "region": "solutie"
+  },
+  "result": "Două linii Gietz: 206 cu WGIETZ și 400 cu COPIE400, până la ROLLBACK.",
+  "check": "Lasă emailul neschimbat: ORA-00001 pe `uk_emp_email_pnu`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-sinteza",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 5.3 Sinteză: aceeași problemă, trei colecții",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Definește un tablou indexat, un tablou imbricat și un vector (maximum 100 de elemente), toate cu `PLS_INTEGER`. Populează-le cu numerele de la 1 la 100, câte una cu o instrucțiune repetitivă diferită (`FOR`, `WHILE`, `LOOP`). Șterge din fiecare numerele impare, afișează `COUNT` și `LAST` și parcurge colecțiile de la prima la ultima componentă și invers.\n\nCum procedezi pentru vector, unde nu poți șterge un element din mijloc? De ce `LAST` este diferit de `COUNT` pentru tabloul imbricat?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "La care dintre cele trei nu ai nevoie de EXTEND?",
+   "Pentru vector, copiază ce păstrezi într-un vector nou."
+  ],
+  "approach": "Populare, ștergere sau reconstrucție, comparație, parcurgeri.",
+  "steps": [
+   {
+    "text": "Indexat cu FOR, fără EXTEND; imbricat cu WHILE și vector cu LOOP, ambele cu constructor și EXTEND.",
+    "why": "Doar tabloul indexat creează elementul prin atribuire."
+   },
+   {
+    "text": "Indexat și imbricat: `DELETE(k)` pentru k impar.",
+    "why": "Rămân goluri la indicii impari."
+   },
+   {
+    "text": "Vector: copiezi numerele pare în `v_aux`, apoi `v_vec := v_aux`.",
+    "why": "Un vector este mereu dens."
+   },
+   {
+    "text": "COUNT este 50 la toate. LAST este 100 la indexat și imbricat, 50 la vector.",
+    "why": "DELETE păstrează indicii celorlalte elemente: 100 stă tot la indicele 100. Vectorul a fost renumerotat."
+   },
+   {
+    "text": "Parcurgi primele două cu FIRST/NEXT și LAST/PRIOR; vectorul cu FOR și FOR REVERSE.",
+    "why": "FOR până la COUNT este corect doar pentru colecții dense."
+   }
+  ],
+  "code": {
+   "file": "l3-sinteza.sql",
+   "region": "solutie"
+  },
+  "result": "indexat: 50, 100; imbricat: 50, 100; vector: 50, 50. Toate parcurgerile dau 2, 4, ..., 100 și invers.",
+  "check": "Ambele capete: prima valoare afișată este 2, ultima 100, în total 50.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-groupby",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 5.4 (*) Colecții sau GROUP BY",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Compară rezolvările din Exercițiul 2 (sarcinile 4 și 5: total pe job, media pe departament) cu interogările SQL cu `GROUP BY`. Care variantă este mai scurtă? Când este totuși utilă varianta cu colecții?",
+  "concepts": [
+   "06",
+   "02"
+  ],
+  "hints": [
+   "Numără liniile celor două soluții.",
+   "Ce poți face cu o colecție după ce ai calculat-o?"
+  ],
+  "approach": "Pui alături cele două variante, apoi cauți un caz în care rezultatul se refolosește.",
+  "steps": [
+   {
+    "text": "GROUP BY: o singură comandă de două, trei linii.",
+    "why": "Baza de date face gruparea, fără buclă și fără EXISTS."
+   },
+   {
+    "text": "Colecția: aproximativ 20 de linii.",
+    "why": "Tu scrii gruparea, parcurgerea și tratarea cheii NULL."
+   },
+   {
+    "text": "Colecția ajută când rezultatul se consultă de mai multe ori, când regula nu încape în SQL sau când datele nu vin dintr-un tabel.",
+    "why": "Datele rămân în memorie și se accesează direct după cheie."
+   },
+   {
+    "text": "Exemplul din program combină variantele: GROUP BY umple dicționarul, apoi fiecare angajat este comparat cu totalul jobului său.",
+    "why": "Fiecare parte face ce știe mai bine."
+   }
+  ],
+  "code": {
+   "file": "l3-groupby.sql",
+   "region": "solutie"
+  },
+  "result": "Aceleași valori; varianta SQL este mult mai scurtă. Hunold are 31.3% din totalul IT_PROG.",
+  "check": "9000 / 28800 = 31.25%, afișat 31.3.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-stivacoada",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 tema 1: stivă și coadă",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Implementează o stivă și o coadă cu un tablou imbricat: operațiile „push”, „pop” și „peek” (stivă) și „enqueue”, „dequeue” (coadă) cu `EXTEND`, `TRIM` și `DELETE`. Demonstrează-le pe numerele 1–5 într-un bloc anonim.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Stiva lucrează doar la un capăt: care metode lucrează la sfârșit?",
+   "La coadă, primul element este mereu v(v.FIRST), chiar dacă indicele lui nu mai este 1."
+  ],
+  "approach": "Adăugarea este aceeași; diferă capătul de la care scoți.",
+  "steps": [
+   {
+    "text": "push și enqueue: `EXTEND`, apoi `v(v.LAST) := x`.",
+    "why": "Elementul nou merge la sfârșit."
+   },
+   {
+    "text": "peek: `v(v.LAST)`. pop: citești ultimul, apoi `TRIM`.",
+    "why": "Ultimul intrat iese primul (LIFO)."
+   },
+   {
+    "text": "dequeue: citești `v(v.FIRST)`, apoi `DELETE(v.FIRST)`.",
+    "why": "Primul intrat iese primul (FIFO). FIRST avansează singur."
+   },
+   {
+    "text": "Oprirea: `COUNT > 0`.",
+    "why": "Pe o colecție goală, FIRST și LAST sunt NULL."
+   }
+  ],
+  "code": {
+   "file": "l3-stivacoada.sql",
+   "region": "solutie"
+  },
+  "result": "peek: 5; pop: 5 4 3 2 1; dequeue: 1 2 3 4 5.",
+  "check": "Nu folosi TRIM după DELETE la coadă: TRIM numără și locurile șterse.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-litere",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 tema 2: frecvența literelor",
+  "source": {
+   "source": "L3",
+   "page": 4
+  },
+  "statement": "Contorizează într-un tablou indexat cu cheie `VARCHAR2(1)` frecvența fiecărei litere în numele de familie ale angajaților (`SUBSTR` într-o buclă). Afișează primele 5 litere ca frecvență.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Transformă numele cu UPPER, ca a și A să fie aceeași literă.",
+   "Tabloul este ordonat după cheie, nu după valoare. Cum găsești maximul?"
+  ],
+  "approach": "Numărare cu EXISTS, apoi de cinci ori: găsești maximul, îl afișezi, îl ștergi.",
+  "steps": [
+   {
+    "text": "`SUBSTR(nume, i, 1)` pentru i de la 1 la `LENGTH(nume)`.",
+    "why": "Fiecare caracter este o cheie."
+   },
+   {
+    "text": "Păstrezi doar A–Z.",
+    "why": "De Haan conține un spațiu."
+   },
+   {
+    "text": "EXISTS: aduni 1 sau pui 1.",
+    "why": "Tiparul de numărare."
+   },
+   {
+    "text": "Maximul: parcurgi cu FIRST/NEXT; apoi `DELETE(v_max)`.",
+    "why": "După ștergere, următorul maxim este al doilea clasat."
+   }
+  ],
+  "code": {
+   "file": "l3-litere.sql",
+   "region": "solutie"
+  },
+  "result": "A: 68, E: 63, L: 54, N: 54, R: 50.",
+  "check": "Verificarea în SQL, cu SUBSTR și GROUP BY, dă aceleași valori. La egalitate (L și N) apare întâi litera mai mică.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-distincte",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 tema 3: joburi distincte",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Determină cu un tablou indexat mulțimea joburilor distincte ale angajaților (cheia = `job_id`) și compară rezultatul cu `SELECT DISTINCT`.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Ce se întâmplă când atribui a doua oară aceeași cheie?",
+   "Valoarea elementului nu contează: poate fi TRUE."
+  ],
+  "approach": "Folosești cheile ca mulțime.",
+  "steps": [
+   {
+    "text": "`v_job(r.job_id) := TRUE`.",
+    "why": "O cheie repetată suprascrie elementul, deci nu apar dubluri. Nu este nevoie de EXISTS."
+   },
+   {
+    "text": "`v_job.COUNT` este numărul de joburi distincte.",
+    "why": "Fiecare cheie apare o singură dată."
+   },
+   {
+    "text": "Parcurgi cu FIRST/NEXT.",
+    "why": "Ordinea este alfabetică, ca la ORDER BY job_id."
+   }
+  ],
+  "code": {
+   "file": "l3-distincte.sql",
+   "region": "solutie"
+  },
+  "result": "19 joburi distincte, aceleași ca la `SELECT DISTINCT job_id`.",
+  "check": "`COUNT(DISTINCT job_id)` dă 19.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l3-pregatire",
+  "group": "l3",
+  "chapter": "06",
+  "title": "L3 tema 4: BULK COLLECT, FORALL, multinivel, TABLE",
+  "source": {
+   "source": "L3",
+   "page": 5
+  },
+  "statement": "Citește despre `BULK COLLECT`, `FORALL`, colecții multinivel și operatorul `TABLE`; pregătește câte un exemplu pentru fiecare.",
+  "concepts": [
+   "06",
+   "07",
+   "08"
+  ],
+  "hints": [
+   "Câte un exemplu de câteva linii ajunge.",
+   "Operatorul TABLE cere un tip creat în baza de date sau într-un pachet."
+  ],
+  "approach": "Patru exemple mici; explicațiile complete sunt în capitolele 7 și 8.",
+  "steps": [
+   {
+    "text": "`SELECT ... BULK COLLECT INTO v_nume`.",
+    "why": "Umple colecția într-o singură operație, fără EXTEND și fără buclă."
+   },
+   {
+    "text": "`FORALL i IN 1..v.COUNT UPDATE ...`.",
+    "why": "Trimite toate comenzile DML într-un singur schimb de context."
+   },
+   {
+    "text": "`TABLE OF t_linie`, acces `v_m(2)(3)`.",
+    "why": "O colecție poate avea ca elemente alte colecții."
+   },
+   {
+    "text": "`SELECT ... FROM TABLE(numtab_pnu(1, 2, 3))`.",
+    "why": "O colecție poate fi interogată ca un tabel; `numtab_pnu` este creat în pregătirea laboratorului 4."
+   }
+  ],
+  "code": {
+   "file": "l3-pregatire.sql",
+   "region": "solutie"
+  },
+  "result": "3 nume; 3 linii; 5; suma 6.",
+  "check": "Vezi laboratorul 4 pentru exercițiile complete.",
+  "status": "verificat"
+ }
+]

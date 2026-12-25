@@ -1,0 +1,2372 @@
+{
+ "ghid 01": [
+  {
+   "expr": "SELECT CASE WHEN SYS_CONTEXT('USERENV','CON_NAME') LIKE '%PDB%' THEN 'da' ELSE 'nu' END FROM dual;",
+   "expect": "da"
+  },
+  {
+   "expr": "SHOW CON_NAME",
+   "error": "PDB"
+  },
+  {
+   "expr": "SHOW USER",
+   "error": "USER is"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM v$version WHERE banner_full IS NOT NULL;\nSELECT COUNT(instance_name) FROM v$instance;\nSELECT SIGN(COUNT(table_name)) FROM user_tables;",
+   "expect": "1 1 1"
+  },
+  {
+   "expr": "ALTER SESSION SET CONTAINER = CDB$ROOT;",
+   "error": "ORA-01031"
+  },
+  {
+   "expr": "BEGIN\nSET SERVEROUTPUT ON\nEND;\n/",
+   "error": "ORA-06550"
+  },
+  {
+   "expr": "DEFINE sufix = pnu\nVARIABLE g_medie NUMBER\nEXEC :g_medie := 10\nPRINT g_medie\nSELECT AVG(salary) INTO :g_medie FROM employees;\nPRINT g_medie\nSELECT COUNT(*) FROM emp_&sufix;",
+   "expect": "10 6461.682243 10 107"
+  },
+  {
+   "decl": "DEFINE p_dep = \"50 OR 1 = 1\"",
+   "expr": "SELECT COUNT(*) FROM employees WHERE department_id = &p_dep;",
+   "expect": "107"
+  },
+  {
+   "expr": "DESCRIBE job_grades",
+   "error": "GRADE_LEVEL"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM dba_tables WHERE 1=0;\nSELECT COUNT(*) FROM cdb_tables WHERE 1=0;\nSELECT COUNT(*) FROM all_tables WHERE 1=0;\nSELECT COUNT(*) FROM user_tab_columns WHERE table_name = 'EMPLOYEES';",
+   "expect": "0 0 0 11"
+  },
+  {
+   "expr": "COLUMN constraint_name FORMAT A16\nSELECT constraint_name, constraint_type\nFROM   user_constraints\nWHERE  table_name = 'DEP_PNU' AND generated = 'USER NAME'\nORDER  BY constraint_type, constraint_name;",
+   "expect": "PK_DEP_PNU P FK_DEP_LOC_PNU R FK_DEP_MGR_PNU R"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM user_constraints WHERE table_name = 'dep_pnu';",
+   "expect": "0"
+  },
+  {
+   "expr": "SELECT DISTINCT c.table_name || '>' || r.table_name FROM user_constraints c JOIN user_constraints r ON r.constraint_name = c.r_constraint_name WHERE c.constraint_type = 'R' AND c.table_name NOT LIKE '%PNU' ORDER BY 1;",
+   "expect": "COUNTRIES>REGIONS DEPARTMENTS>EMPLOYEES DEPARTMENTS>LOCATIONS EMPLOYEES>DEPARTMENTS EMPLOYEES>EMPLOYEES EMPLOYEES>JOBS JOB_HISTORY>DEPARTMENTS JOB_HISTORY>EMPLOYEES JOB_HISTORY>JOBS LOCATIONS>COUNTRIES PROJECTS>EMPLOYEES WORKS_ON>EMPLOYEES WORKS_ON>PROJECTS"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM emp_details_view;\nSELECT e.last_name, g.grade_level FROM employees e JOIN job_grades g ON e.salary BETWEEN g.lowest_sal AND g.highest_sal WHERE e.employee_id = 100;",
+   "expect": "106 King E"
+  },
+  {
+   "decl": "DEFINE sufix = abc",
+   "expr": "CREATE TABLE emp_&sufix  AS SELECT * FROM employees;\nCREATE TABLE dep_&sufix  AS SELECT * FROM departments;\nALTER TABLE emp_&sufix ADD CONSTRAINT pk_emp_&sufix PRIMARY KEY (employee_id);\nALTER TABLE emp_&sufix ADD CONSTRAINT fk_emp_dep_&sufix\n  FOREIGN KEY (department_id) REFERENCES dep_&sufix(department_id);",
+   "error": "ORA-02270"
+  },
+  {
+   "decl": "DEFINE sufix = abc",
+   "expr": "CREATE TABLE emp_&sufix  AS SELECT * FROM employees;\nCREATE TABLE dep_&sufix  AS SELECT * FROM departments;\nALTER TABLE emp_&sufix ADD CONSTRAINT pk_emp_&sufix PRIMARY KEY (employee_id);\nALTER TABLE dep_&sufix ADD CONSTRAINT pk_dep_&sufix PRIMARY KEY (department_id);\nALTER TABLE emp_&sufix ADD CONSTRAINT fk_emp_dep_&sufix\n  FOREIGN KEY (department_id) REFERENCES dep_&sufix(department_id);\nSELECT constraint_type, COUNT(*) FROM user_constraints WHERE table_name = 'EMP_ABC' GROUP BY constraint_type ORDER BY 1;",
+   "expect": "C 4 P 1 R 1"
+  },
+  {
+   "decl": "CREATE TABLE t9 (a NUMBER NOT NULL, c NUMBER DEFAULT 5);\nCREATE TABLE t8 AS SELECT * FROM t9 WHERE 1 = 0;",
+   "expr": "SELECT nullable || NVL2(default_length, 'da', 'nu') FROM user_tab_columns WHERE table_name = 'T8' ORDER BY column_id;",
+   "expect": "Nnu Ynu"
+  },
+  {
+   "expr": "CREATE TABLE emp_pnu AS SELECT * FROM employees;",
+   "error": "ORA-00955"
+  }
+ ],
+ "ghid 02": [
+  {
+   "expr": "SELECT department_id, AVG(salary) FROM employees WHERE AVG(salary) > 3000 GROUP BY department_id;",
+   "error": "ORA-00934"
+  },
+  {
+   "expr": "SELECT last_name FROM employees WHERE RANK() OVER (ORDER BY salary) = 1;",
+   "error": "ORA-30483"
+  },
+  {
+   "expr": "SELECT department_id, job_id, AVG(salary) FROM employees GROUP BY department_id;",
+   "error": "ORA-00979"
+  },
+  {
+   "expr": "-- % înseamnă oricâte caractere, _ exact unul\nSELECT last_name FROM employees WHERE last_name LIKE 'K%' ORDER BY last_name;\nSELECT DISTINCT department_id FROM employees\nWHERE  salary BETWEEN 9000 AND 12000 AND department_id IN (60, 90, 100, 110)\nORDER  BY department_id;",
+   "expect": "Kaufling Khoo King King Kochhar Kumar 60 100 110"
+  },
+  {
+   "expr": "SELECT UPPER('King'), SUBSTR('Hunold',1,3), ROUND(3475.556,1), MONTHS_BETWEEN(DATE '2006-07-15', DATE '2006-01-15'), TO_CHAR(DATE '2006-01-15','DD.MM.YYYY'), TO_DATE('15.01.2006','DD.MM.YYYY') FROM dual;\nSELECT NVL(NULL,1), NVL2(NULL,1,2), COALESCE(NULL,NULL,3), NVL(TO_CHAR(NULLIF(4,4)),'NULL') FROM dual;",
+   "expect": "KING Hun 3475.6 6 15.01.2006 15-JAN-2006 1 2 3 NULL"
+  },
+  {
+   "expr": "SELECT last_name,\n       CASE WHEN salary >= 10000 THEN 'mare' WHEN salary >= 5000 THEN 'mediu' ELSE 'mic' END AS nivel,\n       DECODE(department_id, 90, 'conducere', 60, 'IT', 'altul') AS dep\nFROM   employees WHERE employee_id IN (100, 104, 107, 108) ORDER BY employee_id;",
+   "expect": "King mare conducere Ernst mediu IT Lorentz mic IT Greenberg mare altul"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM employees WHERE commission_pct = NULL;\nSELECT COUNT(*) FROM employees WHERE commission_pct IS NULL;\nSELECT COUNT(*) FROM employees WHERE commission_pct <> 0.2;",
+   "expect": "0 72 28"
+  },
+  {
+   "expr": "SELECT 'a' || NULL || 'b', NVL(TO_CHAR(1 + NULL),'NULL'), NVL(TO_CHAR(LENGTH('')),'NULL') FROM dual;",
+   "expect": "ab NULL NULL"
+  },
+  {
+   "expr": "SELECT last_name, salary, NVL(commission_pct,0) AS comision\nFROM   employees\nORDER  BY salary DESC\nFETCH  FIRST 5 ROWS ONLY;",
+   "expect": "King 24000 0 Kochhar 17000 0 De Haan 17000 0 Russell 14000 .4 Partners 13500 .3"
+  },
+  {
+   "expr": "SELECT last_name FROM employees WHERE employee_id = 100;   -- comentariu\nSELECT 1 FROM dual;",
+   "error": "ORA-"
+  },
+  {
+   "expr": "SELECT last_name, salary FROM employees ORDER BY salary DESC FETCH FIRST 2 ROWS WITH TIES;",
+   "expect": "King 24000 Kochhar 17000 De Haan 17000"
+  },
+  {
+   "expr": "SELECT SUM(salary) FROM (SELECT last_name, salary\nFROM   (SELECT last_name, salary FROM employees ORDER BY salary DESC)\nWHERE  ROWNUM <= 5);\nSELECT COUNT(*) FROM employees WHERE ROWNUM > 1;\nSELECT COUNT(*) FROM employees WHERE ROWNUM = 2;",
+   "expect": "85500 0 0"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM (SELECT salary FROM employees ORDER BY salary DESC OFFSET 5 ROWS FETCH NEXT 5 ROWS ONLY);",
+   "expect": "5"
+  },
+  {
+   "expr": "SELECT COUNT(*), COUNT(DISTINCT employee_id) FROM (SELECT e.employee_id, w.project_id\nFROM   employees e LEFT JOIN works_on w ON e.employee_id = w.employee_id\nORDER  BY e.employee_id);\nSELECT COUNT(*), COUNT(DISTINCT employee_id) FROM (SELECT e.employee_id, w.project_id\nFROM   employees e, works_on w\nWHERE  w.employee_id (+) = e.employee_id);",
+   "expect": "118 107 118 107"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM employees NATURAL JOIN departments;\nSELECT COUNT(*) FROM employees JOIN departments USING (department_id);\nSELECT COUNT(*) FROM employees e JOIN employees m ON e.manager_id = m.employee_id;\nSELECT COUNT(*) FROM employees e FULL JOIN departments d ON d.department_id = e.department_id;\nSELECT COUNT(*) FROM employees e RIGHT JOIN departments d ON d.department_id = e.department_id;",
+   "expect": "32 106 106 123 122"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM (SELECT department_id FROM departments MINUS SELECT department_id FROM employees);\nSELECT COUNT(*) FROM (SELECT NULL FROM dual INTERSECT SELECT NULL FROM dual);",
+   "expect": "16 1"
+  },
+  {
+   "expr": "SELECT COUNT(*), MAX(nivel) FROM (SELECT LEVEL AS nivel, LPAD(' ', 3 * (LEVEL - 1)) || last_name AS angajat\nFROM   employees\nSTART  WITH employee_id = 100\nCONNECT BY PRIOR employee_id = manager_id\nORDER  SIBLINGS BY last_name);\nSELECT SYS_CONNECT_BY_PATH(last_name, '/') FROM employees WHERE employee_id = 104 START WITH employee_id = 100 CONNECT BY PRIOR employee_id = manager_id;",
+   "expect": "107 4 /King/De Haan/Hunold/Ernst"
+  },
+  {
+   "decl": "UPDATE emp_pnu SET manager_id = 101 WHERE employee_id = 100;",
+   "expr": "SELECT employee_id FROM emp_pnu START WITH employee_id = 100 CONNECT BY PRIOR employee_id = manager_id;",
+   "error": "ORA-01436"
+  },
+  {
+   "expr": "SELECT department_id, AVG(salary) AS medie\nFROM   employees\nWHERE  job_id <> 'AD_PRES'\nGROUP  BY department_id\nHAVING AVG(salary) > 10000\nORDER  BY department_id;",
+   "expect": "90 17000 110 10150"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM (SELECT department_id, job_id, ROUND(AVG(salary)) m FROM employees\nGROUP BY ROLLUP(department_id, job_id));\nSELECT COUNT(*) FROM (SELECT 1 FROM employees GROUP BY CUBE(department_id, job_id));",
+   "expect": "33 52"
+  },
+  {
+   "expr": "SELECT DECODE(GROUPING(department_id), 1, 'toate', department_id) AS departament,\n       DECODE(GROUPING(job_id), 1, 'toate', job_id)               AS job,\n       SUM(salary) AS total\nFROM   employees\nWHERE  department_id IN (20, 90, 110)\nGROUP  BY GROUPING SETS ((department_id), (job_id), ())\nORDER  BY GROUPING_ID(department_id, job_id), 1, 2;",
+   "expect": "110 toate 20300 20 toate 19000 90 toate 58000 toate AC_ACCOUNT 8300 toate AC_MGR 12000 toate AD_PRES 24000 toate AD_VP 34000 toate MK_MAN 13000 toate MK_REP 6000 toate toate 97300"
+  },
+  {
+   "expr": "SELECT COUNT(*), MAX(DECODE(job_id,'PU_CLERK',dep30)) FROM (SELECT * FROM (SELECT job_id, department_id, salary FROM employees)\nPIVOT (SUM(salary) FOR department_id IN (30 AS dep30, 60 AS dep60, 90 AS dep90)));\nSELECT COUNT(*) FROM (SELECT * FROM employees PIVOT (SUM(salary) FOR department_id IN (30 AS dep30)));",
+   "expect": "19 13900 107"
+  },
+  {
+   "expr": "SELECT LISTAGG(last_name, ', ') WITHIN GROUP (ORDER BY last_name) FROM employees a, (SELECT 1 FROM dual CONNECT BY LEVEL < 90);",
+   "error": "ORA-01489"
+  },
+  {
+   "expr": "SELECT REGEXP_SUBSTR(LISTAGG(last_name, ', ' ON OVERFLOW TRUNCATE '...' WITH COUNT) WITHIN GROUP (ORDER BY last_name), '\\.\\.\\.\\(') FROM employees a, (SELECT 1 FROM dual CONNECT BY LEVEL < 90);",
+   "expect": "...("
+  },
+  {
+   "expr": "SELECT last_name FROM employees WHERE salary > ALL (SELECT salary FROM employees WHERE department_id = 80) ORDER BY salary DESC, last_name;\nSELECT COUNT(*) FROM employees WHERE salary > ANY (SELECT salary FROM employees WHERE department_id = 80);",
+   "expect": "King De Haan Kochhar 54"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM employees\nWHERE  employee_id NOT IN (SELECT manager_id FROM employees);\n\nSELECT COUNT(*) FROM employees e\nWHERE  NOT EXISTS (SELECT 1 FROM employees s WHERE s.manager_id = e.employee_id);",
+   "expect": "0 89"
+  },
+  {
+   "expr": "WITH medii AS (SELECT department_id, AVG(salary) AS medie FROM employees GROUP BY department_id)\nSELECT department_id FROM medii WHERE medie > (SELECT AVG(medie) FROM medii) ORDER BY department_id;",
+   "expect": "20 70 80 90 100 110"
+  },
+  {
+   "expr": "WITH r (n) AS (\n  SELECT 1 FROM dual\n  UNION ALL\n  SELECT n + 1 FROM r WHERE n < 5\n)\nSELECT n FROM r;",
+   "expect": "1 2 3 4 5"
+  },
+  {
+   "expr": "WITH r (id, nume, nivel) AS (\n  SELECT employee_id, last_name, 1 FROM employees WHERE employee_id = 101\n  UNION ALL\n  SELECT e.employee_id, e.last_name, r.nivel + 1\n  FROM   r JOIN employees e ON e.manager_id = r.id\n) SEARCH DEPTH FIRST BY nume SET ord\nSELECT LPAD(' ', 2 * (nivel - 1)) || nume AS angajat, nivel FROM r ORDER BY ord;",
+   "expect": "Kochhar 1 Baer 2 Greenberg 2 Chen 3 Faviet 3 Popp 3 Sciarra 3 Urman 3 Higgins 2 Gietz 3 Mavris 2 Whalen 2"
+  },
+  {
+   "expr": "SELECT COUNT(*) FROM (SELECT * FROM (\n  SELECT last_name, department_id, salary,\n         RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) rk\n  FROM employees)\nWHERE rk <= 2);",
+   "expect": "21"
+  },
+  {
+   "expr": "SELECT last_name, salary, RANK() OVER (ORDER BY salary DESC), DENSE_RANK() OVER (ORDER BY salary DESC), ROW_NUMBER() OVER (ORDER BY salary DESC, employee_id) FROM employees WHERE department_id IN (90, 20) ORDER BY 5;",
+   "expect": "King 24000 1 1 1 Kochhar 17000 2 2 2 De Haan 17000 2 2 3 Hartstein 13000 4 3 4 Fay 6000 5 4 5"
+  },
+  {
+   "expr": "SELECT e.employee_id FROM employees e\nWHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.budget = 10000\n  AND NOT EXISTS (SELECT 1 FROM works_on w\n       WHERE w.project_id = p.project_id AND w.employee_id = e.employee_id)) ORDER BY 1;\nSELECT w.employee_id\nFROM   works_on w JOIN projects p ON p.project_id = w.project_id\nWHERE  p.budget = 10000\nGROUP  BY w.employee_id\nHAVING COUNT(DISTINCT w.project_id) = (SELECT COUNT(*) FROM projects WHERE budget = 10000) ORDER BY 1;",
+   "expect": "101 125 176 200 101 125 176 200"
+  }
+ ],
+ "ghid 03": [
+  {
+   "expr": "-- o linie; coloanele omise primesc DEFAULT sau NULL\nINSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, salary)\nVALUES (300, 'Ionescu', 'IIONESCU', SYSDATE, 'IT_PROG', 5000);\n\n-- mai multe linii, dintr-o cerere\nINSERT INTO bonus_pnu (cod_ang, valoare)\nSELECT employee_id, salary * 0.1 FROM emp_pnu WHERE department_id = 60;\nSELECT COUNT(*) FROM bonus_pnu;\nSELECT NVL(TO_CHAR(department_id),'NULL') FROM emp_pnu WHERE employee_id = 300;",
+   "expect": "5 NULL"
+  },
+  {
+   "expr": "INSERT INTO emp_pnu VALUES (1);",
+   "error": "ORA-00947"
+  },
+  {
+   "expr": "UPDATE emp_pnu SET salary = salary * 1.1, job_id = 'IT_PROG' WHERE employee_id = 104;\nDELETE FROM emp_pnu WHERE employee_id = 132;\nSELECT salary FROM emp_pnu WHERE employee_id = 104;\nSELECT COUNT(*) FROM emp_pnu;",
+   "expect": "6600 106"
+  },
+  {
+   "expr": "UPDATE emp_pnu SET salary = 1 WHERE employee_id = (SELECT employee_id FROM emp_pnu WHERE department_id = 60);",
+   "error": "ORA-01427"
+  },
+  {
+   "decl": "CREATE TABLE salarii_noi_pnu (cod NUMBER(6), nume VARCHAR2(25), salariu NUMBER(8,2));\nINSERT INTO salarii_noi_pnu VALUES (104, 'Ernst', 6500);\nINSERT INTO salarii_noi_pnu VALUES (107, 'Lorentz', 4500);\nINSERT INTO salarii_noi_pnu VALUES (310, 'Dobre', 5200);",
+   "expr": "MERGE INTO emp_pnu e\nUSING salarii_noi_pnu s\nON    (e.employee_id = s.cod)\nWHEN MATCHED THEN\n  UPDATE SET e.salary = s.salariu\nWHEN NOT MATCHED THEN\n  INSERT (employee_id, last_name, email, hire_date, job_id, salary)\n  VALUES (s.cod, s.nume, UPPER(s.nume), DATE '2006-01-15', 'IT_PROG', s.salariu);\nSELECT employee_id, last_name, salary FROM emp_pnu WHERE employee_id IN (104,107,310) ORDER BY 1;",
+   "expect": "104 Ernst 6500 107 Lorentz 4500 310 Dobre 5200"
+  },
+  {
+   "decl": "CREATE TABLE salarii_noi_pnu (cod NUMBER(6), nume VARCHAR2(25), salariu NUMBER(8,2));\nINSERT INTO salarii_noi_pnu VALUES (104, 'Ernst', 6500);\nINSERT INTO salarii_noi_pnu VALUES (107, 'Lorentz', 4500);\nINSERT INTO salarii_noi_pnu VALUES (310, 'Dobre', 5200);\nINSERT INTO salarii_noi_pnu VALUES (104, 'Ernst', 7000);",
+   "expr": "MERGE INTO emp_pnu e\nUSING salarii_noi_pnu s\nON    (e.employee_id = s.cod)\nWHEN MATCHED THEN\n  UPDATE SET e.salary = s.salariu\nWHEN NOT MATCHED THEN\n  INSERT (employee_id, last_name, email, hire_date, job_id, salary)\n  VALUES (s.cod, s.nume, UPPER(s.nume), DATE '2006-01-15', 'IT_PROG', s.salariu);",
+   "error": "ORA-30926"
+  },
+  {
+   "decl": "CREATE TABLE salarii_noi_pnu (cod NUMBER(6), nume VARCHAR2(25), salariu NUMBER(8,2));\nINSERT INTO salarii_noi_pnu VALUES (104, 'Ernst', 6500);\nINSERT INTO salarii_noi_pnu VALUES (107, 'Lorentz', 4500);\nINSERT INTO salarii_noi_pnu VALUES (310, 'Dobre', 5200);",
+   "expr": "MERGE INTO emp_pnu e USING salarii_noi_pnu s ON (e.employee_id = s.cod) WHEN MATCHED THEN UPDATE SET e.employee_id = s.cod;",
+   "error": "ORA-38104"
+  },
+  {
+   "expr": "VARIABLE x NUMBER\nDELETE FROM emp_pnu WHERE salary = (SELECT MIN(salary) FROM emp_pnu)\nRETURNING salary INTO :x;\nPRINT x",
+   "expect": "2100"
+  },
+  {
+   "expr": "VARIABLE v NUMBER\nUPDATE emp_pnu SET salary = 7000 WHERE employee_id = 104 RETURNING salary INTO :v;\nPRINT v",
+   "expect": "7000"
+  },
+  {
+   "decl": "VARIABLE x NUMBER\nUPDATE emp_pnu SET salary = 2100 WHERE employee_id = 128;",
+   "expr": "DELETE FROM emp_pnu WHERE salary = 2100 RETURNING salary INTO :x;",
+   "error": "ORA-24369"
+  },
+  {
+   "decl": "INSERT INTO reg_pnu VALUES (9,'x');\nCREATE TABLE t9 (a NUMBER);\nROLLBACK;",
+   "expr": "SELECT COUNT(*) FROM reg_pnu;",
+   "expect": "5"
+  },
+  {
+   "decl": "INSERT INTO reg_pnu VALUES (9,'x');",
+   "expr": "ALTER TABLE inexistent ADD (a NUMBER);\nROLLBACK;\nSELECT 'linii ' || COUNT(*) FROM reg_pnu;",
+   "error": "linii 5"
+  },
+  {
+   "decl": "INSERT INTO reg_pnu VALUES (9,'x');\nSAVEPOINT a;",
+   "expr": "ALTER TABLE reg_pnu MODIFY (region_name DEFAULT 'x');\nROLLBACK TO a;",
+   "error": "ORA-01086"
+  },
+  {
+   "expr": "INSERT INTO reg_pnu VALUES (8,'y');\nINSERT INTO reg_pnu VALUES (8,'z');\nSELECT 'linii ' || COUNT(*) FROM reg_pnu;",
+   "error": "linii 5"
+  },
+  {
+   "expr": "INSERT INTO reg_pnu VALUES (1,'z');",
+   "error": "ORA-00001"
+  },
+  {
+   "expr": "INSERT INTO emp_pnu (employee_id, email, hire_date, job_id) VALUES (301, 'X', SYSDATE, 'IT_PROG');",
+   "error": "ORA-01400"
+  },
+  {
+   "expr": "INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id) VALUES (301, 'X', 'X', SYSDATE, 'IT_PROG');\nSELECT COUNT(*) FROM emp_pnu WHERE salary IS NULL AND department_id IS NULL;",
+   "expect": "1"
+  },
+  {
+   "decl": "CREATE TABLE t9 (b NUMBER UNIQUE);",
+   "expr": "INSERT INTO t9 VALUES (NULL);\nINSERT INTO t9 VALUES (NULL);\nSELECT COUNT(*) FROM t9;",
+   "expect": "2"
+  },
+  {
+   "expr": "ALTER TABLE emp_pnu ADD CONSTRAINT nn_sal_pnu CHECK (salary IS NOT NULL);\nALTER TABLE emp_pnu DROP CONSTRAINT nn_sal_pnu;\nSELECT COUNT(*) FROM user_constraints WHERE constraint_name = 'NN_SAL_PNU';",
+   "expect": "0"
+  },
+  {
+   "expr": "ALTER TABLE emp_pnu ADD CONSTRAINT c1 CHECK (salary > 3000);",
+   "error": "ORA-02293"
+  },
+  {
+   "expr": "DELETE FROM dep_pnu WHERE department_id = 50;",
+   "error": "ORA-02292"
+  },
+  {
+   "decl": "CREATE TABLE p9 (a NUMBER PRIMARY KEY);\nCREATE TABLE c9 (a NUMBER REFERENCES p9 ON DELETE CASCADE);\nCREATE TABLE d9 (a NUMBER REFERENCES p9 ON DELETE SET NULL);\nINSERT INTO p9 VALUES (1);\nINSERT INTO p9 VALUES (2);\nINSERT INTO p9 VALUES (3);\nINSERT INTO c9 VALUES (1);\nINSERT INTO c9 VALUES (3);\nINSERT INTO d9 VALUES (2);",
+   "expr": "DELETE FROM p9 WHERE a = 1;\nDELETE FROM p9 WHERE a = 2;\nSELECT COUNT(*) FROM c9;\nSELECT COUNT(*) FROM d9 WHERE a IS NULL;",
+   "expect": "1 1"
+  },
+  {
+   "expr": "ALTER TABLE emp_pnu MODIFY (salary DEFAULT 1000);\nUPDATE emp_pnu SET salary = DEFAULT WHERE employee_id = 206;\nSELECT salary FROM emp_pnu WHERE employee_id IN (205, 206) ORDER BY employee_id;",
+   "expect": "12000 1000"
+  },
+  {
+   "expr": "CREATE TABLE test_id (\n  id  NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  txt VARCHAR2(10)\n);\nINSERT INTO test_id (txt) VALUES ('unu');\nINSERT INTO test_id (txt) VALUES ('doi');\nSELECT id, txt FROM test_id ORDER BY id;",
+   "expect": "1 unu 2 doi"
+  },
+  {
+   "decl": "CREATE TABLE t9 (id NUMBER GENERATED ALWAYS AS IDENTITY);",
+   "expr": "INSERT INTO t9 VALUES (7);",
+   "error": "ORA-32795"
+  },
+  {
+   "decl": "CREATE TABLE t9 (id NUMBER GENERATED BY DEFAULT AS IDENTITY);",
+   "expr": "INSERT INTO t9 VALUES (7);\nSELECT id FROM t9;",
+   "expect": "7"
+  },
+  {
+   "decl": "CREATE OR REPLACE VIEW viz_emp_dep_pnu AS\nSELECT e.employee_id AS cod_ang, e.last_name AS nume, e.email AS email, e.job_id AS functie,\n       e.hire_date AS data_ang, e.department_id AS cod_dep, d.department_name AS nume_dep\nFROM   emp_pnu e JOIN dep_pnu d ON d.department_id = e.department_id;",
+   "expr": "INSERT INTO viz_emp_dep_pnu (cod_ang, nume, email, functie, data_ang, cod_dep, nume_dep) VALUES (303, 'M', 'M', 'IT_PROG', SYSDATE, 60, 'IT');",
+   "error": "ORA-01776"
+  },
+  {
+   "decl": "CREATE OR REPLACE VIEW viz_emp_dep_pnu AS\nSELECT e.employee_id AS cod_ang, e.last_name AS nume, e.email AS email, e.job_id AS functie,\n       e.hire_date AS data_ang, e.department_id AS cod_dep, d.department_name AS nume_dep\nFROM   emp_pnu e JOIN dep_pnu d ON d.department_id = e.department_id;",
+   "expr": "INSERT INTO viz_emp_dep_pnu (cod_ang, nume, email, functie, data_ang, cod_dep) VALUES (303, 'M', 'M', 'IT_PROG', SYSDATE, 60);\nSELECT nume_dep FROM viz_emp_dep_pnu WHERE cod_ang = 303;\nDELETE FROM viz_emp_dep_pnu WHERE cod_ang = 303;\nSELECT COUNT(*) FROM dep_pnu;\nSELECT updatable FROM user_updatable_columns WHERE table_name = 'VIZ_EMP_DEP_PNU' AND column_name = 'NUME_DEP';",
+   "expect": "IT 27 NO"
+  },
+  {
+   "decl": "CREATE VIEW v AS SELECT department_id, COUNT(*) n FROM emp_pnu GROUP BY department_id;",
+   "expr": "UPDATE v SET n = 5;",
+   "error": "ORA-01732"
+  },
+  {
+   "expr": "CREATE OR REPLACE VIEW viz_dep60_pnu AS\nSELECT employee_id, last_name, email, hire_date, job_id, salary, department_id\nFROM   emp_pnu\nWHERE  department_id = 60\nWITH CHECK OPTION CONSTRAINT ck_viz_dep60_pnu;\n\nUPDATE viz_dep60_pnu SET department_id = 50 WHERE employee_id = 104;",
+   "error": "ORA-01402"
+  },
+  {
+   "decl": "CREATE OR REPLACE VIEW viz_dep60_pnu AS\nSELECT employee_id, last_name, email, hire_date, job_id, salary, department_id\nFROM   emp_pnu\nWHERE  department_id = 60\nWITH CHECK OPTION CONSTRAINT ck_viz_dep60_pnu;",
+   "expr": "SELECT constraint_type FROM user_constraints WHERE constraint_name = 'CK_VIZ_DEP60_PNU';",
+   "expect": "V"
+  }
+ ],
+ "ghid 04": [
+  {
+   "expr": "BEGIN\n  CREATE TABLE x (a NUMBER);   -- PLS-00103: nu compilează\nEND;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "expr": "BEGIN\n  NULL;\nEND;\n/",
+   "expect": ""
+  },
+  {
+   "expr": "SET SERVEROUTPUT ON\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('Salut, Oracle 19c!');\nEND;\n/",
+   "expect": "Salut, Oracle 19c!"
+  },
+  {
+   "expr": "DECLARE\n  v_nume employees.last_name%TYPE;\nBEGIN\n  SELECT last_name INTO v_nume FROM employees WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('Angajatul 100: ' || v_nume);\nEND;\n/",
+   "expect": "Angajatul 100: King"
+  },
+  {
+   "expr": "BEGIN\nEND;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "expr": "DECLARE v INTEGER;\nEND;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "expr": "DECLARE\nBEGIN\nEND;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN DBMS_OUTPUT.PUT_LINE(v); DBMS_OUTPUT.PUT_LINE('gata'); END;\n/",
+   "expect": "gata"
+  },
+  {
+   "expr": "BEGIN DBMS_OUTPUT.PUT('pierdut'); END;\n/",
+   "expect": ""
+  },
+  {
+   "expr": "DECLARE\n  c_tva    CONSTANT NUMBER(4,2) := 0.19;\n  v_total  NUMBER(10,2) NOT NULL := 0;\n  v_data   DATE DEFAULT SYSDATE;\n  v_mesaj  VARCHAR2(60) := q'[2nd Sunday in May is Mother's day]';\nBEGIN\n  NULL;\nEND;\n/",
+   "expect": ""
+  },
+  {
+   "expr": "DECLARE v VARCHAR2(60) := q'[2nd Sunday in May is Mother's day]'; BEGIN DBMS_OUTPUT.PUT_LINE(v); END;\n/",
+   "expect": "2nd Sunday in May is Mother's day"
+  },
+  {
+   "expr": "DECLARE c CONSTANT NUMBER; BEGIN NULL; END;\n/",
+   "error": "PLS-00322"
+  },
+  {
+   "expr": "DECLARE v NUMBER NOT NULL; BEGIN NULL; END;\n/",
+   "error": "PLS-00218"
+  },
+  {
+   "expr": "DECLARE\n  v_a NUMBER;                                   -- NULL\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('[' || v_a || 'x]');     -- concatenare\n  DBMS_OUTPUT.PUT_LINE('[' || (v_a + 1) || ']'); -- NULL + 1\nEND;\n/",
+   "expect": "[x] []"
+  },
+  {
+   "expr": "DECLARE\n  v_s SIMPLE_INTEGER := 2147483647;   -- cel mai mare întreg pe 32 de biți\nBEGIN\n  v_s := v_s + 1;\n  DBMS_OUTPUT.PUT_LINE(v_s);\nEND;\n/",
+   "expect": "-2147483648"
+  },
+  {
+   "expr": "DECLARE v PLS_INTEGER := 2147483647; BEGIN v := v + 1; END;\n/",
+   "error": "ORA-01426"
+  },
+  {
+   "expr": "DECLARE v INTEGER(10); BEGIN v := 12345678901; END;\n/",
+   "error": "ORA-06502"
+  },
+  {
+   "expr": "CREATE TABLE t_proba (x INTEGER(10));",
+   "error": "ORA-"
+  },
+  {
+   "expr": "BEGIN\n  DBMS_OUTPUT.PUT_LINE(TRUE);   -- PLS-00306\nEND;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "DECLARE v BOOLEAN := TRUE; BEGIN DBMS_OUTPUT.PUT_LINE(CASE WHEN v THEN 'da' ELSE 'nu' END); END;\n/",
+   "expect": "da"
+  },
+  {
+   "expr": "DECLARE\n  v_garantie INTERVAL YEAR TO MONTH := INTERVAL '3-2' YEAR TO MONTH;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(TO_CHAR(DATE '2026-01-15' + v_garantie, 'DD-MM-YYYY'));\nEND;\n/",
+   "expect": "15-03-2029"
+  },
+  {
+   "expr": "DECLARE\n  SUBTYPE t_procent IS NUMBER(5,2);\n  v_com   t_procent := 12.5;\n  v_ani   PLS_INTEGER := 0;\n  v_flag  BOOLEAN := FALSE;\nBEGIN NULL; END;\n/",
+   "expect": ""
+  },
+  {
+   "expr": "DECLARE\n  v_sal   employees.salary%TYPE;\n  v_sal2  v_sal%TYPE;\n  v_emp   employees%ROWTYPE;\nBEGIN\n  SELECT * INTO v_emp FROM employees WHERE employee_id = 101;\n  DBMS_OUTPUT.PUT_LINE(v_emp.last_name || ' - ' || v_emp.job_id);\nEND;\n/",
+   "expect": "Kochhar - AD_VP"
+  },
+  {
+   "expr": "DECLARE v employees.last_name%TYPE; BEGIN IF v IS NULL THEN DBMS_OUTPUT.PUT_LINE('NULL'); END IF; END;\n/",
+   "expect": "NULL"
+  },
+  {
+   "decl": "DEFINE p_dep = 50\nVARIABLE g_total NUMBER",
+   "expr": "BEGIN SELECT COUNT(*) INTO :g_total FROM employees WHERE department_id = &p_dep; END;\n/\nPRINT g_total",
+   "expect": "45"
+  },
+  {
+   "decl": "VARIABLE g NUMBER\nSET AUTOPRINT ON",
+   "expr": "BEGIN SELECT COUNT(*) INTO :g FROM employees; END;\n/",
+   "expect": "107"
+  },
+  {
+   "expr": "<<exterior>>\nDECLARE v_com NUMBER := 10;\nBEGIN\n  DECLARE v_com NUMBER := 20;\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(v_com || ' / ' || exterior.v_com);\n  END;\nEND exterior;\n/",
+   "expect": "20 / 10"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN v := v_nedeclarat; END;\n/",
+   "error": "PLS-00201"
+  },
+  {
+   "expr": "BEGIN\n  DBMS_OUTPUT.PUT_LINE('10' + 5);   -- șir → număr\n  DBMS_OUTPUT.PUT_LINE('10' || 5);  -- număr → șir\nEND;\n/",
+   "expect": "15 105"
+  },
+  {
+   "expr": "DECLARE t VARCHAR2(5) := 'abc'; n NUMBER; BEGIN n := t + 1; END;\n/",
+   "error": "ORA-06502"
+  }
+ ],
+ "ghid 05": [
+  {
+   "expr": "DECLARE\n  v_media employees.salary%TYPE;\nBEGIN\n  SELECT AVG(salary) INTO v_media FROM employees WHERE department_id = 50;\n  DBMS_OUTPUT.PUT_LINE('Media: ' || TO_CHAR(v_media, '9990.99'));\nEND;\n/",
+   "expect": "Media: 3475.56"
+  },
+  {
+   "expr": "BEGIN DBMS_OUTPUT.PUT_LINE(TO_CHAR(19333.33, '9990.99')); END;\n/",
+   "expect": "########"
+  },
+  {
+   "expr": "BEGIN SELECT last_name FROM employees WHERE employee_id = 100; END;\n/",
+   "error": "PLS-00428"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN SELECT salary INTO v FROM employees WHERE employee_id = 999; END;\n/",
+   "error": "ORA-01403"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN SELECT salary INTO v FROM employees; END;\n/",
+   "error": "ORA-01422"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN SELECT AVG(salary) INTO v FROM employees GROUP BY department_id; END;\n/",
+   "error": "ORA-01422"
+  },
+  {
+   "expr": "DECLARE\n  v_nr   PLS_INTEGER;\n  v_nume employees.last_name%TYPE;\nBEGIN\n  SELECT COUNT(*) INTO v_nr FROM employees WHERE employee_id = 999;\n  IF v_nr = 0 THEN\n    DBMS_OUTPUT.PUT_LINE('Nu exista');\n  ELSE\n    SELECT last_name INTO v_nume FROM employees WHERE employee_id = 999;\n    DBMS_OUTPUT.PUT_LINE(v_nume);\n  END IF;\nEND;\n/",
+   "expect": "Nu exista"
+  },
+  {
+   "expr": "DECLARE s NUMBER; c NUMBER; BEGIN SELECT SUM(salary), COUNT(*) INTO s, c FROM employees WHERE job_id = 'XYZ'; DBMS_OUTPUT.PUT_LINE('['||s||'] '||c); END;\n/",
+   "expect": "[] 0"
+  },
+  {
+   "expr": "DECLARE v VARCHAR2(10);\nBEGIN\n  v := DECODE(1, 1, 'a');   -- PLS-00204\nEND;\n/",
+   "error": "PLS-00204"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN v := MAX(1); END;\n/",
+   "error": "PLS-00204"
+  },
+  {
+   "expr": "BEGIN IF 1 IN (SELECT 1 FROM dual) THEN NULL; END IF; END;\n/",
+   "error": "PLS-00405"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN v := emp_seq_pnu.NEXTVAL; DBMS_OUTPUT.PUT_LINE(v); END;\n/",
+   "expect": "1000"
+  },
+  {
+   "expr": "DECLARE v DATE; BEGIN v := '15-03-2024'; END;\n/",
+   "error": "ORA-01843"
+  },
+  {
+   "expr": "DECLARE\n  hire_date   employees.hire_date%TYPE;\n  employee_id employees.employee_id%TYPE := 176;\nBEGIN\n  SELECT hire_date INTO hire_date\n  FROM   employees\n  WHERE  employee_id = employee_id;   -- GREȘIT\nEND;\n/",
+   "error": "ORA-01422"
+  },
+  {
+   "expr": "DECLARE hire_date DATE := DATE '2000-01-01'; n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM employees WHERE hire_date = hire_date; DBMS_OUTPUT.PUT_LINE(n); END;\n/",
+   "expect": "107"
+  },
+  {
+   "decl": "DEFINE p_dep = 90",
+   "expr": "BEGIN\n  UPDATE emp_pnu SET salary = salary * 1.05 WHERE department_id = &p_dep;\n  IF SQL%NOTFOUND THEN\n    DBMS_OUTPUT.PUT_LINE('Nicio linie actualizata');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' linii actualizate');\n  END IF;\nEND;\n/",
+   "expect": "3 linii actualizate"
+  },
+  {
+   "decl": "DEFINE p_dep = 999",
+   "expr": "BEGIN\n  UPDATE emp_pnu SET salary = salary * 1.05 WHERE department_id = &p_dep;\n  IF SQL%NOTFOUND THEN\n    DBMS_OUTPUT.PUT_LINE('Nicio linie actualizata');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' linii actualizate');\n  END IF;\nEND;\n/",
+   "expect": "Nicio linie actualizata"
+  },
+  {
+   "expr": "BEGIN IF SQL%ROWCOUNT IS NULL AND SQL%FOUND IS NULL AND SQL%NOTFOUND IS NULL AND NOT SQL%ISOPEN THEN DBMS_OUTPUT.PUT_LINE('NULL, ISOPEN FALSE'); END IF; END;\n/",
+   "expect": "NULL, ISOPEN FALSE"
+  },
+  {
+   "expr": "BEGIN UPDATE emp_pnu SET salary = salary WHERE department_id = 90; DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT); COMMIT; DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT); END;\n/",
+   "expect": "3 0"
+  },
+  {
+   "expr": "DECLARE\n  v_nume dep_pnu.department_name%TYPE;\nBEGIN\n  UPDATE dep_pnu SET location_id = 1800\n  WHERE  department_id = 270\n  RETURNING department_name INTO v_nume;\n  DBMS_OUTPUT.PUT_LINE(v_nume);\nEND;\n/",
+   "expect": "Payroll"
+  },
+  {
+   "expr": "DECLARE v VARCHAR2(30) := 'veche'; BEGIN UPDATE dep_pnu SET location_id = 1800 WHERE department_id = 999 RETURNING department_name INTO v; IF SQL%NOTFOUND THEN DBMS_OUTPUT.PUT_LINE(v); END IF; END;\n/",
+   "expect": "veche"
+  },
+  {
+   "expr": "DECLARE v VARCHAR2(30); BEGIN UPDATE emp_pnu SET salary = salary WHERE department_id = 90 RETURNING last_name INTO v; END;\n/",
+   "error": "ORA-01422"
+  },
+  {
+   "expr": "BEGIN UPDATE emp_pnu SET salary = 1 WHERE employee_id = 100; UPDATE emp_pnu SET commission_pct = 1 WHERE employee_id = 100; END;\n/\nSELECT salary FROM emp_pnu WHERE employee_id = 100;",
+   "error": "24000"
+  },
+  {
+   "expr": "BEGIN UPDATE emp_pnu SET commission_pct = 1 WHERE employee_id = 100; END;\n/",
+   "error": "ORA-01438"
+  },
+  {
+   "decl": "DEFINE p_zi = m",
+   "expr": "DECLARE\n  v_nr   PLS_INTEGER := 40;\n  v_dim  VARCHAR2(10);\n  v_zi   VARCHAR2(20);\nBEGIN\n  v_zi := CASE UPPER('&p_zi') WHEN 'L' THEN 'Luni' WHEN 'M' THEN 'Marți'\n                              ELSE 'altă zi' END;   -- expresie CASE\n  CASE\n    WHEN v_nr > 30 THEN v_dim := 'mare';\n    WHEN v_nr >= 10 THEN v_dim := 'mediu';\n    ELSE v_dim := 'mic';\n  END CASE;                                         -- instrucțiune CASE\n  DBMS_OUTPUT.PUT_LINE(v_zi || ', ' || v_dim);\nEND;\n/",
+   "expect": "Marți, mare"
+  },
+  {
+   "expr": "DECLARE v VARCHAR2(9); BEGIN v := CASE 'X' WHEN 'L' THEN 'Luni' END; DBMS_OUTPUT.PUT_LINE('['||v||']'); END;\n/",
+   "expect": "[]"
+  },
+  {
+   "expr": "BEGIN CASE 'X' WHEN 'L' THEN NULL; END CASE; END;\n/",
+   "error": "ORA-06592"
+  },
+  {
+   "expr": "DECLARE v NUMBER; BEGIN CASE v WHEN NULL THEN DBMS_OUTPUT.PUT_LINE('null'); ELSE DBMS_OUTPUT.PUT_LINE('else'); END CASE; END;\n/",
+   "expect": "else"
+  },
+  {
+   "expr": "DECLARE a BOOLEAN; PROCEDURE p(x BOOLEAN) IS BEGIN DBMS_OUTPUT.PUT(CASE WHEN x THEN 'T ' WHEN NOT x THEN 'F ' ELSE 'N ' END); END; BEGIN p(NOT a); p(a AND FALSE); p(a AND TRUE); p(a OR TRUE); p(a OR FALSE); DBMS_OUTPUT.NEW_LINE; END;\n/",
+   "expect": "N F N T N"
+  },
+  {
+   "expr": "DECLARE a NUMBER; b NUMBER := 5; BEGIN IF a = a THEN DBMS_OUTPUT.PUT_LINE('T'); ELSE DBMS_OUTPUT.PUT_LINE('E'); END IF; IF NOT (a = b) THEN DBMS_OUTPUT.PUT_LINE('T'); ELSE DBMS_OUTPUT.PUT_LINE('E'); END IF; IF a IS NULL THEN DBMS_OUTPUT.PUT_LINE('T'); END IF; DBMS_OUTPUT.PUT_LINE('['||a||'x]'); END;\n/",
+   "expect": "E E T [x]"
+  },
+  {
+   "expr": "DECLARE\n  v_s PLS_INTEGER := 0;\n  i   PLS_INTEGER := 1;\nBEGIN\n  LOOP\n    v_s := v_s + i;\n    i := i + 1;\n    EXIT WHEN i > 3;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_s);\n  v_s := 0; i := 1;\n  WHILE i <= 3 LOOP\n    v_s := v_s + i;\n    i := i + 1;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_s);\n  v_s := 0;\n  FOR k IN 1..3 LOOP\n    v_s := v_s + k;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_s);\nEND;\n/",
+   "expect": "6 6 6"
+  },
+  {
+   "expr": "BEGIN WHILE NULL LOOP NULL; END LOOP; DBMS_OUTPUT.PUT_LINE('gata'); END;\n/",
+   "expect": "gata"
+  },
+  {
+   "expr": "BEGIN FOR i IN REVERSE 1..3 LOOP DBMS_OUTPUT.PUT_LINE(i); END LOOP; FOR i IN 5..1 LOOP DBMS_OUTPUT.PUT_LINE('x'); END LOOP; END;\n/",
+   "expect": "3 2 1"
+  },
+  {
+   "expr": "DECLARE n PLS_INTEGER := 2; BEGIN FOR i IN 1..n LOOP n := 10; DBMS_OUTPUT.PUT_LINE(i); END LOOP; END;\n/",
+   "expect": "1 2"
+  },
+  {
+   "expr": "BEGIN FOR i IN 1..2 LOOP i := 5; END LOOP; END;\n/",
+   "error": "PLS-00363"
+  },
+  {
+   "expr": "BEGIN FOR i IN NULL..2 LOOP NULL; END LOOP; END;\n/",
+   "error": "ORA-06502"
+  },
+  {
+   "expr": "BEGIN\n  FOR i IN 1..10 LOOP\n    CONTINUE WHEN MOD(i, 2) = 0;      -- sare peste numerele pare\n    DBMS_OUTPUT.PUT_LINE('i = ' || i);\n    EXIT WHEN i >= 7;\n  END LOOP;\nEND;\n/",
+   "expect": "i = 1 i = 3 i = 5 i = 7"
+  },
+  {
+   "expr": "BEGIN\n  <<extern>>\n  FOR i IN 1..3 LOOP\n    FOR j IN 1..3 LOOP\n      EXIT extern WHEN i * j = 4;\n      DBMS_OUTPUT.PUT(i * j || ' ');\n    END LOOP;\n  END LOOP extern;\n  DBMS_OUTPUT.NEW_LINE;\nEND;\n/",
+   "expect": "1 2 3 2"
+  },
+  {
+   "expr": "BEGIN\n  FOR k IN 1..5 LOOP\n    IF k = 2 THEN GOTO gata; END IF;\n    DBMS_OUTPUT.PUT_LINE('k = ' || k);\n  END LOOP;\n  <<gata>>\n  NULL;\nEND;\n/",
+   "expect": "k = 1"
+  },
+  {
+   "expr": "BEGIN GOTO gata; <<gata>> END;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "expr": "BEGIN GOTO a; IF TRUE THEN <<a>> NULL; END IF; END;\n/",
+   "error": "PLS-00375"
+  },
+  {
+   "expr": "BEGIN <<b>> NULL; EXCEPTION WHEN OTHERS THEN GOTO b; END;\n/",
+   "error": "PLS-00375"
+  },
+  {
+   "expr": "BEGIN BEGIN RAISE NO_DATA_FOUND; EXCEPTION WHEN NO_DATA_FOUND THEN GOTO b; END; <<b>> DBMS_OUTPUT.PUT_LINE('b'); END;\n/",
+   "expect": "b"
+  },
+  {
+   "decl": "ALTER SESSION SET PLSQL_WARNINGS = 'ENABLE:ALL';",
+   "expr": "CREATE OR REPLACE PROCEDURE pw IS BEGIN IF 1 = 2 THEN DBMS_OUTPUT.PUT_LINE('x'); END IF; END;\n/\nSHOW ERRORS",
+   "error": "PLW-06002"
+  },
+  {
+   "expr": "DECLARE v PLS_INTEGER := 1; BEGIN FOR i IN 1..13 LOOP v := v * i; END LOOP; END;\n/",
+   "error": "ORA-01426"
+  },
+  {
+   "expr": "DECLARE v NUMBER := 1; BEGIN FOR i IN 1..83 LOOP v := v * i; END LOOP; DBMS_OUTPUT.PUT_LINE(TO_CHAR(v, 'FM9.99EEEE')); v := v * 84; DBMS_OUTPUT.PUT_LINE(v); END;\n/",
+   "expect": "3.95E+124 ~"
+  }
+ ],
+ "ghid 06": [
+  {
+   "expr": "DECLARE\n  TYPE t_ang IS RECORD (cod  employees.employee_id%TYPE,\n                        nume employees.last_name%TYPE,\n                        oras VARCHAR2(30) NOT NULL := 'Sibiu');\n  v_ang t_ang;\nBEGIN\n  SELECT employee_id, last_name, 'Sibiu' INTO v_ang FROM employees WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE(v_ang.nume || ' ' || v_ang.oras);\nEND;\n/",
+   "expect": "King Sibiu"
+  },
+  {
+   "expr": "DECLARE TYPE r IS RECORD (y VARCHAR2(9) NOT NULL); v r; BEGIN NULL; END;\n/",
+   "error": "PLS-00218"
+  },
+  {
+   "expr": "DECLARE a regions%ROWTYPE; b regions%ROWTYPE; BEGIN a := b; IF a = b THEN NULL; END IF; END;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "DECLARE a regions%ROWTYPE; BEGIN IF a IS NULL THEN NULL; END IF; END;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "DECLARE TYPE r1 IS RECORD (x NUMBER); TYPE r2 IS RECORD (x NUMBER); a r1; b r2; BEGIN a := b; END;\n/",
+   "error": "PLS-00382"
+  },
+  {
+   "expr": "DECLARE TYPE r1 IS RECORD (i NUMBER, n VARCHAR2(25)); a r1; b regions%ROWTYPE; BEGIN b.region_id := 7; a := b; DBMS_OUTPUT.PUT_LINE(a.i); END;\n/",
+   "expect": "7"
+  },
+  {
+   "expr": "DECLARE\n  v_emp emp_pnu%ROWTYPE;\nBEGIN\n  SELECT * INTO v_emp FROM emp_pnu WHERE employee_id = 206;\n  v_emp.employee_id := 400;  v_emp.email := 'COPIE400';\n  INSERT INTO emp_pnu VALUES v_emp;                 -- inserare cu înregistrare\n  v_emp.salary := v_emp.salary * 1.1;\n  UPDATE emp_pnu SET ROW = v_emp WHERE employee_id = 400;\n  DELETE FROM emp_pnu WHERE employee_id = 400 RETURNING salary INTO v_emp.salary;\n  DBMS_OUTPUT.PUT_LINE(v_emp.salary);\n  ROLLBACK;\nEND;\n/",
+   "expect": "9130"
+  },
+  {
+   "expr": "DECLARE v emp_pnu%ROWTYPE; BEGIN INSERT INTO emp_pnu VALUES (v); END;\n/",
+   "error": "ORA-00947"
+  },
+  {
+   "expr": "SELECT column_name FROM user_tab_columns WHERE table_name = 'EMP_PNU' AND nullable = 'N' ORDER BY column_id;",
+   "expect": "EMPLOYEE_ID LAST_NAME EMAIL HIRE_DATE JOB_ID"
+  },
+  {
+   "expr": "DECLARE v regions%ROWTYPE; n reg_pnu.region_name%TYPE; BEGIN v.region_id := 1; UPDATE reg_pnu SET ROW = v WHERE region_id = 1; SELECT region_name INTO n FROM reg_pnu WHERE region_id = 1; DBMS_OUTPUT.PUT_LINE('['||n||']'); END;\n/",
+   "expect": "[]"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE pk IS TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER; END;\n/",
+   "expr": "DECLARE v pk.t; n NUMBER; BEGIN v(1) := 2; v(5) := 7; SELECT SUM(COLUMN_VALUE) INTO n FROM TABLE(v); DBMS_OUTPUT.PUT_LINE(n); END;\n/",
+   "expect": "9"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER; v t; n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM TABLE(v); END;\n/",
+   "error": "PLS-"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1); n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM TABLE(v); END;\n/",
+   "error": "PLS-00642"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY NUMBER; v t; BEGIN NULL; END;\n/",
+   "error": "PLS-00315"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY INTEGER; v t; BEGIN NULL; END;\n/",
+   "error": "PLS-00315"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY DATE; v t; BEGIN NULL; END;\n/",
+   "error": "PLS-00315"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_total IS TABLE OF NUMBER INDEX BY VARCHAR2(10);\n  v_tot t_total;  v_k VARCHAR2(10);\nBEGIN\n  FOR r IN (SELECT job_id, salary FROM employees) LOOP\n    IF v_tot.EXISTS(r.job_id) THEN v_tot(r.job_id) := v_tot(r.job_id) + r.salary;\n    ELSE v_tot(r.job_id) := r.salary; END IF;\n  END LOOP;  v_k := v_tot.FIRST;\n  WHILE v_k IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT_LINE(v_k||' '||v_tot(v_k));  v_k := v_tot.NEXT(v_k);\n  END LOOP;\nEND;\n/",
+   "expect": "AC_ACCOUNT 8300 AC_MGR 12000 AD_ASST 4400 AD_PRES 24000 AD_VP 34000 FI_ACCOUNT 39600 FI_MGR 12000 HR_REP 6500 IT_PROG 28800 MK_MAN 13000 MK_REP 6000 PR_REP 10000 PU_CLERK 13900 PU_MAN 11000 SA_MAN 61000 SA_REP 250500 SH_CLERK 64300 ST_CLERK 55700 ST_MAN 36400"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER; v t; BEGIN DBMS_OUTPUT.PUT_LINE(v(9)); END;\n/",
+   "error": "ORA-01403"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER; v t; k PLS_INTEGER; BEGIN v(k) := 1; END;\n/",
+   "error": "ORA-06502"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER; v t; BEGIN v(-3) := 1; v(7) := 2; DBMS_OUTPUT.PUT_LINE(v.FIRST||' '||v.LAST||' '||v.COUNT||' ['||v.LIMIT||']'); END;\n/",
+   "expect": "-3 7 2 []"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER; v t; BEGIN v.EXTEND; END;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t; BEGIN IF NOT v.EXISTS(1) THEN DBMS_OUTPUT.PUT_LINE('FALSE'); END IF; END;\n/",
+   "expect": "FALSE"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t; BEGIN DBMS_OUTPUT.PUT_LINE(v.COUNT); END;\n/",
+   "error": "ORA-06531"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t; BEGIN v.EXTEND; END;\n/",
+   "error": "ORA-06531"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v.DELETE(99); v.EXTEND(2,1); DBMS_OUTPUT.PUT_LINE(v.COUNT||' '||v(5)); END;\n/",
+   "expect": "5 1"
+  },
+  {
+   "expr": "DECLARE\n  TYPE secventa IS VARRAY(5) OF VARCHAR2(10);\n  v_sec secventa := secventa('alb', 'negru', 'rosu', 'verde');\nBEGIN\n  v_sec(3) := 'maro';             -- înlocuiește elementul 3\n  v_sec.EXTEND;                   -- adaugă un element NULL (poziția 5)\n  v_sec(5) := 'albastru';\n  DBMS_OUTPUT.PUT_LINE(v_sec.COUNT || ' din ' || v_sec.LIMIT);\n  v_sec.EXTEND;                   -- ORA-06532\nEND;\n/",
+   "error": "5 din 5"
+  },
+  {
+   "expr": "DECLARE\n  TYPE secventa IS VARRAY(5) OF VARCHAR2(10);\n  v_sec secventa := secventa('alb', 'negru', 'rosu', 'verde');\nBEGIN\n  v_sec(3) := 'maro';             -- înlocuiește elementul 3\n  v_sec.EXTEND;                   -- adaugă un element NULL (poziția 5)\n  v_sec(5) := 'albastru';\n  DBMS_OUTPUT.PUT_LINE(v_sec.COUNT || ' din ' || v_sec.LIMIT);\n  v_sec.EXTEND;                   -- ORA-06532\nEND;\n/",
+   "error": "ORA-06532"
+  },
+  {
+   "expr": "DECLARE TYPE t IS VARRAY(5) OF NUMBER; v t := t(1,2,3); BEGIN v(4) := 1; END;\n/",
+   "error": "ORA-06533"
+  },
+  {
+   "expr": "DECLARE TYPE t IS VARRAY(5) OF NUMBER; v t := t(1,2,3); BEGIN v(6) := 1; END;\n/",
+   "error": "ORA-06532"
+  },
+  {
+   "expr": "DECLARE TYPE t IS VARRAY(5) OF NUMBER; v t := t(1,2,3); BEGIN v.DELETE(3); END;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "DECLARE TYPE t IS VARRAY(5) OF NUMBER; v t := t(1,2,3); BEGIN v.DELETE; DBMS_OUTPUT.PUT_LINE(v.COUNT); END;\n/",
+   "expect": "0"
+  },
+  {
+   "expr": "DECLARE\n  TYPE alfa IS TABLE OF VARCHAR2(50);\n  tab1 alfa;                -- NULL: nu poate primi elemente\n  tab2 alfa := alfa();      -- vidă, dar inițializată\nBEGIN\n  tab2.EXTEND;  tab2(1) := 'primul';\n  tab2.EXTEND(2);                       -- două elemente NULL\n  DBMS_OUTPUT.PUT_LINE(tab2.COUNT);\n  IF tab1 IS NULL THEN DBMS_OUTPUT.PUT_LINE('tab1 este NULL'); END IF;\nEND;\n/",
+   "expect": "3 tab1 este NULL"
+  },
+  {
+   "expr": "DECLARE TYPE n IS TABLE OF NUMBER; a n := n(1,2,3); b n := n(3,2,1); c n := n(); BEGIN IF a = b AND 2 MEMBER OF a AND c IS EMPTY AND a <> n(1,2,3,3) THEN DBMS_OUTPUT.PUT_LINE(CARDINALITY(a)); END IF; END;\n/",
+   "expect": "3"
+  },
+  {
+   "expr": "DECLARE TYPE t IS VARRAY(5) OF NUMBER; v t := t(1,2,3); w t := t(1); BEGIN IF v = w THEN NULL; END IF; END;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v('P') := 1; END;\n/",
+   "error": "ORA-06502"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v(4) := 1; END;\n/",
+   "error": "ORA-06533"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v(NULL) := 1; END;\n/",
+   "error": "ORA-06502"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v(0) := 1; END;\n/",
+   "error": "ORA-06532"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v.DELETE(1); DBMS_OUTPUT.PUT_LINE(v(1)); END;\n/",
+   "error": "ORA-01403"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v.DELETE(1); v(1) := 9; DBMS_OUTPUT.PUT_LINE(v(1)||' '||v.COUNT); END;\n/",
+   "expect": "9 3"
+  },
+  {
+   "expr": "DECLARE\n  TYPE nr_tab IS TABLE OF NUMBER;\n  v nr_tab := nr_tab(10, 20, 30, 40, 50);\n  i PLS_INTEGER;\nBEGIN\n  v.DELETE(2);                          -- COUNT = 4, LAST = 5\n  i := v.FIRST;\n  WHILE i IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT_LINE(i || ': ' || v(i));\n    i := v.NEXT(i);\n  END LOOP;\nEND;\n/",
+   "expect": "1: 10 3: 30 4: 40 5: 50"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3,4,5); BEGIN v.DELETE(2); v.EXTEND; DBMS_OUTPUT.PUT_LINE(v.COUNT||' '||v.LAST); END;\n/",
+   "expect": "5 6"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_ang IS TABLE OF employees%ROWTYPE INDEX BY PLS_INTEGER;\n  v_ang t_ang;\nBEGIN\n  FOR r IN (SELECT * FROM employees WHERE department_id = 90) LOOP\n    v_ang(r.employee_id) := r;               -- cheia = codul angajatului\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_ang.COUNT || ' angajati; primul: ' || v_ang(v_ang.FIRST).last_name);\nEND;\n/",
+   "expect": "3 angajati; primul: King"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF VARCHAR2(5) INDEX BY PLS_INTEGER; v t := t(1 => 'a', 2 => 'b'); BEGIN DBMS_OUTPUT.PUT_LINE(v.COUNT||v(2)); END;\n/",
+   "expect": "2b"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(1,2,3); BEGIN v.DELETE(3); v.TRIM; DBMS_OUTPUT.PUT_LINE(v.COUNT||' '||v.LAST); END;\n/",
+   "expect": "2 2"
+  },
+  {
+   "expr": "DECLARE TYPE t IS TABLE OF NUMBER; v t := t(); BEGIN FOR i IN v.FIRST..v.LAST LOOP NULL; END LOOP; END;\n/",
+   "error": "ORA-06502"
+  }
+ ],
+ "ghid 07": [
+  {
+   "expr": "CREATE OR REPLACE TYPE ti_pnu AS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n/\nSHOW ERRORS",
+   "error": "PLS-00355"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE proiect_pnu AS VARRAY(50) OF VARCHAR2(15);\n/\nCREATE TABLE test_pnu (\n  cod_ang           NUMBER(4),\n  proiecte_alocate  proiect_pnu);\nCREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/",
+   "expr": "SELECT type_name || ' ' || typecode FROM user_types WHERE type_name IN ('PROIECT_PNU','ANG_JOB_PNU','INFO_PNU') ORDER BY 1;",
+   "expect": "ANG_JOB_PNU OBJECT INFO_PNU COLLECTION PROIECT_PNU COLLECTION"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE proiect_pnu AS VARRAY(50) OF VARCHAR2(15);\n/\nCREATE TABLE test_pnu (\n  cod_ang           NUMBER(4),\n  proiecte_alocate  proiect_pnu);",
+   "expr": "DROP TYPE proiect_pnu;",
+   "error": "ORA-02303: Cannot DROP or REPLACE a type with type or table dependents."
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE proiect_pnu AS VARRAY(50) OF VARCHAR2(15);\n/\nCREATE TABLE test_pnu (\n  cod_ang           NUMBER(4),\n  proiecte_alocate  proiect_pnu);\nINSERT INTO test_pnu VALUES (1, proiect_pnu('Alfa', 'Beta'));\nDROP TYPE proiect_pnu FORCE;",
+   "expr": "SELECT proiecte_alocate FROM test_pnu;",
+   "error": "ORA-"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE proiect_pnu AS VARRAY(50) OF VARCHAR2(15);\n/\nCREATE TABLE test_pnu (\n  cod_ang           NUMBER(4),\n  proiecte_alocate  proiect_pnu);\nALTER TYPE proiect_pnu MODIFY LIMIT 60 CASCADE;",
+   "expr": "SELECT upper_bound FROM user_coll_types WHERE type_name = 'PROIECT_PNU';",
+   "expect": "60"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/",
+   "expr": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10), sal NUMBER);\n/",
+   "error": "ORA-02303"
+  },
+  {
+   "expr": "CREATE TABLE t_pnu (id NUMBER, x numtab_pnu);",
+   "error": "ORA-22913"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/",
+   "expr": "ALTER TABLE dep_pnu ADD (info info_pnu);",
+   "error": "ORA-22913"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/\nALTER TABLE dep_pnu ADD (info info_pnu)\n  NESTED TABLE info STORE AS dep_info_nt_pnu;",
+   "expr": "SELECT COUNT(*) FROM dep_info_nt_pnu;",
+   "error": "ORA-22812"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/\nALTER TABLE dep_pnu ADD (info info_pnu)\n  NESTED TABLE info STORE AS dep_info_nt_pnu;",
+   "expr": "SELECT COUNT(CASE WHEN info IS NULL THEN 1 END), MAX(NVL(CARDINALITY(info), -1)) FROM dep_pnu;",
+   "expect": "27 -1"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/\nALTER TABLE dep_pnu ADD (info info_pnu)\n  NESTED TABLE info STORE AS dep_info_nt_pnu;",
+   "expr": "INSERT INTO TABLE(SELECT info FROM dep_pnu WHERE department_id = 10)\nVALUES (ang_job_pnu(200, 'AD_ASST'));",
+   "error": "ORA-22908"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/\nALTER TABLE dep_pnu ADD (info info_pnu)\n  NESTED TABLE info STORE AS dep_info_nt_pnu;\nUPDATE dep_pnu SET info = info_pnu();",
+   "expr": "SELECT COUNT(CASE WHEN info IS NULL THEN 1 END), MAX(CARDINALITY(info)) FROM dep_pnu;\nINSERT INTO TABLE(SELECT info FROM dep_pnu WHERE department_id = 10)\nVALUES (ang_job_pnu(200, 'AD_ASST'));\nSELECT d.department_id, i.cod_ang, i.job FROM dep_pnu d, TABLE(d.info) i;\nUPDATE TABLE(SELECT info FROM dep_pnu WHERE department_id = 10) i\nSET    i.job = 'AD_VP' WHERE i.cod_ang = 200;\nSELECT d.department_id, i.cod_ang, i.job FROM dep_pnu d, TABLE(d.info) i;\nDELETE FROM TABLE(SELECT info FROM dep_pnu WHERE department_id = 10) i\nWHERE  i.cod_ang = 200;\nSELECT CARDINALITY(info) FROM dep_pnu WHERE department_id = 10;",
+   "expect": "0 0 10 200 AD_ASST 10 200 AD_VP 0"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE proiect_pnu AS VARRAY(50) OF VARCHAR2(15);\n/\nCREATE TABLE test_pnu (\n  cod_ang           NUMBER(4),\n  proiecte_alocate  proiect_pnu);",
+   "expr": "INSERT INTO test_pnu VALUES (1, proiect_pnu('Alfa', 'Beta'));\nSELECT * FROM test_pnu;",
+   "expect": "1 PROIECT_PNU('Alfa', 'Beta')"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE proiect_pnu AS VARRAY(50) OF VARCHAR2(15);\n/\nCREATE TABLE test_pnu (\n  cod_ang           NUMBER(4),\n  proiecte_alocate  proiect_pnu);\nDECLARE\n  v_proiecte proiect_pnu := proiect_pnu('Alfa', 'Beta');\nBEGIN\n  INSERT INTO test_pnu VALUES (100, v_proiecte);\n  SELECT proiecte_alocate INTO v_proiecte FROM test_pnu WHERE cod_ang = 100;\n  v_proiecte.EXTEND;  v_proiecte(3) := 'Gama';\n  UPDATE test_pnu SET proiecte_alocate = v_proiecte WHERE cod_ang = 100;\nEND;\n/",
+   "expr": "SELECT * FROM test_pnu;\nSELECT t.cod_ang, p.COLUMN_VALUE AS proiect\nFROM   test_pnu t, TABLE(t.proiecte_alocate) p;",
+   "expect": "100 PROIECT_PNU('Alfa', 'Beta', 'Gama') 100 Alfa 100 Beta 100 Gama"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE proiect_pnu AS VARRAY(50) OF VARCHAR2(15);\n/\nCREATE TABLE test_pnu (\n  cod_ang           NUMBER(4),\n  proiecte_alocate  proiect_pnu);\nDECLARE\n  v_proiecte proiect_pnu := proiect_pnu('Alfa', 'Beta');\nBEGIN\n  INSERT INTO test_pnu VALUES (100, v_proiecte);\n  SELECT proiecte_alocate INTO v_proiecte FROM test_pnu WHERE cod_ang = 100;\n  v_proiecte.EXTEND;  v_proiecte(3) := 'Gama';\n  UPDATE test_pnu SET proiecte_alocate = v_proiecte WHERE cod_ang = 100;\nEND;\n/",
+   "expr": "UPDATE TABLE(SELECT proiecte_alocate FROM test_pnu WHERE cod_ang = 100) SET COLUMN_VALUE = 'X';",
+   "error": "ORA-25015"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/\nALTER TABLE dep_pnu ADD (info info_pnu)\n  NESTED TABLE info STORE AS dep_info_nt_pnu;\nUPDATE dep_pnu d SET info = CAST(MULTISET(\n    SELECT ang_job_pnu(e.employee_id, e.job_id) FROM emp_pnu e\n    WHERE  e.department_id = d.department_id) AS info_pnu);",
+   "expr": "SELECT department_id || ':' || CARDINALITY(info) FROM dep_pnu WHERE department_id IN (10, 50, 120) ORDER BY department_id;\nSELECT COUNT(*) FROM dep_pnu d, TABLE(d.info) i;\nSELECT COUNT(*) FROM dep_pnu d, TABLE(d.info)(+) i;",
+   "expect": "10:1 50:45 120:0 106 122"
+  },
+  {
+   "expr": "CREATE OR REPLACE TYPE mic_pnu AS VARRAY(3) OF NUMBER;\n/\nSELECT CAST(MULTISET(SELECT employee_id FROM employees) AS mic_pnu) FROM dual;",
+   "error": "ORA-"
+  },
+  {
+   "expr": "DECLARE\n   TYPE t_linie    IS TABLE OF NUMBER;\n   TYPE t_matrice  IS TABLE OF t_linie;\n   v_m t_matrice := t_matrice(t_linie(1, 2), t_linie(3, 4));\nBEGIN\n   v_m(2)(1) := 30;\n   DBMS_OUTPUT.PUT_LINE(v_m(1)(2) || ' ' || v_m(2)(1)); -- 2 30\nEND;\n/",
+   "expect": "2 30"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_linie IS TABLE OF NUMBER;\n  TYPE t_matrice IS TABLE OF t_linie;\n  v_m t_matrice := t_matrice(); v_n PLS_INTEGER := 3;\nBEGIN\nFOR i IN 1..v_n LOOP\n  v_m.EXTEND;\n  v_m(i) := t_linie();\n  v_m(i).EXTEND(v_n);\nEND LOOP;\nv_m(3)(3) := 9; DBMS_OUTPUT.PUT_LINE(v_m.COUNT || ' ' || v_m(1).COUNT || ' ' || v_m(3)(3));\nEND;\n/",
+   "expect": "3 3 9"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_linie IS TABLE OF NUMBER;\n  TYPE t_matrice IS TABLE OF t_linie;\n  v_m t_matrice := t_matrice();\nBEGIN\nv_m.EXTEND; v_m(1).EXTEND(2);\nEND;\n/",
+   "error": "ORA-06531"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE lin_pnu AS TABLE OF NUMBER;\n/\nCREATE OR REPLACE TYPE mat_pnu AS TABLE OF lin_pnu;\n/\nCREATE TABLE m1 (id NUMBER, m mat_pnu)\n  NESTED TABLE m STORE AS m1_nt (NESTED TABLE COLUMN_VALUE STORE AS m1_nt2);",
+   "expr": "INSERT INTO m1 VALUES (1, mat_pnu(lin_pnu(1,2), lin_pnu(3,4)));\nINSERT INTO TABLE(SELECT m FROM m1 WHERE id = 1) VALUES (lin_pnu(5));\nSELECT l.COLUMN_VALUE FROM m1, TABLE(m1.m) r, TABLE(r.COLUMN_VALUE) l ORDER BY 1;",
+   "expect": "1 2 3 4 5"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(numtab_pnu(1,2,2,3,4) MULTISET UNION numtab_pnu(3,4,5));\nSELECT COLUMN_VALUE FROM TABLE(numtab_pnu(1,2,2,3,4) MULTISET UNION ALL numtab_pnu(3,4,5));",
+   "expect": "1 2 2 3 4 3 4 5 1 2 2 3 4 3 4 5"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(numtab_pnu(1,2,2,3,4) MULTISET UNION DISTINCT numtab_pnu(3,4,5));",
+   "expect": "1 2 3 4 5"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(numtab_pnu(1,2,2,3,4) MULTISET INTERSECT numtab_pnu(3,4,5));",
+   "expect": "3 4"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(numtab_pnu(1,2,2,3,4) MULTISET EXCEPT numtab_pnu(3,4,5));",
+   "expect": "1 2 2"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(numtab_pnu(1,2,2,3,4) MULTISET EXCEPT DISTINCT numtab_pnu(3,4,5));",
+   "expect": "1 2"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(SET(numtab_pnu(1,2,2,3,4)));",
+   "expect": "1 2 3 4"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(numtab_pnu(2,2,2) MULTISET EXCEPT numtab_pnu(2));\nSELECT COLUMN_VALUE FROM TABLE(numtab_pnu(2,2,2) MULTISET INTERSECT numtab_pnu(2,2));",
+   "expect": "2 2 2 2"
+  },
+  {
+   "expr": "DECLARE\n  a numtab_pnu := numtab_pnu(1,1,2); b numtab_pnu := numtab_pnu(1,2); c numtab_pnu := numtab_pnu(2,1,1); n numtab_pnu; e numtab_pnu := numtab_pnu();\nBEGIN\nDBMS_OUTPUT.PUT_LINE(CASE WHEN a = c THEN 'T' WHEN NOT (a = c) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN a = b THEN 'T' WHEN NOT (a = b) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN a <> b THEN 'T' WHEN NOT (a <> b) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN SET(a) = SET(b) THEN 'T' WHEN NOT (SET(a) = SET(b)) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN a IS A SET THEN 'T' WHEN NOT (a IS A SET) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN b IS A SET THEN 'T' WHEN NOT (b IS A SET) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN e IS EMPTY THEN 'T' WHEN NOT (e IS EMPTY) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN 2 MEMBER OF a THEN 'T' WHEN NOT (2 MEMBER OF a) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN b SUBMULTISET OF a THEN 'T' WHEN NOT (b SUBMULTISET OF a) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN a SUBMULTISET OF b THEN 'T' WHEN NOT (a SUBMULTISET OF b) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(CASE WHEN n IS NULL THEN 'T' WHEN NOT (n IS NULL) THEN 'F' ELSE 'NULL' END);\nDBMS_OUTPUT.PUT_LINE(NVL(TO_CHAR(CARDINALITY(n)), 'NULL') || ' ' || CARDINALITY(e) || ' ' || CARDINALITY(a) || ' ' || a.COUNT);\nEND;\n/",
+   "expect": "T F T T F T T T T F T NULL 0 3 3"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE list_ang_pnu AS VARRAY(10) OF NUMBER(4);\n/\nCREATE TABLE job_emp_pnu (cod_job NUMBER(3), titlu_job VARCHAR2(25), info list_ang_pnu);",
+   "expr": "SELECT CARDINALITY(info) FROM job_emp_pnu;",
+   "error": "ORA-00932"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE list_ang_pnu AS VARRAY(10) OF NUMBER(4);\n/\nCREATE TABLE job_emp_pnu (cod_job NUMBER(3), titlu_job VARCHAR2(25), info list_ang_pnu);\nINSERT INTO job_emp_pnu VALUES (1, 'x', list_ang_pnu(100, 101));",
+   "expr": "SELECT CARDINALITY(CAST(MULTISET(SELECT COLUMN_VALUE FROM TABLE(info)) AS numtab_pnu)), (SELECT COUNT(*) FROM TABLE(info)) FROM job_emp_pnu;",
+   "expect": "2 2"
+  },
+  {
+   "expr": "SELECT COLUMN_VALUE FROM TABLE(CAST(MULTISET(SELECT DISTINCT job_id FROM employees WHERE department_id = 50) AS sys.odcivarchar2list) MULTISET EXCEPT CAST(MULTISET(SELECT DISTINCT job_id FROM employees WHERE department_id = 80) AS sys.odcivarchar2list));",
+   "error": "ORA-00932"
+  },
+  {
+   "expr": "SELECT coll_type, upper_bound, elem_type_name, length FROM all_coll_types WHERE owner = 'SYS' AND type_name = 'ODCIVARCHAR2LIST';\nSELECT coll_type FROM all_coll_types WHERE owner = 'SYS' AND type_name = 'DBMS_DEBUG_VC2COLL';",
+   "expect": "VARYING ARRAY 32767 VARCHAR2 4000 TABLE"
+  },
+  {
+   "expr": "DECLARE\n  TYPE r IS RECORD (a NUMBER); TYPE t IS TABLE OF r; x t := t(); y t := t();\nBEGIN\nIF x = y THEN NULL; END IF;\nEND;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "DECLARE\n  TYPE r IS RECORD (a NUMBER); TYPE t IS TABLE OF r; x t := t(); y t := t();\nBEGIN\nx.EXTEND; y.EXTEND(2); x := x MULTISET UNION y; DBMS_OUTPUT.PUT_LINE(x.COUNT);\nEND;\n/",
+   "expect": "3"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t IS VARRAY(5) OF NUMBER; x t := t(1); y t := t(2);\nBEGIN\nx := x MULTISET UNION y;\nEND;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "expr": "UPDATE dep_pnu SET manager_id = NULL WHERE department_id = 10;   -- comentariu\nSELECT manager_id FROM dep_pnu WHERE department_id = 10;",
+   "error": "ORA-"
+  }
+ ],
+ "ghid 08": [
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT employee_id, last_name FROM emp_pnu ORDER BY employee_id;\n  TYPE t_rec IS TABLE OF c%ROWTYPE;  v t_rec;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c BULK COLLECT INTO v LIMIT 20;\n    EXIT WHEN v.COUNT = 0;\n    DBMS_OUTPUT.PUT_LINE('Lot de ' || v.COUNT || ' linii');\n  END LOOP;\n  CLOSE c;\nEND;\n/",
+   "expect": "Lot de 20 linii Lot de 20 linii Lot de 20 linii Lot de 20 linii Lot de 20 linii Lot de 7 linii"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT employee_id FROM emp_pnu; TYPE t IS TABLE OF c%ROWTYPE; v t; n PLS_INTEGER := 0; m PLS_INTEGER := 0;\nBEGIN\nOPEN c; LOOP FETCH c BULK COLLECT INTO v LIMIT 20; EXIT WHEN c%NOTFOUND; n := n + v.COUNT; END LOOP; CLOSE c;\nOPEN c; LOOP FETCH c BULK COLLECT INTO v LIMIT 20; m := m + v.COUNT; EXIT WHEN c%NOTFOUND; END LOOP; CLOSE c; DBMS_OUTPUT.PUT_LINE(n || ' ' || m);\nEND;\n/",
+   "expect": "100 107"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT employee_id FROM emp_pnu WHERE department_id = 50; TYPE t IS TABLE OF c%ROWTYPE; v t;\nBEGIN\nOPEN c; FOR k IN 1..4 LOOP FETCH c BULK COLLECT INTO v LIMIT 20; DBMS_OUTPUT.PUT_LINE(v.COUNT || CASE WHEN c%NOTFOUND THEN 'T' ELSE 'F' END); END LOOP; CLOSE c;\nEND;\n/",
+   "expect": "20F 20F 5T 0T"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_cod IS TABLE OF emp_pnu.employee_id%TYPE; TYPE t_nume IS TABLE OF emp_pnu.last_name%TYPE; v_coduri t_cod; v_nume t_nume;\nBEGIN\nSELECT employee_id, last_name BULK COLLECT INTO v_coduri, v_nume FROM emp_pnu;\nDBMS_OUTPUT.PUT_LINE(v_coduri.COUNT || ' ' || v_nume.FIRST);\nSELECT employee_id, last_name BULK COLLECT INTO v_coduri, v_nume FROM emp_pnu WHERE 1 = 0;\nDBMS_OUTPUT.PUT_LINE(v_coduri.COUNT);\nEXCEPTION WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('NDF');\nEND;\n/",
+   "expect": "107 1 0"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t IS VARRAY(10) OF NUMBER; v t;\nBEGIN\nSELECT employee_id BULK COLLECT INTO v FROM emp_pnu WHERE department_id = 50;\nEND;\n/",
+   "error": "ORA-"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_cod IS TABLE OF emp_pnu.employee_id%TYPE;  v_cod t_cod;\nBEGIN\n  SELECT employee_id BULK COLLECT INTO v_cod FROM emp_pnu WHERE department_id = 50;\n  FORALL i IN 1..v_cod.COUNT\n    UPDATE emp_pnu SET salary = salary * 1.1 WHERE employee_id = v_cod(i);\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' linii; iteratia 1: ' || SQL%BULK_ROWCOUNT(1));\n  ROLLBACK;\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/",
+   "expect": "45 linii; iteratia 1: 1 0"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr(1, 2);\nBEGIN\nFORALL i IN 1..2 INSERT INTO mesaje_pnu VALUES (i);\nEND;\n/",
+   "error": "PLS-00430"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr(1, 2);\nBEGIN\nFORALL i IN 1..2 INSERT INTO mesaje_pnu VALUES (v(i) || i);\nEND;\n/",
+   "error": "PLS-00430"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr();\nBEGIN\nFORALL i IN 1..v.COUNT DELETE FROM emp_pnu WHERE employee_id = v(i); DBMS_OUTPUT.PUT_LINE('ok');\nEND;\n/",
+   "expect": "ok"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr(1, 2);\nBEGIN\nFORALL i IN 1..2 MERGE INTO org_tab_pnu o USING (SELECT v(i) c FROM dual) s ON (o.cod_tab = s.c) WHEN NOT MATCHED THEN INSERT VALUES (s.c, 'x'); DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/",
+   "expect": "2"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v_coduri t_nr; v_salarii t_nr;\nBEGIN\nUPDATE emp_pnu SET salary = salary * 1.05 WHERE department_id = 90\nRETURNING employee_id, salary BULK COLLECT INTO v_coduri, v_salarii;\nDBMS_OUTPUT.PUT_LINE(v_coduri(1) || ' ' || v_salarii(1));\nEND;\n/",
+   "expect": "100 25200"
+  },
+  {
+   "decl": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER;  v_id t_nr := t_nr(100, 101, 102);  v_sal t_nr := t_nr(25000, -1, 18000);\nBEGIN\nFORALL i IN 1..3 UPDATE emp_pnu SET salary = v_sal(i) WHERE employee_id = v_id(i);\nEXCEPTION WHEN OTHERS THEN NULL;\nEND;\n/",
+   "expr": "SELECT salary FROM emp_pnu WHERE employee_id = 100;",
+   "expect": "25000"
+  },
+  {
+   "decl": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER;  v_id t_nr := t_nr(100, 101, 102);  v_sal t_nr := t_nr(25000, -1, 18000);\nBEGIN\nFORALL i IN 1..3 UPDATE emp_pnu SET salary = v_sal(i) WHERE employee_id = v_id(i);\nEND;\n/",
+   "expr": "SELECT employee_id || ':' || salary FROM emp_pnu WHERE employee_id IN (100, 102) ORDER BY 1;",
+   "error": "100:24000 102:17000"
+  },
+  {
+   "decl": "DECLARE\n  e_bulk EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bulk, -24381);\n  TYPE t_nr IS TABLE OF NUMBER;\n  v_id t_nr := t_nr(100, 101, 102);  v_sal t_nr := t_nr(25000, -1, 18000);\nBEGIN\n  FORALL i IN 1..v_id.COUNT SAVE EXCEPTIONS\n    UPDATE emp_pnu SET salary = v_sal(i) WHERE employee_id = v_id(i);\nEXCEPTION WHEN e_bulk THEN\n  FOR j IN 1..SQL%BULK_EXCEPTIONS.COUNT LOOP\n    DBMS_OUTPUT.PUT_LINE(SQL%BULK_EXCEPTIONS(j).ERROR_INDEX || ': ' ||\n      SQLERRM(-SQL%BULK_EXCEPTIONS(j).ERROR_CODE));\n  END LOOP;\nEND;\n/",
+   "expr": "SELECT salary FROM emp_pnu WHERE employee_id IN (100, 101, 102) ORDER BY employee_id;",
+   "expect": "2: ORA-02290: check constraint (.) violated 25000 17000 18000"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr(100, 101, 102, 103, 104);\nBEGIN\nv.DELETE(2); FORALL i IN 1..v.LAST UPDATE emp_pnu SET salary = salary WHERE employee_id = v(i);\nEND;\n/",
+   "error": "ORA-22160: element at index [2] does not exist"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr(100, 101, 102, 103, 104);\nBEGIN\nv.DELETE(4); FORALL i IN 1..v.COUNT UPDATE emp_pnu SET salary = salary WHERE employee_id = v(i);\nEND;\n/",
+   "error": "ORA-22160"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr(100, 101, 102, 103, 104); TYPE t_p IS TABLE OF PLS_INTEGER; p t_p := t_p(1, 5);\nBEGIN\nv.DELETE(2); v.DELETE(4);\nFORALL i IN INDICES OF v UPDATE emp_pnu SET salary = salary WHERE employee_id = v(i); DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nFORALL i IN VALUES OF p UPDATE emp_pnu SET salary = salary WHERE employee_id = v(i); DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nFORALL i IN INDICES OF v BETWEEN 2 AND 5 UPDATE emp_pnu SET salary = salary WHERE employee_id = v(i); DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/",
+   "expect": "3 2 2"
+  },
+  {
+   "expr": "DECLARE\n  TYPE t_nr IS TABLE OF NUMBER; v t_nr := t_nr(100, 101); p t_nr := t_nr(1, 2);\nBEGIN\nFORALL i IN VALUES OF p UPDATE emp_pnu SET salary = salary WHERE employee_id = v(i);\nEND;\n/",
+   "error": "PLS-00667"
+  },
+  {
+   "decl": "CREATE GLOBAL TEMPORARY TABLE temp_table_pnu (\n   id   NUMBER,\n   text VARCHAR2(50))\nON COMMIT PRESERVE ROWS;",
+   "expr": "INSERT INTO temp_table_pnu VALUES (1, 'a');\nCOMMIT;\nSELECT COUNT(*) FROM temp_table_pnu;\nTRUNCATE TABLE temp_table_pnu;\nDROP TABLE temp_table_pnu;\nSELECT COUNT(*) FROM user_tables WHERE table_name = 'TEMP_TABLE_PNU';",
+   "expect": "1 0"
+  },
+  {
+   "decl": "CREATE GLOBAL TEMPORARY TABLE temp_table_pnu (\n   id   NUMBER,\n   text VARCHAR2(50))\nON COMMIT PRESERVE ROWS;\nINSERT INTO temp_table_pnu VALUES (1, 'a');\nCOMMIT;",
+   "expr": "DROP TABLE temp_table_pnu;",
+   "error": "ORA-14452"
+  },
+  {
+   "decl": "CREATE GLOBAL TEMPORARY TABLE t2_pnu (id NUMBER);",
+   "expr": "INSERT INTO t2_pnu VALUES (1);\nSELECT COUNT(*) FROM t2_pnu;\nCOMMIT;\nSELECT COUNT(*) FROM t2_pnu;\nSELECT duration FROM user_tables WHERE table_name = 'T2_PNU';",
+   "expect": "1 0 SYS$TRANSACTION"
+  },
+  {
+   "decl": "CREATE PRIVATE TEMPORARY TABLE ora$ptt_x (id NUMBER);",
+   "expr": "INSERT INTO ora$ptt_x VALUES (1);\nSELECT COUNT(*) FROM ora$ptt_x;\nCOMMIT;\nSELECT COUNT(*) FROM ora$ptt_x;",
+   "error": "ORA-00942"
+  },
+  {
+   "decl": "CREATE PRIVATE TEMPORARY TABLE ora$ptt_y (id NUMBER) ON COMMIT PRESERVE DEFINITION;",
+   "expr": "COMMIT;\nSELECT COUNT(*) FROM ora$ptt_y;",
+   "expect": "0"
+  },
+  {
+   "expr": "CREATE PRIVATE TEMPORARY TABLE abc_pnu (id NUMBER);",
+   "error": "ORA-00903"
+  },
+  {
+   "decl": "CREATE GLOBAL TEMPORARY TABLE temp_table_pnu (\n   id   NUMBER,\n   text VARCHAR2(50))\nON COMMIT PRESERVE ROWS;",
+   "expr": "DECLARE\n  a NUMBER; b NUMBER; c NUMBER;\n  FUNCTION u RETURN NUMBER IS v NUMBER; BEGIN SELECT m.value INTO v FROM v$mystat m JOIN v$statname n ON n.statistic# = m.statistic# WHERE n.name = 'undo change vector size'; RETURN v; END;\nBEGIN\na := u; INSERT INTO temp_table_pnu SELECT LEVEL, 'x' FROM dual CONNECT BY LEVEL <= 10000; b := u; DELETE FROM temp_table_pnu; c := u;\nDBMS_OUTPUT.PUT_LINE(CASE WHEN c - b > 3 * (b - a) THEN 'DELETE mult mai mult UNDO' ELSE 'nu' END);\nEND;\n/",
+   "expect": "DELETE mult mai mult UNDO"
+  },
+  {
+   "decl": "CREATE GLOBAL TEMPORARY TABLE temp_table_pnu (\n   id   NUMBER,\n   text VARCHAR2(50))\nON COMMIT PRESERVE ROWS;",
+   "expr": "DECLARE\n  TYPE t IS TABLE OF temp_table_pnu%ROWTYPE INDEX BY PLS_INTEGER; v_linii t;\nBEGIN\nv_linii(1).id := 1; v_linii(1).text := 'a'; FORALL i IN 1..1 INSERT INTO temp_table_pnu VALUES v_linii(i); DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/",
+   "expect": "1"
+  }
+ ],
+ "ghid 09": [
+  {
+   "decl": "DEFINE p_dep = 50",
+   "expr": "BEGIN\n  UPDATE emp_pnu SET salary = salary * 1.05 WHERE department_id = &p_dep;\n  IF SQL%FOUND THEN\n    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' linii actualizate');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('Nicio linie actualizata');\n  END IF;\n  ROLLBACK;\nEND;\n/\nUNDEFINE p_dep\nDEFINE p_dep = 999\nBEGIN\n  UPDATE emp_pnu SET salary = salary * 1.05 WHERE department_id = &p_dep;\n  IF SQL%FOUND THEN\n    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' linii actualizate');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('Nicio linie actualizata');\n  END IF;\n  ROLLBACK;\nEND;\n/",
+   "expect": "45 linii actualizate Nicio linie actualizata"
+  },
+  {
+   "decl": "BEGIN UPDATE emp_pnu SET salary = salary WHERE department_id = 90; END;\n/",
+   "expr": "BEGIN\nDBMS_OUTPUT.PUT_LINE(NVL(TO_CHAR(SQL%ROWCOUNT), 'NULL'));DBMS_OUTPUT.PUT_LINE(CASE WHEN SQL%FOUND IS NULL AND SQL%NOTFOUND IS NULL THEN 'NULL' ELSE 'nu' END);DBMS_OUTPUT.PUT_LINE(CASE WHEN SQL%ISOPEN THEN 'T' WHEN NOT SQL%ISOPEN THEN 'F' ELSE 'NULL' END);\nEND;\n/",
+   "expect": "NULL NULL F"
+  },
+  {
+   "expr": "DECLARE\n  v employees%ROWTYPE;\nBEGIN\nBEGIN SELECT * INTO v FROM employees WHERE employee_id = 999; EXCEPTION WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT); END;\nBEGIN SELECT * INTO v FROM employees WHERE department_id = 50; EXCEPTION WHEN TOO_MANY_ROWS THEN DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT); END;\nEND;\n/",
+   "expect": "0 1"
+  },
+  {
+   "expr": "BEGIN\nUPDATE emp_pnu SET salary = salary WHERE department_id = 90; DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT); ROLLBACK; DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/",
+   "expect": "3 0"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE;\nBEGIN\nOPEN c; FETCH c INTO v; DBMS_OUTPUT.PUT_LINE(NVL(TO_CHAR(SQL%ROWCOUNT), 'NULL') || ' ' || c%ROWCOUNT); CLOSE c;\nEND;\n/",
+   "expect": "NULL 1"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT salary * 12 FROM employees; r c%ROWTYPE;\nBEGIN\nOPEN c; FETCH c INTO r; DBMS_OUTPUT.PUT_LINE(r.salary); CLOSE c;\nEND;\n/",
+   "error": "PLS-00302"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT rezultate FROM mesaje_pnu; v mesaje_pnu.rezultate%TYPE := 'vechi'; n PLS_INTEGER := 0;\nBEGIN\nOPEN c; INSERT INTO mesaje_pnu VALUES ('nou'); FETCH c INTO v; DBMS_OUTPUT.PUT_LINE(v || ' ' || c%ROWCOUNT); CLOSE c;\nEND;\n/",
+   "expect": "vechi 0"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name, salary FROM employees WHERE department_id = 50;\n  v_nume employees.last_name%TYPE;  v_sal employees.salary%TYPE; n PLS_INTEGER := 0;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO v_nume, v_sal;\n    EXIT WHEN c%NOTFOUND;\n    n := n + 1;\n    IF v_nume = 'Weiss' THEN DBMS_OUTPUT.PUT_LINE(v_nume || ' are salariul anual ' || v_sal * 12); END IF;\n  END LOOP;\n  CLOSE c;\n  FOR r IN c LOOP n := n + 1; END LOOP;\nDBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "Weiss are salariul anual 96000 90"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE;\nBEGIN\nOPEN c; LOOP FETCH c INTO v; DBMS_OUTPUT.PUT_LINE(v); EXIT WHEN c%NOTFOUND; END LOOP; CLOSE c;\nEND;\n/",
+   "expect": "King Kochhar De Haan De Haan"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE; n PLS_INTEGER := 0;\nBEGIN\nOPEN c; WHILE c%FOUND LOOP n := n + 1; FETCH c INTO v; END LOOP; CLOSE c; DBMS_OUTPUT.PUT_LINE(n); OPEN c; FETCH c INTO v; WHILE c%FOUND LOOP n := n + 1; FETCH c INTO v; END LOOP; CLOSE c; DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "0 3"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE;\nBEGIN\nOPEN c; FOR r IN c LOOP NULL; END LOOP;\nEND;\n/",
+   "error": "ORA-06511"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE;\nBEGIN\nDBMS_OUTPUT.PUT_LINE(CASE WHEN c%ISOPEN THEN 'T' ELSE 'F' END); OPEN c; DBMS_OUTPUT.PUT_LINE(NVL(CASE WHEN c%FOUND THEN 'T' WHEN NOT c%FOUND THEN 'F' END, 'NULL') || ' ' || c%ROWCOUNT); FOR k IN 1..4 LOOP FETCH c INTO v; DBMS_OUTPUT.PUT_LINE(CASE WHEN c%FOUND THEN 'T' ELSE 'F' END || c%ROWCOUNT); END LOOP; CLOSE c; DBMS_OUTPUT.PUT_LINE(CASE WHEN c%ISOPEN THEN 'T' ELSE 'F' END);\nEND;\n/",
+   "expect": "F NULL 0 T1 T2 T3 F3 F"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE;\nBEGIN\nOPEN c; CLOSE c; DBMS_OUTPUT.PUT_LINE(c%ROWCOUNT);\nEND;\n/",
+   "error": "ORA-01001"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE;\nBEGIN\nIF c%FOUND THEN NULL; END IF;\nEND;\n/",
+   "error": "ORA-01001"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT salary FROM employees ORDER BY salary DESC; v NUMBER; n PLS_INTEGER;\nBEGIN\nFOR k IN (SELECT 0 v_n FROM dual UNION ALL SELECT 3 FROM dual UNION ALL SELECT 500 FROM dual) LOOP n := 0; OPEN c; LOOP FETCH c INTO v; EXIT WHEN c%NOTFOUND OR c%ROWCOUNT > k.v_n; n := n + 1; END LOOP; CLOSE c; DBMS_OUTPUT.PUT_LINE(n); END LOOP;\nEND;\n/",
+   "expect": "0 3 107"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c (p_dep NUMBER, p_min NUMBER DEFAULT 0) IS SELECT last_name FROM employees WHERE department_id = p_dep AND salary >= p_min ORDER BY employee_id; n PLS_INTEGER := 0;\nBEGIN\nn := 0; FOR r IN c(50) LOOP n := n + 1; END LOOP; DBMS_OUTPUT.PUT_LINE(n);n := 0; FOR r IN c(50, 3000) LOOP n := n + 1; END LOOP; DBMS_OUTPUT.PUT_LINE(n);n := 0; FOR r IN c(p_min => 3000, p_dep => 50) LOOP n := n + 1; END LOOP; DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "45 25 25"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c (p_dep NUMBER(4)) IS SELECT last_name FROM employees WHERE department_id = p_dep;\nBEGIN\nNULL;\nEND;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c (p numtab_pnu) IS SELECT last_name FROM employees WHERE employee_id IN (SELECT COLUMN_VALUE FROM TABLE(p)) ORDER BY employee_id;\nBEGIN\nFOR r IN c(numtab_pnu(100, 101)) LOOP DBMS_OUTPUT.PUT_LINE(r.last_name); END LOOP;\nEND;\n/",
+   "expect": "King Kochhar"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c_dep IS SELECT department_id, department_name FROM departments WHERE department_id <= 20 ORDER BY department_id;\n  CURSOR c_ang (p_d NUMBER) IS SELECT last_name FROM employees WHERE department_id = p_d ORDER BY employee_id;\nBEGIN\n  FOR d IN c_dep LOOP\n     DBMS_OUTPUT.PUT_LINE(d.department_name);\n     FOR a IN c_ang(d.department_id) LOOP\n       DBMS_OUTPUT.PUT_LINE('   ' || a.last_name);\n     END LOOP;\n  END LOOP;\nEND;\n/",
+   "expect": "Administration Whalen Marketing Hartstein Fay"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c_ang (p_d NUMBER) IS SELECT last_name FROM employees WHERE department_id = p_d;\nBEGIN\nFOR a IN c_ang(120) LOOP NULL; END LOOP; DBMS_OUTPUT.PUT_LINE(c_ang%ROWCOUNT);\nEND;\n/",
+   "error": "ORA-01001"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS\n    SELECT employee_id, salary FROM emp_pnu\n    WHERE  hire_date < DATE '1995-01-01' AND commission_pct IS NULL\n    FOR UPDATE OF salary NOWAIT; n PLS_INTEGER := 0;\nBEGIN\nFOR r IN c LOOP\n   UPDATE emp_pnu SET salary = salary * 2 WHERE CURRENT OF c;\n   n := n + SQL%ROWCOUNT;\nEND LOOP;\nCOMMIT;\nDBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "13"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS\n    SELECT employee_id, salary FROM emp_pnu\n    WHERE  hire_date < DATE '1995-01-01' AND commission_pct IS NULL\n    FOR UPDATE OF salary WAIT 5;\nBEGIN\nOPEN c; CLOSE c;\nEND;\n/\nDECLARE\n  CURSOR c IS\n    SELECT employee_id, salary FROM emp_pnu\n    WHERE  hire_date < DATE '1995-01-01' AND commission_pct IS NULL\n    FOR UPDATE OF salary SKIP LOCKED;\nBEGIN\nOPEN c; CLOSE c; DBMS_OUTPUT.PUT_LINE('ok');\nEND;\n/",
+   "expect": "ok"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT employee_id FROM emp_pnu; v NUMBER;\nBEGIN\nOPEN c; FETCH c INTO v; UPDATE emp_pnu SET salary = 1 WHERE CURRENT OF c;\nEND;\n/",
+   "error": "PLS-00404"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT employee_id FROM emp_pnu FOR UPDATE; v NUMBER;\nBEGIN\nOPEN c; UPDATE emp_pnu SET salary = 1 WHERE CURRENT OF c;\nEND;\n/",
+   "error": "ORA-01410"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT employee_id FROM emp_pnu WHERE department_id = 60 FOR UPDATE;\nBEGIN\nFOR r IN c LOOP UPDATE emp_pnu SET salary = salary + 1 WHERE CURRENT OF c; COMMIT; END LOOP;\nEND;\n/",
+   "error": "ORA-01002"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT ROWID AS rid, employee_id FROM emp_pnu WHERE department_id = 60; n PLS_INTEGER := 0;\nBEGIN\nFOR r IN c LOOP UPDATE emp_pnu SET salary = salary + 100 WHERE ROWID = r.rid; n := n + SQL%ROWCOUNT; COMMIT; END LOOP; DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "5"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT employee_id FROM emp_pnu WHERE employee_id = 100 FOR UPDATE; n PLS_INTEGER;\nBEGIN\nOPEN c; CLOSE c; SELECT COUNT(*) INTO n FROM v$locked_object l JOIN user_objects o ON o.object_id = l.object_id WHERE l.session_id = SYS_CONTEXT('USERENV','SID') AND o.object_name = 'EMP_PNU'; DBMS_OUTPUT.PUT_LINE(n); ROLLBACK; SELECT COUNT(*) INTO n FROM v$locked_object l JOIN user_objects o ON o.object_id = l.object_id WHERE l.session_id = SYS_CONTEXT('USERENV','SID') AND o.object_name = 'EMP_PNU'; DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "1 0"
+  },
+  {
+   "expr": "SELECT CASE WHEN COUNT(*) > 0 THEN 'ok' END FROM v$open_cursor WHERE sid = SYS_CONTEXT('USERENV','SID');\nSELECT value FROM v$parameter WHERE name = 'plsql_optimize_level';",
+   "expect": "ok 2"
+  },
+  {
+   "expr": "DECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id; v employees.last_name%TYPE;\nBEGIN\nOPEN c; RAISE ZERO_DIVIDE;\nEXCEPTION\n  WHEN OTHERS THEN\n    IF c%ISOPEN THEN CLOSE c; END IF;\n    RAISE;\nEND;\n/",
+   "error": "ORA-01476"
+  }
+ ],
+ "ghid 10": [
+  {
+   "decl": "",
+   "expr": "DECLARE\n  TYPE t_emp IS REF CURSOR RETURN emp_pnu%ROWTYPE;   -- puternic\n  TYPE t_gen IS REF CURSOR;                          -- slab\n  v_a  t_emp;\n  v_b  t_gen;\n  v_c  SYS_REFCURSOR;                                -- slab, predefinit\nBEGIN\n  NULL;\nEND;\n/",
+   "expect": ""
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_slab SYS_REFCURSOR;\n  v_emp  emp_pnu%ROWTYPE;                     -- 12 câmpuri\nBEGIN\n  OPEN v_slab FOR SELECT last_name FROM emp_pnu;   -- o coloană\n  FETCH v_slab INTO v_emp;\nEXCEPTION\n  WHEN ROWTYPE_MISMATCH THEN\n    DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE);\nEND;\n/",
+   "expect": "ORA-6504"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv_slab SYS_REFCURSOR; v_emp emp_pnu%ROWTYPE;\nBEGIN\nOPEN v_slab FOR 'SELECT last_name FROM emp_pnu';\nFETCH v_slab INTO v_emp;\nEXCEPTION WHEN ROWTYPE_MISMATCH THEN DBMS_OUTPUT.PUT_LINE('rm'); WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE);\nEND;\n/",
+   "expect": "ORA-1007"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nTYPE t_emp IS REF CURSOR RETURN emp_pnu%ROWTYPE; v t_emp;\nBEGIN\nOPEN v FOR 'SELECT * FROM emp_pnu';\nEND;\n/",
+   "error": "PLS-00455"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nTYPE t_emp IS REF CURSOR RETURN emp_pnu%ROWTYPE; v t_emp;\nBEGIN\nOPEN v FOR SELECT last_name FROM emp_pnu;\nEND;\n/",
+   "error": "PLS-00382"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE TABLE t_c (c SYS_REFCURSOR);",
+   "error": "ORA-00902"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_c SYS_REFCURSOR;  v_opt NUMBER := 2;\n  v_nume employees.last_name%TYPE;  v_sal employees.salary%TYPE;\nBEGIN\n  IF v_opt = 1 THEN OPEN v_c FOR SELECT last_name, salary FROM employees ORDER BY employee_id;\n  ELSE OPEN v_c FOR SELECT last_name, salary FROM employees WHERE salary > 10000 ORDER BY employee_id;\n  END IF;\n  LOOP FETCH v_c INTO v_nume, v_sal;  EXIT WHEN v_c%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(v_nume || ' ' || v_sal);\n  END LOOP;\n  CLOSE v_c;\nEND;\n/",
+   "expect": "King 24000 Kochhar 17000 De Haan 17000 Greenberg 12000 Raphaely 11000 Russell 14000 Partners 13500 Errazuriz 12000 Cambrault 11000 Zlotkey 10500 Vishney 10500 Ozer 11500 Abel 11000 Hartstein 13000 Higgins 12000"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv_c SYS_REFCURSOR; n NUMBER;\nBEGIN\nOPEN v_c FOR SELECT 1 FROM dual;\nFETCH v_c INTO n;\nOPEN v_c FOR SELECT 2 FROM dual;\nDBMS_OUTPUT.PUT_LINE(v_c%ROWCOUNT);\nFETCH v_c INTO n;\nDBMS_OUTPUT.PUT_LINE(n || ' ' || v_c%ROWCOUNT);\nCLOSE v_c;\nEND;\n/",
+   "expect": "0 2 1"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nCURSOR c IS SELECT 1 FROM dual;\nBEGIN\nOPEN c;\nOPEN c;\nEND;\n/",
+   "error": "ORA-06511"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv_c SYS_REFCURSOR;\nBEGIN\nOPEN v_c FOR SELECT 1 x FROM dual;\nFOR r IN v_c LOOP NULL; END LOOP;\nEND;\n/",
+   "error": "ORA-06550"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nTYPE t IS REF CURSOR RETURN employees%ROWTYPE; v t; n NUMBER := 0;\nBEGIN\nOPEN v FOR SELECT * FROM employees;\nFOR r IN v LOOP n := n + 1; END LOOP;\nDBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "107"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv_c1 SYS_REFCURSOR; v_c2 SYS_REFCURSOR;\nBEGIN\nIF v_c1 = v_c2 THEN NULL; END IF;\nEND;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nTYPE t IS TABLE OF SYS_REFCURSOR;\nBEGIN\nNULL;\nEND;\n/",
+   "error": "PLS-00990"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PACKAGE pk_t IS v SYS_REFCURSOR; END;\n/\nSHOW ERRORS",
+   "error": "PLS-00994"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PACKAGE pk_t IS TYPE t IS REF CURSOR; END;\n/\nSHOW ERRORS",
+   "expect": "No errors."
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv_c SYS_REFCURSOR;\nBEGIN\nOPEN v_c FOR SELECT 1 FROM dual;\nv_c := NULL;\nIF v_c IS NULL THEN DBMS_OUTPUT.PUT_LINE('NULL'); END IF;\nEND;\n/",
+   "expect": "NULL"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n v SYS_REFCURSOR; n VARCHAR2(30); s NUMBER;\nPROCEDURE deschide(p_dep IN NUMBER, p_c OUT SYS_REFCURSOR) IS\nBEGIN\n  OPEN p_c FOR SELECT last_name, salary FROM employees WHERE department_id = p_dep;\nEND;\nBEGIN deschide(90, v); FETCH v INTO n, s; DBMS_OUTPUT.PUT_LINE(n || s); CLOSE v; END;\n/",
+   "expect": "King24000"
+  },
+  {
+   "decl": "",
+   "expr": "VARIABLE rc REFCURSOR\nBEGIN\n  OPEN :rc FOR SELECT department_id, department_name FROM departments WHERE department_id < 40 ORDER BY 1;\nEND;\n/\nPRINT rc",
+   "expect": "10 Administration 20 Marketing 30 Purchasing"
+  },
+  {
+   "decl": "",
+   "expr": "VARIABLE rc REFCURSOR\nDECLARE n NUMBER; BEGIN OPEN :rc FOR SELECT 1 FROM dual; LOOP FETCH :rc INTO n; EXIT WHEN :rc%NOTFOUND; END LOOP; END;\n/\nPRINT rc",
+   "error": "ORA-01002"
+  },
+  {
+   "decl": "",
+   "expr": "VARIABLE rc REFCURSOR\nBEGIN OPEN :rc FOR SELECT 1 FROM dual; CLOSE :rc; END;\n/\nPRINT rc",
+   "error": "ORA-24338"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_c SYS_REFCURSOR;\nBEGIN\n  OPEN v_c FOR SELECT job_id, COUNT(*) AS nr FROM employees WHERE department_id = 80 GROUP BY job_id ORDER BY 1;\n  DBMS_SQL.RETURN_RESULT(v_c);\nEND;\n/",
+   "expect": "ResultSet #1 SA_MAN 5 SA_REP 29"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_c SYS_REFCURSOR;\n  TYPE t_rec IS TABLE OF employees%ROWTYPE;  v t_rec;\nBEGIN\n  OPEN v_c FOR SELECT * FROM employees WHERE department_id = 50;\n  LOOP\n     FETCH v_c BULK COLLECT INTO v LIMIT 20;\n     EXIT WHEN v.COUNT = 0;\n     DBMS_OUTPUT.PUT_LINE('Lot: ' || v.COUNT);\n  END LOOP;\n  CLOSE v_c;\nEND;\n/",
+   "expect": "Lot: 20 Lot: 20 Lot: 5"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_c SYS_REFCURSOR;\n  TYPE t_rec IS TABLE OF employees%ROWTYPE;  v t_rec;\nBEGIN\n  OPEN v_c FOR SELECT * FROM employees WHERE department_id = 50;\n  LOOP\n     FETCH v_c BULK COLLECT INTO v LIMIT 20;\n     EXIT WHEN v_c%NOTFOUND;\n     DBMS_OUTPUT.PUT_LINE('Lot: ' || v.COUNT);\n  END LOOP;\n  CLOSE v_c;\nEND;\n/",
+   "expect": "Lot: 20 Lot: 20"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nc INTEGER; r SYS_REFCURSOR; n INTEGER; v VARCHAR2(30);\nBEGIN\nc := DBMS_SQL.OPEN_CURSOR;\nDBMS_SQL.PARSE(c, 'SELECT last_name FROM employees WHERE employee_id = 100', DBMS_SQL.NATIVE);\nn := DBMS_SQL.EXECUTE(c);\nr := DBMS_SQL.TO_REFCURSOR(c);\nFETCH r INTO v;\nDBMS_OUTPUT.PUT_LINE(v);\nc := DBMS_SQL.TO_CURSOR_NUMBER(r);\nDBMS_SQL.CLOSE_CURSOR(c);\nEND;\n/",
+   "expect": "King"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_nr NUMBER;  v_sal NUMBER := 10000;\nBEGIN\n  EXECUTE IMMEDIATE 'CREATE TABLE test_dyn_pnu (id NUMBER, nume VARCHAR2(30))';\n  EXECUTE IMMEDIATE 'INSERT INTO test_dyn_pnu VALUES (:1, :2)' USING 1, 'Ana';\n  EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM employees WHERE salary > :s' INTO v_nr USING v_sal;\n  DBMS_OUTPUT.PUT_LINE(v_nr);\n  EXECUTE IMMEDIATE 'DROP TABLE test_dyn_pnu PURGE';\nEND;\n/",
+   "expect": "15"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nCREATE TABLE t (x NUMBER);\nEND;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nINSERT INTO tabel_inexistent VALUES (1);\nEND;\n/",
+   "error": "ORA-00942"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nn NUMBER;\nBEGIN\nEXECUTE IMMEDIATE 'SELECT COUNT(*) FROM :t' INTO n USING 'employees';\nEND;\n/",
+   "error": "ORA-00903"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nEXECUTE IMMEDIATE 'BEGIN NULL; END';\nEND;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "INSERT INTO mesaje_pnu VALUES ('a');\nBEGIN EXECUTE IMMEDIATE 'CREATE TABLE t1 (x NUMBER)'; END;\n/\nROLLBACK;\nSELECT COUNT(*) FROM mesaje_pnu;",
+   "expect": "1"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nn NUMBER;\nBEGIN\nEXECUTE IMMEDIATE 'SELECT 1 FROM dual WHERE 1 = 0' INTO n;\nEND;\n/",
+   "error": "ORA-01403"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nn NUMBER;\nBEGIN\nEXECUTE IMMEDIATE 'SELECT employee_id FROM employees' INTO n;\nEND;\n/",
+   "error": "ORA-01422"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nTYPE t IS TABLE OF VARCHAR2(30); v t;\nBEGIN\nEXECUTE IMMEDIATE 'SELECT last_name FROM employees WHERE department_id = :d' BULK COLLECT INTO v USING 90;\nDBMS_OUTPUT.PUT_LINE(v.COUNT);\nEND;\n/",
+   "expect": "3"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv_sal NUMBER;\nBEGIN\nEXECUTE IMMEDIATE 'UPDATE emp_pnu SET salary = salary + 100 WHERE employee_id = :i RETURNING salary INTO :r'\n  USING 100 RETURNING INTO v_sal;\nDBMS_OUTPUT.PUT_LINE(v_sal);\nEND;\n/",
+   "expect": "24100"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv_r VARCHAR2(20);\nBEGIN\nEXECUTE IMMEDIATE 'BEGIN :r := UPPER(:i); END;' USING OUT v_r, IN 'oracle';   -- v_r = ORACLE\nDBMS_OUTPUT.PUT_LINE(v_r);\nEND;\n/",
+   "expect": "ORACLE"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nEXECUTE IMMEDIATE 'ALTER SESSION SET NLS_DATE_FORMAT = ''DD/MM/YYYY''';\nEXECUTE IMMEDIATE q'[ALTER SESSION SET NLS_DATE_FORMAT = 'DD/MM/YYYY']';\nDBMS_OUTPUT.PUT_LINE(DATE '2000-01-31');\nEND;\n/",
+   "expect": "31/01/2000"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_c SYS_REFCURSOR;  v_job VARCHAR2(10) := 'SA_REP';  v_min NUMBER := 9000;\n  v_nume employees.last_name%TYPE;\nBEGIN\n  OPEN v_c FOR\n     'SELECT last_name FROM employees\n      WHERE (:1 IS NULL OR job_id = :1) AND (:2 IS NULL OR salary >= :2)'\n     USING v_job, v_job, v_min, v_min;\n  FETCH v_c INTO v_nume;  CLOSE v_c; DBMS_OUTPUT.PUT_LINE(v_nume);\nEND;\n/",
+   "expect": "Tucker"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv SYS_REFCURSOR;\nBEGIN\nOPEN v FOR 'SELECT 1 FROM employees WHERE (:1 IS NULL OR job_id = :1)' USING 'SA_REP';\nEND;\n/",
+   "error": "ORA-01008"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv SYS_REFCURSOR;\nBEGIN\nOPEN v FOR 'SELECT 1 FROM employees WHERE job_id = :1' USING 'SA_REP', 1;\nEND;\n/",
+   "error": "ORA-01006"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nEXECUTE IMMEDIATE 'BEGIN DBMS_OUTPUT.PUT_LINE(:a || :a || :b); END;' USING 'x', 'y';\nEND;\n/",
+   "expect": "xxy"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv SYS_REFCURSOR;\nBEGIN\nOPEN v FOR 'SELEC 1 FROM dual';\nEND;\n/",
+   "error": "ORA-00900"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_nume VARCHAR2(100) := q'[zzz' OR '1'='1]';\n  v_nr   PLS_INTEGER;\nBEGIN\n  EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM emp_pnu WHERE last_name = ''' || v_nume || '''' INTO v_nr;\n  DBMS_OUTPUT.PUT_LINE('Concatenare: ' || v_nr);\n  EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM emp_pnu WHERE last_name = :n' INTO v_nr USING v_nume;\n  DBMS_OUTPUT.PUT_LINE('Legare: ' || v_nr);\nEND;\n/",
+   "expect": "Concatenare: 107 Legare: 0"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n PROCEDURE t(x VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE(DBMS_ASSERT.SQL_OBJECT_NAME(x)); EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE); END;\n PROCEDURE s(x VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE(DBMS_ASSERT.SIMPLE_SQL_NAME(x)); EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE); END;\n PROCEDURE n(x VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE(DBMS_ASSERT.ENQUOTE_NAME(x)); EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE); END;\n PROCEDURE l(x VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE(DBMS_ASSERT.ENQUOTE_LITERAL(x)); EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE); END;\nBEGIN\n t('emp_pnu'); t('nu_exista'); s('nu_exista'); s('a b'); n('emp_pnu'); n('a\"b'); l('King'); l('x'' OR 1=1'); l('O''''Brien');\nEND;\n/",
+   "expect": "emp_pnu ORA-44002 nu_exista ORA-44003 \"EMP_PNU\" ORA-44003 'King' ORA-6502 'O''Brien'"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE v_tabel VARCHAR2(30) := 'departments'; v_nr NUMBER;\nBEGIN\nEXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ' || DBMS_ASSERT.SQL_OBJECT_NAME(v_tabel) INTO v_nr;\nDBMS_OUTPUT.PUT_LINE(v_nr);\nEND;\n/",
+   "expect": "27"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  CURSOR c_reg IS SELECT r.region_name, CURSOR(SELECT c.country_name FROM countries c\n                                                   WHERE c.region_id = r.region_id) FROM regions r ORDER BY r.region_id;\n  v_reg regions.region_name%TYPE;  v_c SYS_REFCURSOR;  v_tara countries.country_name%TYPE;\nBEGIN\n  OPEN c_reg;\n  LOOP FETCH c_reg INTO v_reg, v_c;  EXIT WHEN c_reg%NOTFOUND;\n    DBMS_OUTPUT.PUT_LINE(v_reg);\n    LOOP FETCH v_c INTO v_tara;  EXIT WHEN v_c%NOTFOUND;\n      NULL;\n    END LOOP; DBMS_OUTPUT.PUT_LINE(v_c%ROWCOUNT);\n  END LOOP;\n  CLOSE c_reg;\nEND;\n/",
+   "expect": "Europe 8 Americas 5 Asia 6 Middle East and Africa 6"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nFOR r IN (SELECT 1 a, CURSOR(SELECT 1 FROM dual) c FROM dual) LOOP NULL; END LOOP;\nEND;\n/",
+   "error": "PLS-00989"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nn NUMBER; v SYS_REFCURSOR;\nBEGIN\nSELECT 1, CURSOR(SELECT 1 FROM dual) INTO n, v FROM dual;\nEND;\n/",
+   "error": "ORA-22916"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE VIEW v_c AS SELECT CURSOR(SELECT 1 FROM dual) c FROM dual;",
+   "error": "ORA-22902"
+  },
+  {
+   "decl": "",
+   "expr": "SELECT * FROM (SELECT CURSOR(SELECT 1 FROM dual) c FROM dual);",
+   "error": "ORA-22902"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nCURSOR c IS SELECT e.employee_id, CURSOR(SELECT 1 FROM dual) FROM employees e, departments; n NUMBER; t NUMBER; a SYS_REFCURSOR; k NUMBER := 0;\nBEGIN\nOPEN c;\nLOOP FETCH c INTO n, a; EXIT WHEN c%NOTFOUND; k := k + 1;\nLOOP FETCH a INTO t; EXIT WHEN a%NOTFOUND; END LOOP;\nEND LOOP;\nDBMS_OUTPUT.PUT_LINE(k);\nCLOSE c;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE);\nEND;\n/",
+   "expect": "ORA-1000"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nCURSOR c IS SELECT e.employee_id, CURSOR(SELECT 1 FROM dual) FROM employees e, departments; n NUMBER; t NUMBER; a SYS_REFCURSOR; k NUMBER := 0;\nBEGIN\nOPEN c;\nLOOP FETCH c INTO n, a; EXIT WHEN c%NOTFOUND; k := k + 1;\nLOOP FETCH a INTO t; EXIT WHEN a%NOTFOUND; END LOOP; CLOSE a;\nEND LOOP;\nDBMS_OUTPUT.PUT_LINE(k);\nCLOSE c;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE);\nEND;\n/",
+   "expect": "2889"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\nv SYS_REFCURSOR;\nBEGIN\nOPEN v FOR SELECT 1 FROM dual;\nCLOSE v;\nDBMS_OUTPUT.PUT_LINE(v%ROWCOUNT);\nEND;\n/",
+   "error": "ORA-01001"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nEXECUTE IMMEDIATE 'UPDATE emp_pnu SET commission_pct = :1' USING NULL;\nEND;\n/",
+   "error": "PLS-00457"
+  },
+  {
+   "decl": "",
+   "expr": "BEGIN\nEXECUTE IMMEDIATE 'CREATE TABLE t2 AS SELECT * FROM jobs WHERE job_id = :1' USING 'SA_REP';\nEND;\n/",
+   "error": "ORA-01027"
+  },
+  {
+   "decl": "",
+   "expr": "SELECT CASE WHEN NULL NOT IN ('A', 'B') THEN 'da' ELSE 'nu' END FROM dual;",
+   "expect": "nu"
+  }
+ ],
+ "ghid 11": [
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE mareste_sal_pnu (p_dep IN emp_pnu.department_id%TYPE,\n                                             p_pct IN NUMBER DEFAULT 10) IS\nBEGIN\n  UPDATE emp_pnu SET salary = salary * (1 + p_pct / 100) WHERE department_id = p_dep;\n  IF SQL%NOTFOUND THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Departament fara angajati: ' || p_dep);\n  END IF;\nEND mareste_sal_pnu;\n/\nBEGIN\n  mareste_sal_pnu(80);                          -- poziție, DEFAULT pentru p_pct\n  mareste_sal_pnu(p_pct => 5, p_dep => 50);     -- nume\n  ROLLBACK;\nEND;\n/\nEXECUTE mareste_sal_pnu(90, 3)\nSELECT salary FROM emp_pnu WHERE employee_id IN (100, 120, 145) ORDER BY employee_id;",
+   "expect": "24720 8000 14000"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE mareste_sal_pnu (p_dep IN emp_pnu.department_id%TYPE,\n                                             p_pct IN NUMBER DEFAULT 10) IS\nBEGIN\n  UPDATE emp_pnu SET salary = salary * (1 + p_pct / 100) WHERE department_id = p_dep;\n  IF SQL%NOTFOUND THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Departament fara angajati: ' || p_dep);\n  END IF;\nEND mareste_sal_pnu;\n/\nBEGIN mareste_sal_pnu(120);\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLERRM);\nEND;\n/",
+   "expect": "ORA-20010: Departament fara angajati: 120"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n PROCEDURE p IS BEGIN NULL; END;\n x NUMBER;\nBEGIN NULL; END;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE p1 (x VARCHAR2(30)) IS BEGIN NULL; END;\n/\nSHOW ERRORS",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE p1() IS BEGIN NULL; END;\n/\nSHOW ERRORS",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE p1 IS DECLARE x NUMBER; BEGIN NULL; END;\n/\nSHOW ERRORS",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE PROCEDURE p IS BEGIN DBMS_OUTPUT.PUT_LINE('a'); RETURN; DBMS_OUTPUT.PUT_LINE('b'); END;\nBEGIN p; END;\n/",
+   "expect": "a"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE p1 IS BEGIN NULL; END;\n/\nGRANT EXECUTE ON p1 TO PUBLIC;\nCREATE OR REPLACE PROCEDURE p1 IS BEGIN NULL; END;\n/\nSELECT COUNT(*) FROM user_tab_privs_made WHERE table_name = 'P1';\nDROP PROCEDURE p1;\nCREATE PROCEDURE p1 IS BEGIN NULL; END;\n/\nSELECT COUNT(*) FROM user_tab_privs_made WHERE table_name = 'P1';",
+   "expect": "1 0"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  v_a NUMBER := 1;  v_b NUMBER := 2;  v_c NUMBER := 3;\n  PROCEDURE p(p_in IN NUMBER, p_out OUT NUMBER, p_io IN OUT NUMBER) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(p_in || ', ' || NVL(TO_CHAR(p_out), 'NULL') || ', ' || p_io);\n    p_out := 20;\n    p_io  := p_io * 10;\n  END;\nBEGIN\n  p(v_a, v_b, v_c);\n  DBMS_OUTPUT.PUT_LINE(v_a || ', ' || v_b || ', ' || v_c);\nEND;\n/",
+   "expect": "1, NULL, 3 1, 20, 30"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n v_b NUMBER := 2; v_c NUMBER := 3;\n PROCEDURE p(p_out OUT NUMBER, p_io IN OUT NUMBER) IS BEGIN p_out := 20; p_io := 30; RAISE VALUE_ERROR; END;\nBEGIN\n p(v_b, v_c);\nEXCEPTION WHEN VALUE_ERROR THEN DBMS_OUTPUT.PUT_LINE(v_b || ', ' || v_c);\nEND;\n/",
+   "expect": "2, 3"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE PROCEDURE p(a NUMBER) IS BEGIN a := 1; END;\nBEGIN NULL; END;\n/",
+   "error": "PLS-00363"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE PROCEDURE p(a OUT NUMBER) IS BEGIN a := 1; END;\nBEGIN p(5); END;\n/",
+   "error": "PLS-00363"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE PROCEDURE p(a IN OUT NUMBER DEFAULT 1) IS BEGIN a := 1; END;\nBEGIN NULL; END;\n/",
+   "error": "PLS-00230"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE medie_sal_pnu (p_medie OUT NUMBER) IS BEGIN SELECT AVG(salary) INTO p_medie FROM emp_pnu; END;\n/\nVARIABLE g_medie NUMBER\nEXECUTE medie_sal_pnu(:g_medie)\nPRINT g_medie",
+   "expect": "6461.682243"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION get_anual_pnu (p_sal NUMBER, p_com NUMBER)\n  RETURN NUMBER DETERMINISTIC IS\nBEGIN\n  RETURN NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0));   -- nu întoarce niciodată NULL\nEND get_anual_pnu;\n/\nVARIABLE x NUMBER\nCALL get_anual_pnu(1000, NULL) INTO :x;\nPRINT x\nDECLARE v NUMBER; BEGIN v := get_anual_pnu(1000, NULL); DBMS_OUTPUT.PUT_LINE(v); END;\n/",
+   "expect": "12000 12000"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nVARIABLE x NUMBER\nBEGIN CALL f() INTO :x; END;\n/",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE f IS BEGIN NULL; END;\n/\nCALL f;",
+   "error": "ORA-06576"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE PROCEDURE p(a NUMBER, b NUMBER) IS BEGIN NULL; END;\nBEGIN p(a => 1, 2); END;\n/",
+   "error": "PLS-00312"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE PROCEDURE p(a NUMBER) IS BEGIN NULL; END;\nBEGIN p; END;\n/",
+   "error": "PLS-00306"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION get_anual_pnu (p_sal NUMBER, p_com NUMBER)\n  RETURN NUMBER DETERMINISTIC IS\nBEGIN\n  RETURN NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0));   -- nu întoarce niciodată NULL\nEND get_anual_pnu;\n/\nSELECT employee_id, get_anual_pnu(salary, commission_pct) AS anual FROM emp_pnu WHERE employee_id IN (120, 145) ORDER BY 1;",
+   "expect": "120 96000 145 235200"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION get_anual_pnu (p_sal NUMBER, p_com NUMBER)\n  RETURN NUMBER DETERMINISTIC IS\nBEGIN\n  RETURN NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0));   -- nu întoarce niciodată NULL\nEND get_anual_pnu;\n/\nSELECT get_anual_pnu(p_com => 0.5, p_sal => 1000) FROM dual;",
+   "expect": "18000"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION fara_return RETURN NUMBER IS\nBEGIN\n  NULL;\nEND;\n/\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(fara_return);\nEXCEPTION\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE);\nEND;\n/",
+   "expect": "ORA-6503"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f IS BEGIN RETURN 1; END;\n/\nSHOW ERRORS",
+   "error": "PLS-00103"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f RETURN NUMBER IS BEGIN RETURN; END;\n/\nSHOW ERRORS",
+   "error": "PLS-00503"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n FUNCTION f(p_dep NUMBER) RETURN BOOLEAN IS v_nr NUMBER; BEGIN\nSELECT COUNT(*) INTO v_nr FROM dep_pnu WHERE department_id = p_dep;\nRETURN v_nr > 0;\nEND;\nBEGIN\n DBMS_OUTPUT.PUT_LINE(CASE WHEN f(80) THEN 'da' ELSE 'nu' END || CASE WHEN f(15) THEN 'da' ELSE 'nu' END);\nEND;\n/",
+   "expect": "danu"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f(a OUT NUMBER) RETURN NUMBER IS BEGIN a := 1; RETURN 1; END;\n/\nSELECT f(1) FROM dual;",
+   "error": "ORA-06572"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f RETURN NUMBER IS BEGIN DELETE FROM mesaje_pnu; RETURN 1; END;\n/\nSELECT f FROM dual;",
+   "error": "ORA-14551"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f RETURN NUMBER IS BEGIN COMMIT; RETURN 1; END;\n/\nSELECT f FROM dual;",
+   "error": "ORA-14552"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE t3 (a NUMBER DEFAULT f());",
+   "error": "ORA-04044"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f RETURN NUMBER IS x NUMBER; BEGIN SELECT AVG(salary) INTO x FROM emp_pnu; RETURN x; END;\n/\nUPDATE emp_pnu SET salary = f;",
+   "error": "ORA-04091"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE x NUMBER; FUNCTION f RETURN NUMBER IS BEGIN RETURN 1; END;\nBEGIN SELECT f INTO x FROM dual; END;\n/",
+   "error": "PLS-00231"
+  },
+  {
+   "decl": "",
+   "expr": "WITH\n  FUNCTION bonus (p_sal NUMBER) RETURN NUMBER IS\n  BEGIN RETURN CASE WHEN p_sal < 3000 THEN 0.20 WHEN p_sal < 7000 THEN 0.10 ELSE 0.05 END * p_sal; END;\nSELECT last_name, salary, bonus(salary) AS bonus FROM employees WHERE employee_id = 120\n/",
+   "expect": "Weiss 8000 400"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE p1(a NUMBER) IS BEGIN NULL; END;\n/\nCREATE PROCEDURE p1(a DATE) IS BEGIN NULL; END;\n/",
+   "error": "ORA-00955"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n x NUMBER;\n PROCEDURE p(a NUMBER) IS BEGIN NULL; END;\n PROCEDURE p(a INTEGER) IS BEGIN NULL; END;\nBEGIN\n p(1);\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n x NUMBER;\n PROCEDURE p(a IN NUMBER) IS BEGIN NULL; END;\n PROCEDURE p(a OUT NUMBER) IS BEGIN NULL; END;\nBEGIN\n p(x);\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n x NUMBER;\n FUNCTION p(a NUMBER) RETURN NUMBER IS BEGIN RETURN 1; END;\n FUNCTION p(a NUMBER) RETURN DATE IS BEGIN RETURN SYSDATE; END;\nBEGIN\n x := p(1);\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n x NUMBER;\n PROCEDURE p(p_a NUMBER) IS BEGIN NULL; END;\n PROCEDURE p(p_b NUMBER) IS BEGIN NULL; END;\nBEGIN\n p(1);\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n x NUMBER;\n PROCEDURE p(p_a NUMBER) IS BEGIN DBMS_OUTPUT.PUT_LINE('a'); END;\n PROCEDURE p(p_b NUMBER) IS BEGIN DBMS_OUTPUT.PUT_LINE('b'); END;\nBEGIN\n p(p_a => 1); p(p_b => 1);\nEND;\n/",
+   "expect": "a b"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  FUNCTION impar(p_n NUMBER) RETURN BOOLEAN;      -- forward\n  FUNCTION par(p_n NUMBER) RETURN BOOLEAN IS\n  BEGIN\n    IF p_n = 0 THEN RETURN TRUE; END IF;\n    RETURN impar(p_n - 1);\n  END;\n  FUNCTION impar(p_n NUMBER) RETURN BOOLEAN IS    -- corpul, cu același antet\n  BEGIN\n    IF p_n = 0 THEN RETURN FALSE; END IF;\n    RETURN par(p_n - 1);\n  END;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(CASE WHEN par(4) THEN 'par' ELSE 'impar' END);\nEND;\n/",
+   "expect": "par"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  FUNCTION par(p_n NUMBER) RETURN BOOLEAN IS\n  BEGIN\n    IF p_n = 0 THEN RETURN TRUE; END IF;\n    RETURN impar(p_n - 1);\n  END;\n  FUNCTION impar(p_n NUMBER) RETURN BOOLEAN IS    -- corpul, cu același antet\n  BEGIN\n    IF p_n = 0 THEN RETURN FALSE; END IF;\n    RETURN par(p_n - 1);\n  END;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(CASE WHEN par(4) THEN 'par' ELSE 'impar' END);\nEND;\n/",
+   "error": "PLS-00313"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE\n  FUNCTION fact (n PLS_INTEGER) RETURN NUMBER IS\n  BEGIN\n    IF n <= 1 THEN RETURN 1; ELSE RETURN n * fact(n - 1); END IF;\n  END;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('5! = ' || fact(5));   -- 120\nEND;\n/",
+   "expect": "5! = 120"
+  },
+  {
+   "decl": "",
+   "expr": "DECLARE FUNCTION f(a NUMBER) RETURN NUMBER IS BEGIN RETURN 1; END;\nBEGIN f(1); END;\n/",
+   "error": "PLS-00221"
+  },
+  {
+   "decl": "",
+   "expr": "SELECT NVL(TO_CHAR(AVG(salary)), 'NULL') FROM employees WHERE 1 = 0;",
+   "expect": "NULL"
+  }
+ ],
+ "ghid 12": [
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE mareste_sal_pnu (p_dep IN emp_pnu.department_id%TYPE,\n                                             p_pct IN NUMBER DEFAULT 10) IS\nBEGIN\n  UPDATE emp_pnu SET salary = salary * (1 + p_pct / 100) WHERE department_id = p_dep;\n  IF SQL%NOTFOUND THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Departament fara angajati: ' || p_dep);\n  END IF;\nEND mareste_sal_pnu;\n/\nCREATE OR REPLACE FUNCTION get_anual_pnu (p_sal NUMBER, p_com NUMBER)\n  RETURN NUMBER DETERMINISTIC IS\nBEGIN\n  RETURN NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0));   -- nu întoarce niciodată NULL\nEND get_anual_pnu;\n/\nSELECT object_name, object_type, status FROM user_objects WHERE object_type IN ('PROCEDURE','FUNCTION') AND object_name <> 'VERIFICA_PROGRAM_PNU' ORDER BY object_name;\nSELECT line, position, text FROM user_errors WHERE name = 'MARESTE_SAL_PNU' ORDER BY sequence;\nSELECT text FROM user_source WHERE name = 'GET_ANUAL_PNU' ORDER BY line;",
+   "expect": "GET_ANUAL_PNU FUNCTION VALID MARESTE_SAL_PNU PROCEDURE VALID FUNCTION get_anual_pnu (p_sal NUMBER, p_com NUMBER) RETURN NUMBER DETERMINISTIC IS BEGIN RETURN NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0)); -- nu întoarce niciodată NULL END get_anual_pnu;"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE gresit_pnu IS\n  v_x emp_pnu.salary%TYPE;\nBEGIN\n  SELECT salariu INTO v_x FROM emp_pnu WHERE employee_id = 100;\nEND;\n/\nSHOW ERRORS",
+   "error": "PL/SQL: ORA-00904: \"SALARIU\": invalid identifier"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE gresit_pnu IS\n  v_x emp_pnu.salary%TYPE;\nBEGIN\n  SELECT salariu INTO v_x FROM emp_pnu WHERE employee_id = 100;\nEND;\n/\nSHOW ERRORS\nBEGIN gresit_pnu; END;\n/",
+   "error": "PLS-00905"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE q1 IS x NUMBER; BEGIN SELECT MAX(salary) INTO x FROM emp_pnu; END;\n/\nCREATE OR REPLACE PROCEDURE q2 IS x emp_pnu%ROWTYPE; BEGIN NULL; END;\n/\nCREATE OR REPLACE PROCEDURE q3(p_cod NUMBER) IS x NUMBER; BEGIN SELECT salary INTO x FROM emp_pnu WHERE employee_id = p_cod; END;\n/\nCREATE OR REPLACE PROCEDURE q4 IS BEGIN INSERT INTO mesaje_pnu VALUES ('a'); END;\n/\nALTER TABLE emp_pnu ADD (test_col NUMBER);\nALTER TABLE mesaje_pnu ADD (test_col NUMBER);\nSELECT object_name, status FROM user_objects WHERE object_name IN ('Q1','Q2','Q3','Q4') ORDER BY 1;\nALTER PROCEDURE q4 COMPILE;\nSHOW ERRORS PROCEDURE q4\nEXECUTE DBMS_UTILITY.COMPILE_SCHEMA(USER, FALSE)\nSELECT object_name, status FROM user_objects WHERE object_name IN ('Q1','Q2','Q3','Q4') ORDER BY 1;",
+   "expect": "Q1 VALID Q2 INVALID Q3 INVALID Q4 INVALID Warning: Procedure altered with compilation errors. Errors for PROCEDURE Q4: 1/23 PL/SQL: SQL Statement ignored 1/35 PL/SQL: ORA-00947: not enough values Q1 VALID Q2 VALID Q3 VALID Q4 INVALID"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE q1 IS x emp_pnu.salary%TYPE; BEGIN SELECT MAX(salary) INTO x FROM emp_pnu; END;\n/\nALTER TABLE emp_pnu MODIFY (salary NUMBER(12,2));\nSELECT status FROM user_objects WHERE object_name = 'Q1';\nALTER PROCEDURE q1 COMPILE;\nSELECT status FROM user_objects WHERE object_name = 'Q1';",
+   "expect": "INVALID VALID"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION h(x NUMBER) RETURN NUMBER IS BEGIN RETURN x; END;\n/\nCREATE OR REPLACE FUNCTION d(x NUMBER) RETURN NUMBER IS BEGIN RETURN h(x); END;\n/\nCREATE OR REPLACE FUNCTION h(x NUMBER) RETURN NUMBER IS BEGIN RETURN x * 2; END;\n/\nSELECT status FROM user_objects WHERE object_name = 'D';\nCREATE OR REPLACE FUNCTION h(x NUMBER, y NUMBER DEFAULT 1) RETURN NUMBER IS BEGIN RETURN x * 2; END;\n/\nSELECT status FROM user_objects WHERE object_name = 'D';\nSELECT d(3) FROM dual;\nSELECT status FROM user_objects WHERE object_name = 'D';",
+   "expect": "VALID INVALID 6 VALID"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE mareste_sal_pnu (p_dep IN emp_pnu.department_id%TYPE,\n                                             p_pct IN NUMBER DEFAULT 10) IS\nBEGIN\n  UPDATE emp_pnu SET salary = salary * (1 + p_pct / 100) WHERE department_id = p_dep;\n  IF SQL%NOTFOUND THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Departament fara angajati: ' || p_dep);\n  END IF;\nEND mareste_sal_pnu;\n/\nSELECT name, type, referenced_name, referenced_type\nFROM   user_dependencies WHERE name = 'MARESTE_SAL_PNU' AND referenced_type = 'TABLE';\nALTER PROCEDURE mareste_sal_pnu COMPILE;",
+   "expect": "MARESTE_SAL_PNU PROCEDURE EMP_PNU TABLE"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION helper_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE OR REPLACE FUNCTION d1 RETURN NUMBER IS BEGIN RETURN helper_pnu; END;\n/\nCREATE OR REPLACE FUNCTION d2 RETURN NUMBER IS BEGIN RETURN d1; END;\n/\nSELECT LEVEL, name, type\nFROM   user_dependencies\nSTART  WITH referenced_name = 'HELPER_PNU'\nCONNECT BY referenced_name = PRIOR name;",
+   "expect": "1 D1 FUNCTION 2 D2 FUNCTION"
+  },
+  {
+   "decl": "",
+   "expr": "EXECUTE UTL_RECOMP.RECOMP_SERIAL(USER)",
+   "error": "PLS-00201"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION get_anual_pnu (p_sal NUMBER, p_com NUMBER)\n  RETURN NUMBER DETERMINISTIC IS\nBEGIN\n  RETURN NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0));   -- nu întoarce niciodată NULL\nEND get_anual_pnu;\n/\nCREATE INDEX idx_anual ON emp_pnu (get_anual_pnu(salary, commission_pct));\nSELECT index_type FROM user_indexes WHERE index_name = 'IDX_ANUAL';",
+   "expect": "FUNCTION-BASED NORMAL"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION get_anual_pnu (p_sal NUMBER, p_com NUMBER)\n  RETURN NUMBER IS\nBEGIN\n  RETURN NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0));   -- nu întoarce niciodată NULL\nEND get_anual_pnu;\n/\nCREATE INDEX idx_anual ON emp_pnu (get_anual_pnu(salary, commission_pct));",
+   "error": "ORA-30553"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION nume_job_pnu (p_id jobs_pnu.job_id%TYPE)\n  RETURN jobs_pnu.job_title%TYPE RESULT_CACHE IS\n  v_t jobs_pnu.job_title%TYPE;\nBEGIN\n  SELECT job_title INTO v_t FROM jobs_pnu WHERE job_id = p_id;\n  RETURN v_t;\nEXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL;\nEND;\n/\nSELECT nume_job_pnu('IT_PROG'), NVL(nume_job_pnu('X'), 'NULL') FROM dual;\nUPDATE jobs_pnu SET job_title = 'Nou' WHERE job_id = 'IT_PROG';\nCOMMIT;\nSELECT nume_job_pnu('IT_PROG') FROM dual;",
+   "expect": "Programmer NULL Nou"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION nume_job_pnu (p_id jobs_pnu.job_id%TYPE)\n  RETURN jobs_pnu.job_title%TYPE RESULT_CACHE IS\n  v_t jobs_pnu.job_title%TYPE;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('exec');\n  SELECT job_title INTO v_t FROM jobs_pnu WHERE job_id = p_id;\n  RETURN v_t;\nEXCEPTION WHEN NO_DATA_FOUND THEN RETURN NULL;\nEND;\n/\nDECLARE v VARCHAR2(50); BEGIN\n v := nume_job_pnu('IT_PROG'); v := nume_job_pnu('IT_PROG'); DBMS_OUTPUT.PUT_LINE('update');\n UPDATE jobs_pnu SET job_title = 'X' WHERE job_id = 'IT_PROG';\n v := nume_job_pnu('IT_PROG'); v := nume_job_pnu('IT_PROG'); COMMIT; DBMS_OUTPUT.PUT_LINE('commit');\n v := nume_job_pnu('IT_PROG'); v := nume_job_pnu('IT_PROG');\nEND;\n/",
+   "expect": "exec update exec exec commit exec"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE FUNCTION f_udf_pnu (p_x NUMBER) RETURN NUMBER IS\n  PRAGMA UDF;\nBEGIN\n  RETURN p_x * 2;\nEND;\n/\nSELECT f_udf_pnu(21) FROM dual;",
+   "expect": "42"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE sterge_tabel_pnu (p_nume VARCHAR2)\n  AUTHID CURRENT_USER IS\nBEGIN\n  EXECUTE IMMEDIATE 'DROP TABLE ' || DBMS_ASSERT.SIMPLE_SQL_NAME(p_nume) || ' PURGE';\nEND;\n/\nCREATE TABLE t9 (a NUMBER);\nEXECUTE sterge_tabel_pnu('t9')\nSELECT COUNT(*) FROM user_tables WHERE table_name = 'T9';\nSELECT authid FROM user_procedures WHERE object_name = 'STERGE_TABEL_PNU';\nBEGIN sterge_tabel_pnu('emp_pnu CASCADE CONSTRAINTS'); EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE); END;\n/",
+   "expect": "0 CURRENT_USER ORA-44003"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE a1 IS n NUMBER; BEGIN EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM v$session WHERE ROWNUM = 1' INTO n; DBMS_OUTPUT.PUT_LINE(n); EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('ORA' || SQLCODE); END;\n/\nCREATE OR REPLACE PROCEDURE a2 AUTHID CURRENT_USER IS n NUMBER; BEGIN EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM v$session WHERE ROWNUM = 1' INTO n; DBMS_OUTPUT.PUT_LINE(n); END;\n/\nEXECUTE a1\nEXECUTE a2",
+   "expect": "ORA-942 1"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE intern_pnu ACCESSIBLE BY (PROCEDURE public_pnu) IS BEGIN NULL; END;\n/\nCREATE OR REPLACE PROCEDURE public_pnu IS BEGIN intern_pnu; END;\n/\nEXECUTE public_pnu\nEXECUTE intern_pnu",
+   "error": "PLS-00904"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE TYPE ang_row_pnu AS OBJECT (cod NUMBER(6), nume VARCHAR2(25));\n/\nCREATE OR REPLACE TYPE ang_tab_pnu AS TABLE OF ang_row_pnu;\n/\nCREATE OR REPLACE FUNCTION angajati_dep_pnu (p_dep NUMBER) RETURN ang_tab_pnu PIPELINED IS\nBEGIN\n   FOR r IN (SELECT employee_id, last_name FROM emp_pnu WHERE department_id = p_dep) LOOP\n      PIPE ROW (ang_row_pnu(r.employee_id, r.last_name));\n   END LOOP;\n   RETURN;\nEND;\n/\nSELECT * FROM TABLE(angajati_dep_pnu(90));",
+   "expect": "100 King 101 Kochhar 102 De Haan"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE TYPE ang_row_pnu AS OBJECT (cod NUMBER(6), nume VARCHAR2(25), salariu NUMBER);\n/\nCREATE OR REPLACE TYPE ang_tab_pnu AS TABLE OF ang_row_pnu;\n/\nCREATE OR REPLACE FUNCTION angajati_dep_pnu (p_dep NUMBER) RETURN ang_tab_pnu PIPELINED IS\nBEGIN\n   FOR r IN (SELECT employee_id, last_name FROM emp_pnu WHERE department_id = p_dep) LOOP\n      PIPE ROW (ang_row_pnu(r.employee_id, r.last_name));\n   END LOOP;\n   RETURN;\nEND;\n/\nSELECT * FROM TABLE(angajati_dep_pnu(90));\nSHOW ERRORS FUNCTION angajati_dep_pnu",
+   "error": "PLS-00306"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE TYPE ang_row_pnu AS OBJECT (cod NUMBER(6), nume VARCHAR2(25));\n/\nCREATE OR REPLACE TYPE ang_tab_pnu AS TABLE OF ang_row_pnu;\n/\nCREATE OR REPLACE FUNCTION angajati_dep_pnu (p_dep NUMBER) RETURN ang_tab_pnu PIPELINED IS\nBEGIN\n   FOR r IN (SELECT employee_id, last_name FROM emp_pnu WHERE department_id = p_dep) LOOP\n      PIPE ROW (ang_row_pnu(r.employee_id, r.last_name));\n   END LOOP;\n   RETURN;\nEND;\n/\nSELECT * FROM TABLE(angajati_dep_pnu(90));\nDECLARE v ang_tab_pnu; BEGIN v := angajati_dep_pnu(90); END;\n/",
+   "error": "PLS-00653"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE TYPE linie AS OBJECT (nume VARCHAR2(25), anual NUMBER);\n/\nCREATE OR REPLACE TYPE linii AS TABLE OF linie;\n/\nCREATE OR REPLACE FUNCTION anual_pnu (p_c SYS_REFCURSOR) RETURN linii PIPELINED IS n VARCHAR2(25); s NUMBER;\nBEGIN LOOP FETCH p_c INTO n, s; EXIT WHEN p_c%NOTFOUND; PIPE ROW (linie(n, s * 12)); END LOOP; CLOSE p_c; RETURN; END;\n/\nSELECT COUNT(*), MAX(anual) FROM TABLE(anual_pnu(CURSOR(SELECT last_name, salary FROM employees)));\nCREATE TABLE t8 (n VARCHAR2(25), a NUMBER);\nINSERT INTO t8 SELECT * FROM TABLE(anual_pnu(CURSOR(SELECT last_name, salary FROM employees)));\nSELECT COUNT(*) FROM t8;",
+   "expect": "107 288000 107"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE TABLE log_tab_pnu (data_ora TIMESTAMP, mesaj VARCHAR2(200));\nCREATE OR REPLACE PROCEDURE scrie_log_pnu (p_mesaj VARCHAR2) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO log_tab_pnu (data_ora, mesaj) VALUES (SYSTIMESTAMP, p_mesaj);\n  COMMIT;\nEND;\n/\nBEGIN INSERT INTO dep_pnu (department_id, department_name) VALUES (301, 'T'); scrie_log_pnu('m'); ROLLBACK; END;\n/\nSELECT COUNT(*) FROM dep_pnu WHERE department_id = 301;\nSELECT COUNT(*) FROM log_tab_pnu;",
+   "expect": "0 1"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE TABLE log_tab_pnu (data_ora TIMESTAMP, mesaj VARCHAR2(200));\nCREATE OR REPLACE PROCEDURE scrie_log_pnu (p_mesaj VARCHAR2) IS\nBEGIN\n  INSERT INTO log_tab_pnu (data_ora, mesaj) VALUES (SYSTIMESTAMP, p_mesaj);\n  COMMIT;\nEND;\n/\nBEGIN INSERT INTO dep_pnu (department_id, department_name) VALUES (301, 'T'); scrie_log_pnu('m'); ROLLBACK; END;\n/\nSELECT COUNT(*) FROM dep_pnu WHERE department_id = 301;\nSELECT COUNT(*) FROM log_tab_pnu;",
+   "expect": "1 1"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE TABLE log_tab_pnu (data_ora TIMESTAMP, mesaj VARCHAR2(200));\nCREATE OR REPLACE PROCEDURE scrie_log_pnu (p_mesaj VARCHAR2) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO log_tab_pnu (data_ora, mesaj) VALUES (SYSTIMESTAMP, p_mesaj);\nEND;\n/\nEXECUTE scrie_log_pnu('m')",
+   "error": "ORA-06519"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE a1 IS PRAGMA AUTONOMOUS_TRANSACTION; BEGIN UPDATE emp_pnu SET salary = 1 WHERE employee_id = 100; COMMIT; END;\n/\nBEGIN UPDATE emp_pnu SET salary = 2 WHERE employee_id = 100; a1; END;\n/",
+   "error": "ORA-00060"
+  },
+  {
+   "decl": "",
+   "expr": "CREATE OR REPLACE PROCEDURE mareste_sal_pnu (p_dep IN emp_pnu.department_id%TYPE,\n                                             p_pct IN NUMBER DEFAULT 10) IS\nBEGIN\n  UPDATE emp_pnu SET salary = salary * (1 + p_pct / 100) WHERE department_id = p_dep;\n  IF SQL%NOTFOUND THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Departament fara angajati: ' || p_dep);\n  END IF;\nEND mareste_sal_pnu;\n/\nDESCRIBE mareste_sal_pnu",
+   "expect": "PROCEDURE mareste_sal_pnu Argument Name Type In/Out Default? ------------------------------ ----------------------- ------ -------- P_DEP NUMBER(4) IN P_PCT NUMBER IN DEFAULT"
+  }
+ ],
+ "ghid 13": [
+  {
+   "expr": "BEGIN\n  UPDATE emp_pnu\n  SET    salary = salary / (SELECT COUNT(*) FROM emp_pnu WHERE department_id = 999);\nEXCEPTION\n  WHEN ZERO_DIVIDE OR NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('cazuri previzibile: ' || SQLERRM);\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('neasteptat: ' || SQLCODE || ' ' || SQLERRM);\n    RAISE;\nEND;\n/",
+   "expect": "cazuri previzibile: ORA-01476: divisor is equal to zero"
+  },
+  {
+   "expr": "DECLARE\n  copii_exista EXCEPTION;\n  PRAGMA EXCEPTION_INIT(copii_exista, -2292);\nBEGIN\n  DELETE FROM dep_pnu WHERE department_name = 'Sales';\n  COMMIT;\nEXCEPTION\n  WHEN copii_exista THEN\n    DBMS_OUTPUT.PUT_LINE('Departamentul are angajati: nu poate fi sters');\nEND;\n/",
+   "expect": "Departamentul are angajati: nu poate fi sters"
+  },
+  {
+   "expr": "DECLARE\n  e_prea_mici EXCEPTION;\n  v_nr NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v_nr FROM emp_pnu WHERE salary < 3000;\n  IF v_nr > 20 THEN\n    RAISE e_prea_mici;\n  END IF;\nEXCEPTION\n  WHEN e_prea_mici THEN\n    DBMS_OUTPUT.PUT_LINE('Prea multe salarii mici: ' || v_nr);\nEND;\n/",
+   "expect": "Prea multe salarii mici: 24"
+  },
+  {
+   "expr": "BEGIN\nNULL;\nEXCEPTION WHEN OTHERS THEN NULL; WHEN ZERO_DIVIDE THEN NULL;\nEND;\n/",
+   "error": "PLS-00370"
+  },
+  {
+   "expr": "DECLARE a EXCEPTION; b EXCEPTION; PRAGMA EXCEPTION_INIT(a,-2292); PRAGMA EXCEPTION_INIT(b,-2292);\nBEGIN\nNULL;\nEXCEPTION WHEN a THEN NULL; WHEN b THEN NULL;\nEND;\n/",
+   "error": "PLS-00484"
+  },
+  {
+   "expr": "DECLARE a EXCEPTION; PRAGMA EXCEPTION_INIT(a,-1403);\nBEGIN\nNULL;\nEND;\n/",
+   "error": "PLS-00701"
+  },
+  {
+   "expr": "DECLARE a EXCEPTION; PRAGMA EXCEPTION_INIT(a,100);\nBEGIN\nRAISE NO_DATA_FOUND;\nEXCEPTION WHEN a THEN DBMS_OUTPUT.PUT_LINE('a '||SQLCODE);\nEND;\n/",
+   "expect": "a 100"
+  },
+  {
+   "expr": "DECLARE e EXCEPTION;\nBEGIN\nRAISE e;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE||' '||SQLERRM);\nEND;\n/",
+   "expect": "1 User-Defined Exception"
+  },
+  {
+   "expr": "DECLARE e EXCEPTION;\nBEGIN\nRAISE e;\nEND;\n/",
+   "error": "ORA-06510"
+  },
+  {
+   "expr": "BEGIN\nDBMS_OUTPUT.PUT_LINE(SQLCODE||' '||SQLERRM);\nEND;\n/",
+   "expect": "0 ORA-0000: normal, successful completion"
+  },
+  {
+   "expr": "DECLARE e EXCEPTION;\nBEGIN\n  DECLARE e EXCEPTION; BEGIN RAISE e; END;\nEXCEPTION WHEN e THEN DBMS_OUTPUT.PUT_LINE('e'); WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('OTHERS');\nEND;\n/",
+   "expect": "OTHERS"
+  },
+  {
+   "decl": "CREATE OR REPLACE TRIGGER sal_mini_pnu BEFORE INSERT ON emp_pnu FOR EACH ROW WHEN (NEW.salary < 1000)\nBEGIN RAISE_APPLICATION_ERROR(-20005, 'salariu prea mic'); END;\n/",
+   "expr": "DECLARE\n  nu_accepta EXCEPTION;\n  PRAGMA EXCEPTION_INIT(nu_accepta, -20005);\nBEGIN\n  INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, salary)\n  VALUES (emp_seq_pnu.NEXTVAL, 'x', 'X@X', SYSDATE, 'IT_PROG', 900);\nEXCEPTION\n  WHEN nu_accepta THEN DBMS_OUTPUT.PUT_LINE(SQLERRM);\nEND;\n/",
+   "error": "ORA-20005: salariu prea mic"
+  },
+  {
+   "decl": "CREATE OR REPLACE TRIGGER sal_mini_pnu BEFORE INSERT ON emp_pnu FOR EACH ROW WHEN (NEW.salary < 1000)\nBEGIN RAISE_APPLICATION_ERROR(-20005, 'salariu prea mic'); END;\n/",
+   "expr": "DECLARE\n  nu_accepta EXCEPTION;\n  PRAGMA EXCEPTION_INIT(nu_accepta, -20005);\nBEGIN\n  INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, salary)\n  VALUES (emp_seq_pnu.NEXTVAL, 'x', 'X@X', SYSDATE, 'IT_PROG', 900);\nEXCEPTION\n  WHEN nu_accepta THEN DBMS_OUTPUT.PUT_LINE(SQLERRM);\nEND;\n/",
+   "error": "ORA-04088"
+  },
+  {
+   "decl": "CREATE OR REPLACE TRIGGER sal_mini_pnu BEFORE INSERT ON emp_pnu FOR EACH ROW WHEN (NEW.salary < 1000)\nBEGIN RAISE_APPLICATION_ERROR(-20005, 'salariu prea mic'); END;\n/",
+   "expr": "DECLARE\n  nu_accepta EXCEPTION;\n  PRAGMA EXCEPTION_INIT(nu_accepta, -20005);\nBEGIN\n  INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, salary)\n  VALUES (emp_seq_pnu.NEXTVAL, 'x', 'X@X', SYSDATE, 'IT_PROG', 900);\nEXCEPTION\n  WHEN nu_accepta THEN DBMS_OUTPUT.PUT_LINE(SQLERRM);\nEND;\n/",
+   "error": "ORA-06512"
+  },
+  {
+   "expr": "BEGIN\nRAISE_APPLICATION_ERROR(-21000,'x');\nEND;\n/",
+   "error": "ORA-21000"
+  },
+  {
+   "expr": "BEGIN\nRAISE_APPLICATION_ERROR(-20001,RPAD('x',3000,'x'));\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(LENGTH(SQLERRM));\nEND;\n/",
+   "expect": "512"
+  },
+  {
+   "expr": "DECLARE\n  v_cod NUMBER; v_msg VARCHAR2(200); v NUMBER;\nBEGIN\n  SELECT salary INTO v FROM emp_pnu WHERE department_id = 999;\nEXCEPTION\n  WHEN OTHERS THEN\n    v_cod := SQLCODE;\n    v_msg := SUBSTR(SQLERRM, 1, 200);\n    INSERT INTO erori_pnu VALUES (v_cod, v_msg);\n    DBMS_OUTPUT.PUT_LINE(DBMS_UTILITY.FORMAT_ERROR_STACK);\n    DBMS_OUTPUT.PUT_LINE(DBMS_UTILITY.FORMAT_ERROR_BACKTRACE);\nEND;\n/\nSELECT cod || ' ' || mesaj FROM erori_pnu;",
+   "expect": "ORA-01403: no data found ORA-06512: at line 4 100 ORA-01403: no data found"
+  },
+  {
+   "expr": "BEGIN\nNULL;\nEXCEPTION WHEN OTHERS THEN INSERT INTO erori_pnu VALUES (SQLCODE, 'x');\nEND;\n/",
+   "error": "ORA-00984"
+  },
+  {
+   "expr": "DECLARE v NUMBER;\nBEGIN\nv := TO_NUMBER('abc');\nEXCEPTION WHEN VALUE_ERROR THEN DBMS_OUTPUT.PUT_LINE('VALUE_ERROR');\nEND;\n/",
+   "expect": "VALUE_ERROR"
+  },
+  {
+   "expr": "DECLARE v NUMBER;\nBEGIN\nSELECT TO_NUMBER('abc') INTO v FROM dual;\nEXCEPTION WHEN INVALID_NUMBER THEN DBMS_OUTPUT.PUT_LINE('INVALID_NUMBER');\nEND;\n/",
+   "expect": "INVALID_NUMBER"
+  },
+  {
+   "expr": "BEGIN\n  BEGIN RAISE NO_DATA_FOUND; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE TOO_MANY_ROWS; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE DUP_VAL_ON_INDEX; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE ZERO_DIVIDE; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE VALUE_ERROR; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE INVALID_NUMBER; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE CURSOR_ALREADY_OPEN; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE INVALID_CURSOR; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE COLLECTION_IS_NULL; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE SUBSCRIPT_BEYOND_COUNT; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE CASE_NOT_FOUND; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE ACCESS_INTO_NULL; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\n  BEGIN RAISE LOGIN_DENIED; EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE); END;\nEND;\n/",
+   "expect": "100 -1422 -1 -1476 -6502 -1722 -6511 -1001 -6531 -6533 -6592 -6530 -1017"
+  },
+  {
+   "expr": "BEGIN\n  DELETE FROM dep_pnu WHERE department_id = 50;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET department_id = 999 WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET last_name = NULL WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET salary = -1 WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/",
+   "expect": "-2292 -2291 -1407 -2290"
+  },
+  {
+   "expr": "BEGIN\n  INSERT INTO emp_pnu (employee_id, email, hire_date, job_id) VALUES (5000, 'E', SYSDATE, 'IT_PROG');\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/",
+   "expect": "-1400"
+  },
+  {
+   "expr": "BEGIN\n  DECLARE\n    nr NUMBER(3) := 'XYZ';             -- eroare în DECLARE\n  BEGIN\n    NULL;\n  EXCEPTION\n    WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('subbloc');\n  END;\nEXCEPTION\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('exterior');\nEND;\n/",
+   "expect": "exterior"
+  },
+  {
+   "expr": "BEGIN\n  DECLARE e1 EXCEPTION; e2 EXCEPTION;\n  BEGIN RAISE e1;\n  EXCEPTION WHEN e1 THEN RAISE e2; WHEN e2 THEN DBMS_OUTPUT.PUT_LINE('vecin');\n  END;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('exterior');\nEND;\n/",
+   "expect": "exterior"
+  },
+  {
+   "decl": "CREATE OR REPLACE PROCEDURE actualizeaza(p NUMBER) AUTHID DEFINER IS\nBEGIN\n  IF p = 120 THEN RAISE ZERO_DIVIDE; END IF;\n  UPDATE emp_pnu SET salary = 9000 WHERE employee_id = p;\nEND;\n/",
+   "expr": "BEGIN\nFOR r IN (SELECT employee_id FROM emp_pnu WHERE department_id = 50) LOOP\n  BEGIN\n    actualizeaza(r.employee_id);                              -- poate eșua pentru o linie\n  EXCEPTION\n    WHEN OTHERS THEN\n      DBMS_OUTPUT.PUT_LINE(r.employee_id || ': ' || SQLERRM); -- se continuă cu următoarea\n  END;\nEND LOOP;\nEND;\n/\nSELECT COUNT(*) FROM emp_pnu WHERE salary = 9000 AND department_id = 50;",
+   "expect": "120: ORA-01476: divisor is equal to zero 44"
+  },
+  {
+   "expr": "BEGIN\n  RAISE ZERO_DIVIDE;\n  <<reia>> NULL;\nEXCEPTION WHEN ZERO_DIVIDE THEN GOTO reia;\nEND;\n/",
+   "error": "PLS-00375"
+  },
+  {
+   "expr": "DECLARE n PLS_INTEGER := 0;\nBEGIN\n  <<reia>>\n  BEGIN\n    n := n + 1;\n    IF n < 3 THEN RAISE ZERO_DIVIDE; END IF;\n  EXCEPTION WHEN ZERO_DIVIDE THEN GOTO reia;\n  END;\n  DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/",
+   "expect": "3"
+  },
+  {
+   "expr": "BEGIN\n  INSERT INTO dep_pnu (department_id, department_name) VALUES (305, 'Test');\n  SAVEPOINT dupa_insert;\n  UPDATE emp_pnu SET salary = salary / 0 WHERE employee_id = 100;   -- ZERO_DIVIDE\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN ROLLBACK TO dupa_insert;     -- inserarea rămâne în tranzacție\nEND;\n/\nSELECT COUNT(*) FROM dep_pnu WHERE department_id = 305;\nROLLBACK;\nSELECT COUNT(*) FROM dep_pnu WHERE department_id = 305;",
+   "expect": "1 0"
+  },
+  {
+   "expr": "UPDATE emp_pnu SET salary = salary + 1 WHERE employee_id = 100;\nBEGIN\n  UPDATE emp_pnu SET salary = 1 WHERE employee_id = 101;\n  UPDATE emp_pnu SET salary = -1 WHERE employee_id = 102;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('tratat');\nEND;\n/\nSELECT salary FROM emp_pnu WHERE employee_id IN (100, 101) ORDER BY employee_id;",
+   "expect": "tratat 24001 1"
+  },
+  {
+   "expr": "UPDATE emp_pnu SET salary = 24001 WHERE employee_id = 100;\nBEGIN\n  UPDATE emp_pnu SET salary = 1 WHERE employee_id = 101;\n  RAISE ZERO_DIVIDE;\nEND;\n/\nSELECT 'ramas ' || LISTAGG(salary, ' ') WITHIN GROUP (ORDER BY employee_id) FROM emp_pnu WHERE employee_id IN (100, 101);",
+   "error": "ramas 24001 17000"
+  },
+  {
+   "expr": "EXEC DBMS_ERRLOG.CREATE_ERROR_LOG('EMP_PNU')\n\nINSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id)\nSELECT employee_id, last_name, email, hire_date, job_id\nFROM   employees\nWHERE  department_id = 90\nLOG ERRORS INTO err$_emp_pnu ('lot1') REJECT LIMIT UNLIMITED;\n\nSELECT ora_err_number$, ora_err_mesg$ FROM err$_emp_pnu;",
+   "error": "ORA-00001: unique constraint"
+  },
+  {
+   "expr": "EXEC DBMS_ERRLOG.CREATE_ERROR_LOG('EMP_PNU')\n\nINSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id)\nSELECT employee_id, last_name, email, hire_date, job_id\nFROM   employees\nWHERE  department_id = 90\nLOG ERRORS INTO err$_emp_pnu ('lot1') REJECT LIMIT UNLIMITED;\n\nSELECT ora_err_number$, ora_err_mesg$ FROM err$_emp_pnu;\nROLLBACK;\nSELECT 'linii ' || COUNT(*) || ' numar ' || MAX(ora_err_number$) || ' ' || MAX(ora_err_tag$) FROM err$_emp_pnu;",
+   "error": "linii 3 numar 1 lot1"
+  },
+  {
+   "expr": "DECLARE v NUMBER;\nBEGIN\nUPDATE emp_pnu SET salary = 1 WHERE employee_id = -1;\nDBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nSELECT COUNT(*) INTO v FROM emp_pnu WHERE department_id = 999;\nDBMS_OUTPUT.PUT_LINE(v);\nSELECT MAX(salary) INTO v FROM emp_pnu WHERE department_id = 999;\nDBMS_OUTPUT.PUT_LINE(NVL(TO_CHAR(v), 'NULL'));\nEND;\n/",
+   "expect": "0 0 NULL"
+  },
+  {
+   "decl": "CREATE OR REPLACE PROCEDURE err_p3_pnu IS\n  v NUMBER;\nBEGIN\n  v := 1 / 0;\nEND;\n/\nCREATE OR REPLACE PROCEDURE err_p2_pnu IS\nBEGIN\n  err_p3_pnu;\nEND;\n/\nCREATE OR REPLACE PROCEDURE err_p1_pnu IS\nBEGIN\n  err_p2_pnu;\nEND;\n/",
+   "expr": "BEGIN\n  err_p1_pnu;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(REPLACE(REPLACE(DBMS_UTILITY.FORMAT_ERROR_BACKTRACE, CHR(10), '|'), USER, 'STUDENT'));\nEND;\n/",
+   "error": "STUDENT.ERR_P3_PNU\", line 4|ORA-06512: at \"STUDENT.ERR_P2_PNU\", line 3|ORA-06512: at \"STUDENT.ERR_P1_PNU\", line 3|ORA-06512: at line 2"
+  },
+  {
+   "expr": "BEGIN\n  BEGIN RAISE ZERO_DIVIDE; EXCEPTION WHEN OTHERS THEN RAISE_APPLICATION_ERROR(-20999,'x',TRUE); END;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(CASE WHEN INSTR(DBMS_UTILITY.FORMAT_ERROR_STACK,'ORA-01476')>0 THEN 'pastrata' ELSE 'pierduta' END);\nEND;\n/\nBEGIN\n  BEGIN RAISE ZERO_DIVIDE; EXCEPTION WHEN OTHERS THEN RAISE_APPLICATION_ERROR(-20999,'x'); END;\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(CASE WHEN INSTR(DBMS_UTILITY.FORMAT_ERROR_STACK,'ORA-01476')>0 THEN 'pastrata' ELSE 'pierduta' END);\nEND;\n/",
+   "expect": "pastrata pierduta"
+  }
+ ],
+ "ghid 14": [
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_exemplu_pnu\n  BEFORE INSERT OR UPDATE OF salary ON emp_pnu\n  REFERENCING OLD AS vechi NEW AS nou\n  FOR EACH ROW\n  WHEN (nou.job_id <> 'AD_PRES')\nBEGIN\n  NULL;\nEND;\n/\nSELECT trigger_type || ' | ' || triggering_event || ' | ' || when_clause FROM user_triggers WHERE trigger_name = 'TR_EXEMPLU_PNU';\nUPDATE emp_pnu SET salary = salary WHERE department_id = 90;",
+   "expect": "BEFORE EACH ROW | INSERT OR UPDATE | nou.job_id <> 'AD_PRES'"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_program_pnu\n  BEFORE INSERT OR UPDATE OR DELETE ON emp_pnu\nBEGIN\n  verifica_program_pnu;            -- ridică -20810 în afara programului\n  IF UPDATING('salary') THEN\n    DBMS_OUTPUT.PUT_LINE('se modifica salariile');\n  END IF;\nEND;\n/\nUPDATE program_pnu SET zile_permise = 'MON,TUE,WED,THU,FRI,SAT,SUN', ora_start = 0, ora_stop = 24;\nUPDATE emp_pnu SET salary = salary WHERE department_id = 10;\nUPDATE emp_pnu SET last_name = last_name WHERE employee_id = -1;",
+   "expect": "se modifica salariile"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_program_pnu\n  BEFORE INSERT OR UPDATE OR DELETE ON emp_pnu\nBEGIN\n  verifica_program_pnu;            -- ridică -20810 în afara programului\n  IF UPDATING('salary') THEN\n    DBMS_OUTPUT.PUT_LINE('se modifica salariile');\n  END IF;\nEND;\n/\nUPDATE program_pnu SET zile_permise = 'NONE';\nDELETE FROM emp_pnu WHERE employee_id = -1;",
+   "error": "ORA-20810"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_sal_nescazut_pnu\n  BEFORE UPDATE OF salary ON emp_pnu FOR EACH ROW\n  WHEN (NEW.salary < OLD.salary)\nBEGIN\n  RAISE_APPLICATION_ERROR(-20222, 'salariul nu poate fi micsorat');\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET salary = 23000 WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET salary = 25000 WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/",
+   "expect": "-20222 merge"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_sal_nescazut_pnu\n  BEFORE UPDATE OF salary ON emp_pnu FOR EACH ROW\n  WHEN (NEW.salary < OLD.salary)\nBEGIN\n  RAISE_APPLICATION_ERROR(-20222, 'salariul nu poate fi micsorat');\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET salary = CASE employee_id WHEN 100 THEN 1 ELSE 20000 END WHERE department_id = 90;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nSELECT salary FROM emp_pnu WHERE department_id = 90 ORDER BY employee_id;",
+   "expect": "-20222 24000 17000 17000"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_audit_sal_pnu\n  AFTER UPDATE OF salary ON emp_pnu FOR EACH ROW\nBEGIN\n  INSERT INTO audit_sal_pnu VALUES (USER, SYSDATE, :OLD.employee_id, :OLD.salary, :NEW.salary);\nEND;\n/\nUPDATE emp_pnu SET salary = salary + 100 WHERE department_id = 90;\nSELECT cod_ang, sal_vechi, sal_nou FROM audit_sal_pnu ORDER BY cod_ang;\nROLLBACK;\nSELECT COUNT(*) FROM audit_sal_pnu;",
+   "expect": "100 24000 24100 101 17000 17100 102 17000 17100 0"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_comision_pnu\n  BEFORE INSERT OR UPDATE OF salary ON emp_pnu FOR EACH ROW\n  WHEN (NEW.job_id = 'SA_REP')\nBEGIN\n  :NEW.commission_pct := CASE WHEN :NEW.salary < 7000 THEN 0.10\n                              WHEN :NEW.salary <= 10000 THEN 0.15 ELSE 0.20 END;\nEND;\n/\nUPDATE emp_pnu SET salary = 6100 WHERE employee_id = 173;\nSELECT TO_CHAR(commission_pct, '0.00') FROM emp_pnu WHERE employee_id = 173;\nUPDATE emp_pnu SET salary = 7000 WHERE employee_id = 173;\nSELECT TO_CHAR(commission_pct, '0.00') FROM emp_pnu WHERE employee_id = 173;\nUPDATE emp_pnu SET salary = 10001 WHERE employee_id = 173;\nSELECT TO_CHAR(commission_pct, '0.00') FROM emp_pnu WHERE employee_id = 173;",
+   "expect": "0.10 0.15 0.20"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_comision_pnu\n  AFTER INSERT OR UPDATE OF salary ON emp_pnu FOR EACH ROW\n  WHEN (NEW.job_id = 'SA_REP')\nBEGIN\n  :NEW.commission_pct := CASE WHEN :NEW.salary < 7000 THEN 0.10\n                              WHEN :NEW.salary <= 10000 THEN 0.15 ELSE 0.20 END;\nEND;\n/",
+   "error": "ORA-04084"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_x_pnu BEFORE UPDATE ON emp_pnu FOR EACH ROW WHEN (NEW.salary <> OLD.salary)\nBEGIN DBMS_OUTPUT.PUT_LINE('pornit'); END;\n/\nUPDATE emp_pnu SET salary = NULL WHERE employee_id = 100;\nUPDATE emp_pnu SET salary = 5 WHERE employee_id = 101;",
+   "expect": "pornit"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_x_pnu BEFORE UPDATE ON emp_pnu WHEN (1 = 1)\nBEGIN NULL; END;\n/\n",
+   "error": "ORA-04077"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_x_pnu BEFORE UPDATE ON emp_pnu FOR EACH ROW WHEN (NEW.salary > (SELECT 1 FROM dual))\nBEGIN NULL; END;\n/\n",
+   "error": "ORA-02251"
+  },
+  {
+   "expr": "CREATE OR REPLACE FUNCTION f_x_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE OR REPLACE TRIGGER tr_x_pnu BEFORE UPDATE ON emp_pnu FOR EACH ROW WHEN (NEW.salary > f_x_pnu)\nBEGIN NULL; END;\n/\n",
+   "error": "ORA-04076"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_x_pnu AFTER UPDATE ON emp_pnu\nBEGIN COMMIT; END;\n/\nBEGIN\n  UPDATE emp_pnu SET salary = 1 WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nSELECT status FROM user_objects WHERE object_name = 'TR_X_PNU';",
+   "expect": "-4092 VALID"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_x_pnu AFTER UPDATE ON emp_pnu\nDECLARE PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('ramas'); COMMIT; END;\n/\nUPDATE emp_pnu SET salary = 1 WHERE employee_id = 100;\nROLLBACK;\nSELECT mesaj FROM ordine_pnu;",
+   "expect": "ramas"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_bs_pnu BEFORE UPDATE ON dep_pnu \nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('BEFORE STATEMENT'); END;\n/\nCREATE OR REPLACE TRIGGER tr_br_pnu BEFORE UPDATE ON dep_pnu FOR EACH ROW\nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('BEFORE ROW ' || :OLD.department_id); END;\n/\nCREATE OR REPLACE TRIGGER tr_ar_pnu AFTER UPDATE ON dep_pnu FOR EACH ROW\nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('AFTER ROW ' || :OLD.department_id); END;\n/\nCREATE OR REPLACE TRIGGER tr_as_pnu AFTER UPDATE ON dep_pnu \nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('AFTER STATEMENT'); END;\n/\nUPDATE dep_pnu SET department_name = department_name WHERE department_id IN (10, 20);\nSELECT mesaj FROM ordine_pnu ORDER BY nr;",
+   "expect": "BEFORE STATEMENT BEFORE ROW 10 AFTER ROW 10 BEFORE ROW 20 AFTER ROW 20 AFTER STATEMENT"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_bs_pnu BEFORE UPDATE ON dep_pnu \nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('BEFORE STATEMENT'); END;\n/\nCREATE OR REPLACE TRIGGER tr_br_pnu BEFORE UPDATE ON dep_pnu FOR EACH ROW\nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('BEFORE ROW ' || :OLD.department_id); END;\n/\nCREATE OR REPLACE TRIGGER tr_ar_pnu AFTER UPDATE ON dep_pnu FOR EACH ROW\nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('AFTER ROW ' || :OLD.department_id); END;\n/\nCREATE OR REPLACE TRIGGER tr_as_pnu AFTER UPDATE ON dep_pnu \nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('AFTER STATEMENT'); END;\n/\nUPDATE dep_pnu SET department_name = department_name WHERE department_id IN (999);\nSELECT mesaj FROM ordine_pnu ORDER BY nr;",
+   "expect": "BEFORE STATEMENT AFTER STATEMENT"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_bs_pnu BEFORE UPDATE ON dep_pnu \nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('BEFORE STATEMENT'); END;\n/\nCREATE OR REPLACE TRIGGER tr_br_pnu BEFORE UPDATE ON dep_pnu FOR EACH ROW\nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('BEFORE ROW ' || :OLD.department_id); END;\n/\nCREATE OR REPLACE TRIGGER tr_ar_pnu AFTER UPDATE ON dep_pnu FOR EACH ROW\nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('AFTER ROW ' || :OLD.department_id); END;\n/\nCREATE OR REPLACE TRIGGER tr_as_pnu AFTER UPDATE ON dep_pnu \nBEGIN INSERT INTO ordine_pnu (mesaj) VALUES ('AFTER STATEMENT'); END;\n/\nUPDATE dep_pnu SET department_name = department_name WHERE department_id IN (10);\nSELECT mesaj FROM ordine_pnu ORDER BY nr;\nDROP TRIGGER tr_bs_pnu;\nROLLBACK;\nSELECT COUNT(*) FROM ordine_pnu;",
+   "expect": "BEFORE STATEMENT BEFORE ROW 10 AFTER ROW 10 AFTER STATEMENT 4"
+  },
+  {
+   "expr": "CREATE TABLE t_pnu (a NUMBER);\nCREATE OR REPLACE TRIGGER tr_x_pnu BEFORE INSERT OR UPDATE OR DELETE ON t_pnu FOR EACH ROW\nBEGIN DBMS_OUTPUT.PUT_LINE('[' || :OLD.a || '] [' || :NEW.a || ']' || CASE WHEN INSERTING THEN 'I' WHEN UPDATING('A') THEN 'U' WHEN DELETING THEN 'D' END); END;\n/\nINSERT INTO t_pnu VALUES (1);\nUPDATE t_pnu SET a = 2;\nDELETE FROM t_pnu;",
+   "expect": "[] [1]I [1] [2]U [2] []D"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_z_pnu BEFORE UPDATE ON emp_pnu\nBEGIN DBMS_OUTPUT.PUT_LINE('primul'); END;\n/\nCREATE OR REPLACE TRIGGER tr_a_pnu BEFORE UPDATE ON emp_pnu FOLLOWS tr_z_pnu\nBEGIN DBMS_OUTPUT.PUT_LINE('al doilea'); END;\n/\nUPDATE emp_pnu SET salary = 1 WHERE employee_id = -1;",
+   "expect": "primul al doilea"
+  },
+  {
+   "decl": "CREATE TABLE new_emp_pnu AS SELECT * FROM emp_pnu;\nCREATE TABLE new_dep_pnu AS SELECT * FROM dep_pnu;\nALTER TABLE new_emp_pnu ADD PRIMARY KEY (employee_id);\nALTER TABLE new_dep_pnu ADD PRIMARY KEY (department_id);\nCREATE VIEW view_emp_pnu AS SELECT e.employee_id, e.last_name, e.salary, e.department_id, e.email, e.job_id, d.department_name, d.location_id FROM new_emp_pnu e JOIN new_dep_pnu d ON e.department_id = d.department_id;",
+   "expr": "INSERT INTO view_emp_pnu (employee_id, last_name, salary, department_id, email, job_id, department_name) VALUES (2000, 'Nou', 5000, 60, 'NOU', 'IT_PROG', 'x');",
+   "error": "ORA-01776"
+  },
+  {
+   "decl": "CREATE TABLE new_emp_pnu AS SELECT * FROM emp_pnu;\nCREATE TABLE new_dep_pnu AS SELECT * FROM dep_pnu;\nALTER TABLE new_emp_pnu ADD PRIMARY KEY (employee_id);\nALTER TABLE new_dep_pnu ADD PRIMARY KEY (department_id);\nCREATE VIEW view_emp_pnu AS SELECT e.employee_id, e.last_name, e.salary, e.department_id, e.email, e.job_id, d.department_name, d.location_id FROM new_emp_pnu e JOIN new_dep_pnu d ON e.department_id = d.department_id;",
+   "expr": "CREATE OR REPLACE TRIGGER tr_view_emp_pnu\n  INSTEAD OF INSERT OR DELETE OR UPDATE ON view_emp_pnu FOR EACH ROW\nBEGIN\n  IF INSERTING THEN\n    INSERT INTO new_emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id)\n    VALUES (:NEW.employee_id, :NEW.last_name, :NEW.email, SYSDATE, :NEW.job_id, :NEW.department_id);\n  ELSIF DELETING THEN\n    DELETE FROM new_emp_pnu WHERE employee_id = :OLD.employee_id;\n  ELSIF UPDATING('salary') THEN\n    UPDATE new_emp_pnu SET salary = :NEW.salary WHERE employee_id = :OLD.employee_id;\n  END IF;\nEND;\n/\nINSERT INTO view_emp_pnu (employee_id, last_name, salary, department_id, email, job_id) VALUES (2000, 'Nou', 5000, 60, 'NOU', 'IT_PROG');\nSELECT last_name || ' ' || NVL(TO_CHAR(salary), 'NULL') FROM new_emp_pnu WHERE employee_id = 2000;\nUPDATE view_emp_pnu SET salary = 77 WHERE employee_id = 2000;\nUPDATE view_emp_pnu SET last_name = 'Alt' WHERE employee_id = 2000;\nSELECT last_name || ' ' || salary FROM new_emp_pnu WHERE employee_id = 2000;\nDELETE FROM view_emp_pnu WHERE employee_id = 2000;\nSELECT COUNT(*) FROM new_emp_pnu WHERE employee_id = 2000;",
+   "expect": "Nou NULL Nou 77 0"
+  },
+  {
+   "decl": "CREATE TABLE new_emp_pnu AS SELECT * FROM emp_pnu;\nCREATE TABLE new_dep_pnu AS SELECT * FROM dep_pnu;\nALTER TABLE new_emp_pnu ADD PRIMARY KEY (employee_id);\nALTER TABLE new_dep_pnu ADD PRIMARY KEY (department_id);\nCREATE VIEW view_emp_pnu AS SELECT e.employee_id, e.last_name, e.salary, e.department_id, e.email, e.job_id, d.department_name, d.location_id FROM new_emp_pnu e JOIN new_dep_pnu d ON e.department_id = d.department_id;",
+   "expr": "CREATE OR REPLACE TRIGGER tr_view_emp_pnu\n  INSTEAD OF INSERT OR DELETE OR UPDATE ON view_emp_pnu FOR EACH ROW WHEN (NEW.salary > 1)\nBEGIN\n  IF INSERTING THEN\n    INSERT INTO new_emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id)\n    VALUES (:NEW.employee_id, :NEW.last_name, :NEW.email, SYSDATE, :NEW.job_id, :NEW.department_id);\n  ELSIF DELETING THEN\n    DELETE FROM new_emp_pnu WHERE employee_id = :OLD.employee_id;\n  ELSIF UPDATING('salary') THEN\n    UPDATE new_emp_pnu SET salary = :NEW.salary WHERE employee_id = :OLD.employee_id;\n  END IF;\nEND;\n/",
+   "error": "ORA-25004"
+  },
+  {
+   "decl": "CREATE TABLE new_emp_pnu AS SELECT * FROM emp_pnu;\nCREATE TABLE new_dep_pnu AS SELECT * FROM dep_pnu;\nALTER TABLE new_emp_pnu ADD PRIMARY KEY (employee_id);\nALTER TABLE new_dep_pnu ADD PRIMARY KEY (department_id);\nCREATE VIEW view_emp_pnu AS SELECT e.employee_id, e.last_name, e.salary, e.department_id, e.email, e.job_id, d.department_name, d.location_id FROM new_emp_pnu e JOIN new_dep_pnu d ON e.department_id = d.department_id;",
+   "expr": "CREATE OR REPLACE TRIGGER tr_view_emp_pnu\n  BEFORE INSERT OR DELETE OR UPDATE ON view_emp_pnu FOR EACH ROW\nBEGIN\n  IF INSERTING THEN\n    INSERT INTO new_emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id)\n    VALUES (:NEW.employee_id, :NEW.last_name, :NEW.email, SYSDATE, :NEW.job_id, :NEW.department_id);\n  ELSIF DELETING THEN\n    DELETE FROM new_emp_pnu WHERE employee_id = :OLD.employee_id;\n  ELSIF UPDATING('salary') THEN\n    UPDATE new_emp_pnu SET salary = :NEW.salary WHERE employee_id = :OLD.employee_id;\n  END IF;\nEND;\n/",
+   "error": "ORA-25001"
+  },
+  {
+   "decl": "CREATE TABLE new_emp_pnu AS SELECT * FROM emp_pnu;\nCREATE TABLE new_dep_pnu AS SELECT * FROM dep_pnu;\nALTER TABLE new_emp_pnu ADD PRIMARY KEY (employee_id);\nALTER TABLE new_dep_pnu ADD PRIMARY KEY (department_id);\nCREATE VIEW view_emp_pnu AS SELECT e.employee_id, e.last_name, e.salary, e.department_id, e.email, e.job_id, d.department_name, d.location_id FROM new_emp_pnu e JOIN new_dep_pnu d ON e.department_id = d.department_id;",
+   "expr": "CREATE OR REPLACE TRIGGER tr_view_emp_pnu\n  INSTEAD OF INSERT OR DELETE OR UPDATE OF salary ON view_emp_pnu FOR EACH ROW\nBEGIN\n  IF INSERTING THEN\n    INSERT INTO new_emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id)\n    VALUES (:NEW.employee_id, :NEW.last_name, :NEW.email, SYSDATE, :NEW.job_id, :NEW.department_id);\n  ELSIF DELETING THEN\n    DELETE FROM new_emp_pnu WHERE employee_id = :OLD.employee_id;\n  ELSIF UPDATING('salary') THEN\n    UPDATE new_emp_pnu SET salary = :NEW.salary WHERE employee_id = :OLD.employee_id;\n  END IF;\nEND;\n/",
+   "error": "ORA-04073"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_gresit_pnu\n  BEFORE INSERT OR UPDATE OF department_id ON emp_pnu FOR EACH ROW\nDECLARE v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM emp_pnu WHERE department_id = :NEW.department_id;   -- mutating\nEND;\n/\nBEGIN\n  INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id) VALUES (3000, 'x', 'X3', SYSDATE, 'IT_PROG', 60);\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nBEGIN\n  INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id) SELECT 3001, 'x', 'X4', SYSDATE, 'IT_PROG', 60 FROM dual;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET department_id = 50 WHERE employee_id = 103;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/",
+   "expect": "merge -4091 -4091"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_gresit_pnu\n  AFTER INSERT OR UPDATE OF department_id ON emp_pnu FOR EACH ROW\nDECLARE v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM emp_pnu WHERE department_id = :NEW.department_id;   -- mutating\nEND;\n/\nBEGIN\n  INSERT INTO emp_pnu (employee_id, last_name, email, hire_date, job_id, department_id) VALUES (3000, 'x', 'X3', SYSDATE, 'IT_PROG', 60);\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/",
+   "expect": "-4091"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_max_ang_pnu\n  FOR INSERT OR UPDATE OF department_id ON emp_pnu COMPOUND TRIGGER\n  TYPE t_dep IS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n  g_dep t_dep;\n  g_n   PLS_INTEGER := 0;\n\n  AFTER EACH ROW IS BEGIN\n    g_n := g_n + 1;\n    g_dep(g_n) := :NEW.department_id;\n  END AFTER EACH ROW;\n\n  AFTER STATEMENT IS\n    v NUMBER;\n  BEGIN\n    FOR i IN 1..g_n LOOP\n      SELECT COUNT(*) INTO v FROM emp_pnu WHERE department_id = g_dep(i);\n      IF v > 50 THEN RAISE_APPLICATION_ERROR(-20850, 'maximum 50 angajati'); END IF;\n    END LOOP;\n  END AFTER STATEMENT;\nEND;\n/\nSELECT COUNT(*) FROM emp_pnu WHERE department_id = 50;\nBEGIN\n  UPDATE emp_pnu SET department_id = 50 WHERE department_id IN (60, 90);\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET department_id = 50 WHERE department_id = 60;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nSELECT COUNT(*) FROM emp_pnu WHERE department_id = 50;",
+   "expect": "45 -20850 merge 50"
+  },
+  {
+   "expr": "BEGIN\n  UPDATE dep_pnu SET department_id = 311 WHERE department_id = 60;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nCREATE OR REPLACE TRIGGER tr_cas_pnu BEFORE UPDATE OF department_id ON dep_pnu FOR EACH ROW\nBEGIN UPDATE emp_pnu SET department_id = :NEW.department_id WHERE department_id = :OLD.department_id; END;\n/\nBEGIN\n  UPDATE dep_pnu SET department_id = 311 WHERE department_id = 60;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nSELECT COUNT(*) FROM emp_pnu WHERE department_id = 311;",
+   "expect": "-2292 merge 5"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_program_pnu\n  BEFORE INSERT OR UPDATE OR DELETE ON emp_pnu\nBEGIN\n  verifica_program_pnu;            -- ridică -20810 în afara programului\n  IF UPDATING('salary') THEN\n    DBMS_OUTPUT.PUT_LINE('se modifica salariile');\n  END IF;\nEND;\n/\nSELECT trigger_name, trigger_type, triggering_event, status\nFROM   user_triggers\nWHERE  table_name = 'EMP_PNU';\nALTER TABLE emp_pnu DISABLE ALL TRIGGERS;\nALTER TABLE emp_pnu ENABLE ALL TRIGGERS;\nSELECT DBMS_METADATA.GET_DDL('TRIGGER', 'TR_PROGRAM_PNU') FROM dual;",
+   "error": "TR_PROGRAM_PNU BEFORE STATEMENT INSERT OR UPDATE OR DELETE ENABLED"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_program_pnu\n  BEFORE INSERT OR UPDATE OR DELETE ON emp_pnu\nBEGIN\n  verifica_program_pnu;            -- ridică -20810 în afara programului\n  IF UPDATING('salary') THEN\n    DBMS_OUTPUT.PUT_LINE('se modifica salariile');\n  END IF;\nEND;\n/\nSET LONG 5000\nSELECT trigger_name, trigger_type, triggering_event, status\nFROM   user_triggers\nWHERE  table_name = 'EMP_PNU';\nALTER TABLE emp_pnu DISABLE ALL TRIGGERS;\nALTER TABLE emp_pnu ENABLE ALL TRIGGERS;\nSELECT DBMS_METADATA.GET_DDL('TRIGGER', 'TR_PROGRAM_PNU') FROM dual;",
+   "error": "verifica_program_pnu;"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_program_pnu\n  BEFORE INSERT OR UPDATE OR DELETE ON emp_pnu\nBEGIN\n  verifica_program_pnu;            -- ridică -20810 în afara programului\n  IF UPDATING('salary') THEN\n    DBMS_OUTPUT.PUT_LINE('se modifica salariile');\n  END IF;\nEND;\n/\nSELECT trigger_name, trigger_type, triggering_event, status\nFROM   user_triggers\nWHERE  table_name = 'EMP_PNU';\nALTER TABLE emp_pnu DISABLE ALL TRIGGERS;\nSELECT status FROM user_triggers;",
+   "expect": "TR_PROGRAM_PNU BEFORE STATEMENT INSERT OR UPDATE OR DELETE ENABLED DISABLED"
+  },
+  {
+   "expr": "SET TERMOUT ON\nBEGIN\n  EXECUTE IMMEDIATE 'CREATE OR REPLACE TRIGGER tr_x_pnu BEFORE UPDATE ON emp_pnu BEGIN nu_exista_pnu; END;';\nEXCEPTION WHEN OTHERS THEN NULL;\nEND;\n/\nBEGIN\n  UPDATE emp_pnu SET salary = 1 WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\nALTER TRIGGER tr_x_pnu DISABLE;\nBEGIN\n  UPDATE emp_pnu SET salary = 1 WHERE employee_id = 100;\n  DBMS_OUTPUT.PUT_LINE('merge');\nEXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/",
+   "expect": "-4098 merge"
+  },
+  {
+   "expr": "CREATE OR REPLACE TRIGGER tr_x_pnu BEFORE UPDATE ON emp_pnu\nBEGIN NULL; END;\n/\nALTER TRIGGER tr_x_pnu COMPILE;\nALTER TRIGGER tr_x_pnu RENAME TO tr_y_pnu;\nSELECT trigger_name FROM user_triggers;",
+   "expect": "TR_Y_PNU"
+  },
+  {
+   "expr": "CREATE OR REPLACE PROCEDURE p_x_pnu(a NUMBER) IS BEGIN DBMS_OUTPUT.PUT_LINE('proc ' || a); END;\n/\nCREATE OR REPLACE TRIGGER tr_x_pnu BEFORE UPDATE ON emp_pnu FOR EACH ROW\nCALL p_x_pnu(:NEW.salary)\n/\nUPDATE emp_pnu SET salary = 7 WHERE employee_id = 100;",
+   "expect": "proc 7"
+  }
+ ],
+ "ghid 15": [
+  {
+   "expr": "CREATE OR REPLACE PACKAGE dept_pkg_pnu AS\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL);\n  PROCEDURE del_dept (p_id IN dep_pnu.department_id%TYPE);\n  FUNCTION  get_dept (p_id IN dep_pnu.department_id%TYPE)\n    RETURN dep_pnu.department_name%TYPE;\nEND dept_pkg_pnu;\n/\nCREATE OR REPLACE PACKAGE BODY dept_pkg_pnu AS\n  g_apeluri PLS_INTEGER := 0;                 -- privat\n\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL) IS\n  BEGIN\n    INSERT INTO dep_pnu (department_id, department_name, location_id)\n    VALUES (dep_seq_pnu.NEXTVAL, p_nume, p_loc);\n  END add_dept;\n  -- del_dept și get_dept …\nBEGIN\n  g_apeluri := 0;                             -- inițializare\nEND dept_pkg_pnu;\n/\nSHOW ERRORS",
+   "error": "PLS-00323"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE dept_pkg_pnu AS\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL);\n  PROCEDURE del_dept (p_id IN dep_pnu.department_id%TYPE);\n  FUNCTION  get_dept (p_id IN dep_pnu.department_id%TYPE)\n    RETURN dep_pnu.department_name%TYPE;\nEND dept_pkg_pnu;\n/\nCREATE OR REPLACE PACKAGE BODY dept_pkg_pnu AS\n  g_apeluri PLS_INTEGER := 0;                 -- privat\n\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL) IS\n  BEGIN\n    INSERT INTO dep_pnu (department_id, department_name, location_id)\n    VALUES (dep_seq_pnu.NEXTVAL, p_nume, p_loc);\n  END add_dept;\n  PROCEDURE del_dept (p_id IN dep_pnu.department_id%TYPE) IS\n  BEGIN DELETE FROM dep_pnu WHERE department_id = p_id; END;\n  FUNCTION get_dept (p_id IN dep_pnu.department_id%TYPE) RETURN dep_pnu.department_name%TYPE IS\n    v dep_pnu.department_name%TYPE;\n  BEGIN SELECT department_name INTO v FROM dep_pnu WHERE department_id = p_id; RETURN v; END;\nBEGIN\n  g_apeluri := 0;                             -- inițializare\nEND dept_pkg_pnu;\n/",
+   "expr": "BEGIN\n  dept_pkg_pnu.add_dept('Test');\n  DBMS_OUTPUT.PUT_LINE(dept_pkg_pnu.get_dept(400));\n  dept_pkg_pnu.del_dept(400);\nEND;\n/\nSELECT COUNT(*) FROM dep_pnu WHERE department_id = 400;",
+   "expect": "Test 0"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE dept_pkg_pnu AS\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL);\n  PROCEDURE del_dept (p_id IN dep_pnu.department_id%TYPE);\n  FUNCTION  get_dept (p_id IN dep_pnu.department_id%TYPE)\n    RETURN dep_pnu.department_name%TYPE;\nEND dept_pkg_pnu;\n/\nCREATE OR REPLACE PACKAGE BODY dept_pkg_pnu AS\n  g_apeluri PLS_INTEGER := 0;                 -- privat\n\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL) IS\n  BEGIN\n    INSERT INTO dep_pnu (department_id, department_name, location_id)\n    VALUES (dep_seq_pnu.NEXTVAL, p_nume, p_loc);\n  END add_dept;\n  PROCEDURE del_dept (p_id IN dep_pnu.department_id%TYPE) IS\n  BEGIN DELETE FROM dep_pnu WHERE department_id = p_id; END;\n  FUNCTION get_dept (p_id IN dep_pnu.department_id%TYPE) RETURN dep_pnu.department_name%TYPE IS\n    v dep_pnu.department_name%TYPE;\n  BEGIN SELECT department_name INTO v FROM dep_pnu WHERE department_id = p_id; RETURN v; END;\nBEGIN\n  g_apeluri := 0;                             -- inițializare\nEND dept_pkg_pnu;\n/",
+   "expr": "BEGIN\ndept_pkg_pnu.nu_exista;\nEND;\n/",
+   "error": "PLS-00302"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE dept_pkg_pnu AS\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL);\n  PROCEDURE del_dept (p_id IN dep_pnu.department_id%TYPE);\n  FUNCTION  get_dept (p_id IN dep_pnu.department_id%TYPE)\n    RETURN dep_pnu.department_name%TYPE;\nEND dept_pkg_pnu;\n/\nCREATE OR REPLACE PACKAGE BODY dept_pkg_pnu AS\n  g_apeluri PLS_INTEGER := 0;                 -- privat\n\n  PROCEDURE add_dept (p_nume IN dep_pnu.department_name%TYPE,\n                      p_loc  IN dep_pnu.location_id%TYPE DEFAULT NULL) IS\n  BEGIN\n    INSERT INTO dep_pnu (department_id, department_name, location_id)\n    VALUES (dep_seq_pnu.NEXTVAL, p_nume, p_loc);\n  END add_dept;\n  PROCEDURE del_dept (p_id IN dep_pnu.department_id%TYPE) IS\n  BEGIN DELETE FROM dep_pnu WHERE department_id = p_id; END;\n  FUNCTION get_dept (p_id IN dep_pnu.department_id%TYPE) RETURN dep_pnu.department_name%TYPE IS\n    v dep_pnu.department_name%TYPE;\n  BEGIN SELECT department_name INTO v FROM dep_pnu WHERE department_id = p_id; RETURN v; END;\nBEGIN\n  g_apeluri := 0;                             -- inițializare\nEND dept_pkg_pnu;\n/",
+   "expr": "BEGIN\ndept_pkg_pnu.g_apeluri := 1;\nEND;\n/",
+   "error": "PLS-00302"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE stare_pkg_pnu AS\n  g_contor PLS_INTEGER := 0;\n  FUNCTION urmator RETURN PLS_INTEGER;\nEND stare_pkg_pnu;\n/\nCREATE OR REPLACE PACKAGE BODY stare_pkg_pnu AS\n  FUNCTION urmator RETURN PLS_INTEGER IS\n  BEGIN g_contor := g_contor + 1; RETURN g_contor; END;\nEND stare_pkg_pnu;\n/",
+   "expr": "EXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nEXEC stare_pkg_pnu.g_contor := 100\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nROLLBACK;\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nEXEC DBMS_SESSION.RESET_PACKAGE\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nSET SERVEROUTPUT ON\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)",
+   "expect": "1 2 3 101 102 2"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE stare_pkg_pnu AS\n  PRAGMA SERIALLY_REUSABLE;\n  g_contor PLS_INTEGER := 0;\n  FUNCTION urmator RETURN PLS_INTEGER;\nEND stare_pkg_pnu;\n/\nCREATE OR REPLACE PACKAGE BODY stare_pkg_pnu AS\n  PRAGMA SERIALLY_REUSABLE;\n  FUNCTION urmator RETURN PLS_INTEGER IS\n  BEGIN g_contor := g_contor + 1; RETURN g_contor; END;\nEND stare_pkg_pnu;\n/",
+   "expr": "EXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)\nEXEC DBMS_OUTPUT.PUT_LINE(stare_pkg_pnu.urmator)",
+   "expect": "1 1 1"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30);\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2);\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30) IS BEGIN DBMS_OUTPUT.PUT_LINE('lung'); END;\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE('scurt'); END;\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE employee_id = p_emp_id; RETURN r; END;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE last_name = p_nume_familie; RETURN r; END;\nEND;\n/",
+   "expr": "BEGIN\nDBMS_OUTPUT.PUT_LINE(emp_pkg_pnu.get_emp(100).last_name);DBMS_OUTPUT.PUT_LINE(emp_pkg_pnu.get_emp('Austin').employee_id);emp_pkg_pnu.add_emp(p_nume => 'Ionescu', p_prenume => 'Ana', p_job => 'IT_PROG');\nEND;\n/",
+   "expect": "King 105 scurt"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30);\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2);\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30) IS BEGIN DBMS_OUTPUT.PUT_LINE('lung'); END;\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE('scurt'); END;\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE employee_id = p_emp_id; RETURN r; END;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE last_name = p_nume_familie; RETURN r; END;\nEND;\n/",
+   "expr": "BEGIN\nemp_pkg_pnu.add_emp('Ionescu', 'Ana', 'IT_PROG');\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE p_x_pnu AS PROCEDURE p(a VARCHAR2); PROCEDURE p(b VARCHAR2); END;\n/\nCREATE OR REPLACE PACKAGE BODY p_x_pnu AS PROCEDURE p(a VARCHAR2) IS BEGIN NULL; END; PROCEDURE p(b VARCHAR2) IS BEGIN NULL; END; END;\n/",
+   "expr": "SELECT status FROM user_objects WHERE object_name = 'P_X_PNU';\nEXEC p_x_pnu.p(b => 'x')",
+   "expect": "VALID VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE p_x_pnu AS PROCEDURE p(a VARCHAR2); PROCEDURE p(b VARCHAR2); END;\n/\nCREATE OR REPLACE PACKAGE BODY p_x_pnu AS PROCEDURE p(a VARCHAR2) IS BEGIN NULL; END; PROCEDURE p(b VARCHAR2) IS BEGIN NULL; END; END;\n/",
+   "expr": "EXEC p_x_pnu.p('x')",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE p_x_pnu AS PROCEDURE p(a IN VARCHAR2); PROCEDURE p(a OUT VARCHAR2); END;\n/\nCREATE OR REPLACE PACKAGE BODY p_x_pnu AS PROCEDURE p(a IN VARCHAR2) IS BEGIN NULL; END; PROCEDURE p(a OUT VARCHAR2) IS BEGIN NULL; END; END;\n/",
+   "expr": "DECLARE v VARCHAR2(9);\nBEGIN\np_x_pnu.p(v);\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE p_x_pnu AS PROCEDURE p(a NUMBER); PROCEDURE p(a INTEGER); END;\n/\nCREATE OR REPLACE PACKAGE BODY p_x_pnu AS PROCEDURE p(a NUMBER) IS BEGIN NULL; END; PROCEDURE p(a INTEGER) IS BEGIN NULL; END; END;\n/",
+   "expr": "BEGIN\np_x_pnu.p(1);\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE p_x_pnu AS FUNCTION f(a NUMBER) RETURN NUMBER; FUNCTION f(a NUMBER) RETURN VARCHAR2; END;\n/\nCREATE OR REPLACE PACKAGE BODY p_x_pnu AS FUNCTION f(a NUMBER) RETURN NUMBER IS BEGIN RETURN 1; END; FUNCTION f(a NUMBER) RETURN VARCHAR2 IS BEGIN RETURN 1; END; END;\n/",
+   "expr": "DECLARE v NUMBER;\nBEGIN\nv := p_x_pnu.f(1);\nEND;\n/",
+   "error": "PLS-00307"
+  },
+  {
+   "expr": "SELECT COUNT(*) || ' ' || MAX(data_type) FROM all_arguments WHERE package_name = 'DBMS_OUTPUT' AND object_name = 'PUT_LINE';",
+   "expect": "1 VARCHAR2"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE oras_pkg_pnu AS\nCURSOR c_ang (p_sal NUMBER) RETURN emp_pnu%ROWTYPE;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY oras_pkg_pnu AS\nCURSOR c_ang (p_sal NUMBER) RETURN emp_pnu%ROWTYPE IS\n  SELECT * FROM emp_pnu WHERE salary >= p_sal;\nEND;\n/",
+   "expr": "BEGIN\nFOR r IN oras_pkg_pnu.c_ang(17000) LOOP DBMS_OUTPUT.PUT_LINE(r.last_name); END LOOP;\nEND;\n/",
+   "expect": "King Kochhar De Haan"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE oras_pkg_pnu AS\nCURSOR c_ang (p_sal NUMBER) RETURN emp_pnu%ROWTYPE;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY oras_pkg_pnu AS\nCURSOR c_ang (p_sal NUMBER) RETURN emp_pnu%ROWTYPE IS\n  SELECT * FROM emp_pnu WHERE salary >= p_sal;\nEND;\n/",
+   "expr": "EXEC OPEN oras_pkg_pnu.c_ang(1)\nEXEC OPEN oras_pkg_pnu.c_ang(1)",
+   "error": "ORA-06511"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE erori_pkg_pnu AS\n  c_dep_invalid CONSTANT PLS_INTEGER := -20323;\n  e_dep_invalid EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_dep_invalid, -20323);\nEND erori_pkg_pnu;\n/\n-- ridicare: RAISE_APPLICATION_ERROR(erori_pkg_pnu.c_dep_invalid, 'departament invalid');\n-- tratare:  WHEN erori_pkg_pnu.e_dep_invalid THEN ...",
+   "expr": "BEGIN\nRAISE_APPLICATION_ERROR(erori_pkg_pnu.c_dep_invalid, 'departament invalid');\nEXCEPTION WHEN erori_pkg_pnu.e_dep_invalid THEN DBMS_OUTPUT.PUT_LINE(SQLERRM);\nEND;\n/",
+   "expect": "ORA-20323: departament invalid"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu AS FUNCTION nume_job(p VARCHAR2) RETURN VARCHAR2; k CONSTANT NUMBER := 1; END;\n/\nCREATE OR REPLACE PACKAGE BODY emp_pkg_pnu AS FUNCTION nume_job(p VARCHAR2) RETURN VARCHAR2 IS v jobs_pnu.job_title%TYPE;\nBEGIN SELECT job_title INTO v FROM jobs_pnu WHERE job_id = p; RETURN v; END; END;\n/",
+   "expr": "COLUMN titlu FORMAT A40\nSELECT last_name, emp_pkg_pnu.nume_job(job_id) AS titlu\nFROM   emp_pnu\nWHERE  department_id = 90 ORDER BY employee_id;",
+   "expect": "King President Kochhar Administration Vice President De Haan Administration Vice President"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu AS FUNCTION nume_job(p VARCHAR2) RETURN VARCHAR2; k CONSTANT NUMBER := 1; END;\n/\nCREATE OR REPLACE PACKAGE BODY emp_pkg_pnu AS FUNCTION nume_job(p VARCHAR2) RETURN VARCHAR2 IS v jobs_pnu.job_title%TYPE;\nBEGIN SELECT job_title INTO v FROM jobs_pnu WHERE job_id = p; RETURN v; END; END;\n/",
+   "expr": "SELECT emp_pkg_pnu.k FROM dual;",
+   "error": "ORA-06553"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu ACCESSIBLE BY (PACKAGE aplicatie_pnu) AS\n  PROCEDURE sterge_toti;\nEND;\n/",
+   "expr": "EXEC emp_pkg_pnu.sterge_toti",
+   "error": "PLS-00904"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu ACCESSIBLE BY (PACKAGE aplicatie_pnu) AS\n  PROCEDURE sterge_toti;\nEND;\n/",
+   "expr": "CREATE OR REPLACE PACKAGE aplicatie_pnu AS PROCEDURE p; END;\n/\nCREATE OR REPLACE PACKAGE BODY aplicatie_pnu AS PROCEDURE p IS BEGIN emp_pkg_pnu.sterge_toti; END; END;\n/\nSELECT status FROM user_objects WHERE object_name = 'APLICATIE_PNU';",
+   "expect": "VALID VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID PACKAGE BODY VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "CREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 2 + ind_pnu; END;\nEND;\n/\n\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID PACKAGE BODY VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "CREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nFUNCTION g RETURN NUMBER;\nEND;\n/\n\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID PACKAGE BODY INVALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "CREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nFUNCTION g RETURN NUMBER;\nEND;\n/\nSELECT dep_f_pnu FROM dual;",
+   "error": "ORA-04063"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "CREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION g RETURN NUMBER;\nFUNCTION f RETURN NUMBER;\nEND;\n/\n\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION INVALID PACKAGE VALID PACKAGE BODY INVALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 2; END;\n/\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID PACKAGE BODY VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "CREATE OR REPLACE FUNCTION ind_pnu(x NUMBER DEFAULT 1) RETURN NUMBER IS BEGIN RETURN 2; END;\n/\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID PACKAGE BODY INVALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "ALTER TABLE tt_pnu ADD (c NUMBER);\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID PACKAGE BODY VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "ALTER TABLE tt_pnu MODIFY (a VARCHAR2(10));\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;\nSELECT NVL(TO_CHAR(dep_f_pnu), 'NULL') FROM dual;\n\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID PACKAGE BODY INVALID 2 FUNCTION VALID PACKAGE VALID PACKAGE BODY VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "DROP PACKAGE BODY pk_pnu;\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION VALID PACKAGE VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "DROP PACKAGE BODY pk_pnu;\nSELECT dep_f_pnu FROM dual;",
+   "error": "ORA-04067"
+  },
+  {
+   "decl": "CREATE OR REPLACE FUNCTION ind_pnu RETURN NUMBER IS BEGIN RETURN 1; END;\n/\nCREATE TABLE tt_pnu (a NUMBER, b NUMBER);\nCREATE OR REPLACE PACKAGE pk_pnu AS\nFUNCTION f RETURN NUMBER;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY pk_pnu AS\nFUNCTION f RETURN NUMBER IS v NUMBER; BEGIN SELECT MAX(a) INTO v FROM tt_pnu; RETURN 1 + ind_pnu; END;\nEND;\n/\nCREATE OR REPLACE FUNCTION dep_f_pnu RETURN NUMBER IS BEGIN RETURN pk_pnu.f; END;\n/",
+   "expr": "DROP PACKAGE pk_pnu;\nSELECT object_type || ' ' || status FROM user_objects WHERE object_name IN ('PK_PNU','DEP_F_PNU') ORDER BY object_type;",
+   "expect": "FUNCTION INVALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30);\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2);\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30) IS BEGIN DBMS_OUTPUT.PUT_LINE('lung'); END;\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE('scurt'); END;\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE employee_id = p_emp_id; RETURN r; END;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE last_name = p_nume_familie; RETURN r; END;\nEND;\n/",
+   "expr": "SELECT object_name, object_type, status FROM user_objects\nWHERE  object_name LIKE '%PKG_PNU' ORDER BY 1, 2;\nSELECT object_name, procedure_name, overload FROM user_procedures\nWHERE  object_name = 'EMP_PKG_PNU';\nALTER PACKAGE emp_pkg_pnu COMPILE BODY;\nDESCRIBE emp_pkg_pnu",
+   "error": "EMP_PKG_PNU PACKAGE VALID EMP_PKG_PNU PACKAGE BODY VALID"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30);\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2);\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30) IS BEGIN DBMS_OUTPUT.PUT_LINE('lung'); END;\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE('scurt'); END;\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE employee_id = p_emp_id; RETURN r; END;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE last_name = p_nume_familie; RETURN r; END;\nEND;\n/",
+   "expr": "SELECT object_name, object_type, status FROM user_objects\nWHERE  object_name LIKE '%PKG_PNU' ORDER BY 1, 2;\nSELECT object_name, procedure_name, overload FROM user_procedures\nWHERE  object_name = 'EMP_PKG_PNU';\nALTER PACKAGE emp_pkg_pnu COMPILE BODY;\nDESCRIBE emp_pkg_pnu",
+   "error": "EMP_PKG_PNU ADD_EMP 2"
+  },
+  {
+   "decl": "CREATE OR REPLACE PACKAGE emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30);\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2);\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE;\nEND;\n/\nCREATE OR REPLACE PACKAGE BODY emp_pkg_pnu AS\nPROCEDURE add_emp (p_fname VARCHAR2, p_lname VARCHAR2, p_email VARCHAR2,\n                   p_job VARCHAR2 DEFAULT 'SA_REP', p_dept NUMBER DEFAULT 30) IS BEGIN DBMS_OUTPUT.PUT_LINE('lung'); END;\nPROCEDURE add_emp (p_nume VARCHAR2, p_prenume VARCHAR2, p_job VARCHAR2) IS BEGIN DBMS_OUTPUT.PUT_LINE('scurt'); END;\nFUNCTION get_emp (p_emp_id NUMBER)         RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE employee_id = p_emp_id; RETURN r; END;\nFUNCTION get_emp (p_nume_familie VARCHAR2) RETURN emp_pnu%ROWTYPE IS r emp_pnu%ROWTYPE; BEGIN SELECT * INTO r FROM emp_pnu WHERE last_name = p_nume_familie; RETURN r; END;\nEND;\n/",
+   "expr": "SELECT object_name, object_type, status FROM user_objects\nWHERE  object_name LIKE '%PKG_PNU' ORDER BY 1, 2;\nSELECT object_name, procedure_name, overload FROM user_procedures\nWHERE  object_name = 'EMP_PKG_PNU';\nALTER PACKAGE emp_pkg_pnu COMPILE BODY;\nDESCRIBE emp_pkg_pnu",
+   "error": "PROCEDURE ADD_EMP"
+  },
+  {
+   "expr": "BEGIN\n$ERROR 'oprit' $END\nNULL;\nEND;\n/",
+   "error": "PLS-00179"
+  },
+  {
+   "expr": "ALTER SESSION SET PLSQL_CCFLAGS = 'debug:TRUE';\nCREATE OR REPLACE PROCEDURE test_cc_pnu IS\nBEGIN\n  $IF $$debug $THEN DBMS_OUTPUT.PUT_LINE('debug activ in ' || $$PLSQL_UNIT); $END\n  DBMS_OUTPUT.PUT_LINE('executie');\nEND;\n/\nEXEC test_cc_pnu",
+   "expect": "debug activ in TEST_CC_PNU executie"
+  },
+  {
+   "expr": "ALTER SESSION SET PLSQL_CCFLAGS = 'debug:TRUE';\nCREATE OR REPLACE PROCEDURE test_cc_pnu IS\nBEGIN\n  $IF $$debug $THEN DBMS_OUTPUT.PUT_LINE('debug activ in ' || $$PLSQL_UNIT); $END\n  DBMS_OUTPUT.PUT_LINE('executie');\nEND;\n/\nALTER SESSION SET PLSQL_CCFLAGS = 'debug:FALSE';\nEXEC test_cc_pnu\nALTER PROCEDURE test_cc_pnu COMPILE REUSE SETTINGS;\nEXEC test_cc_pnu\nALTER PROCEDURE test_cc_pnu COMPILE;\nEXEC test_cc_pnu",
+   "expect": "debug activ in TEST_CC_PNU executie debug activ in TEST_CC_PNU executie executie"
+  },
+  {
+   "expr": "BEGIN\n$IF DBMS_DB_VERSION.VER_LE_12 $THEN DBMS_OUTPUT.PUT_LINE('veche'); $ELSE DBMS_OUTPUT.PUT_LINE('peste 12'); $END\nEND;\n/\nSELECT object_type FROM all_objects WHERE object_name = 'DBMS_DB_VERSION' AND owner = 'SYS';",
+   "expect": "peste 12 PACKAGE"
+  }
+ ]
+}

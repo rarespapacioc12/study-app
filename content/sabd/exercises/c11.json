@@ -1,0 +1,1064 @@
+[
+ {
+  "id": "sabd-l7-adaugadep",
+  "group": "l7",
+  "chapter": "11",
+  "title": "1.1 Procedură locală adauga_dep",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Declară într-un bloc anonim o procedură locală `adauga_dep` prin care se introduce o înregistrare în `dep_pnu`, precizând prin parametri valori pentru toate câmpurile. Invocă procedura în bloc (departamentul 300, „Cercetare”, manager 100, locația 1700), interoghează tabelul și anulează modificările (ROLLBACK).",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "`dep_pnu` are patru coloane: cod, nume, manager, locație.",
+   "Subprogramele locale se scriu ultimele în DECLARE, după variabile."
+  ],
+  "approach": "O procedură cu patru parametri IN, un INSERT în ea, un apel în bloc.",
+  "steps": [
+   {
+    "text": "Declari întâi variabila, apoi procedura.",
+    "why": "După un subprogram local nu mai pot urma declarații de variabile (PLS-00103)."
+   },
+   {
+    "text": "Parametrii au tipul coloanelor, cu %TYPE.",
+    "why": "Fără dimensiuni: `VARCHAR2(30)` ca tip de parametru nu compilează."
+   },
+   {
+    "text": "INSERT cu lista de coloane, apoi SELECT INTO și ROLLBACK.",
+    "why": "Verifici înainte de a anula; tranzacția este cea a blocului."
+   }
+  ],
+  "code": {
+   "file": "l7-adaugadep.sql",
+   "region": "solutie"
+  },
+  "result": "„300 Cercetare 100 1700”; după ROLLBACK, zero linii cu codul 300.",
+  "check": "Apelul respectă ordinea parametrilor; managerul 100 și locația 1700 există, altfel cheile externe ar respinge linia.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-rez",
+  "group": "l7",
+  "chapter": "11",
+  "title": "1.2 Procedura rez și capcana OUT",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Declară o procedură locală `rez` cu parametrii: `p_rezultat` (IN OUT, de tipul `employees.last_name`), `p_comision` (OUT, de tipul `commission_pct`) și `p_cod` (IN, de tipul `employee_id`, implicit NULL). Dacă `p_comision` nu este NULL, în `p_rezultat` se memorează numele salariatului cu salariul maxim dintre cei cu acel comision; altfel, numele salariatului cu codul `p_cod`. Apelează procedura cu comisionul 0.2 și apoi cu codul 100. Ce observi la `p_comision` de tip OUT? Corectează declarația pentru ca procedura să funcționeze (ce mod trebuie folosit?).",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Afișează p_comision chiar la începutul procedurii.",
+   "Ce valoare are un parametru OUT la intrare?"
+  ],
+  "approach": "Rulezi întâi varianta din enunț, vezi de ce eșuează, apoi schimbi modul.",
+  "steps": [
+   {
+    "text": "Cu OUT, la intrare p_comision este NULL, deși apelul a trimis 0.2.",
+    "why": "OUT transportă doar de la procedură spre apelant."
+   },
+   {
+    "text": "Se execută mereu ramura ELSE, cu p_cod NULL: NO_DATA_FOUND.",
+    "why": "`employee_id = NULL` nu este adevărat pentru nicio linie."
+   },
+   {
+    "text": "Schimbi modul în IN OUT.",
+    "why": "Procedura citește valoarea primită. Fiindcă nu o modifică, și IN ar fi bun; IN OUT păstrează cerința unei variabile."
+   },
+   {
+    "text": "Pentru al doilea apel pui v_com := NULL și dai codul 100.",
+    "why": "Condiția din procedură alege ramura cu codul doar dacă nu există comision."
+   }
+  ],
+  "code": {
+   "file": "l7-rez.sql",
+   "region": "solutie"
+  },
+  "result": "Varianta OUT: p_comision NULL și NO_DATA_FOUND. Varianta IN OUT: comision 0.2 dă Zlotkey (10500), codul 100 dă King.",
+  "check": "Printre cei cu comisionul 0.2, următorul salariu este 10000 (Bloom).",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-statdep",
+  "group": "l7",
+  "chapter": "11",
+  "title": "1.3 stat_dep_pnu cu trei funcții locale",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Creează o procedură stocată `stat_dep_pnu` care, pentru un cod de departament dat ca parametru, calculează prin intermediul a trei funcții locale numărul de salariați, suma salariilor și numărul de manageri distincți ai salariaților din departament. Apeleaz-o pentru departamentele 80, 50 și 90.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Funcțiile locale stau între IS și BEGIN-ul procedurii.",
+   "Ele văd parametrul p_dep al procedurii.",
+   "COUNT(DISTINCT manager_id) ignoră NULL."
+  ],
+  "approach": "Procedura stocată doar afișează; fiecare funcție calculează o valoare.",
+  "steps": [
+   {
+    "text": "Scrii trei funcții fără parametri, cu câte un SELECT INTO.",
+    "why": "Folosesc p_dep din procedura care le conține."
+   },
+   {
+    "text": "Pui NVL la sumă.",
+    "why": "Pe zero linii, SUM dă NULL, iar COUNT dă 0."
+   },
+   {
+    "text": "Apelezi funcțiile în PUT_LINE.",
+    "why": "O funcție este o expresie."
+   }
+  ],
+  "code": {
+   "file": "l7-statdep.sql",
+   "region": "solutie"
+  },
+  "result": "Dep. 80: 34 salariați, 304500, 6 manageri. Dep. 50: 45, 156400, 6. Dep. 90: 3, 58000, 1.",
+  "check": "La 90, King nu are manager: rămâne un singur manager distinct, 100. Compară cu un GROUP BY.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-medie",
+  "group": "l7",
+  "chapter": "11",
+  "title": "1.4 Funcția medie, supraîncărcată",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Definește două funcții locale `medie` supraîncărcate: prima are ca argument codul departamentului și calculează media salariilor din departament; a doua are două argumente, codul departamentului și jobul, și calculează media dintr-un anumit departament pentru jobul dat. Apelează ambele variante. Ce nu este permis la supraîncărcare (nume de parametri, subtipuri)?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Compilatorul alege varianta după argumentele din apel.",
+   "Verifică și ce se întâmplă când doar numele parametrului diferă."
+  ],
+  "approach": "Două funcții cu același nume, cu număr diferit de parametri.",
+  "steps": [
+   {
+    "text": "medie(p_dep) și medie(p_dep, p_job).",
+    "why": "Numărul diferit de argumente face alegerea fără ambiguitate."
+   },
+   {
+    "text": "Apelezi medie(80) și medie(80, 'SA_MAN').",
+    "why": "Fiecare apel corespunde unei singure variante."
+   },
+   {
+    "text": "Testezi două proceduri care diferă doar prin subtip: NUMBER și INTEGER.",
+    "why": "Declarațiile trec, dar apelul dă PLS-00307: prea multe declarații se potrivesc."
+   },
+   {
+    "text": "Testezi două proceduri care diferă doar prin numele parametrului.",
+    "why": "Prin poziție: PLS-00307. Prin nume (`p(p_b => 1)`), apelul funcționează."
+   }
+  ],
+  "code": {
+   "file": "l7-medie.sql",
+   "region": "solutie"
+  },
+  "result": "Media în 80: 8955.88; SA_MAN: 12200. Nu ajung ca diferență: subtipul, modul (IN sau OUT) și tipul întors. Diferența doar de nume merge numai cu apel prin nume, deci practic se evită.",
+  "check": "Media SA_MAN: (14000 + 13500 + 12000 + 11000 + 10500) / 5 = 12200.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-parimpar",
+  "group": "l7",
+  "chapter": "11",
+  "title": "1.5 Recursivitate reciprocă și forward",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Scrie două funcții locale `par` și `impar` (cu parametru NUMBER, rezultat BOOLEAN) care se apelează reciproc recursiv (`par(0)` este TRUE, `impar(0)` este FALSE). Ce eroare apare dacă funcția `par` este declarată înaintea lui `impar`? Rezolvă cu o declarație forward.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "n este par dacă n - 1 este impar.",
+   "O declarație forward este antetul urmat de punct și virgulă."
+  ],
+  "approach": "Arăți eroarea, apoi anunți `impar` înainte de `par`.",
+  "steps": [
+   {
+    "text": "Fără forward: PLS-00313, IMPAR nu este declarată în acest domeniu.",
+    "why": "PL/SQL citește de sus în jos; un nume trebuie declarat înainte de folosire."
+   },
+   {
+    "text": "Scrii `FUNCTION impar(p_n NUMBER) RETURN BOOLEAN;` înaintea lui par.",
+    "why": "Compilatorul află antetul și poate verifica apelul."
+   },
+   {
+    "text": "Mai jos scrii corpul complet, cu același antet.",
+    "why": "O declarație forward fără corp este tot eroare."
+   }
+  ],
+  "code": {
+   "file": "l7-parimpar.sql",
+   "region": "solutie"
+  },
+  "result": "0, 2 și 4 pare; 1, 3 și 5 impare.",
+  "check": "Oprirea este la 0. Pentru un n negativ sau neîntreg, recursivitatea nu s-ar opri.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-firstpnu",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.1 Procedura first_pnu",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează o procedură stocată fără parametri `first_pnu` care afișează mesajul „Programare PL/SQL”, ziua de astăzi în formatul DD-MONTH-YYYY cu ora curentă și ziua de ieri în formatul DD-MON-YYYY. Apeleaz-o cu `EXECUTE first_pnu`.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Fără parametri nu se scriu paranteze în antet.",
+   "SYSDATE - 1 este ieri, la aceeași oră."
+  ],
+  "approach": "Trei PUT_LINE cu TO_CHAR.",
+  "steps": [
+   {
+    "text": "CREATE OR REPLACE PROCEDURE first_pnu IS ...",
+    "why": "Fără paranteze goale: `first_pnu()` în antet nu compilează."
+   },
+   {
+    "text": "TO_CHAR(v_azi, 'DD-MONTH-YYYY HH24:MI:SS').",
+    "why": "MM ar da luna, MI dă minutele. MONTH este completat cu spații până la 9 caractere."
+   },
+   {
+    "text": "EXECUTE first_pnu.",
+    "why": "EXECUTE pune apelul într-un bloc BEGIN ... END."
+   }
+  ],
+  "code": {
+   "file": "l7-firstpnu.sql",
+   "region": "solutie"
+  },
+  "result": "Trei linii: mesajul, data de azi cu ora și data de ieri. Valorile depind de ziua rulării.",
+  "check": "Luna trebuie să apară întreagă pe linia 2 și prescurtată pe linia 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-firstparam",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.2 DROP și recreare cu parametru",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Șterge procedura precedentă (`DROP PROCEDURE`) și recreeaz-o astfel încât să accepte un parametru IN de tip VARCHAR2, `p_nume`; mesajul va fi „<p_nume> invata PL/SQL”. Invocă procedura cu numele utilizatorului curent (USER). Ce se întâmplă dacă o apelezi fără parametru? Care este diferența între DROP + CREATE și CREATE OR REPLACE în privința privilegiilor?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Tipul parametrului se scrie fără dimensiune.",
+   "Privilegiile acordate se văd în USER_TAB_PRIVS_MADE."
+  ],
+  "approach": "Recreezi procedura, o apelezi corect și greșit, apoi compari privilegiile.",
+  "steps": [
+   {
+    "text": "DROP PROCEDURE first_pnu, apoi CREATE cu (p_nume IN VARCHAR2).",
+    "why": "Lungimea vine de la argument."
+   },
+   {
+    "text": "EXECUTE first_pnu(USER).",
+    "why": "USER este o funcție, deci o expresie permisă la IN."
+   },
+   {
+    "text": "EXECUTE first_pnu, fără argument: PLS-00306.",
+    "why": "Parametrul nu are DEFAULT, deci este obligatoriu; eroarea apare la compilarea apelului."
+   }
+  ],
+  "code": {
+   "file": "l7-firstparam.sql",
+   "region": "solutie"
+  },
+  "result": "Mesajul conține numele utilizatorului. CREATE OR REPLACE păstrează privilegiile EXECUTE acordate; DROP le șterge odată cu obiectul și trebuie date din nou cu GRANT.",
+  "check": "În test: 1 privilegiu după OR REPLACE, 0 după DROP și CREATE.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-addjob",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.3 add_job_pnu",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează o copie `jobs2_pnu` a tabelului `jobs_pnu` și implementează constrângerea de cheie primară pe ea. Creează procedura `add_job_pnu` (parametri IN `p_id` și `p_title`) care inserează un job nou în `jobs2_pnu`. Adaugă jobul IT_DBA („Database Administrator”). Ce eroare apare la a doua apelare?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "CREATE TABLE ... AS SELECT nu copiază cheia primară.",
+   "Procedura inserează doar două coloane; celelalte rămân NULL."
+  ],
+  "approach": "Tabel, cheie, procedură, două apeluri.",
+  "steps": [
+   {
+    "text": "CTAS, apoi ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY.",
+    "why": "Fără cheie, al doilea INSERT ar reuși și ai avea un duplicat."
+   },
+   {
+    "text": "INSERT INTO jobs2_pnu (job_id, job_title).",
+    "why": "Lista de coloane face procedura rezistentă la coloane adăugate ulterior."
+   },
+   {
+    "text": "Al doilea apel identic.",
+    "why": "Cheia primară respinge duplicatul."
+   }
+  ],
+  "code": {
+   "file": "l7-addjob.sql",
+   "region": "solutie"
+  },
+  "result": "Primul apel adaugă jobul. Al doilea: ORA-00001 (constrângere de unicitate încălcată), adică excepția predefinită DUP_VAL_ON_INDEX.",
+  "check": "Tabelul are 20 de joburi, nu 21.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-updjob",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.4 upd_job_pnu și SQL%NOTFOUND",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează procedura `upd_job_pnu` (parametri `p_id` și `p_title`, ambii IN) pentru modificarea denumirii unui job din `jobs2_pnu` (copia lui `jobs_pnu` de la 2.3, în care există IT_DBA). Tratează cazul în care nu are loc nicio actualizare (`SQL%NOTFOUND` și `RAISE_APPLICATION_ERROR`). Testează: `EXECUTE upd_job_pnu('IT_DBA', 'Data Administrator')` și `EXECUTE upd_job_pnu('IT_WEB', 'Web master')`. Comentează verificarea din procedură, recreeaz-o și apelează din nou: ce se întâmplă acum?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Un UPDATE care nu găsește linii nu este o eroare.",
+   "Verificarea se face imediat după UPDATE.",
+   "Codurile proprii sunt între -20999 și -20000."
+  ],
+  "approach": "UPDATE, apoi test pe cursorul implicit.",
+  "steps": [
+   {
+    "text": "UPDATE ... WHERE job_id = p_id.",
+    "why": "Modifică 0 sau 1 linii."
+   },
+   {
+    "text": "IF SQL%NOTFOUND THEN RAISE_APPLICATION_ERROR(-20202, ...).",
+    "why": "Transformi „nimic de făcut” într-o eroare vizibilă pentru apelant."
+   },
+   {
+    "text": "Recreezi procedura cu verificarea comentată.",
+    "why": "Apelul cu IT_WEB se încheie fără mesaj: greșeala rămâne ascunsă."
+   }
+  ],
+  "code": {
+   "file": "l7-updjob.sql",
+   "region": "solutie"
+  },
+  "result": "IT_DBA devine „Data Administrator”. IT_WEB: ORA-20202 cu verificare; fără ea, niciun mesaj și nicio linie modificată.",
+  "check": "În ambele cazuri IT_WEB nu apare în tabel.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-deljob",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.5 del_job_pnu",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează procedura `del_job_pnu` (parametru `p_id`), care șterge un job din `jobs2_pnu` (tabelul de la 2.3) și ridică o excepție dacă niciun job nu a fost șters. Testează cu IT_DBA și cu IT_WEB. Încheie cu COMMIT.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Aceeași structură ca la upd_job_pnu."
+  ],
+  "approach": "DELETE, apoi SQL%NOTFOUND.",
+  "steps": [
+   {
+    "text": "DELETE ... WHERE job_id = p_id.",
+    "why": "Ca la UPDATE, zero linii nu înseamnă eroare."
+   },
+   {
+    "text": "RAISE_APPLICATION_ERROR dacă SQL%NOTFOUND.",
+    "why": "Apelantul află că jobul nu exista."
+   },
+   {
+    "text": "COMMIT în script, nu în procedură.",
+    "why": "Cine începe tranzacția decide când o încheie."
+   }
+  ],
+  "code": {
+   "file": "l7-deljob.sql",
+   "region": "solutie"
+  },
+  "result": "IT_DBA este șters; IT_WEB dă ORA-20203.",
+  "check": "Rămân 19 joburi, ca la început.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-mediesal",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.6 Parametru OUT într-o variabilă de legătură",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează o procedură `medie_sal_pnu` care calculează salariul mediu al angajaților din `emp_pnu` și îl returnează printr-un parametru OUT. Apeleaz-o regăsind valoarea într-o variabilă de legătură: `VARIABLE g_medie NUMBER`, `EXECUTE medie_sal_pnu(:g_medie)`, `PRINT g_medie`.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "SELECT ... INTO poate scrie direct în parametrul OUT."
+  ],
+  "approach": "Un SELECT INTO în parametru.",
+  "steps": [
+   {
+    "text": "PROCEDURE medie_sal_pnu (p_medie OUT NUMBER).",
+    "why": "OUT cere o variabilă la apel, nu o constantă."
+   },
+   {
+    "text": "EXECUTE medie_sal_pnu(:g_medie).",
+    "why": "Două puncte în PL/SQL; în VARIABLE și PRINT, fără."
+   }
+  ],
+  "code": {
+   "file": "l7-mediesal.sql",
+   "region": "solutie"
+  },
+  "result": "6461.682243 (media celor 107 salarii).",
+  "check": "691400 / 107 = 6461.68.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-actualizeazasal",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.7 actualizeaza_sal_pnu cu IN OUT",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează o procedură `actualizeaza_sal_pnu` cu un singur parametru IN OUT `p_sal`: dacă salariul este mai mic decât 3000, crește cu 20%; dacă este între 3000 și 7000 (inclusiv), cu 15%; dacă este mai mare decât 7000, cu 10%; dacă este NULL, ia valoarea 1000. Declară `VARIABLE g_sal NUMBER` și apelează procedura dintr-un bloc anonim cu valorile 2000, 5000, 8000 (citite cu `&p_sal`) și NULL.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Testul de NULL trebuie scris cu IS NULL; pune-l primul.",
+   "După ce ai exclus < 3000, a doua ramură cere doar <= 7000."
+  ],
+  "approach": "O expresie CASE care dă noua valoare a parametrului.",
+  "steps": [
+   {
+    "text": "WHEN p_sal IS NULL THEN 1000.",
+    "why": "Orice comparație cu NULL dă NULL, deci ar cădea pe ELSE și ar rămâne NULL."
+   },
+   {
+    "text": "Ramurile < 3000, <= 7000, ELSE.",
+    "why": "Se alege prima adevărată, deci ordinea contează."
+   },
+   {
+    "text": "În bloc: `:g_sal := &p_sal;`, apoi apelul.",
+    "why": "IN OUT cere o variabilă cu valoare inițială; `&p_sal` poate fi și cuvântul NULL."
+   }
+  ],
+  "code": {
+   "file": "l7-actualizeazasal.sql",
+   "region": "solutie"
+  },
+  "result": "2000 devine 2400, 5000 devine 5750, 8000 devine 8800, NULL devine 1000.",
+  "check": "Limitele: 3000 dă 3450, 7000 dă 8050, ambele cu 15%.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-getemp",
+  "group": "l7",
+  "chapter": "11",
+  "title": "2.8 get_emp_pnu cu doi parametri OUT",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează procedura `get_emp_pnu` care întoarce, pentru un angajat al cărui cod este transmis ca parametru, salariul și denumirea jobului (prin doi parametri OUT). Execut-o cu variabile de legătură pentru cei doi parametri OUT. Testează pentru coduri existente și inexistente. Ce eroare apare fără handler pentru un cod inexistent? Înlocuiește-o cu un mesaj propriu (ORA-20300).",
+  "concepts": [
+   "11",
+   "13"
+  ],
+  "hints": [
+   "Denumirea jobului este în jobs_pnu: join.",
+   "Handlerul este pentru NO_DATA_FOUND."
+  ],
+  "approach": "SELECT INTO în ambii parametri, apoi secțiunea EXCEPTION.",
+  "steps": [
+   {
+    "text": "SELECT e.salary, j.job_title INTO p_sal, p_titlu ... JOIN.",
+    "why": "Doi parametri OUT, un singur SELECT."
+   },
+   {
+    "text": "Fără handler: ORA-01403 ajunge la apelant.",
+    "why": "Mesajul „no data found” nu spune ce lipsește."
+   },
+   {
+    "text": "WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20300, ...).",
+    "why": "Mesajul propriu conține codul căutat."
+   }
+  ],
+  "code": {
+   "file": "l7-getemp.sql",
+   "region": "solutie"
+  },
+  "result": "100: 24000, President. 145: 14000, Sales Manager. 999: ORA-01403 fără handler, ORA-20300 cu handler.",
+  "check": "Mesajul propriu trebuie să înlocuiască eroarea veche, nu să o ascundă cu un simplu PUT_LINE.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-getjob",
+  "group": "l7",
+  "chapter": "11",
+  "title": "3.1 get_job_pnu",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează funcția `get_job_pnu` care returnează titlul unui job al cărui cod este dat ca parametru (NULL dacă jobul nu există). Declară `VARIABLE g_titlu VARCHAR2(35)` și apelează funcția cu `EXECUTE :g_titlu := get_job_pnu('IT_PROG')`; tipărește variabila.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Tipul întors: `RETURN jobs.job_title%TYPE`.",
+   "Unde poate apărea NO_DATA_FOUND?"
+  ],
+  "approach": "SELECT INTO într-o variabilă locală, RETURN, handler cu RETURN NULL.",
+  "steps": [
+   {
+    "text": "SELECT job_title INTO v_titlu; RETURN v_titlu.",
+    "why": "Orice drum prin funcție trebuie să ajungă la un RETURN."
+   },
+   {
+    "text": "WHEN NO_DATA_FOUND THEN RETURN NULL.",
+    "why": "Enunțul cere NULL, nu eroare."
+   },
+   {
+    "text": "EXECUTE :g_titlu := get_job_pnu(...).",
+    "why": "O funcție nu se apelează ca instrucțiune, ci într-o expresie."
+   }
+  ],
+  "code": {
+   "file": "l7-getjob.sql",
+   "region": "solutie"
+  },
+  "result": "Programmer. Pentru un cod inexistent, NULL.",
+  "check": "`SELECT get_job_pnu('NIMIC') FROM dual` nu dă eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-nrang",
+  "group": "l7",
+  "chapter": "11",
+  "title": "3.2 nr_ang_dupa_pnu, apelată în patru moduri",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează o funcție stocată `nr_ang_dupa_pnu` care determină numărul de salariați din `emp_pnu` angajați după 1995 (începând cu 1 ianuarie 1996) într-un departament dat ca parametru. Apeleaz-o în patru moduri: prin variabilă de legătură, cu comanda `CALL ... INTO :variabila`, printr-o comandă SELECT și într-un bloc PL/SQL. De ce CALL nu poate fi scrisă direct într-un bloc?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Condiția pe dată: `hire_date >= DATE '1996-01-01'`.",
+   "CALL se termină cu punct și virgulă, ca orice comandă SQL."
+  ],
+  "approach": "O funcție cu COUNT, apoi patru apeluri.",
+  "steps": [
+   {
+    "text": "EXECUTE :g_nr := nr_ang_dupa_pnu(80).",
+    "why": "Atribuire într-un bloc creat de EXECUTE."
+   },
+   {
+    "text": "CALL nr_ang_dupa_pnu(50) INTO :g_nr;",
+    "why": "CALL cere paranteze, chiar și fără argumente."
+   },
+   {
+    "text": "SELECT nr_ang_dupa_pnu(80) FROM dual;",
+    "why": "Funcția are doar parametri IN și întoarce un tip SQL."
+   },
+   {
+    "text": "v_nr := nr_ang_dupa_pnu(50); în bloc.",
+    "why": "Apelul obișnuit în PL/SQL."
+   }
+  ],
+  "code": {
+   "file": "l7-nrang.sql",
+   "region": "solutie"
+  },
+  "result": "Departamentul 80: 34. Departamentul 50: 42. CALL este o comandă SQL care nu face parte din gramatica PL/SQL: scrisă direct dă PLS-00103. Merge doar prin EXECUTE IMMEDIATE.",
+  "check": "În 50 sunt 45 de angajați, dintre care trei din 1995 (Kaufling, Ladwig, Rajs).",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-getanual",
+  "group": "l7",
+  "chapter": "11",
+  "title": "3.3 get_anual_pnu, DETERMINISTIC",
+  "source": {
+   "source": "L7",
+   "page": 2
+  },
+  "statement": "Creează funcția `get_anual_pnu` care returnează salariul anual calculat pe baza salariului și a comisionului, introduși ca parametri (`salariu * 12 * (1 + comision)`). Parametrii pot fi NULL, dar funcția nu va întoarce niciodată NULL. Marcheaz-o DETERMINISTIC. Afișează cu ea codurile, numele și salariile anuale ale angajaților din departamentul 50.",
+  "concepts": [
+   "11",
+   "12"
+  ],
+  "hints": [
+   "Un singur operand NULL face toată expresia NULL.",
+   "DETERMINISTIC se scrie după tipul întors, înainte de IS."
+  ],
+  "approach": "O singură expresie, cu NVL pe fiecare parametru.",
+  "steps": [
+   {
+    "text": "NVL(p_sal, 0) * 12 * (1 + NVL(p_com, 0)).",
+    "why": "Lipsa comisionului înseamnă comision 0."
+   },
+   {
+    "text": "RETURN NUMBER DETERMINISTIC IS.",
+    "why": "Rezultatul depinde doar de argumente, deci promisiunea este adevărată."
+   },
+   {
+    "text": "Apel în lista SELECT.",
+    "why": "Funcția se evaluează pentru fiecare linie."
+   }
+  ],
+  "code": {
+   "file": "l7-getanual.sql",
+   "region": "solutie"
+  },
+  "result": "45 de linii; de exemplu Weiss 96000. get_anual_pnu(NULL, NULL) = 0.",
+  "check": "8000 * 12 = 96000; cu comision 0.5, 1000 dă 18000.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-addemp",
+  "group": "l7",
+  "chapter": "11",
+  "title": "3.4 valid_deptid_pnu și add_emp_pnu",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Creează funcția `valid_deptid_pnu` (parametru cod departament; rezultat BOOLEAN, TRUE dacă departamentul există în `dep_pnu`). Creează apoi procedura `add_emp_pnu` care adaugă un angajat în `emp_pnu` doar dacă departamentul este valid, altfel afișează un mesaj. Parametrii (cu valorile implicite din paranteze): p_fname, p_lname, p_email, p_job (SA_REP), p_mgr (145), p_sal (1000), p_comm (0), p_dept_id (30). Codul angajatului vine din secvența `emp_seq_pnu`, iar data angajării este TRUNC(SYSDATE).\n\nTestează: (a) cu numele, prenumele, e-mailul și departamentul 15 (restul implicit), prin asociere pe nume; (b) la fel, dar cu departamentul 80; (c) precizând valori pentru toți parametrii, prin poziție. Verifică rezultatul în `emp_pnu` (coduri începând cu 1000) și anulează modificările. De ce `valid_deptid_pnu` nu poate fi apelată dintr-un SELECT?",
+  "concepts": [
+   "11",
+   "04"
+  ],
+  "hints": [
+   "COUNT(*) nu dă niciodată NO_DATA_FOUND.",
+   "Întoarce direct expresia booleană `v_nr > 0`.",
+   "La asocierea prin nume, parametrii cu DEFAULT pot fi săriți."
+  ],
+  "approach": "Funcția validează, procedura inserează.",
+  "steps": [
+   {
+    "text": "valid_deptid_pnu: COUNT(*), apoi RETURN v_nr > 0.",
+    "why": "O comparație este deja BOOLEAN; nu ai nevoie de IF."
+   },
+   {
+    "text": "Parametrii obligatorii primii, cei cu DEFAULT la final.",
+    "why": "La apelul prin poziție pot lipsi doar ultimii."
+   },
+   {
+    "text": "IF valid_deptid_pnu(p_dept_id) THEN INSERT ... ELSE mesaj.",
+    "why": "Secvența se folosește doar când inserarea chiar are loc."
+   },
+   {
+    "text": "Apelurile (a) și (b) prin nume, (c) prin poziție.",
+    "why": "Prin nume, ordinea nu contează."
+   }
+  ],
+  "code": {
+   "file": "l7-addemp.sql",
+   "region": "solutie"
+  },
+  "result": "(a) „Departament invalid: 15”. (b) 1000 Pop, SA_REP, 145, 1000, 80. (c) 1001 Rusu, IT_PROG, 5000, 60. În 19c, SQL nu are tipul BOOLEAN, deci funcția nu se poate apela din SELECT. Completare: de la versiunea 23ai, BOOLEAN există și în SQL și apelul merge.",
+  "check": "După ROLLBACK nu mai există coduri de la 1000 în sus, dar secvența nu revine: următorul cod este 1002.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-permutari",
+  "group": "l7",
+  "chapter": "11",
+  "title": "3.5 permutari_pnu, recursivă",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Scrie o funcție recursivă `permutari_pnu(n)` care calculează numărul de permutări ale unei mulțimi cu n elemente. Verifică pentru 0, 5 și 10, apelând funcția dintr-un `SELECT ... FROM dual`. Ce se întâmplă pentru un n negativ, dacă adaugi o verificare cu `RAISE_APPLICATION_ERROR`?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "P(0) = 1, P(n) = n * P(n - 1).",
+   "Verificarea argumentului stă înaintea apelului recursiv."
+  ],
+  "approach": "Verificare, condiție de oprire, apel recursiv.",
+  "steps": [
+   {
+    "text": "IF p_n < 0 THEN RAISE_APPLICATION_ERROR(-20400, ...).",
+    "why": "Altfel recursivitatea nu ar mai ajunge la 0 și ar consuma memoria sesiunii."
+   },
+   {
+    "text": "IF p_n = 0 THEN RETURN 1.",
+    "why": "Condiția de oprire."
+   },
+   {
+    "text": "RETURN p_n * permutari_pnu(p_n - 1).",
+    "why": "Fiecare apel micșorează argumentul."
+   }
+  ],
+  "code": {
+   "file": "l7-permutari.sql",
+   "region": "solutie"
+  },
+  "result": "1, 120 și 3628800. Pentru -3, cererea se oprește cu ORA-20400 și nu întoarce nicio linie.",
+  "check": "5! = 120, 10! = 3628800.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-mediesalf",
+  "group": "l7",
+  "chapter": "11",
+  "title": "3.6 Funcție în WHERE și subcerere scalară",
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Creează o funcție `medie_sal_f_pnu` fără parametri, care întoarce salariul mediu din `employees`. Afișează numele, jobul și salariul angajaților al căror salariu este mai mare decât media, folosind funcția în clauza WHERE. Câți angajați obții (51)? Rescrie cu `(SELECT medie_sal_f_pnu FROM dual)` și explică de ce funcția se evaluează mai rar.",
+  "concepts": [
+   "11",
+   "12"
+  ],
+  "hints": [
+   "În SQL, o funcție fără parametri se apelează cu sau fără paranteze.",
+   "Pentru a număra apelurile, funcția poate mări un contor de sesiune."
+  ],
+  "approach": "Două forme ale aceleiași condiții.",
+  "steps": [
+   {
+    "text": "WHERE salary > medie_sal_f_pnu.",
+    "why": "Funcția poate fi apelată pentru fiecare linie: aici, de 107 ori."
+   },
+   {
+    "text": "WHERE salary > (SELECT medie_sal_f_pnu FROM dual).",
+    "why": "Subcererea nu depinde de linie, deci rezultatul ei se calculează o dată și se păstrează pe durata cererii."
+   }
+  ],
+  "code": {
+   "file": "l7-mediesalf.sql",
+   "region": "solutie"
+  },
+  "result": "51 de angajați în ambele forme. Apeluri măsurate: 107, respectiv 1.",
+  "check": "Ultimul din listă are 6500, primul salariu peste 6461.68.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-combinari",
+  "group": "l7",
+  "chapter": "11",
+  "title": "3.7 (*) combinari_pnu și vechime_luni_pnu",
+  "extra": true,
+  "source": {
+   "source": "L7",
+   "page": 3
+  },
+  "statement": "Scrie o funcție recursivă `combinari_pnu(n, k)`, cu C(n,k) = C(n-1,k-1) + C(n-1,k). Verifică C(5,2) = 10, C(10,3) = 120. Scrie apoi `vechime_luni_pnu(p_cod)` (luni întregi între data angajării și SYSDATE) și folosește-o într-un SELECT pentru angajații departamentului 90.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Condițiile de oprire: k = 0 și k = n.",
+   "MONTHS_BETWEEN(data mai mare, data mai mică) dă un număr cu zecimale."
+  ],
+  "approach": "Două funcții independente.",
+  "steps": [
+   {
+    "text": "IF p_k < 0 OR p_k > p_n THEN RETURN 0.",
+    "why": "Argumentele imposibile nu pornesc recursivitatea."
+   },
+   {
+    "text": "IF p_k = 0 OR p_k = p_n THEN RETURN 1.",
+    "why": "Fără ambele, apelurile ar ieși din triunghi."
+   },
+   {
+    "text": "TRUNC(MONTHS_BETWEEN(SYSDATE, hire_date)).",
+    "why": "TRUNC păstrează doar lunile întregi; ROUND ar putea adăuga una."
+   }
+  ],
+  "code": {
+   "file": "l7-combinari.sql",
+   "region": "solutie"
+  },
+  "result": "C(5,2) = 10, C(10,3) = 120. Vechimea depinde de ziua rulării; testul verifică doar că numărul de luni este corect.",
+  "check": "hire_date plus lunile găsite nu trece de azi; cu încă o lună, trece.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-temamarire",
+  "group": "l7",
+  "chapter": "11",
+  "title": "Tema 1: mărire sub media departamentului",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează o procedură stocată care mărește salariile angajaților fără comision, ale căror salariu este mai mic decât media departamentului lor, cu o valoare transmisă ca parametru; afișează câți angajați au fost afectați.",
+  "concepts": [
+   "11",
+   "05"
+  ],
+  "hints": [
+   "Media departamentului: subcerere corelată cu linia modificată.",
+   "Numărul de linii: SQL%ROWCOUNT."
+  ],
+  "approach": "Un singur UPDATE corelat.",
+  "steps": [
+   {
+    "text": "UPDATE emp_pnu e SET salary = salary + p_valoare.",
+    "why": "O singură comandă pe mulțime, fără cursor."
+   },
+   {
+    "text": "WHERE commission_pct IS NULL AND salary < (SELECT AVG(salary) ... = e.department_id).",
+    "why": "Mediile se calculează pe datele de la începutul comenzii, deci mărirea unuia nu îl schimbă pe altul."
+   },
+   {
+    "text": "PUT_LINE cu SQL%ROWCOUNT.",
+    "why": "Se citește imediat după UPDATE."
+   }
+  ],
+  "code": {
+   "file": "l7-temamarire.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru valoarea 100: 48 de angajați afectați.",
+  "check": "Numărul este egal cu cel dintr-un SELECT scris separat, iar diferența de salariu este exact 100.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-temadupamanager",
+  "group": "l7",
+  "chapter": "11",
+  "title": "Tema 2: angajați după toți subordonații unui manager",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează o funcție stocată care determină numărul de salariați angajați după toți salariații unui manager al cărui cod este dat ca parametru (pentru managerul 100 rezultatul este 7). Apeleaz-o într-un bloc PL/SQL.",
+  "concepts": [
+   "11",
+   "02"
+  ],
+  "hints": [
+   "„După toți” înseamnă după cel mai recent dintre ei.",
+   "Ce se întâmplă dacă managerul nu are subordonați?"
+  ],
+  "approach": "COUNT cu o comparație față de MAX(hire_date).",
+  "steps": [
+   {
+    "text": "WHERE hire_date > (SELECT MAX(hire_date) ... WHERE manager_id = p_mgr).",
+    "why": "Echivalent cu > ALL când există subordonați."
+   },
+   {
+    "text": "RETURN v_nr.",
+    "why": "COUNT dă mereu o linie, deci nu trebuie handler."
+   },
+   {
+    "text": "Cazul fără subordonați: MAX este NULL, rezultatul este 0.",
+    "why": "Cu > ALL peste o mulțime vidă condiția ar fi adevărată pentru toți: 107."
+   }
+  ],
+  "code": {
+   "file": "l7-temadupamanager.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru managerul 100: 7.",
+  "check": "Ultimul subordonat al lui 100 este Zlotkey, 29 ianuarie 2000; numără angajările de după această dată.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-temanrsal",
+  "group": "l7",
+  "chapter": "11",
+  "title": "Tema 3: trei funcții locale cu același nume",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Creează trei funcții locale cu același nume pentru numărul de salariați: după departament; după departament și anul angajării; după departament, anul angajării și grila de salarizare din `job_grades_pnu`.",
+  "concepts": [
+   "11",
+   "02"
+  ],
+  "hints": [
+   "Diferă numărul de parametri, deci supraîncărcarea este corectă.",
+   "Grila se află cu un join pe BETWEEN."
+  ],
+  "approach": "Trei variante, fiecare cu un filtru în plus.",
+  "steps": [
+   {
+    "text": "nr_sal(p_dep).",
+    "why": "Varianta de bază."
+   },
+   {
+    "text": "nr_sal(p_dep, p_an), cu EXTRACT(YEAR FROM hire_date).",
+    "why": "Al doilea parametru alege varianta."
+   },
+   {
+    "text": "nr_sal(p_dep, p_an, p_grila), cu join pe job_grades_pnu.",
+    "why": "salary BETWEEN lowest_sal AND highest_sal dă o singură grilă pentru salariile întregi."
+   }
+  ],
+  "code": {
+   "file": "l7-temanrsal.sql",
+   "region": "solutie"
+  },
+  "result": "Departamentul 80: 34; în 1997: 10; în 1997, grila D: 5. Grilele din `job_grades` sunt cele reconstituite în această aplicație (D: 10000 până la 14999).",
+  "check": "Lista celor zece din 1997 conține cinci salarii de cel puțin 10000.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l7-temasalmedie",
+  "group": "l7",
+  "chapter": "11",
+  "title": "Tema 4: salariul devine media celor cu comision",
+  "source": {
+   "source": "L7",
+   "page": 4
+  },
+  "statement": "Modifică salariul unui angajat al cărui cod este introdus ca parametru, astfel încât să devină media salariilor angajaților cu comision dintr-un departament dat ca parametru. Tratează cazul în care departamentul nu are astfel de angajați.",
+  "concepts": [
+   "11",
+   "13"
+  ],
+  "hints": [
+   "AVG pe zero linii nu ridică NO_DATA_FOUND.",
+   "Verifică și dacă angajatul există."
+  ],
+  "approach": "Calculezi media, o verifici, apoi UPDATE.",
+  "steps": [
+   {
+    "text": "SELECT AVG(salary) INTO v_medie ... commission_pct IS NOT NULL.",
+    "why": "O funcție de grup fără GROUP BY întoarce mereu o linie, eventual NULL."
+   },
+   {
+    "text": "IF v_medie IS NULL THEN RAISE_APPLICATION_ERROR(-20501, ...).",
+    "why": "Altfel salariul ar deveni NULL."
+   },
+   {
+    "text": "UPDATE cu ROUND(v_medie, 2), apoi SQL%NOTFOUND.",
+    "why": "Coloana are două zecimale; un cod inexistent nu ar da altfel nicio eroare."
+   }
+  ],
+  "code": {
+   "file": "l7-temasalmedie.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru angajatul 100 și departamentul 80: 8955.88. Departamentul 50: ORA-20501. Angajatul 999: ORA-20502.",
+  "check": "Media este aceeași cu cea de la 1.4, fiindcă toți cei 34 din departamentul 80 au comision.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-marestesal",
+  "group": "curs",
+  "chapter": "11",
+  "title": "Procedura din curs și cele trei feluri de apel",
+  "source": {
+   "source": "C7",
+   "page": 6
+  },
+  "statement": "Cursul creează procedura `mareste_sal_pnu (p_dep, p_pct DEFAULT 10)`, care mărește salariile unui departament cu un procent și ridică ORA-20010 dacă departamentul nu are angajați [C7:4]. Scrie procedura și apeleaz-o:\n1. prin poziție, cu procentul implicit, pentru 80;\n2. prin nume, cu 5%, pentru 50, dând întâi procentul;\n3. mixt, cu 3%, pentru 90.\n\nAfișează câte un salariu înainte și după fiecare apel, anulează modificările, apoi încearcă departamentul 120.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "La apelul mixt, argumentele prin poziție vin primele.",
+   "Departamentul 120 există, dar nu are angajați."
+  ],
+  "approach": "Procedura din curs, plus o procedură locală care afișează un salariu.",
+  "steps": [
+   {
+    "text": "mareste_sal_pnu(80).",
+    "why": "p_pct lipsește, deci ia valoarea 10."
+   },
+   {
+    "text": "mareste_sal_pnu(p_pct => 5, p_dep => 50).",
+    "why": "Prin nume, ordinea este liberă."
+   },
+   {
+    "text": "mareste_sal_pnu(90, p_pct => 3).",
+    "why": "Invers (nume, apoi poziție) ar da PLS-00312."
+   },
+   {
+    "text": "mareste_sal_pnu(120).",
+    "why": "UPDATE modifică 0 linii, deci SQL%NOTFOUND este TRUE."
+   }
+  ],
+  "code": {
+   "file": "curs-marestesal.sql",
+   "region": "solutie"
+  },
+  "result": "145: 14000 la 15400. 120: 8000 la 8400. 100: 24000 la 24720. Departamentul 120: ORA-20010.",
+  "check": "14000 * 1.10 = 15400, 8000 * 1.05 = 8400, 24000 * 1.03 = 24720.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-parametri",
+  "group": "curs",
+  "chapter": "11",
+  "title": "IN, OUT, IN OUT: ce rămâne după apel",
+  "source": {
+   "source": "C7",
+   "page": 5
+  },
+  "statement": "Tabelul din curs [C7:5] spune că un parametru OUT este NULL la intrare și că valoarea se transferă la încheierea normală. Verifică. Scrie o procedură locală cu un parametru IN, unul OUT și unul IN OUT, care afișează valorile primite, pune 20 în OUT și înmulțește cu 10 parametrul IN OUT. Apeleaz-o cu variabilele 1, 2, 3: o dată cu o excepție ridicată la final, o dată normal. Ce valori au variabilele după fiecare apel?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Prinde excepția într-un bloc interior, ca să poți afișa variabilele.",
+   "Fără NOCOPY, procedura lucrează pe copii."
+  ],
+  "approach": "Același apel, cu și fără excepție.",
+  "steps": [
+   {
+    "text": "La intrare: 1, NULL, 3.",
+    "why": "Valoarea 2 a variabilei nu ajunge la parametrul OUT."
+   },
+   {
+    "text": "Cu excepție: variabilele rămân 1, 2, 3.",
+    "why": "Copierea înapoi se face doar la încheierea normală."
+   },
+   {
+    "text": "Normal: 1, 20, 30.",
+    "why": "OUT și IN OUT se copiază în variabilele apelantului."
+   }
+  ],
+  "code": {
+   "file": "curs-parametri.sql",
+   "region": "solutie"
+  },
+  "result": "După excepție: 1, 2, 3. După încheierea normală: 1, 20, 30.",
+  "check": "Cu NOCOPY, rezultatul după excepție nu mai este garantat (vezi exercițiul 5.6).",
+  "status": "verificat"
+ }
+]

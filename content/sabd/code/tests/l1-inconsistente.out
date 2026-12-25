@@ -1,0 +1,29 @@
+== constrangerea, inainte de corectare
+ALTER TABLE lucreaza_pnu ADD CONSTRAINT ck_lucreaza_date_pnu CHECK (end_date >= start_date)
+                                        *
+ERROR at line 1:
+ORA-02293: cannot validate (PNU.CK_LUCREAZA_DATE_PNU) - check constraint violated
+
+
+
+  PROJECT_ID PROJECT_NAME                    EMPLOYEE_ID LAST_NAME                 START_DATE           END_DATE
+------------ ------------------------------ ------------ ------------------------- -------------------- --------------------
+           4 Depozit nou                             162 Vishney                   02-AUG-2006          23-JUL-2006
+== dupa: linia corectata
+
+  PROJECT_ID  EMPLOYEE_ID START_DATE           END_DATE
+------------ ------------ -------------------- --------------------
+           4          162 02-AUG-2006
+== o linie gresita noua
+INSERT INTO lucreaza_pnu VALUES (4, 101, DATE '2006-09-01', DATE '2006-08-01')
+*
+ERROR at line 1:
+ORA-02290: check constraint (PNU.CK_LUCREAZA_DATE_PNU) violated
+
+
+== end_date NULL trece (conditia este UNKNOWN)
+
+  PROJECT_ID  EMPLOYEE_ID START_DATE           END_DATE
+------------ ------------ -------------------- --------------------
+           4          101 01-SEP-2006
+           4          162 02-AUG-2006

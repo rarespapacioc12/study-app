@@ -1,0 +1,660 @@
+[
+ {
+  "id": "sabd-l1-blocuri",
+  "group": "l1",
+  "chapter": "04",
+  "title": "L1 5.1 Primul bloc și blocurile valide",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Scrie un bloc anonim care afișează „Salut, Oracle 19c!” cu `DBMS_OUTPUT.PUT_LINE`. Identifică cele trei secțiuni posibile ale unui bloc și spune care sunt obligatorii.\n\nCare dintre blocurile următoare sunt valide și de ce?\n\n- (a) `BEGIN END;`\n- (b) `DECLARE v INTEGER; END;`\n- (c) `DECLARE BEGIN END;`\n- (d) `DECLARE v NUMBER; BEGIN DBMS_OUTPUT.PUT_LINE(v); END;`",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Pentru fiecare bloc întreabă: există BEGIN? Există cel puțin o instrucțiune între BEGIN și END?",
+   "DECLARE poate fi gol. Corpul poate?"
+  ],
+  "approach": "Scrii blocul minim, apoi verifici fiecare variantă față de structura DECLARE, BEGIN, EXCEPTION, END.",
+  "steps": [
+   {
+    "text": "Secțiuni: DECLARE (opțională), BEGIN ... END; (obligatorie), EXCEPTION (opțională).",
+    "why": "Doar partea executabilă dă sens blocului."
+   },
+   {
+    "text": "(a) invalid: corpul este gol.",
+    "why": "Între BEGIN și END trebuie cel puțin o instrucțiune, fie și `NULL;`."
+   },
+   {
+    "text": "(b) invalid: lipsește BEGIN.",
+    "why": "Declarațiile singure nu formează un bloc."
+   },
+   {
+    "text": "(c) invalid: secțiunea DECLARE goală este permisă, dar corpul este gol.",
+    "why": "Eroarea este aceeași ca la (a)."
+   },
+   {
+    "text": "(d) valid: afișează o linie goală.",
+    "why": "v nu este inițializată, deci este NULL."
+   }
+  ],
+  "code": {
+   "file": "l1-blocuri.sql",
+   "region": "solutie"
+  },
+  "result": "`Salut, Oracle 19c!`, apoi PLS-00103 pentru (a), (b), (c) și o linie goală pentru (d).",
+  "check": "Adaugă `NULL;` în corpul lui (a) și (c): ambele devin valide. La (b) trebuie adăugat și BEGIN.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-angajat",
+  "group": "l1",
+  "chapter": "04",
+  "title": "L1 5.2 Numele și salariul după cod",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Scrie un bloc care citește de la tastatură un cod de angajat (`&p_cod`) și afișează numele și salariul lui, cu `SELECT ... INTO` și variabile declarate cu `%TYPE`. Testează cu 100 și cu 999.\n\nCe eroare apare pentru 999?",
+  "concepts": [
+   "04",
+   "05"
+  ],
+  "hints": [
+   "Ai nevoie de două variabile, câte una pentru fiecare coloană din SELECT.",
+   "Ordinea variabilelor după INTO este ordinea coloanelor."
+  ],
+  "approach": "Declari variabilele cu tipul coloanelor, aduci linia cu SELECT INTO, afișezi.",
+  "steps": [
+   {
+    "text": "Declari `v_nume` și `v_salariu` cu `%TYPE`.",
+    "why": "Tipul urmează coloana, chiar dacă schema se schimbă."
+   },
+   {
+    "text": "`SELECT last_name, salary INTO v_nume, v_salariu ... WHERE employee_id = &p_cod`.",
+    "why": "Codul este cheie primară, deci găsești cel mult o linie."
+   },
+   {
+    "text": "Afișezi cu `||`.",
+    "why": "Numărul este convertit automat în șir."
+   },
+   {
+    "text": "Pentru 999 nu există linie: ORA-01403, NO_DATA_FOUND.",
+    "why": "SELECT INTO cere exact o linie."
+   }
+  ],
+  "code": {
+   "file": "l1-angajat.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru 100: `King are salariul 24000`. Pentru 999: `ORA-01403: no data found`.",
+  "check": "Compară cu `SELECT last_name, salary FROM employees WHERE employee_id = 100;`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-nume",
+  "group": "l1",
+  "chapter": "04",
+  "title": "L1 5.3 Salariul după nume: Austin și King",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Scrie un bloc care citește un nume de familie și afișează salariul. Testează cu Austin și cu King.\n\nDe ce apare eroarea ORA-01422 pentru King? Ce ar trebui verificat înainte de `SELECT INTO`?",
+  "concepts": [
+   "04",
+   "05"
+  ],
+  "hints": [
+   "Câți angajați au numele King?",
+   "COUNT(*) dă mereu exact o linie, deci poate fi citit fără risc."
+  ],
+  "approach": "Scrii întâi varianta directă, apoi varianta care numără liniile înainte.",
+  "steps": [
+   {
+    "text": "Pui valoarea între apostrofuri: `'&p_nume'`.",
+    "why": "Substituția scrie textul exact așa; fără apostrofuri ar fi un identificator."
+   },
+   {
+    "text": "Austin este unic: SELECT INTO merge.",
+    "why": "Exact o linie."
+   },
+   {
+    "text": "King apare de două ori (Steven, 100, și Janette, 156): ORA-01422, TOO_MANY_ROWS.",
+    "why": "O variabilă simplă nu poate primi două valori."
+   },
+   {
+    "text": "Înainte de SELECT INTO numeri liniile și continui doar dacă sunt exact una.",
+    "why": "Numele nu este cheie: pot fi 0, 1 sau mai multe linii."
+   }
+  ],
+  "code": {
+   "file": "l1-nume.sql",
+   "region": "solutie"
+  },
+  "result": "Austin: 4800. King: ORA-01422 la varianta directă, `King: 2 angajati, nu pot alege unul` la varianta sigură.",
+  "check": "Testează și cu un nume inexistent: varianta directă dă ORA-01403, cea sigură afișează 0 angajați.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-legatura",
+  "group": "l1",
+  "chapter": "04",
+  "title": "L1 5.4 Variabila de legătură g_total",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Declară o variabilă de legătură `VARIABLE g_total NUMBER`, completeaz-o dintr-un bloc anonim cu numărul de angajați din departamentul 50 (`SELECT COUNT(*) INTO :g_total ...`) și afișeaz-o cu `PRINT g_total`.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "VARIABLE și PRINT sunt comenzi ale clientului: se scriu în afara blocului.",
+   "În bloc, variabila are două puncte în față."
+  ],
+  "approach": "Trei părți: declarare în afara blocului, atribuire în bloc, afișare după bloc.",
+  "steps": [
+   {
+    "text": "`VARIABLE g_total NUMBER`, fără punct și virgulă și fără precizie.",
+    "why": "Este comandă SQL*Plus, nu PL/SQL."
+   },
+   {
+    "text": "În bloc: `SELECT COUNT(*) INTO :g_total`.",
+    "why": "Cu `:` spui că variabila aparține sesiunii, nu blocului."
+   },
+   {
+    "text": "`PRINT g_total`, fără `:`.",
+    "why": "Valoarea a rămas după terminarea blocului."
+   }
+  ],
+  "code": {
+   "file": "l1-legatura.sql",
+   "region": "solutie"
+  },
+  "result": "`G_TOTAL` este 45.",
+  "check": "Folosește apoi `:g_total` într-un SELECT obișnuit: valoarea este încă acolo.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-pregatitoare",
+  "group": "l1",
+  "chapter": "04",
+  "title": "L1 tema 4: două blocuri, fără excepții",
+  "source": {
+   "source": "L1",
+   "page": 5
+  },
+  "statement": "Scrie două blocuri anonime pregătitoare pentru Laboratorul 2:\n\n1. unul care afișează numele angajatului al cărui cod este citit de la tastatură;\n2. altul care afișează salariul angajatului cu numele citit.\n\nTratează cazul în care nu există nicio linie doar cu `IF`, fără a folosi încă excepții.",
+  "concepts": [
+   "04",
+   "05"
+  ],
+  "hints": [
+   "Dacă SELECT INTO nu găsește nimic, blocul se oprește înainte de IF. Deci verificarea trebuie făcută înainte.",
+   "COUNT(*) INTO v_nr nu dă niciodată NO_DATA_FOUND.",
+   "La nume, gândește-te și la King."
+  ],
+  "approach": "Numeri întâi liniile, apoi decizi cu IF dacă mai faci SELECT INTO.",
+  "steps": [
+   {
+    "text": "`SELECT COUNT(*) INTO v_nr ... WHERE employee_id = &p_cod`.",
+    "why": "O funcție de grup fără GROUP BY dă mereu o linie."
+   },
+   {
+    "text": "`IF v_nr = 0` afișezi un mesaj, altfel aduci numele.",
+    "why": "SELECT INTO se execută doar când știi că găsește linia."
+   },
+   {
+    "text": "La al doilea bloc adaugi ramura `v_nr > 1`.",
+    "why": "Numele nu este unic: fără ea, King ar da ORA-01422."
+   },
+   {
+    "text": "Compari cu `UPPER` pe ambele părți.",
+    "why": "Utilizatorul poate scrie austin sau AUSTIN."
+   }
+  ],
+  "code": {
+   "file": "l1-pregatitoare.sql",
+   "region": "solutie"
+  },
+  "result": "100: King. austin: 4800. 999: `Nu exista angajatul 999`. King: `2 angajati se numesc King`.",
+  "check": "Rulează cu 100, 999, Austin, King și un nume inventat: niciodată nu apare o eroare ORA.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-invat",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 1.1 „Invat PL/SQL”",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Creează și rulează un bloc anonim care afișează propoziția „Invat PL/SQL”. Unde apare rezultatul în SQL Developer?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Folosește DBMS_OUTPUT.PUT_LINE.",
+   "Ce comandă activează afișarea?"
+  ],
+  "approach": "Un bloc cu o singură instrucțiune, rulat cu F5.",
+  "steps": [
+   {
+    "text": "`SET SERVEROUTPUT ON`, o dată pe sesiune.",
+    "why": "Fără ea, blocul rulează, dar clientul nu cere textul adunat de server."
+   },
+   {
+    "text": "Apelezi `DBMS_OUTPUT.PUT_LINE('Invat PL/SQL')`.",
+    "why": "Scrie șirul și închide linia."
+   },
+   {
+    "text": "Rezultatul apare în fila Script Output, dacă ai rulat cu F5 după SET SERVEROUTPUT ON, sau în panoul DBMS Output (View → DBMS Output → +).",
+    "why": "Sunt două locuri în care clientul poate arăta același buffer."
+   }
+  ],
+  "code": {
+   "file": "l2-invat.sql",
+   "region": "solutie"
+  },
+  "result": "`Invat PL/SQL`",
+  "check": "Dacă apare doar „PL/SQL procedure successfully completed”, lipsește SET SERVEROUTPUT ON.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-valide",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 1.2 Blocuri valide și INTEGER(10)",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Stabilește, înainte de a rula, care dintre blocuri sunt valide. Apoi rulează-le și explică mesajele de eroare. Ce observi la tipul `INTEGER(10)`?\n\n```sql\n-- a)\nBEGIN\nEND;\n-- b)\nDECLARE\n  v_amount INTEGER(10);\nEND;\n-- c)\nDECLARE\nBEGIN\nEND;\n-- d)\nDECLARE\n  v_amount INTEGER(10);\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(v_amount);\nEND;\n```\n\nCare este cel mai mic bloc anonim valid? Care secțiuni sunt obligatorii și care opționale?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Mesajul PLS-00103 spune ce simbol a găsit și ce aștepta.",
+   "INTEGER este un subtip al lui NUMBER."
+  ],
+  "approach": "Verifici structura, apoi citești în mesaj ce lipsește.",
+  "steps": [
+   {
+    "text": "a) și c): `Encountered the symbol \"END\"`, se aștepta o instrucțiune.",
+    "why": "Corpul este gol."
+   },
+   {
+    "text": "b): se aștepta BEGIN sau altă declarație.",
+    "why": "Lipsește partea executabilă."
+   },
+   {
+    "text": "d) este valid și afișează o linie goală.",
+    "why": "v_amount este NULL."
+   },
+   {
+    "text": "`INTEGER(10)` este acceptat în PL/SQL: cel mult 10 cifre. 12345678901 dă ORA-06502.",
+    "why": "INTEGER este NUMBER fără zecimale, iar 10 îi restrânge precizia. Într-un CREATE TABLE, `INTEGER(10)` este respins."
+   },
+   {
+    "text": "Cel mai mic bloc valid: `BEGIN NULL; END;`. Obligatoriu: BEGIN ... END;. Opționale: DECLARE și EXCEPTION.",
+    "why": "NULL; este instrucțiunea vidă."
+   }
+  ],
+  "code": {
+   "file": "l2-valide.sql",
+   "region": "solutie"
+  },
+  "result": "a), b), c): ORA-06550 cu PLS-00103. d): linie goală.",
+  "check": "Pune `NULL;` în a) și c) și rulează din nou: nu mai apare nicio eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-comentarii",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 1.3 Formatare și comentarii",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Formatează blocul de la sarcina 1 cu Ctrl+F7 și adaugă un comentariu pe o linie (`--`) și unul pe mai multe linii (`/* ... */`).",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Comentariile se pun oriunde este permis un spațiu."
+  ],
+  "approach": "Adaugi cele două comentarii în corp și verifici că ieșirea nu se schimbă.",
+  "steps": [
+   {
+    "text": "`-- text` ține până la sfârșitul liniei.",
+    "why": "Bun pentru explicații scurte."
+   },
+   {
+    "text": "`/* text */` poate ocupa mai multe linii.",
+    "why": "Bun și pentru a dezactiva temporar cod."
+   },
+   {
+    "text": "Ctrl+F7 aliniază codul.",
+    "why": "Este o funcție a SQL Developer, nu schimbă sensul. Formatarea ține de interfață și nu a fost rulată aici."
+   }
+  ],
+  "code": {
+   "file": "l2-comentarii.sql",
+   "region": "solutie"
+  },
+  "result": "`Invat PL/SQL`, la fel ca înainte.",
+  "check": "Ieșirea trebuie să fie identică cu cea de la sarcina 1. Nu scrie `&` într-un comentariu: clientul cere o valoare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-put",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 1.4 PUT, PUT_LINE, NEW_LINE",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Afișează pe aceeași linie cuvintele „Oracle”, „19c” și „PL/SQL”, folosind de trei ori `DBMS_OUTPUT.PUT` și o dată `DBMS_OUTPUT.NEW_LINE`. Ce diferență este între `PUT` și `PUT_LINE`?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "PUT nu adaugă spațiu între apeluri.",
+   "Cine închide linia?"
+  ],
+  "approach": "Trei PUT, apoi NEW_LINE.",
+  "steps": [
+   {
+    "text": "Pui spațiul în text: `'Oracle '`.",
+    "why": "PUT scrie exact șirul primit."
+   },
+   {
+    "text": "Închei cu NEW_LINE.",
+    "why": "Fără el, linia rămâne neterminată și nu apare deloc."
+   },
+   {
+    "text": "`PUT_LINE(s)` este `PUT(s)` urmat de `NEW_LINE`.",
+    "why": "De aceea PUT_LINE pune fiecare text pe linia lui."
+   }
+  ],
+  "code": {
+   "file": "l2-put.sql",
+   "region": "solutie"
+  },
+  "result": "`Oracle 19c PL/SQL`",
+  "check": "Șterge NEW_LINE: nu se mai afișează nimic.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-oras",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 2.1 Orașul departamentului 30",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Declară o variabilă `v_oras` de tipul coloanei `city` (`locations.city%TYPE`) și atribuie-i numele orașului în care se află departamentul 30. Afișează valoarea.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Orașul este în locations, departamentul în departments. Ce coloană le leagă?"
+  ],
+  "approach": "JOIN între departments și locations, cu rezultatul adus prin SELECT INTO.",
+  "steps": [
+   {
+    "text": "Join pe `location_id`.",
+    "why": "departments reține doar codul locației."
+   },
+   {
+    "text": "Filtrezi `department_id = 30`.",
+    "why": "Este cheie primară: cel mult o linie."
+   },
+   {
+    "text": "`SELECT l.city INTO v_oras`.",
+    "why": "Variabila are exact tipul coloanei."
+   }
+  ],
+  "code": {
+   "file": "l2-oras.sql",
+   "region": "solutie"
+  },
+  "result": "`Departamentul 30 este in Seattle`",
+  "check": "Rulează SELECT-ul singur, fără INTO: trebuie să dea exact o linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-media",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 2.2 Media salariilor din departamentul 50",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Calculează media salariilor angajaților din departamentul 50, folosind variabilele `v_media_sal` (de tipul coloanei `salary`) și `v_dept` (`NUMBER`). Afișează rezultatul.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "AVG fără GROUP BY dă o singură linie.",
+   "v_dept se inițializează la declarare."
+  ],
+  "approach": "SELECT AVG INTO, cu variabila v_dept în WHERE.",
+  "steps": [
+   {
+    "text": "`v_dept NUMBER := 50`.",
+    "why": "Variabila PL/SQL se poate folosi direct într-o comandă SQL."
+   },
+   {
+    "text": "`SELECT AVG(salary) INTO v_media_sal ... WHERE department_id = v_dept`.",
+    "why": "v_dept nu este nume de coloană, deci condiția filtrează corect."
+   },
+   {
+    "text": "Rezultatul este rotunjit la două zecimale.",
+    "why": "`salary` este NUMBER(8,2), iar `%TYPE` ia și precizia."
+   }
+  ],
+  "code": {
+   "file": "l2-media.sql",
+   "region": "solutie"
+  },
+  "result": "`Media in departamentul 50: 3475.56`",
+  "check": "În SQL: `SELECT ROUND(AVG(salary), 2) FROM employees WHERE department_id = 50;`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-pret",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 2.3 Preț cu TVA și garanție",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Declară: o constantă `c_tva` (0.19), un subtip `t_pret` (`NUMBER(10,2)`), o variabilă `v_pret` citită cu `&p_pret`, `v_data` (`DATE DEFAULT SYSDATE`) și un interval de 3 ani și 2 luni (`INTERVAL YEAR TO MONTH`). Afișează prețul cu TVA și data la care expiră o garanție de 3 ani și 2 luni.\n\nCe eroare apare dacă declari `v_x NUMBER NOT NULL;` fără inițializare?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Literalul de interval: `INTERVAL '3-2' YEAR TO MONTH`.",
+   "O dată plus un interval dă o dată."
+  ],
+  "approach": "Cinci declarații, apoi două afișări.",
+  "steps": [
+   {
+    "text": "`c_tva CONSTANT NUMBER(4,2) := 0.19`.",
+    "why": "O constantă trebuie inițializată și nu se mai poate modifica."
+   },
+   {
+    "text": "`SUBTYPE t_pret IS NUMBER(10,2)`, apoi `v_pret t_pret := &p_pret`.",
+    "why": "Subtipul dă un nume regulii „două zecimale”."
+   },
+   {
+    "text": "Prețul cu TVA: `v_pret * (1 + c_tva)`.",
+    "why": "Adaugi 19% la preț."
+   },
+   {
+    "text": "Expirarea: `v_data + v_garantie`.",
+    "why": "Intervalul se adună la dată, la fel ca ADD_MONTHS cu 38."
+   },
+   {
+    "text": "`v_x NUMBER NOT NULL;` dă PLS-00218, la compilare.",
+    "why": "O variabilă NOT NULL nu poate porni cu NULL."
+   }
+  ],
+  "code": {
+   "file": "l2-pret.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru 100: `Pret cu TVA: 119`; data este peste 38 de luni de la data rulării.",
+  "check": "Compară data cu `ADD_MONTHS(SYSDATE, 38)`. Completare: la sfârșit de lună pot diferi. 31 decembrie plus 3 ani și 2 luni ar fi 31 februarie, deci intervalul dă ORA-01839, iar ADD_MONTHS alege ultima zi a lunii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-vizibilitate",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 2.4 Domeniul de vizibilitate",
+  "source": {
+   "source": "L2",
+   "page": 2
+  },
+  "statement": "Evaluează, fără a rula, valorile cerute și apoi verifică prin rulare. Atenție la a doua folosire a lui `v_locatie`: ce se întâmplă cu linia din blocul principal?\n\n```sql\n<<bloc>>\nDECLARE\n  v_cantitate NUMBER(3)     := 300;\n  v_mesaj     VARCHAR2(255) := 'Produs 1';\nBEGIN\n  <<subbloc>>\n  DECLARE\n    v_cantitate NUMBER(3)     := 1;\n    v_mesaj     VARCHAR2(255) := 'Produs 2';\n    v_locatie   VARCHAR2(50)  := 'Europa';\n  BEGIN\n    v_cantitate := v_cantitate + 1;\n    v_locatie   := v_locatie || 'de est';\n  END;\n  v_cantitate := v_cantitate + 1;\n  v_mesaj     := v_mesaj || ' se afla in stoc';\n  v_locatie   := v_locatie || 'de est';\nEND bloc;\n/\n```\n\nValorile cerute: `v_cantitate` în subbloc; `v_locatie` în subbloc; `v_cantitate` în blocul principal; `v_mesaj` în blocul principal; `v_locatie` în blocul principal. Cum accesezi din subbloc variabila `v_cantitate` a blocului principal?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Scrie două coloane pe hârtie: variabilele blocului și cele ale subblocului.",
+   "O variabilă declarată în subbloc mai există după END-ul lui?"
+  ],
+  "approach": "Urmărești fiecare variabilă în blocul în care a fost declarată.",
+  "steps": [
+   {
+    "text": "Subbloc: `v_cantitate` = 1 + 1 = 2.",
+    "why": "Varianta locală o ascunde pe cea exterioară."
+   },
+   {
+    "text": "Subbloc: `v_locatie` = `Europade est`.",
+    "why": "Concatenarea nu adaugă spațiu."
+   },
+   {
+    "text": "Bloc principal: `v_cantitate` = 300 + 1 = 301.",
+    "why": "Modificarea din subbloc a atins altă variabilă."
+   },
+   {
+    "text": "Bloc principal: `v_mesaj` = `Produs 1 se afla in stoc`.",
+    "why": "Este mesajul exterior, nu „Produs 2”."
+   },
+   {
+    "text": "Bloc principal: `v_locatie` nu este declarată: PLS-00201. Tot blocul nu compilează, deci nu se execută nimic. Valorile de sus se obțin după ștergerea liniei.",
+    "why": "Variabila există doar în subbloc."
+   },
+   {
+    "text": "Din subbloc: `bloc.v_cantitate` (300 în acel moment).",
+    "why": "Eticheta spune din ce bloc vine numele."
+   }
+  ],
+  "code": {
+   "file": "l2-vizibilitate.sql",
+   "region": "solutie"
+  },
+  "result": "Blocul original: PLS-00201. Blocul corectat: 2, `Europade est`, 300, 301, `Produs 1 se afla in stoc`.",
+  "check": "Declară `v_locatie` și în blocul principal, cu altă valoare: compilează, iar cele două rămân independente.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-legatura",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 2.6 Numele complet în g_nume",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Declară o variabilă de legătură `g_nume` (`VARIABLE g_nume VARCHAR2(50)`). Într-un bloc anonim, încarcă în ea numele complet al angajatului al cărui cod este citit cu `&p_cod`. Afișeaz-o cu `PRINT`. Testează cu 100 și cu 999.\n\nCum diferă `&p_cod` de `:g_nume`? Ce se întâmplă dacă folosești `&&p_cod`?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Numele complet se obține prin concatenare în SELECT.",
+   "Cine vede `&`: clientul sau serverul?"
+  ],
+  "approach": "Declari în client, completezi în bloc, afișezi cu PRINT.",
+  "steps": [
+   {
+    "text": "`SELECT first_name || ' ' || last_name INTO :g_nume`.",
+    "why": "Destinația lui INTO poate fi și o variabilă de legătură."
+   },
+   {
+    "text": "Pentru 999: ORA-01403, iar PRINT nu arată niciun nume.",
+    "why": "SELECT INTO nu a găsit linia. În script, VARIABLE redeclară variabila, deci valoarea veche dispare."
+   },
+   {
+    "text": "`&p_cod` este text înlocuit de client înainte de trimitere. `:g_nume` este o variabilă cu tip, a sesiunii, citită și scrisă de server la execuție.",
+    "why": "De aceea pe `&p_cod` nu poți face atribuiri."
+   },
+   {
+    "text": "`&&p_cod` cere valoarea o singură dată și o păstrează pentru rulările următoare. Ca să o schimbi: `UNDEFINE p_cod` sau `DEFINE p_cod = 101`.",
+    "why": "Este comod când aceeași valoare apare de mai multe ori, dar înșală dacă uiți că este păstrată."
+   }
+  ],
+  "code": {
+   "file": "l2-legatura.sql",
+   "region": "solutie"
+  },
+  "result": "100: `Steven King`. 999: ORA-01403 și g_nume gol.",
+  "check": "Rulează din nou doar `PRINT g_nume` după bloc: valoarea este încă disponibilă.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l2-conversii",
+  "group": "l2",
+  "chapter": "04",
+  "title": "L2 2.7 Conversii implicite și explicite",
+  "source": {
+   "source": "L2",
+   "page": 3
+  },
+  "statement": "Observă conversiile: afișează `'10' + 5`, construiește o dată cu `TO_DATE` și afișeaz-o cu `TO_CHAR`, apoi atribuie unei variabile `VARCHAR2` valoarea `'abc'` și adună 1. Ce eroare apare?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "`+` cere numere, `||` cere șiruri.",
+   "Eroarea apare la compilare sau la execuție?"
+  ],
+  "approach": "Fiecare operator își convertește operanzii; urmărești în ce sens.",
+  "steps": [
+   {
+    "text": "`'10' + 5` dă 15.",
+    "why": "`+` transformă șirul în număr."
+   },
+   {
+    "text": "`'10' || 5` dă 105.",
+    "why": "`||` transformă numărul în șir."
+   },
+   {
+    "text": "`TO_DATE('15-03-2024', 'DD-MM-YYYY')`, apoi `TO_CHAR(v_data, 'YYYY/MM/DD')`.",
+    "why": "Cu format explicit, rezultatul nu depinde de setările sesiunii."
+   },
+   {
+    "text": "`'abc' + 1` dă ORA-06502, la execuție.",
+    "why": "Codul este corect ca tipuri, dar valoarea nu se poate converti."
+   }
+  ],
+  "code": {
+   "file": "l2-conversii.sql",
+   "region": "solutie"
+  },
+  "result": "15, 105, 2024/03/15, apoi ORA-06502 (character to number conversion error).",
+  "check": "Schimbă `'abc'` în `'41'`: blocul merge și v_nr devine 42.",
+  "status": "verificat"
+ }
+]

@@ -1,0 +1,1145 @@
+[
+ {
+  "id": "sabd-l8-recent",
+  "group": "l8",
+  "chapter": "13",
+  "title": "1.1 Angajatul cel mai recent, cu WHEN OTHERS",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Scrie un bloc care determină și afișează angajatul angajat cel mai recent într-un departament al cărui cod este introdus de utilizator (`&p_cod`), din `emp_pnu`. Pentru orice eroare, inserează codul și mesajul ei în `erori_pnu` (`WHEN OTHERS`, `SQLCODE`, `SUBSTR(SQLERRM, 1, 100)`). Testează cu 50, 80 și 999.\n\n**Întrebări.** Ce cod se memorează pentru 999? De ce nu este −1403?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Data maximă se află cu o subcerere, în același departament.",
+   "`SQLCODE` și `SQLERRM` nu pot fi scrise direct în `INSERT`.",
+   "Câți angajați din departamentul 80 au data maximă?"
+  ],
+  "approach": "Un SELECT INTO care poate da zero, una sau mai multe linii, și un singur handler general care jurnalizează.",
+  "steps": [
+   {
+    "text": "Selectezi numele și data cu `hire_date = (SELECT MAX(hire_date) ...)`.",
+    "why": "Subcererea dă data maximă a departamentului; interogarea exterioară dă angajatul."
+   },
+   {
+    "text": "În `WHEN OTHERS` copiezi `SQLCODE` și `SQLERRM` în variabile.",
+    "why": "Sunt funcții PL/SQL: în comanda SQL blocul nu s-ar compila."
+   },
+   {
+    "text": "Tai mesajul cu `SUBSTR` și inserezi.",
+    "why": "Coloana are lungime limitată, iar `SQLERRM` poate avea până la 512 octeți."
+   },
+   {
+    "text": "Pentru 999 se memorează **100**.",
+    "why": "`NO_DATA_FOUND` este singura eroare la care `SQLCODE` este pozitiv: +100, codul ANSI pentru „nu există date”. Mesajul rămâne ORA-01403."
+   }
+  ],
+  "code": {
+   "file": "l8-recent.sql",
+   "region": "solutie"
+  },
+  "result": "50: Markle, 08-03-2000. 80: se memorează -1422, căci Banda și Kumar au aceeași dată, 21-04-2000. 999: se memorează 100, cu mesajul ORA-01403.",
+  "check": "În `erori_pnu` sunt două linii, cu codurile -1422 și 100.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-recentexceptie",
+  "group": "l8",
+  "chapter": "13",
+  "title": "1.2 Aceeași cerință, cu o excepție proprie",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Rezolvă cerința 1.1 (cel mai recent angajat din departamentul `&p_cod`) cu o excepție definită de utilizator: numără întâi angajații care îndeplinesc condiția (`COUNT(*)`) și ridică excepția dacă numărul este diferit de 1. Tratează-o inserând în `erori_pnu` codul −20200 și un mesaj.\n\n**Întrebare.** De ce nu ar funcționa un test `SQL%ROWCOUNT` după `SELECT INTO`?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "O funcție agregat fără GROUP BY întoarce mereu exact o linie.",
+   "Excepția se declară cu `EXCEPTION` și se ridică cu `RAISE`."
+  ],
+  "approach": "Verifici înainte, cu COUNT, ca SELECT INTO să nu mai poată eșua.",
+  "steps": [
+   {
+    "text": "Declari `e_nu_unul EXCEPTION`.",
+    "why": "Zero și mai multe linii sunt aici aceeași problemă: nu există un singur răspuns."
+   },
+   {
+    "text": "Numeri și ridici excepția dacă `v_nr <> 1`.",
+    "why": "`COUNT(*)` nu dă niciodată NO_DATA_FOUND."
+   },
+   {
+    "text": "În handler inserezi -20200 și un mesaj cu departamentul și numărul găsit.",
+    "why": "Un mesaj fără valori nu ajută la diagnosticare."
+   },
+   {
+    "text": "Testul `SQL%ROWCOUNT` de după `SELECT INTO` nu este atins.",
+    "why": "La 0 linii sau la mai multe, `SELECT INTO` ridică singur NO_DATA_FOUND, respectiv TOO_MANY_ROWS, și controlul sare la handler. Dacă se ajunge la test, valoarea este sigur 1."
+   }
+  ],
+  "code": {
+   "file": "l8-recentexceptie.sql",
+   "region": "solutie"
+  },
+  "result": "50: Markle. 80 și 999: se memorează -20200, cu 2, respectiv 0 angajați.",
+  "check": "Pentru 80 mesajul spune 2 angajați, pentru 999 spune 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-locatie",
+  "group": "l8",
+  "chapter": "13",
+  "title": "1.3 Departamentul dintr-o locație",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Pentru o locație citită de la tastatură (`&p_locatie`), selectează numele și managerul departamentului din `dep_pnu` și inserează în `mesaje_pnu`: numele și managerul, dacă este o singură linie; „nici un departament” la `NO_DATA_FOUND`; „mai multe departamente” la `TOO_MANY_ROWS`; „alte erori au aparut” pentru orice altă eroare. Testează cu 1800, 1700, 9999 și cu valoarea nenumerică abc.\n\n**Întrebare.** Ce se întâmplă cu valoarea abc și de ce handler-ul `OTHERS` nu o prinde?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Trei handler-e, cu OTHERS ultimul.",
+   "Variabila de substituție este înlocuită înainte ca blocul să ajungă la server."
+  ],
+  "approach": "Un SELECT INTO cu câte un handler pentru fiecare rezultat posibil.",
+  "steps": [
+   {
+    "text": "Scrii `SELECT ... INTO` și `INSERT` în secțiunea executabilă.",
+    "why": "`INSERT` se execută doar dacă interogarea a dat exact o linie."
+   },
+   {
+    "text": "Adaugi handler-ele pentru NO_DATA_FOUND, TOO_MANY_ROWS și OTHERS.",
+    "why": "Primul handler potrivit se execută, apoi blocul se încheie."
+   },
+   {
+    "text": "Cu abc textul devine `location_id = abc`: ORA-00904, ABC este un identificator necunoscut.",
+    "why": "Este o eroare de **compilare**. Blocul nu a pornit, deci nu există niciun handler activ."
+   },
+   {
+    "text": "Cu `'abc'` (între apostrofuri) blocul se compilează, iar conversia eșuează la execuție cu ORA-01722.",
+    "why": "Acum OTHERS o prinde și scrie „alte erori au aparut”."
+   }
+  ],
+  "code": {
+   "file": "l8-locatie.sql",
+   "region": "solutie"
+  },
+  "result": "1800: Marketing - manager 201. 1700: mai multe departamente. 9999: nici un departament. abc: ORA-06550 cu ORA-00904, nimic în tabel.",
+  "check": "După abc numără liniile din `mesaje_pnu`: niciuna nouă.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-stergere",
+  "group": "l8",
+  "chapter": "13",
+  "title": "1.4 Ștergerea unui departament, cu EXCEPTION_INIT",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Șterge dintr-un bloc departamentul al cărui nume este citit (`&p_nume`) din `dep_pnu`. Tratează eroarea de încălcare a integrității (ORA-02292) cu o excepție asociată prin `PRAGMA EXCEPTION_INIT` și afișează un mesaj. Testează cu Sales, Contracting și xyz. Încheie cu `ROLLBACK`.\n\n**Întrebare.** Ce se întâmplă pentru un nume inexistent?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Codul din pragmă este negativ și fără zerouri: -2292.",
+   "Ce spune `SQL%ROWCOUNT` după un DELETE care nu găsește nimic?"
+  ],
+  "approach": "Dai un nume erorii -2292, apoi o tratezi ca pe orice excepție numită.",
+  "steps": [
+   {
+    "text": "Declari `e_copii_exista EXCEPTION` și apoi pragma cu -2292.",
+    "why": "Eroarea nu are nume predefinit; pragma îl creează."
+   },
+   {
+    "text": "Ștergi și testezi `SQL%ROWCOUNT`.",
+    "why": "Pentru xyz se șterg 0 linii și **nu** se ridică nicio excepție: DELETE fără linii este un succes."
+   },
+   {
+    "text": "Tratezi excepția cu un mesaj clar.",
+    "why": "Sales are angajați, deci cheia externă oprește ștergerea."
+   }
+  ],
+  "code": {
+   "file": "l8-stergere.sql",
+   "region": "solutie"
+  },
+  "result": "Sales: are angajați. Contracting: șters. xyz: nu există acest departament (0 linii, fără eroare).",
+  "check": "Înainte de ROLLBACK sunt 26 de departamente, după sunt 27.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-patruerori",
+  "group": "l8",
+  "chapter": "13",
+  "title": "1.5 Patru erori de integritate și două de conversie",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Provoacă, în subblocuri separate, încă patru erori și tratează-le cu excepții numite (predefinite sau asociate prin pragmă):\n- (a) inserarea unui angajat cu departament inexistent (ORA-02291);\n- (b) cu `last_name` nul (ORA-01400);\n- (c) cu salariu negativ (ORA-02290);\n- (d) cu un `employee_id` deja existent (`DUP_VAL_ON_INDEX`).\n\nAfișează `SQLERRM` pentru fiecare.\n\n**Întrebare.** Ce diferență este între `VALUE_ERROR` și `INVALID_NUMBER` la conversia `TO_NUMBER('abc')` în PL/SQL, respectiv în SQL? [L8:1] [L8:2]",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Doar (d) are nume predefinit.",
+   "Fără subblocuri, prima eroare ar opri tot programul."
+  ],
+  "approach": "Câte un subbloc cu handler propriu pentru fiecare comandă greșită.",
+  "steps": [
+   {
+    "text": "Declari trei excepții și le legi de -2291, -1400 și -2290.",
+    "why": "Sunt erori interne nepredefinite."
+   },
+   {
+    "text": "Fiecare INSERT stă în propriul `BEGIN ... EXCEPTION ... END`.",
+    "why": "După handler se încheie doar subblocul, iar programul merge mai departe."
+   },
+   {
+    "text": "Pentru conversii: în PL/SQL prinzi `VALUE_ERROR`, în SQL prinzi `INVALID_NUMBER`.",
+    "why": "Contează cine face conversia. Motorul PL/SQL ridică ORA-06502, motorul SQL ridică ORA-01722."
+   }
+  ],
+  "code": {
+   "file": "l8-patruerori.sql",
+   "region": "solutie"
+  },
+  "result": "Patru mesaje: ORA-02291, ORA-01400, ORA-02290, ORA-00001. Conversia: -6502 în PL/SQL, -1722 în SQL. În versiunile noi mesajul ORA-00001 are detalii în plus față de 19c.",
+  "check": "Numărul de angajați rămâne 107: nicio inserare nu a reușit.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-nimeni",
+  "group": "l8",
+  "chapter": "13",
+  "title": "2.1 e_nimeni și e_mai_mult, apoi fără excepții",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Scrie un bloc care afișează, pentru o valoare citită (`&p_val`), numărul departamentelor în care lucrează angajați al căror salariu este mai mare sau mai mic cu 1000 decât valoarea. Declară două excepții, `e_nimeni` și `e_mai_mult`, și transmite mesajul prin variabila de legătură `g_mesaj` (`PRINT`). Testează cu 10000, 3000 și 100000.\n\nRescrie apoi fără excepții (cu `IF`).\n\n**Întrebare.** Care variantă este mai bună și de ce?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "„Cu 1000 mai mare sau mai mic” înseamnă două valori exacte.",
+   "Numeri departamente, nu angajați."
+  ],
+  "approach": "Numeri cu COUNT(DISTINCT) și alegi mesajul: întâi prin RAISE, apoi prin IF.",
+  "steps": [
+   {
+    "text": "Numeri `COUNT(DISTINCT department_id)` pentru `salary IN (v_val - 1000, v_val + 1000)`.",
+    "why": "Un departament cu doi astfel de angajați contează o dată."
+   },
+   {
+    "text": "0 ridică `e_nimeni`, peste 1 ridică `e_mai_mult`.",
+    "why": "Rămâne cazul normal: exact un departament."
+   },
+   {
+    "text": "Handler-ele pun textul în `:g_mesaj`, pe care îl afișezi cu `PRINT`.",
+    "why": "Variabila de legătură trăiește și după bloc."
+   },
+   {
+    "text": "Varianta cu `IF` este mai bună.",
+    "why": "Zero sau mai multe departamente sunt rezultate obișnuite, nu erori. Excepțiile folosite pentru ramificări normale sunt un anti-model [C8:15]: codul sare și se citește greu."
+   }
+  ],
+  "code": {
+   "file": "l8-nimeni.sql",
+   "region": "solutie"
+  },
+  "result": "10000: 4 departamente. 3000: un singur departament. 100000: niciun departament. Ambele variante dau același text. Dacă citești enunțul ca interval (între 9000 și 11000), pentru 10000 ies 5.",
+  "check": "Verifică separat: 9000 apare în 3 departamente, 11000 în 2, iar unul este comun.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-inexistent",
+  "group": "l8",
+  "chapter": "13",
+  "title": "2.2 Ștergeri cu erori proprii",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Într-un singur bloc:\n- (a) șterge din `emp_pnu` angajații asignați unui cod de departament inexistent în `dep_pnu` și, dacă nu s-a șters nimeni, ridică o eroare cu mesajul „nici un angajat nu lucreaza in departament inexistent” (`RAISE_APPLICATION_ERROR` în secțiunea executabilă);\n- (b) șterge angajații al căror comision (salariu × `commission_pct`) este mai mare decât jumătatea diferenței dintre salariul șefului și al lor; tratează ORA-02292 printr-o excepție numită și transform-o, în secțiunea `EXCEPTION`, într-o eroare proprie (−20102).\n\nFă `ROLLBACK`.\n\n**Întrebare.** Cine îi referă pe angajații din punctul (b)?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Dacă (a) ridică eroarea direct în blocul principal, (b) nu se mai execută.",
+   "Un angajat fără departament lucrează într-un departament inexistent?",
+   "O singură linie referită oprește tot DELETE-ul."
+  ],
+  "approach": "Subbloc pentru (a), ca să poți continua; handler în blocul principal pentru (b).",
+  "steps": [
+   {
+    "text": "(a) `DELETE` cu `NOT EXISTS`, plus `department_id IS NOT NULL`.",
+    "why": "Fără condiția de NULL ar fi ștearsă și Grant, care nu are departament."
+   },
+   {
+    "text": "La `SQL%ROWCOUNT = 0` apelezi `RAISE_APPLICATION_ERROR(-20101, ...)`.",
+    "why": "Cheia externă nu permite coduri inexistente, deci eroarea apare mereu."
+   },
+   {
+    "text": "Punctul (a) stă într-un subbloc care prinde -20101.",
+    "why": "Altfel excepția ar sări peste (b)."
+   },
+   {
+    "text": "(b) `DELETE` cu subcerere corelată după șef; -2292 devine -20102.",
+    "why": "Utilizatorul vede un mesaj al aplicației, nu numele unei constrângeri."
+   },
+   {
+    "text": "Cine îi referă: dintre cei 15, doar 145 (Russell) are 6 subalterni și conduce departamentul 80. În plus, 145, 150, 162 și 176 apar în `lucreaza_pnu`, iar 176 în `istoric_pnu`.",
+    "why": "Referințele vin din `emp_pnu.manager_id`, `dep_pnu.manager_id` și din tabelele de proiecte și istoric. Rândurile de proiecte sunt date de exemplu."
+   }
+  ],
+  "code": {
+   "file": "l8-inexistent.sql",
+   "region": "solutie"
+  },
+  "result": "(a) ORA-20101. (b) ORA-20102, nimeni nu este șters.",
+  "check": "După ROLLBACK sunt tot 107 angajați.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-notin",
+  "group": "l8",
+  "chapter": "13",
+  "title": "2.3 NOT IN față de NOT EXISTS",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Execută `SELECT COUNT(*) FROM dep_pnu WHERE department_id NOT IN (SELECT department_id FROM emp_pnu)` și varianta cu `NOT EXISTS`.\n\n**Întrebări.** De ce diferă rezultatele? Ce legătură are cu punctul (a) din exercițiul 2.2?",
+  "concepts": [
+   "13",
+   "02"
+  ],
+  "hints": [
+   "Caută angajatul fără departament.",
+   "`x <> NULL` nu este nici adevărat, nici fals."
+  ],
+  "approach": "Rulezi ambele și urmărești ce face un NULL din subcerere.",
+  "steps": [
+   {
+    "text": "`NOT IN` dă 0.",
+    "why": "Lista conține un NULL (angajatul 178, Grant). `NOT IN` cere `x <> fiecare`, iar `x <> NULL` este necunoscut, deci nicio linie nu trece."
+   },
+   {
+    "text": "`NOT EXISTS` dă 16.",
+    "why": "Verifică doar dacă există o linie potrivită; NULL nu se potrivește cu nimic și nu strică."
+   },
+   {
+    "text": "Corectezi `NOT IN` cu `WHERE department_id IS NOT NULL` în subcerere.",
+    "why": "Atunci cele două variante coincid."
+   },
+   {
+    "text": "Legătura cu 2.2 (a): acolo NULL este în linia exterioară.",
+    "why": "Cu `NOT IN (SELECT department_id FROM dep_pnu)` Grant nu ar fi șters; cu `NOT EXISTS`, fără condiția `IS NOT NULL`, ar fi șters din greșeală."
+   }
+  ],
+  "code": {
+   "file": "l8-notin.sql",
+   "region": "solutie"
+  },
+  "result": "0 cu NOT IN, 16 cu NOT EXISTS, 16 cu NOT IN corectat.",
+  "check": "27 de departamente, dintre care 11 au angajați: rămân 16.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-salmini",
+  "group": "l8",
+  "chapter": "13",
+  "title": "2.4 Eroare ridicată de un trigger",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Creează un trigger `sal_mini_pnu` care nu permite introducerea în `emp_pnu` a salariaților cu salariul mai mic decât 1000 (`BEFORE INSERT ... FOR EACH ROW`, `RAISE_APPLICATION_ERROR(-20005, ...)`). Scrie un bloc care încearcă inserarea unui angajat cu salariul 900 (cod din `emp_seq_pnu`), declară excepția `nu_accepta`, o asociază codului −20005 și afișează mesajul.\n\n**Întrebare.** Ce conține `SQLERRM`? Șterge apoi triggerul (`DROP TRIGGER`).",
+  "concepts": [
+   "13",
+   "14"
+  ],
+  "hints": [
+   "În trigger, valoarea nouă este `:NEW.salary`.",
+   "Pragma merge și cu un cod propriu."
+  ],
+  "approach": "Triggerul ridică eroarea, apelantul îi dă un nume și o prinde.",
+  "steps": [
+   {
+    "text": "Triggerul compară `:NEW.salary` cu 1000 și apelează `RAISE_APPLICATION_ERROR`.",
+    "why": "Eroarea anulează comanda INSERT."
+   },
+   {
+    "text": "În bloc asociezi `nu_accepta` cu -20005.",
+    "why": "Fără nume ai putea folosi doar OTHERS."
+   },
+   {
+    "text": "Afișezi `SQLERRM`: are trei linii.",
+    "why": "Mesajul tău (ORA-20005), locul (ORA-06512, triggerul și linia) și ORA-04088, eroare la execuția triggerului."
+   }
+  ],
+  "code": {
+   "file": "l8-salmini.sql",
+   "region": "solutie"
+  },
+  "result": "ORA-20005: salariul trebuie sa fie cel putin 1000, urmat de ORA-06512 și ORA-04088.",
+  "check": "Numărul de angajați rămâne 107. După DROP nu mai există triggeri.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-salminim",
+  "group": "l8",
+  "chapter": "13",
+  "title": "3.1 Salariul minim: două variante de tratare",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Scrie un bloc care determină codul și salariul angajatului cu salariul minim dintr-un departament cerut de utilizator și inserează informațiile în `mesaje_pnu` (șir de forma cod-salariu).\n- Prima variantă: handler-ele `NO_DATA_FOUND` și `TOO_MANY_ROWS` în blocul principal, cu `RAISE_APPLICATION_ERROR`.\n- A doua variantă: `SELECT`-ul într-un subbloc, cu valorile implicite −1 și 0, astfel încât `INSERT`-ul final să se execute mereu.\n\nTestează cu 50, 90 (101 și 102 au același salariu) și 999. Comentează corectitudinea fiecărei variante.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "După un handler al blocului principal nu mai revii la INSERT.",
+   "Un handler poate trata două excepții cu `OR`."
+  ],
+  "approach": "Compari „oprește tot” cu „continuă cu o valoare implicită”.",
+  "steps": [
+   {
+    "text": "Varianta 1: cele două handler-e ridică -20100 și -20101.",
+    "why": "La eroare nu se inserează nimic, iar apelantul află cauza."
+   },
+   {
+    "text": "Varianta 2: subblocul pune -1 și 0 în variabile.",
+    "why": "Subblocul se încheie normal și INSERT-ul de după el se execută."
+   },
+   {
+    "text": "Comentariu: varianta 1 este corectă când lipsa datelor este o eroare.",
+    "why": "Nimeni nu poate confunda eroarea cu un rezultat."
+   },
+   {
+    "text": "Varianta 2 este corectă numai dacă cititorul tabelului știe ce înseamnă -1-0.",
+    "why": "Altfel ascunde informația: 90 (mai mulți) și 999 (niciunul) dau același mesaj."
+   }
+  ],
+  "code": {
+   "file": "l8-salminim.sql",
+   "region": "solutie"
+  },
+  "result": "50: 132-2100 în ambele. 90: ORA-20101, respectiv -1-0. 999: ORA-20100, respectiv -1-0.",
+  "check": "La 90 și 999 apare o singură linie în `mesaje_pnu`, cea din varianta 2.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-treiinterogari",
+  "group": "l8",
+  "chapter": "13",
+  "title": "3.2 Ce comandă a eșuat: contor sau subblocuri",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Scrie un bloc care efectuează trei interogări:\n1. angajatul cu salariul maxim din departamentul cu salariul mediu minim;\n2. angajatul cel mai bine plătit din Oxford (join corect employees, departments, locations);\n3. angajatul cu cea mai mică vechime.\n\nDacă una dintre ele lansează `TOO_MANY_ROWS`, introdu în `mesaje_pnu` informații despre comanda respectivă. Rezolvă cu un contor și apoi cu subblocuri.\n\n**Întrebări.** Care comandă ridică eroarea? Ce diferență este între cele două soluții?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Contorul se schimbă înaintea fiecărui SELECT.",
+   "Vechimea cea mai mică înseamnă data angajării cea mai mare.",
+   "`MIN(AVG(...))` merge doar într-o subcerere cu GROUP BY."
+  ],
+  "approach": "Aceleași trei interogări, două feluri de a afla care a eșuat.",
+  "steps": [
+   {
+    "text": "Pui `v_sel_cont := 2` înainte de a doua interogare și `:= 3` înainte de a treia.",
+    "why": "În handler nu știi altfel de unde s-a sărit."
+   },
+   {
+    "text": "La soluția 2 fiecare SELECT are subblocul lui.",
+    "why": "Handler-ul știe ce comandă apără."
+   },
+   {
+    "text": "Eroarea vine de la interogarea 3.",
+    "why": "Banda și Kumar au fost angajați în aceeași zi, 21-04-2000, cea mai recentă."
+   },
+   {
+    "text": "Diferența: cu un contor, prima eroare oprește tot. Cu subblocuri se execută toate interogările.",
+    "why": "După handler se încheie doar blocul care îl conține. Aici nu se vede, pentru că eroarea este la ultima."
+   }
+  ],
+  "code": {
+   "file": "l8-treiinterogari.sql",
+   "region": "solutie"
+  },
+  "result": "1: Fripp (departamentul 50). 2: Russell. 3: TOO_MANY_ROWS, memorat de ambele soluții.",
+  "check": "Schimbă ordinea interogărilor: soluția cu contor nu le mai execută pe cele de după eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-goto",
+  "group": "l8",
+  "chapter": "13",
+  "title": "3.3 Împărțire la zero și GOTO din handler",
+  "source": {
+   "source": "L8",
+   "page": 2
+  },
+  "statement": "Reține în `mesaje_pnu` raportul dintre salariu și comision pentru angajatul cu cea mai mare vechime (`salary / NVL(commission_pct, 0)`).\n\n**Întrebări.** Ce eroare apare? Încearcă să tratezi eroarea în blocul principal și să reiei execuția cu `GOTO` către `INSERT`: de ce nu este permis? Rezolvă cu un subbloc.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Cel mai vechi angajat este King. Are comision?",
+   "Unde ajunge controlul după `END`-ul unui subbloc?"
+  ],
+  "approach": "Arăți că GOTO nu compilează, apoi muți comanda riscantă într-un subbloc.",
+  "steps": [
+   {
+    "text": "Eroarea este ORA-01476, `ZERO_DIVIDE`.",
+    "why": "King nu are comision, iar NVL îl face 0."
+   },
+   {
+    "text": "`GOTO eticheta` din handler dă PLS-00375.",
+    "why": "Când handler-ul pornește, secțiunea executabilă a blocului s-a terminat; nu te poți întoarce în ea [C8:12]."
+   },
+   {
+    "text": "Pui SELECT-ul într-un subbloc cu handler pentru ZERO_DIVIDE.",
+    "why": "După subbloc controlul revine firesc la INSERT."
+   }
+  ],
+  "code": {
+   "file": "l8-goto.sql",
+   "region": "solutie"
+  },
+  "result": "Varianta cu GOTO: PLS-00375, blocul nu rulează. Varianta corectă inserează „raport: fara comision”.",
+  "check": "În `mesaje_pnu` este o singură linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-propagare",
+  "group": "l8",
+  "chapter": "13",
+  "title": "3.4 Excepție netratată în subbloc",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Creează un bloc cu un subbloc care ridică o excepție `e2` fără a avea handler pentru ea, în timp ce blocul exterior are handler pentru `e2`. Afișează mesaje care arată ce se execută.\n\n**Întrebări.** Se mai execută instrucțiunile rămase în subbloc? Dar cele de după subbloc?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Declară `e2` în blocul exterior, ca să o vadă amândouă.",
+   "Pune câte un mesaj înainte și după fiecare punct important."
+  ],
+  "approach": "Urmărești drumul excepției prin mesaje.",
+  "steps": [
+   {
+    "text": "Declari `e1` și `e2` în exterior; subblocul tratează doar `e1`.",
+    "why": "Subblocul are secțiune EXCEPTION, dar nu și handler-ul potrivit."
+   },
+   {
+    "text": "Ridici `e2` în subbloc.",
+    "why": "Instrucțiunile rămase în subbloc **nu** se mai execută."
+   },
+   {
+    "text": "Excepția ajunge în blocul exterior, direct la handler.",
+    "why": "Nici instrucțiunile de după subbloc **nu** se execută. S-ar executa doar dacă subblocul ar fi tratat `e2`."
+   }
+  ],
+  "code": {
+   "file": "l8-propagare.sql",
+   "region": "solutie"
+  },
+  "result": "Apar: exterior inainte de subbloc, subbloc inainte de RAISE, exterior handler e2.",
+  "check": "Mută handler-ul pentru `e2` în subbloc: apare și mesajul de după subbloc.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-declarativa",
+  "group": "l8",
+  "chapter": "13",
+  "title": "3.5 Excepții în DECLARE și în EXCEPTION",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Provoacă o excepție în secțiunea declarativă a unui subbloc (`nr NUMBER(3) := 'XYZ'`), în care subblocul are `WHEN OTHERS`.\n\n**Întrebare.** Care handler se execută: cel din subbloc sau cel din blocul exterior?\n\nRepetă cu o excepție ridicată chiar în secțiunea `EXCEPTION` a subblocului (în handler-ul lui `e1` se ridică `e2`, iar subblocul are și un handler pentru `e2`).",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Handler-ele unui bloc apără doar ce este între BEGIN și EXCEPTION."
+  ],
+  "approach": "Două experimente cu același rezultat: decide blocul exterior.",
+  "steps": [
+   {
+    "text": "Inițializarea cu 'XYZ' ridică VALUE_ERROR (-6502).",
+    "why": "Blocul nu a ajuns la BEGIN, deci handler-ele lui nu sunt active. Se execută OTHERS din **exterior**."
+   },
+   {
+    "text": "În al doilea bloc, handler-ul lui `e1` ridică `e2`.",
+    "why": "Într-o secțiune EXCEPTION este activă o singură excepție [C8:4]; handler-ele vecine nu se aplică."
+   },
+   {
+    "text": "`e2` este prinsă de blocul exterior.",
+    "why": "Handler-ul pentru `e2` din subbloc ar fi prins doar un `e2` ridicat între BEGIN și EXCEPTION."
+   }
+  ],
+  "code": {
+   "file": "l8-declarativa.sql",
+   "region": "solutie"
+  },
+  "result": "Primul bloc: exterior OTHERS, SQLCODE = -6502. Al doilea: subbloc handler e1, apoi exterior handler e2.",
+  "check": "Mesajele „subbloc: OTHERS” și „subbloc: handler e2” nu apar niciodată.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-compilare",
+  "group": "l8",
+  "chapter": "13",
+  "title": "3.6 Erori de compilare: SHOW ERRORS și USER_ERRORS",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Creează o procedură cu o eroare de sintaxă (de exemplu `SELECT ... INTO` fără `;`). Afișează erorile de compilare cu `SHOW ERRORS` și cu `SELECT line, position, text FROM user_errors WHERE UPPER(name) = ...`.\n\n**Întrebare.** Ce reprezintă coloana `line` față de textul din editor? Șterge procedura.",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Procedura se creează chiar dacă are erori, dar este INVALID.",
+   "În dicționar numele obiectelor sunt cu majuscule."
+  ],
+  "approach": "Creezi procedura greșită și citești erorile în două feluri.",
+  "steps": [
+   {
+    "text": "Creezi procedura; apare avertismentul că are erori de compilare.",
+    "why": "CREATE salvează sursa și când nu se compilează."
+   },
+   {
+    "text": "`SHOW ERRORS` afișează erorile ultimului obiect creat.",
+    "why": "Este o comandă SQL*Plus; interogarea pe `user_errors` merge din orice client."
+   },
+   {
+    "text": "`line` se numără de la linia cu `PROCEDURE`, care este 1.",
+    "why": "Se numără în sursa salvată, nu în fișier. Dacă în editor ai linii înainte de CREATE, le aduni."
+   },
+   {
+    "text": "Eroarea este raportată la linia 7, deși `;` lipsește la linia 6.",
+    "why": "Compilatorul observă lipsa abia la următorul cuvânt."
+   }
+  ],
+  "code": {
+   "file": "l8-compilare.sql",
+   "region": "solutie"
+  },
+  "result": "Două erori: linia 4 (SQL Statement ignored) și linia 7. Aici mesajul este ORA-03049; în 19c, pentru aceeași greșeală, te aștepți la ORA-00933.",
+  "check": "După DROP, `user_errors` nu mai are linii pentru procedură.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-stiva",
+  "group": "l8",
+  "chapter": "13",
+  "title": "4.1 Stiva și backtrace-ul erorilor",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Creează trei proceduri `err_p1_pnu`, `err_p2_pnu`, `err_p3_pnu`, fiecare apelând-o pe următoarea; `err_p3_pnu` execută `v := 1 / 0`. Apelează `err_p1_pnu` dintr-un bloc cu `WHEN OTHERS` și afișează `SQLCODE`, `SQLERRM`, `DBMS_UTILITY.FORMAT_ERROR_STACK` și `DBMS_UTILITY.FORMAT_ERROR_BACKTRACE`.\n\n**Întrebare.** Ce linii și unități apar în backtrace?\n\n(*) Rezolvă și cu `UTL_CALL_STACK` (`BACKTRACE_DEPTH`, `BACKTRACE_UNIT`, `BACKTRACE_LINE`, `ERROR_NUMBER`, `ERROR_MSG`).",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Creează întâi procedura cea mai adâncă.",
+   "Backtrace-ul răspunde la „unde”, stiva la „ce”."
+  ],
+  "approach": "Trei apeluri imbricate, o eroare la capăt și citirea ei de sus.",
+  "steps": [
+   {
+    "text": "Creezi err_p3, err_p2, err_p1, în această ordine.",
+    "why": "Fiecare trebuie să existe când este compilat apelantul ei."
+   },
+   {
+    "text": "În handler afișezi cele patru informații.",
+    "why": "`SQLERRM` spune doar ce eroare este; nu spune unde."
+   },
+   {
+    "text": "Backtrace: err_p3 linia 4, err_p2 linia 3, err_p1 linia 3, blocul anonim linia 2.",
+    "why": "Prima linie este locul erorii, ultima este apelul din blocul curent."
+   },
+   {
+    "text": "Cu `UTL_CALL_STACK` parcurgi nivelurile de la 1 la `BACKTRACE_DEPTH`.",
+    "why": "Primești numele și linia separat, bune de pus în coloane. Pentru blocul anonim numele este NULL."
+   }
+  ],
+  "code": {
+   "file": "l8-stiva.sql",
+   "region": "solutie"
+  },
+  "result": "SQLCODE -1476, ORA-01476. Backtrace cu patru linii ORA-06512. `ERROR_NUMBER` este pozitiv: 1476.",
+  "check": "Numerele de linie se potrivesc cu sursa: în err_p3 împărțirea este pe linia 4.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-jurnal",
+  "group": "l8",
+  "chapter": "13",
+  "title": "4.2 Jurnalizare cu tranzacție autonomă",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Creează procedura `log_eroare_pnu(p_unitate, p_cod, p_msg, p_bt)` cu `PRAGMA AUTONOMOUS_TRANSACTION`, care inserează în `jurnal_erori_pnu` și face `COMMIT`. Într-un bloc: inserează un departament (306) în `dep_pnu`, apelează `err_p1_pnu` (procedura din 4.1, care ridică ZERO_DIVIDE), iar în handler apelează `log_eroare_pnu`, fă `ROLLBACK` și re-ridică excepția cu `RAISE`.\n\n**Întrebări.** Ce găsești în `dep_pnu` și în `jurnal_erori_pnu`? De ce nu merge jurnalizarea fără pragma?",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Pragma stă în secțiunea declarativă a procedurii.",
+   "O tranzacție autonomă trebuie încheiată înainte de ieșire."
+  ],
+  "approach": "Jurnalul se scrie într-o tranzacție separată, deci ROLLBACK-ul principal nu îl atinge.",
+  "steps": [
+   {
+    "text": "Procedura inserează o linie și face COMMIT.",
+    "why": "COMMIT închide doar tranzacția autonomă; departamentul 306 rămâne neconfirmat."
+   },
+   {
+    "text": "În handler: întâi jurnal, apoi ROLLBACK, apoi RAISE.",
+    "why": "Jurnalul păstrează cauza, datele revin, iar apelantul află de eroare."
+   },
+   {
+    "text": "Verifici: 306 nu există, jurnalul are o linie.",
+    "why": "ROLLBACK a anulat doar tranzacția principală."
+   },
+   {
+    "text": "Fără pragma: cu ROLLBACK dispare și linia din jurnal; cu COMMIT în procedură s-ar confirma și departamentul 306.",
+    "why": "Ambele variante sunt greșite, pentru că există o singură tranzacție."
+   }
+  ],
+  "code": {
+   "file": "l8-jurnal.sql",
+   "region": "solutie"
+  },
+  "result": "dep_306 = 0. În jurnal: bloc 4.2, -1476, ORA-01476.",
+  "check": "Eroarea apare și la client, semn că RAISE a funcționat.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-keeperrors",
+  "group": "l8",
+  "chapter": "13",
+  "title": "4.3 RAISE_APPLICATION_ERROR cu TRUE și FALSE",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Într-un subbloc, tratează `ZERO_DIVIDE` cu `RAISE_APPLICATION_ERROR(-20999, 'Eroare la calculul mediei', TRUE)` și afișează `DBMS_UTILITY.FORMAT_ERROR_STACK` în blocul exterior. Repetă cu al treilea parametru `FALSE`.\n\n**Întrebare.** Ce diferență observi?",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Al treilea parametru se numește keep_errors."
+  ],
+  "approach": "Aceeași eroare, afișată cu și fără istoric.",
+  "steps": [
+   {
+    "text": "Cu TRUE stiva conține ORA-20999 și, sub ea, ORA-01476.",
+    "why": "Eroarea nouă se adaugă la cele existente."
+   },
+   {
+    "text": "Cu FALSE (valoarea implicită) rămâne doar ORA-20999.",
+    "why": "Cauza inițială s-a pierdut; nu mai știi că a fost o împărțire la zero."
+   }
+  ],
+  "code": {
+   "file": "l8-keeperrors.sql",
+   "region": "solutie"
+  },
+  "result": "TRUE: ORA-20999 și ORA-01476. FALSE: numai ORA-20999.",
+  "check": "Caută ORA-01476 în fiecare dintre cele două ieșiri.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-logerrors",
+  "group": "l8",
+  "chapter": "13",
+  "title": "4.4 DML error logging cu LOG ERRORS",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Creează jurnalul de erori pentru `emp_pnu` (`EXEC DBMS_ERRLOG.CREATE_ERROR_LOG('EMP_PNU')`). Inserează în `emp_pnu`, cu o singură comandă `INSERT ... SELECT ... UNION ALL ... LOG ERRORS INTO err$_emp_pnu ('lot1') REJECT LIMIT UNLIMITED`, angajații departamentului 90 din `employees` (deja existenți) și un angajat nou (cod 1500, e-mail NOU1500).\n\n**Întrebări.** Câte linii s-au inserat? Ce conține `err$_emp_pnu` (`ora_err_number$`, `ora_err_mesg$`, `ora_err_tag$`)? Fă `ROLLBACK` și șterge tabelul de erori.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Clauza LOG ERRORS se scrie la sfârșitul comenzii INSERT.",
+   "Trei dintre cele patru linii au cheia primară deja folosită."
+  ],
+  "approach": "O singură comandă, iar liniile respinse merg în tabelul de erori.",
+  "steps": [
+   {
+    "text": "Creezi tabelul de erori cu `DBMS_ERRLOG`.",
+    "why": "Are coloanele tabelului plus cele de control, `ora_err_...`."
+   },
+   {
+    "text": "Rulezi INSERT cu `LOG ERRORS ... REJECT LIMIT UNLIMITED`.",
+    "why": "Fără clauză, prima dublură ar anula toată comanda."
+   },
+   {
+    "text": "S-a inserat **o** linie (1500). În jurnal sunt trei: 100, 101, 102.",
+    "why": "Fiecare are numărul 1 (ORA-00001), mesajul și eticheta lot1."
+   },
+   {
+    "text": "ROLLBACK nu golește jurnalul.",
+    "why": "Liniile de eroare se scriu într-o tranzacție autonomă. Tabelul îl ștergi cu DROP."
+   }
+  ],
+  "code": {
+   "file": "l8-logerrors.sql",
+   "region": "solutie"
+  },
+  "result": "108 angajați înainte de ROLLBACK, 107 după. Jurnalul păstrează 3 linii și după ROLLBACK.",
+  "check": "Inserate + respinse = 1 + 3 = 4, câte linii a dat SELECT-ul.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-atomicitate",
+  "group": "l8",
+  "chapter": "13",
+  "title": "4.5 Atomicitate la nivel de instrucțiune",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Prevezi și apoi verifică: un bloc care inserează un departament (305) și apoi ridică `RAISE_APPLICATION_ERROR(-20001, ...)` fără handler. Câte linii are departamentul 305 după execuție? Repetă cu un handler `WHEN OTHERS` care doar afișează mesajul.\n\n**Întrebare.** Ce înseamnă „atomicitate la nivel de instrucțiune”? Fă `ROLLBACK`.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Pentru server, tot blocul anonim este o singură instrucțiune."
+  ],
+  "approach": "Același bloc, cu și fără handler; numeri liniile după fiecare.",
+  "steps": [
+   {
+    "text": "Fără handler: 0 linii.",
+    "why": "Excepția iese la client, apelul a eșuat și toate modificările lui se anulează."
+   },
+   {
+    "text": "Cu handler: 1 linie.",
+    "why": "Blocul s-a încheiat cu succes. Oracle nu anulează singur ce a fost înainte de eroare."
+   },
+   {
+    "text": "Atomicitate la nivel de instrucțiune: o instrucțiune trimisă serverului ori reușește în întregime, ori nu lasă nicio urmă.",
+    "why": "Se aplică și unei comenzi SQL, și unui bloc întreg. Tranzacția dinainte rămâne neatinsă."
+   }
+  ],
+  "code": {
+   "file": "l8-atomicitate.sql",
+   "region": "solutie"
+  },
+  "result": "Netratată: 0. Tratată: 1, până la ROLLBACK.",
+  "check": "Dacă ai prevăzut 1 și 1, ai uitat că blocul întreg este o instrucțiune.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-mutare",
+  "group": "l8",
+  "chapter": "13",
+  "title": "5.1 Procedura muta_angajat_pnu",
+  "source": {
+   "source": "L8",
+   "page": 3
+  },
+  "statement": "Creează procedura `muta_angajat_pnu(p_emp, p_dep_nou)` care mută un angajat din `emp_pnu` în alt departament. Ridică, cu `RAISE_APPLICATION_ERROR`:\n- −20401 dacă angajatul nu există;\n- −20402 dacă departamentul nu există în `dep_pnu`;\n- −20403 dacă angajatul lucrează deja în acel departament;\n- −20404 dacă angajatul este manager de departament.\n\nÎn secțiunea `EXCEPTION` apelează `log_eroare_pnu` (cu `SQLCODE`, `SQLERRM` și backtrace; procedura din 4.2) și re-ridică eroarea cu `RAISE`. [L8:3] [L8:4]",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Pentru angajatul inexistent, NO_DATA_FOUND se tratează local.",
+   "Verificările se fac înainte de UPDATE.",
+   "Un singur handler OTHERS ajunge pentru jurnal."
+  ],
+  "approach": "Patru validări, apoi UPDATE; un handler unic care jurnalizează și transmite eroarea.",
+  "steps": [
+   {
+    "text": "SELECT-ul departamentului curent stă într-un subbloc; NO_DATA_FOUND devine -20401.",
+    "why": "Mesajul conține codul angajatului, deci are context."
+   },
+   {
+    "text": "Pentru departament și manager folosești `COUNT(*)`.",
+    "why": "Nu poate ridica excepții, iar testul este simplu."
+   },
+   {
+    "text": "`IF v_dep = p_dep_nou` ridică -20403.",
+    "why": "Pentru un angajat fără departament comparația dă NULL și se trece mai departe, corect."
+   },
+   {
+    "text": "În OTHERS apelezi jurnalul, apoi `RAISE` fără nume.",
+    "why": "Codul inițial (-20401 etc.) ajunge neschimbat la apelant."
+   }
+  ],
+  "code": {
+   "file": "l8-mutare.sql",
+   "region": "solutie"
+  },
+  "result": "(999, 50) dă ORA-20401; (141, 80) mută angajatul.",
+  "check": "Compilează cu SHOW ERRORS, apoi verifică departamentul angajatului 141.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-mutareapel",
+  "group": "l8",
+  "chapter": "13",
+  "title": "5.2 Apelul cu patru excepții numite",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "Într-un bloc, asociază codurile −20401…−20404 cu patru excepții numite (`PRAGMA EXCEPTION_INIT`) și apelează procedura `muta_angajat_pnu` (din 5.1) pentru perechile (999, 50), (100, 999), (101, 90), (200, 50) și (141, 80), afișând un mesaj diferit pentru fiecare categorie de eroare.\n\n**Întrebare.** Câte erori au fost jurnalizate? Fă `ROLLBACK`.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Cinci apeluri, fiecare trebuie să continue după eroare.",
+   "Un subprogram local te scapă de cinci subblocuri identice."
+  ],
+  "approach": "O procedură locală cu handler-ele, apelată de cinci ori.",
+  "steps": [
+   {
+    "text": "Declari cele patru excepții și pragmele.",
+    "why": "Codul devine un nume care se citește ușor."
+   },
+   {
+    "text": "Pui apelul și handler-ele într-o procedură locală.",
+    "why": "Ține locul câte unui subbloc pentru fiecare pereche."
+   },
+   {
+    "text": "Numeri liniile din jurnal: **4**.",
+    "why": "A cincea pereche reușește. Jurnalul este autonom, deci rămâne și după ROLLBACK, iar mutarea nu."
+   }
+  ],
+  "code": {
+   "file": "l8-mutareapel.sql",
+   "region": "solutie"
+  },
+  "result": "Cod greșit, departament necunoscut, nimic de mutat, managerii nu se mută, mutat. În jurnal: -20401, -20402, -20403, -20404.",
+  "check": "După ROLLBACK angajatul 141 este din nou în 50, iar jurnalul are tot 4 linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-mutarelimita",
+  "group": "l8",
+  "chapter": "13",
+  "title": "5.3 (*) Limita de 50 de angajați",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "(*) Adaugă în procedura `muta_angajat_pnu` verificarea că departamentul nou nu are deja 50 de angajați (−20405).\n\n**Întrebare.** Unde ar trebui plasate toate codurile −20xxx pentru a fi centralizate într-un pachet?",
+  "concepts": [
+   "13",
+   "15"
+  ],
+  "hints": [
+   "Compari cu 50 înainte de UPDATE.",
+   "Un pachet poate avea doar specificație."
+  ],
+  "approach": "Încă o validare înainte de UPDATE și o constantă pentru limită.",
+  "steps": [
+   {
+    "text": "Numeri angajații departamentului nou și ridici -20405 dacă sunt cel puțin 50.",
+    "why": "Mutarea ar face 51."
+   },
+   {
+    "text": "Limita stă într-o constantă locală.",
+    "why": "Se schimbă într-un singur loc."
+   },
+   {
+    "text": "Codurile se pun în **specificația** unui pachet: constante plus excepții numite, cu EXCEPTION_INIT.",
+    "why": "Sunt vizibile tuturor programelor, iar un pachet doar cu declarații nu cere corp. Vezi pachetul `erori_pkg_pnu` din capitolul 15."
+   }
+  ],
+  "code": {
+   "file": "l8-mutarelimita.sql",
+   "region": "solutie"
+  },
+  "result": "Departamentul 50 ajunge de la 45 la 50; a șasea mutare dă ORA-20405.",
+  "check": "După eroare numărul rămâne 50. Două sesiuni simultane ar putea totuși depăși limita: niciuna nu vede mutarea neconfirmată a celeilalte.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-inserare",
+  "group": "l8",
+  "chapter": "13",
+  "title": "Temă 1. Inserare din %ROWTYPE, cu erori separate",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "Scrie o procedură care inserează un angajat nou dintr-o înregistrare `emp_pnu%ROWTYPE` și tratează separat: cheie primară duplicată, e-mail duplicat (ambele ORA-00001: diferențiază-le după numele constrângerii din `SQLERRM`), departament inexistent, job inexistent și salariu invalid.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "`INSERT INTO t VALUES v_rec`, fără paranteze.",
+   "`INSTR` caută numele constrângerii în mesaj.",
+   "Și cele două chei externe dau același cod."
+  ],
+  "approach": "Un handler pentru fiecare cod, iar în el alegi după numele constrângerii.",
+  "steps": [
+   {
+    "text": "DUP_VAL_ON_INDEX: cauți `PK_EMP_PNU` sau `UK_EMP_EMAIL_PNU` în `SQLERRM`.",
+    "why": "Codul este același; doar numele constrângerii spune care coloană."
+   },
+   {
+    "text": "-2291: cauți `FK_EMP_DEP_PNU` sau `FK_EMP_JOB_PNU`.",
+    "why": "La fel pentru cheile externe."
+   },
+   {
+    "text": "-2290 înseamnă salariu invalid.",
+    "why": "Singura constrângere CHECK numită de pe tabel este `ck_emp_sal_pnu`."
+   },
+   {
+    "text": "Pe ramura ELSE pui `RAISE`.",
+    "why": "O constrângere neprevăzută nu trebuie ascunsă."
+   }
+  ],
+  "code": {
+   "file": "l8-inserare.sql",
+   "region": "solutie"
+  },
+  "result": "Șase apeluri: o inserare reușită și cinci mesaje diferite.",
+  "check": "Numele constrângerilor sunt cele din scriptul de pregătire. Dacă ale tale diferă, caută-le în `user_constraints`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-marirepelinii",
+  "group": "l8",
+  "chapter": "13",
+  "title": "Temă 2. Prelucrarea continuă după eroare",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "Parcurge cu un ciclu `FOR` cursor toți angajații departamentului 50 și mărește fiecare salariu cu 10%, într-un subbloc cu handler pentru fiecare linie. Introdu intenționat o valoare care încalcă `CHECK` pentru unul dintre angajați și verifică faptul că prelucrarea continuă, iar eroarea este jurnalizată în `jurnal_erori_pnu`.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Subblocul stă în interiorul ciclului.",
+   "Folosește `log_eroare_pnu` din 4.2."
+  ],
+  "approach": "Subbloc în ciclu: o linie greșită nu le oprește pe celelalte.",
+  "steps": [
+   {
+    "text": "În ciclu pui `BEGIN UPDATE ... EXCEPTION ... END;`.",
+    "why": "Un handler în afara ciclului l-ar încheia la prima eroare."
+   },
+   {
+    "text": "Pentru angajatul 141 dai salariul -1.",
+    "why": "Încalcă CHECK (salary > 0) și ridică ORA-02290."
+   },
+   {
+    "text": "În handler apelezi jurnalul, cu codul angajatului în unitate.",
+    "why": "Contextul spune ce linie trebuie reluată."
+   }
+  ],
+  "code": {
+   "file": "l8-marirepelinii.sql",
+   "region": "solutie"
+  },
+  "result": "44 de angajați măriți din 45; în jurnal o linie, angajat 141, cod -2290.",
+  "check": "44 + 1 = 45, numărul angajaților din departament.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-othersnull",
+  "group": "l8",
+  "chapter": "13",
+  "title": "Temă 3. WHEN OTHERS THEN NULL",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "Studiază `WHEN OTHERS THEN NULL` pe un exemplu: scrie un bloc care „pare să funcționeze”, dar pierde date, apoi corectează-l. Notează trei argumente împotriva acestui tipar.",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Provoacă o cheie duplicată într-un ciclu.",
+   "Compară numărul afișat cu numărul din tabel."
+  ],
+  "approach": "Un ciclu de arhivare care raportează mai mult decât a salvat.",
+  "steps": [
+   {
+    "text": "Blocul greșit înghite dublura și numără oricum.",
+    "why": "Afișează 3, dar în tabel sunt 2 linii."
+   },
+   {
+    "text": "Blocul corectat prinde doar `DUP_VAL_ON_INDEX`, afișează angajatul și numără cu `SQL%ROWCOUNT`.",
+    "why": "Orice altă eroare se propagă."
+   },
+   {
+    "text": "Trei argumente împotrivă.",
+    "why": "1. Datele se pierd fără niciun semn. 2. Ascunde și erori neprevăzute, de exemplu lipsa spațiului sau o blocare. 3. Diagnosticarea devine imposibilă: codul, mesajul și linia dispar, iar apelantul crede că totul a reușit și poate face COMMIT."
+   }
+  ],
+  "code": {
+   "file": "l8-othersnull.sql",
+   "region": "solutie"
+  },
+  "result": "Greșit: arhivati 3, în tabel 2. Corectat: mesaj pentru 102, arhivati 2, în tabel 2.",
+  "check": "Numărul afișat trebuie să fie egal cu COUNT(*).",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l8-pregatire",
+  "group": "l8",
+  "chapter": "13",
+  "title": "Temă 4. Pregătire pentru triggeri",
+  "source": {
+   "source": "L8",
+   "page": 4
+  },
+  "statement": "Pregătire pentru întâlnirea 9: citește despre triggeri LMD (`BEFORE` / `AFTER`, nivel linie / instrucțiune, `:OLD` / `:NEW`) și despre tabelele mutating (ORA-04091).",
+  "concepts": [
+   "14"
+  ],
+  "hints": [
+   "Citește secțiunile corespunzătoare din capitolul 14."
+  ],
+  "approach": "Parcurgi [capitolul 14](#/sabd/ghid/14) și răspunzi la patru întrebări.",
+  "steps": [
+   {
+    "text": "Când rulează BEFORE și când AFTER?",
+    "why": "Înainte, respectiv după modificare. BEFORE poate schimba `:NEW`."
+   },
+   {
+    "text": "Câte execuții are un trigger de linie la un UPDATE pe 45 de linii? Dar unul de instrucțiune?",
+    "why": "45, respectiv 1."
+   },
+   {
+    "text": "Ce conțin `:OLD` și `:NEW` la INSERT și la DELETE?",
+    "why": "La INSERT `:OLD` este NULL; la DELETE `:NEW` este NULL."
+   },
+   {
+    "text": "Când apare ORA-04091?",
+    "why": "Când un trigger de linie citește sau modifică tabelul pe care îl schimbă chiar comanda care l-a declanșat."
+   }
+  ],
+  "result": "Patru răspunsuri scurte, verificate practic în exercițiile capitolului 14.",
+  "check": "Poți explica fiecare răspuns pe un exemplu cu `emp_pnu`.",
+  "status": "neverificat",
+  "reason": "temă de lectură; noțiunile sunt verificate prin exercițiile capitolului 14"
+ }
+]

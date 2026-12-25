@@ -1,0 +1,1332 @@
+[
+ {
+  "id": "sabd-l4-cursor",
+  "group": "l4",
+  "chapter": "09",
+  "title": "Lab 4, tema 4: primul cursor explicit",
+  "source": {
+   "source": "L4",
+   "page": 4
+  },
+  "statement": "Scrie un bloc care parcurge angajații din departamentul 50 cu un cursor explicit (OPEN, FETCH, CLOSE) și afișează numele și salariul anual.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Patru etape: DECLARE, OPEN, FETCH repetat, CLOSE.",
+   "O expresie din SELECT are nevoie de alias ca să o citești din înregistrare."
+  ],
+  "approach": "Ciclul clasic cu EXIT WHEN c%NOTFOUND.",
+  "steps": [
+   {
+    "text": "CURSOR c IS SELECT last_name, salary * 12 AS salariu_anual ...",
+    "why": "Fără alias, câmpul calculat nu are un nume pe care să îl poți scrie simplu după punct."
+   },
+   {
+    "text": "OPEN c; LOOP; FETCH c INTO v_ang; EXIT WHEN c%NOTFOUND;",
+    "why": "Testul vine imediat după FETCH, altfel ultima linie se afișează de două ori."
+   },
+   {
+    "text": "Afișezi, END LOOP, apoi c%ROWCOUNT și CLOSE.",
+    "why": "După CLOSE, c%ROWCOUNT dă ORA-01001."
+   }
+  ],
+  "code": {
+   "file": "l4-cursor.sql",
+   "region": "solutie"
+  },
+  "result": "45 de linii, de la `Atkinson: 33600` la `Weiss: 96000`, apoi `Angajati: 45`.",
+  "check": "Weiss are 8000 pe lună, deci 96000 pe an.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-comision",
+  "group": "l5",
+  "chapter": "09",
+  "title": "1.1 SQL%FOUND și SQL%ROWCOUNT după UPDATE",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Mărește cu 10% valoarea comisionului angajaților din `emp_pnu` al căror salariu este mai mic decât o valoare citită de la tastatură (`&p_sal`). Afișează dacă au fost actualizate linii (`SQL%FOUND`) și, în caz afirmativ, câte (`SQL%ROWCOUNT`). Testează cu 3000 și cu 100.\n\nCe fel de cursor folosești? Cum este `SQL%ROWCOUNT` înainte de prima comandă SQL din bloc? De ce intră în numărătoare și angajații fără comision? Încheie cu ROLLBACK.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Atributele cu prefixul SQL% aparțin ultimei comenzi SQL.",
+   "Ce condiție decide liniile actualizate: WHERE sau SET?"
+  ],
+  "approach": "UPDATE, apoi IF SQL%FOUND.",
+  "steps": [
+   {
+    "text": "Afișezi SQL%ROWCOUNT la început, cu NVL.",
+    "why": "Este NULL: în bloc nu s-a executat încă nicio comandă SQL."
+   },
+   {
+    "text": "UPDATE ... SET commission_pct = commission_pct * 1.1 WHERE salary < &p_sal.",
+    "why": "Cursorul este implicit: îl deschide și îl închide Oracle."
+   },
+   {
+    "text": "IF SQL%FOUND afișezi SQL%ROWCOUNT, altfel un mesaj.",
+    "why": "UPDATE fără linii nu ridică excepție."
+   },
+   {
+    "text": "Pentru 3000: 24 de linii, toate cu comision NULL.",
+    "why": "WHERE filtrează doar după salariu. NULL * 1.1 este NULL, dar linia este tot actualizată și numărată. Cu `AND commission_pct IS NOT NULL` ar fi 0."
+   },
+   {
+    "text": "ROLLBACK după bloc.",
+    "why": "Nu păstrezi modificările."
+   }
+  ],
+  "code": {
+   "file": "l5-comision.sql",
+   "region": "solutie"
+  },
+  "result": "p_sal = 3000: `Linii actualizate: 24`. p_sal = 100: `Nicio linie actualizata`. Înainte de UPDATE: NULL.",
+  "check": "`SELECT COUNT(*), COUNT(commission_pct) FROM emp_pnu WHERE salary < 3000` dă 24 și 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-selectinto",
+  "group": "l5",
+  "chapter": "09",
+  "title": "1.2 SELECT INTO și atributele cursorului implicit",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Execută un SELECT INTO pentru angajatul 100 și afișează `SQL%ROWCOUNT` și `SQL%FOUND`. Repetă în subblocuri pentru un angajat inexistent (999) și pentru o interogare care întoarce mai multe linii (departamentul 50); în handler-ele `NO_DATA_FOUND` și `TOO_MANY_ROWS` afișează `SQL%ROWCOUNT`. Ce valori obții?",
+  "concepts": [
+   "09",
+   "05"
+  ],
+  "hints": [
+   "Fiecare caz care ridică o excepție stă în propriul subbloc.",
+   "SQL%FOUND este BOOLEAN: transformă-l cu CASE."
+  ],
+  "approach": "Trei SELECT INTO, două cu handler propriu.",
+  "steps": [
+   {
+    "text": "Angajatul 100: o linie.",
+    "why": "ROWCOUNT 1, FOUND TRUE."
+   },
+   {
+    "text": "999 într-un subbloc cu WHEN NO_DATA_FOUND.",
+    "why": "Fără subbloc, excepția ar încheia tot programul. ROWCOUNT este 0."
+   },
+   {
+    "text": "Departamentul 50 într-un subbloc cu WHEN TOO_MANY_ROWS.",
+    "why": "ROWCOUNT este 1, nu 45: Oracle se oprește imediat ce vede că există a doua linie."
+   }
+  ],
+  "code": {
+   "file": "l5-selectinto.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nAngajatul 100: ROWCOUNT=1 FOUND=TRUE\nNO_DATA_FOUND: ROWCOUNT=0\nTOO_MANY_ROWS: ROWCOUNT=1\n```",
+  "check": "Toate cele trei linii apar, deci excepțiile au fost tratate local.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-depemp",
+  "group": "l5",
+  "chapter": "09",
+  "title": "1.3 FORALL cu INSERT ... SELECT și SQL%BULK_ROWCOUNT",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Creează tabelul `dep_emp_pnu` cu coloanele `cod_dep` și `cod_ang`. Încarcă într-un tablou imbricat codurile departamentelor în care lucrează angajați (BULK COLLECT, fără cod NULL) și inserează prin FORALL codurile departamentelor și ale angajaților corespunzători. Afișează pentru fiecare departament câți angajați au fost introduși (`SQL%BULK_ROWCOUNT(i)`), apoi totalul (`SQL%ROWCOUNT`). Care angajat nu a fost inserat și de ce?",
+  "concepts": [
+   "09",
+   "08"
+  ],
+  "hints": [
+   "DISTINCT și IS NOT NULL la citirea codurilor.",
+   "Comanda din FORALL poate fi INSERT ... SELECT."
+  ],
+  "approach": "O iterație FORALL pentru fiecare departament, fiecare inserând mai multe linii.",
+  "steps": [
+   {
+    "text": "SELECT DISTINCT department_id BULK COLLECT INTO v_dep ... IS NOT NULL.",
+    "why": "11 departamente cu angajați."
+   },
+   {
+    "text": "FORALL i: INSERT INTO dep_emp_pnu SELECT ... WHERE department_id = v_dep(i).",
+    "why": "O singură comandă DML, care poate insera multe linii."
+   },
+   {
+    "text": "Buclă FOR peste v_dep cu SQL%BULK_ROWCOUNT(i).",
+    "why": "PUT_LINE nu este SQL, deci atributele rămân valabile."
+   },
+   {
+    "text": "Total: SQL%ROWCOUNT = 106.",
+    "why": "Suma pe iterații."
+   },
+   {
+    "text": "Lipsește 178, Grant.",
+    "why": "Are department_id NULL, iar NULL nu este egal cu nicio valoare."
+   }
+  ],
+  "code": {
+   "file": "l5-depemp.sql",
+   "region": "solutie"
+  },
+  "result": "10: 1, 20: 2, 30: 6, 40: 1, 50: 45, 60: 5, 70: 1, 80: 34, 90: 3, 100: 6, 110: 2. Total 106. Neinserat: 178 Grant.",
+  "check": "106 + 1 = 107 angajați.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-patru",
+  "group": "l5",
+  "chapter": "09",
+  "title": "2.1 Patru metode de parcurgere",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Obține, pentru fiecare angajat din departamentul 50, o linie de forma „<nume> are salariul anual <salariu anual>”. Rezolvă în patru moduri: cu LOOP și `EXIT WHEN c%NOTFOUND`; cu `WHILE c%FOUND`; cu ciclul `FOR r IN c`; cu ciclul `FOR r IN (SELECT ...)`.\n\nCe diferențe sunt între ele în privința OPEN, FETCH și CLOSE? Unde se pune FETCH la varianta cu WHILE?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Același cursor poate fi redeschis după CLOSE.",
+   "La WHILE, c%FOUND trebuie să aibă deja o valoare la primul test.",
+   "În ciclurile FOR nu scrii OPEN, FETCH, CLOSE."
+  ],
+  "approach": "Aceeași cerere, patru bucle.",
+  "steps": [
+   {
+    "text": "LOOP: OPEN, FETCH, EXIT WHEN c%NOTFOUND, afișare, CLOSE.",
+    "why": "Un singur FETCH, primul din buclă."
+   },
+   {
+    "text": "WHILE: OPEN, FETCH, WHILE c%FOUND LOOP afișare, FETCH, END LOOP, CLOSE.",
+    "why": "După OPEN, c%FOUND este NULL, deci e nevoie de un FETCH înaintea buclei. Al doilea stă la sfârșitul ei."
+   },
+   {
+    "text": "FOR r IN c LOOP.",
+    "why": "Deschide, citește și închide singur; r nu se declară."
+   },
+   {
+    "text": "FOR r IN (SELECT ...) LOOP.",
+    "why": "La fel, fără DECLARE. Cursorul nu are nume, deci nici atribute sau refolosire."
+   }
+  ],
+  "code": {
+   "file": "l5-patru.sql",
+   "region": "solutie"
+  },
+  "result": "De patru ori aceleași 45 de linii, de la `Weiss are salariul anual 96000` la `Grant are salariul anual 31200`.",
+  "check": "Cele patru liste au aceeași lungime. Dacă una are 46 de linii, testul de ieșire este după prelucrare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-sub7000",
+  "group": "l5",
+  "chapter": "09",
+  "title": "2.2 Salarii mai mici decât 7000",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Afișează salariații cu salariul mai mic decât 7000, în forma „-Salariatul <nume> castiga <salariu>-”, în ordinea salariului. Câte linii obții?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "ORDER BY se pune în cursor.",
+   "Numărul de linii este c%ROWCOUNT, citit înainte de CLOSE."
+  ],
+  "approach": "Cursor ordonat, ciclu clasic, ROWCOUNT la final.",
+  "steps": [
+   {
+    "text": "CURSOR c IS SELECT last_name, salary ... WHERE salary < 7000 ORDER BY salary.",
+    "why": "Ordinea de procesare este dată de cursor. Numele și codul rezolvă egalitățile."
+   },
+   {
+    "text": "OPEN, LOOP, FETCH, EXIT, afișare.",
+    "why": "Ciclul obișnuit."
+   },
+   {
+    "text": "c%ROWCOUNT, apoi CLOSE.",
+    "why": "FETCH-ul fără linii nu îl mai crește."
+   }
+  ],
+  "code": {
+   "file": "l5-sub7000.sql",
+   "region": "solutie"
+  },
+  "result": "60 de linii, de la `-Salariatul Olson castiga 2100-` la `-Salariatul Popp castiga 6900-`.",
+  "check": "`SELECT COUNT(*) FROM employees WHERE salary < 7000` dă 60. Cei cu exact 7000 nu apar.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-stare",
+  "group": "l5",
+  "chapter": "09",
+  "title": "2.3 Starea cursorului, pas cu pas",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Completează blocul adăugând apeluri ale procedurii locale `p_stare` înainte de OPEN, după OPEN, după fiecare FETCH (inclusiv cel care nu mai găsește linii) și după CLOSE. Înainte de rulare notează valorile așteptate pentru %ISOPEN, %FOUND, %NOTFOUND și %ROWCOUNT și compară-le cu rezultatul și cu tabelul din curs.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT last_name FROM employees WHERE department_id = 90 ORDER BY employee_id;\n  v_nume employees.last_name%TYPE;\n  PROCEDURE p_stare(p_pas VARCHAR2) IS\n    v_f VARCHAR2(4);  v_n VARCHAR2(4);\n  BEGIN\n    IF c%ISOPEN THEN\n      v_f := CASE c%FOUND    WHEN TRUE THEN 'T' WHEN FALSE THEN 'F' ELSE 'NULL' END;\n      v_n := CASE c%NOTFOUND WHEN TRUE THEN 'T' WHEN FALSE THEN 'F' ELSE 'NULL' END;\n      DBMS_OUTPUT.PUT_LINE(RPAD(p_pas, 22) || 'ISOPEN=T FOUND=' || v_f ||\n                           ' NOTFOUND=' || v_n || ' ROWCOUNT=' || c%ROWCOUNT);\n    ELSE\n      DBMS_OUTPUT.PUT_LINE(RPAD(p_pas, 22) || 'ISOPEN=F');\n    END IF;\n  END;\nBEGIN\n  -- apeluri p_stare('...') și comenzile OPEN, FETCH c INTO v_nume, CLOSE\n  NULL;\nEND;\n/\n```",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Departamentul 90 are 3 angajați. Câte FETCH-uri faci?",
+   "Apelul după FETCH trebuie să stea înainte de EXIT WHEN."
+  ],
+  "approach": "Aceeași buclă ca de obicei, cu afișarea între FETCH și EXIT.",
+  "steps": [
+   {
+    "text": "p_stare înainte de OPEN: ISOPEN=F.",
+    "why": "Celelalte atribute ar da ORA-01001, de aceea procedura le citește doar dacă este deschis."
+   },
+   {
+    "text": "După OPEN: FOUND și NOTFOUND NULL, ROWCOUNT 0.",
+    "why": "Mulțimea activă există, dar nu s-a citit nimic."
+   },
+   {
+    "text": "În buclă: FETCH, p_stare, apoi EXIT WHEN c%NOTFOUND.",
+    "why": "Altfel nu ai vedea starea de după ultimul FETCH."
+   },
+   {
+    "text": "După al patrulea FETCH: FOUND=F, NOTFOUND=T, ROWCOUNT=3.",
+    "why": "Un FETCH fără linii nu crește contorul."
+   },
+   {
+    "text": "După CLOSE: ISOPEN=F.",
+    "why": "Cursorul poate fi redeschis."
+   }
+  ],
+  "code": {
+   "file": "l5-stare.sql",
+   "region": "solutie"
+  },
+  "result": "```text\ninainte de OPEN       ISOPEN=F\ndupa OPEN             ISOPEN=T FOUND=NULL NOTFOUND=NULL ROWCOUNT=0\ndupa FETCH            ISOPEN=T FOUND=T NOTFOUND=F ROWCOUNT=1\ndupa FETCH            ISOPEN=T FOUND=T NOTFOUND=F ROWCOUNT=2\ndupa FETCH            ISOPEN=T FOUND=T NOTFOUND=F ROWCOUNT=3\ndupa FETCH            ISOPEN=T FOUND=F NOTFOUND=T ROWCOUNT=3\ndupa CLOSE            ISOPEN=F\n```",
+  "check": "Rândurile se potrivesc cu tabelul din curs [C5:7]: trei linii, patru FETCH-uri.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-erori",
+  "group": "l5",
+  "chapter": "09",
+  "title": "2.4 Erori provocate la cursoare",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Provoacă și interpretează, în subblocuri cu `EXCEPTION WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE(SQLERRM)`: (a) FETCH înainte de OPEN; (b) OPEN pe un cursor deja deschis; (c) CLOSE pe un cursor închis; (d) redeschiderea unui cursor închis și un nou FETCH. Ce coduri ORA- obții?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "După (b), cursorul este încă deschis de primul OPEN.",
+   "Una dintre cele patru situații este permisă."
+  ],
+  "approach": "Câte un subbloc pentru fiecare caz.",
+  "steps": [
+   {
+    "text": "(a) ORA-01001, INVALID_CURSOR.",
+    "why": "Nu există mulțime activă din care să citești."
+   },
+   {
+    "text": "(b) ORA-06511, CURSOR_ALREADY_OPEN.",
+    "why": "Primul OPEN rămâne valabil; de aceea urmează un CLOSE."
+   },
+   {
+    "text": "(c) ORA-01001.",
+    "why": "Nici CLOSE nu acceptă un cursor închis. Protejezi cu IF c%ISOPEN."
+   },
+   {
+    "text": "(d) Nicio eroare; FETCH dă din nou prima linie.",
+    "why": "OPEN execută cererea din nou, de la început."
+   }
+  ],
+  "code": {
+   "file": "l5-erori.sql",
+   "region": "solutie"
+  },
+  "result": "```text\n(a) ORA-01001: ... \n(b) ORA-06511: PL/SQL: cursor already open\n(c) ORA-01001: ...\n(d) fara eroare, prima linie: King\n```\nTextul de la ORA-01001 este `invalid cursor` în 19c și `cursor number is invalid or does not exist` în versiunile noi.",
+  "check": "Contează codul, nu textul: două erori ORA-01001, una ORA-06511, una fără eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-top",
+  "group": "l5",
+  "chapter": "09",
+  "title": "2.5 Cele mai mari n salarii",
+  "source": {
+   "source": "L5",
+   "page": 2
+  },
+  "statement": "Creează tabelul `top_salarii_pnu` cu o coloană `salary`. Scrie un bloc care introduce în el cele mai mari n salarii din employees (n citit cu `&p_num`), folosind un cursor ordonat descrescător și ieșirea din ciclu cu `%ROWCOUNT`. Afișează conținutul tabelului. Testează cu n = 3 (ce observi la valoarea 17000?), n = 0 și n = 500. Șterge conținutul tabelului după fiecare test.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Testul stă între FETCH și INSERT.",
+   "Gândește-te la n = 0: ce valoare are %ROWCOUNT după primul FETCH?",
+   "Pentru n = 500 ai nevoie și de %NOTFOUND."
+  ],
+  "approach": "EXIT WHEN c%NOTFOUND OR c%ROWCOUNT > n.",
+  "steps": [
+   {
+    "text": "CREATE TABLE top_salarii_pnu (salary NUMBER(8,2)), o singură dată, în afara blocului.",
+    "why": "DDL nu se poate scrie direct în PL/SQL."
+   },
+   {
+    "text": "FETCH, apoi EXIT WHEN c%NOTFOUND OR c%ROWCOUNT > &p_num, apoi INSERT.",
+    "why": "Cu > linia n se inserează, iar pentru n = 0 ieși la prima."
+   },
+   {
+    "text": "n = 500: %NOTFOUND oprește bucla după 107 linii.",
+    "why": "%ROWCOUNT nu ajunge niciodată la 501."
+   },
+   {
+    "text": "n = 3: 24000, 17000, 17000.",
+    "why": "17000 apare de două ori (Kochhar și De Haan). Sunt trei linii, dar numai două valori distincte; vezi sarcina 3.5."
+   }
+  ],
+  "code": {
+   "file": "l5-top.sql",
+   "region": "solutie"
+  },
+  "result": "n = 3: 24000, 17000, 17000. n = 0: tabel gol. n = 500: 107 salarii.",
+  "check": "Numărul de linii este minimul dintre n și 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-parametru",
+  "group": "l5",
+  "chapter": "09",
+  "title": "3.1 Cursor cu parametru DEFAULT NULL",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Declară un cursor cu un parametru de tipul codului angajatului (cu DEFAULT NULL), care regăsește numele și salariul angajatului cu codul dat sau ale tuturor angajaților dacă parametrul este NULL. Declară `v_nume` de tipul unei linii a cursorului și două tablouri imbricate (nume, salarii). Parcurge cursorul în două moduri: pentru angajatul 100, într-o înregistrare; pentru toți angajații (`OPEN c;` fără parametru), în cele două colecții.\n\nCum se evită elementul în plus adăugat de ultimul FETCH? Ce variantă mai scurtă oferă BULK COLLECT?",
+  "concepts": [
+   "09",
+   "06",
+   "08"
+  ],
+  "hints": [
+   "Condiția: employee_id = p_cod OR p_cod IS NULL.",
+   "Dacă faci EXTEND înainte de FETCH, ce se întâmplă la ultimul FETCH?",
+   "TRIM scoate ultimul element."
+  ],
+  "approach": "Un cursor, două apeluri, trei moduri de încărcare.",
+  "steps": [
+   {
+    "text": "OPEN c(100), FETCH c INTO v_nume (c%ROWTYPE).",
+    "why": "Parametrul filtrează o linie."
+   },
+   {
+    "text": "OPEN c, apoi EXTEND pe ambele colecții și FETCH direct în elementele noi.",
+    "why": "Fără parametru, p_cod este NULL și trec toate liniile."
+   },
+   {
+    "text": "După buclă sunt 108 elemente.",
+    "why": "Ultimul FETCH nu găsește nimic, dar EXTEND a rulat deja."
+   },
+   {
+    "text": "Remedii: TRIM după buclă, sau FETCH într-o înregistrare și EXTEND abia după EXIT WHEN.",
+    "why": "A doua cale nu creează elementul deloc."
+   },
+   {
+    "text": "FETCH c BULK COLLECT INTO v_lista, v_salarii.",
+    "why": "O singură comandă, fără EXTEND, buclă sau element în plus."
+   }
+  ],
+  "code": {
+   "file": "l5-parametru.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nAngajatul 100: King, 24000\nDupa bucla: 108 elemente\nDupa TRIM: 107 elemente, ultimul Gietz\nBULK COLLECT: 107 elemente, ultimul Gietz\n```",
+  "check": "COUNT trebuie să fie 107 în ambele colecții, iar ultimul element nu este NULL.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-perechi",
+  "group": "l5",
+  "chapter": "09",
+  "title": "3.2 Perechi departament, job și codurile angajaților",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Cu un cursor parametrizat obține codurile angajaților din fiecare departament și pentru fiecare job. Cursorul exterior dă perechile distincte (departament, job), iar cel interior primește ca parametri cele două valori. Inserează în `mesaje_pnu` (coloana `rezultate`) câte un șir cu cele trei valori (de forma 50-ST_CLERK-124). Folosește asocierea parametrilor prin nume (`p_job => ...`). Câte linii se inserează? Șterge apoi conținutul tabelului.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "SELECT DISTINCT department_id, job_id.",
+   "Prin nume, ordinea parametrilor nu contează."
+  ],
+  "approach": "Două cicluri FOR imbricate.",
+  "steps": [
+   {
+    "text": "Cursorul exterior: perechile distincte, fără departament NULL.",
+    "why": "Pentru NULL, condiția department_id = p_dep nu ar găsi oricum nimic."
+   },
+   {
+    "text": "Cursorul interior: (p_dep, p_job).",
+    "why": "Aceeași cerere, refolosită pentru fiecare pereche."
+   },
+   {
+    "text": "c_ang(p_job => p.job_id, p_dep => p.department_id).",
+    "why": "Asocierea prin nume face apelul clar, în orice ordine."
+   },
+   {
+    "text": "INSERT și numărare cu SQL%ROWCOUNT.",
+    "why": "106 linii: lipsește 178, fără departament."
+   },
+   {
+    "text": "DELETE FROM mesaje_pnu.",
+    "why": "Tabelul este folosit și de alte exerciții."
+   }
+  ],
+  "code": {
+   "file": "l5-perechi.sql",
+   "region": "solutie"
+  },
+  "result": "`Linii inserate: 106`, de exemplu `50-ST_MAN-124`. (Forma din enunț, 50-ST_CLERK-124, este doar un model: angajatul 124, Mourgos, este ST_MAN.)",
+  "check": "Numărul de linii = angajații cu departament. După DELETE rămân 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-medii",
+  "group": "l5",
+  "chapter": "09",
+  "title": "3.3 Media salariilor pe departament",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Afișează, pentru fiecare departament cu angajați, „In departamentul <nume> media salariilor este <media>.” Cum modifici cererea pentru a include și departamentele fără angajați?",
+  "concepts": [
+   "09",
+   "02"
+  ],
+  "hints": [
+   "JOIN și GROUP BY în cursor, nu calcule în buclă.",
+   "LEFT JOIN păstrează departamentele fără pereche.",
+   "AVG peste niciun salariu este NULL."
+  ],
+  "approach": "Calculul stă în SQL, cursorul doar afișează.",
+  "steps": [
+   {
+    "text": "SELECT d.department_name, ROUND(AVG(e.salary), 2) AS media ... GROUP BY d.department_id, d.department_name.",
+    "why": "Media are nevoie de alias. Grupezi și după cod, pentru că numele ar putea să se repete."
+   },
+   {
+    "text": "Ciclu FOR cu afișarea propoziției.",
+    "why": "11 departamente."
+   },
+   {
+    "text": "Pentru toate: departments LEFT JOIN employees.",
+    "why": "INNER JOIN elimină departamentele fără angajați."
+   },
+   {
+    "text": "Tratezi media NULL cu un mesaj separat.",
+    "why": "Altfel propoziția s-ar termina fără valoare."
+   }
+  ],
+  "code": {
+   "file": "l5-medii.sql",
+   "region": "solutie"
+  },
+  "result": "11 linii, de exemplu `In departamentul Shipping media salariilor este 3475.56.` Cu LEFT JOIN: 27, din care 16 fără angajați.",
+  "check": "11 + 16 = 27 de departamente.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-alfabetic",
+  "group": "l5",
+  "chapter": "09",
+  "title": "3.4 Primii 5 în ordine alfabetică",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Afișează primii 5 salariați în ordine alfabetică (nume, apoi prenume), ieșind din ciclu cu `%ROWCOUNT`. Care ar fi dezavantajul folosirii ROWNUM fără subcerere?",
+  "concepts": [
+   "09",
+   "02"
+  ],
+  "hints": [
+   "ORDER BY last_name, first_name în cursor.",
+   "ROWNUM se atribuie înainte de ORDER BY."
+  ],
+  "approach": "Cursor ordonat și ieșire după a cincea linie.",
+  "steps": [
+   {
+    "text": "FETCH, apoi EXIT WHEN c%ROWCOUNT > 5 OR c%NOTFOUND.",
+    "why": "A șasea linie se citește, dar nu se afișează."
+   },
+   {
+    "text": "`WHERE ROWNUM <= 5 ORDER BY last_name` este greșit.",
+    "why": "Ia întâi cinci linii oarecare și le sortează doar pe acelea."
+   },
+   {
+    "text": "Corect: ORDER BY în subcerere și ROWNUM în afară.",
+    "why": "Numerotarea se face peste rezultatul sortat."
+   }
+  ],
+  "code": {
+   "file": "l5-alfabetic.sql",
+   "region": "solutie"
+  },
+  "result": "Abel Ellen, Ande Sundar, Atkinson Mozhe, Austin David, Baer Hermann.",
+  "check": "Interogarea cu ROWNUM peste subcerere dă aceiași cinci.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-platiti",
+  "group": "l5",
+  "chapter": "09",
+  "title": "3.5 Primele n salarii distincte și angajații lor",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Determină primii n cei mai bine plătiți salariați în ipoteza că există valori duplicate: se cer primele n valori distincte ale salariului împreună cu toți angajații care le au (n = 2 ar trebui să dea King, Kochhar și De Haan). Folosește un cursor pentru salariile distincte și unul parametrizat pentru angajați. Compară cu soluția cu `DENSE_RANK()`.",
+  "concepts": [
+   "09",
+   "02"
+  ],
+  "hints": [
+   "SELECT DISTINCT salary ... ORDER BY salary DESC.",
+   "Cursorul interior primește salariul.",
+   "DENSE_RANK nu lasă goluri după egalități; RANK lasă."
+  ],
+  "approach": "Exterior: valori. Interior: angajații cu acea valoare.",
+  "steps": [
+   {
+    "text": "Cursorul c_sal cu DISTINCT, ieșire cu c_sal%ROWCOUNT > n.",
+    "why": "Numeri valori, nu angajați."
+   },
+   {
+    "text": "Pentru fiecare salariu, FOR a IN c_ang(v_sal).",
+    "why": "Afișezi toți angajații cu acea valoare."
+   },
+   {
+    "text": "DENSE_RANK() OVER (ORDER BY salary DESC) <= n, într-o subcerere.",
+    "why": "Aceeași listă cu o singură interogare. Funcția analitică nu poate sta direct în WHERE."
+   },
+   {
+    "text": "Comparație: SQL-ul este mai scurt și parcurge tabelul o dată; cursorul interior execută câte o cerere pentru fiecare valoare.",
+    "why": "Preferi SQL când nu ai prelucrare procedurală."
+   }
+  ],
+  "code": {
+   "file": "l5-platiti.sql",
+   "region": "solutie"
+  },
+  "result": "n = 2: King 24000, Kochhar 17000, De Haan 17000. Ambele soluții coincid și pentru n = 5.",
+  "check": "Cu RANK, după cele două egalități ar urma poziția 4, nu 3.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-joburi",
+  "group": "l5",
+  "chapter": "09",
+  "title": "3.6 (*) Joburile și angajații lor",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Regăsește toate joburile și angajații fiecărui job, cu un cursor care dă codul jobului și unul care primește acest cod. Scrie rezultatele în `mesaje_pnu` și tratează joburile fără angajați cu un mesaj „niciun angajat”.\n\nÎn HR toate cele 19 joburi au angajați. Ca să poți testa cazul, lucrează pe copiile `jobs_pnu` și `emp_pnu` și adaugă un job: `INSERT INTO jobs_pnu VALUES ('TESTER', 'Software Tester', 3000, 9000)`.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Cum afli după un ciclu FOR dacă a avut vreo iterație?",
+   "Variabila de control se reinițializează la fiecare job."
+  ],
+  "approach": "Cicluri FOR imbricate și o variabilă BOOLEAN.",
+  "steps": [
+   {
+    "text": "v_gasit := FALSE la începutul fiecărui job.",
+    "why": "Altfel rămâne valoarea de la jobul anterior."
+   },
+   {
+    "text": "În ciclul interior: v_gasit := TRUE și INSERT.",
+    "why": "Dacă ciclul nu se execută, rămâne FALSE."
+   },
+   {
+    "text": "IF NOT v_gasit: inserezi mesajul.",
+    "why": "După ciclul FOR cursorul este închis, deci c_ang%ROWCOUNT ar da ORA-01001."
+   }
+  ],
+  "code": {
+   "file": "l5-joburi.sql",
+   "region": "solutie"
+  },
+  "result": "108 linii: 107 angajați și `TESTER: niciun angajat`.",
+  "check": "Fără jobul de test sunt 107 linii și niciun mesaj.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-dublare",
+  "group": "l5",
+  "chapter": "09",
+  "title": "4.1 FOR UPDATE și WHERE CURRENT OF",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Dublează salariile angajaților din `emp_pnu` angajați înainte de 1 ianuarie 1995 care nu câștigă comision, cu un cursor `FOR UPDATE OF salary` și `UPDATE ... WHERE CURRENT OF`. Câți angajați sunt afectați? Verifică valorile (angajații 100, 101, 200). Unde se face COMMIT și de ce acolo? La final readu datele la valorile inițiale (scriptul de pregătire).",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Literal de dată: DATE '1995-01-01'.",
+   "Fără comision: IS NULL, nu = NULL.",
+   "WHERE CURRENT OF primește numele cursorului."
+  ],
+  "approach": "Cursor care blochează, UPDATE pe linia curentă, COMMIT după ciclu.",
+  "steps": [
+   {
+    "text": "Cursorul cu cele două condiții și FOR UPDATE OF salary NOWAIT.",
+    "why": "Liniile se blochează la deschidere. NOWAIT evită așteptarea nesfârșită."
+   },
+   {
+    "text": "FOR r IN c LOOP UPDATE ... SET salary = salary * 2 WHERE CURRENT OF c.",
+    "why": "Modifici exact linia curentă, fără cheie."
+   },
+   {
+    "text": "COMMIT după END LOOP.",
+    "why": "În ciclu ar elibera blocările, iar următorul FETCH ar da ORA-01002. În plus, după ciclu modificarea este ori completă, ori deloc."
+   }
+  ],
+  "code": {
+   "file": "l5-dublare.sql",
+   "region": "solutie"
+  },
+  "result": "13 angajați. 100: 48000, 101: 34000, 200: 8800.",
+  "check": "Compară cu employees: exact 13 linii au salariul dublu.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-blocari",
+  "group": "l5",
+  "chapter": "09",
+  "title": "4.2 Blocarea între două sesiuni",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Testează blocarea între sesiuni. În sesiunea A rulează, fără COMMIT, `UPDATE emp_pnu SET salary = salary WHERE department_id = 50;`. În sesiunea B (a doua conexiune) deschide un cursor pe angajații departamentului 50, pe rând cu `FOR UPDATE NOWAIT`, `FOR UPDATE WAIT 5` și `FOR UPDATE SKIP LOCKED`, și observă erorile sau liniile obținute (ORA-00054, ORA-30006). Încheie cu ROLLBACK în sesiunea A.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Eroarea apare la OPEN, nu la FETCH.",
+   "Un UPDATE blochează linia chiar dacă valoarea rămâne aceeași.",
+   "SKIP LOCKED nu dă niciodată eroare de blocare."
+  ],
+  "approach": "A blochează, B încearcă în trei feluri.",
+  "steps": [
+   {
+    "text": "NOWAIT: ORA-00054 imediat.",
+    "why": "Cere blocarea și renunță dacă nu o primește."
+   },
+   {
+    "text": "WAIT 5: eroare după 5 secunde; în 19c, ORA-30006.",
+    "why": "Așteaptă ca A să termine. În Oracle 26ai, unde a rulat testul, așteptarea are loc, dar codul raportat este tot ORA-00054."
+   },
+   {
+    "text": "SKIP LOCKED: 0 linii.",
+    "why": "A a blocat tot departamentul. Dacă A blochează doar angajații 120-129, B primește 35."
+   },
+   {
+    "text": "ROLLBACK în A, apoi repeți în B.",
+    "why": "Toate trei cursoarele se deschid, iar SKIP LOCKED dă 45 de linii."
+   },
+   {
+    "text": "Ce s-ar întâmpla cu un FOR UPDATE simplu?",
+    "why": "B ar aștepta la nesfârșit, până la COMMIT sau ROLLBACK în A."
+   }
+  ],
+  "code": {
+   "file": "l5-blocari.sql",
+   "region": "solutie"
+  },
+  "result": "NOWAIT: ORA-00054. WAIT 5: ORA-30006 în 19c (ORA-00054 în 26ai), după 5 secunde. SKIP LOCKED: 0 linii.",
+  "check": "După ROLLBACK în A, același bloc rulat în B nu mai dă nicio eroare. (Comportamentul lui WAIT 5 a fost verificat pe 26ai; codul ORA-30006 este cel din curs, pentru 19c [C5:9].)",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-locatie",
+  "group": "l5",
+  "chapter": "09",
+  "title": "4.3 Cursor cu parametru location_id",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Declară un cursor cu parametru de tipul `location_id`, care determină departamentele din `dep_pnu` din locația respectivă și blochează liniile (FOR UPDATE). Deschide-l cu o variabilă de substituție și actualizează locația liniei curente. Încearcă întâi valoarea 100: ce eroare apare și de ce? Folosește apoi 1800 (Toronto) și verifică. Revenire: ROLLBACK.\n\nAici sunt două variabile: `&p_loc`, locația căutată (1700), și `&p_loc_noua`, locația nouă (100, apoi 1800).",
+  "concepts": [
+   "09",
+   "03"
+  ],
+  "hints": [
+   "Ce constrângere are dep_pnu.location_id?",
+   "Ce se întâmplă dacă 100 este valoarea dată cursorului, nu locația nouă?"
+  ],
+  "approach": "Cursor parametrizat FOR UPDATE și WHERE CURRENT OF.",
+  "steps": [
+   {
+    "text": "CURSOR c (p_loc dep_pnu.location_id%TYPE) ... FOR UPDATE OF location_id.",
+    "why": "Tipul parametrului urmează coloana."
+   },
+   {
+    "text": "FOR r IN c(&p_loc) LOOP UPDATE ... SET location_id = &p_loc_noua WHERE CURRENT OF c.",
+    "why": "Fiecare departament găsit este mutat."
+   },
+   {
+    "text": "Cu locația nouă 100: ORA-02291.",
+    "why": "Cheia externă fk_dep_loc_pnu cere ca locația să existe în loc_pnu; 100 nu există."
+   },
+   {
+    "text": "Cu 1800: 21 de departamente mutate.",
+    "why": "În Toronto erau deja 1 (Marketing), deci devin 22."
+   },
+   {
+    "text": "Dacă dai 100 ca parametru al cursorului, nu apare nicio eroare: 0 linii.",
+    "why": "Nu există departamente în locația 100, deci ciclul nu se execută."
+   }
+  ],
+  "code": {
+   "file": "l5-locatie.sql",
+   "region": "solutie"
+  },
+  "result": "1700 spre 100: `ORA-02291: integrity constraint (FK_DEP_LOC_PNU) violated - parent key not found`. 1700 spre 1800: 21 de departamente.",
+  "check": "După ROLLBACK, locația 1700 are din nou 21 de departamente.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-oras",
+  "group": "l5",
+  "chapter": "09",
+  "title": "4.4 Numele orașului ca sufix",
+  "source": {
+   "source": "L5",
+   "page": 3
+  },
+  "statement": "Modifică blocul de la 4.3 astfel încât numele fiecărui departament din locația dată (de exemplu 1700) să primească sufixul numelui orașului (`city` din `loc_pnu`), de exemplu „Administration Seattle”. Ce eroare poate apărea pentru alte locații (`department_name` este `VARCHAR2(30)`)? Revenire: ROLLBACK.",
+  "concepts": [
+   "09",
+   "03"
+  ],
+  "hints": [
+   "Cursorul are nevoie de un join cu loc_pnu.",
+   "FOR UPDATE OF o coloană din dep_pnu.",
+   "Cât de lung este cel mai lung nume rezultat?"
+  ],
+  "approach": "Join în cursor, blocare doar pe dep_pnu.",
+  "steps": [
+   {
+    "text": "SELECT d.department_name, l.city ... FOR UPDATE OF d.department_name.",
+    "why": "OF alege tabelul blocat; loc_pnu rămâne liber."
+   },
+   {
+    "text": "UPDATE dep_pnu SET department_name = r.department_name || ' ' || r.city WHERE CURRENT OF c.",
+    "why": "Linia curentă este cea din dep_pnu."
+   },
+   {
+    "text": "Eroarea posibilă: ORA-12899, valoare prea mare pentru coloană.",
+    "why": "Apare dacă nume + spațiu + oraș depășește 30 de caractere."
+   },
+   {
+    "text": "Cu datele HR nu apare la nicio locație: maximul este 28 (Shareholder Services Seattle și Shipping South San Francisco).",
+    "why": "Apare dacă rulezi blocul de două ori fără ROLLBACK sau dacă un departament are nume mai lung."
+   },
+   {
+    "text": "Prevenire: SUBSTR(..., 1, 30) sau verificarea lungimii în WHERE.",
+    "why": "Trunchierea pierde informație, deci alegi conștient."
+   }
+  ],
+  "code": {
+   "file": "l5-oras.sql",
+   "region": "solutie"
+  },
+  "result": "21 de departamente, de la `Administration Seattle` la `Payroll Seattle`. Cu numele schimbat în `Shipping Europe`, la 1500: `ORA-12899 ... (actual: 35, maximum: 30)`.",
+  "check": "LENGTH(department_name) este cel mult 28 la locația 1700.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-commit",
+  "group": "l5",
+  "chapter": "09",
+  "title": "4.5 COMMIT în ciclul unui cursor FOR UPDATE",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Adaugă un COMMIT în interiorul ciclului unui cursor FOR UPDATE (folosește ciclul explicit OPEN/FETCH/CLOSE). Ce eroare apare la FETCH-ul următor? Rescrie apoi prelucrarea cu un cursor care încarcă ROWID (fără FOR UPDATE) și `UPDATE ... WHERE ROWID = r.rid`, cu COMMIT în ciclu. Ce avantaje și riscuri are fiecare variantă?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Ce eliberează COMMIT?",
+   "ROWID are nevoie de alias în cursor.",
+   "În handler, închide cursorul dacă a rămas deschis."
+  ],
+  "approach": "Întâi greșeala, apoi alternativa.",
+  "steps": [
+   {
+    "text": "Ciclul cu WHERE CURRENT OF și COMMIT.",
+    "why": "Prima iterație reușește și este confirmată."
+   },
+   {
+    "text": "Al doilea FETCH: ORA-01002, fetch out of sequence.",
+    "why": "COMMIT a eliberat blocările, iar cursorul FOR UPDATE nu mai este valabil."
+   },
+   {
+    "text": "Cursorul cu ROWID AS rid, fără FOR UPDATE.",
+    "why": "Un cursor obișnuit supraviețuiește COMMIT-ului."
+   },
+   {
+    "text": "UPDATE ... WHERE ROWID = r.rid; COMMIT.",
+    "why": "ROWID este adresa liniei, cel mai rapid acces."
+   },
+   {
+    "text": "FOR UPDATE: date protejate, modificare totul sau nimic, dar alții așteaptă. ROWID: tranzacții scurte, dar altă sesiune poate modifica linia între citire și scriere, iar la o eroare rămâi cu jumătate din linii.",
+    "why": "Alegi după cât de important este ca prelucrarea să fie completă."
+   }
+  ],
+  "code": {
+   "file": "l5-commit.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nDupa 1 linie: ORA-01002: fetch out of sequence\nCu ROWID: 5 linii\n```",
+  "check": "Angajatul 103 a primit de două ori câte 100 (9200): o dată în varianta greșită, o dată în cea bună. Ceilalți patru, o singură dată.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-caseupdate",
+  "group": "l5",
+  "chapter": "09",
+  "title": "4.6 (*) Mărire pe intervale, cu CASE",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Pentru angajații dintr-un departament citit de la tastatură, valid doar dacă este 20, 60, 80 sau 100 (altfel afișează un mesaj și ieși), mărește salariile cu CASE: sub 6500 cu 20%, între 6500 și 9500 cu 15%, între 9500 și 12000 cu 8%, peste 12000 cu 3%. Folosește `FOR UPDATE OF salary` și `WHERE CURRENT OF`. Cum tratezi valorile exacte 6500, 9500 și 12000, pe care enunțul nu le acoperă? Testează cu departamentul 80 și afișează valoarea veche și cea nouă. Revenire: ROLLBACK.",
+  "concepts": [
+   "09",
+   "05"
+  ],
+  "hints": [
+   "Verifică departamentul înainte de ciclu; RETURN oprește blocul.",
+   "CASE se oprește la prima condiție adevărată.",
+   "Alege explicit <= sau < la fiecare capăt."
+  ],
+  "approach": "Validare, CASE căutat, UPDATE pe linia curentă.",
+  "steps": [
+   {
+    "text": "IF v_dep NOT IN (20, 60, 80, 100) THEN mesaj și RETURN.",
+    "why": "Ieși înainte de a bloca linii."
+   },
+   {
+    "text": "CASE cu < 6500, <= 9500, <= 12000, ELSE.",
+    "why": "Capetele: 6500 și 9500 primesc 15%, iar 12000 primește 8%. „Sub” și „peste” din enunț sunt stricte, deci 6500 și 12000 nu pot intra la 20% sau 3%. Pentru 9500, care este capăt la două intervale, alegem 15%, varianta favorabilă angajatului."
+   },
+   {
+    "text": "Condițiile în ordine crescătoare, fără AND.",
+    "why": "La a doua condiție știi deja că salariul este cel puțin 6500."
+   },
+   {
+    "text": "UPDATE ... SET salary = v_nou WHERE CURRENT OF c și afișarea.",
+    "why": "r.salary păstrează valoarea veche."
+   },
+   {
+    "text": "ROLLBACK.",
+    "why": "Datele revin."
+   }
+  ],
+  "code": {
+   "file": "l5-caseupdate.sql",
+   "region": "solutie"
+  },
+  "result": "Departamentul 80, 34 de linii, de exemplu `Ande 6400 -> 7680`, `Bernstein 9500 -> 10925`, `Fox 9600 -> 10368`, `Errazuriz 12000 -> 12960`, `Russell 14000 -> 14420`. Departamentul 50: mesaj de respingere.",
+  "check": "9500 × 1,15 = 10925 și 12000 × 1,08 = 12960.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-raport",
+  "group": "l5",
+  "chapter": "09",
+  "title": "5.1 Raport cu ruptură de control",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Cu un singur cursor (angajații cu departamentul lor, ordonați după departament și nume) afișează pentru fiecare departament antetul, angajații cu salariile, subtotalul și numărul de angajați și, la final, totalul general. Verifică rezultatul cu `GROUP BY ROLLUP(department_id)` (totalul general pentru angajații cu departament este 684400).",
+  "concepts": [
+   "09",
+   "02"
+  ],
+  "hints": [
+   "Ține minte departamentul liniei precedente.",
+   "Subtotalul se afișează când se schimbă departamentul și încă o dată după buclă.",
+   "Prima linie nu are grup anterior."
+  ],
+  "approach": "O variabilă ține grupul curent; la schimbare închizi grupul vechi și îl deschizi pe cel nou.",
+  "steps": [
+   {
+    "text": "Cursorul ordonat după department_id.",
+    "why": "Fără ordonare, același departament ar apărea în mai multe grupuri."
+   },
+   {
+    "text": "IF v_dep IS NULL OR v_dep <> r.department_id.",
+    "why": "v_dep este NULL doar la prima linie; comparația cu NULL nu ar fi adevărată."
+   },
+   {
+    "text": "La ruptură: subtotalul vechi, antetul nou, contoare la zero.",
+    "why": "La prima linie nu există subtotal vechi."
+   },
+   {
+    "text": "Pentru fiecare linie: afișare și adunare la subtotal și la total.",
+    "why": "Totalul nu se resetează."
+   },
+   {
+    "text": "După buclă, subtotalul ultimului grup.",
+    "why": "Ultimul departament nu mai este urmat de o schimbare: aceasta este greșeala clasică."
+   },
+   {
+    "text": "ROLLUP, cu WHERE department_id IS NOT NULL.",
+    "why": "Altfel Grant (178, 7000) intră în total: 691400."
+   }
+  ],
+  "code": {
+   "file": "l5-raport.sql",
+   "region": "solutie"
+  },
+  "result": "11 departamente; de exemplu Subtotal 50: 156400, 45 de angajați; Subtotal 80: 304500, 34. Total general: 684400.",
+  "check": "Fiecare subtotal apare și în rezultatul ROLLUP, iar ultima linie de acolo este 684400 cu 106 angajați.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-imbricate",
+  "group": "l5",
+  "chapter": "09",
+  "title": "5.2 Cursoare imbricate: departamente și angajați",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Într-o instrucțiune de ciclare, utilizează un cursor care regăsește codul și numele departamentelor cu cod mai mic decât 100. Transmite codul departamentului către alt cursor, care regăsește numele jobului (din jobs), data angajării și salariul angajaților cu codul mai mic decât 110 din departamentul respectiv. Afișează un mesaj pentru departamentele fără astfel de angajați.",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Cursorul interior are un join între employees și jobs.",
+   "%ROWCOUNT = 0 se testează înainte de CLOSE."
+  ],
+  "approach": "Exterior cu ciclu FOR, interior cu OPEN, FETCH, CLOSE.",
+  "steps": [
+   {
+    "text": "c_dep: department_id < 100, adică 10, 20, ..., 90.",
+    "why": "Nouă departamente."
+   },
+   {
+    "text": "c_ang (p_dep): join cu jobs, employee_id < 110.",
+    "why": "Parametrul leagă cele două cursoare."
+   },
+   {
+    "text": "După bucla interioară, IF c_ang%ROWCOUNT = 0.",
+    "why": "Cu ciclu explicit cursorul este încă deschis, deci nu ai nevoie de variabilă BOOLEAN."
+   },
+   {
+    "text": "CLOSE c_ang la fiecare iterație.",
+    "why": "Altfel următorul OPEN dă ORA-06511."
+   }
+  ],
+  "code": {
+   "file": "l5-imbricate.sql",
+   "region": "solutie"
+  },
+  "result": "60 IT: cinci linii (Programmer). 90 Executive: trei linii. Celelalte șapte departamente: `niciun angajat cu codul sub 110`.",
+  "check": "Codurile 100-107 sunt în departamentele 90 și 60; 108 și 109 sunt în 100, care nu intră în listă. Deci 8 angajați.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-propuneri",
+  "group": "l5",
+  "chapter": "09",
+  "title": "5.3 Propuneri de mărire",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Citește un cod de departament (`&p_dep`). Cu un cursor `emp_cursor` pentru numele, salariul și codul șefului angajaților departamentului, afișează „<nume> va fi propus pentru marire” dacă salariul este mai mic decât 5000 și șeful are codul 101 sau 124, altfel „<nume> nu va fi propus pentru marire”. Afișează câți angajați sunt propuși (pentru departamentul 50 ar trebui să fie 8).",
+  "concepts": [
+   "09",
+   "05"
+  ],
+  "hints": [
+   "manager_id IN (101, 124) evită problema parantezelor la AND și OR.",
+   "Contorul crește doar pe o ramură."
+  ],
+  "approach": "Ciclu FOR cu IF și contor.",
+  "steps": [
+   {
+    "text": "Cursorul selectează toți angajații departamentului.",
+    "why": "Trebuie afișați și cei nepropuși, deci condiția nu stă în WHERE."
+   },
+   {
+    "text": "IF r.salary < 5000 AND r.manager_id IN (101, 124).",
+    "why": "Cu `= 101 OR ... = 124` fără paranteze, AND s-ar lega doar de prima condiție."
+   },
+   {
+    "text": "Contor și afișare finală.",
+    "why": "c%ROWCOUNT ar număra toți angajații, nu doar pe cei propuși."
+   }
+  ],
+  "code": {
+   "file": "l5-propuneri.sql",
+   "region": "solutie"
+  },
+  "result": "50: 8 propuși (Davies, Feeney, Grant, Matos, OConnell, Rajs, Vargas, Walsh). 10: Whalen propusă. 90: niciunul.",
+  "check": "Cei opt sunt exact subordonații lui 124, toți cu salariu sub 5000.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-consum",
+  "group": "l5",
+  "chapter": "09",
+  "title": "5.4 (*) Memorie și timp: FOR, FETCH, BULK COLLECT",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Compară consumul de memorie și timpul pentru prelucrarea celor 107 angajați cu un ciclu FOR cursor, cu OPEN/FETCH linie cu linie și cu BULK COLLECT. Cum se explică faptul că ciclul FOR cursor este deja optimizat de compilator?",
+  "concepts": [
+   "09",
+   "08"
+  ],
+  "hints": [
+   "107 linii se citesc prea repede: repetă parcurgerea.",
+   "Câte linii ține fiecare metodă în memorie deodată?",
+   "PLSQL_OPTIMIZE_LEVEL este implicit 2."
+  ],
+  "approach": "Trei bucle cronometrate și numărul de apeluri FETCH din `v$sql`.",
+  "steps": [
+   {
+    "text": "Repeți fiecare parcurgere de 2000 de ori și măsori cu DBMS_UTILITY.GET_TIME.",
+    "why": "Precizia este de o sutime de secundă."
+   },
+   {
+    "text": "Timp: FOR și BULK COLLECT sunt mai rapide decât FETCH linie cu linie.",
+    "why": "Mai puține schimburi de context."
+   },
+   {
+    "text": "Apeluri FETCH la o parcurgere: 108 linie cu linie, 2 la FOR, 1 la BULK.",
+    "why": "108 = 107 linii și un FETCH fără linii. FOR citește loturi de 100: 100 + 7."
+   },
+   {
+    "text": "Memorie: FETCH ține o linie, FOR cel mult 100, BULK COLLECT fără LIMIT toate liniile.",
+    "why": "La 107 linii diferența nu se vede. Pe 100000 de linii generate, BULK a cerut de câteva ori mai multă memorie PGA decât FOR."
+   },
+   {
+    "text": "Explicația: la PLSQL_OPTIMIZE_LEVEL cel puțin 2, compilatorul transformă ciclul FOR în citiri de câte 100 de linii.",
+    "why": "Poate face asta pentru că în ciclul FOR tu nu controlezi FETCH-ul. La ciclul explicit trebuie să respecte ce ai scris."
+   }
+  ],
+  "code": {
+   "file": "l5-consum.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nFOR mai rapid decat FETCH linie cu linie: da\nBULK mai rapid decat FETCH linie cu linie: da\nFETCH linie cu linie  108\nFOR cursor              2\nBULK COLLECT            1\n```",
+  "check": "Numărul de apeluri nu depinde de calculator, timpii da. Interogarea pe `v$sql` cere privilegii; fără ele compară doar timpii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-vechime",
+  "group": "l5",
+  "chapter": "09",
+  "title": "Tema 1: vechimea celor angajați în 2000",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Scrie un bloc care parcurge cu un cursor toți angajații angajați în anul 2000 și, pentru fiecare, afișează vechimea în ani și luni (`MONTHS_BETWEEN`) și un mesaj dacă vechimea depășește 20 de ani.\n\nCa rezultatul să poată fi verificat, data de referință se citește cu `&p_data` (DD-MM-YYYY); dacă o lași goală, se folosește data de azi.",
+  "concepts": [
+   "09",
+   "02"
+  ],
+  "hints": [
+   "Anii: partea întreagă a lunilor împărțite la 12. Lunile: restul.",
+   "Anul 2000: interval de date, nu comparație de șiruri."
+  ],
+  "approach": "Luni întregi, apoi împărțire și rest.",
+  "steps": [
+   {
+    "text": "WHERE hire_date >= DATE '2000-01-01' AND hire_date < DATE '2001-01-01'.",
+    "why": "Intervalul semi-deschis prinde și 31 decembrie cu oră."
+   },
+   {
+    "text": "v_luni := TRUNC(MONTHS_BETWEEN(v_azi, hire_date)).",
+    "why": "Funcția dă și fracțiuni; data mai mare este prima."
+   },
+   {
+    "text": "TRUNC(v_luni / 12) ani și MOD(v_luni, 12) luni.",
+    "why": "TRUNC, nu ROUND: 19 ani și 11 luni nu sunt 20 de ani."
+   },
+   {
+    "text": "Mesaj dacă MONTHS_BETWEEN > 240.",
+    "why": "20 de ani = 240 de luni; compari valoarea netrunchiată, pentru că „depășește” este strict."
+   }
+  ],
+  "code": {
+   "file": "l5-vechime.sql",
+   "region": "solutie"
+  },
+  "result": "11 angajați. La 15-02-2020: Johnson 20 ani și 1 lună (peste 20), Lee 19 ani și 11 luni (fără mesaj). La 01-10-2026: toți depășesc 20 de ani.",
+  "check": "Zlotkey, angajat la 29-01-2000: la 15-02-2020 are 20 de ani și 0 luni.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-bulk",
+  "group": "l5",
+  "chapter": "09",
+  "title": "Tema 2: exercițiul 4.1 în trei variante",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Rescrie exercițiul 4.1 (dublarea salariilor celor angajați înainte de 1 ianuarie 1995, fără comision) cu BULK COLLECT și FORALL și cu un singur UPDATE. Compară cele trei variante ca număr de linii de cod și ca schimburi de context.",
+  "concepts": [
+   "09",
+   "08"
+  ],
+  "hints": [
+   "Un cursor FOR UPDATE poate fi citit și cu FETCH ... BULK COLLECT.",
+   "Condiția cursorului poate deveni WHERE-ul unui UPDATE."
+  ],
+  "approach": "Trei variante, cu ROLLBACK între ele.",
+  "steps": [
+   {
+    "text": "Cursor și WHERE CURRENT OF.",
+    "why": "13 UPDATE-uri, deci cel puțin 13 schimburi de context, plus citirea."
+   },
+   {
+    "text": "FETCH c BULK COLLECT INTO v_coduri, apoi FORALL.",
+    "why": "Un schimb pentru citire, unul pentru scriere. WHERE CURRENT OF nu se potrivește aici: folosești codul."
+   },
+   {
+    "text": "UPDATE ... WHERE hire_date < ... AND commission_pct IS NULL.",
+    "why": "O comandă, un schimb de context."
+   }
+  ],
+  "code": {
+   "file": "l5-bulk.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nCursor: 13 linii, total 837600\nFORALL: 13 linii, total 837600\nUPDATE: 13 linii, total 837600\n```\n| Variantă | Instrucțiuni | Schimburi de context |\n|---|---|---|\n| cursor | cursor și ciclu cu UPDATE | cel puțin 13 |\n| FORALL | tip, colecție, OPEN, FETCH, CLOSE, FORALL | aproximativ 2 |\n| UPDATE | una | 1 |",
+  "check": "Aceeași sumă a salariilor după fiecare variantă. Cea mai bună este ultima.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-extreme",
+  "group": "l5",
+  "chapter": "09",
+  "title": "Tema 3: cel mai bine plătit și cel mai recent angajat",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Scrie un bloc cu două cursoare imbricate: pentru fiecare departament afișează angajatul cel mai bine plătit și angajatul cel mai recent angajat. Verifică cu funcții analitice.",
+  "concepts": [
+   "09",
+   "02"
+  ],
+  "hints": [
+   "Dacă cursorul interior este ordonat descrescător după salariu, primul este cel mai bine plătit.",
+   "Pentru cel mai recent, păstrezi maximul pe parcurs.",
+   "Golește variabilele la fiecare departament."
+  ],
+  "approach": "O singură trecere prin angajații departamentului găsește ambele extreme.",
+  "steps": [
+   {
+    "text": "c_ang (p_dep) ordonat după salary DESC, employee_id.",
+    "why": "La salarii egale alegi codul mai mic, ca rezultatul să fie unic."
+   },
+   {
+    "text": "v_platit := NULL; v_recent := NULL la începutul fiecărui departament.",
+    "why": "Atribuirea NULL golește toată înregistrarea."
+   },
+   {
+    "text": "Prima linie devine v_platit; v_recent se schimbă când hire_date este mai mare.",
+    "why": "Comparația strictă păstrează prima linie la egalitate."
+   },
+   {
+    "text": "Departamentele fără angajați se sar.",
+    "why": "v_platit.last_name rămâne NULL."
+   },
+   {
+    "text": "Verificare: FIRST_VALUE cu aceeași regulă de departajare.",
+    "why": "Altfel, la egalitate (departamentul 110, ambii angajați la 07-06-1994) cele două metode ar putea alege persoane diferite."
+   }
+  ],
+  "code": {
+   "file": "l5-extreme.sql",
+   "region": "solutie"
+  },
+  "result": "11 linii, de exemplu `Shipping: cel mai bine platit Fripp (8200), cel mai recent Markle (08-03-2000)` și `Executive: cel mai bine platit King (24000), cel mai recent De Haan (13-01-1993)`.",
+  "check": "Numele coincid cu interogarea analitică pentru toate cele 11 departamente.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l5-refcursor",
+  "group": "l5",
+  "chapter": "09",
+  "title": "Tema 4: ce rezolvă variabilele cursor",
+  "source": {
+   "source": "L5",
+   "page": 4
+  },
+  "statement": "Pregătire pentru întâlnirea 6: citește despre variabilele cursor (`REF CURSOR`, `SYS_REFCURSOR`), `OPEN ... FOR` și expresiile cursor (`CURSOR(...)`) și notează ce probleme rezolvă față de cursoarele statice. Scrie un exemplu scurt în care aceeași variabilă cursor este deschisă pentru două cereri diferite.",
+  "concepts": [
+   "09",
+   "10"
+  ],
+  "hints": [
+   "Un cursor static este legat definitiv de cererea lui.",
+   "OPEN v_c FOR SELECT ... leagă variabila de o cerere la rulare."
+  ],
+  "approach": "O variabilă SYS_REFCURSOR și o procedură locală care primește orice cursor.",
+  "steps": [
+   {
+    "text": "Problema 1: cererea nu este cunoscută la compilare. OPEN ... FOR o alege la rulare.",
+    "why": "La CURSOR c IS ... cererea este fixă; se schimbă doar parametrii."
+   },
+   {
+    "text": "Problema 2: trimiterea unui rezultat către alt subprogram sau către o aplicație. O variabilă cursor poate fi parametru.",
+    "why": "Un cursor static nu poate fi transmis ca parametru."
+   },
+   {
+    "text": "Problema 3: date părinte-copil într-o singură interogare. Expresia CURSOR(SELECT ...) întoarce un cursor pentru fiecare linie.",
+    "why": "Înlocuiește două cursoare imbricate declarate separat."
+   },
+   {
+    "text": "Exemplul: OPEN v_c FOR angajați, prelucrare, CLOSE, apoi OPEN v_c FOR departamente.",
+    "why": "Procedura p_numara nu știe ce cerere primește."
+   }
+  ],
+  "code": {
+   "file": "l5-refcursor.sql",
+   "region": "solutie"
+  },
+  "result": "```text\nangajati in 90: 3 linii\ndepartamente: 27 linii\n```",
+  "check": "Cele două numere sunt cele date de COUNT(*) pe aceleași cereri. Detaliile sunt în [capitolul 10](#/sabd/ghid/10).",
+  "status": "verificat"
+ }
+]

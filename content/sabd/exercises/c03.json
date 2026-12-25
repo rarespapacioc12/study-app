@@ -1,0 +1,582 @@
+[
+ {
+  "id": "sabd-l1-fkdep",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.1 Departament inexistent: ORA-02291",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Încearcă să inserezi în `emp_pnu` un angajat cu `department_id = 999`. Ce eroare apare și ce constrângere o produce? Anulează modificarea cu `ROLLBACK`.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Numele constrângerii apare în mesaj.",
+   "Completează toate coloanele NOT NULL; altfel vei vedea altă eroare."
+  ],
+  "approach": "Inserezi o linie corectă în rest, ca singura problemă să fie departamentul.",
+  "steps": [
+   {
+    "text": "Dai valori pentru `employee_id`, `last_name`, `email`, `hire_date`, `job_id`.",
+    "why": "Lipsa uneia ar da ORA-01400 înainte de cheia externă."
+   },
+   {
+    "text": "`department_id = 999` nu există în `dep_pnu`.",
+    "why": "Cheia externă cere ca valoarea să existe în tabelul referit."
+   },
+   {
+    "text": "ROLLBACK.",
+    "why": "Comanda eșuată este deja anulată de Oracle; ROLLBACK anulează eventualele modificări dinainte."
+   }
+  ],
+  "code": {
+   "file": "l1-fkdep.sql",
+   "region": "solutie"
+  },
+  "result": "ORA-02291: integrity constraint (PNU.FK_EMP_DEP_PNU) violated - parent key not found. Constrângerea este cheia externă `fk_emp_dep_pnu`.",
+  "check": "După eroare, angajatul 301 nu există în tabel. Cu `department_id` NULL inserarea ar reuși: cheia externă acceptă NULL.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-checknull",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.2 Salariu obligatoriu: CHECK cu nume",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Introdu constrângerea ca salariul să nu poată fi `NULL` (ca `CHECK` cu nume, `nn_sal_pnu`). Verific-o încercând să inserezi un angajat fără salariu, apoi elimin-o cu `ALTER TABLE ... DROP CONSTRAINT`.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "CHECK primește o condiție: ce condiție exclude NULL?"
+  ],
+  "approach": "ALTER TABLE ADD CONSTRAINT, INSERT de test, ALTER TABLE DROP CONSTRAINT.",
+  "steps": [
+   {
+    "text": "`ADD CONSTRAINT nn_sal_pnu CHECK (salary IS NOT NULL)`.",
+    "why": "Constrângerea existentă `salary > 0` nu ajunge: pentru NULL condiția este UNKNOWN, iar CHECK respinge numai FALSE."
+   },
+   {
+    "text": "INSERT fără coloana `salary`.",
+    "why": "Coloana omisă primește NULL, dacă nu are DEFAULT."
+   },
+   {
+    "text": "`DROP CONSTRAINT nn_sal_pnu`.",
+    "why": "De aceea este bine să îi dai nume: altfel ar fi SYS_C... și ar trebui căutat în `user_constraints`."
+   },
+   {
+    "text": "Atenție: ambele ALTER fac COMMIT implicit.",
+    "why": "Modificările dinaintea lor nu se mai pot anula. Rulează-le în afara tranzacției cu SAVEPOINT."
+   }
+  ],
+  "code": {
+   "file": "l1-checknull.sql",
+   "region": "solutie"
+  },
+  "result": "ORA-02290: check constraint (PNU.NN_SAL_PNU) violated. După eliminare, aceeași inserare reușește.",
+  "check": "Alternativa `MODIFY (salary NOT NULL)` ar da ORA-01400, nu ORA-02290.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-inserare",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.3 Angajatul 300",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Inserează în `emp_pnu` un angajat nou (cod 300), completând doar coloanele obligatorii (`last_name`, `email`, `hire_date`, `job_id`) și salariul. Ce se întâmplă dacă `job_id` nu există în `jobs_pnu`?\n\nSarcinile 4.3–4.8 formează o singură tranzacție: rulează-le împreună.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Enumeră coloanele după numele tabelului.",
+   "`employee_id` este cheie primară, deci tot obligatoriu."
+  ],
+  "approach": "INSERT cu listă de coloane.",
+  "steps": [
+   {
+    "text": "Scrii lista de coloane, apoi valorile în aceeași ordine.",
+    "why": "Coloanele omise primesc DEFAULT sau NULL. Fără listă ar trebui date toate valorile (ORA-00947)."
+   },
+   {
+    "text": "`job_id` trebuie să existe în `jobs_pnu`.",
+    "why": "Cheia externă FK_EMP_JOB_PNU dă altfel ORA-02291."
+   },
+   {
+    "text": "Nu dai COMMIT.",
+    "why": "Tranzacția a început și continuă la 4.4."
+   }
+  ],
+  "code": {
+   "file": "l1-tranzactie.sql",
+   "region": "inserare"
+  },
+  "result": "Linia: 300, Ionescu, IT_PROG, 5000, fără departament. Cu un job inexistent: ORA-02291, constrângerea FK_EMP_JOB_PNU.",
+  "check": "Un SELECT pe codul 300 arată linia, deși nu ai dat COMMIT: sesiunea își vede propriile modificări.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-puncta",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.4 Punctul intermediar a",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Introdu un punct intermediar: `SAVEPOINT a;`. Ce marchează?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Nu salvează nimic definitiv."
+  ],
+  "approach": "Pui un semn în tranzacție, la care te poți întoarce.",
+  "steps": [
+   {
+    "text": "`SAVEPOINT a;` imediat după inserare.",
+    "why": "Marchează starea „107 angajați + 300”."
+   },
+   {
+    "text": "Nu este COMMIT.",
+    "why": "Celelalte sesiuni tot nu văd angajatul 300, iar ROLLBACK poate anula tot."
+   }
+  ],
+  "code": {
+   "file": "l1-tranzactie.sql",
+   "region": "puncta"
+  },
+  "result": "Nu afișează date; tranzacția continuă, cu punctul a definit.",
+  "check": "La 4.8, `ROLLBACK TO a` trebuie să găsească angajatul 300.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-stergemin",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.5 Ștergerea angajatului cu salariul minim",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Șterge din `emp_pnu` angajatul cu salariul minim, memorând salariul într-o variabilă de legătură: `VARIABLE x NUMBER`, apoi `DELETE ... RETURNING salary INTO :x;` și `PRINT x`. Cum te asiguri că se șterge exact un angajat, chiar dacă salariul minim apare de mai multe ori?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Șterge după cheia primară, nu după salariu.",
+   "Din mai multe coduri cu același salariu, alege unul: MIN."
+  ],
+  "approach": "Subcererea întoarce un singur cod de angajat.",
+  "steps": [
+   {
+    "text": "Cea mai din interior subcerere află salariul minim, următoarea cel mai mic cod cu acel salariu.",
+    "why": "MIN(employee_id) întoarce mereu o singură valoare."
+   },
+   {
+    "text": "`WHERE employee_id = (...)`.",
+    "why": "Cheia primară identifică cel mult o linie."
+   },
+   {
+    "text": "`RETURNING salary INTO :x`, apoi `PRINT x`.",
+    "why": "RETURNING dă valoarea din linia ștearsă, fără încă un SELECT."
+   },
+   {
+    "text": "Varianta din curs, `WHERE salary = (SELECT MIN(salary) ...)`, este bună numai când minimul este unic.",
+    "why": "Cu două linii, SQL*Plus dă ORA-24369, dar ambele linii rămân șterse."
+   }
+  ],
+  "code": {
+   "file": "l1-tranzactie.sql",
+   "region": "stergemin"
+  },
+  "result": "x = 2100 (Olson, 132). Rămân 107 linii: 107 + 300 - 132.",
+  "check": "Pune salariul 2100 și la alt angajat: varianta cu MIN(employee_id) șterge tot o singură linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-punctb",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.6 Punctul intermediar b",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Definește al doilea punct intermediar: `SAVEPOINT b;`. Ce se poate anula de aici înainte?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Punctele sunt așezate pe o linie a timpului: inserare, a, ștergere, b."
+  ],
+  "approach": "Al doilea semn, după prima ștergere.",
+  "steps": [
+   {
+    "text": "`SAVEPOINT b;`",
+    "why": "De acum ai trei variante: ROLLBACK TO b (anulează ce urmează), ROLLBACK TO a (și ștergerea de la 4.5), ROLLBACK (tot)."
+   }
+  ],
+  "code": {
+   "file": "l1-tranzactie.sql",
+   "region": "punctb"
+  },
+  "result": "Nu afișează date; punctele a și b sunt definite.",
+  "check": "După `ROLLBACK TO a`, punctul b nu mai există (4.8).",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-stergemedie",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.7 Angajatul cu salariul cel mai apropiat de medie",
+  "source": {
+   "source": "L1",
+   "page": 3
+  },
+  "statement": "Șterge angajatul al cărui salariu este cel mai apropiat de media salariilor și afișează codul lui prin `RETURNING employee_id INTO :y`. Atenție: dacă angajatul este referit de alte tabele (șef, șef de departament sau de proiect, istoric, proiecte), apare `ORA-02292`. Exclude astfel de angajați din alegere.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "Apropierea este ABS(salary - medie).",
+   "Câte tabele au o cheie externă spre `emp_pnu`? Câte un NOT EXISTS pentru fiecare."
+  ],
+  "approach": "Sortezi angajații nereferiți după distanța față de medie și îl iei pe primul.",
+  "steps": [
+   {
+    "text": "`ORDER BY ABS(e.salary - (SELECT AVG(salary) FROM emp_pnu)), e.employee_id FETCH FIRST 1 ROW ONLY`.",
+    "why": "Al doilea criteriu desparte egalii și face rezultatul unic."
+   },
+   {
+    "text": "Câte un NOT EXISTS pentru `emp_pnu.manager_id`, `dep_pnu.manager_id`, `proiecte_pnu.project_manager`, `istoric_pnu`, `lucreaza_pnu` și, dacă are linii, `bonus_pnu`.",
+    "why": "NOT IN ar fi greșit: `manager_id` conține NULL."
+   },
+   {
+    "text": "Pui codul găsit în WHERE și `RETURNING employee_id INTO :y`.",
+    "why": "Se șterge exact o linie."
+   }
+  ],
+  "code": {
+   "file": "l1-tranzactie.sql",
+   "region": "stergemedie"
+  },
+  "result": "y = 166 (Ande, 6400). Fără excluderi, primul ar fi 123 Vollman (6500), care este șef: ORA-02292, FK_EMP_MGR_PNU.",
+  "check": "Media este 6488.79 în acel moment, iar 123 și 203 (6500) sunt șefi, deci excluși.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-revenire",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.8 ROLLBACK TO a",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Revino la punctul intermediar `a` (`ROLLBACK TO a;`). În ce stare se află tabelul? S-a încheiat tranzacția? Mai există punctul `b`? Ce efect are apoi `ROLLBACK;` asupra angajatului 300?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Ce s-a întâmplat înainte de a și ce după?",
+   "b a fost definit după a."
+  ],
+  "approach": "Anulezi parțial, verifici, apoi anulezi tot.",
+  "steps": [
+   {
+    "text": "`ROLLBACK TO a` anulează ambele ștergeri.",
+    "why": "Se întâmplaseră după a. Inserarea era înainte, deci rămâne: 108 linii."
+   },
+   {
+    "text": "Tranzacția **nu** s-a încheiat.",
+    "why": "Doar COMMIT, ROLLBACK simplu sau o comandă LDD o încheie. Punctul a rămâne valabil."
+   },
+   {
+    "text": "Punctul b nu mai există: `ROLLBACK TO b` dă ORA-01086.",
+    "why": "Se șterg toate punctele definite după cel la care revii."
+   },
+   {
+    "text": "`ROLLBACK;` anulează și inserarea.",
+    "why": "Angajatul 300 dispare, iar tabelul revine la 107 linii."
+   }
+  ],
+  "code": {
+   "file": "l1-tranzactie.sql",
+   "region": "revenire"
+  },
+  "result": "După ROLLBACK TO a: 108 linii, 300 există. ROLLBACK TO b: ORA-01086. După ROLLBACK: 107 linii, 300 nu mai există.",
+  "check": "Numără liniile după fiecare pas: 108, apoi 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-maresef",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.9 Mărirea șefului celui mai mare departament",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Mărește cu 10% salariul șefului departamentului cu cel mai mare număr de angajați.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Trei pași: departamentul, șeful lui, UPDATE.",
+   "Șeful departamentului este `dep_pnu.manager_id`."
+  ],
+  "approach": "Subcereri imbricate: departamentul cel mai mare, apoi șeful lui.",
+  "steps": [
+   {
+    "text": "Subcererea din interior: GROUP BY `department_id`, ORDER BY COUNT(*) DESC, FETCH FIRST 1 ROW WITH TIES.",
+    "why": "La egalitate, enunțul s-ar aplica tuturor departamentelor de pe primul loc."
+   },
+   {
+    "text": "Din `dep_pnu` iei `manager_id` al acelui departament.",
+    "why": "`emp_pnu.manager_id` este șeful direct al angajatului, nu al departamentului."
+   },
+   {
+    "text": "`UPDATE ... SET salary = salary * 1.1 WHERE employee_id IN (...)`.",
+    "why": "IN acceptă și mai mulți șefi; `=` ar da ORA-01427."
+   }
+  ],
+  "code": {
+   "file": "l1-maresef.sql",
+   "region": "solutie"
+  },
+  "result": "121 Fripp: 8200 devine 9020.",
+  "check": "Compară `emp_pnu` cu `employees`: diferă o singură linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-default",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.10 Valoarea implicită a salariului",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Setează valoarea implicită a coloanei `salary` la 1000 (`ALTER TABLE ... MODIFY (salary DEFAULT 1000)`) și actualizează, la valoarea implicită (`SET salary = DEFAULT`), salariul angajatului cu codul maxim din `emp_pnu`.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "DEFAULT este și cuvânt-cheie în UPDATE și INSERT."
+  ],
+  "approach": "Schimbi definiția coloanei, apoi folosești DEFAULT ca valoare.",
+  "steps": [
+   {
+    "text": "`ALTER TABLE emp_pnu MODIFY (salary DEFAULT 1000)`.",
+    "why": "Este LDD, deci face COMMIT. Liniile existente nu se schimbă."
+   },
+   {
+    "text": "`SET salary = DEFAULT WHERE employee_id = (SELECT MAX(employee_id) FROM emp_pnu)`.",
+    "why": "Nu repeți valoarea 1000 în cod."
+   },
+   {
+    "text": "DEFAULT se aplică la INSERT când coloana lipsește din listă.",
+    "why": "Un NULL scris explicit rămâne NULL."
+   }
+  ],
+  "code": {
+   "file": "l1-default.sql",
+   "region": "solutie"
+  },
+  "result": "206 Gietz: salariul devine 1000. Pe un tabel cu angajatul 300 încă în el, codul maxim ar fi 300.",
+  "check": "Inserează un angajat fără `salary`: primește 1000.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-vizualizare",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.11 Vizualizare actualizabilă: viz_emp_dep_pnu",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Creează vizualizarea `viz_emp_dep_pnu` pe baza `emp_pnu` și `dep_pnu`, cu: codul angajatului, numele, e-mailul, funcția, data angajării, codul și numele departamentului, folosind alias-uri pentru coloane.\n\na) Inserează o linie prin vizualizare, completând și numele departamentului. Ce eroare apare (`ORA-01776`)? Interoghează `user_updatable_columns` pentru a vedea ce coloane sunt actualizabile. Ce fel de tabel este cel ale cărui coloane sunt actualizabile (key-preserved)? Inserează apoi o linie completând doar coloanele corespunzătoare acestui tabel.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Din care tabel iei codul departamentului: contează!",
+   "Pentru o linie din vizualizare, care cheie primară rămâne unică: a angajatului sau a departamentului?"
+  ],
+  "approach": "Construiești vizualizarea cu toate coloanele inserabile luate din `emp_pnu`.",
+  "steps": [
+   {
+    "text": "Codul departamentului îl iei din `e.department_id`.",
+    "why": "Dacă îl iei din `d`, coloana nu mai este actualizabilă și angajatul nu mai poate fi legat de departament."
+   },
+   {
+    "text": "INSERT cu `nume_dep`: ORA-01776.",
+    "why": "O comandă printr-o vizualizare cu join poate modifica un singur tabel de bază."
+   },
+   {
+    "text": "`user_updatable_columns`, cu numele vizualizării cu majuscule.",
+    "why": "YES la coloanele din `emp_pnu`, NO la `nume_dep`."
+   },
+   {
+    "text": "`emp_pnu` este **key-preserved**: cheia lui rămâne cheie și în rezultatul join-ului.",
+    "why": "Fiecare angajat apare cel mult o dată. Un departament apare de câte ori are angajați, deci `dep_pnu` nu este."
+   },
+   {
+    "text": "INSERT fără `nume_dep`.",
+    "why": "Linia ajunge în `emp_pnu`; numele departamentului apare singur, prin join."
+   }
+  ],
+  "code": {
+   "file": "l1-vizualizare.sql",
+   "region": "solutie"
+  },
+  "result": "Cu numele: ORA-01776. Actualizabile: COD_ANG, NUME, EMAIL, FUNCTIE, DATA_ANG, COD_DEP; NUME_DEP: NO. A doua inserare reușește, iar vizualizarea arată 303, Marin, 60, IT.",
+  "check": "Linia 303 se vede atât în vizualizare, cât și în `emp_pnu`.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l1-bonus",
+  "group": "l1",
+  "chapter": "03",
+  "title": "4.12 (*) Tabel cu IDENTITY și bonus cu CASE",
+  "source": {
+   "source": "L1",
+   "page": 4
+  },
+  "statement": "Creează tabelul `bonus_pnu` cu o coloană de tip `IDENTITY` (`id_bonus NUMBER GENERATED ALWAYS AS IDENTITY`), cod angajat (cheie externă) și valoare. Populează-l pentru angajații departamentului 50 cu un bonus calculat prin `CASE`: 20% pentru salarii sub 3000, 10% sub 7000, 5% în rest.",
+  "concepts": [
+   "03",
+   "02"
+  ],
+  "hints": [
+   "INSERT ... SELECT inserează toate liniile odată.",
+   "Ramurile CASE se verifică în ordine."
+  ],
+  "approach": "CREATE TABLE cu identitate și cheie externă, apoi INSERT ... SELECT cu CASE.",
+  "steps": [
+   {
+    "text": "`id_bonus NUMBER GENERATED ALWAYS AS IDENTITY`.",
+    "why": "Oracle dă numerele singur, dintr-o secvență internă. Cheia primară trebuie cerută separat; IDENTITY nu garantează unicitatea."
+   },
+   {
+    "text": "`cod_ang NUMBER(6) REFERENCES emp_pnu(employee_id)`.",
+    "why": "Același tip ca al coloanei referite."
+   },
+   {
+    "text": "În INSERT enumeri doar `cod_ang` și `valoare`.",
+    "why": "O valoare dată pentru o coloană GENERATED ALWAYS produce ORA-32795."
+   },
+   {
+    "text": "`CASE WHEN salary < 3000 ... WHEN salary < 7000 ... ELSE ... END`.",
+    "why": "A doua condiție se verifică numai dacă prima nu a fost adevărată, deci înseamnă [3000, 7000)."
+   }
+  ],
+  "code": {
+   "file": "l1-bonus.sql",
+   "region": "solutie"
+  },
+  "result": "45 de linii, bonus total 19555. Exemple: 2200 dă 440, 3000 dă 300, 6500 dă 650, 8200 dă 410.",
+  "check": "Verifică pragurile: exact 3000 primește 10%, nu 20%. Dacă tabelul există deja, șterge-l întâi cu DROP TABLE.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-merge",
+  "group": "curs",
+  "chapter": "03",
+  "title": "MERGE: actualizează sau inserează",
+  "extra": true,
+  "source": {
+   "source": "C1",
+   "page": 14
+  },
+  "statement": "Cursul enumeră `MERGE` fără exemplu. Tabelul `salarii_noi_pnu (cod, nume, salariu)` conține salariile corecte pentru angajații 104 (6500) și 107 (4500) și un om nou, 310 Dobre (5200). Dintr-o singură comandă, actualizează salariile celor existenți și inserează-i pe cei noi în `emp_pnu`.",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Ce coloană leagă cele două tabele?",
+   "WHEN MATCHED face UPDATE, WHEN NOT MATCHED face INSERT."
+  ],
+  "approach": "MERGE INTO ținta, USING sursa, ON condiția de potrivire.",
+  "steps": [
+   {
+    "text": "`MERGE INTO emp_pnu e USING salarii_noi_pnu s ON (e.employee_id = s.cod)`.",
+    "why": "Parantezele la ON sunt obligatorii."
+   },
+   {
+    "text": "`WHEN MATCHED THEN UPDATE SET e.salary = s.salariu`.",
+    "why": "Fără numele tabelului și fără WHERE de legătură: linia este deja găsită. Coloana din ON nu se poate actualiza (ORA-38104)."
+   },
+   {
+    "text": "`WHEN NOT MATCHED THEN INSERT (...) VALUES (s.cod, ...)`.",
+    "why": "Dai toate coloanele obligatorii ale țintei."
+   },
+   {
+    "text": "MERGE este LMD.",
+    "why": "Nu face COMMIT; îl poți anula cu ROLLBACK."
+   }
+  ],
+  "code": {
+   "file": "curs-merge.sql",
+   "region": "solutie"
+  },
+  "result": "104: 6500, 107: 4500, 310 Dobre: 5200. Tabelul are 108 linii. La a doua rulare nu se mai inserează nimic.",
+  "check": "Rulează MERGE de două ori: numărul de linii rămâne 108.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-checkoption",
+  "group": "curs",
+  "chapter": "03",
+  "title": "Vizualizare WITH CHECK OPTION",
+  "extra": true,
+  "source": {
+   "source": "C1",
+   "page": 14
+  },
+  "statement": "Cursul pomenește vizualizările actualizabile `WITH CHECK OPTION`. Creează o vizualizare cu angajații departamentului 60 din `emp_pnu`, prin care nimeni să nu poată muta un angajat în alt departament. Ce eroare apare la încercare?",
+  "concepts": [
+   "03"
+  ],
+  "hints": [
+   "Opțiunea se scrie la sfârșitul vizualizării.",
+   "Ce condiție ar trebui să îndeplinească linia după UPDATE?"
+  ],
+  "approach": "Vizualizare cu WHERE și WITH CHECK OPTION, apoi două UPDATE-uri de probă.",
+  "steps": [
+   {
+    "text": "`WHERE department_id = 60 WITH CHECK OPTION`.",
+    "why": "Orice INSERT sau UPDATE prin vizualizare trebuie să lase linia vizibilă în ea."
+   },
+   {
+    "text": "Mărirea salariului trece.",
+    "why": "Linia rămâne în departamentul 60."
+   },
+   {
+    "text": "Mutarea în departamentul 50 dă ORA-01402.",
+    "why": "Linia ar ieși din vizualizare. Fără opțiune, UPDATE ar reuși, iar linia ar dispărea din vizualizare."
+   },
+   {
+    "text": "Constrângerea apare în `user_constraints` cu tipul V.",
+    "why": "Se aplică doar modificărilor făcute prin vizualizare, nu direct pe `emp_pnu`."
+   }
+  ],
+  "code": {
+   "file": "curs-checkoption.sql",
+   "region": "solutie"
+  },
+  "result": "Angajatul 104 are 6100 și a rămas în departamentul 60. A doua comandă: ORA-01402.",
+  "check": "Recreează vizualizarea fără opțiune: după mutare rămân 4 linii din 5.",
+  "status": "verificat"
+ }
+]

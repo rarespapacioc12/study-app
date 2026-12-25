@@ -1,0 +1,1129 @@
+[
+ {
+  "id": "sabd-l6-refputernic",
+  "group": "l6",
+  "chapter": "10",
+  "title": "1.1 Cursor puternic cu trei opțiuni",
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Declară un tip cursor puternic (`REF CURSOR RETURN emp_pnu%ROWTYPE`) și o variabilă de acest tip. Citește o opțiune de la tastatură (1, 2 sau 3) și deschide cursorul astfel:\n- 1: toate informațiile din `emp_pnu`;\n- 2: doar angajații cu salariul între 10000 și 20000;\n- 3: angajații angajați în anul 1990.\n\nParcurge cursorul într-o variabilă `emp_pnu%ROWTYPE` și afișează câte linii s-au găsit. Ce rezultate obții pentru fiecare opțiune?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Tipul se declară întâi, variabila după el.",
+   "Un IF cu trei ramuri, fiecare cu propriul OPEN ... FOR; bucla de parcurgere este una singură.",
+   "Numărul de linii este `%ROWCOUNT`, citit înainte de CLOSE."
+  ],
+  "approach": "Alegi cererea în IF, apoi o parcurgi cu un singur LOOP.",
+  "steps": [
+   {
+    "text": "Declari `TYPE t_emp IS REF CURSOR RETURN emp_pnu%ROWTYPE` și variabila `v_c t_emp`.",
+    "why": "Tipul puternic fixează coloanele, deci compilatorul verifică fiecare cerere."
+   },
+   {
+    "text": "Fiecare ramură a lui IF deschide `v_c` cu altă cerere `SELECT * FROM emp_pnu`.",
+    "why": "Diferă doar WHERE; lista de coloane trebuie să rămână cea din tip."
+   },
+   {
+    "text": "Pe ELSE afișezi un mesaj și ieși cu RETURN.",
+    "why": "Fără OPEN, primul FETCH ar da ORA-01001 (INVALID_CURSOR)."
+   },
+   {
+    "text": "FETCH, EXIT WHEN %NOTFOUND, apoi afișezi %ROWCOUNT și închizi.",
+    "why": "După CLOSE, %ROWCOUNT dă ORA-01001."
+   }
+  ],
+  "code": {
+   "file": "l6-refputernic.sql",
+   "region": "solutie"
+  },
+  "result": "Opțiunea 1: 107 linii. Opțiunea 2: 18 linii. Opțiunea 3: 1 linie (Hunold, 3 ianuarie 1990).",
+  "check": "Compară cu `SELECT COUNT(*)` pe aceleași condiții.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-puternicslab",
+  "group": "l6",
+  "chapter": "10",
+  "title": "1.2 Cursor puternic față de cursor slab",
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Declară un cursor puternic și unul slab (`SYS_REFCURSOR`). Încearcă să deschizi cursorul puternic:\n1. cu `OPEN ... FOR 'SELECT last_name FROM emp_pnu'` (șir dinamic);\n2. cu o interogare statică diferită de tipul lui.\n\nCe eroare apare în fiecare caz și când (compilare sau execuție)? Ce se întâmplă dacă același OPEN se face pe cursorul slab, iar FETCH se face într-o variabilă `emp_pnu%ROWTYPE`?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "ORA-06550 urmat de un cod PLS înseamnă eroare de compilare: blocul nu a rulat deloc.",
+   "La cursorul slab, separă OPEN de FETCH și vezi care dintre ele eșuează."
+  ],
+  "approach": "Rulezi fiecare caz în blocul lui, ca o eroare de compilare să nu le ascundă pe celelalte.",
+  "steps": [
+   {
+    "text": "Puternic cu șir dinamic: PLS-00455, la compilare.",
+    "why": "Compilatorul nu poate verifica un șir de caractere, deci îl interzice la cursoare puternice."
+   },
+   {
+    "text": "Puternic cu cerere statică de alt tip: PLS-00382, la compilare.",
+    "why": "O coloană VARCHAR2 nu corespunde înregistrării cu 12 câmpuri."
+   },
+   {
+    "text": "Slab cu șir dinamic: OPEN reușește, FETCH dă ORA-01007, la execuție.",
+    "why": "Tipul slab nu știe nimic despre coloane; nepotrivirea se vede abia când se citește."
+   },
+   {
+    "text": "Slab cu cerere statică: OPEN reușește, FETCH ridică ROWTYPE_MISMATCH (ORA-06504).",
+    "why": "Este excepția predefinită din curs; apare tot la execuție."
+   }
+  ],
+  "code": {
+   "file": "l6-puternicslab.sql",
+   "region": "solutie"
+  },
+  "result": "Puternic: PLS-00455, respectiv PLS-00382, ambele la compilare. Slab: OPEN merge, FETCH eșuează la execuție cu ORA-01007 (șir dinamic) sau ORA-06504 (cerere statică). Codurile au fost obținute pe Oracle Free; textele mesajelor pot diferi în 19c.",
+  "check": "La cazurile 1 și 2 nu apare niciun mesaj PUT_LINE; la cazurile 3 și 4 apare „OPEN a reusit”.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-redeschidere",
+  "group": "l6",
+  "chapter": "10",
+  "title": "1.3 Redeschiderea fără CLOSE",
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Deschide un `SYS_REFCURSOR` pe angajații departamentului 90, citește o linie și afișează `%ROWCOUNT`. Redeschide aceeași variabilă pe angajații departamentului 60, fără CLOSE, citește o linie și afișează din nou `%ROWCOUNT`. Ce observi? Închide cursorul și afișează `%ISOPEN`.",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "La un cursor explicit static, al doilea OPEN ar da CURSOR_ALREADY_OPEN. Aici nu.",
+   "%ISOPEN este BOOLEAN: îl transformi în text cu CASE."
+  ],
+  "approach": "Două perechi OPEN și FETCH pe aceeași variabilă, cu %ROWCOUNT afișat după fiecare.",
+  "steps": [
+   {
+    "text": "OPEN pe departamentul 90, FETCH, %ROWCOUNT = 1.",
+    "why": "Atributul numără liniile citite până acum, nu liniile cererii."
+   },
+   {
+    "text": "OPEN pe departamentul 60, fără CLOSE.",
+    "why": "La variabile cursor, OPEN închide automat cererea veche."
+   },
+   {
+    "text": "%ROWCOUNT este 0 imediat după redeschidere și 1 după FETCH.",
+    "why": "Contorul aparține cererii noi, nu se adună cu cel vechi."
+   },
+   {
+    "text": "CLOSE, apoi %ISOPEN = FALSE.",
+    "why": "%ISOPEN este singurul atribut care se poate citi pe un cursor închis."
+   }
+  ],
+  "code": {
+   "file": "l6-redeschidere.sql",
+   "region": "solutie"
+  },
+  "result": "King, ROWCOUNT 1; după redeschidere 0; Hunold, ROWCOUNT 1; ISOPEN FALSE. Contorul pornește de la zero la fiecare OPEN.",
+  "check": "Dacă al doilea %ROWCOUNT ar fi 2, ar însemna că ai citit tot din primul cursor.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-restrictii",
+  "group": "l6",
+  "chapter": "10",
+  "title": "1.4 Restricțiile variabilelor cursor",
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Verifică restricțiile din curs, pe rând (fiecare încercare separat):\n1. atribuirea NULL unei variabile cursor;\n2. compararea a două variabile cursor;\n3. un ciclu `FOR r IN variabilă_cursor`.\n\nCe tip de eroare apare? Ce se întâmplă la atribuirea `v_c2 := v_c1`?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Nu presupune că toate trei dau eroare: rulează-le.",
+   "La atribuire, citește o linie prin v_c1 și următoarea prin v_c2."
+  ],
+  "approach": "Câte un bloc pentru fiecare încercare.",
+  "steps": [
+   {
+    "text": "`v_c1 := NULL` compilează și rulează; apoi `v_c1 IS NULL` este adevărat.",
+    "why": "Cursul spune că nu se poate [C6:5], dar Oracle acceptă atribuirea."
+   },
+   {
+    "text": "`v_c1 = v_c2` dă PLS-00306, la compilare.",
+    "why": "Operatorul = nu este definit pentru cursoare. Se poate testa doar IS NULL."
+   },
+   {
+    "text": "`FOR r IN v_c1` nu compilează.",
+    "why": "FOR are nevoie de o cerere cunoscută la compilare, din care deduce tipul lui r. În 19c mesajul este PLS-00221 (`V_C1` nu este procedură sau nu este definit); în versiunea rulată aici, PLS-00859."
+   },
+   {
+    "text": "După `v_c2 := v_c1`, ambele nume arată spre același cursor: FETCH prin v_c2 continuă de la linia următoare, iar CLOSE v_c2 îl închide și pentru v_c1.",
+    "why": "Se copiază pointerul, nu setul de rezultate."
+   }
+  ],
+  "code": {
+   "file": "l6-restrictii.sql",
+   "region": "solutie"
+  },
+  "result": "NULL: acceptat. Comparare: PLS-00306 la compilare. FOR: eroare de compilare. Atribuire: a doua linie este 101, ROWCOUNT 2, iar după CLOSE v_c2 și v_c1 este închis.",
+  "check": "Erorile de compilare apar ca ORA-06550 și opresc tot blocul. PLS-00221 pentru 19c nu a putut fi rulat aici.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-pachetref",
+  "group": "l6",
+  "chapter": "10",
+  "title": "1.5 (*) Variabilă cursor într-un pachet",
+  "extra": true,
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Creează un pachet `pk_test_pnu` cu un tip `REF CURSOR` și o variabilă `SYS_REFCURSOR` la nivel de pachet. Cursul afirmă că variabilele cursor nu pot fi declarate într-un pachet: se compilează pachetul în Oracle 19c? Notează rezultatul (`SHOW ERRORS`) și șterge pachetul.",
+  "concepts": [
+   "10",
+   "15"
+  ],
+  "hints": [
+   "Rulează SHOW ERRORS imediat după CREATE.",
+   "Separă tipul de variabilă: care dintre ele este problema?"
+  ],
+  "approach": "Creezi pachetul cu ambele declarații, citești eroarea, apoi lași doar tipul.",
+  "steps": [
+   {
+    "text": "Pachetul cu tip și variabilă se creează cu erori: PLS-00994.",
+    "why": "O variabilă de pachet trăiește cât sesiunea; Oracle nu permite ca un pointer spre cursor să aibă această durată."
+   },
+   {
+    "text": "Pachetul doar cu tipul compilează fără erori.",
+    "why": "Tipul este o definiție, nu o valoare. Este chiar locul obișnuit pentru tipuri puternice folosite de mai multe subprograme."
+   },
+   {
+    "text": "`DROP PACKAGE pk_test_pnu`.",
+    "why": "Un pachet invalid rămâne în schemă până îl ștergi."
+   }
+  ],
+  "code": {
+   "file": "l6-pachetref.sql",
+   "region": "solutie"
+  },
+  "result": "Nu se compilează: „PLS-00994: Cursor Variables cannot be declared as part of a package”. Afirmația este corectă pentru variabilă; tipul este permis. Restricția apare și în corpul pachetului.",
+  "check": "După DROP, pachetul nu mai apare în USER_OBJECTS. Rulat pe Oracle Free.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-opendinamic",
+  "group": "l6",
+  "chapter": "10",
+  "title": "2.1 OPEN FOR cu șir dinamic și USING",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Citește o valoare n de la tastatură. Printr-un cursor deschis cu un șir dinamic (`OPEN v_c FOR '... WHERE salary > :n' USING v_n`) regăsește angajații cu salariul mai mare decât n. Pentru fiecare linie regăsită, dacă angajatul are comision, afișează numele și salariul. Testează cu n = 10000 (15 angajați cu salariul peste n, dintre care 8 au comision).",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Valoarea ajunge în cerere prin :n și USING, nu prin ||.",
+   "„Are comision” înseamnă `commission_pct IS NOT NULL`."
+  ],
+  "approach": "Cursor slab deschis cu șir dinamic, parcurs clasic, cu un IF pe comision.",
+  "steps": [
+   {
+    "text": "`v_n` ia valoarea `&p_n`; șirul conține `:n`.",
+    "why": "`&p_n` este înlocuit de client înainte de compilare; `:n` se leagă la execuție."
+   },
+   {
+    "text": "OPEN v_c FOR șir USING v_n.",
+    "why": "Cererea întoarce mai multe linii, deci EXECUTE IMMEDIATE ... INTO simplu nu ajunge."
+   },
+   {
+    "text": "În buclă: dacă v_com nu este NULL, afișezi și numeri.",
+    "why": "Cererea aduce toți angajații peste n; filtrul pe comision îl face blocul, cum cere enunțul."
+   },
+   {
+    "text": "La final afișezi %ROWCOUNT și contorul.",
+    "why": "Verifici ambele numere din enunț."
+   }
+  ],
+  "code": {
+   "file": "l6-opendinamic.sql",
+   "region": "solutie"
+  },
+  "result": "Opt nume, de la Russell 14000 la Zlotkey 10500, apoi „Peste 10000: 15 angajati, cu comision: 8”.",
+  "check": "15 și 8, ca în enunț. Pentru n = 30000 se obțin 0 și 0.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-execimediat",
+  "group": "l6",
+  "chapter": "10",
+  "title": "2.2 Ciclul complet cu EXECUTE IMMEDIATE",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Într-un singur bloc, cu `EXECUTE IMMEDIATE`: creează tabelul `test_dyn_pnu (id, nume)`, inserează două linii cu variabile de legătură, citește numele pentru un id dat (`INTO ... USING`), actualizează o linie cu `RETURNING nume INTO :r`, șterge o linie, numără liniile rămase și șterge tabelul. Afișează `SQL%ROWCOUNT` după comenzile DML. De ce comenzile LDD nu pot fi scrise direct în bloc?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Toate comenzile sunt dinamice, chiar și INSERT: la compilarea blocului tabelul nu există încă.",
+   "La UPDATE ... RETURNING, valoarea de ieșire se cere cu `RETURNING INTO v`, după USING."
+  ],
+  "approach": "Șapte comenzi dinamice, în ordine, cu %ROWCOUNT după fiecare DML.",
+  "steps": [
+   {
+    "text": "CREATE TABLE prin EXECUTE IMMEDIATE, fără ; în șir.",
+    "why": "LDD nu este permis static în PL/SQL."
+   },
+   {
+    "text": "INSERT cu (:1, :2) și USING.",
+    "why": "Valorile se leagă; legarea se face după poziție."
+   },
+   {
+    "text": "SELECT ... INTO v_nume USING 1.",
+    "why": "INTO stă în afara șirului, înainte de USING."
+   },
+   {
+    "text": "UPDATE ... RETURNING nume INTO :r, apoi USING 2 RETURNING INTO v_nume.",
+    "why": "În șir scrii marcajul :r, în afara lui variabila care primește valoarea."
+   },
+   {
+    "text": "DELETE, COUNT, DROP TABLE ... PURGE.",
+    "why": "LDD face COMMIT implicit, deci un ROLLBACK la final nu ar mai anula nimic."
+   }
+  ],
+  "code": {
+   "file": "l6-execimediat.sql",
+   "region": "solutie"
+  },
+  "result": "Inserate 1 și 1, numele Ana, actualizate 1 cu numele nou DAN, șterse 1, linii rămase 1. LDD direct în bloc dă PLS-00103: gramatica PL/SQL nu conține CREATE sau DROP. Motivul: referințele unui bloc se verifică la compilare, iar LDD schimbă chiar obiectele la care se referă.",
+  "check": "La final tabelul nu mai apare în USER_TABLES.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-numaralinii",
+  "group": "l6",
+  "chapter": "10",
+  "title": "2.3 Numele tabelului validat cu DBMS_ASSERT",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Scrie un bloc care afișează numărul de linii al unui tabel al cărui nume este citit de la tastatură. Numele se concatenează în cerere (nu poate fi legat), dar se validează cu `DBMS_ASSERT.SQL_OBJECT_NAME`. Testează cu `emp_pnu`, `departments`, un nume inexistent și un text de forma `emp_pnu WHERE 1=0` sau `x; DELETE FROM emp_pnu`. Ce eroare produce validarea?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "SQL_OBJECT_NAME întoarce textul primit dacă este numele unui obiect existent; altfel ridică o excepție.",
+   "Leagă codul -44002 de o excepție proprie cu PRAGMA EXCEPTION_INIT."
+  ],
+  "approach": "Validezi numele chiar în expresia care construiește cererea.",
+  "steps": [
+   {
+    "text": "Citești numele într-o variabilă VARCHAR2.",
+    "why": "Textul rămâne o valoare până trece de validare."
+   },
+   {
+    "text": "Concatenezi `DBMS_ASSERT.SQL_OBJECT_NAME(v_tabel)`.",
+    "why": "Dacă validarea eșuează, excepția apare înainte de executarea cererii."
+   },
+   {
+    "text": "Prinzi excepția -44002 și afișezi mesajul.",
+    "why": "Utilizatorul primește un refuz clar, nu un bloc căzut."
+   }
+  ],
+  "code": {
+   "file": "l6-numaralinii.sql",
+   "region": "solutie"
+  },
+  "result": "emp_pnu: 107 linii; departments: 27 linii. Numele inexistent și cele două texte sunt refuzate cu ORA-44002: invalid object name.",
+  "check": "După testul cu DELETE, emp_pnu are tot 107 linii.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-injection",
+  "group": "l6",
+  "chapter": "10",
+  "title": "2.4 SQL injection demonstrat",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Demonstrează SQL injection. Într-un bloc, inițializează `v_nume VARCHAR2(100) := q'[zzz' OR '1'='1]'`. Construiește o cerere `SELECT COUNT(*) FROM emp_pnu WHERE last_name = '...'` prin concatenare și apoi cu variabilă de legătură (`:n`). Câte linii numără fiecare variantă și de ce?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Afișează șirul construit prin concatenare: ce condiție a devenit?",
+   "Cu variabilă de legătură, apostrofurile din valoare nu mai au rol de cod."
+  ],
+  "approach": "Aceeași valoare, două moduri de a o pune în cerere.",
+  "steps": [
+   {
+    "text": "Concatenezi: apostroful din valoare închide literalul, iar restul devine cod.",
+    "why": "Condiția ajunge `last_name = 'zzz' OR '1'='1'`, mereu adevărată."
+   },
+   {
+    "text": "Cu :n și USING, cererea caută numele exact `zzz' OR '1'='1`.",
+    "why": "Textul cererii este analizat înainte de legare, deci valoarea nu îi poate schimba structura."
+   }
+  ],
+  "code": {
+   "file": "l6-injection.sql",
+   "region": "solutie"
+  },
+  "result": "Concatenare: 107 linii, tot tabelul. Variabilă de legătură: 0 linii, fiindcă nimeni nu are acest nume.",
+  "check": "Citește cererea afișată și caută unde se termină literalul.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-ordonare",
+  "group": "l6",
+  "chapter": "10",
+  "title": "2.5 ORDER BY cu listă albă",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Citește o coloană de sortare. Acceptă doar `LAST_NAME`, `SALARY` și `HIRE_DATE` (listă albă) și afișează primii 3 angajați în ordinea aleasă (`FETCH FIRST 3 ROWS ONLY`). Ce se întâmplă pentru alte valori? De ce nu se poate folosi o variabilă de legătură pentru ORDER BY?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Verifică valoarea cu NOT IN înainte de a construi șirul.",
+   "Tratează separat NULL: `NULL NOT IN (...)` nu este TRUE.",
+   "Ce ar însemna `ORDER BY 'SALARY'`, cu apostrofuri?"
+  ],
+  "approach": "Listă albă, apoi concatenarea unui nume despre care știi sigur că este permis.",
+  "steps": [
+   {
+    "text": "Aduci textul la majuscule și îl compari cu lista.",
+    "why": "Utilizatorul poate scrie și cu litere mici."
+   },
+   {
+    "text": "Valoare din afara listei: mesaj și RETURN.",
+    "why": "Textul nepermis nu ajunge niciodată în cerere."
+   },
+   {
+    "text": "Concatenezi coloana și adaugi `employee_id` ca al doilea criteriu.",
+    "why": "La salarii egale, ordinea ar fi altfel nedeterminată."
+   }
+  ],
+  "code": {
+   "file": "l6-ordonare.sql",
+   "region": "solutie"
+  },
+  "result": "LAST_NAME: Abel, Ande, Atkinson. SALARY: Olson, Markle, Philtanker. HIRE_DATE: King, Whalen, Kochhar. Orice altceva este refuzat. O variabilă de legătură transmite o valoare: `ORDER BY :c` sortează după o constantă, deci nu sortează deloc.",
+  "check": "Încearcă `email` și `1; DROP TABLE emp_pnu`: ambele trebuie refuzate.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-blocdinamic",
+  "group": "l6",
+  "chapter": "10",
+  "title": "2.6 Bloc PL/SQL dinamic, OUT și ALTER SESSION",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Execută dinamic un bloc anonim care afișează un mesaj primit prin USING, apoi un bloc cu un parametru OUT (`'BEGIN :r := UPPER(:i); END;'` cu `USING OUT v_r, IN 'oracle'`). Schimbă cu `EXECUTE IMMEDIATE 'ALTER SESSION SET NLS_DATE_FORMAT = ...'` formatul datei și afișează SYSDATE. Cum se scriu apostrofurile în șirul dinamic?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Un bloc PL/SQL dinamic se termină cu `END;`, cu punct și virgulă.",
+   "Modul OUT se scrie în USING, înaintea variabilei."
+  ],
+  "approach": "Trei comenzi EXECUTE IMMEDIATE, dintre care două blocuri.",
+  "steps": [
+   {
+    "text": "Primul bloc folosește :m ca intrare.",
+    "why": "IN este modul implicit în USING."
+   },
+   {
+    "text": "Al doilea: `USING OUT v_r, IN 'oracle'`.",
+    "why": "La blocuri, valorile ies prin USING OUT, nu prin INTO."
+   },
+   {
+    "text": "ALTER SESSION cu apostrofuri dublate sau cu q'[...]'.",
+    "why": "Apostroful încheie literalul; dublat, devine un caracter."
+   }
+  ],
+  "code": {
+   "file": "l6-blocdinamic.sql",
+   "region": "solutie"
+  },
+  "result": "„Mesaj: salut din blocul dinamic”, „Rezultat OUT: ORACLE”, apoi data curentă în formatele DD/MM/YYYY și YYYY-MM-DD.",
+  "check": "Data trebuie să își schimbe formatul între ultimele două linii. Setarea rămâne pentru toată sesiunea.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-regiuni",
+  "group": "l6",
+  "chapter": "10",
+  "title": "3.1 Regiuni și țări: cicluri și expresie cursor",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Listează numele regiunilor și, pentru fiecare regiune, numele țărilor. Rezolvă în două moduri: secvențial (cicluri FOR imbricate cu cereri separate) și cu expresie cursor (`CURSOR(SELECT ...)` în lista SELECT, cursorul imbricat preluat într-un `SYS_REFCURSOR`). Câte țări are fiecare regiune? Ce avantaje are a doua variantă?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Subcererea din CURSOR(...) este corelată: folosește `r.region_id`.",
+   "FETCH pe părinte are două ținte: numele și variabila cursor."
+  ],
+  "approach": "Aceeași ieșire din două structuri diferite, ca să le poți compara.",
+  "steps": [
+   {
+    "text": "Varianta 1: FOR pe regiuni, în el FOR pe țările regiunii.",
+    "why": "Câte o cerere separată pentru fiecare regiune."
+   },
+   {
+    "text": "Varianta 2: cursor explicit cu CURSOR(SELECT ...) ca a doua coloană.",
+    "why": "Un cursor FOR ar da PLS-00989: înregistrarea implicită nu poate conține un cursor."
+   },
+   {
+    "text": "FETCH c_reg INTO v_reg, v_tari deschide cursorul imbricat; îl parcurgi cu LOOP.",
+    "why": "Nu scrii OPEN pentru cel imbricat."
+   },
+   {
+    "text": "CLOSE c_reg.",
+    "why": "Se închid și cursoarele imbricate."
+   }
+  ],
+  "code": {
+   "file": "l6-regiuni.sql",
+   "region": "solutie"
+  },
+  "result": "Europe 8, Americas 5, Asia 6, Middle East and Africa 6. Avantaje: toată ierarhia este descrisă într-o singură cerere și poate fi trimisă întreagă unui client.",
+  "check": "8 + 5 + 6 + 6 = 25, câte țări sunt în COUNTRIES. Cele două variante trebuie să afișeze același lucru.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-treiniveluri",
+  "group": "l6",
+  "chapter": "10",
+  "title": "3.2 Regiuni, țări și orașe",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Extinde soluția de la 3.1 cu un al treilea nivel: pentru fiecare țară, orașele din `locations`. Cursorul imbricat conține la rândul lui un cursor imbricat. Câte orașe afișezi în total?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Pui al doilea CURSOR(...) în lista SELECT a primului.",
+   "Ai nevoie de două variabile SYS_REFCURSOR și de trei bucle."
+  ],
+  "approach": "Fiecare nivel aduce prin FETCH cursorul nivelului următor.",
+  "steps": [
+   {
+    "text": "În subcererea cu țări adaugi `CURSOR(SELECT l.city ... WHERE l.country_id = c.country_id)`.",
+    "why": "Imbricarea într-o expresie cursor este singurul loc unde o subcerere poate conține CURSOR(...)."
+   },
+   {
+    "text": "FETCH v_tari INTO v_tara, v_orase.",
+    "why": "Deschide automat al treilea nivel."
+   },
+   {
+    "text": "Numeri orașele într-o variabilă.",
+    "why": "%ROWCOUNT ar număra separat pentru fiecare țară."
+   }
+  ],
+  "code": {
+   "file": "l6-treiniveluri.sql",
+   "region": "solutie"
+  },
+  "result": "23 de orașe în total. Țările fără locații apar fără orașe (de exemplu Belgium).",
+  "check": "`SELECT COUNT(*) FROM locations` dă tot 23.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-cursorsql",
+  "group": "l6",
+  "chapter": "10",
+  "title": "3.3 Coloană de tip cursor în grila de rezultate",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Rulează direct în SQL Developer o cerere cu o coloană cursor: numele departamentelor 10–30 și, pentru fiecare, un cursor cu numele și salariul angajaților. Cum se afișează celula de tip cursor în grila de rezultate?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "O expresie cursor poate sta în lista SELECT a unei cereri obișnuite, fără PL/SQL."
+  ],
+  "approach": "Aceeași formă ca la 3.1, dar rulată ca SELECT simplu.",
+  "steps": [
+   {
+    "text": "Scrii SELECT cu CURSOR(...) AS angajati.",
+    "why": "Alias, ca să recunoști coloana."
+   },
+   {
+    "text": "Rulezi și privești cum afișează clientul coloana.",
+    "why": "Serverul trimite un cursor; clientul decide cum îl arată."
+   }
+  ],
+  "code": {
+   "file": "l6-cursorsql.sql",
+   "region": "solutie"
+  },
+  "result": "În SQL*Plus apare „CURSOR STATEMENT : 2” și, sub fiecare departament, tabelul lui: 1, 2 și 6 angajați. În SQL Developer (nerulat aici), celula conține lista de linii pe scurt, de forma `{<LAST_NAME=Whalen,SALARY=4400>}`.",
+  "check": "Numărul de angajați: 1 în Administration, 2 în Marketing, 6 în Purchasing.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-cursorimbricat",
+  "group": "l6",
+  "chapter": "10",
+  "title": "3.4 Cursorul imbricat după avansarea părintelui",
+  "source": {
+   "source": "L6",
+   "page": 2
+  },
+  "statement": "Deschide un `SYS_REFCURSOR` cu `OPEN ... FOR` pe o cerere cu expresie cursor (departamente și angajați) și afișează, pentru fiecare departament din primele trei, câți angajați are, consumând cursorul imbricat. Ce se întâmplă dacă încerci să mai citești dintr-un cursor imbricat după ce părintele a avansat la linia următoare?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "%ROWCOUNT pe cursorul imbricat, după ce l-ai consumat, este numărul de angajați.",
+   "Ca să mai ajungi la cursorul vechi, păstrează-l în altă variabilă înainte de FETCH pe părinte."
+  ],
+  "approach": "Întâi numărarea, apoi un experiment separat cu două variabile.",
+  "steps": [
+   {
+    "text": "Bucla exterioară face trei FETCH-uri; cea interioară consumă angajații.",
+    "why": "%ROWCOUNT este complet abia după ultimul FETCH."
+   },
+   {
+    "text": "După FETCH pe părinte, aceeași variabilă v_ang arată spre cursorul noii linii.",
+    "why": "Variabila este suprascrisă; prin ea nu mai ajungi la departamentul vechi."
+   },
+   {
+    "text": "Cu o copie `v_vechi := v_ang` făcută înainte, citirea funcționează și după avansare.",
+    "why": "Avansarea părintelui nu închide cursoarele liniilor vechi."
+   },
+   {
+    "text": "După CLOSE pe părinte, FETCH din copie dă INVALID_CURSOR.",
+    "why": "Cursoarele imbricate se închid odată cu părintele [C6:11]."
+   }
+  ],
+  "code": {
+   "file": "l6-cursorimbricat.sql",
+   "region": "solutie"
+  },
+  "result": "1, 2 și 6 angajați. După avansare, v_ang dă linii din departamentul nou (Raphaely), iar copia încă citește din cel vechi (Hartstein). După CLOSE pe părinte: ORA-01001.",
+  "check": "Urmărește numele: Hartstein este în Marketing, Raphaely în Purchasing.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-printrc",
+  "group": "l6",
+  "chapter": "10",
+  "title": "4.1 VARIABLE REFCURSOR și PRINT",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Declară `VARIABLE rc REFCURSOR`, deschide-o într-un bloc anonim pe departamente (`OPEN :rc FOR ...`) și afișeaz-o cu `PRINT rc`. Unde apare rezultatul în SQL Developer?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "VARIABLE și PRINT sunt comenzi ale clientului, nu PL/SQL: fără punct și virgulă, în afara blocului."
+  ],
+  "approach": "Variabila de legătură trăiește în client, cursorul în sesiune.",
+  "steps": [
+   {
+    "text": "VARIABLE rc REFCURSOR.",
+    "why": "Creează variabila în client."
+   },
+   {
+    "text": "Blocul face doar OPEN :rc FOR ..., fără CLOSE.",
+    "why": "Clientul citește liniile după ce blocul s-a încheiat."
+   },
+   {
+    "text": "PRINT rc.",
+    "why": "Clientul face FETCH până la capăt și afișează tabelul."
+   }
+  ],
+  "code": {
+   "file": "l6-printrc.sql",
+   "region": "solutie"
+  },
+  "result": "27 de departamente, sub formă de tabel. În SQL Developer, cu F5 (Run Script), rezultatul apare în panoul Script Output, nu în grila Query Result și nici în DBMS Output.",
+  "check": "Prima linie este 10 Administration, ultima 270 Payroll.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-consumarc",
+  "group": "l6",
+  "chapter": "10",
+  "title": "4.2 Un bloc deschide, altul consumă",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Deschide din nou `:rc`, de data aceasta pe angajații departamentului 90, și consum-o într-un al doilea bloc anonim (`FETCH :rc INTO ...`, `CLOSE :rc`). De ce nu mai putem folosi PRINT după ce cursorul a fost epuizat?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Atributele merg și pe variabila de legătură: `:rc%NOTFOUND`.",
+   "Un cursor se parcurge doar înainte."
+  ],
+  "approach": "Două blocuri în aceeași sesiune, legate prin :rc.",
+  "steps": [
+   {
+    "text": "Primul bloc: OPEN :rc FOR ...",
+    "why": "Cursorul rămâne deschis după END."
+   },
+   {
+    "text": "Al doilea bloc: LOOP cu FETCH :rc, apoi CLOSE :rc.",
+    "why": "Variabila de legătură păstrează pointerul între blocuri."
+   },
+   {
+    "text": "PRINT după consum dă eroare.",
+    "why": "PRINT face și el FETCH. Cursorul nu se derulează înapoi: ORA-01002 dacă a fost doar epuizat, ORA-24338 dacă a fost și închis."
+   }
+  ],
+  "code": {
+   "file": "l6-consumarc.sql",
+   "region": "solutie"
+  },
+  "result": "King 24000, Kochhar 17000, De Haan 17000. Pentru o nouă afișare trebuie un nou OPEN.",
+  "check": "Rulează din nou al doilea bloc singur: primești INVALID_CURSOR.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-loturi",
+  "group": "l6",
+  "chapter": "10",
+  "title": "4.3 BULK COLLECT cu LIMIT 25",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Deschide un `SYS_REFCURSOR` pe toți angajații (`OPEN ... FOR SELECT * FROM employees ORDER BY employee_id`) și încarcă-i cu `FETCH ... BULK COLLECT INTO ... LIMIT 25` într-un tablou imbricat de `employees%ROWTYPE`. Afișează numărul de linii din fiecare lot (5 loturi).",
+  "concepts": [
+   "10",
+   "08"
+  ],
+  "hints": [
+   "Tabloul nu trebuie inițializat: BULK COLLECT îl creează.",
+   "Ce valoare are %NOTFOUND la ultimul lot, cel cu mai puțin de 25 de linii?"
+  ],
+  "approach": "Buclă cu FETCH în bloc și ieșire pe COUNT = 0.",
+  "steps": [
+   {
+    "text": "FETCH v_c BULK COLLECT INTO v_emp LIMIT 25.",
+    "why": "Fiecare FETCH înlocuiește conținutul colecției."
+   },
+   {
+    "text": "EXIT WHEN v_emp.COUNT = 0.",
+    "why": "%NOTFOUND devine TRUE la un lot incomplet, deci cu el ai pierde ultimele 7 linii."
+   },
+   {
+    "text": "Afișezi v_emp.COUNT.",
+    "why": "Este mărimea lotului curent."
+   }
+  ],
+  "code": {
+   "file": "l6-loturi.sql",
+   "region": "solutie"
+  },
+  "result": "Loturi de 25, 25, 25, 25 și 7 linii.",
+  "check": "25 + 25 + 25 + 25 + 7 = 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-returnresult",
+  "group": "l6",
+  "chapter": "10",
+  "title": "4.4 (*) DBMS_SQL.RETURN_RESULT",
+  "extra": true,
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Rulează un bloc care deschide un cursor pe numărul de angajați pe job și îl returnează clientului cu `DBMS_SQL.RETURN_RESULT`. Cum apare rezultatul în versiunea ta de SQL Developer?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Cursorul este un SYS_REFCURSOR obișnuit, dat ca argument."
+  ],
+  "approach": "OPEN, apoi RETURN_RESULT, fără variabilă de legătură.",
+  "steps": [
+   {
+    "text": "OPEN v_c FOR cererea cu GROUP BY job_id.",
+    "why": "Orice cerere merge."
+   },
+   {
+    "text": "DBMS_SQL.RETURN_RESULT(v_c).",
+    "why": "Predă cursorul clientului; nu îl mai închizi tu."
+   }
+  ],
+  "code": {
+   "file": "l6-returnresult.sql",
+   "region": "solutie"
+  },
+  "result": "19 joburi, de la AC_ACCOUNT la ST_MAN; SA_REP are 30. SQL*Plus afișează titlul „ResultSet #1” și tabelul. În SQL Developer (nerulat aici) rezultatul apare la rularea cu F5, în Script Output.",
+  "check": "Suma coloanei NR este 107.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-cautare",
+  "group": "l6",
+  "chapter": "10",
+  "title": "5.1 Căutare cu filtre opționale",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Citește (prin variabile de substituție) un cod de job, un cod de departament și un salariu minim; oricare poate lipsi (lăsat gol). Construiește un șir dinamic pe tabelul `employees` cu tiparul `(:1 IS NULL OR job_id = :1)` pentru fiecare filtru și deschide un `SYS_REFCURSOR` cu USING. Încarcă rezultatul într-o colecție cu BULK COLLECT și afișează numărul de angajați găsiți și primii 5.\n\nTestează: job SA_REP și salariul 9000 (12 angajați); departamentul 80 și salariul 9000 (17); toate trei (12); fără filtre (107).",
+  "concepts": [
+   "10",
+   "08"
+  ],
+  "hints": [
+   "Un șir gol este NULL în Oracle: `'&p_job'` lăsat gol dă NULL.",
+   "În SQL dinamic, :1 scris de două ori cere două valori în USING.",
+   "Pentru „primii 5”, limita buclei este LEAST(5, COUNT)."
+  ],
+  "approach": "Trei condiții cu același tipar, șase valori în USING, BULK COLLECT.",
+  "steps": [
+   {
+    "text": "Convertești departamentul și salariul cu TO_NUMBER('&p_dep').",
+    "why": "Fără apostrofuri, o valoare goală ar strica sintaxa blocului."
+   },
+   {
+    "text": "Scrii cele trei condiții în șir.",
+    "why": "Când filtrul lipsește, `:1 IS NULL` este adevărat și condiția nu mai elimină nimic."
+   },
+   {
+    "text": "USING v_job, v_job, v_dep, v_dep, v_sal, v_sal.",
+    "why": "Legarea se face după poziție, nu după nume."
+   },
+   {
+    "text": "FETCH ... BULK COLLECT, COUNT și un FOR până la LEAST(5, COUNT).",
+    "why": "Dacă sunt mai puțin de 5 rezultate, indicele nu depășește colecția."
+   }
+  ],
+  "code": {
+   "file": "l6-cautare.sql",
+   "region": "solutie"
+  },
+  "result": "12, 17, 12 și 107 angajați.",
+  "check": "Numerele sunt cele din enunț; un job inexistent dă 0, fără eroare.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-cautareord",
+  "group": "l6",
+  "chapter": "10",
+  "title": "5.2 Căutare cu ordine aleasă",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Adaugă la căutarea de la 5.1 o a patra opțiune, ordinea de sortare, acceptată dintr-o listă albă (LAST_NAME, SALARY, HIRE_DATE), concatenată în șir. Ce se întâmplă dacă utilizatorul cere o coloană care nu este în listă?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Filtrele rămân legate; doar numele coloanei se concatenează.",
+   "Alege și o ordine implicită pentru valoarea goală."
+  ],
+  "approach": "Validare înainte de construirea șirului.",
+  "steps": [
+   {
+    "text": "NVL(v_ord, 'LAST_NAME').",
+    "why": "Opțiunea poate lipsi, ca și filtrele."
+   },
+   {
+    "text": "Coloană din afara listei: RAISE_APPLICATION_ERROR.",
+    "why": "Cererea nu se mai construiește și apelantul află de ce."
+   },
+   {
+    "text": "Concatenezi v_ord după ORDER BY.",
+    "why": "Este sigur: poate avea doar trei valori."
+   }
+  ],
+  "code": {
+   "file": "l6-cautareord.sql",
+   "region": "solutie"
+  },
+  "result": "După SALARY primul este Hall (9000), după HIRE_DATE King (30.01.1996). Pentru COMMISSION_PCT: ORA-20001, coloană de sortare nepermisă, iar cererea nu se execută.",
+  "check": "Numărul găsit rămâne 12, indiferent de ordine.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-filtreactive",
+  "group": "l6",
+  "chapter": "10",
+  "title": "5.3 Doar filtrele active",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Compară tiparul cu `IS NULL OR` cu varianta în care șirul conține doar filtrele active (de exemplu, adăugând fragmentele `AND job_id = :job` etc.). Care variantă permite optimizatorului să aleagă mai bine indecșii? De ce a doua variantă cere, în `OPEN ... FOR`, un număr variabil de variabile de legătură (și ce soluție există)?",
+  "concepts": [
+   "10"
+  ],
+  "hints": [
+   "Lista din USING este scrisă în cod: are mereu aceeași lungime.",
+   "Poți pune în șir o condiție mereu adevărată care totuși conține variabila?"
+  ],
+  "approach": "Construiești șirul pe bucăți, păstrând exact trei variabile de legătură.",
+  "steps": [
+   {
+    "text": "Filtru activ: ` AND job_id = :job`.",
+    "why": "Condiție simplă, pentru care un index pe coloană se poate folosi direct."
+   },
+   {
+    "text": "Filtru absent: ` AND (1 = 1 OR :job IS NULL)`.",
+    "why": "Condiția este mereu adevărată, dar variabila rămâne în șir, deci USING are tot trei valori."
+   },
+   {
+    "text": "OPEN ... FOR v_sql USING v_job, v_dep, v_sal.",
+    "why": "Alternativele: câte un OPEN pentru fiecare combinație de filtre sau DBMS_SQL, care leagă variabilele una câte una."
+   }
+  ],
+  "code": {
+   "file": "l6-filtreactive.sql",
+   "region": "solutie"
+  },
+  "result": "12, 17, 12 și 107, ca la 5.1. Varianta cu filtre active este mai bună pentru indecși: planul conține doar accesul prin index. La `:1 IS NULL OR`, același text trebuie să servească și cazul fără filtru, deci planul include și parcurgerea completă a tabelului.",
+  "check": "Testul arată planurile pentru filtrul pe cheia primară: INDEX UNIQUE SCAN singur, respectiv două ramuri, dintre care una TABLE ACCESS FULL.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-rezultate",
+  "group": "l6",
+  "chapter": "10",
+  "title": "5.4 (*) Rezultate într-un tabel creat dinamic",
+  "extra": true,
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Rescrie căutarea ca bloc care scrie rezultatele într-un tabel `rezultate_dyn_pnu`, creat dinamic cu `CREATE TABLE ... AS SELECT` în funcție de filtre. Ce probleme de securitate și de concurență apar când mai mulți utilizatori creează tabele cu același nume?",
+  "concepts": [
+   "10",
+   "08"
+  ],
+  "hints": [
+   "LDD nu acceptă variabile de legătură. Cum faci dintr-un text un literal sigur?",
+   "Tabelul poate exista de la rularea trecută."
+  ],
+  "approach": "DROP dacă există, apoi CTAS cu literali construiți în siguranță.",
+  "steps": [
+   {
+    "text": "DROP într-un bloc interior care ignoră ORA-00942.",
+    "why": "La prima rulare tabelul nu există."
+   },
+   {
+    "text": "Jobul: dublezi apostrofurile și aplici DBMS_ASSERT.ENQUOTE_LITERAL.",
+    "why": "`USING` în CREATE TABLE dă ORA-01027."
+   },
+   {
+    "text": "Departamentul și salariul sunt deja NUMBER; le concatenezi cu TO_CHAR.",
+    "why": "Un număr nu poate conține cod SQL."
+   },
+   {
+    "text": "CREATE TABLE ... AS SELECT, apoi COUNT dinamic.",
+    "why": "Tabelul nu există la compilare, deci și citirea este dinamică."
+   }
+  ],
+  "code": {
+   "file": "l6-rezultate.sql",
+   "region": "solutie"
+  },
+  "result": "12, 17 și 107 linii scrise. Securitate: valorile trebuie concatenate (risc de injecție) și utilizatorul are nevoie de privilegiul CREATE TABLE. Concurență: în aceeași schemă, o sesiune șterge tabelul alteia sau primește ORA-00955, iar LDD face COMMIT implicit. Mai bine: un tabel temporar global, creat o singură dată, în care fiecare sesiune își vede doar liniile.",
+  "check": "Numerele sunt cele de la 5.1.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-temametadate",
+  "group": "l6",
+  "chapter": "10",
+  "title": "Tema 1: linii și coloane dintr-un tabel validat",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Scrie un bloc care primește un nume de tabel din lista EMP_PNU, DEP_PNU, JOBS_PNU (validat) și afișează numărul de linii, numărul de coloane (din `user_tab_columns`) și numele primelor 3 coloane.",
+  "concepts": [
+   "10",
+   "01"
+  ],
+  "hints": [
+   "Doar numărul de linii cere SQL dinamic.",
+   "În dicționar numele sunt cu majuscule."
+  ],
+  "approach": "Listă albă, COUNT dinamic, apoi cereri statice pe dicționar.",
+  "steps": [
+   {
+    "text": "UPPER(TRIM(...)) și NOT IN.",
+    "why": "Lista permisă este mai strictă decât simpla existență a obiectului."
+   },
+   {
+    "text": "EXECUTE IMMEDIATE pentru COUNT(*).",
+    "why": "Numele tabelului face parte din textul cererii."
+   },
+   {
+    "text": "Cereri statice pe user_tab_columns, cu `table_name = v_tabel`.",
+    "why": "Acolo numele este o valoare într-o coloană, deci nu este nevoie de SQL dinamic."
+   }
+  ],
+  "code": {
+   "file": "l6-temametadate.sql",
+   "region": "solutie"
+  },
+  "result": "EMP_PNU: 107 linii, 12 coloane (11 din HR plus `vechime`, adăugată la Lab 2). DEP_PNU: 27 și 4. JOBS_PNU: 19 și 4. EMPLOYEES este refuzat.",
+  "check": "Primele coloane corespund cu DESCRIBE.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-temajoburi",
+  "group": "l6",
+  "chapter": "10",
+  "title": "Tema 2: joburile din fiecare departament",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Folosește o expresie cursor pentru a afișa, pentru fiecare departament cu angajați, lista joburilor distincte din el. Verifică rezultatul cu LISTAGG.",
+  "concepts": [
+   "10",
+   "02"
+  ],
+  "hints": [
+   "DISTINCT se pune în subcererea din CURSOR(...).",
+   "„Cu angajați” se scrie cu EXISTS în cererea principală."
+  ],
+  "approach": "Construiești lista din cursorul imbricat și o compari cu LISTAGG(DISTINCT ...).",
+  "steps": [
+   {
+    "text": "Cererea principală: departamentele pentru care EXISTS un angajat.",
+    "why": "Fără EXISTS ar apărea și 16 departamente goale."
+   },
+   {
+    "text": "CURSOR(SELECT DISTINCT job_id ... ORDER BY job_id).",
+    "why": "Ordinea fixă permite compararea cu LISTAGG."
+   },
+   {
+    "text": "Concatenezi joburile, cu virgulă doar între ele.",
+    "why": "v_lista se golește la fiecare departament."
+   }
+  ],
+  "code": {
+   "file": "l6-temajoburi.sql",
+   "region": "solutie"
+  },
+  "result": "11 departamente; de exemplu Shipping: SH_CLERK, ST_CLERK, ST_MAN. LISTAGG dă aceleași liste.",
+  "check": "Cele două liste trebuie să fie identice, linie cu linie.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-l6-temarepetari",
+  "group": "l6",
+  "chapter": "10",
+  "title": "Tema 3: secvențe care merită subprograme",
+  "source": {
+   "source": "L6",
+   "page": 3
+  },
+  "statement": "Pregătire pentru întâlnirea 7: recitește exercițiile din întâlnirile 5 și 6 și identifică secvențele de cod care apar de mai multe ori și ar putea deveni proceduri sau funcții cu parametri.",
+  "concepts": [
+   "10",
+   "11"
+  ],
+  "hints": [
+   "Caută ce copiezi de la un exercițiu la altul.",
+   "Ce diferă între copii devine parametru."
+  ],
+  "approach": "Grupezi secvențele repetate și le scrii o dată, ca subprograme locale.",
+  "steps": [
+   {
+    "text": "Parcurgerea unui cursor: procedura `afiseaza(p_c IN SYS_REFCURSOR)`.",
+    "why": "LOOP, FETCH, EXIT, PUT_LINE, CLOSE apare aproape în fiecare exercițiu."
+   },
+   {
+    "text": "COUNT(*) pe un tabel ales: funcția `numar_linii(p_tabel)`.",
+    "why": "Întoarce o singură valoare, deci este funcție. Apare la 2.3 și la tema 1."
+   },
+   {
+    "text": "Lista albă pentru ORDER BY: funcția `coloana_valida(p_col)`.",
+    "why": "Apare la 2.5 și 5.2; o regulă de securitate trebuie să stea într-un singur loc."
+   },
+   {
+    "text": "Din Lab 5: afișarea angajaților unui departament dat devine o procedură cu parametrul p_dep.",
+    "why": "Diferă doar codul departamentului."
+   }
+  ],
+  "code": {
+   "file": "l6-temarepetari.sql",
+   "region": "solutie"
+  },
+  "result": "Trei subprograme locale, apelate de mai multe ori: emp_pnu 107, dep_pnu 27, apoi cei cinci angajați din departamentul 60, ordonați după salariu.",
+  "check": "Blocul principal rămâne de câteva linii și nu mai conține nicio buclă.",
+  "status": "verificat"
+ },
+ {
+  "id": "sabd-curs-cursorparametru",
+  "group": "curs",
+  "chapter": "10",
+  "title": "Cursor transmis ca parametru: producător și consumator",
+  "source": {
+   "source": "C6",
+   "page": 6
+  },
+  "statement": "Cursul arată că o variabilă cursor poate fi parametru IN (consumator), OUT sau IN OUT (producător) și că o funcție poate întoarce un cursor [C6:6]. Scrie:\n1. o procedură locală care deschide, printr-un parametru OUT, cursorul cu angajații unui departament (nume, salariu);\n2. o funcție locală care întoarce cursorul cu angajații cu salariul peste o valoare dată;\n3. o procedură locală care primește un cursor, îi afișează liniile și îl închide.\n\nApelează consumatorul cu ambii producători (departamentul 90, apoi peste 13500).",
+  "concepts": [
+   "10",
+   "11"
+  ],
+  "hints": [
+   "Tipul SYS_REFCURSOR merge ca tip de parametru, fără declarație proprie.",
+   "Consumatorul nu are nevoie să știe ce cerere citește, ci doar ce coloane vin."
+  ],
+  "approach": "Separi cine alege cererea de cine o afișează.",
+  "steps": [
+   {
+    "text": "`deschide(p_dep IN, p_c OUT SYS_REFCURSOR)`.",
+    "why": "OPEN dă o valoare variabilei cursor, deci ea trebuie să fie OUT sau IN OUT."
+   },
+   {
+    "text": "`peste(p_sal) RETURN SYS_REFCURSOR`.",
+    "why": "Aceeași idee, sub formă de expresie."
+   },
+   {
+    "text": "`afiseaza(p_titlu, p_c IN SYS_REFCURSOR)`.",
+    "why": "FETCH și CLOSE nu schimbă pointerul, deci IN ajunge."
+   }
+  ],
+  "code": {
+   "file": "curs-cursorparametru.sql",
+   "region": "solutie"
+  },
+  "result": "Pentru 90: King, Kochhar, De Haan. Peste 13500: aceiași trei și Russell, 14000.",
+  "check": "Aceeași procedură afișează corect două cereri diferite.",
+  "status": "verificat"
+ }
+]
