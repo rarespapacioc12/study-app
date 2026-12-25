@@ -1,0 +1,386 @@
+[
+ {
+  "id": "daw-l10-fonturi",
+  "group": "l10",
+  "chapter": "19",
+  "title": "6. Fonturile din platformă",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Alege fonturi de pe fonts.google.com (de exemplu Roboto, Montserrat, Permanent Marker) și adaugă-le în proiect cu varianta `@import`. Creează câte o clasă CSS pentru fiecare.",
+  "concepts": [
+   "19"
+  ],
+  "hints": [
+   "În ce fișier CSS ajung stilurile proprii ale aplicației?",
+   "Unde trebuie să stea @import față de celelalte reguli?"
+  ],
+  "approach": "@import pe prima linie din wwwroot/css/site.css, apoi clase cu font-family.",
+  "steps": [
+   {
+    "text": "„Get font”, „Get embed code”, Web, @import: copiezi conținutul tagului <style>, fără tag.",
+    "why": "Fișierul .css conține doar CSS, nu HTML."
+   },
+   {
+    "text": "Lipești regula pe prima linie din site.css.",
+    "why": "Browserul ignoră un @import aflat după alte reguli."
+   },
+   {
+    "text": "Clasele font-montserrat și font-roboto; font-logo este la exercițiul 7.",
+    "why": "Folosești fontul oriunde printr-o clasă. sans-serif și cursive sunt rezerve, dacă fontul nu se încarcă."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/wwwroot/css/site.css",
+    "region": "fonturi"
+   },
+   {
+    "file": "eventhub10/wwwroot/css/site.css",
+    "region": "fontclase"
+   }
+  ],
+  "result": "site.css începe cu @import, iar cele două clase pot fi folosite în orice View.",
+  "check": "În browser, titlul de pe pagina principală are fontul Roboto. Aspectul și descărcarea fonturilor nu au fost verificate automat, ci doar conținutul fișierului servit.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-logo",
+  "group": "l10",
+  "chapter": "19",
+  "title": "7. Stilizarea logo-ului",
+  "source": {
+   "source": "L10",
+   "page": 4
+  },
+  "statement": "Stilizează logo-ul cu fontul Permanent Marker, printr-o clasă din site.css folosită în `_Layout.cshtml`. La trecerea cu mouse-ul, culoarea devine `#00b894`. Folosește aceeași clasă și pentru numele din footer, unde afișezi și anul curent, cu `DateTime.Now.Year`.",
+  "concepts": [
+   "19",
+   "15"
+  ],
+  "hints": [
+   "Ce element din _Layout este logo-ul?",
+   "Cum scrii o regulă CSS care se aplică doar la hover?"
+  ],
+  "approach": "Clasa font-logo, folosită de două ori în Layout.",
+  "steps": [
+   {
+    "text": ".font-logo cu font-family și .font-logo:hover cu color.",
+    "why": "!important garantează că această culoare câștigă în fața celor din Bootstrap și din stilurile Layout-ului."
+   },
+   {
+    "text": "class=\"navbar-brand font-logo\" pe linkul existent.",
+    "why": "Un element poate avea mai multe clase; navbar-brand păstrează aspectul din meniu."
+   },
+   {
+    "text": "În footer: &copy; @DateTime.Now.Year - <span class=\"font-logo\">EventHub</span>.",
+    "why": "Year este o proprietate, deci fără paranteze. Anul se actualizează singur."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/wwwroot/css/site.css",
+    "region": "logo"
+   },
+   {
+    "file": "eventhub10/Views/Shared/_Layout.cshtml",
+    "region": "logo"
+   },
+   {
+    "file": "eventhub10/Views/Shared/_Layout.cshtml",
+    "region": "footer"
+   }
+  ],
+  "result": "Logo-ul trimite la „/”, iar footerul conține anul curent și numele aplicației, cu clasa font-logo.",
+  "check": "Culoarea la hover se verifică în browser; automat a fost verificat HTML-ul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-footer",
+  "group": "l10",
+  "chapter": "19",
+  "title": "8. Footer fix în partea de jos",
+  "source": {
+   "source": "L10",
+   "page": 5
+  },
+  "statement": "Stilizează footerul astfel încât să rămână fix în partea de jos a paginii. De ce este nevoie de `!important` la `position`?",
+  "concepts": [
+   "19"
+  ],
+  "hints": [
+   "Ce valoare a proprietății position leagă elementul de fereastră?",
+   "Caută regula .footer din Views/Shared/_Layout.cshtml.css."
+  ],
+  "approach": "O clasă footer-position cu position: fixed, adăugată pe elementul footer.",
+  "steps": [
+   {
+    "text": "position: fixed, left: 0, bottom: 0, width: 100%.",
+    "why": "Elementul este poziționat față de fereastră, deci rămâne jos și la derulare."
+   },
+   {
+    "text": "!important la position.",
+    "why": "_Layout.cshtml.css, generat de șablon, are .footer { position: absolute } și are prioritate față de o clasă din site.css."
+   },
+   {
+    "text": "background-color alb.",
+    "why": "Conținutul derulat pe sub footer nu se mai vede prin el."
+   },
+   {
+    "text": "Clasa se adaugă în <footer class=\"border-top footer text-muted footer-position\">.",
+    "why": "Restul claselor rămân. body are deja margin-bottom: 60px, deci ultimele rânduri nu sunt acoperite."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/wwwroot/css/site.css",
+    "region": "footer"
+   },
+   {
+    "file": "eventhub10/Views/Shared/_Layout.cshtml",
+    "region": "footer"
+   }
+  ],
+  "result": "Elementul footer are clasa footer-position în toate paginile.",
+  "check": "Derulează o pagină lungă în browser: footerul trebuie să rămână pe loc. Poziția nu a fost verificată automat, ci doar HTML-ul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-culori",
+  "group": "l10",
+  "chapter": "19",
+  "title": "9. Culorile folosite",
+  "source": {
+   "source": "L10",
+   "page": 5
+  },
+  "statement": "Alege culorile aplicației, de exemplu de pe flatuicolors.com. Aplică regula 60-30-10 și verifică contrastul dintre text și fundal.",
+  "concepts": [
+   "19"
+  ],
+  "hints": [
+   "Care culoare ocupă cea mai mare parte a ecranului?",
+   "Unde vrei să ajungă privirea utilizatorului?"
+  ],
+  "approach": "O culoare dominantă, una secundară, un accent.",
+  "steps": [
+   {
+    "text": "60%: fundal deschis, de exemplu alb.",
+    "why": "Culoarea dominantă trebuie să fie odihnitoare și să lase textul lizibil."
+   },
+   {
+    "text": "30%: o culoare închisă, pentru meniu și titlurile cardurilor.",
+    "why": "Separă secțiunile fără să atragă toată atenția."
+   },
+   {
+    "text": "10%: accentul, de exemplu verdele #00b894 pentru butoane și hover.",
+    "why": "Accentul arată unde se poate acționa. Folosit peste tot, nu mai este accent."
+   },
+   {
+    "text": "Verifici contrastul: negru pe alb 21,0, #636e72 pe alb 5,2, #00b894 pe alb 2,5.",
+    "why": "Recomandarea WCAG pentru text obișnuit este cel puțin 4,5. Verdele nu este potrivit pentru paragrafe."
+   }
+  ],
+  "result": "O paletă de trei culori, folosită la fel în toate paginile.",
+  "check": "Privește o pagină de la distanță: elementul important trebuie să iasă în evidență.",
+  "status": "neverificat",
+  "reason": "Este o alegere de design, fără o singură soluție corectă. Prin rulare au fost calculate doar rapoartele de contrast."
+ },
+ {
+  "id": "daw-l10-homecontroller",
+  "group": "l10",
+  "chapter": "19",
+  "title": "10a. Pagina principală: HomeController",
+  "source": {
+   "source": "L10",
+   "page": 5
+  },
+  "statement": "Pe pagina principală (`/Home/Index`) se afișează, pentru utilizatorii neautentificați, cele mai apropiate 3 evenimente care urmează, în funcție de dată. Utilizatorii autentificați sunt redirecționați către `Index` din Controller-ul `Events`. Primul eveniment se preia cu `FirstOrDefaultAsync()`, următoarele două cu `Skip(1).Take(2)`. Ruta default și logo-ul duc la `HomeController`, `Index`.\n\nDe ce `FirstOrDefaultAsync` și nu `First`?",
+  "concepts": [
+   "19",
+   "10",
+   "05"
+  ],
+  "hints": [
+   "Cum afli în Controller dacă utilizatorul este autentificat?",
+   "Ce condiție păstrează doar evenimentele care urmează?",
+   "Ce face First pe un tabel gol?"
+  ],
+  "approach": "O interogare ordonată, executată de două ori cu limite diferite.",
+  "steps": [
+   {
+    "text": "if (User.Identity?.IsAuthenticated == true) return RedirectToAction(\"Index\", \"Events\").",
+    "why": "?. evită avertismentul CS8602, fiindcă Identity poate fi null."
+   },
+   {
+    "text": "Where(ev => ev.Date >= DateTime.Today), OrderBy(Date), ThenBy(Id).",
+    "why": "Fără Where, primele ar fi evenimentele cele mai vechi."
+   },
+   {
+    "text": "FirstOrDefaultAsync pentru primul.",
+    "why": "Pe o bază goală întoarce null, iar View-ul afișează un mesaj. First ar arunca „Sequence contains no elements”."
+   },
+   {
+    "text": "Skip(1).Take(2).ToListAsync() pentru următoarele.",
+    "why": "Primul este deja afișat. Aceeași ordonare garantează că nu se repetă."
+   },
+   {
+    "text": "Ruta {controller=Home}/{action=Index}/{id?} din Program.cs rămâne cea din șablon.",
+    "why": "Adresa / ajunge la HomeController.Index."
+   }
+  ],
+  "code": {
+   "file": "eventhub10/Controllers/HomeController.cs",
+   "region": "index"
+  },
+  "result": "Fără evenimente: „Momentan nu există evenimente programate.” Cu 7 evenimente viitoare, vizitatorul vede 1, 2 și 3. Utilizatorul autentificat primește redirecționare la /Events.",
+  "check": "Deschide / în două ferestre: una autentificată, una privată.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-homeview",
+  "group": "l10",
+  "chapter": "19",
+  "title": "10b. Pagina principală: View-ul",
+  "source": {
+   "source": "L10",
+   "page": 6
+  },
+  "statement": "Afișează cele trei evenimente: primul pe un singur rând și o singură coloană, următoarele două pe un singur rând, dar pe două coloane. Titlul și descrierea folosesc fonturi diferite (Roboto și Montserrat). Fiecare eveniment are un link „Vezi evenimentul”. Din descriere se afișează doar câteva rânduri: caută și studiază proprietatea `line-clamp`.",
+  "concepts": [
+   "19",
+   "12"
+  ],
+  "hints": [
+   "Grila Bootstrap are 12 coloane. Ce clasă ocupă tot rândul? Dar jumătate?",
+   "Trunchierea se face din CSS, nu din C#: tăierea unui șir HTML ar putea rupe un tag."
+  ],
+  "approach": "col-12 pentru primul, două col-6 pentru următoarele, clasa truncate pe descrieri.",
+  "steps": [
+   {
+    "text": "@if (ViewBag.FirstEvent == null) afișează mesajul; altfel, structura.",
+    "why": "Titlul unui obiect null ar produce o excepție."
+   },
+   {
+    "text": "Primul eveniment: col-12, cu textul în col-md-8 și pictograma în col-md-4.",
+    "why": "Pe ecrane sub 768px, cele două se așază una sub alta."
+   },
+   {
+    "text": "foreach (Event ev in ViewBag.Events), fiecare în col-6.",
+    "why": "ViewBag este dynamic. Cu tipul explicit, compilatorul verifică numele proprietăților."
+   },
+   {
+    "text": "@ev.Title, dar @Html.Raw(ev.Description).",
+    "why": "Titlul este text simplu. Descrierea este HTML, sanitizat la salvare."
+   },
+   {
+    "text": "Clasa truncate: -webkit-line-clamp: 3, overflow: hidden.",
+    "why": "Browserul afișează trei rânduri și puncte de suspensie; tot textul rămâne în HTML."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Views/Home/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub10/wwwroot/css/site.css",
+    "region": "truncate"
+   }
+  ],
+  "result": "Pagina conține evenimentele 1, 2, 3, în ordinea datei, cu pictograma lângă primul. Un vizitator care apasă „Vezi evenimentul” ajunge la Login.",
+  "check": "Trunchierea la trei rânduri se vede în browser, cu o descriere lungă; automat a fost verificat HTML-ul.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-meniu",
+  "group": "l10",
+  "chapter": "19",
+  "title": "11. Meniul în funcție de rol",
+  "source": {
+   "source": "L10",
+   "page": 6
+  },
+  "statement": "Meniul din `Views/Shared/_Layout.cshtml` afișează linkurile în funcție de rol:\n- neautentificat: doar logo-ul;\n- Admin: „Afișare evenimente”, „Afișare categorii”, „Adăugare eveniment”, „Afișare utilizatori”, „Agende”;\n- Organizer: „Afișare evenimente”, „Adăugare eveniment”, „Agende”;\n- User: „Afișare evenimente”, „Agende”.",
+  "concepts": [
+   "19",
+   "17"
+  ],
+  "hints": [
+   "Ce obiect din View știe rolurile utilizatorului curent?",
+   "Grupează linkurile după cine le vede, nu scrie un meniu separat pentru fiecare rol."
+  ],
+  "approach": "Câte un @if cu User.IsInRole pentru fiecare grup de linkuri.",
+  "steps": [
+   {
+    "text": "Evenimente și Agende: User, Organizer sau Admin.",
+    "why": "Un vizitator nu are niciun rol, deci condiția este falsă."
+   },
+   {
+    "text": "Adăugare eveniment: Organizer sau Admin.",
+    "why": "Aceleași roluri ca în [Authorize] de pe acțiunea New."
+   },
+   {
+    "text": "Categorii și Utilizatori: doar Admin.",
+    "why": "Aceleași roluri ca pe Controller-ele respective."
+   },
+   {
+    "text": "Nu scoți [Authorize].",
+    "why": "Meniul doar ascunde linkuri; adresa poate fi scrisă de mână."
+   }
+  ],
+  "code": {
+   "file": "eventhub10/Views/Shared/_Layout.cshtml",
+   "region": "meniu"
+  },
+  "result": "User vede 2 linkuri, Organizer 3, Admin 5, vizitatorul niciunul.",
+  "check": "Intră pe rând cu cele trei conturi. Cu User, scrie /Events/New: primești AccessDenied.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-ux",
+  "group": "curs",
+  "chapter": "19",
+  "title": "Scopul aplicației: trei întrebări despre utilizatori",
+  "source": {
+   "source": "C10",
+   "page": 30
+  },
+  "statement": "Pornind de la EventHub, răspunde la întrebările cu care începe un user research: Cine vor fi utilizatorii finali? Care sunt nevoile lor? Ce își doresc ei?",
+  "concepts": [
+   "19"
+  ],
+  "hints": [
+   "Pornește de la cele patru tipuri de utilizatori: vizitator, User, Organizer, Admin.",
+   "Pentru fiecare, care este prima acțiune din aplicație?"
+  ],
+  "approach": "Un rând pentru fiecare tip de utilizator: cine, ce are nevoie, ce îi oferă aplicația.",
+  "steps": [
+   {
+    "text": "Vizitatorul: vrea să afle repede ce evenimente urmează.",
+    "why": "De aceea pagina principală arată doar trei evenimente, fără meniu încărcat."
+   },
+   {
+    "text": "User: caută un eveniment, îl păstrează, spune o părere.",
+    "why": "Căutare, agende, recenzii."
+   },
+   {
+    "text": "Organizer: publică și corectează propriile evenimente.",
+    "why": "Formular cu editor de text și mesaje de validare lângă câmp."
+   },
+   {
+    "text": "Admin: ține platforma în ordine.",
+    "why": "Categorii, utilizatori, etichete de sentiment."
+   },
+   {
+    "text": "Verifici presupunerile cu utilizatori reali.",
+    "why": "Dezvoltatorul nu este utilizatorul final."
+   }
+  ],
+  "result": "O listă de nevoi din care decurg paginile și ordinea linkurilor din meniu.",
+  "check": "Fiecare pagină din aplicație răspunde cel puțin unei nevoi din listă.",
+  "status": "neverificat",
+  "reason": "Este o întrebare deschisă, de analiză, fără cod."
+ }
+]

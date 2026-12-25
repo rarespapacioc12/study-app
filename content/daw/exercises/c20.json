@@ -1,0 +1,481 @@
+[
+ {
+  "id": "daw-curs-aicheie",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Pasul 3. Configurarea cheii API",
+  "source": {
+   "source": "C11",
+   "page": 19
+  },
+  "statement": "Adaugă în configurație cheile pentru OpenAI și Google AI și citește-le din serviciu. Ce valoare câștigă dacă aceeași cheie este și în `appsettings.json`, și într-o variabilă de mediu? Cum se numește variabila? Unde nu are voie să ajungă cheia?",
+  "concepts": [
+   "20",
+   "04"
+  ],
+  "hints": [
+   "Secțiunile imbricate din JSON se citesc cu „:”.",
+   "Numele unei variabile de mediu nu conține „:”. Ce îl înlocuiește?"
+  ],
+  "approach": "Secțiuni OpenAI și GoogleAI, citite prin IConfiguration.",
+  "steps": [
+   {
+    "text": "\"OpenAI\": { \"ApiKey\": \"...\" } și \"GoogleAI\": { \"ApiKey\": \"...\" }.",
+    "why": "Fiecare furnizor are secțiunea lui, deci pot coexista."
+   },
+   {
+    "text": "configuration[\"OpenAI:ApiKey\"] ?? string.Empty în constructor.",
+    "why": "O cheie lipsă dă null; șirul gol este verificat apoi, iar aplicația nu cade."
+   },
+   {
+    "text": "Variabila de mediu OpenAI__ApiKey, cu două caractere _.",
+    "why": "Are prioritate față de appsettings.json, deci serverul poate folosi altă cheie."
+   },
+   {
+    "text": "Cheia nu ajunge în JavaScript și nici într-un repository public.",
+    "why": "Oricine o copiază face cereri în numele și pe banii tăi. Local, folosește User Secrets."
+   }
+  ],
+  "code": {
+   "file": "eventhub11/Services/SentimentAnalysisService.cs",
+   "region": "constructor"
+  },
+  "result": "Cu „din-json” în fișier și „din-mediu” în variabilă, configuration[\"OpenAI:ApiKey\"] este „din-mediu”.",
+  "check": "Fără nicio cheie, aplicația pornește, iar recenziile se salvează fără etichetă.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aimodel",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Pașii 1 și 5. Câmpurile de sentiment și migrația",
+  "source": {
+   "source": "C11",
+   "page": 7
+  },
+  "statement": "Adaugă în modelul `Review` eticheta sentimentului, scorul de încredere și data analizei, apoi creează migrația `AddSentimentToReviews`. De ce sunt toate trei nullable?",
+  "concepts": [
+   "20",
+   "07"
+  ],
+  "hints": [
+   "Ce se salvează dacă serviciul AI nu răspunde?",
+   "Tabelul Reviews are deja rânduri. Ce valoare primesc ele în coloanele noi?"
+  ],
+  "approach": "Trei proprietăți nullable, o migrație care adaugă trei coloane.",
+  "steps": [
+   {
+    "text": "string? SentimentLabel, double? SentimentConfidence, DateTime? SentimentAnalyzedAt.",
+    "why": "null înseamnă „neanalizat”, diferit de „neutral” sau de 0%."
+   },
+   {
+    "text": "[BindNever] pe cele trei (în plus față de curs).",
+    "why": "Le completează doar serverul. Altfel, autorul recenziei ar putea trimite singur eticheta positive. Vezi [capitolul 17](#/daw/ghid/17)."
+   },
+   {
+    "text": "Add-Migration AddSentimentToReviews, Update-Database (sau dotnet ef migrations add și dotnet ef database update).",
+    "why": "Up adaugă coloanele, Down le șterge."
+   }
+  ],
+  "code": {
+   "file": "eventhub11/Models/Review.cs",
+   "region": "sentiment"
+  },
+  "result": "Coloanele noi: SentimentAnalyzedAt datetime2, SentimentConfidence float, SentimentLabel nvarchar, toate cu NULL permis.",
+  "check": "Recenziile vechi rămân neschimbate, cu NULL în cele trei coloane.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aiserviciu",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Pasul 2. Serviciul de analiză de sentiment (OpenAI)",
+  "source": {
+   "source": "C11",
+   "page": 9
+  },
+  "statement": "Creează serviciul care trimite textul unei recenzii la API-ul OpenAI și întoarce un `SentimentResult`. Definește întâi interfața `ISentimentAnalysisService`. Modelul trebuie să răspundă doar cu un JSON de forma `{\"label\": \"positive\", \"confidence\": 0.85}`. Unde se află acest JSON în răspunsul complet al API-ului?",
+  "concepts": [
+   "20",
+   "08"
+  ],
+  "hints": [
+   "Controller-ul va cunoaște doar interfața. Ce îi trebuie de la ea?",
+   "Câmpul content este text, nu obiect. Câte deserializări faci?"
+  ],
+  "approach": "HttpClient configurat în constructor, POST cu un corp JSON, două deserializări.",
+  "steps": [
+   {
+    "text": "SentimentResult: Label, Confidence, Success, ErrorMessage; interfața cu AnalyzeSentimentAsync.",
+    "why": "Apelantul află prin Success dacă analiza a reușit, fără excepții."
+   },
+   {
+    "text": "Constructorul: BaseAddress, Authorization Bearer, Accept, Timeout de 20 de secunde.",
+    "why": "Setările sunt comune tuturor cererilor. Fără Timeout, utilizatorul ar putea aștepta 100 de secunde."
+   },
+   {
+    "text": "Mesajul system cu regulile, mesajul user cu textul.",
+    "why": "Răspunsul este citit de program, deci forma lui trebuie fixată."
+   },
+   {
+    "text": "Serializare, StringContent cu application/json, PostAsync(\"chat/completions\").",
+    "why": "Adresa relativă se adaugă la BaseAddress."
+   },
+   {
+    "text": "Deserialize<OpenAiResponse>, apoi Choices[0].Message.Content, apoi Deserialize<SentimentResponse>.",
+    "why": "JSON-ul cu sentimentul este un text din interiorul JSON-ului mare: choices[0].message.content."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub11/Services/SentimentAnalysisService.cs",
+    "region": "contract"
+   },
+   {
+    "file": "eventhub11/Services/SentimentAnalysisService.cs",
+    "region": "constructor"
+   },
+   {
+    "file": "eventhub11/Services/SentimentAnalysisService.cs",
+    "region": "analiza"
+   },
+   {
+    "file": "eventhub11/Services/SentimentAnalysisService.cs",
+    "region": "raspuns"
+   }
+  ],
+  "result": "Cu un răspuns fals, positive și 0.85, serviciul întoarce Success = true, positive, 0.85. Cererea pleacă la https://api.openai.com/v1/chat/completions, cu antetul Authorization: Bearer și cheia.",
+  "check": "Serviciul a fost rulat cu un HttpMessageHandler fals. Apelul real, cu o cheie adevărată, nu a fost verificat.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aierori",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Tratarea erorilor și validarea răspunsului",
+  "source": {
+   "source": "C11",
+   "page": 17
+  },
+  "statement": "Ce întoarce serviciul în fiecare caz?\n1. lipsește cheia API;\n2. API-ul răspunde cu 401 sau 429;\n3. nu există conexiune la rețea sau expiră timpul;\n4. modelul răspunde „Este pozitiv”, fără JSON;\n5. modelul răspunde `{\"label\":\"mixt\",\"confidence\":7}`.",
+  "concepts": [
+   "20"
+  ],
+  "hints": [
+   "PostAsync aruncă excepție la 401?",
+   "Separă două situații: nu avem răspuns, avem un răspuns ciudat."
+  ],
+  "approach": "Primele patru sunt eșecuri; al cincilea este corectat prin validare.",
+  "steps": [
+   {
+    "text": "Fără cheie: Success = false, fără nicio cerere.",
+    "why": "Cererea ar fi respinsă oricum cu 401."
+   },
+   {
+    "text": "401, 429: IsSuccessStatusCode este false; se scrie în log „Eroare API: ...”.",
+    "why": "PostAsync nu aruncă excepție pentru coduri de eroare, deci verificarea este obligatorie."
+   },
+   {
+    "text": "Rețea sau timeout: excepția ajunge în catch.",
+    "why": "Serviciul transformă excepția în Success = false, iar recenzia se poate salva."
+   },
+   {
+    "text": "Text fără JSON: JsonException, prinsă în același catch.",
+    "why": "response_format cere JSON, dar un program nu se bazează pe promisiuni."
+   },
+   {
+    "text": "„mixt” devine neutral, 7 devine 1.",
+    "why": "switch acceptă doar cele trei etichete, iar Math.Clamp limitează scorul între 0 și 1."
+   }
+  ],
+  "code": {
+   "file": "eventhub11/Services/SentimentAnalysisService.cs",
+   "region": "analiza"
+  },
+  "result": "Cazurile 1–4: Success = false, cu mesajele „Cheia API nu este configurată”, „Eroare API: Unauthorized” sau „TooManyRequests”, mesajul excepției. Cazul 5: Success = true, neutral, 1.",
+  "check": "În toate cazurile, aplicația continuă să funcționeze.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aidi",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Pasul 4. Înregistrarea serviciului",
+  "source": {
+   "source": "C11",
+   "page": 20
+  },
+  "statement": "Înregistrează serviciul în containerul de Dependency Injection. De ce `AddHttpClient` și nu `AddScoped`? Ce durată de viață are serviciul?",
+  "concepts": [
+   "20",
+   "05"
+  ],
+  "hints": [
+   "Ce parametri are constructorul serviciului și cine îi oferă?",
+   "Ce se întâmplă cu un server care creează un HttpClient nou la fiecare cerere?"
+  ],
+  "approach": "O linie în Program.cs, înainte de builder.Build().",
+  "steps": [
+   {
+    "text": "builder.Services.AddHttpClient<ISentimentAnalysisService, SentimentAnalysisService>().",
+    "why": "Leagă interfața de clasă și îi transmite un HttpClient creat de IHttpClientFactory."
+   },
+   {
+    "text": "Nu new HttpClient() la fiecare cerere.",
+    "why": "S-ar deschide mereu conexiuni noi, până la epuizare (socket exhaustion)."
+   },
+   {
+    "text": "Nu AddScoped singur.",
+    "why": "Containerul nu știe să creeze HttpClient: „Unable to resolve service for type 'System.Net.Http.HttpClient'”."
+   },
+   {
+    "text": "Durata de viață: Transient.",
+    "why": "Fiecare clasă care cere serviciul primește o instanță nouă; conexiunile sunt refolosite de factory."
+   }
+  ],
+  "code": {
+   "file": "eventhub11/Program.cs",
+   "region": "sentiment"
+  },
+  "result": "Serviciul este înregistrat ca Transient: două cereri către container dau două obiecte diferite.",
+  "check": "Aplicația pornește, iar pagina unui eveniment se deschide fără excepție.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aicontroller",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Pasul 6. Analiza la postarea unei recenzii",
+  "source": {
+   "source": "C11",
+   "page": 22
+  },
+  "statement": "Modifică `EventsController`, astfel încât sentimentul recenziei să fie analizat la postare, înainte de salvare. Ce vede utilizatorul dacă analiza eșuează? De ce apelul stă în interiorul lui `if (ModelState.IsValid)`?",
+  "concepts": [
+   "20",
+   "14"
+  ],
+  "hints": [
+   "Serviciul ajunge în Controller ca și contextul bazei de date.",
+   "Ce salvezi când Success este false?"
+  ],
+  "approach": "Serviciul injectat prin constructor, apelat cu await, rezultatul copiat în recenzie doar la succes.",
+  "steps": [
+   {
+    "text": "Parametrul ISentimentAnalysisService în constructor.",
+    "why": "Controller-ul depinde de interfață, deci furnizorul se poate schimba."
+   },
+   {
+    "text": "await AnalyzeSentimentAsync(rev.Content), doar dacă ModelState este valid.",
+    "why": "O recenzie goală nu consumă o cerere. await eliberează firul de execuție cât se așteaptă răspunsul."
+   },
+   {
+    "text": "Cele trei câmpuri se completează doar la Success.",
+    "why": "La eșec rămân null."
+   },
+   {
+    "text": "db.Reviews.Add și SaveChangesAsync, în ambele cazuri.",
+    "why": "Recenzia este importantă, eticheta este opțională."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub11/Controllers/EventsController.cs",
+    "region": "constructor"
+   },
+   {
+    "file": "eventhub11/Controllers/EventsController.cs",
+    "region": "showpost"
+   }
+  ],
+  "result": "Fără cheie, recenzia „Foarte bun” se salvează, cu NULL la etichetă și scor. Utilizatorul nu vede nicio eroare; detaliile sunt în log.",
+  "check": "Postează o recenzie fără cheie configurată: pagina se reîncarcă normal, cu recenzia nouă.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aieditare",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Pasul 6. Reanalizarea la editare",
+  "source": {
+   "source": "C11",
+   "page": 25
+  },
+  "statement": "La editarea unei recenzii, sentimentul se analizează din nou. Ce se întâmplă cu eticheta veche dacă analiza eșuează și de ce?",
+  "concepts": [
+   "20"
+  ],
+  "hints": [
+   "Eticheta descrie un text. Care text este acum în bază?"
+  ],
+  "approach": "Aceleași trei câmpuri, dar atribuite în ambele cazuri: valoare la succes, null la eșec.",
+  "steps": [
+   {
+    "text": "Serviciul se primește prin constructor în ReviewsController.",
+    "why": "Același tipar ca în EventsController."
+   },
+   {
+    "text": "rev.SentimentLabel = sentimentResult.Success ? sentimentResult.Label : null, la fel și celelalte două.",
+    "why": "La adăugare câmpurile erau deja null. La editare au valorile vechi, care trebuie șterse explicit."
+   }
+  ],
+  "code": {
+   "file": "eventhub11/Controllers/ReviewsController.cs",
+   "region": "edit"
+  },
+  "result": "O recenzie cu eticheta positive, editată fără cheie API, rămâne cu textul nou și eticheta NULL.",
+  "check": "Editează o recenzie etichetată cu serviciul oprit: eticheta dispare.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aiview",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Pasul 7. Eticheta vizibilă doar pentru Admin",
+  "source": {
+   "source": "C11",
+   "page": 26
+  },
+  "statement": "Afișează în pagina evenimentului eticheta de sentiment a fiecărei recenzii, doar pentru administratori: verde pentru positive, roșu pentru negative, gri pentru neutral, cu o pictogramă și scorul în procente. Recenziile neanalizate nu au etichetă.",
+  "concepts": [
+   "20",
+   "12"
+  ],
+  "hints": [
+   "Ce două condiții trebuie îndeplinite?",
+   "Ce format transformă 0.94 în procente?"
+  ],
+  "approach": "Un @if cu două condiții și două expresii switch.",
+  "steps": [
+   {
+    "text": "ViewBag.EsteAdmin == true && rev.SentimentLabel != null.",
+    "why": "EsteAdmin este pus de SetAccessRights din Controller. A doua condiție sare peste recenziile neanalizate."
+   },
+   {
+    "text": "switch pentru clasa bg-success, bg-danger sau bg-secondary și pentru pictogramă.",
+    "why": "Pictograma și textul transmit informația și celor care nu deosebesc culorile."
+   },
+   {
+    "text": "rev.SentimentConfidence?.ToString(\"P0\").",
+    "why": "P0 înmulțește cu 100 și adaugă semnul procent, fără zecimale."
+   }
+  ],
+  "code": {
+   "file": "eventhub11/Views/Events/Show.cshtml",
+   "region": "recenzii"
+  },
+  "result": "Pentru positive și 0.85, Admin vede „positive (85 %)” pe verde. Utilizatorul obișnuit nu primește eticheta deloc în HTML.",
+  "check": "Compară sursa paginii pentru cele două conturi: la User nu apare clasa badge.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aigoogle",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Serviciul Google AI, cu aceeași interfață",
+  "source": {
+   "source": "C11",
+   "page": 31
+  },
+  "statement": "Scrie `GoogleSentimentAnalysisService`, care implementează `ISentimentAnalysisService` cu API-ul Gemini. Ce diferă față de serviciul OpenAI la cheie, cerere și răspuns? De ce este nevoie de `CleanJsonResponse`?",
+  "concepts": [
+   "20"
+  ],
+  "hints": [
+   "Interfața rămâne aceeași. Ce clase JSON noi îți trebuie?",
+   "Unde apare numele modelului: în corp sau în adresă?"
+  ],
+  "approach": "Aceeași structură a metodei, alte antete, altă formă JSON.",
+  "steps": [
+   {
+    "text": "Cheia în antetul x-goog-api-key.",
+    "why": "În adresă (?key=) ar apărea în log-uri."
+   },
+   {
+    "text": "Adresa: .../v1beta/models/<model>:generateContent; corpul: contents, parts, text și generationConfig.",
+    "why": "Gemini primește aici un singur text, cu regulile și recenzia împreună."
+   },
+   {
+    "text": "responseMimeType = \"application/json\", maxOutputTokens = 1024.",
+    "why": "Limita include și tokenii de „gândire”, deci este mai mare decât la OpenAI."
+   },
+   {
+    "text": "Textul se citește din candidates[0].content.parts[0].text.",
+    "why": "Forma răspunsului este alta, dar JSON-ul mic este același, deci SentimentResponse se refolosește."
+   },
+   {
+    "text": "CleanJsonResponse taie marcajele Markdown din jurul JSON-ului.",
+    "why": "Cu ele, JsonSerializer ar da excepție la primul caracter."
+   },
+   {
+    "text": "Validarea etichetei și a scorului, ca la OpenAI.",
+    "why": "Regulile aplicației nu depind de furnizor."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub11/Services/GoogleSentimentAnalysisService.cs",
+    "region": "serviciu"
+   },
+   {
+    "file": "eventhub11/Services/GoogleSentimentAnalysisService.cs",
+    "region": "clase"
+   }
+  ],
+  "result": "Pentru un răspuns fals pus într-un bloc de cod Markdown, serviciul întoarce Success = true, cu eticheta și scorul corecte.",
+  "check": "Verificat cu răspunsuri false. Apelul real către Google nu a fost făcut.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-aifals",
+  "group": "curs",
+  "chapter": "20",
+  "title": "Schimbarea furnizorului și testarea fără cheie",
+  "extra": true,
+  "source": {
+   "source": "C11",
+   "page": 39
+  },
+  "statement": "Schimbă furnizorul din OpenAI în Google modificând doar `Program.cs`. Apoi verifică tot fluxul (postare, salvare, etichetă, editare) fără cheie reală și fără cereri către internet.\n\nPartea a doua nu apare în curs: este o completare utilă pentru orice proiect care folosește un API extern.",
+  "concepts": [
+   "20",
+   "05"
+  ],
+  "hints": [
+   "Ce tip apare de două ori în linia AddHttpClient?",
+   "HttpClient trimite cererile printr-un HttpMessageHandler, care poate fi înlocuit."
+  ],
+  "approach": "Altă clasă în AddHttpClient; pentru test, un handler care răspunde în locul rețelei.",
+  "steps": [
+   {
+    "text": "AddHttpClient<ISentimentAnalysisService, GoogleSentimentAnalysisService>().",
+    "why": "Controller-ele și View-urile cer interfața, deci nu se modifică."
+   },
+   {
+    "text": "ConfigurePrimaryHttpMessageHandler(() => new RaspunsFals()).",
+    "why": "Factory-ul creează clientul cu handler-ul tău; nicio cerere nu iese din aplicație."
+   },
+   {
+    "text": "RaspunsFals citește promptul și întoarce un JSON de forma celui de la Gemini, un cod 429 sau un text care nu este JSON.",
+    "why": "Poți provoca oricând cazuri rare: limită depășită, răspuns greșit."
+   },
+   {
+    "text": "În aplicația reală scoți handler-ul și cheia falsă.",
+    "why": "Sunt doar pentru test."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub11fals/Program.cs",
+    "region": "sentiment"
+   },
+   {
+    "file": "eventhub11fals/Services/RaspunsFals.cs",
+    "region": "handler"
+   }
+  ],
+  "result": "Cinci recenzii: positive 0.94, negative 0.89, neutral 1 (etichetă necunoscută, scor 7) și două fără etichetă (text fără JSON, cod 429). Toate cinci se salvează. La editare, eticheta se recalculează sau se șterge.",
+  "check": "Admin vede trei etichete: verde, roșie și gri. User nu vede niciuna.",
+  "status": "verificat"
+ }
+]

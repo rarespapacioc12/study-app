@@ -1,0 +1,15 @@
+export default async ({ w, ok, egal, sql }) => {
+  const admin = await w.nou().login('admin@test.com', 'Admin1!'), user = await w.nou().login('user@test.com', 'User1!')
+  sql("INSERT Categories(CategoryName) VALUES ('Concert'); INSERT Events(Title,Description,Date,Location,CategoryId,Image) VALUES ('Workshop','Text','2030-01-01','Parc',1,'')")
+  for (const Content of ['Workshop excelent!', 'Nu mi-a plăcut, foarte dezamăgitor.', 'Am participat.', 'Un text ciudat', 'Peste limită'])
+    egal('recenzia se salvează: ' + Content, (await user.post('/Events/Show/1', { Content }, '/Events/Show/1')).la, '/Events/Show/1')
+  const etichete = () => sql('SELECT Id, SentimentLabel, CAST(SentimentConfidence AS decimal(3,2)), CASE WHEN SentimentAnalyzedAt IS NULL THEN 0 ELSE 1 END FROM Reviews ORDER BY Id')
+  egal('etichetele din bază', etichete(), ['1|positive|.94|1', '2|negative|.89|1', '3|neutral|1.00|1', '4|NULL|NULL|0', '5|NULL|NULL|0'])
+  const h = await admin.get('/Events/Show/1')
+  egal('Admin vede trei etichete', [...h.html.matchAll(/badge (bg-\w+)[\s\S]*?(bi-emoji-\w+)/g)].map(m => m[1] + ' ' + m[2]), ['bg-success bi-emoji-smile', 'bg-danger bi-emoji-frown', 'bg-secondary bi-emoji-neutral'])
+  ok('User nu vede etichete', !(await user.get('/Events/Show/1')).html.includes('badge'))
+  await user.post('/Reviews/Edit/1', { Content: 'De fapt, dezamăgitor' }, '/Reviews/Edit/1')
+  await user.post('/Reviews/Edit/2', { Content: 'Peste limită' }, '/Reviews/Edit/2')
+  egal('la editare se analizează din nou', etichete().slice(0, 2), ['1|negative|.89|1', '2|NULL|NULL|0'])
+  egal('o recenzie goală nu ajunge la serviciu', [(await user.post('/Events/Show/1', { Content: '' }, '/Events/Show/1')).text.includes('Conținutul recenziei este obligatoriu'), sql('SELECT COUNT(*) FROM Reviews')], [true, ['5']])
+}

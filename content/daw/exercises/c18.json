@@ -1,0 +1,656 @@
+[
+ {
+  "id": "daw-l10-agendemodel",
+  "group": "l10",
+  "chapter": "18",
+  "title": "1a. Agende: clasele, contextul și migrația",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "Implementează în EventHub relația many-to-many dintre evenimente și agende:\n- un utilizator își poate crea propriile agende;\n- un eveniment poate face parte din mai multe agende, iar o agendă poate conține mai multe evenimente;\n- pentru fiecare eveniment dintr-o agendă se reține data la care a fost adăugat.\n\nTabelele noi: Agendas (Id, Name obligatoriu, UserId) și EventAgendas (EventId, AgendaId, AddedDate). Modifică pe rând clasele `Agenda`, `EventAgenda`, `Event`, `ApplicationUser` și contextul `ApplicationDbContext`. În `ApplicationUser` adaugă și `FirstName`, `LastName`, plus lista de roluri pentru un dropdown. La final, fă o migrație.",
+  "concepts": [
+   "18",
+   "11"
+  ],
+  "hints": [
+   "Ce coloană are legătura, în afară de cele două chei externe?",
+   "Ce proprietăți identifică un rând din EventAgendas?",
+   "Entity Framework nu deduce o cheie compusă: unde o declari?"
+  ],
+  "approach": "Clasă asociativă explicită, cu cheie primară compusă și două relații one-to-many.",
+  "steps": [
+   {
+    "text": "Clasa Agenda: Id, Name cu [Required], UserId și User, colecția EventAgendas.",
+    "why": "UserId este string?, fiindcă id-urile Identity sunt șiruri, iar valoarea se completează în Controller, nu din formular."
+   },
+   {
+    "text": "[BindNever] pe User și EventAgendas (în plus față de curs).",
+    "why": "Proprietățile de navigare nu se completează din cerere: altfel, un POST direct ar crea alte obiecte odată cu agenda. Explicația este în [capitolul 17](#/daw/ghid/17)."
+   },
+   {
+    "text": "Clasa EventAgenda: EventId, AgendaId, Event, Agenda, AddedDate.",
+    "why": "Fără Id propriu: perechea (EventId, AgendaId) este cheia, deci un eveniment nu poate fi de două ori în aceeași agendă."
+   },
+   {
+    "text": "Colecțiile EventAgendas în Event și Agendas în ApplicationUser.",
+    "why": "Sunt capetele „many” ale relațiilor; ele permit Include și WithMany."
+   },
+   {
+    "text": "FirstName, LastName și AllRoles cu [NotMapped] în ApplicationUser.",
+    "why": "Primele două devin coloane în AspNetUsers. AllRoles doar umple un dropdown."
+   },
+   {
+    "text": "Două DbSet-uri și OnModelCreating: base, HasKey, apoi HasOne, WithMany, HasForeignKey de două ori.",
+    "why": "base.OnModelCreating configurează tabelele Identity. Fără HasKey apare „requires a primary key to be defined”."
+   },
+   {
+    "text": "Add-Migration CreateAgenda și Update-Database (sau dotnet ef migrations add CreateAgenda și dotnet ef database update).",
+    "why": "Migrația creează cele două tabele și coloanele noi din AspNetUsers."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Models/Agenda.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub10/Models/EventAgenda.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub10/Models/Event.cs",
+    "region": "agende"
+   },
+   {
+    "file": "eventhub10/Models/ApplicationUser.cs",
+    "region": "clasa"
+   },
+   {
+    "file": "eventhub10/Data/ApplicationDbContext.cs",
+    "region": "context"
+   }
+  ],
+  "result": "EventAgendas are cheia primară (EventId, AgendaId) și două chei externe cu ON DELETE CASCADE. Agendas are cheia externă UserId către AspNetUsers, opțională, fără cascadă.",
+  "check": "În baza de date, cheia primară a tabelului EventAgendas are două coloane. Dacă ștergi o agendă, dispar legăturile ei, dar evenimentele rămân.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-agendecontroller",
+  "group": "l10",
+  "chapter": "18",
+  "title": "1b. AgendasController: Index, Show, New, Edit, Delete",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "Agendele se gestionează într-un Controller nou, `AgendasController`, cu acțiunile Index, Show, New, Edit și Delete. Reguli de acces:\n- utilizatorii cu rolurile User, Organizer și Admin își pot crea agende;\n- User și Organizer au acces doar la agendele create de ei, pe care le pot edita și șterge;\n- Admin are acces la toate agendele din platformă;\n- un utilizator nu poate vedea agendele altuia.",
+  "concepts": [
+   "18",
+   "17",
+   "08"
+  ],
+  "hints": [
+   "Atributul [Authorize] spune cine intră în Controller. Cine decide la care agende?",
+   "Scrie o singură interogare de pornire, care diferă doar pentru Admin.",
+   "Ce primește un utilizator care scrie de mână /Agendas/Show/ cu id-ul altuia?"
+  ],
+  "approach": "O metodă privată întoarce agendele accesibile ca IQueryable; toate acțiunile pornesc de la ea.",
+  "steps": [
+   {
+    "text": "[Authorize(Roles = \"User,Organizer,Admin\")] pe Controller.",
+    "why": "Vizitatorii sunt trimiși la Login, la orice acțiune."
+   },
+   {
+    "text": "AgendeAccesibile(): toate pentru Admin, altfel filtrate după UserId.",
+    "why": "Regula este scrisă o singură dată, deci nu o poți uita într-o acțiune."
+   },
+   {
+    "text": "Index și Show citesc din AgendeAccesibile(), cu Include; Show încarcă și evenimentele, prin ThenInclude.",
+    "why": "Fără Include, ea.Event ar fi null în View."
+   },
+   {
+    "text": "New cu POST: UserId = _userManager.GetUserId(User), apoi ModelState.",
+    "why": "Proprietarul vine din cont. O valoare UserId trimisă în cerere este suprascrisă."
+   },
+   {
+    "text": "Edit și Delete caută agenda tot în AgendeAccesibile(); la null, mesaj și redirecționare.",
+    "why": "Verificarea se repetă la POST, fiindcă cererea se poate trimite și fără formular."
+   },
+   {
+    "text": "Edit copiază doar Name.",
+    "why": "Restul câmpurilor nu se modifică din formular."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Controllers/AgendasController.cs",
+    "region": "acces"
+   },
+   {
+    "file": "eventhub10/Controllers/AgendasController.cs",
+    "region": "citire"
+   },
+   {
+    "file": "eventhub10/Controllers/AgendasController.cs",
+    "region": "adaugare"
+   },
+   {
+    "file": "eventhub10/Controllers/AgendasController.cs",
+    "region": "editare"
+   },
+   {
+    "file": "eventhub10/Views/Agendas/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub10/Views/Agendas/Show.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub10/Views/Agendas/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub10/Views/Agendas/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Utilizatorul vede agenda 1, organizatorul agenda 2, administratorul pe amândouă. Organizatorul care cere /Agendas/Show/1 este trimis la /Agendas, cu mesajul „Agenda nu există sau nu aveți drepturi asupra ei”. Un nume gol dă „Numele agendei este obligatoriu”.",
+  "check": "Intră cu două conturi și încearcă să deschizi agenda celuilalt, scriind adresa de mână.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-addagenda",
+  "group": "l10",
+  "chapter": "18",
+  "title": "1c. Adăugarea unui eveniment într-o agendă",
+  "source": {
+   "source": "L10",
+   "page": 2
+  },
+  "statement": "După crearea agendelor, utilizatorii își pot adăuga evenimente în ele. Evenimentele trebuie să existe deja în platformă: utilizatorul doar selectează. Un eveniment se adaugă din pagina lui (`Events/Show`), dintr-un dropdown cu agendele utilizatorului curent. Același eveniment nu poate fi adăugat de două ori în aceeași agendă.",
+  "concepts": [
+   "18",
+   "15"
+  ],
+  "hints": [
+   "Ce două valori trebuie să trimită formularul?",
+   "Cine garantează că agendaId primit este al utilizatorului?",
+   "Ce se întâmplă în bază la a doua inserare a aceleiași perechi?"
+  ],
+  "approach": "Formular POST cu eventId ascuns și agendaId dintr-un select; serverul verifică, apoi inserează în EventAgendas.",
+  "steps": [
+   {
+    "text": "În Show (GET și POST cu erori), ViewBag.UserAgendas = agendele utilizatorului curent.",
+    "why": "Pagina se afișează din ambele acțiuni, deci dropdown-ul are nevoie de date în ambele."
+   },
+   {
+    "text": "Formularul: câmp ascuns eventId, <select name=\"agendaId\">.",
+    "why": "Numele câmpurilor sunt numele parametrilor acțiunii. Dacă nu există agende, apare un link de creare."
+   },
+   {
+    "text": "AddAgenda verifică agenda (există și este a utilizatorului) și evenimentul (există).",
+    "why": "Valorile dintr-un formular pot fi modificate în browser."
+   },
+   {
+    "text": "Se verifică dacă perechea există deja.",
+    "why": "Baza ar refuza oricum, cu DbUpdateException, prin cheia primară. Verificarea dă un mesaj clar."
+   },
+   {
+    "text": "Se adaugă EventAgenda cu AddedDate = DateTime.Now, apoi redirecționare la pagina evenimentului.",
+    "why": "Este tiparul Post/Redirect/Get: reîncărcarea paginii nu repetă adăugarea."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Controllers/EventsController.cs",
+    "region": "agenda"
+   },
+   {
+    "file": "eventhub10/Views/Events/Show.cshtml",
+    "region": "agenda"
+   }
+  ],
+  "result": "Prima adăugare: „Evenimentul a fost adăugat în agendă”. A doua oară: „Evenimentul este deja în agendă”. În agenda altcuiva: „Evenimentul nu a putut fi adăugat în agendă”. În EventAgendas există un singur rând, 3|1.",
+  "check": "Pagina agendei arată evenimentul, cu data la care l-ai adăugat.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-useriedit",
+  "group": "l10",
+  "chapter": "18",
+  "title": "2a. Administrarea utilizatorilor: listă, editare, rol",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Utilizatorii cu rolul Admin pot activa sau revoca drepturile celorlalți utilizatori și îi pot edita. Cerințe:\n- numele de utilizator și e-mailul se salvează prin `UserManager`, cu `UpdateAsync`, care actualizează și `NormalizedUserName` și `NormalizedEmail`;\n- pagina de editare funcționează și pentru un utilizator fără niciun rol (rolul curent se caută cu `FirstOrDefaultAsync`);\n- dacă nu se selectează niciun rol, modificarea nu se salvează și se afișează un mesaj.",
+  "concepts": [
+   "18",
+   "16"
+  ],
+  "hints": [
+   "Drepturile unui utilizator sunt date de rolul lui: „activezi” sau „revoci” schimbând rolul.",
+   "De ce nu ajunge db.SaveChanges() după schimbarea lui UserName?",
+   "UpdateAsync nu aruncă excepție la date greșite. Ce întoarce?"
+  ],
+  "approach": "Controller doar pentru Admin; FindByIdAsync, UpdateAsync, apoi înlocuirea rolului.",
+  "steps": [
+   {
+    "text": "[Authorize(Roles = \"Admin\")] pe UsersController; Index listează db.Users.",
+    "why": "Users vine din IdentityDbContext<ApplicationUser>, nu îi scrii tu DbSet."
+   },
+   {
+    "text": "Edit GET: AllRoles din db.Roles, rolul curent din db.UserRoles cu FirstOrDefaultAsync.",
+    "why": "FirstOrDefaultAsync dă null pentru un utilizator fără rol; First ar da excepție."
+   },
+   {
+    "text": "Edit POST: fără rol valid, ModelState.AddModelError.",
+    "why": "ModelState devine nevalid, deci nu se salvează nimic, iar formularul reapare cu mesajul."
+   },
+   {
+    "text": "Se copiază UserName, Email, FirstName, LastName în utilizatorul din bază și se apelează UpdateAsync.",
+    "why": "La autentificare se caută după numele normalizat; UpdateAsync îl recalculează."
+   },
+   {
+    "text": "Se verifică result.Succeeded; erorile ajung în ModelState.",
+    "why": "De exemplu, „Username '' is invalid” pentru un nume gol."
+   },
+   {
+    "text": "RemoveFromRolesAsync cu rolurile vechi, apoi AddToRoleAsync cu rolul nou.",
+    "why": "Altfel utilizatorul ar păstra și drepturile vechi."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Controllers/UsersController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub10/Controllers/UsersController.cs",
+    "region": "editget"
+   },
+   {
+    "file": "eventhub10/Controllers/UsersController.cs",
+    "region": "editpost"
+   },
+   {
+    "file": "eventhub10/Controllers/UsersController.cs",
+    "region": "roluri"
+   },
+   {
+    "file": "eventhub10/Views/Users/Index.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub10/Views/Users/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "user@test.com devine nou@test.com, cu rolul Organizer; NormalizedUserName este NOU@TEST.COM. Se poate autentifica cu noul nume și are acces la /Events/New. Fără rol selectat apare „Selectați un rol”.",
+  "check": "Autentifică-te cu numele nou. O sesiune deja deschisă păstrează rolul vechi până la o nouă autentificare.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-useristergere",
+  "group": "l10",
+  "chapter": "18",
+  "title": "2b. Ștergerea unui utilizator",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Administratorii pot șterge ceilalți utilizatori din aplicație. Implementează ștergerea, inclusiv a datelor care depind de utilizator: recenzii, evenimente, agende.",
+  "concepts": [
+   "18",
+   "11"
+  ],
+  "hints": [
+   "UserId este string?. Ce înseamnă asta pentru ștergerea în cascadă?",
+   "Ce legături trebuie încărcate înainte?"
+  ],
+  "approach": "Se încarcă utilizatorul cu datele lui, se șterg datele, apoi utilizatorul, într-un singur SaveChangesAsync.",
+  "steps": [
+   {
+    "text": "Căutarea utilizatorului cu Include pentru Reviews, Events și Agendas.",
+    "why": "Cheia externă opțională nu are ON DELETE CASCADE: baza ar refuza ștergerea unui utilizator cu date."
+   },
+   {
+    "text": "RemoveRange pe fiecare colecție, apoi Remove pe utilizator.",
+    "why": "Entity Framework ordonează singur comenzile: întâi copiii, apoi părintele."
+   },
+   {
+    "text": "SaveChangesAsync o singură dată.",
+    "why": "Toate ștergerile fac parte din aceeași tranzacție: ori toate, ori niciuna."
+   }
+  ],
+  "code": {
+   "file": "eventhub10/Controllers/UsersController.cs",
+   "region": "delete"
+  },
+  "result": "După ștergerea organizatorului dispar evenimentele lui, iar prin cascadă și recenziile și legăturile din agende ale acestor evenimente. Agenda „Noiembrie”, a altui utilizator, rămâne, goală.",
+  "check": "Numără rândurile din Events și EventAgendas înainte și după.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-paginare",
+  "group": "l10",
+  "chapter": "18",
+  "title": "3. Afișarea paginată a evenimentelor",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Adaugă afișarea paginată a evenimentelor, câte 3 pe pagină. Se modifică metoda `Index` din `EventsController` și View-ul ei, cu componenta Pagination din Bootstrap. Dacă parametrul `page` lipsește sau nu este un număr, se afișează prima pagină; un număr prea mare afișează ultima pagină. Pagina curentă este evidențiată.",
+  "concepts": [
+   "18",
+   "10"
+  ],
+  "hints": [
+   "Câte elemente sari ca să ajungi la pagina p?",
+   "7 / 3 între întregi dă 2. Câte pagini sunt de fapt?",
+   "Ce se poate întâmpla la două evenimente cu aceeași dată?"
+  ],
+  "approach": "CountAsync pentru numărul de pagini, Skip și Take pentru elementele paginii.",
+  "steps": [
+   {
+    "text": "OrderBy(e => e.Date).ThenBy(e => e.Id).",
+    "why": "Ordinea trebuie să fie unică; altfel un eveniment poate apărea pe două pagini sau deloc."
+   },
+   {
+    "text": "lastPage = (int)Math.Ceiling((double)totalItems / _perPage).",
+    "why": "Conversia la double păstrează partea zecimală, iar plafonul adaugă pagina incompletă."
+   },
+   {
+    "text": "int.TryParse pe Query[\"page\"], apoi limitarea între 1 și lastPage.",
+    "why": "Adresa este scrisă de utilizator: poate conține orice."
+   },
+   {
+    "text": "offset = (currentPage - 1) * _perPage; Skip(offset).Take(_perPage).",
+    "why": "Din bază vin doar cele 3 rânduri ale paginii."
+   },
+   {
+    "text": "View: un <li> pentru fiecare pagină, cu clasa active la cea curentă.",
+    "why": "ViewBag.PaginationBaseUrl se termină în „?page”, iar View-ul adaugă „=2”."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub10/Views/Events/Index.cshtml",
+    "region": "paginare"
+   }
+  ],
+  "result": "Cu 7 evenimente: pagina 1 arată 1, 2, 3; pagina 2 arată 4, 5, 6; pagina 3 arată 7. page=99 dă pagina 3, iar page=abc și page=-1 dau pagina 1.",
+  "check": "Încearcă în bara de adrese valorile 2, 99, abc și -1.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-editor",
+  "group": "l10",
+  "chapter": "18",
+  "title": "4. Editorul de text Summernote",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Integrează editorul Summernote (varianta lite, 0.9.1) pentru descrierea evenimentului, atât la adăugare, cât și la editare. Corectează și săgețile dublate din butoanele editorului.",
+  "concepts": [
+   "18",
+   "15"
+  ],
+  "hints": [
+   "Summernote este un plugin jQuery. Ce trebuie încărcat înaintea lui?",
+   "Cum leagă inițializarea editorul de un anumit textarea?"
+  ],
+  "approach": "CSS și JS din CDN în _Layout, inițializarea într-un fișier separat, clasa summernote pe textarea.",
+  "steps": [
+   {
+    "text": "În <head>, linkul către summernote-lite.min.css.",
+    "why": "Stilurile sunt disponibile în toate paginile care folosesc Layout-ul."
+   },
+   {
+    "text": "În <body>, după jQuery: summernote-lite.min.js, apoi ~/js/Summernote.js.",
+    "why": "Ordinea: jQuery, librăria, inițializarea. Aceeași versiune la CSS și la JS."
+   },
+   {
+    "text": "wwwroot/js/Summernote.js: $('.summernote').summernote({...}) în document.ready.",
+    "why": "Selectorul alege orice element cu clasa summernote."
+   },
+   {
+    "text": "class=\"form-control summernote\" pe textarea, în New și Edit.",
+    "why": "asp-for generează name=\"Description\", deci textul ajunge în model ca înainte."
+   },
+   {
+    "text": ".note-editor .dropdown-toggle::after { display: none; } în site.css.",
+    "why": "Bootstrap adaugă propria săgeată la dropdown-toggle, iar Summernote o are deja pe a lui."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Views/Shared/_Layout.cshtml",
+    "region": "editorcss"
+   },
+   {
+    "file": "eventhub10/Views/Shared/_Layout.cshtml",
+    "region": "editorjs"
+   },
+   {
+    "file": "eventhub10/wwwroot/js/Summernote.js",
+    "region": "editor"
+   },
+   {
+    "file": "eventhub10/wwwroot/css/site.css",
+    "region": "sageti"
+   },
+   {
+    "file": "eventhub10/Views/Events/New.cshtml",
+    "region": "view"
+   },
+   {
+    "file": "eventhub10/Views/Events/Edit.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "Paginile New și Edit conțin textarea cu clasa summernote, iar scripturile apar în ordinea corectă. Descrierea se salvează ca HTML, de exemplu <p>Descriere <b>1</b></p>.",
+  "check": "În browser apare bara de unelte deasupra câmpului. Aspectul editorului nu a fost verificat automat, ci doar HTML-ul, ordinea scripturilor și salvarea.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-l10-cautare",
+  "group": "l10",
+  "chapter": "18",
+  "title": "5. Motorul de căutare",
+  "source": {
+   "source": "L10",
+   "page": 3
+  },
+  "statement": "Implementează căutarea evenimentelor după titlu, descriere sau conținutul recenziilor asociate. Folosește componenta Bootstrap Input group. Căutarea trebuie să funcționeze împreună cu afișarea paginată.",
+  "concepts": [
+   "18",
+   "10"
+  ],
+  "hints": [
+   "Căutarea nu modifică date. Ce metodă HTTP potrivești?",
+   "Ce id întorci dintr-o recenzie, ca să ajungi la eveniment?",
+   "Ce trebuie să conțină linkul spre pagina 2 a rezultatelor?"
+  ],
+  "approach": "Două căutări de id-uri, reuniunea lor, apoi evenimentele cu id-ul în listă; paginarea rulează pe rezultat.",
+  "steps": [
+   {
+    "text": "Formular cu method=\"get\" și câmpul search, completat cu ViewBag.SearchString.",
+    "why": "Textul apare în URL: pagina se poate reîncărca sau trimite altcuiva, fără token antiforgery."
+   },
+   {
+    "text": "search = Query[\"search\"].ToString().Trim(); se caută doar dacă nu este gol.",
+    "why": "Un parametru lipsă dă șirul gol, nu null."
+   },
+   {
+    "text": "Id-urile evenimentelor cu textul în Title sau Description; EventId din recenziile cu textul în Content.",
+    "why": "Contains se traduce în LIKE, deci filtrarea are loc în baza de date."
+   },
+   {
+    "text": "Union, apoi db.Events.Where(ev => mergedIds.Contains(ev.Id)), cu Include și aceeași ordonare.",
+    "why": "Union elimină dublurile. Ordinea unică este necesară paginării."
+   },
+   {
+    "text": "PaginationBaseUrl conține și search, codificat cu Uri.EscapeDataString.",
+    "why": "Fără el, pagina 2 ar arăta toate evenimentele."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Controllers/EventsController.cs",
+    "region": "index"
+   },
+   {
+    "file": "eventhub10/Views/Events/Index.cshtml",
+    "region": "view"
+   }
+  ],
+  "result": "„eveniment 3” găsește evenimentul 3, „permis” pe cel cu acest cuvânt în descriere, „Rock & Roll” pe cel cu o recenzie potrivită, iar „inexistent” niciunul. Pe SQL Server, cu setările implicite, căutarea nu ține cont de majuscule.",
+  "check": "Caută un text cu mai mult de 3 rezultate și treci la pagina 2: filtrul trebuie să rămână.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-xss",
+  "group": "curs",
+  "chapter": "18",
+  "title": "XSS prin descrierea evenimentului",
+  "source": {
+   "source": "C10",
+   "page": 19
+  },
+  "statement": "Un utilizator scrie în descrierea unui eveniment:\n```html\n<script>alert('Atac XSS!');</script>\n```\nDescrierea se salvează fără nicio filtrare. Ce HTML primește browserul dacă View-ul afișează `@Model.Description`? Dar `@Html.Raw(Model.Description)`? În care caz se execută codul și în browserul cui? De ce nu renunțăm pur și simplu la `Html.Raw`?",
+  "concepts": [
+   "18",
+   "12"
+  ],
+  "hints": [
+   "Ce face Razor cu < și > la afișarea cu @?",
+   "Cine deschide pagina evenimentului?"
+  ],
+  "approach": "Compari codificarea automată din Razor cu afișarea brută.",
+  "steps": [
+   {
+    "text": "@Model.Description trimite &lt;script&gt;alert(...)&lt;/script&gt;.",
+    "why": "Browserul afișează textul; nu există niciun element script."
+   },
+   {
+    "text": "@Html.Raw trimite <script>...</script> neschimbat.",
+    "why": "Codul se execută în browserul oricui deschide pagina, cu sesiunea acelui utilizator."
+   },
+   {
+    "text": "Html.Raw rămâne necesar pentru formatare.",
+    "why": "Cu @, descrierea din editor s-ar vedea cu tot cu taguri: <p>, <b>."
+   },
+   {
+    "text": "Soluția: sanitizare înainte de salvare.",
+    "why": "În bază ajunge doar HTML sigur, iar Html.Raw nu mai are ce executa."
+   }
+  ],
+  "code": {
+   "file": "eventhub10/Views/Shared/_EventInfo.cshtml",
+   "region": "view"
+  },
+  "result": "Cu @ codul se vede ca text. Cu Html.Raw, răspunsul conține chiar tagul script, deci s-ar executa la fiecare vizitator al paginii.",
+  "check": "Privește sursa paginii în browser, nu doar pagina afișată.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-sanitizare",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Sanitizarea descrierii în New și Edit",
+  "source": {
+   "source": "C10",
+   "page": 20
+  },
+  "statement": "Folosește pachetul `HtmlSanitizer` ca să sanitizezi descrierea la adăugare și la editare. Ce se salvează pentru descrierea de mai jos? Ce se întâmplă dacă descrierea conține doar un `<script>`?\n```html\n<p>Text <b>permis</b></p><script>alert('Atac XSS!');</script>\n<img src=x onerror=\"alert('XSS img')\"><a href=\"javascript:alert(1)\">link</a>\n```",
+  "concepts": [
+   "18",
+   "14"
+  ],
+  "hints": [
+   "Sanitizarea se face înainte sau după salvare? Pe server sau în browser?",
+   "[Required] a fost verificat pe textul original. Mai este valabil după sanitizare?"
+  ],
+  "approach": "Sanitize pe server, în ambele acțiuni POST, apoi verificarea textului rămas.",
+  "steps": [
+   {
+    "text": "Instalezi HtmlSanitizer din NuGet și adaugi using Ganss.Xss.",
+    "why": "Un filtru scris de mână scapă ușor cazuri, cum este onerror pe o imagine."
+   },
+   {
+    "text": "ev.Description = new HtmlSanitizer().Sanitize(...) în New și Edit cu POST.",
+    "why": "O verificare în JavaScript se ocolește trimițând direct cererea."
+   },
+   {
+    "text": "Dacă textul rămas este gol, ModelState.AddModelError pentru Description.",
+    "why": "Un câmp care avea doar cod periculos trece de [Required], dar nu mai conține nimic după curățare."
+   },
+   {
+    "text": "Titlul nu se sanitizează.",
+    "why": "Este text simplu, afișat mereu cu @, deci codificat."
+   }
+  ],
+  "code": [
+   {
+    "file": "eventhub10/Controllers/EventsController.cs",
+    "region": "newpost"
+   },
+   {
+    "file": "eventhub10/Controllers/EventsController.cs",
+    "region": "editpost"
+   }
+  ],
+  "result": "Se salvează <p>Text <b>permis</b></p><img src=\"x\"><a>link</a>. Pentru o descriere doar cu script, formularul reapare cu „Descrierea evenimentului este obligatorie”.",
+  "check": "Citește coloana Description din baza de date: nu conține script, onerror sau javascript:.",
+  "status": "verificat"
+ },
+ {
+  "id": "daw-curs-escape",
+  "group": "curs",
+  "chapter": "18",
+  "title": "Codificarea textului căutat în linkuri",
+  "source": {
+   "source": "C10",
+   "page": 26
+  },
+  "statement": "Linkurile de paginare păstrează textul căutat cu `Uri.EscapeDataString(search)`. Ce adresă are linkul spre pagina 2 pentru textul „Rock & Roll”? Ce ar primi serverul fără codificare?",
+  "concepts": [
+   "18",
+   "05"
+  ],
+  "hints": [
+   "Ce rol are caracterul & într-un URL?",
+   "Cum apare un spațiu codificat?"
+  ],
+  "approach": "Urmărești drumul textului: formular, URL, Query, link nou.",
+  "steps": [
+   {
+    "text": "Uri.EscapeDataString(\"Rock & Roll\") este Rock%20%26%20Roll.",
+    "why": "%20 este spațiul, %26 este &."
+   },
+   {
+    "text": "Linkul: /Events/Index/?search=Rock%20%26%20Roll&page=2.",
+    "why": "Singurul & rămas separă cei doi parametri."
+   },
+   {
+    "text": "Fără codificare: ?search=Rock & Roll&page=2.",
+    "why": "Serverul citește search = „Rock”, iar „ Roll” devine alt parametru."
+   }
+  ],
+  "code": {
+   "file": "eventhub10/Controllers/EventsController.cs",
+   "region": "index"
+  },
+  "result": "Cu codificare, Query[\"search\"] este „Rock & Roll”. Fără ea, este „Rock”, deci pagina 2 arată alte rezultate decât pagina 1.",
+  "check": "Caută un text cu & și compară rezultatele de pe pagina 1 și pagina 2.",
+  "status": "verificat"
+ }
+]
