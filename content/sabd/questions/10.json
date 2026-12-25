@@ -1,0 +1,2572 @@
+[
+ {
+  "id": "sabd-c10-0001",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are coloanele `cod NUMBER`, `nume VARCHAR2` și `sal NUMBER`, în această ordine. Un bloc conține declarațiile:\n\n```sql\nTYPE t_ang IS REF CURSOR RETURN ang%ROWTYPE;\nv t_ang;\n```\n\nCare comandă compilează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`OPEN v FOR SELECT * FROM ang WHERE sal > 100;`",
+    "correct": true,
+    "explanation": "Corect. Cererea întoarce exact coloanele din tipul cursorului; filtrul poate fi oricare."
+   },
+   {
+    "id": "b",
+    "text": "`OPEN v FOR SELECT nume FROM ang;`",
+    "correct": false,
+    "explanation": "Lipsesc două dintre coloanele cerute de `RETURN ang%ROWTYPE`, iar nepotrivirea este găsită la compilare."
+   },
+   {
+    "id": "c",
+    "text": "`OPEN v FOR 'SELECT * FROM ang';`",
+    "correct": false,
+    "explanation": "Un cursor puternic nu se poate deschide cu un șir: coloanele unui șir nu pot fi verificate la compilare."
+   },
+   {
+    "id": "d",
+    "text": "`OPEN v FOR SELECT cod, nume, sal, sal * 12 AS anual FROM ang;`",
+    "correct": false,
+    "explanation": "Coloana în plus face ca lista să nu mai corespundă tipului din RETURN; compilatorul nu o ignoră."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   },
+   {
+    "source": "L6",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0002",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, nume, sal)` are linii. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_c   SYS_REFCURSOR;\n  v_ang ang%ROWTYPE;\nBEGIN\n  OPEN v_c FOR SELECT nume FROM ang;\n  DBMS_OUTPUT.PUT_LINE('deschis');\n  FETCH v_c INTO v_ang;\n  CLOSE v_c;\nEXCEPTION\n  WHEN ROWTYPE_MISMATCH THEN DBMS_OUTPUT.PUT_LINE('nepotrivire');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`deschis`, apoi `nepotrivire`",
+    "correct": true,
+    "explanation": "Corect. Cursorul slab acceptă orice cerere la OPEN; coloanele se compară cu variabila abia la FETCH, unde apare ROWTYPE_MISMATCH."
+   },
+   {
+    "id": "b",
+    "text": "Doar `nepotrivire`",
+    "correct": false,
+    "explanation": "OPEN reușește: la un cursor slab, Oracle nu știe încă în ce variabilă se va citi."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: blocul nu compilează",
+    "correct": false,
+    "explanation": "Verificarea la compilare există doar la cursoarele puternice, declarate cu RETURN."
+   },
+   {
+    "id": "d",
+    "text": "Doar `deschis`: câmpurile fără pereche devin NULL",
+    "correct": false,
+    "explanation": "FETCH nu completează câmpurile lipsă; numărul și tipul coloanelor trebuie să corespundă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   },
+   {
+    "source": "C6",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0003",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce poate face o variabilă cursor și nu poate face un cursor explicit declarat cu `CURSOR c IS SELECT ...`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Să fie asociată, pe rând, cu cereri diferite",
+    "correct": true,
+    "explanation": "Corect. Variabila este un pointer; fiecare `OPEN ... FOR` o poate lega de altă cerere."
+   },
+   {
+    "id": "b",
+    "text": "Să citească mai multe linii, una câte una",
+    "correct": false,
+    "explanation": "Și cursorul explicit static face asta; este chiar rolul lui."
+   },
+   {
+    "id": "c",
+    "text": "Să folosească valori cunoscute doar la execuție în WHERE",
+    "correct": false,
+    "explanation": "Un cursor static poate folosi parametri sau variabile, ale căror valori se cunosc tot la execuție."
+   },
+   {
+    "id": "d",
+    "text": "Să aibă atributele `%FOUND` și `%ROWCOUNT`",
+    "correct": false,
+    "explanation": "Atributele există la ambele tipuri de cursor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0004",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_c SYS_REFCURSOR;  v ang.nume%TYPE;\nBEGIN\n  OPEN v_c FOR SELECT nume FROM ang ORDER BY cod DESC;\n  FETCH v_c INTO v;\n  FETCH v_c INTO v;\n  OPEN v_c FOR SELECT nume FROM ang ORDER BY cod;\n  FETCH v_c INTO v;\n  DBMS_OUTPUT.PUT_LINE(v || ' ' || v_c%ROWCOUNT);\n  CLOSE v_c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana 1`",
+    "correct": true,
+    "explanation": "Corect. O variabilă cursor se poate redeschide fără CLOSE; cererea veche se închide, iar contorul pornește de la 0."
+   },
+   {
+    "id": "b",
+    "text": "`Ana 3`",
+    "correct": false,
+    "explanation": "Contorul aparține cererii curente, nu se adună cu citirile din cererea anterioară."
+   },
+   {
+    "id": "c",
+    "text": "Se oprește cu `CURSOR_ALREADY_OPEN`",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla la un cursor explicit static; la variabilele cursor redeschiderea este permisă."
+   },
+   {
+    "id": "d",
+    "text": "`Dan 1`",
+    "correct": false,
+    "explanation": "Al doilea OPEN ordonează crescător după cod, iar citirea reîncepe de la prima linie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 5
+   },
+   {
+    "source": "L6",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0005",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_a SYS_REFCURSOR;  v_b SYS_REFCURSOR;\n  v ang.nume%TYPE;\nBEGIN\n  OPEN v_a FOR SELECT nume FROM ang ORDER BY cod;\n  v_b := v_a;\n  FETCH v_a INTO v;\n  FETCH v_b INTO v;\n  DBMS_OUTPUT.PUT_LINE(v || ' ' || v_a%ROWCOUNT);\n  CLOSE v_a;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Dan 2`",
+    "correct": true,
+    "explanation": "Corect. Atribuirea copiază pointerul: ambele variabile arată spre același cursor, deci citirile se continuă, iar contorul este comun."
+   },
+   {
+    "id": "b",
+    "text": "`Ana 1`",
+    "correct": false,
+    "explanation": "Ar fi cazul dacă `v_b` ar primi o copie independentă, poziționată la început."
+   },
+   {
+    "id": "c",
+    "text": "`Dan 1`",
+    "correct": false,
+    "explanation": "Poziția este comună, dar și `%ROWCOUNT` este al aceluiași cursor, deci arată ambele citiri."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu `INVALID_CURSOR`: `v_b` nu a fost deschis",
+    "correct": false,
+    "explanation": "`v_b` arată spre un cursor deja deschis prin `v_a`; nu are nevoie de OPEN propriu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   },
+   {
+    "source": "L6",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0006",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un coleg vrea să scurteze parcurgerea unei variabile cursor și scrie codul de mai jos. Care este problema?\n\n```sql\nDECLARE\n  v_c SYS_REFCURSOR;\nBEGIN\n  OPEN v_c FOR SELECT nume FROM ang;\n  FOR r IN v_c LOOP\n    DBMS_OUTPUT.PUT_LINE(r.nume);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ciclul FOR cursor nu acceptă o variabilă `SYS_REFCURSOR`; blocul nu compilează",
+    "correct": true,
+    "explanation": "Corect. Coloanele cererii nu sunt cunoscute la compilare, deci `r` nu ar avea un tip. Se folosește LOOP cu FETCH și EXIT."
+   },
+   {
+    "id": "b",
+    "text": "Ciclul FOR redeschide cursorul, deci apare `CURSOR_ALREADY_OPEN` la execuție",
+    "correct": false,
+    "explanation": "Este greșeala tipică la cursoarele statice deja deschise; aici blocul nu ajunge la execuție."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește CLOSE după END LOOP, deci cursorul rămâne deschis",
+    "correct": false,
+    "explanation": "Problema apare mai devreme: ciclul însuși nu este permis pentru o variabilă cursor."
+   },
+   {
+    "id": "d",
+    "text": "`r` trebuia declarat cu `v_c%ROWTYPE` înainte de ciclu",
+    "correct": false,
+    "explanation": "O variabilă cursor slabă nu are o structură fixă, deci `%ROWTYPE` nu are de unde lua coloanele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 5
+   },
+   {
+    "source": "L6",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0007",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce relație este între `SYS_REFCURSOR` și un tip declarat cu `TYPE t IS REF CURSOR;`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele sunt tipuri slabe; primul este predefinit, deci nu mai scrii TYPE",
+    "correct": true,
+    "explanation": "Corect. `SYS_REFCURSOR` acceptă orice cerere, la fel ca tipul fără RETURN."
+   },
+   {
+    "id": "b",
+    "text": "`SYS_REFCURSOR` este puternic, iar `t` este slab, pentru că nu are RETURN",
+    "correct": false,
+    "explanation": "Tipul fără RETURN este într-adevăr slab, dar și `SYS_REFCURSOR` este tot slab."
+   },
+   {
+    "id": "c",
+    "text": "`SYS_REFCURSOR` merge doar cu șiruri dinamice, iar `t` doar cu cereri statice",
+    "correct": false,
+    "explanation": "Ambele pot fi deschise și cu o cerere statică, și cu un șir."
+   },
+   {
+    "id": "d",
+    "text": "`SYS_REFCURSOR` se poate folosi doar de administratorul bazei de date",
+    "correct": false,
+    "explanation": "Numele începe cu SYS, dar tipul este disponibil oricărui utilizator."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0008",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei să refolosești tipul `SYS_REFCURSOR` în mai multe locuri. Care dintre utilizări este permisă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Parametru al unei proceduri",
+    "correct": true,
+    "explanation": "Corect. Transmiterea între subprograme este unul dintre rolurile principale ale variabilelor cursor."
+   },
+   {
+    "id": "b",
+    "text": "Coloană a unui tabel",
+    "correct": false,
+    "explanation": "Un cursor este un pointer în memoria sesiunii, nu o dată care poate fi stocată."
+   },
+   {
+    "id": "c",
+    "text": "Tip de element într-un tablou imbricat",
+    "correct": false,
+    "explanation": "Colecțiile de cursoare nu sunt permise."
+   },
+   {
+    "id": "d",
+    "text": "Coloană a unui tabel temporar",
+    "correct": false,
+    "explanation": "Nici tabelele temporare nu pot stoca un cursor; tipul coloanei trebuie să fie tip SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   },
+   {
+    "source": "C6",
+    "page": 5
+   },
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0009",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pentru `v_opt` egal cu 1 sau 2 blocul merge. Ce se întâmplă pentru valoarea 7?\n\n```sql\nDECLARE\n  v_c SYS_REFCURSOR;  v_opt NUMBER := 7;\n  v ang.nume%TYPE;\nBEGIN\n  IF v_opt = 1 THEN\n    OPEN v_c FOR SELECT nume FROM ang;\n  ELSIF v_opt = 2 THEN\n    OPEN v_c FOR SELECT nume FROM ang WHERE sal > 150;\n  END IF;\n  FETCH v_c INTO v;\n  CLOSE v_c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "FETCH ridică `INVALID_CURSOR`, pentru că niciun OPEN nu s-a executat",
+    "correct": true,
+    "explanation": "Corect. Fără ramura ELSE, variabila cursor nu este asociată cu nicio cerere. Opțiunea invalidă trebuie tratată înainte de FETCH."
+   },
+   {
+    "id": "b",
+    "text": "FETCH nu găsește linii, iar `v` rămâne NULL, fără eroare",
+    "correct": false,
+    "explanation": "Așa se comportă un cursor deschis fără linii; aici cursorul nu este deschis deloc."
+   },
+   {
+    "id": "c",
+    "text": "FETCH ridică `NO_DATA_FOUND`, pentru că nicio cerere nu corespunde",
+    "correct": false,
+    "explanation": "`NO_DATA_FOUND` este ridicată de SELECT INTO, nu de FETCH."
+   },
+   {
+    "id": "d",
+    "text": "Blocul nu compilează, pentru că IF nu are ramura ELSE",
+    "correct": false,
+    "explanation": "ELSE este opțional în IF; lipsa lui nu este o eroare de compilare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 5
+   },
+   {
+    "source": "L6",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0010",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "refcursor",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O echipă schimbă des cererile din spatele unui cursor transmis între subprograme. Vrea ca o listă de coloane greșită să oprească compilarea, nu să apară la utilizator. Ce tip alege?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tip REF CURSOR declarat cu RETURN",
+    "correct": true,
+    "explanation": "Corect. La un tip puternic, compilatorul compară coloanele cererii cu cele din RETURN."
+   },
+   {
+    "id": "b",
+    "text": "`SYS_REFCURSOR`, cu un handler pentru `ROWTYPE_MISMATCH`",
+    "correct": false,
+    "explanation": "Handler-ul tratează eroarea la execuție, deci greșeala ajunge tot la rulare."
+   },
+   {
+    "id": "c",
+    "text": "Un tip REF CURSOR fără RETURN, deschis cu un șir dinamic",
+    "correct": false,
+    "explanation": "Șirul este analizat la execuție; se pierde orice verificare la compilare."
+   },
+   {
+    "id": "d",
+    "text": "`SYS_REFCURSOR`, citit într-o variabilă `%ROWTYPE`",
+    "correct": false,
+    "explanation": "Potrivirea dintre cursorul slab și variabilă se verifică abia la FETCH."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0011",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Procedura locală trebuie să deschidă cursorul pentru apelant, dar blocul nu compilează. Ce se modifică?\n\n```sql\nDECLARE\n  v_c SYS_REFCURSOR;\n  PROCEDURE deschide (p_c SYS_REFCURSOR) IS\n  BEGIN\n    OPEN p_c FOR SELECT nume FROM ang;\n  END;\nBEGIN\n  deschide(v_c);\n  CLOSE v_c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Parametrul `p_c` se declară `OUT SYS_REFCURSOR`",
+    "correct": true,
+    "explanation": "Corect. Producătorul schimbă variabila apelantului, deci are nevoie de OUT sau IN OUT. Un parametru fără mod este IN și nu poate fi deschis."
+   },
+   {
+    "id": "b",
+    "text": "Înainte de apel se execută `OPEN v_c;`",
+    "correct": false,
+    "explanation": "Unei variabile cursor îi trebuie o cerere, cu `OPEN ... FOR`, iar parametrul ar rămâne tot IN."
+   },
+   {
+    "id": "c",
+    "text": "Procedura devine funcție, cu același parametru `p_c`",
+    "correct": false,
+    "explanation": "Schimbarea nu ajută cât timp parametrul rămâne IN și este deschis în interior."
+   },
+   {
+    "id": "d",
+    "text": "Cererea se scrie ca șir: `OPEN p_c FOR 'SELECT nume FROM ang'`",
+    "correct": false,
+    "explanation": "Un `SYS_REFCURSOR` acceptă și cereri statice; problema este modul parametrului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0012",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_c SYS_REFCURSOR;  v ang.nume%TYPE;\n  PROCEDURE consuma (p_c IN SYS_REFCURSOR) IS\n    x ang.nume%TYPE;\n  BEGIN\n    LOOP\n      FETCH p_c INTO x;\n      EXIT WHEN p_c%NOTFOUND;\n      DBMS_OUTPUT.PUT_LINE(x);\n    END LOOP;\n  END;\nBEGIN\n  OPEN v_c FOR SELECT nume FROM ang ORDER BY cod;\n  FETCH v_c INTO v;\n  consuma(v_c);\n  CLOSE v_c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Dan Ema`",
+    "correct": true,
+    "explanation": "Corect. Procedura primește pointerul spre același cursor, din care prima linie a fost deja citită, deci continuă cu restul."
+   },
+   {
+    "id": "b",
+    "text": "`Ana Dan Ema`",
+    "correct": false,
+    "explanation": "Transmiterea ca parametru nu reia cererea și nu copiază rezultatul."
+   },
+   {
+    "id": "c",
+    "text": "`Dan`",
+    "correct": false,
+    "explanation": "Bucla din procedură citește toate liniile rămase, nu una singură."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu `INVALID_CURSOR` în procedură",
+    "correct": false,
+    "explanation": "Cursorul este deschis de apelant, iar un parametru IN este suficient pentru citire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0013",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția compilează, dar primul FETCH din blocul apelant ridică `INVALID_CURSOR`. Care este greșeala?\n\n```sql\nFUNCTION lista RETURN SYS_REFCURSOR IS\n  v_c SYS_REFCURSOR;\nBEGIN\n  OPEN v_c FOR SELECT nume FROM ang;\n  CLOSE v_c;\n  RETURN v_c;\nEND;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Funcția închide cursorul înainte de a-l întoarce; închiderea revine apelantului",
+    "correct": true,
+    "explanation": "Corect. Se întoarce un pointer, nu liniile; cel care le citește este și cel care închide."
+   },
+   {
+    "id": "b",
+    "text": "O funcție nu poate întoarce un cursor; era nevoie de un parametru OUT",
+    "correct": false,
+    "explanation": "Funcțiile pot avea tipul de retur `SYS_REFCURSOR`."
+   },
+   {
+    "id": "c",
+    "text": "Funcția trebuia să citească liniile cu FETCH înainte de RETURN",
+    "correct": false,
+    "explanation": "Atunci liniile ar fi consumate de funcție, iar apelantul nu ar mai avea ce citi."
+   },
+   {
+    "id": "d",
+    "text": "Apelantul trebuia să execute OPEN pe cursorul primit",
+    "correct": false,
+    "explanation": "Cursorul trebuie primit gata deschis; apelantul nu cunoaște cererea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0014",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nÎn aceeași sesiune SQL*Plus se rulează, pe rând, comenzile de mai jos. Ce nume afișează PRINT?\n\n```sql\nVARIABLE rc REFCURSOR\nBEGIN\n  OPEN :rc FOR SELECT nume FROM ang ORDER BY cod;\nEND;\n/\nDECLARE\n  v ang.nume%TYPE;\nBEGIN\n  FETCH :rc INTO v;\nEND;\n/\nPRINT rc\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dan și Ema",
+    "correct": true,
+    "explanation": "Corect. Variabila clientului păstrează același cursor între blocuri; prima linie a fost consumată, iar PRINT citește ce a rămas."
+   },
+   {
+    "id": "b",
+    "text": "Ana, Dan și Ema",
+    "correct": false,
+    "explanation": "PRINT nu execută din nou cererea; continuă de la poziția curentă a cursorului."
+   },
+   {
+    "id": "c",
+    "text": "Doar Dan",
+    "correct": false,
+    "explanation": "PRINT citește toate liniile rămase, nu doar următoarea."
+   },
+   {
+    "id": "d",
+    "text": "Niciunul: cursorul s-a închis la sfârșitul primului bloc",
+    "correct": false,
+    "explanation": "Cursorul este ținut de variabila clientului, nu de una locală, deci rămâne deschis între blocuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   },
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0015",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce avantaj are `DBMS_SQL.RETURN_RESULT(v_c)` față de deschiderea unei variabile `:rc` afișate cu PRINT?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Clientul primește rezultatul fără o variabilă de legătură",
+    "correct": true,
+    "explanation": "Corect. Blocul trimite direct setul de rezultate, ca rezultat implicit."
+   },
+   {
+    "id": "b",
+    "text": "Liniile sunt copiate în client, deci cursorul poate fi citit de mai multe ori",
+    "correct": false,
+    "explanation": "Un cursor se parcurge o singură dată, indiferent cum ajunge la client."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul poate fi citit și din altă sesiune",
+    "correct": false,
+    "explanation": "Cursorul aparține sesiunii care l-a deschis, în ambele variante."
+   },
+   {
+    "id": "d",
+    "text": "Cererea este verificată la compilare, ca la un cursor puternic",
+    "correct": false,
+    "explanation": "Metoda de livrare nu schimbă tipul cursorului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0016",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un tabel are 45 de linii. Un `SYS_REFCURSOR` deschis pe tot tabelul este citit cu bucla de mai jos. De câte ori se execută FETCH?\n\n```sql\nLOOP\n  FETCH v_c BULK COLLECT INTO v LIMIT 20;\n  EXIT WHEN v.COUNT = 0;\n  -- prelucrarea lotului\nEND LOOP;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Loturile au 20, 20 și 5 linii, iar al patrulea FETCH aduce o colecție goală, care oprește bucla."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Trei FETCH-uri aduc linii, dar testul cere un lot gol, deci mai este nevoie de unul."
+   },
+   {
+    "id": "c",
+    "text": "45",
+    "correct": false,
+    "explanation": "Ar fi citire linie cu linie; BULK COLLECT aduce până la 20 de linii la un apel."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ultimul lot, incomplet, se citește și el separat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 7
+   },
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0017",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O aplicație afișează rezultatul unor cereri diferite, alese la execuție după opțiunea utilizatorului. Toate cererile au aceleași coloane. Cum eviți să scrii câte o buclă de afișare pentru fiecare cerere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Deschizi aceeași variabilă cursor pe ramuri IF diferite, urmate de o singură buclă",
+    "correct": true,
+    "explanation": "Corect. Bucla nu depinde de cerere, ci doar de coloanele citite."
+   },
+   {
+    "id": "b",
+    "text": "Declari un cursor explicit static și îi schimbi cererea la OPEN",
+    "correct": false,
+    "explanation": "Cererea unui cursor static este fixată în declarație; OPEN nu o poate înlocui."
+   },
+   {
+    "id": "c",
+    "text": "Declari câte un cursor static pentru fiecare cerere și le pui în același ciclu FOR",
+    "correct": false,
+    "explanation": "Un ciclu FOR parcurge un singur cursor; ar rămâne câte o buclă pentru fiecare."
+   },
+   {
+    "id": "d",
+    "text": "Concatenezi cererile într-un șir și îl execuți cu `EXECUTE IMMEDIATE ... INTO`",
+    "correct": false,
+    "explanation": "`INTO` cu variabile scalare aduce o singură linie, iar un șir cu mai multe cereri nu este o comandă SQL validă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   },
+   {
+    "source": "C6",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0018",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_c SYS_REFCURSOR;  v_min NUMBER;\n  v ang.nume%TYPE;\nBEGIN\n  OPEN v_c FOR\n    'SELECT nume FROM ang WHERE (:1 IS NULL OR sal >= :1)'\n    USING v_min, v_min;\n  LOOP\n    FETCH v_c INTO v;\n    EXIT WHEN v_c%NOTFOUND;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_c%ROWCOUNT);\n  CLOSE v_c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": true,
+    "explanation": "Corect. `v_min` este NULL, deci `:1 IS NULL` este adevărat pentru orice linie, iar filtrul nu se aplică."
+   },
+   {
+    "id": "b",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul condiției `sal >= :1` singure, unde comparația cu NULL nu este niciodată adevărată."
+   },
+   {
+    "id": "c",
+    "text": "Se oprește cu o eroare: `v_min` nu este inițializat",
+    "correct": false,
+    "explanation": "O variabilă neinițializată este NULL și se poate lega fără probleme."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare: `:1` apare de două ori",
+    "correct": false,
+    "explanation": "Repetarea este permisă; de aceea USING conține două valori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0019",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "O căutare are filtrul opțional pe job. Când utilizatorul nu completează câmpul, `v_job` este NULL, iar lista este goală, deși tabelul are linii. Cum trebuie scrisă condiția?\n\n```sql\nOPEN v_c FOR 'SELECT nume FROM ang WHERE job = :1' USING v_job;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`WHERE (:1 IS NULL OR job = :1)`, cu `USING v_job, v_job`",
+    "correct": true,
+    "explanation": "Corect. Când filtrul lipsește, prima condiție este adevărată pentru toate liniile."
+   },
+   {
+    "id": "b",
+    "text": "`WHERE job = NVL(:1, NULL)`, cu `USING v_job`",
+    "correct": false,
+    "explanation": "`NVL(x, NULL)` rămâne NULL, deci comparația este în continuare UNKNOWN."
+   },
+   {
+    "id": "c",
+    "text": "`WHERE (:1 IS NULL AND job = :1)`, cu `USING v_job, v_job`",
+    "correct": false,
+    "explanation": "Cele două condiții nu pot fi adevărate împreună, deci lista este mereu goală."
+   },
+   {
+    "id": "d",
+    "text": "`WHERE job IS NULL OR job = :1`, cu `USING v_job`",
+    "correct": false,
+    "explanation": "S-ar găsi angajații fără job, nu toți angajații; testul trebuie făcut pe filtru, nu pe coloană."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0020",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O căutare dinamică adaugă în șir doar filtrele completate, de exemplu ` AND job = :j`. Problema: lista USING este scrisă în cod, deci are lungime fixă. Ce soluție păstrează atât filtrele active simple, cât și legarea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pentru un filtru lipsă adaugi ` AND (1 = 1 OR :j IS NULL)`, ca marcajul să existe mereu",
+    "correct": true,
+    "explanation": "Corect. Condiția este mereu adevărată, dar consumă valoarea din USING, deci numărul de marcaje rămâne același."
+   },
+   {
+    "id": "b",
+    "text": "Pentru un filtru lipsă nu adaugi nimic, iar valorile în plus din USING sunt ignorate",
+    "correct": false,
+    "explanation": "Numărul de valori trebuie să fie egal cu numărul de marcaje; altfel apare o eroare la execuție."
+   },
+   {
+    "id": "c",
+    "text": "Pentru un filtru lipsă adaugi ` AND job = :j` și legi NULL",
+    "correct": false,
+    "explanation": "Comparația cu NULL nu este adevărată pentru nicio linie, deci rezultatul ar fi gol."
+   },
+   {
+    "id": "d",
+    "text": "Concatenezi valorile direct în șir, ca lista USING să nu mai fie necesară",
+    "correct": false,
+    "explanation": "Se pierde legarea, iar valorile introduse de utilizator pot deveni cod SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 3
+   },
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0021",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "openfor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un cursor `SYS_REFCURSOR` este deschis cu cererea de mai jos, pentru a sorta după coloana aleasă de utilizator. Nu apare nicio eroare. De ce liniile nu sunt garantat sortate după salariu?\n\n```sql\nOPEN v_c FOR 'SELECT nume FROM ang ORDER BY :c' USING 'sal';\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`:c` este o valoare, deci se sortează după același text constant pentru toate liniile",
+    "correct": true,
+    "explanation": "Corect. Variabila de legătură nu poate ține locul unui nume de coloană. Numele se alege dintr-o listă albă și se concatenează."
+   },
+   {
+    "id": "b",
+    "text": "`ORDER BY` nu este permis într-o cerere dinamică deschisă cu OPEN FOR",
+    "correct": false,
+    "explanation": "Clauza este permisă, iar cererea chiar se execută fără eroare."
+   },
+   {
+    "id": "c",
+    "text": "`sal` trebuia scris cu majuscule, ca în dicționarul datelor",
+    "correct": false,
+    "explanation": "Nici `SAL` nu ar ajuta: ar fi tot un text constant, nu coloana."
+   },
+   {
+    "id": "d",
+    "text": "Sortarea se pierde la FETCH, pentru că liniile vin una câte una",
+    "correct": false,
+    "explanation": "FETCH respectă ordinea cererii; aici cererea nu ordonează după coloană."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0022",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. Cum se creează tabelul dintr-un bloc PL/SQL?\n\n```sql\nBEGIN\n  CREATE TABLE temp1 (x NUMBER);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`EXECUTE IMMEDIATE 'CREATE TABLE temp1 (x NUMBER)';`",
+    "correct": true,
+    "explanation": "Corect. Comenzile LDD nu fac parte din gramatica PL/SQL; se execută ca text, prin SQL dinamic."
+   },
+   {
+    "id": "b",
+    "text": "`OPEN v_c FOR 'CREATE TABLE temp1 (x NUMBER)';`",
+    "correct": false,
+    "explanation": "OPEN FOR este pentru cereri SELECT, din care se citesc linii."
+   },
+   {
+    "id": "c",
+    "text": "`EXECUTE IMMEDIATE CREATE TABLE temp1 (x NUMBER);`",
+    "correct": false,
+    "explanation": "EXECUTE IMMEDIATE primește un șir; comanda scrisă fără apostrofuri nu compilează."
+   },
+   {
+    "id": "d",
+    "text": "`COMMIT; CREATE TABLE temp1 (x NUMBER);`",
+    "correct": false,
+    "explanation": "Problema nu este tranzacția: CREATE nu este permis static în bloc, orice ar sta înainte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0023",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v_nr` și `v_min` sunt variabile locale de tip NUMBER. Ce comandă pune în `v_nr` numărul angajaților cu salariul mai mare decât `v_min`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "```sql\nEXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ang WHERE sal > :s'\n  INTO v_nr USING v_min;\n```",
+    "correct": true,
+    "explanation": "Corect. INTO și USING stau în afara șirului, în această ordine, iar marcajul `:s` primește valoarea lui `v_min`."
+   },
+   {
+    "id": "b",
+    "text": "```sql\nEXECUTE IMMEDIATE 'SELECT COUNT(*) INTO v_nr FROM ang WHERE sal > :s'\n  USING v_min;\n```",
+    "correct": false,
+    "explanation": "INTO nu se scrie în șir: comanda dinamică nu vede variabilele blocului."
+   },
+   {
+    "id": "c",
+    "text": "```sql\nEXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ang WHERE sal > :s'\n  USING v_min INTO v_nr;\n```",
+    "correct": false,
+    "explanation": "Ordinea clauzelor este fixă: INTO înaintea lui USING; altfel blocul nu compilează."
+   },
+   {
+    "id": "d",
+    "text": "```sql\nEXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ang WHERE sal > v_min'\n  INTO v_nr;\n```",
+    "correct": false,
+    "explanation": "În șir, `v_min` este căutat ca nume de coloană, pentru că textul se execută în afara blocului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0024",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t` are coloanele numerice `a` și `b`, în această ordine, și este gol. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_a NUMBER;  v_b NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE 'INSERT INTO t VALUES (:2, :1)' USING 10, 20;\n  SELECT a, b INTO v_a, v_b FROM t;\n  DBMS_OUTPUT.PUT_LINE(v_a || ' ' || v_b);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`10 20`",
+    "correct": true,
+    "explanation": "Corect. În SQL dinamic, valorile se leagă după poziția marcajelor în text, nu după numele sau numărul lor."
+   },
+   {
+    "id": "b",
+    "text": "`20 10`",
+    "correct": false,
+    "explanation": "Ar presupune că `:2` înseamnă a doua valoare din USING; numele marcajului nu contează."
+   },
+   {
+    "id": "c",
+    "text": "Se oprește cu o eroare: marcajele trebuie numerotate crescător",
+    "correct": false,
+    "explanation": "Marcajele pot avea orice nume, în orice ordine."
+   },
+   {
+    "id": "d",
+    "text": "`10 10`",
+    "correct": false,
+    "explanation": "Fiecare marcaj consumă câte o valoare din listă; prima nu se repetă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0025",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cererea dinamică de mai jos se execută cu `EXECUTE IMMEDIATE ... INTO v_nr USING ...`. Variabilele `v_dep` și `v_min` conțin filtrele.\n\n```sql\n'SELECT COUNT(*) FROM ang\n WHERE (:d IS NULL OR dep = :d) AND sal >= :m'\n```\n\nCe listă USING este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`USING v_dep, v_dep, v_min`",
+    "correct": true,
+    "explanation": "Corect. Fiecare apariție a unui marcaj într-o comandă SQL cere propria valoare, în ordinea din text."
+   },
+   {
+    "id": "b",
+    "text": "`USING v_dep, v_min`",
+    "correct": false,
+    "explanation": "Numele repetat `:d` nu se leagă o singură dată; a treia poziție rămâne fără valoare."
+   },
+   {
+    "id": "c",
+    "text": "`USING v_dep, v_min, v_dep`",
+    "correct": false,
+    "explanation": "Numărul de valori este bun, dar ordinea nu: salariul minim ar ajunge la `dep = :d`."
+   },
+   {
+    "id": "d",
+    "text": "`USING v_min, v_dep, v_dep`",
+    "correct": false,
+    "explanation": "Ordinea este cea din text: primul marcaj este `:d`, nu `:m`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0026",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `nou` nu există în schemă. Ce se întâmplă la rularea blocului?\n\n```sql\nBEGIN\n  EXECUTE IMMEDIATE 'CREATE TABLE nou (x NUMBER)';\n  INSERT INTO nou VALUES (1);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Blocul nu compilează, deci nici tabelul nu este creat",
+    "correct": true,
+    "explanation": "Corect. INSERT static este verificat la compilare, când `nou` nu există încă. Și INSERT trebuie executat dinamic."
+   },
+   {
+    "id": "b",
+    "text": "Blocul reușește, iar tabelul are o linie",
+    "correct": false,
+    "explanation": "Comenzile nu se compilează pe rând: tot blocul trebuie să fie valid înainte de a rula CREATE."
+   },
+   {
+    "id": "c",
+    "text": "Tabelul este creat, apoi INSERT eșuează la execuție",
+    "correct": false,
+    "explanation": "Eroarea apare la compilare, deci nici CREATE nu ajunge să ruleze."
+   },
+   {
+    "id": "d",
+    "text": "Tabelul este creat, dar rămâne gol, fără eroare",
+    "correct": false,
+    "explanation": "Un INSERT nu este ignorat; blocul întreg este respins."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   },
+   {
+    "source": "C6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0027",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii, iar tranzacția este nouă. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  n NUMBER;\nBEGIN\n  INSERT INTO ang VALUES (4, 'Ion', 400);\n  EXECUTE IMMEDIATE 'CREATE TABLE alt_tabel (x NUMBER)';\n  EXECUTE IMMEDIATE 'INSERT INTO ang VALUES (5, ''Oana'', 500)';\n  ROLLBACK;\n  SELECT COUNT(*) INTO n FROM ang;\n  DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4`",
+    "correct": true,
+    "explanation": "Corect. CREATE TABLE confirmă implicit tranzacția, deci linia cu codul 4 este salvată; ROLLBACK anulează doar ce a urmat, adică linia 5."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "ROLLBACK nu poate anula ce a fost confirmat de comanda LDD."
+   },
+   {
+    "id": "c",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "A doua inserare este după LDD și nu a fost confirmată; un INSERT dinamic nu face COMMIT."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare: LDD nu este permisă într-o tranzacție începută",
+    "correct": false,
+    "explanation": "LDD se poate executa oricând; doar că încheie tranzacția curentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0028",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_sal NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE\n    'UPDATE ang SET sal = sal + 50 WHERE cod = :c RETURNING sal INTO :s'\n    USING 2 RETURNING INTO v_sal;\n  DBMS_OUTPUT.PUT_LINE(v_sal || ' ' || SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`250 1`",
+    "correct": true,
+    "explanation": "Corect. RETURNING întoarce valoarea de după actualizare, iar `SQL%ROWCOUNT` funcționează și după o comandă LMD dinamică."
+   },
+   {
+    "id": "b",
+    "text": "`200 1`",
+    "correct": false,
+    "explanation": "RETURNING la UPDATE dă valoarea nouă, nu pe cea dinainte."
+   },
+   {
+    "id": "c",
+    "text": "`250 0`",
+    "correct": false,
+    "explanation": "Comanda dinamică folosește tot cursorul implicit `SQL`, deci linia este numărată."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: `:s` nu are valoare în USING",
+    "correct": false,
+    "explanation": "`:s` este un marcaj de ieșire; variabila lui se dă în `RETURNING INTO`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0029",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce se scrie în locul liniuțelor pentru ca blocul să afișeze `ORACLE`?\n\n```sql\nDECLARE\n  v_r VARCHAR2(20);\nBEGIN\n  EXECUTE IMMEDIATE 'BEGIN :r := UPPER(:i); END;'\n    ___;\n  DBMS_OUTPUT.PUT_LINE(v_r);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`USING OUT v_r, IN 'oracle'`",
+    "correct": true,
+    "explanation": "Corect. Într-un bloc PL/SQL dinamic, valorile ies prin parametri OUT din USING, în ordinea marcajelor."
+   },
+   {
+    "id": "b",
+    "text": "`INTO v_r USING 'oracle'`",
+    "correct": false,
+    "explanation": "INTO este pentru SELECT; un bloc PL/SQL nu întoarce o linie."
+   },
+   {
+    "id": "c",
+    "text": "`USING v_r, 'oracle'`",
+    "correct": false,
+    "explanation": "Fără OUT, `v_r` este transmis ca IN, iar blocul dinamic nu îi poate atribui o valoare."
+   },
+   {
+    "id": "d",
+    "text": "`USING IN 'oracle', OUT v_r`",
+    "correct": false,
+    "explanation": "Modurile sunt bune, dar ordinea este inversă: `:r` apare primul în text."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0030",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Comanda de mai jos eșuează la execuție. De ce?\n\n```sql\nEXECUTE IMMEDIATE 'BEGIN DBMS_OUTPUT.PUT_LINE(''salut''); END';\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un bloc PL/SQL dinamic se încheie cu `;` după END",
+    "correct": true,
+    "explanation": "Corect. Regula este inversă față de o comandă SQL dinamică, care se scrie fără `;` la final."
+   },
+   {
+    "id": "b",
+    "text": "Un bloc PL/SQL dinamic se încheie cu `/` după END",
+    "correct": false,
+    "explanation": "`/` este o comandă a clientului SQL*Plus, nu face parte din bloc."
+   },
+   {
+    "id": "c",
+    "text": "EXECUTE IMMEDIATE acceptă doar comenzi SQL, nu și blocuri",
+    "correct": false,
+    "explanation": "Blocurile PL/SQL sunt acceptate, la fel ca LDD, LMD și SELECT de o linie."
+   },
+   {
+    "id": "d",
+    "text": "O procedură din pachet nu poate fi apelată dintr-un șir dinamic",
+    "correct": false,
+    "explanation": "Blocul dinamic poate apela orice subprogram la care are acces."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0031",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce text ajunge în `v_sql`?\n\n```sql\nv_sql := 'SELECT sal FROM ang WHERE nume = ''Ana''';\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT sal FROM ang WHERE nume = 'Ana'`",
+    "correct": true,
+    "explanation": "Corect. Într-un șir, două apostrofuri alăturate înseamnă un apostrof; ultimul dintre cele trei închide șirul."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT sal FROM ang WHERE nume = ''Ana''`",
+    "correct": false,
+    "explanation": "Dublarea este doar scrierea din cod; în valoare rămâne câte un singur apostrof."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT sal FROM ang WHERE nume = Ana`",
+    "correct": false,
+    "explanation": "Apostrofurile dublate nu dispar; fiecare pereche lasă un apostrof în text."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT sal FROM ang WHERE nume = 'Ana`",
+    "correct": false,
+    "explanation": "La final sunt trei apostrofuri: primele două formează apostroful de după Ana, al treilea închide șirul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0032",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la rularea blocului? Variabila `v_sterge` rămâne FALSE. `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_sterge BOOLEAN := FALSE;\nBEGIN\n  IF v_sterge THEN\n    EXECUTE IMMEDIATE 'DROP TABEL ang';\n  END IF;\n  DBMS_OUTPUT.PUT_LINE('gata');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează `gata`",
+    "correct": true,
+    "explanation": "Corect. Pentru compilator, comanda greșită este doar un șir. Ar fi analizată numai dacă ramura s-ar executa."
+   },
+   {
+    "id": "b",
+    "text": "Nu compilează: `TABEL` nu este un cuvânt-cheie SQL",
+    "correct": false,
+    "explanation": "Conținutul șirului nu este verificat la compilare; asta este valabil pentru SQL static."
+   },
+   {
+    "id": "c",
+    "text": "Se oprește la execuție cu o eroare de sintaxă, înainte de `gata`",
+    "correct": false,
+    "explanation": "Ramura IF nu se execută, deci șirul nu ajunge la motorul SQL."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: LDD nu este permisă în PL/SQL",
+    "correct": false,
+    "explanation": "LDD scrisă direct nu este permisă; aici este dată ca șir lui EXECUTE IMMEDIATE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   },
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0033",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v ang.nume%TYPE;\nBEGIN\n  EXECUTE IMMEDIATE 'SELECT nume FROM ang WHERE sal > :s ORDER BY cod'\n    INTO v USING 150;\n  DBMS_OUTPUT.PUT_LINE(v);\nEXCEPTION\n  WHEN TOO_MANY_ROWS THEN DBMS_OUTPUT.PUT_LINE('mai multe');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mai multe`",
+    "correct": true,
+    "explanation": "Corect. `EXECUTE IMMEDIATE ... INTO` cu un scalar acceptă exact o linie, ca SELECT INTO static; aici cererea dă două."
+   },
+   {
+    "id": "b",
+    "text": "`Dan`",
+    "correct": false,
+    "explanation": "Nu se păstrează prima linie; a doua linie găsită produce excepția."
+   },
+   {
+    "id": "c",
+    "text": "`Ema`",
+    "correct": false,
+    "explanation": "Variabila nu este suprascrisă cu fiecare linie; se ridică o excepție."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare netratată",
+    "correct": false,
+    "explanation": "Excepția este chiar cea predefinită `TOO_MANY_ROWS`, deci handler-ul o prinde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0034",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "execute",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Ce se poate transmite prin USING într-o comandă SQL dinamică? Selectează toate variantele corecte.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Salariul minim dintr-o condiție WHERE",
+    "correct": true,
+    "explanation": "Corect. Este o valoare, deci poate fi legată."
+   },
+   {
+    "id": "b",
+    "text": "Numele unei persoane, inserat într-o coloană",
+    "correct": true,
+    "explanation": "Corect. Orice valoare din VALUES se poate lega, inclusiv una cu apostrofuri."
+   },
+   {
+    "id": "c",
+    "text": "Numele tabelului din clauza FROM",
+    "correct": false,
+    "explanation": "Numele face parte din textul comenzii, analizat înainte de legare; se validează și se concatenează."
+   },
+   {
+    "id": "d",
+    "text": "Cuvântul `ASC` sau `DESC` din ORDER BY",
+    "correct": false,
+    "explanation": "Este sintaxă SQL, nu valoare; se alege în cod dintr-o listă permisă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0035",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "injection",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii și niciun angajat cu numele `x`. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v VARCHAR2(50) := q'[x' OR '1'='1]';\n  a NUMBER;  b NUMBER;\nBEGIN\n  EXECUTE IMMEDIATE\n    'SELECT COUNT(*) FROM ang WHERE nume = ''' || v || '''' INTO a;\n  EXECUTE IMMEDIATE\n    'SELECT COUNT(*) FROM ang WHERE nume = :n' INTO b USING v;\n  DBMS_OUTPUT.PUT_LINE(a || ' ' || b);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 0`",
+    "correct": true,
+    "explanation": "Corect. Prin concatenare condiția devine `nume = 'x' OR '1'='1'`, adevărată mereu. Prin legare, tot textul este un nume care nu există."
+   },
+   {
+    "id": "b",
+    "text": "`0 0`",
+    "correct": false,
+    "explanation": "Concatenarea nu păstrează textul ca valoare: apostroful din el închide literalul, iar restul devine cod."
+   },
+   {
+    "id": "c",
+    "text": "`3 3`",
+    "correct": false,
+    "explanation": "Valoarea legată nu mai este analizată ca SQL, deci `OR` nu are efect."
+   },
+   {
+    "id": "d",
+    "text": "`0 3`",
+    "correct": false,
+    "explanation": "Efectele sunt inversate: concatenarea este varianta vulnerabilă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 10
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0036",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "injection",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un programator primește `p_cod` ca text de la utilizator și dublează apostrofurile înainte de concatenare:\n\n```sql\nEXECUTE IMMEDIATE 'DELETE FROM ang WHERE cod = ' || REPLACE(p_cod, '''', '''''');\n```\n\nEste suficient ca protecție?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: textul `1 OR 1=1` nu conține apostrofuri și șterge toate liniile",
+    "correct": true,
+    "explanation": "Corect. Într-un context numeric atacul nu are nevoie de apostrofuri. Soluția este o variabilă de legătură."
+   },
+   {
+    "id": "b",
+    "text": "Da: fără apostrofuri libere, textul rămâne mereu o valoare",
+    "correct": false,
+    "explanation": "Regula ar putea ajuta doar în interiorul unui literal; aici textul este lipit direct în condiție, fără apostrofuri în jur."
+   },
+   {
+    "id": "c",
+    "text": "Da: EXECUTE IMMEDIATE execută o singură comandă, deci nu se poate adăuga nimic",
+    "correct": false,
+    "explanation": "Atacul nu are nevoie de o a doua comandă; ajunge să schimbe condiția WHERE."
+   },
+   {
+    "id": "d",
+    "text": "Nu: `REPLACE` transformă codul într-un șir vid, deci nu se șterge nimic",
+    "correct": false,
+    "explanation": "REPLACE lasă neschimbat un text fără apostrofuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0037",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "injection",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "În schemă există tabelul `ang`, dar niciun obiect cu numele `lipsa`. Care apel este refuzat de DBMS_ASSERT?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`DBMS_ASSERT.SQL_OBJECT_NAME('lipsa')`",
+    "correct": true,
+    "explanation": "Corect. Funcția cere numele unui obiect existent, deci ridică o excepție."
+   },
+   {
+    "id": "b",
+    "text": "`DBMS_ASSERT.SIMPLE_SQL_NAME('lipsa')`",
+    "correct": false,
+    "explanation": "Funcția verifică doar forma numelui, iar `lipsa` este un nume SQL simplu, corect format."
+   },
+   {
+    "id": "c",
+    "text": "`DBMS_ASSERT.SQL_OBJECT_NAME('ang')`",
+    "correct": false,
+    "explanation": "Obiectul există, deci textul este întors neschimbat."
+   },
+   {
+    "id": "d",
+    "text": "`DBMS_ASSERT.ENQUOTE_LITERAL('lipsa')`",
+    "correct": false,
+    "explanation": "Funcția pune apostrofuri în jurul textului; nu caută niciun obiect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 10
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0038",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "injection",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Utilizatorul alege dintr-un formular coloana după care se sortează un raport: nume, salariu sau data angajării. Cum construiești sigur cererea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Compari textul cu cele trei nume permise și abia apoi îl concatenezi în ORDER BY",
+    "correct": true,
+    "explanation": "Corect. O listă albă lasă să treacă doar valorile cunoscute; orice alt text este refuzat."
+   },
+   {
+    "id": "b",
+    "text": "Transmiți textul prin `ORDER BY :c`, cu USING, ca orice valoare",
+    "correct": false,
+    "explanation": "Cererea rulează, dar sortează după o constantă, nu după coloana aleasă."
+   },
+   {
+    "id": "c",
+    "text": "Verifici cu `DBMS_ASSERT.SQL_OBJECT_NAME` că textul este un obiect din schemă",
+    "correct": false,
+    "explanation": "O coloană nu este un obiect al schemei; funcția validează tabele, vizualizări și alte obiecte."
+   },
+   {
+    "id": "d",
+    "text": "Concatenezi textul direct, pentru că ORDER BY nu poate modifica date",
+    "correct": false,
+    "explanation": "Se pot strecura expresii sau subcereri care dezvăluie date; textul neverificat nu se concatenează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 10
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0039",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "injection",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "O listă albă pentru coloana de sortare este testată cu un câmp lăsat gol. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_col VARCHAR2(30) := NULL;\nBEGIN\n  IF v_col NOT IN ('NUME', 'SAL') THEN\n    DBMS_OUTPUT.PUT_LINE('refuzat');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('acceptat');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`acceptat`",
+    "correct": true,
+    "explanation": "Corect. `NULL NOT IN (...)` este NULL, deci IF trece pe ELSE. Valoarea goală trebuie testată separat, cu `IS NULL`."
+   },
+   {
+    "id": "b",
+    "text": "`refuzat`",
+    "correct": false,
+    "explanation": "NULL nu este în listă, dar comparația nu dă TRUE, ci NULL, iar ramura THEN cere TRUE."
+   },
+   {
+    "id": "c",
+    "text": "Nimic",
+    "correct": false,
+    "explanation": "IF cu ELSE execută mereu una dintre ramuri; condiția NULL duce la ELSE."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare la evaluarea condiției",
+    "correct": false,
+    "explanation": "Comparațiile cu NULL nu produc erori, ci rezultatul NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 2
+   },
+   {
+    "source": "C6",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0040",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "injection",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O procedură cu SQL dinamic eșuează, iar mesajul complet al bazei de date ajunge pe ecranul utilizatorului, cu nume de tabele și coloane. Ce măsură se recomandă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Utilizatorul vede un mesaj generic, iar detaliile se scriu într-un jurnal",
+    "correct": true,
+    "explanation": "Corect. Mesajele detaliate ajută un atacator să afle structura bazei; echipa le poate citi din jurnal."
+   },
+   {
+    "id": "b",
+    "text": "Eroarea este ascunsă cu `WHEN OTHERS THEN NULL`, fără alt mesaj",
+    "correct": false,
+    "explanation": "Nici echipa nu ar mai afla că a apărut o problemă."
+   },
+   {
+    "id": "c",
+    "text": "Mesajul complet rămâne, dar se afișează doar după autentificare",
+    "correct": false,
+    "explanation": "Și un utilizator autentificat poate încerca o injecție; structura nu trebuie dezvăluită."
+   },
+   {
+    "id": "d",
+    "text": "Tabelele se redenumesc periodic, ca mesajele să nu mai fie utile",
+    "correct": false,
+    "explanation": "Ar strica aplicația și nu ar opri scurgerea de informații."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0041",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "expresii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `dep`:\n\n| id | den |\n|---|---|\n| 10 | IT |\n| 20 | HR |\n\nTabelul `ang`:\n\n| nume | id_dep |\n|---|---|\n| Ana | 10 |\n| Dan | 10 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c_dep IS\n    SELECT d.den, CURSOR(SELECT a.nume FROM ang a WHERE a.id_dep = d.id)\n    FROM   dep d ORDER BY d.id;\n  v_den dep.den%TYPE;  v_ang SYS_REFCURSOR;  v ang.nume%TYPE;\nBEGIN\n  OPEN c_dep;\n  LOOP\n    FETCH c_dep INTO v_den, v_ang;\n    EXIT WHEN c_dep%NOTFOUND;\n    LOOP FETCH v_ang INTO v; EXIT WHEN v_ang%NOTFOUND; END LOOP;\n    DBMS_OUTPUT.PUT_LINE(v_den || ':' || v_ang%ROWCOUNT);\n  END LOOP;\n  CLOSE c_dep;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IT:2` și `HR:0`",
+    "correct": true,
+    "explanation": "Corect. Fiecare linie părinte vine cu propriul cursor imbricat; pentru HR acesta este deschis, dar fără linii."
+   },
+   {
+    "id": "b",
+    "text": "`IT:2`",
+    "correct": false,
+    "explanation": "Un părinte fără copii nu dispare: nu este un join, ci o coloană de tip cursor."
+   },
+   {
+    "id": "c",
+    "text": "`IT:2` și `HR:2`",
+    "correct": false,
+    "explanation": "Contorul este al cursorului imbricat curent; fiecare departament are unul nou."
+   },
+   {
+    "id": "d",
+    "text": "`IT:2`, apoi eroarea `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Cursorul imbricat este deschis și când subcererea nu găsește linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0042",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "expresii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În blocul de mai jos, `v_ang` primește cursorul din a doua coloană. Un coleg propune să adauge `OPEN v_ang;` înaintea buclei interioare. Este necesar?\n\n```sql\nOPEN c_dep;      -- SELECT d.den, CURSOR(SELECT a.nume ...) FROM dep d\nLOOP\n  FETCH c_dep INTO v_den, v_ang;\n  EXIT WHEN c_dep%NOTFOUND;\n  LOOP\n    FETCH v_ang INTO v_nume;\n    EXIT WHEN v_ang%NOTFOUND;\n  END LOOP;\nEND LOOP;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: cursorul imbricat este deschis automat la FETCH-ul părintelui",
+    "correct": true,
+    "explanation": "Corect. FETCH pune în `v_ang` un cursor gata deschis, din care se poate citi imediat."
+   },
+   {
+    "id": "b",
+    "text": "Da: FETCH-ul părintelui aduce doar textul subcererii",
+    "correct": false,
+    "explanation": "Se primește un cursor, nu un text care ar mai trebui executat."
+   },
+   {
+    "id": "c",
+    "text": "Da, dar numai la prima linie; apoi rămâne deschis pentru toate",
+    "correct": false,
+    "explanation": "Fiecare linie părinte are propriul cursor imbricat, deschis automat."
+   },
+   {
+    "id": "d",
+    "text": "Nu: bucla interioară deschide singură cursorul, ca un ciclu FOR",
+    "correct": false,
+    "explanation": "LOOP cu FETCH nu deschide nimic; deschiderea s-a făcut deja la părinte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0043",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "expresii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un cursor explicit selectează `d.den` și `CURSOR(SELECT ...)`. Ce tip trebuie să aibă variabila care primește a doua coloană la FETCH?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SYS_REFCURSOR`",
+    "correct": true,
+    "explanation": "Corect. Coloana este un cursor imbricat, deci se preia într-o variabilă cursor."
+   },
+   {
+    "id": "b",
+    "text": "`ang%ROWTYPE`",
+    "correct": false,
+    "explanation": "O înregistrare ține o singură linie; aici se primește un cursor spre mai multe."
+   },
+   {
+    "id": "c",
+    "text": "Un tablou imbricat de `ang%ROWTYPE`",
+    "correct": false,
+    "explanation": "Liniile nu sunt aduse într-o colecție; se citesc separat, cu FETCH din cursorul primit."
+   },
+   {
+    "id": "d",
+    "text": "`VARCHAR2`",
+    "correct": false,
+    "explanation": "Nu se primește textul subcererii, ci un cursor deschis pe rezultatul ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0044",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "expresii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `dep(id, den)` are 2 linii, iar `ang(nume, id_dep)` are 5. Cererea de mai jos este parcursă corect, dar fiecare departament apare cu toți cei 5 angajați. Ce lipsește?\n\n```sql\nSELECT d.den, CURSOR(SELECT a.nume FROM ang a) FROM dep d\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Condiția `WHERE a.id_dep = d.id` în subcererea din CURSOR",
+    "correct": true,
+    "explanation": "Corect. Doar corelarea cu linia părinte restrânge cursorul imbricat la copiii ei."
+   },
+   {
+    "id": "b",
+    "text": "Condiția `WHERE a.id_dep = d.id` în cererea exterioară, după `FROM dep d`",
+    "correct": false,
+    "explanation": "Aliasul `a` nu este vizibil în cererea exterioară; corelarea se scrie în subcerere."
+   },
+   {
+    "id": "c",
+    "text": "`CLOSE` pe cursorul imbricat, după fiecare departament",
+    "correct": false,
+    "explanation": "Închiderea eliberează resurse, dar nu schimbă liniile găsite."
+   },
+   {
+    "id": "d",
+    "text": "`DISTINCT` în subcererea din CURSOR",
+    "correct": false,
+    "explanation": "Ar elimina doar numele repetate, nu angajații altor departamente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0045",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "expresii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. Ce schimbare rezolvă problema, păstrând o singură cerere?\n\n```sql\nBEGIN\n  FOR r IN (SELECT d.den, CURSOR(SELECT a.nume FROM ang a\n                                 WHERE a.id_dep = d.id) AS lista\n            FROM dep d) LOOP\n    DBMS_OUTPUT.PUT_LINE(r.den);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un cursor explicit, citit cu `FETCH ... INTO v_den, v_lista`",
+    "correct": true,
+    "explanation": "Corect. Expresiile cursor nu se folosesc cu un cursor implicit; FETCH explicit poate pune coloana într-un `SYS_REFCURSOR`."
+   },
+   {
+    "id": "b",
+    "text": "Eliminarea aliasului `lista`",
+    "correct": false,
+    "explanation": "Aliasul este permis; problema este coloana de tip cursor într-un ciclu FOR."
+   },
+   {
+    "id": "c",
+    "text": "Mutarea expresiei CURSOR în clauza WHERE",
+    "correct": false,
+    "explanation": "Expresia este permisă doar în lista SELECT a cererii exterioare."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT ... INTO r` în locul ciclului FOR",
+    "correct": false,
+    "explanation": "SELECT INTO folosește tot un cursor implicit, deci restricția rămâne."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 12
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0046",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "expresii",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Unde poate apărea o expresie `CURSOR(subcerere)`? Selectează toate locurile permise.",
+  "options": [
+   {
+    "id": "a",
+    "text": "În lista SELECT a unui cursor explicit",
+    "correct": true,
+    "explanation": "Corect. Este folosirea obișnuită."
+   },
+   {
+    "id": "b",
+    "text": "Într-o cerere deschisă cu `OPEN v FOR SELECT ...`",
+    "correct": true,
+    "explanation": "Corect. Și o variabilă cursor poate avea o coloană de tip cursor imbricat."
+   },
+   {
+    "id": "c",
+    "text": "În lista SELECT a altei expresii CURSOR",
+    "correct": true,
+    "explanation": "Corect. Așa se obțin ierarhii cu mai multe niveluri."
+   },
+   {
+    "id": "d",
+    "text": "În cererea care definește o vizualizare",
+    "correct": false,
+    "explanation": "O vizualizare nu poate avea o coloană de tip cursor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 12
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0047",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "expresii",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O parcurgere cu expresie cursor merge pe un departament cu 100 de clienți, dar pe câteva mii de clienți se oprește cu ORA-01000 (prea multe cursoare deschise). Fiecare client are un cursor imbricat, citit până la capăt. Cum se repară?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se execută CLOSE pe cursorul imbricat după ce a fost consumat",
+    "correct": true,
+    "explanation": "Corect. Avansarea părintelui nu închide cursoarele liniilor trecute; ele se strâng până la închiderea părintelui."
+   },
+   {
+    "id": "b",
+    "text": "Se execută CLOSE pe cursorul părinte după fiecare linie",
+    "correct": false,
+    "explanation": "S-ar pierde poziția în părinte; următorul FETCH ar da `INVALID_CURSOR`."
+   },
+   {
+    "id": "c",
+    "text": "Se execută COMMIT după fiecare client",
+    "correct": false,
+    "explanation": "COMMIT încheie tranzacția; nu închide cursoarele rămase deschise în bloc."
+   },
+   {
+    "id": "d",
+    "text": "Se înlocuiește `v%NOTFOUND` cu `v%ROWCOUNT = 0` în bucla interioară",
+    "correct": false,
+    "explanation": "Cursorul este deja citit complet; problema este că nu este închis. Noul test nici nu ar opri bucla după ultima linie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 11
+   },
+   {
+    "source": "C5",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c10-0048",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un raport trebuie să parcurgă angajații unui departament. Codul departamentului se cunoaște abia la execuție; tabelul și coloanele sunt mereu aceleași. Care mecanism este cel mai simplu și sigur?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un cursor static cu parametru",
+    "correct": true,
+    "explanation": "Corect. Se schimbă doar o valoare, deci cererea rămâne statică, verificată la compilare."
+   },
+   {
+    "id": "b",
+    "text": "`OPEN v FOR` cu un șir în care concatenezi codul",
+    "correct": false,
+    "explanation": "SQL dinamic nu este necesar, iar concatenarea unei valori deschide calea injecției."
+   },
+   {
+    "id": "c",
+    "text": "`EXECUTE IMMEDIATE` cu INTO și USING",
+    "correct": false,
+    "explanation": "INTO cu variabile scalare aduce o singură linie, iar raportul are nevoie de mai multe."
+   },
+   {
+    "id": "d",
+    "text": "DBMS_SQL, pentru că valoarea nu este cunoscută la compilare",
+    "correct": false,
+    "explanation": "DBMS_SQL se justifică atunci când nu se cunosc numărul sau tipul coloanelor ori al variabilelor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0049",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O unealtă primește de la un administrator orice cerere SELECT, cu un număr necunoscut de coloane, și trebuie să afișeze rezultatul. Ce mecanism PL/SQL este prevăzut pentru situația aceasta?",
+  "options": [
+   {
+    "id": "a",
+    "text": "DBMS_SQL",
+    "correct": true,
+    "explanation": "Corect. Este singurul care poate lucra cu un număr și cu tipuri de coloane aflate abia la execuție."
+   },
+   {
+    "id": "b",
+    "text": "`OPEN v FOR` șir, urmat de FETCH",
+    "correct": false,
+    "explanation": "Cererea poate fi un șir, dar lista de variabile din FETCH este scrisă în cod, deci numărul de coloane trebuie cunoscut."
+   },
+   {
+    "id": "c",
+    "text": "Un tip REF CURSOR declarat cu RETURN",
+    "correct": false,
+    "explanation": "Tipul puternic fixează coloanele încă de la compilare, adică exact ce nu se cunoaște."
+   },
+   {
+    "id": "d",
+    "text": "O expresie cursor în lista SELECT",
+    "correct": false,
+    "explanation": "Aceasta descrie date părinte-copil într-o cerere cunoscută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0050",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "alegere",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Numele tabelului din care se citesc comenzile depinde de an: `comenzi_2023`, `comenzi_2024` și așa mai departe. Coloanele sunt aceleași, iar rezultatul are multe linii. Ce folosești pentru citire?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`OPEN v FOR` cu un șir care conține numele validat al tabelului",
+    "correct": true,
+    "explanation": "Corect. Textul cererii se schimbă, iar cursorul permite citirea oricâtor linii."
+   },
+   {
+    "id": "b",
+    "text": "Un cursor static cu numele tabelului ca parametru",
+    "correct": false,
+    "explanation": "Un parametru de cursor transmite o valoare; nu poate înlocui un nume de tabel."
+   },
+   {
+    "id": "c",
+    "text": "`EXECUTE IMMEDIATE` șir, cu INTO în variabile scalare",
+    "correct": false,
+    "explanation": "Forma aceasta acceptă o singură linie."
+   },
+   {
+    "id": "d",
+    "text": "`OPEN v FOR` cu cererea statică `SELECT * FROM v_tabel`",
+    "correct": false,
+    "explanation": "Într-o cerere statică, `v_tabel` este căutat ca tabel cu acest nume, nu ca variabilă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   },
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0051",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Pentru aceeași cerere fixă ai scris o variantă statică și una cu EXECUTE IMMEDIATE. Selectează toate avantajele reale ale variantei statice.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numele greșite de tabele și coloane se văd la compilare",
+    "correct": true,
+    "explanation": "Corect. La SQL dinamic, textul este analizat abia la execuție."
+   },
+   {
+    "id": "b",
+    "text": "Variabilele PL/SQL se scriu direct în cerere, legate automat",
+    "correct": true,
+    "explanation": "Corect. Nu există concatenare de valori, deci nici risc de injecție."
+   },
+   {
+    "id": "c",
+    "text": "Tabelul folosit poate fi ales la execuție",
+    "correct": false,
+    "explanation": "Este avantajul variantei dinamice: în SQL static numele obiectelor sunt fixe."
+   },
+   {
+    "id": "d",
+    "text": "Comenzile LDD se pot scrie direct în bloc",
+    "correct": false,
+    "explanation": "LDD nu este permisă static în PL/SQL; tocmai pentru ea este nevoie de EXECUTE IMMEDIATE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   },
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0052",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O funcție PL/SQL trebuie să dea unei aplicații Java lista angajaților unui departament. Aplicația vrea să citească liniile în ritmul ei. Ce întoarce funcția?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un `SYS_REFCURSOR` deschis",
+    "correct": true,
+    "explanation": "Corect. Clientul primește accesul la setul de rezultate și îl citește singur, fără copierea lui în memorie."
+   },
+   {
+    "id": "b",
+    "text": "O înregistrare `ang%ROWTYPE`",
+    "correct": false,
+    "explanation": "O înregistrare conține o singură linie."
+   },
+   {
+    "id": "c",
+    "text": "Textul cererii, ca VARCHAR2",
+    "correct": false,
+    "explanation": "Clientul ar trebui să execute el cererea și ar avea nevoie de drepturi pe tabele; funcția nu ar mai ascunde nimic."
+   },
+   {
+    "id": "d",
+    "text": "Un cursor explicit declarat cu `CURSOR c IS`",
+    "correct": false,
+    "explanation": "Un cursor static nu este o valoare: nu poate fi întors sau atribuit; pentru asta există variabilele cursor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   },
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c10-0053",
+  "subject": "sabd",
+  "chapter": "10",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O pagină afișează 200 de clienți, fiecare cu facturile lui. Prima soluție: ciclu FOR pe clienți și, în el, un cursor cu parametru pe facturi. A doua soluție: o cerere cu `CURSOR(SELECT ... facturi)` în lista SELECT. Ce câștigi cu a doua?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Toată ierarhia este descrisă de o singură cerere, care poate fi trimisă întreagă clientului",
+    "correct": true,
+    "explanation": "Corect. Cursorul părinte poartă cu el cursoarele copil, deci un singur `SYS_REFCURSOR` ajunge pentru toată structura."
+   },
+   {
+    "id": "b",
+    "text": "Facturile vin pe același rând cu clientul, deci nu mai este nevoie de a doua buclă",
+    "correct": false,
+    "explanation": "Coloana este un cursor; pentru citirea facturilor rămâne nevoie de o buclă interioară."
+   },
+   {
+    "id": "c",
+    "text": "Clienții fără facturi sunt eliminați automat din rezultat",
+    "correct": false,
+    "explanation": "Rămân în rezultat, cu un cursor imbricat fără linii."
+   },
+   {
+    "id": "d",
+    "text": "Numărul de cursoare deschise scade la unul singur",
+    "correct": false,
+    "explanation": "Se deschide câte un cursor imbricat pentru fiecare client; numărul lor chiar poate deveni o problemă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 11
+   },
+   {
+    "source": "C6",
+    "page": 13
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

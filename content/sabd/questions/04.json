@@ -1,0 +1,2474 @@
+[
+ {
+  "id": "sabd-c04-0001",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "motor",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce linie este trimisă motorului SQL?\n\n```sql\nBEGIN\n  v_nou := v_vechi * 1.1;                        -- 1\n  UPDATE ang SET sal = v_nou WHERE id = 5;       -- 2\n  v_nr := v_nr + 1;                              -- 3\n  DBMS_OUTPUT.PUT_LINE('Gata ' || v_nr);         -- 4\nEND;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "linia 1",
+    "correct": false,
+    "explanation": "Este o atribuire cu un calcul. O face motorul PL/SQL, fără ajutorul celui SQL."
+   },
+   {
+    "id": "b",
+    "text": "linia 2",
+    "correct": true,
+    "explanation": "Corect. UPDATE este o comandă SQL. Motorul PL/SQL execută restul și reia lucrul după ce primește rezultatul ei."
+   },
+   {
+    "id": "c",
+    "text": "linia 3",
+    "correct": false,
+    "explanation": "Atribuirea este o instrucțiune procedurală, executată de motorul PL/SQL."
+   },
+   {
+    "id": "d",
+    "text": "linia 4",
+    "correct": false,
+    "explanation": "Este apelul unei proceduri PL/SQL, nu o comandă SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 4
+   },
+   {
+    "source": "C1",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0002",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "motor",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce este un schimb de context (context switch) la execuția unui bloc?",
+  "options": [
+   {
+    "id": "a",
+    "text": "trecerea controlului între motorul PL/SQL și motorul SQL",
+    "correct": true,
+    "explanation": "Corect. Se produce la fiecare comandă SQL din bloc: blocul se întrerupe și continuă după rezultatul ei."
+   },
+   {
+    "id": "b",
+    "text": "trecerea sesiunii dintr-un container în altul",
+    "correct": false,
+    "explanation": "Aceasta se face cu `ALTER SESSION SET CONTAINER` și nu ține de execuția blocului."
+   },
+   {
+    "id": "c",
+    "text": "trecerea din blocul exterior într-un subbloc",
+    "correct": false,
+    "explanation": "Subblocul este executat de același motor PL/SQL."
+   },
+   {
+    "id": "d",
+    "text": "trecerea de la compilarea blocului la execuția lui",
+    "correct": false,
+    "explanation": "Acestea sunt etape ale rulării, nu un schimb între motoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 15
+   },
+   {
+    "source": "C2",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0003",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "motor",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O aplicație trimite 5 comenzi UPDATE diferite, una câte una. Le muți într-un singur bloc PL/SQL. Ce câștigi, în primul rând?",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciun schimb de context, fiindcă totul este PL/SQL",
+    "correct": false,
+    "explanation": "Comenzile SQL din bloc ajung în continuare la motorul SQL."
+   },
+   {
+    "id": "b",
+    "text": "un singur UPDATE executat în loc de cinci",
+    "correct": false,
+    "explanation": "Blocul nu unește comenzile: motorul SQL execută tot cinci."
+   },
+   {
+    "id": "c",
+    "text": "un singur apel către server în loc de cinci",
+    "correct": true,
+    "explanation": "Corect. Blocul ajunge o dată la server, iar comenzile din el sunt trimise de acolo motorului SQL."
+   },
+   {
+    "id": "d",
+    "text": "un COMMIT automat după fiecare comandă",
+    "correct": false,
+    "explanation": "Un bloc nu confirmă singur tranzacția."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 3
+   },
+   {
+    "source": "C2",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0004",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "motor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu funcționează blocul?\n\n```sql\nBEGIN\n  CREATE TABLE jurnal (mesaj VARCHAR2(50));\n  INSERT INTO jurnal VALUES ('start');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "INSERT nu se poate scrie direct într-un bloc",
+    "correct": false,
+    "explanation": "Comenzile LMD se scriu direct în bloc."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește COMMIT între CREATE TABLE și INSERT",
+    "correct": false,
+    "explanation": "CREATE face COMMIT implicit. Oricum, blocul nici nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește secțiunea DECLARE, obligatorie înainte de BEGIN",
+    "correct": false,
+    "explanation": "DECLARE este opțională."
+   },
+   {
+    "id": "d",
+    "text": "CREATE TABLE nu se poate scrie direct într-un bloc",
+    "correct": true,
+    "explanation": "Corect. Comenzile LDD nu fac parte din sintaxa PL/SQL. Într-un bloc se execută prin SQL dinamic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0005",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "motor",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile adevărate despre legătura dintre SQL și PL/SQL.",
+  "options": [
+   {
+    "id": "a",
+    "text": "O comandă SQL poate apela o funcție PL/SQL stocată",
+    "correct": true,
+    "explanation": "Corect. Legătura merge în ambele sensuri: motorul SQL poate cere motorului PL/SQL să execute funcția."
+   },
+   {
+    "id": "b",
+    "text": "Un bloc PL/SQL poate conține direct comenzi LMD",
+    "correct": true,
+    "explanation": "Corect. INSERT, UPDATE, DELETE și MERGE se scriu direct în bloc."
+   },
+   {
+    "id": "c",
+    "text": "Motorul PL/SQL execută singur comenzile SELECT din bloc",
+    "correct": false,
+    "explanation": "Le trimite motorului SQL și primește rezultatul."
+   },
+   {
+    "id": "d",
+    "text": "Motorul PL/SQL rulează în client, iar motorul SQL pe server",
+    "correct": false,
+    "explanation": "Ambele motoare sunt pe serverul Oracle. Clientul doar trimite blocul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 4
+   },
+   {
+    "source": "C2",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0006",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care bloc compilează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`BEGIN NULL END;`",
+    "correct": false,
+    "explanation": "Lipsește `;` după NULL."
+   },
+   {
+    "id": "b",
+    "text": "`DECLARE v NUMBER; BEGIN END;`",
+    "correct": false,
+    "explanation": "Corpul este gol. Trebuie cel puțin o instrucțiune, de exemplu `NULL;`."
+   },
+   {
+    "id": "c",
+    "text": "`BEGIN DECLARE v NUMBER; END; END;`",
+    "correct": false,
+    "explanation": "Subblocul are declarații, dar nu are BEGIN."
+   },
+   {
+    "id": "d",
+    "text": "`DECLARE BEGIN NULL; END;`",
+    "correct": true,
+    "explanation": "Corect. Secțiunea DECLARE poate fi goală. Corpul are o instrucțiune, NULL, terminată cu punct și virgulă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 5
+   },
+   {
+    "source": "L2",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0007",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce este greșit în structura blocului?\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('start');\nEND;\nEXCEPTION\n  WHEN OTHERS THEN NULL;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "EXCEPTION trebuie să fie înainte de BEGIN",
+    "correct": false,
+    "explanation": "Înainte de BEGIN stau declarațiile. EXCEPTION urmează după instrucțiuni."
+   },
+   {
+    "id": "b",
+    "text": "EXCEPTION trebuie să fie înainte de END",
+    "correct": true,
+    "explanation": "Corect. Tratarea erorilor face parte din bloc: `BEGIN ... EXCEPTION ... END;`."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește un al doilea BEGIN după EXCEPTION",
+    "correct": false,
+    "explanation": "EXCEPTION nu deschide un bloc nou."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește DECLARE, cerută de EXCEPTION",
+    "correct": false,
+    "explanation": "Un bloc poate avea EXCEPTION și fără declarații."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0008",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Cum corectezi blocul, ca să afișeze 5?\n\n```sql\nBEGIN\n  v_nr NUMBER := 5;\n  DBMS_OUTPUT.PUT_LINE(v_nr);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Elimini tipul NUMBER și păstrezi `v_nr := 5;`",
+    "correct": false,
+    "explanation": "Ar deveni o atribuire, dar spre o variabilă nedeclarată."
+   },
+   {
+    "id": "b",
+    "text": "Muți declarația într-o secțiune DECLARE, înainte de BEGIN",
+    "correct": true,
+    "explanation": "Corect. După BEGIN stau numai instrucțiuni. O declarație are locul ei, în DECLARE."
+   },
+   {
+    "id": "c",
+    "text": "Adaugi cuvântul DECLARE după BEGIN, în fața lui `v_nr`",
+    "correct": false,
+    "explanation": "Ar începe un subbloc, căruia îi lipsesc BEGIN și END."
+   },
+   {
+    "id": "d",
+    "text": "Înlocuiești `:=` cu `DEFAULT` în linia lui `v_nr`",
+    "correct": false,
+    "explanation": "Cele două forme sunt echivalente, iar locul declarației rămâne greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 5
+   },
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0009",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce linii apar?\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT('A');\n  DBMS_OUTPUT.PUT_LINE('B');\n  DBMS_OUTPUT.PUT('C');\n  DBMS_OUTPUT.PUT('D');\n  DBMS_OUTPUT.NEW_LINE;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`B`, apoi `CD`",
+    "correct": false,
+    "explanation": "Textul scris cu PUT nu se pierde: este continuat de PUT_LINE."
+   },
+   {
+    "id": "b",
+    "text": "`ABCD`",
+    "correct": false,
+    "explanation": "PUT_LINE închide linia după B."
+   },
+   {
+    "id": "c",
+    "text": "`AB`, apoi `CD`",
+    "correct": true,
+    "explanation": "Corect. PUT nu închide linia, deci B se lipește de A. PUT_LINE și NEW_LINE o închid."
+   },
+   {
+    "id": "d",
+    "text": "`A`, apoi `B`, apoi `CD`",
+    "correct": false,
+    "explanation": "PUT_LINE nu începe o linie nouă, ci scrie în continuare și apoi închide linia."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0010",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce deosebește un bloc anonim de o procedură?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu poate avea variabile, fiindcă nu are un nume",
+    "correct": false,
+    "explanation": "Variabilele se declară în DECLARE, indiferent dacă blocul are nume."
+   },
+   {
+    "id": "b",
+    "text": "Nu este stocat în bază și se compilează la fiecare rulare",
+    "correct": true,
+    "explanation": "Corect. Procedurile, funcțiile, pachetele și triggerii au nume și sunt stocate."
+   },
+   {
+    "id": "c",
+    "text": "Nu poate conține alte blocuri în interior",
+    "correct": false,
+    "explanation": "Blocurile anonime se pot imbrica."
+   },
+   {
+    "id": "d",
+    "text": "Nu poate conține comenzi SQL, ci numai instrucțiuni PL/SQL",
+    "correct": false,
+    "explanation": "Orice bloc poate conține comenzi SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0011",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce rol are linia care conține doar `/`, după `END;`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Închide secțiunea EXCEPTION, dacă blocul are una",
+    "correct": false,
+    "explanation": "Secțiunea se termină la `END;`."
+   },
+   {
+    "id": "b",
+    "text": "Îi spune serverului să confirme modificările făcute de bloc",
+    "correct": false,
+    "explanation": "Confirmarea se face numai cu COMMIT."
+   },
+   {
+    "id": "c",
+    "text": "Pornește afișarea textului scris cu DBMS_OUTPUT",
+    "correct": false,
+    "explanation": "Afișarea se pornește cu `SET SERVEROUTPUT ON`."
+   },
+   {
+    "id": "d",
+    "text": "Îi spune clientului că blocul s-a terminat și poate fi trimis la server",
+    "correct": true,
+    "explanation": "Corect. Într-un bloc apar multe caractere `;`, deci clientul are nevoie de alt semn de sfârșit. Linia nu face parte din PL/SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 6
+   },
+   {
+    "source": "L1",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0012",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | sal |\n|---|---|\n| 1 | 100 |\n\nCe se vede la rularea scriptului, în afara mesajelor de confirmare ale clientului?\n\n```sql\nSET SERVEROUTPUT OFF\nBEGIN\n  UPDATE ang SET sal = 500 WHERE id = 1;\n  DBMS_OUTPUT.PUT_LINE('Actualizat');\nEND;\n/\nSELECT sal FROM ang WHERE id = 1;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "o eroare la `PUT_LINE`",
+    "correct": false,
+    "explanation": "Procedura funcționează și fără afișare. Clientul doar nu citește textul."
+   },
+   {
+    "id": "b",
+    "text": "doar valoarea 100",
+    "correct": false,
+    "explanation": "Oprirea afișării nu oprește și execuția. UPDATE are loc."
+   },
+   {
+    "id": "c",
+    "text": "doar valoarea 500",
+    "correct": true,
+    "explanation": "Corect. Blocul se execută normal. SERVEROUTPUT decide numai dacă textul din DBMS_OUTPUT este arătat."
+   },
+   {
+    "id": "d",
+    "text": "`Actualizat`, apoi 500",
+    "correct": false,
+    "explanation": "Textul nu este afișat când SERVEROUTPUT este oprit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 6
+   },
+   {
+    "source": "C1",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0013",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "bloc",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER := 1;\nBEGIN\n  v := v + 1; -- v := v * 10;\n  /* v := v + 5;\n     v := v + 5; */\n  v := v + 2;\n  DBMS_OUTPUT.PUT_LINE(v);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Se execută doar 1 + 1 + 2. Restul liniei după `--` și tot ce este între `/*` și `*/` sunt comentarii."
+   },
+   {
+    "id": "b",
+    "text": "22",
+    "correct": false,
+    "explanation": "Ar fi așa dacă înmulțirea cu 10 s-ar executa. Ea este după `--`."
+   },
+   {
+    "id": "c",
+    "text": "9",
+    "correct": false,
+    "explanation": "`/* */` cuprinde ambele linii, nu numai prima."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "`--` comentează doar până la sfârșitul liniei. Adunarea cu 2 se execută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0014",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Blocul ar trebui să afișeze `Total: 30`, dar după două puncte nu apare nimic. Ce schimbi?\n\n```sql\nDECLARE\n  v_total NUMBER;\nBEGIN\n  v_total := v_total + 10;\n  v_total := v_total + 20;\n  DBMS_OUTPUT.PUT_LINE('Total: ' || v_total);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`DBMS_OUTPUT.PUT_LINE('Total: ' + v_total);`",
+    "correct": false,
+    "explanation": "`+` adună, nu lipește texte. Cum `v_total` este tot NULL, și suma ar fi NULL. Concatenarea era corectă."
+   },
+   {
+    "id": "b",
+    "text": "`v_total NUMBER NOT NULL;`",
+    "correct": false,
+    "explanation": "NOT NULL cere și o valoare inițială. Fără ea, blocul nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "`v_total NUMBER := 0;`",
+    "correct": true,
+    "explanation": "Corect. O variabilă neinițializată este NULL, iar NULL plus orice număr rămâne NULL."
+   },
+   {
+    "id": "d",
+    "text": "`v_total NUMBER(10,2);`",
+    "correct": false,
+    "explanation": "Precizia nu dă o valoare inițială. Variabila rămâne NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0015",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care declarație este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_total NUMBER(10,2) NOT NULL := 0;`",
+    "correct": true,
+    "explanation": "Corect. Ordinea este nume, tip, NOT NULL, valoare inițială, iar valoarea este obligatorie la NOT NULL."
+   },
+   {
+    "id": "b",
+    "text": "`v_total := 0 NUMBER(10,2);`",
+    "correct": false,
+    "explanation": "Tipul se scrie înaintea valorii inițiale."
+   },
+   {
+    "id": "c",
+    "text": "`c_tva CONSTANT NUMBER(4,2);`",
+    "correct": false,
+    "explanation": "O constantă trebuie inițializată la declarare."
+   },
+   {
+    "id": "d",
+    "text": "`NUMBER(10,2) v_total := 0;`",
+    "correct": false,
+    "explanation": "În PL/SQL numele este primul, apoi tipul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0016",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce se întâmplă la rulare?\n\n```sql\nDECLARE\n  c_max CONSTANT NUMBER := 10;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(c_max);\n  c_max := 20;\n  DBMS_OUTPUT.PUT_LINE(c_max);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează 10, apoi apare o eroare la atribuire",
+    "correct": false,
+    "explanation": "Așa ar arăta o eroare de execuție. Aceasta este găsită înainte de pornire."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează 10, apoi 20",
+    "correct": false,
+    "explanation": "CONSTANT interzice orice modificare după declarare."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează 10, apoi din nou 10",
+    "correct": false,
+    "explanation": "Atribuirea nu este ignorată în tăcere, ci respinsă."
+   },
+   {
+    "id": "d",
+    "text": "Apare o eroare de compilare și nu se afișează nicio valoare",
+    "correct": true,
+    "explanation": "Corect. Atribuirea către o constantă este detectată la compilare, deci nu pornește nicio instrucțiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0017",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce se întâmplă la rulare?\n\n```sql\nDECLARE\n  v_a NUMBER NOT NULL := 5;\n  v_b NUMBER;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('A' || v_a);\n  v_a := v_b;\n  DBMS_OUTPUT.PUT_LINE('B' || v_a);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `A5`, apoi `B5`",
+    "correct": false,
+    "explanation": "O atribuire nereușită nu este sărită, ci oprește blocul."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează `A5`, apoi blocul se oprește cu o eroare",
+    "correct": true,
+    "explanation": "Corect. Blocul compilează, fiindcă valoarea lui `v_b` se află abia la execuție. Atunci NULL este refuzat de `v_a` (VALUE_ERROR)."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează `A5`, apoi `B`",
+    "correct": false,
+    "explanation": "`v_a` este NOT NULL, deci nu poate primi valoarea NULL a lui `v_b`."
+   },
+   {
+    "id": "d",
+    "text": "Nu se afișează nimic: blocul nu compilează",
+    "correct": false,
+    "explanation": "Compilatorul vede doar două variabile numerice. Nu știe că `v_b` va fi NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0018",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER DEFAULT 5;\nBEGIN\n  v := NULL;\n  DBMS_OUTPUT.PUT_LINE('[' || v || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[NULL]`",
+    "correct": false,
+    "explanation": "La concatenare, NULL nu adaugă nimic, nici cuvântul NULL."
+   },
+   {
+    "id": "b",
+    "text": "`[5]`",
+    "correct": false,
+    "explanation": "DEFAULT dă valoarea inițială, o singură dată. Nu înlocuiește un NULL atribuit ulterior."
+   },
+   {
+    "id": "c",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. La variabile, DEFAULT este doar altă scriere pentru `:=` la declarare. Nu readuce valoarea 5 mai târziu."
+   },
+   {
+    "id": "d",
+    "text": "`[0]`",
+    "correct": false,
+    "explanation": "NULL nu este transformat în 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0019",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Compilatorul respinge blocul. Ce linie trebuie corectată?\n\n```sql\nDECLARE\n  v_x NUMBER := 1;          -- linia 2\nBEGIN\n  v_x = v_x + 1;            -- linia 4\n  DBMS_OUTPUT.PUT_LINE(v_x); -- linia 5\nEND;                        -- linia 6\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "linia 5: un număr nu poate fi afișat direct",
+    "correct": false,
+    "explanation": "PUT_LINE convertește implicit numărul în șir."
+   },
+   {
+    "id": "b",
+    "text": "linia 6: după END trebuie numele blocului",
+    "correct": false,
+    "explanation": "Numele este opțional și are sens doar dacă blocul are o etichetă."
+   },
+   {
+    "id": "c",
+    "text": "linia 2: valoarea inițială se dă cu `=`",
+    "correct": false,
+    "explanation": "La declarare se folosește `:=` sau DEFAULT."
+   },
+   {
+    "id": "d",
+    "text": "linia 4: atribuirea se scrie cu `:=`",
+    "correct": true,
+    "explanation": "Corect. `=` compară două valori, de exemplu într-o condiție. Nu atribuie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0020",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care nume de variabilă este valid în PL/SQL?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_total#2`",
+    "correct": true,
+    "explanation": "Corect. Numele începe cu literă și poate continua cu litere, cifre, `_`, `#` și semnul dolar."
+   },
+   {
+    "id": "b",
+    "text": "`2_total`",
+    "correct": false,
+    "explanation": "Primul caracter trebuie să fie o literă, nu o cifră."
+   },
+   {
+    "id": "c",
+    "text": "`_total`",
+    "correct": false,
+    "explanation": "Liniuța de jos este permisă în interior, dar nu pe prima poziție."
+   },
+   {
+    "id": "d",
+    "text": "`v-total`",
+    "correct": false,
+    "explanation": "Cratima este operatorul de scădere, nu un caracter permis în nume."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0021",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Vrei ca `v_mesaj` să conțină textul `Mother's day`. Selectează toate atribuirile corecte.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_mesaj := q'[Mother's day]';`",
+    "correct": true,
+    "explanation": "Corect. Cu `q'[ ... ]'`, apostroful din text se scrie normal."
+   },
+   {
+    "id": "b",
+    "text": "`v_mesaj := 'Mother's day';`",
+    "correct": false,
+    "explanation": "Șirul se încheie după `Mother`, iar restul devine cod greșit."
+   },
+   {
+    "id": "c",
+    "text": "`v_mesaj := \"Mother's day\";`",
+    "correct": false,
+    "explanation": "Ghilimelele delimitează nume de obiecte sau de variabile, nu șiruri."
+   },
+   {
+    "id": "d",
+    "text": "`v_mesaj := 'Mother''s day';`",
+    "correct": true,
+    "explanation": "Corect. În interiorul unui șir, apostroful se scrie de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0022",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Vrei două variabile numerice, `v_a` și `v_b`, ambele cu valoarea 0. Care secțiune DECLARE este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_a, v_b NUMBER := 0;`",
+    "correct": false,
+    "explanation": "În alte limbaje se poate, în PL/SQL nu: după nume trebuie să urmeze tipul."
+   },
+   {
+    "id": "b",
+    "text": "`NUMBER v_a := 0, v_b := 0;`",
+    "correct": false,
+    "explanation": "Ordinea tip, apoi nume este din C sau Java."
+   },
+   {
+    "id": "c",
+    "text": "`v_a NUMBER := 0; v_b NUMBER := 0;`",
+    "correct": true,
+    "explanation": "Corect. Sintaxa permite un singur nume într-o declarație, deci fiecare variabilă are declarația ei."
+   },
+   {
+    "id": "d",
+    "text": "`v_a NUMBER := 0, v_b NUMBER := 0;`",
+    "correct": false,
+    "explanation": "Declarațiile se separă prin punct și virgulă, nu prin virgulă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0023",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_a NUMBER(5,1) := 12.36;\n  v_b NUMBER(3) := 12.36;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(v_a || ' ' || v_b);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "12.4 12",
+    "correct": true,
+    "explanation": "Corect. Valoarea se rotunjește la numărul de zecimale din tip: una la `NUMBER(5,1)`, zero la `NUMBER(3)`."
+   },
+   {
+    "id": "b",
+    "text": "12.3 12",
+    "correct": false,
+    "explanation": "Zecimalele în plus se rotunjesc, nu se taie: 12.36 devine 12.4."
+   },
+   {
+    "id": "c",
+    "text": "12.36 12.36",
+    "correct": false,
+    "explanation": "Tipul limitează zecimalele păstrate."
+   },
+   {
+    "id": "d",
+    "text": "o eroare, fiindcă valoarea are prea multe zecimale",
+    "correct": false,
+    "explanation": "Eroarea apare când partea întreagă nu încape. Zecimalele în plus se rotunjesc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0024",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un bloc calculează 20!, care depășește cu mult 2147483647. Ce tip alegi pentru rezultat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "SIMPLE_INTEGER",
+    "correct": false,
+    "explanation": "Este tot pe 32 de biți, dar nu verifică depășirea, deci ar da un rezultat greșit fără eroare."
+   },
+   {
+    "id": "b",
+    "text": "BOOLEAN",
+    "correct": false,
+    "explanation": "Reține doar TRUE, FALSE sau NULL."
+   },
+   {
+    "id": "c",
+    "text": "NUMBER",
+    "correct": true,
+    "explanation": "Corect. Reține numere mult mai mari decât un întreg pe 32 de biți."
+   },
+   {
+    "id": "d",
+    "text": "PLS_INTEGER",
+    "correct": false,
+    "explanation": "Este pe 32 de biți; la depășire blocul se oprește cu eroare. Este bun pentru contoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 8
+   },
+   {
+    "source": "C2",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0025",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează blocul?\n\n```sql\nDECLARE\n  v_i PLS_INTEGER;\n  v_j SIMPLE_INTEGER;\nBEGIN\n  v_i := 1;\n  v_j := 1;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_i` nu are valoare inițială",
+    "correct": false,
+    "explanation": "PLS_INTEGER acceptă NULL, deci poate rămâne neinițializat."
+   },
+   {
+    "id": "b",
+    "text": "`v_j` nu are valoare inițială",
+    "correct": true,
+    "explanation": "Corect. SIMPLE_INTEGER este NOT NULL prin definiție, deci cere inițializare la declarare. Atribuirea de după BEGIN vine prea târziu."
+   },
+   {
+    "id": "c",
+    "text": "Cele două tipuri nu pot apărea în același bloc",
+    "correct": false,
+    "explanation": "Ambele sunt tipuri întregi obișnuite și se pot combina."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește dimensiunea, de exemplu `SIMPLE_INTEGER(10)`",
+    "correct": false,
+    "explanation": "Tipurile întregi pe 32 de biți nu au dimensiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 8
+   },
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0026",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce schimbi ca blocul să afișeze rezultatul comparației?\n\n```sql\nDECLARE\n  v_ok BOOLEAN := 5 > 3;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(v_ok);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "scrii comparația între apostrofuri: `'5 > 3'`",
+    "correct": false,
+    "explanation": "Un șir nu devine BOOLEAN. Declarația inițială este corectă."
+   },
+   {
+    "id": "b",
+    "text": "afișezi un text ales cu CASE, după valoarea lui `v_ok`",
+    "correct": true,
+    "explanation": "Corect. PUT_LINE primește un șir, iar un BOOLEAN nu se convertește singur. De exemplu: `CASE WHEN v_ok THEN 'da' ELSE 'nu' END`."
+   },
+   {
+    "id": "c",
+    "text": "aduni un șir gol în apel: `PUT_LINE('' + v_ok)`",
+    "correct": false,
+    "explanation": "`+` este pentru numere și nu convertește un BOOLEAN."
+   },
+   {
+    "id": "d",
+    "text": "declari `v_ok` de tip NUMBER, cu aceeași valoare inițială",
+    "correct": false,
+    "explanation": "Rezultatul unei comparații este BOOLEAN și nu se poate pune într-un NUMBER."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0027",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_n  NUMBER;\n  v_ok BOOLEAN;\nBEGIN\n  v_ok := v_n > 3;\n  DBMS_OUTPUT.PUT_LINE(CASE WHEN v_ok     THEN 'A'\n                            WHEN NOT v_ok THEN 'B'\n                            ELSE 'C' END);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "o linie goală",
+    "correct": false,
+    "explanation": "Expresia CASE are ELSE, deci dă mereu una dintre litere."
+   },
+   {
+    "id": "b",
+    "text": "B",
+    "correct": false,
+    "explanation": "Aici `v_ok` nu este FALSE, ci NULL. Un BOOLEAN are trei valori posibile."
+   },
+   {
+    "id": "c",
+    "text": "C",
+    "correct": true,
+    "explanation": "Corect. `v_n` este NULL, deci comparația și `v_ok` sunt NULL. NOT NULL este tot NULL, așa că rămâne ELSE."
+   },
+   {
+    "id": "d",
+    "text": "A",
+    "correct": false,
+    "explanation": "NULL nu este mai mare decât 3; condiția nu este TRUE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 8
+   },
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0028",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_d DATE := DATE '2026-09-15';\n  v_i INTERVAL YEAR TO MONTH := INTERVAL '1-6' YEAR TO MONTH;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(TO_CHAR(v_d + v_i, 'DD.MM.YYYY'));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "21.10.2026",
+    "correct": false,
+    "explanation": "`1-6` nu înseamnă o lună și 6 zile, ci ani și luni."
+   },
+   {
+    "id": "b",
+    "text": "15.09.2027",
+    "correct": false,
+    "explanation": "S-a adunat doar anul."
+   },
+   {
+    "id": "c",
+    "text": "15.03.2027",
+    "correct": false,
+    "explanation": "S-au adunat doar cele 6 luni, fără an."
+   },
+   {
+    "id": "d",
+    "text": "15.03.2028",
+    "correct": true,
+    "explanation": "Corect. `1-6` înseamnă 1 an și 6 luni. Septembrie 2026 plus un an este septembrie 2027, plus 6 luni este martie 2028."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 2
+   },
+   {
+    "source": "C2",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0029",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează, pe rând, blocul?\n\n```sql\nDECLARE\n  v_s VARCHAR2(10) := '2';\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(v_s + 3);\n  DBMS_OUTPUT.PUT_LINE(v_s || 3);\n  DBMS_OUTPUT.PUT_LINE((v_s || 3) + 4);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "o eroare la prima linie",
+    "correct": false,
+    "explanation": "Șirul conține un număr valid, deci conversia implicită reușește."
+   },
+   {
+    "id": "b",
+    "text": "5, 23, 27",
+    "correct": true,
+    "explanation": "Corect. Operatorul alege conversia: `+` transformă șirul în număr, `||` transformă numărul în șir. La final, 23 devine număr."
+   },
+   {
+    "id": "c",
+    "text": "5, 5, 9",
+    "correct": false,
+    "explanation": "`||` nu adună, ci lipește textele: 2 și 3 dau 23."
+   },
+   {
+    "id": "d",
+    "text": "23, 23, 234",
+    "correct": false,
+    "explanation": "`+` nu lipește niciodată textele, ca în alte limbaje."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 3
+   },
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0030",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce se întâmplă la rulare?\n\n```sql\nDECLARE\n  v_s VARCHAR2(10) := 'abc';\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('start');\n  DBMS_OUTPUT.PUT_LINE(v_s + 1);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `start`, apoi 1",
+    "correct": false,
+    "explanation": "Un text care nu este număr nu devine 0."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează `start`, apoi apare o eroare de conversie",
+    "correct": true,
+    "explanation": "Corect. Compilatorul acceptă `VARCHAR2 + 1`. Abia la execuție se vede că `abc` nu este număr (VALUE_ERROR)."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează doar eroarea, fiindcă blocul nu compilează",
+    "correct": false,
+    "explanation": "Tipurile sunt acceptate: un VARCHAR2 poate conține cifre. Problema este valoarea."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează `start`, apoi `abc1`",
+    "correct": false,
+    "explanation": "Pentru lipire se folosește `||`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0031",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "variabile",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_d DATE := TO_DATE('03.04.2026', 'DD.MM.YYYY');\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(TO_CHAR(v_d, 'YYYY-MM-DD'));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "2026-03-04",
+    "correct": false,
+    "explanation": "Formatul `DD.MM.YYYY` pune ziua prima, deci 03 este ziua."
+   },
+   {
+    "id": "b",
+    "text": "03.04.2026",
+    "correct": false,
+    "explanation": "O dată nu reține formatul în care a fost citită. Contează cel din TO_CHAR."
+   },
+   {
+    "id": "c",
+    "text": "o eroare, fiindcă formatele diferă",
+    "correct": false,
+    "explanation": "TO_DATE și TO_CHAR pot avea formate diferite, fiecare cu rolul lui."
+   },
+   {
+    "id": "d",
+    "text": "2026-04-03",
+    "correct": true,
+    "explanation": "Corect. Primul format spune cum se citește textul (ziua 3, luna 4), al doilea cum se scrie data."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 3
+   },
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0032",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_a NUMBER := 10;\n  v_b v_a%TYPE;\nBEGIN\n  v_a := 20;\n  DBMS_OUTPUT.PUT_LINE('[' || v_b || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[20]`",
+    "correct": false,
+    "explanation": "`v_b` este o variabilă separată, nu altă denumire pentru `v_a`."
+   },
+   {
+    "id": "b",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. `%TYPE` împrumută doar tipul, nu și valoarea. `v_b` nu este inițializată, deci este NULL."
+   },
+   {
+    "id": "c",
+    "text": "`[10]`",
+    "correct": false,
+    "explanation": "Valoarea inițială a lui `v_a` nu se transmite. Pentru asta s-ar scrie `v_b v_a%TYPE := v_a;`."
+   },
+   {
+    "id": "d",
+    "text": "o eroare: `%TYPE` cere o coloană",
+    "correct": false,
+    "explanation": "`%TYPE` se poate aplica și unei variabile declarate anterior."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 9
+   },
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0033",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc are `v_nume VARCHAR2(10)` și citește în ea o coloană. Coloana este mărită de la 10 la 40 de caractere, iar blocul începe să dea erori la unele nume. Ce declarație evită problema și la schimbările viitoare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_nume ang%ROWTYPE;`",
+    "correct": false,
+    "explanation": "Este o înregistrare cu toate coloanele, nu un șir."
+   },
+   {
+    "id": "b",
+    "text": "`v_nume ang.nume;`",
+    "correct": false,
+    "explanation": "Fără `%TYPE`, compilatorul nu primește un tip valid."
+   },
+   {
+    "id": "c",
+    "text": "`v_nume ang.nume%TYPE;`",
+    "correct": true,
+    "explanation": "Corect. Tipul și lungimea sunt luate din coloană la compilare, deci urmează schema."
+   },
+   {
+    "id": "d",
+    "text": "`v_nume VARCHAR2(40);`",
+    "correct": false,
+    "explanation": "Merge până la următoarea schimbare a coloanei. Lungimea este tot scrisă de mână."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0034",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ai declarat `v_ang ang%ROWTYPE;`, iar tabelul `ang` are coloanele `id`, `nume`, `sal`. Cum atribui salariul 500?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ang.sal := 500;`",
+    "correct": false,
+    "explanation": "`ang` este tabelul. Valoarea se pune în variabila `v_ang`."
+   },
+   {
+    "id": "b",
+    "text": "`v_ang(3) := 500;`",
+    "correct": false,
+    "explanation": "Câmpurile unei înregistrări se accesează prin nume, nu prin poziție."
+   },
+   {
+    "id": "c",
+    "text": "`v_ang%sal := 500;`",
+    "correct": false,
+    "explanation": "`%` apare în `%TYPE` și `%ROWTYPE`, nu la accesarea unui câmp."
+   },
+   {
+    "id": "d",
+    "text": "`v_ang.sal := 500;`",
+    "correct": true,
+    "explanation": "Corect. Câmpurile înregistrării au numele coloanelor și se accesează cu punct."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0035",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Tabelul `ang` are coloanele `id`, `nume`, `sal`. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_a ang%ROWTYPE;\n  v_b ang%ROWTYPE;\nBEGIN\n  v_a.nume := 'Ana';\n  v_a.sal  := 100;\n  v_b := v_a;\n  v_a.sal := 200;\n  DBMS_OUTPUT.PUT_LINE(v_b.nume || ' ' || v_b.sal);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ana 100",
+    "correct": true,
+    "explanation": "Corect. Atribuirea între înregistrări de același tip copiază toate câmpurile. Modificarea ulterioară a lui `v_a` nu mai ajunge la `v_b`."
+   },
+   {
+    "id": "b",
+    "text": "o eroare: `id` nu a primit nicio valoare",
+    "correct": false,
+    "explanation": "Un câmp necompletat este NULL, ceea ce este permis."
+   },
+   {
+    "id": "c",
+    "text": "Ana 200",
+    "correct": false,
+    "explanation": "`v_b` este o copie, nu o referință la `v_a`."
+   },
+   {
+    "id": "d",
+    "text": "o eroare: înregistrările se copiază câmp cu câmp",
+    "correct": false,
+    "explanation": "Atribuirea întreagă este permisă când tipul este același."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0036",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are coloanele `id`, `nume`, `sal`. De ce nu compilează blocul?\n\n```sql\nDECLARE\n  v_ang ang%ROWTYPE;\nBEGIN\n  v_ang.nume := 'Ana';\n  DBMS_OUTPUT.PUT_LINE(v_ang);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_ang` trebuie întâi completată din tabel, cu SELECT",
+    "correct": false,
+    "explanation": "O înregistrare se poate completa și prin atribuiri."
+   },
+   {
+    "id": "b",
+    "text": "PUT_LINE primește un șir, nu o înregistrare întreagă",
+    "correct": true,
+    "explanation": "Corect. Se afișează câte un câmp, de exemplu `v_ang.nume`, sau câmpurile concatenate."
+   },
+   {
+    "id": "c",
+    "text": "`%ROWTYPE` se poate folosi numai cu tabele care au cheie primară",
+    "correct": false,
+    "explanation": "Pentru `%ROWTYPE` contează doar coloanele tabelului."
+   },
+   {
+    "id": "d",
+    "text": "Câmpurile `id` și `sal` nu au primit valori",
+    "correct": false,
+    "explanation": "Ele sunt NULL. Aceasta nu împiedică compilarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 9
+   },
+   {
+    "source": "C2",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0037",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "tipuri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce se întâmplă la rulare?\n\n```sql\nDECLARE\n  SUBTYPE t_procent IS NUMBER(5,2);\n  v_a t_procent;\nBEGIN\n  v_a := 12.345;\n  DBMS_OUTPUT.PUT_LINE(v_a);\n  v_a := 1234.5;\n  DBMS_OUTPUT.PUT_LINE(v_a);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează 12.35, apoi 1234.5",
+    "correct": false,
+    "explanation": "`NUMBER(5,2)` înseamnă 5 cifre în total, dintre care 2 zecimale, deci cel mult 999.99."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează 12.345, apoi 1234.5",
+    "correct": false,
+    "explanation": "Un subtip nu este doar un alt nume: aplică și restricția."
+   },
+   {
+    "id": "c",
+    "text": "Apare o eroare încă de la 12.345",
+    "correct": false,
+    "explanation": "Zecimalele în plus se rotunjesc, nu produc eroare."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează 12.35, apoi apare o eroare",
+    "correct": true,
+    "explanation": "Corect. Subtipul păstrează limita `NUMBER(5,2)`: cel mult 3 cifre întregi și 2 zecimale. 12.345 se rotunjește, 1234.5 nu încape."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0038",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un bloc are nevoie de aproape toate cele 11 coloane ale unui angajat. Ce declarație este cea mai potrivită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "o singură variabilă `employees%ROWTYPE`",
+    "correct": true,
+    "explanation": "Corect. Înregistrarea are câte un câmp pentru fiecare coloană și urmează structura tabelului."
+   },
+   {
+    "id": "b",
+    "text": "11 variabile de tip VARCHAR2",
+    "correct": false,
+    "explanation": "Se pierd tipurile reale, iar codul devine greu de întreținut."
+   },
+   {
+    "id": "c",
+    "text": "o singură variabilă de tip `employees`",
+    "correct": false,
+    "explanation": "Numele tabelului nu este un tip. Lipsește `%ROWTYPE`."
+   },
+   {
+    "id": "d",
+    "text": "o singură variabilă `employees.employee_id%TYPE`",
+    "correct": false,
+    "explanation": "Reține doar o valoare, de tipul codului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0039",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "legatura",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Scriptul SQL*Plus dă eroarea „identifier KING must be declared”. Ce schimbi?\n\n```sql\nDEFINE p_nume = King\nDECLARE\n  v_nume VARCHAR2(20);\nBEGIN\n  v_nume := &p_nume;\n  DBMS_OUTPUT.PUT_LINE(v_nume);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_nume := '&p_nume';`",
+    "correct": true,
+    "explanation": "Corect. Substituția copiază textul: serverul primea `v_nume := King;`, adică un nume de variabilă. Cu apostrofuri, King devine șir."
+   },
+   {
+    "id": "b",
+    "text": "`v_nume = &p_nume;`",
+    "correct": false,
+    "explanation": "`=` nu atribuie, iar King ar fi tot un identificator."
+   },
+   {
+    "id": "c",
+    "text": "`v_nume := :p_nume;`",
+    "correct": false,
+    "explanation": "`p_nume` este variabilă de substituție. Cu două puncte s-ar căuta una de legătură, care nu există."
+   },
+   {
+    "id": "d",
+    "text": "`v_nume := &&p_nume;`",
+    "correct": false,
+    "explanation": "`&&` doar păstrează valoarea. Textul înlocuit este același."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0040",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "legatura",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Rulezi `v_cod := &p_cod;` și introduci 100. Ce text primește serverul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_cod := &p_cod;`, plus valoarea 100 separat",
+    "correct": false,
+    "explanation": "Valoarea ajunge separat doar la variabilele de legătură, scrise cu două puncte."
+   },
+   {
+    "id": "b",
+    "text": "`v_cod := 100;`",
+    "correct": true,
+    "explanation": "Corect. Clientul înlocuiește `&p_cod` înainte de trimitere. Serverul nu vede niciodată semnul `&`."
+   },
+   {
+    "id": "c",
+    "text": "`v_cod := '100';`",
+    "correct": false,
+    "explanation": "Apostrofurile nu se adaugă singure. Le scrii tu, dacă vrei un șir."
+   },
+   {
+    "id": "d",
+    "text": "`v_cod := :p_cod;`, plus valoarea 100 separat",
+    "correct": false,
+    "explanation": "Clientul nu transformă substituția în variabilă de legătură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0041",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "legatura",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează blocul?\n\n```sql\nVARIABLE g_total NUMBER\nBEGIN\n  g_total := 5;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `:` din fața lui `g_total`",
+    "correct": true,
+    "explanation": "Corect. În bloc, o variabilă de legătură se scrie `:g_total`. Fără două puncte se caută o variabilă PL/SQL nedeclarată."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `&` din fața lui `g_total`",
+    "correct": false,
+    "explanation": "`&` este pentru variabilele de substituție. Aici variabila este declarată cu VARIABLE."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește DECLARE cu `g_total NUMBER`",
+    "correct": false,
+    "explanation": "Ar compila, dar ar crea altă variabilă, locală, iar cea a sesiunii ar rămâne NULL."
+   },
+   {
+    "id": "d",
+    "text": "VARIABLE trebuia scris în interiorul blocului",
+    "correct": false,
+    "explanation": "VARIABLE este o comandă a clientului și nu poate sta în bloc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0042",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "legatura",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un bloc calculează un total, iar valoarea trebuie folosită după terminarea lui, într-un SELECT din aceeași sesiune SQL*Plus. Unde o păstrezi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "într-o variabilă declarată în secțiunea DECLARE a blocului",
+    "correct": false,
+    "explanation": "Variabilele blocului dispar când acesta se termină."
+   },
+   {
+    "id": "b",
+    "text": "într-o constantă declarată în secțiunea DECLARE a blocului",
+    "correct": false,
+    "explanation": "Și constanta există doar în bloc. În plus, nu poate primi o valoare calculată ulterior."
+   },
+   {
+    "id": "c",
+    "text": "într-o variabilă declarată cu `VARIABLE g_total NUMBER`",
+    "correct": true,
+    "explanation": "Corect. Variabila de legătură aparține sesiunii client și rămâne disponibilă după bloc, ca `:g_total`."
+   },
+   {
+    "id": "d",
+    "text": "într-o variabilă de substituție, atribuită în bloc cu `&p_total := v`",
+    "correct": false,
+    "explanation": "`&p_total` este înlocuită cu text înainte de execuție, deci nu poate primi o valoare în bloc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0043",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "legatura",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un script SQL*Plus folosește `&&p_cod`. La prima rulare a cerut valoarea, dar la a doua, în aceeași sesiune, folosește valoarea veche fără să întrebe. Ce faci ca să ceară din nou?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SET VERIFY ON` înainte de rulare",
+    "correct": false,
+    "explanation": "Arată liniile dinainte și de după înlocuire, dar nu șterge valoarea."
+   },
+   {
+    "id": "b",
+    "text": "`COMMIT` înainte de rulare",
+    "correct": false,
+    "explanation": "COMMIT încheie tranzacția de pe server. Variabila este în client."
+   },
+   {
+    "id": "c",
+    "text": "`PRINT p_cod` înainte de rulare",
+    "correct": false,
+    "explanation": "PRINT afișează variabile de legătură."
+   },
+   {
+    "id": "d",
+    "text": "`UNDEFINE p_cod` înainte de rulare",
+    "correct": true,
+    "explanation": "Corect. `&&` păstrează valoarea în sesiune. UNDEFINE o șterge, deci următoarea folosire o cere din nou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 10
+   },
+   {
+    "source": "C1",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c04-0044",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "legatura",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce linie face ca blocul să nu compileze și de ce?\n\n```sql\nDEFINE p_x = 3\nVARIABLE g_x NUMBER\nBEGIN\n  :g_x := &p_x + 1;   -- linia 1\n  &p_x := :g_x;       -- linia 2\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "linia 2: serverul primește `3 := :g_x;`",
+    "correct": true,
+    "explanation": "Corect. O variabilă de substituție este text. În stânga atribuirii apare numărul 3, care nu poate primi o valoare."
+   },
+   {
+    "id": "b",
+    "text": "linia 2: `p_x` și `g_x` au tipuri diferite",
+    "correct": false,
+    "explanation": "Variabila de substituție nu are tip. Problema apare după înlocuire."
+   },
+   {
+    "id": "c",
+    "text": "linia 1: `:g_x` nu poate fi modificată într-un bloc",
+    "correct": false,
+    "explanation": "O variabilă de legătură poate primi valori în bloc."
+   },
+   {
+    "id": "d",
+    "text": "linia 1: `&p_x` este text și nu se poate aduna",
+    "correct": false,
+    "explanation": "Textul 3 ajunge în cod fără apostrofuri, deci `3 + 1` este o adunare obișnuită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0045",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "legatura",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei ca SQL*Plus să afișeze singur, după fiecare bloc, variabilele de legătură folosite în el. Ce comandă dai o dată, la început?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SET SERVEROUTPUT ON`",
+    "correct": false,
+    "explanation": "Arată textul scris cu DBMS_OUTPUT, nu variabilele de legătură."
+   },
+   {
+    "id": "b",
+    "text": "`SET AUTOPRINT ON`",
+    "correct": true,
+    "explanation": "Corect. Înlocuiește comanda PRINT scrisă după fiecare bloc."
+   },
+   {
+    "id": "c",
+    "text": "`SET VERIFY ON`",
+    "correct": false,
+    "explanation": "Arată înlocuirea variabilelor de substituție."
+   },
+   {
+    "id": "d",
+    "text": "`DEFINE`",
+    "correct": false,
+    "explanation": "Listează variabilele de substituție, o singură dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0046",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_x NUMBER := 1;\n  v_y NUMBER := 1;\nBEGIN\n  DECLARE\n    v_x NUMBER := 5;\n  BEGIN\n    v_x := v_x + 1;\n    v_y := v_y + 1;\n  END;\n  DBMS_OUTPUT.PUT_LINE(v_x || ' ' || v_y);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 2",
+    "correct": true,
+    "explanation": "Corect. Subblocul are propriul `v_x`, deci cel exterior rămâne 1. `v_y` nu este redeclarat, deci se modifică cel exterior."
+   },
+   {
+    "id": "b",
+    "text": "6 2",
+    "correct": false,
+    "explanation": "6 este valoarea lui `v_x` din subbloc, care dispare la END."
+   },
+   {
+    "id": "c",
+    "text": "2 2",
+    "correct": false,
+    "explanation": "`v_x + 1` s-a aplicat variabilei locale, cu valoarea 5, nu celei exterioare."
+   },
+   {
+    "id": "d",
+    "text": "1 1",
+    "correct": false,
+    "explanation": "Subblocul vede și poate modifica variabilele exterioare pe care nu le redeclară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0047",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "vizibilitate",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\n<<ext>>\nDECLARE\n  v NUMBER := 1;\nBEGIN\n  DECLARE\n    v NUMBER := 10;\n  BEGIN\n    ext.v := v + ext.v;\n    v := 0;\n  END;\n  DBMS_OUTPUT.PUT_LINE(v);\nEND ext;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0",
+    "correct": false,
+    "explanation": "`v := 0` se referă la variabila din subbloc, care o ascunde pe cea exterioară."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "Prin etichetă, variabila exterioară poate fi și modificată, nu doar citită."
+   },
+   {
+    "id": "c",
+    "text": "11",
+    "correct": true,
+    "explanation": "Corect. `ext.v` este variabila exterioară, care primește 10 + 1. Atribuirea `v := 0` o modifică numai pe cea locală."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "În dreapta, `v` fără etichetă este cea locală, 10, nu cea exterioară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0048",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce se vede la rulare?\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('unu');\n  DECLARE\n    v_oras VARCHAR2(10) := 'Iasi';\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(v_oras);\n  END;\n  DBMS_OUTPUT.PUT_LINE(v_oras);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`unu`, `Iasi`, `Iasi`",
+    "correct": false,
+    "explanation": "Variabila există doar în subbloc, nu și în blocul care îl conține."
+   },
+   {
+    "id": "b",
+    "text": "`unu`, `Iasi`, apoi o linie goală",
+    "correct": false,
+    "explanation": "O variabilă invizibilă nu este NULL, ci necunoscută."
+   },
+   {
+    "id": "c",
+    "text": "`unu`, `Iasi`, apoi o eroare",
+    "correct": false,
+    "explanation": "Așa ar fi la o eroare de execuție. Aici blocul nu ajunge să pornească."
+   },
+   {
+    "id": "d",
+    "text": "doar o eroare de compilare",
+    "correct": true,
+    "explanation": "Corect. `v_oras` nu este vizibilă după END-ul subblocului. Eroarea este găsită la compilare, deci nu se execută nici primele linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 11
+   },
+   {
+    "source": "L2",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0049",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "vizibilitate",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează, pe rând, blocul?\n\n```sql\nDECLARE\n  v NUMBER := 1;\nBEGIN\n  DECLARE\n    v NUMBER := 2;\n  BEGIN\n    BEGIN\n      v := v + 5;\n    END;\n    DBMS_OUTPUT.PUT_LINE(v);\n  END;\n  DBMS_OUTPUT.PUT_LINE(v);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "7, 7",
+    "correct": false,
+    "explanation": "Cele două variabile `v` sunt separate, chiar dacă au același nume."
+   },
+   {
+    "id": "b",
+    "text": "2, 6",
+    "correct": false,
+    "explanation": "S-ar modifica variabila exterioară doar dacă blocul din mijloc nu ar declara una cu același nume."
+   },
+   {
+    "id": "c",
+    "text": "2, 1",
+    "correct": false,
+    "explanation": "Blocul interior nu lucrează pe o copie: modificarea rămâne după END-ul lui."
+   },
+   {
+    "id": "d",
+    "text": "7, 1",
+    "correct": true,
+    "explanation": "Corect. Blocul cel mai adânc nu declară `v`, deci îl folosește pe cel mai apropiat, din blocul din mijloc: 2 + 5. Cel exterior rămâne 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0050",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v_a NUMBER := 3;\nBEGIN\n  v_a := 4;\n  DECLARE\n    v_b NUMBER := v_a * 10;\n  BEGIN\n    v_a := 5;\n    DBMS_OUTPUT.PUT_LINE(v_b);\n  END;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "40",
+    "correct": true,
+    "explanation": "Corect. Declarațiile subblocului se evaluează când execuția ajunge la el. Atunci `v_a` este 4, iar modificările ulterioare nu schimbă `v_b`."
+   },
+   {
+    "id": "b",
+    "text": "30",
+    "correct": false,
+    "explanation": "`v_a` nu mai are valoarea inițială: a primit 4 înainte de subbloc."
+   },
+   {
+    "id": "c",
+    "text": "50",
+    "correct": false,
+    "explanation": "`v_b` primește o valoare, nu o formulă care se recalculează."
+   },
+   {
+    "id": "d",
+    "text": "o eroare: `v_a` nu este vizibilă în DECLARE-ul subblocului",
+    "correct": false,
+    "explanation": "Variabilele exterioare sunt vizibile în tot subblocul, inclusiv în declarații."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 11
+   },
+   {
+    "source": "C2",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0051",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce adaugi, ca blocul să compileze și să afișeze 10?\n\n```sql\nDECLARE\n  v_com NUMBER := 10;\nBEGIN\n  DECLARE\n    v_com NUMBER := 20;\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(ext.v_com);\n  END;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ext` după ultimul END, ca `END ext;`",
+    "correct": false,
+    "explanation": "Numele de după END repetă o etichetă existentă, nu o creează."
+   },
+   {
+    "id": "b",
+    "text": "`ext NUMBER;` în primul DECLARE",
+    "correct": false,
+    "explanation": "Ar crea o variabilă numerică, iar aceasta nu are câmpul `v_com`."
+   },
+   {
+    "id": "c",
+    "text": "`<<ext>>` înaintea primului DECLARE",
+    "correct": true,
+    "explanation": "Corect. `ext` trebuie să fie eticheta blocului exterior. Prin ea se ajunge la variabila ascunsă de cea locală."
+   },
+   {
+    "id": "d",
+    "text": "`<<ext>>` înaintea celui de al doilea DECLARE",
+    "correct": false,
+    "explanation": "Ar eticheta subblocul, deci `ext.v_com` ar fi cea locală, 20."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 11
+   },
+   {
+    "source": "C2",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c04-0052",
+  "subject": "sabd",
+  "chapter": "04",
+  "topic": "vizibilitate",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Unde poate fi folosită o variabilă declarată într-un bloc?",
+  "options": [
+   {
+    "id": "a",
+    "text": "în orice bloc rulat ulterior în sesiune",
+    "correct": false,
+    "explanation": "Variabilele dispar la sfârșitul blocului. În sesiune rămân cele de legătură."
+   },
+   {
+    "id": "b",
+    "text": "în acel bloc și în subblocurile lui",
+    "correct": true,
+    "explanation": "Corect. Vizibilitatea merge spre interior. Blocul exterior nu vede variabilele subblocurilor."
+   },
+   {
+    "id": "c",
+    "text": "doar în acel bloc, nu și în subblocuri",
+    "correct": false,
+    "explanation": "Subblocurile văd variabilele exterioare, dacă nu le ascund cu un nume identic."
+   },
+   {
+    "id": "d",
+    "text": "în acel bloc și în blocul care îl conține",
+    "correct": false,
+    "explanation": "Este invers: blocul care îl conține nu vede variabilele din interior."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

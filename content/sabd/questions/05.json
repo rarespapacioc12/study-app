@@ -1,0 +1,2574 @@
+[
+ {
+  "id": "sabd-c05-0001",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu funcționează blocul următor?\n\n```sql\nDECLARE\n  v_total NUMBER;\nBEGIN\n  SELECT SUM(salary) FROM employees;\n  DBMS_OUTPUT.PUT_LINE(v_total);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Funcțiile de grup nu sunt permise într-un bloc",
+    "correct": false,
+    "explanation": "Sunt permise în comenzile SQL din bloc. Interzise sunt doar în instrucțiunile procedurale, de exemplu `v := SUM(x);`."
+   },
+   {
+    "id": "b",
+    "text": "Cererea nu are clauza `INTO`",
+    "correct": true,
+    "explanation": "Corect. Într-un bloc, rezultatul unui `SELECT` trebuie pus în variabile: `SELECT SUM(salary) INTO v_total FROM employees;`. Fără `INTO`, blocul nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește clauza `GROUP BY` din cerere",
+    "correct": false,
+    "explanation": "Fără `GROUP BY`, funcția de grup tratează tot tabelul ca pe un singur grup și dă o linie. Este exact ce trebuie aici."
+   },
+   {
+    "id": "d",
+    "text": "Variabila `v_total` nu este inițializată",
+    "correct": false,
+    "explanation": "O variabilă fără valoare inițială este NULL, ceea ce este permis. Valoarea ar veni oricum din cerere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0002",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `produse`:\n\n| id | nume | pret |\n|---|---|---|\n| 1 | caiet | 10 |\n| 2 | stilou | 40 |\n| 3 | rigla | 10 |\n\nVariabila `v_nume` este `VARCHAR2(20)`. Care comandă, pusă într-un bloc, se execută fără excepție?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT nume INTO v_nume FROM produse WHERE pret = 10;`",
+    "correct": false,
+    "explanation": "Două produse au prețul 10, deci apare `TOO_MANY_ROWS`. Variabila simplă primește valoarea unei singure linii."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT nume INTO v_nume FROM produse WHERE pret > 40;`",
+    "correct": false,
+    "explanation": "Niciun preț nu este mai mare decât 40 (stiloul costă exact 40), deci apare `NO_DATA_FOUND`."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT nume INTO v_nume FROM produse WHERE id >= 3;`",
+    "correct": true,
+    "explanation": "Corect. Doar linia cu `id` 3 îndeplinește condiția, iar `SELECT INTO` cere exact o linie. Contează câte linii se găsesc, nu operatorul folosit."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT nume INTO v_nume FROM produse;`",
+    "correct": false,
+    "explanation": "Fără `WHERE` se găsesc trei linii, deci apare `TOO_MANY_ROWS`. Oracle nu alege prima linie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0003",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `note`:\n\n| student | nota |\n|---|---|\n| Ana | 9 |\n| Dan | 7 |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_nr  NUMBER;\n  v_max NUMBER;\nBEGIN\n  SELECT COUNT(*), MAX(nota) INTO v_nr, v_max\n  FROM   note\n  WHERE  student = 'Ion';\n  DBMS_OUTPUT.PUT_LINE(v_nr || ' [' || v_max || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0 []`",
+    "correct": true,
+    "explanation": "Corect. Fără `GROUP BY`, funcțiile de grup dau mereu o linie. Pe zero linii găsite, `COUNT` este 0, iar `MAX` este NULL, afișat ca șir vid."
+   },
+   {
+    "id": "b",
+    "text": "`0 [0]`",
+    "correct": false,
+    "explanation": "Doar `COUNT` dă 0. `MAX`, `MIN`, `SUM` și `AVG` pe zero linii dau NULL, nu zero."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, apare `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "Excepția ar apărea la o cerere fără funcții de grup. Aici cererea întoarce totuși o linie, cu 0 și NULL."
+   },
+   {
+    "id": "d",
+    "text": "` []`, cu primul loc gol",
+    "correct": false,
+    "explanation": "`COUNT` nu dă niciodată NULL: pentru zero linii dă valoarea 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   },
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0004",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `vanzari`:\n\n| oras | suma |\n|---|---|\n| Cluj | 100 |\n| Cluj | 50 |\n| Iasi | 70 |\n\nCe se întâmplă la rularea blocului? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_total NUMBER;\nBEGIN\n  SELECT SUM(suma) INTO v_total\n  FROM   vanzari\n  WHERE  oras = 'Brasov'\n  GROUP  BY oras;\n  DBMS_OUTPUT.PUT_LINE('Total: ' || NVL(v_total, 0));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează `Total: 0`",
+    "correct": false,
+    "explanation": "Ar fi adevărat fără `GROUP BY`: atunci `SUM` ar da o linie cu NULL, iar `NVL` ar transforma-o în 0."
+   },
+   {
+    "id": "b",
+    "text": "Afișează `Total:` urmat de nimic",
+    "correct": false,
+    "explanation": "`NVL` ar înlocui un NULL cu 0. Oricum, blocul nu ajunge la afișare."
+   },
+   {
+    "id": "c",
+    "text": "Apare `TOO_MANY_ROWS`",
+    "correct": false,
+    "explanation": "Excepția ar apărea dacă ar rezulta mai multe grupuri, de exemplu fără clauza `WHERE`. Aici nu rezultă niciun grup."
+   },
+   {
+    "id": "d",
+    "text": "Apare `NO_DATA_FOUND`",
+    "correct": true,
+    "explanation": "Corect. Cu `GROUP BY` rezultă câte o linie pe grup, iar fără linii găsite nu există niciun grup. Cererea dă zero linii, deci `SELECT INTO` eșuează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0005",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `produse`:\n\n| cod | nume |\n|---|---|\n| 1 | lampa |\n| 2 | scaun |\n| 3 | masa |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  cod NUMBER := 2;\nBEGIN\n  DELETE FROM produse WHERE cod = cod;\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul dorit, dar condiția nu folosește variabila. În comanda SQL, ambele apariții ale lui `cod` înseamnă coloana."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": true,
+    "explanation": "Corect. Într-o comandă SQL, numele coloanei are prioritate față de variabilă. Condiția compară coloana cu ea însăși, deci se șterg toate cele trei linii, fără eroare."
+   },
+   {
+    "id": "c",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Ar însemna că nicio linie nu îndeplinește condiția. Dar o valoare nenulă este mereu egală cu ea însăși."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, blocul nu compilează din cauza numelui ambiguu",
+    "correct": false,
+    "explanation": "Oracle nu semnalează ambiguitatea: alege coloana. De aceea greșeala este periculoasă și se evită cu prefixul `v_`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   },
+   {
+    "source": "L2",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0006",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul trebuie să aducă doar salariul angajatului 100, dar se oprește cu `TOO_MANY_ROWS`.\n\n```sql\n<<bloc>>\nDECLARE\n  salary      employees.salary%TYPE;\n  employee_id employees.employee_id%TYPE := 100;\nBEGIN\n  SELECT salary INTO salary\n  FROM   employees\n  WHERE  employee_id = employee_id;\nEND;\n/\n```\n\nCu ce condiție se corectează, fără alte modificări în bloc?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`WHERE employees.employee_id = employee_id`",
+    "correct": false,
+    "explanation": "Membrul drept rămâne neprecizat, deci este tot coloana. Condiția compară în continuare coloana cu ea însăși."
+   },
+   {
+    "id": "b",
+    "text": "`WHERE employee_id = :employee_id`",
+    "correct": false,
+    "explanation": "Două puncte înseamnă variabilă de legătură, declarată în afara blocului cu `VARIABLE`. Variabila din `DECLARE` nu se scrie așa."
+   },
+   {
+    "id": "c",
+    "text": "`WHERE employee_id = bloc.employee_id`",
+    "correct": true,
+    "explanation": "Corect. Numele calificat cu eticheta blocului nu mai poate fi confundat cu o coloană. Cealaltă soluție este redenumirea variabilei, de exemplu `v_employee_id`."
+   },
+   {
+    "id": "d",
+    "text": "`WHERE employee_id = employees.employee_id`",
+    "correct": false,
+    "explanation": "`employees.employee_id` este coloana tabelului, deci ambele părți sunt aceeași coloană."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 2
+   },
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0007",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul următor nu compilează. Care este cauza și corectura potrivită?\n\n```sql\nDECLARE\n  v_cod  NUMBER := 2;\n  v_text VARCHAR2(10);\nBEGIN\n  v_text := DECODE(v_cod, 1, 'unu', 2, 'doi', 'altul');\n  DBMS_OUTPUT.PUT_LINE(v_text);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `END` la finalul lui `DECODE`; se adaugă înainte de `;`",
+    "correct": false,
+    "explanation": "`END` încheie o expresie `CASE`. `DECODE` este o funcție și se termină cu paranteza."
+   },
+   {
+    "id": "b",
+    "text": "`v_cod` trebuie să fie șir; se scrie `DECODE('2', …)`",
+    "correct": false,
+    "explanation": "`DECODE` acceptă și numere. Problema este locul apelului, nu tipul argumentului."
+   },
+   {
+    "id": "c",
+    "text": "Variabilei `v_text` îi lipsește `INTO`; se scrie `DECODE(…) INTO v_text`",
+    "correct": false,
+    "explanation": "`INTO` este o clauză a lui `SELECT`, nu a unui apel de funcție."
+   },
+   {
+    "id": "d",
+    "text": "`DECODE` este permis doar în comenzi SQL; se folosește expresia `CASE`",
+    "correct": true,
+    "explanation": "Corect. `DECODE` nu poate fi apelat într-o atribuire sau într-un `IF`. Expresia `CASE` face același lucru și merge atât în SQL, cât și în instrucțiuni procedurale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0008",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Într-un bloc în care `v_nr` este `NUMBER`, vrei să execuți niște instrucțiuni doar dacă departamentul 15 are angajați. Care început este corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IF (SELECT COUNT(*) FROM employees WHERE department_id = 15) > 0 THEN`",
+    "correct": false,
+    "explanation": "O subcerere nu poate apărea în condiția unui `IF`. Blocul nu compilează."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT COUNT(*) INTO v_nr FROM employees WHERE department_id = 15; IF v_nr > 0 THEN`",
+    "correct": true,
+    "explanation": "Corect. Valoarea se aduce întâi într-o variabilă, printr-o comandă SQL, apoi se testează. `COUNT` dă mereu o linie, deci nu apare excepție nici când departamentul nu are angajați."
+   },
+   {
+    "id": "c",
+    "text": "`v_nr := COUNT(*) FROM employees WHERE department_id = 15; IF v_nr > 0 THEN`",
+    "correct": false,
+    "explanation": "Clauza `FROM` nu poate apărea într-o atribuire, iar funcțiile de grup nu se apelează în instrucțiuni procedurale."
+   },
+   {
+    "id": "d",
+    "text": "`IF COUNT(*) FROM employees WHERE department_id = 15 > 0 THEN`",
+    "correct": false,
+    "explanation": "Lipsește chiar comanda `SELECT`, iar funcțiile de grup nu sunt permise într-un `IF`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0009",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Secvența `seq_client` există. Cu ce instrucțiune, pusă în secțiunea executabilă a unui bloc, primește variabila `v_id` următoarea valoare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT seq_client.NEXTVAL FROM dual;`",
+    "correct": false,
+    "explanation": "Cererea nu are `INTO`, deci blocul nu compilează. Varianta cu `SELECT` ar fi `SELECT seq_client.NEXTVAL INTO v_id FROM dual;`."
+   },
+   {
+    "id": "b",
+    "text": "`v_id := NEXTVAL(seq_client);`",
+    "correct": false,
+    "explanation": "`NEXTVAL` nu este o funcție, ci o pseudocoloană scrisă după numele secvenței: `secventa.NEXTVAL`."
+   },
+   {
+    "id": "c",
+    "text": "`v_id := seq_client.NEXTVAL;`",
+    "correct": true,
+    "explanation": "Corect. Secvențele se pot folosi direct într-o atribuire, fără `SELECT ... FROM dual`."
+   },
+   {
+    "id": "d",
+    "text": "`v_id := (SELECT seq_client.NEXTVAL FROM dual);`",
+    "correct": false,
+    "explanation": "O subcerere nu poate fi membrul drept al unei atribuiri PL/SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0010",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `clienti`:\n\n| id | nume | credit |\n|---|---|---|\n| 1 | Popa | 500 |\n| 2 | Rusu | 900 |\n\nCe se întâmplă la rularea blocului? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_nume   VARCHAR2(20);\n  v_credit NUMBER;\nBEGIN\n  SELECT nume, credit INTO v_credit, v_nume\n  FROM   clienti\n  WHERE  id = 1;\n  DBMS_OUTPUT.PUT_LINE(v_nume || ' ' || v_credit);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează `Popa 500`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul dacă `INTO` ar asocia valorile după nume. Asocierea se face după poziție."
+   },
+   {
+    "id": "b",
+    "text": "Eroare de conversie: textul `Popa` nu poate deveni număr",
+    "correct": true,
+    "explanation": "Corect. Prima coloană din `SELECT` merge în prima variabilă din `INTO`, deci `Popa` ajunge în `v_credit`, care este `NUMBER`."
+   },
+   {
+    "id": "c",
+    "text": "Afișează `500 Popa`",
+    "correct": false,
+    "explanation": "Inversarea ar fi vizibilă așa doar dacă ambele variabile ar fi șiruri. Aici `v_credit` este `NUMBER` și nu poate primi `Popa`."
+   },
+   {
+    "id": "d",
+    "text": "Apare `NO_DATA_FOUND`, pentru că ordinea nu se potrivește",
+    "correct": false,
+    "explanation": "`NO_DATA_FOUND` înseamnă zero linii găsite. Linia cu `id` 1 există; problema este tipul variabilei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0011",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `angajati`:\n\n| nume | salariu |\n|---|---|\n| Ene | 9000 |\n| Toma | 6000 |\n| Vlad | 9000 |\n\nBlocul următor a funcționat luni întregi, iar azi, cu datele de mai sus, se oprește cu o excepție. Care este cauza?\n\n```sql\nDECLARE\n  v_nume VARCHAR2(20);\nBEGIN\n  SELECT nume INTO v_nume\n  FROM   angajati\n  WHERE  salariu = (SELECT MAX(salariu) FROM angajati);\n  DBMS_OUTPUT.PUT_LINE(v_nume);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Subcererea cu `MAX` întoarce două linii, câte una pentru fiecare salariu de 9000",
+    "correct": false,
+    "explanation": "`MAX` fără `GROUP BY` dă o singură valoare, 9000. Liniile multiple apar în cererea exterioară."
+   },
+   {
+    "id": "b",
+    "text": "Funcția `MAX` nu este permisă în `WHERE`, deci cererea este greșită",
+    "correct": false,
+    "explanation": "Funcția este în `SELECT`-ul subcererii, unde este permisă. Blocul compilează și a funcționat cu alte date."
+   },
+   {
+    "id": "c",
+    "text": "Doi angajați au salariul maxim, deci apare `TOO_MANY_ROWS`",
+    "correct": true,
+    "explanation": "Corect. Subcererea dă o singură valoare, dar doi angajați o au. Codul este corect doar când maximul este unic, deci depinde de date."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește `ORDER BY`, deci apare `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "Lipsa ordonării nu produce excepție. `NO_DATA_FOUND` ar apărea dacă tabelul ar fi gol."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   },
+   {
+    "source": "L2",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0012",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "`v_nume` are tipul coloanei `last_name`, iar `employee_id` este cheia primară a tabelului `employees`. Ce excepții poate lansa comanda?\n\n```sql\nSELECT last_name INTO v_nume FROM employees WHERE employee_id = v_cod;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar `NO_DATA_FOUND`",
+    "correct": true,
+    "explanation": "Corect. Condiția de egalitate pe cheia primară găsește cel mult o linie. Rămâne posibil doar cazul zero linii: cod inexistent sau `v_cod` NULL."
+   },
+   {
+    "id": "b",
+    "text": "Doar `TOO_MANY_ROWS`",
+    "correct": false,
+    "explanation": "Cheia primară este unică, deci nu se pot găsi două linii cu același cod."
+   },
+   {
+    "id": "c",
+    "text": "`NO_DATA_FOUND` și `TOO_MANY_ROWS`",
+    "correct": false,
+    "explanation": "Ambele sunt posibile în general, dar egalitatea pe o cheie primară exclude mai multe linii."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna, pentru că se caută după cheia primară",
+    "correct": false,
+    "explanation": "Cheia primară garantează că un cod nu se repetă, nu că un cod oarecare există."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   },
+   {
+    "source": "L2",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0013",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "selectinto",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc conține `v_data := '15-03-2024';`, unde `v_data` este `DATE`. La un coleg funcționează, la tine dă eroare de conversie. Care este corectura potrivită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Declari `v_data` cu `%TYPE`, după o coloană de tip `DATE`",
+    "correct": false,
+    "explanation": "Tipul variabilei ar fi tot `DATE`, iar conversia șirului ar rămâne implicită, dependentă de sesiune."
+   },
+   {
+    "id": "b",
+    "text": "Scrii `v_data := TO_CHAR('15-03-2024', 'DD-MM-YYYY');`",
+    "correct": false,
+    "explanation": "`TO_CHAR` transformă o dată în șir, adică sensul invers. Aici ai nevoie de o valoare `DATE`."
+   },
+   {
+    "id": "c",
+    "text": "Scrii `v_data := \"15-03-2024\";`, cu ghilimele duble",
+    "correct": false,
+    "explanation": "Ghilimelele duble delimitează identificatori, nu valori. Oracle ar căuta o variabilă cu acest nume."
+   },
+   {
+    "id": "d",
+    "text": "Scrii `v_data := TO_DATE('15-03-2024', 'DD-MM-YYYY');`",
+    "correct": true,
+    "explanation": "Corect. Conversia implicită folosește formatul de dată al sesiunii, care diferă de la un calculator la altul. Conversia explicită, cu format, merge oriunde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0014",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "În tabelul `produse` nu există niciun produs cu `cod = 99`. Care comandă, pusă singură într-un bloc, lansează o excepție? (`v_nume` este `VARCHAR2(50)`.)",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UPDATE produse SET pret = 5 WHERE cod = 99;`",
+    "correct": false,
+    "explanation": "Un `UPDATE` care nu găsește linii se încheie normal, cu `SQL%ROWCOUNT` = 0."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT nume INTO v_nume FROM produse WHERE cod = 99;`",
+    "correct": true,
+    "explanation": "Corect. `SELECT INTO` cere exact o linie, deci zero linii înseamnă `NO_DATA_FOUND`. Comenzile DML acceptă și zero linii."
+   },
+   {
+    "id": "c",
+    "text": "`DELETE FROM produse WHERE cod = 99;`",
+    "correct": false,
+    "explanation": "Ștergerea a zero linii nu este o eroare. Situația se află din `SQL%NOTFOUND`."
+   },
+   {
+    "id": "d",
+    "text": "`UPDATE produse SET pret = 5 WHERE cod = 99 RETURNING nume INTO v_nume;`",
+    "correct": false,
+    "explanation": "Nici cu `RETURNING INTO` nu apare excepție: variabila rămâne neschimbată, iar `SQL%NOTFOUND` este TRUE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 13
+   },
+   {
+    "source": "C2",
+    "page": 12
+   },
+   {
+    "source": "L2",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0015",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `conturi`:\n\n| id | sold |\n|---|---|\n| 1 | 100 |\n| 2 | 200 |\n| 3 | 300 |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_total NUMBER;\nBEGIN\n  UPDATE conturi SET sold = sold + 10;\n  SELECT SUM(sold) INTO v_total FROM conturi;\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' ' || v_total);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 630`",
+    "correct": false,
+    "explanation": "3 este numărul liniilor modificate de `UPDATE`, dar între timp s-a executat altă comandă SQL. Trebuia salvat sau afișat imediat după `UPDATE`."
+   },
+   {
+    "id": "b",
+    "text": "`3 600`",
+    "correct": false,
+    "explanation": "Blocul vede propriile modificări, chiar neconfirmate, deci suma este 630. În plus, `SQL%ROWCOUNT` nu mai descrie `UPDATE`-ul."
+   },
+   {
+    "id": "c",
+    "text": "`1 630`",
+    "correct": true,
+    "explanation": "Corect. Atributele cursorului implicit descriu ultima comandă SQL executată. Aceasta este `SELECT INTO`, care a adus o linie. Suma include cele trei creșteri cu 10."
+   },
+   {
+    "id": "d",
+    "text": "`4 630`",
+    "correct": false,
+    "explanation": "`SQL%ROWCOUNT` nu se adună de la o comandă la alta. Fiecare comandă SQL îi înlocuiește valoarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0016",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.) Blocul este prima comandă rulată după conectare.\n```sql\nBEGIN\n  IF SQL%FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('gasit');\n  ELSIF SQL%NOTFOUND THEN\n    DBMS_OUTPUT.PUT_LINE('negasit');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('necunoscut');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`gasit`",
+    "correct": false,
+    "explanation": "`SQL%FOUND` devine TRUE abia după o comandă SQL care a găsit sau a afectat linii. Aici nu s-a executat niciuna."
+   },
+   {
+    "id": "b",
+    "text": "`necunoscut`",
+    "correct": true,
+    "explanation": "Corect. Înainte de prima comandă SQL, `SQL%FOUND` și `SQL%NOTFOUND` sunt NULL. Ambele condiții NULL se comportă ca FALSE, deci se ajunge la `ELSE`."
+   },
+   {
+    "id": "c",
+    "text": "`negasit`",
+    "correct": false,
+    "explanation": "`SQL%NOTFOUND` este opusul lui `SQL%FOUND` doar după o comandă SQL. Opusul lui NULL este tot NULL."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, pentru că apare o excepție",
+    "correct": false,
+    "explanation": "Atributele cursorului implicit pot fi citite oricând. Înainte de prima comandă au valoarea NULL, fără eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 13
+   },
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0017",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `depozite`:\n\n| id | oras |\n|---|---|\n| 1 | Arad |\n| 2 | Deva |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_oras VARCHAR2(20) := 'nimic';\nBEGIN\n  UPDATE depozite SET oras = 'Blaj' WHERE id = 1\n  RETURNING oras INTO v_oras;\n  UPDATE depozite SET oras = 'Iasi' WHERE id = 7\n  RETURNING oras INTO v_oras;\n  DBMS_OUTPUT.PUT_LINE(v_oras || ' ' || SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Blaj 0`",
+    "correct": true,
+    "explanation": "Corect. Primul `RETURNING` dă valoarea nouă, `Blaj`. Al doilea `UPDATE` nu găsește linii: nu lansează excepție și lasă variabila neschimbată, iar `SQL%ROWCOUNT` devine 0."
+   },
+   {
+    "id": "b",
+    "text": "`Arad 0`",
+    "correct": false,
+    "explanation": "La `UPDATE`, `RETURNING` întoarce valoarea de după modificare, nu pe cea veche."
+   },
+   {
+    "id": "c",
+    "text": "` 0`, cu orașul gol",
+    "correct": false,
+    "explanation": "Variabila nu devine NULL când nu se găsesc linii. Își păstrează valoarea anterioară, de aceea se verifică `SQL%NOTFOUND`."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, al doilea `UPDATE` lansează `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "`NO_DATA_FOUND` aparține lui `SELECT INTO`. `RETURNING INTO` pe zero linii nu este o eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 4
+   },
+   {
+    "source": "C2",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0018",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `pasi (nr NUMBER)` este gol și nu există altă tranzacție în curs. Ce valori conține după rularea blocului?\n\n```sql\nBEGIN\n  INSERT INTO pasi VALUES (1);\n  SAVEPOINT a;\n  INSERT INTO pasi VALUES (2);\n  SAVEPOINT b;\n  INSERT INTO pasi VALUES (3);\n  ROLLBACK TO a;\n  INSERT INTO pasi VALUES (4);\n  COMMIT;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 2, 4",
+    "correct": false,
+    "explanation": "Ar fi rezultatul lui `ROLLBACK TO b`. Punctul `a` este pus înainte de inserarea valorii 2, deci și ea este anulată."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar fi rezultatul unui `ROLLBACK` simplu, care anulează toată tranzacția. `ROLLBACK TO a` păstrează ce s-a făcut înainte de `a`."
+   },
+   {
+    "id": "c",
+    "text": "1, 2, 3, 4",
+    "correct": false,
+    "explanation": "`ROLLBACK TO a` chiar anulează inserările de după `a`; `COMMIT` nu le aduce înapoi."
+   },
+   {
+    "id": "d",
+    "text": "1, 4",
+    "correct": true,
+    "explanation": "Corect. Revenirea la `a` anulează inserările 2 și 3. Tranzacția continuă, se inserează 4, iar `COMMIT` salvează valorile 1 și 4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 13
+   },
+   {
+    "source": "L2",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0019",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `stoc`:\n\n| produs | bucati |\n|---|---|\n| cui | 50 |\n| surub | 80 |\n\nTabelul este deja salvat, iar în sesiune nu există modificări neconfirmate. Ce rezultat dă ultima cerere?\n\n```sql\nBEGIN\n  UPDATE stoc SET bucati = 0;\nEND;\n/\nROLLBACK;\nSELECT SUM(bucati) FROM stoc;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, pentru că `END` a confirmat modificarea",
+    "correct": false,
+    "explanation": "Sfârșitul blocului nu face `COMMIT`. Doar comanda explicită sau o comandă LDD încheie tranzacția aici."
+   },
+   {
+    "id": "b",
+    "text": "130",
+    "correct": true,
+    "explanation": "Corect. Blocul nu confirmă singur modificările: ele rămân în tranzacția sesiunii. `ROLLBACK`, dat după bloc, le anulează, iar suma revine la 50 + 80."
+   },
+   {
+    "id": "c",
+    "text": "0, pentru că `ROLLBACK` din afara blocului nu vede modificările din bloc",
+    "correct": false,
+    "explanation": "Blocul rulează în aceeași sesiune și în aceeași tranzacție ca restul comenzilor."
+   },
+   {
+    "id": "d",
+    "text": "NULL",
+    "correct": false,
+    "explanation": "Liniile există în continuare și au valori. `SUM` ar da NULL doar pentru zero linii sau numai valori NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0020",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care este valoarea lui `SQL%ISOPEN` imediat după un `UPDATE` care a modificat 12 linii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "TRUE",
+    "correct": false,
+    "explanation": "Pare logic, pentru că s-au găsit linii, dar acest lucru îl arată `SQL%FOUND`. Cursorul implicit este deja închis."
+   },
+   {
+    "id": "b",
+    "text": "FALSE",
+    "correct": true,
+    "explanation": "Corect. Oracle deschide și închide singur cursorul implicit la fiecare comandă, deci `SQL%ISOPEN` este mereu FALSE."
+   },
+   {
+    "id": "c",
+    "text": "NULL",
+    "correct": false,
+    "explanation": "NULL au `SQL%FOUND`, `SQL%NOTFOUND` și `SQL%ROWCOUNT` înainte de prima comandă SQL, nu `SQL%ISOPEN` după un `UPDATE`."
+   },
+   {
+    "id": "d",
+    "text": "12",
+    "correct": false,
+    "explanation": "Numărul de linii este în `SQL%ROWCOUNT`. `SQL%ISOPEN` este o valoare logică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0021",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Coloana `commission_pct` este `NUMBER(2,2)` și păstrează comisionul ca fracție: 0.10 înseamnă 10%. Un bloc setează `commission_pct = v_procent / 100`. Pentru care valoare a lui `v_procent` se oprește cu eroare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": false,
+    "explanation": "5 / 100 = 0.05 are două zecimale, deci încape."
+   },
+   {
+    "id": "b",
+    "text": "99",
+    "correct": false,
+    "explanation": "99 / 100 = 0.99 este cea mai mare valoare care încape în `NUMBER(2,2)`."
+   },
+   {
+    "id": "c",
+    "text": "0",
+    "correct": false,
+    "explanation": "0 / 100 = 0 încape în coloană. Un comision zero este altceva decât NULL, dar este permis."
+   },
+   {
+    "id": "d",
+    "text": "100",
+    "correct": true,
+    "explanation": "Corect. 100 / 100 = 1, dar `NUMBER(2,2)` are două cifre, ambele după virgulă, deci cel mult 0.99. Partea întreagă nu are loc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0022",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "dml",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un bloc execută `UPDATE conturi SET sold = 0 WHERE titular = v_nume;`. Modificarea trebuie anulată doar dacă a atins mai multe conturi. Ce instrucțiune pui imediat după `UPDATE`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IF SQL%FOUND THEN ROLLBACK; END IF;`",
+    "correct": false,
+    "explanation": "`SQL%FOUND` este TRUE și când s-a modificat exact o linie, deci ar anula și cazul corect."
+   },
+   {
+    "id": "b",
+    "text": "`IF SQL%ROWCOUNT > 1 THEN ROLLBACK; END IF;`",
+    "correct": true,
+    "explanation": "Corect. Doar `SQL%ROWCOUNT` spune câte linii au fost afectate. Celelalte atribute sunt logice și nu deosebesc o linie de mai multe."
+   },
+   {
+    "id": "c",
+    "text": "`IF SQL%NOTFOUND THEN ROLLBACK; END IF;`",
+    "correct": false,
+    "explanation": "`SQL%NOTFOUND` este TRUE pentru zero linii. Atunci nici nu există ce anula."
+   },
+   {
+    "id": "d",
+    "text": "`IF SQL%ISOPEN THEN ROLLBACK; END IF;`",
+    "correct": false,
+    "explanation": "`SQL%ISOPEN` este mereu FALSE la cursorul implicit, deci `ROLLBACK` nu s-ar executa niciodată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0023",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_a NUMBER;\n  v_b NUMBER := 5;\nBEGIN\n  IF v_a > 0 OR v_b = 5 THEN\n    DBMS_OUTPUT.PUT('DA ');\n  ELSE\n    DBMS_OUTPUT.PUT('NU ');\n  END IF;\n  IF v_a > 0 AND v_b = 5 THEN\n    DBMS_OUTPUT.PUT_LINE('DA');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('NU');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`NU NU`",
+    "correct": false,
+    "explanation": "Un operand NULL nu face toată condiția NULL. La `OR`, este de ajuns ca celălalt operand să fie TRUE."
+   },
+   {
+    "id": "b",
+    "text": "`DA DA`",
+    "correct": false,
+    "explanation": "`NULL AND TRUE` este NULL, iar `IF` tratează NULL ca FALSE, deci a doua condiție merge pe `ELSE`."
+   },
+   {
+    "id": "c",
+    "text": "`DA NU`",
+    "correct": true,
+    "explanation": "Corect. `v_a > 0` este NULL. `NULL OR TRUE` este TRUE, deci prima afișare este DA. `NULL AND TRUE` este NULL, deci a doua merge pe `ELSE`."
+   },
+   {
+    "id": "d",
+    "text": "`NU DA`",
+    "correct": false,
+    "explanation": "Este invers: `OR` are nevoie de un singur operand TRUE, iar `AND` de amândoi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   },
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0024",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_a NUMBER;\n  v_b NUMBER := 5;\nBEGIN\n  IF NOT (v_a > 1 AND v_b < 0) THEN\n    DBMS_OUTPUT.PUT_LINE('unu');\n  ELSIF v_a IS NULL THEN\n    DBMS_OUTPUT.PUT_LINE('doi');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('trei');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`doi`",
+    "correct": false,
+    "explanation": "Ar fi corect dacă prima condiție ar fi NULL. Dar `NULL AND FALSE` este FALSE, nu NULL."
+   },
+   {
+    "id": "b",
+    "text": "`unu`",
+    "correct": true,
+    "explanation": "Corect. `v_a > 1` este NULL, iar `v_b < 0` este FALSE. `NULL AND FALSE` este sigur FALSE, oricare ar fi `v_a`, iar negarea lui FALSE este TRUE."
+   },
+   {
+    "id": "c",
+    "text": "`trei`",
+    "correct": false,
+    "explanation": "La `ELSE` s-ar ajunge dacă niciuna dintre condiții nu ar fi TRUE. Aici chiar prima este TRUE."
+   },
+   {
+    "id": "d",
+    "text": "`unu`, apoi `doi`",
+    "correct": false,
+    "explanation": "Se execută o singură ramură: prima cu condiția TRUE. Restul nu se mai verifică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0025",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un coleg înlocuiește fragmentul 1 cu fragmentul 2 și susține că sunt echivalente.\n\n```sql\n-- fragmentul 1\nIF v_sal >= 1000 THEN v_tip := 'mare'; ELSE v_tip := 'mic'; END IF;\n-- fragmentul 2\nIF v_sal < 1000 THEN v_tip := 'mic'; ELSE v_tip := 'mare'; END IF;\n```\n\nPentru ce valoare a lui `v_sal` dau rezultate diferite?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pentru NULL: primul dă `mic`, al doilea dă `mare`",
+    "correct": true,
+    "explanation": "Corect. Cu `v_sal` NULL, ambele condiții sunt NULL și ambele fragmente merg pe `ELSE`. Cum ramurile sunt inversate, rezultatele diferă."
+   },
+   {
+    "id": "b",
+    "text": "Pentru 1000: primul dă `mare`, al doilea dă `mic`",
+    "correct": false,
+    "explanation": "La 1000, `>=` este TRUE, iar `<` este FALSE, deci ambele dau `mare`. Condițiile sunt negația corectă una alteia."
+   },
+   {
+    "id": "c",
+    "text": "Pentru nicio valoare, pentru că cele două condiții sunt una negația celeilalte",
+    "correct": false,
+    "explanation": "Negația funcționează doar cu două valori de adevăr. În logica cu trei valori, ambele condiții pot fi NULL în același timp."
+   },
+   {
+    "id": "d",
+    "text": "Pentru NULL: primul dă `mic`, al doilea lasă `v_tip` neschimbat",
+    "correct": false,
+    "explanation": "Condiția NULL nu sare peste tot `IF`-ul, ci merge pe `ELSE`, deci `v_tip` primește o valoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   },
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0026",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_n NUMBER := 12;\n  v_p NUMBER := 0;\nBEGIN\n  IF v_n > 10 THEN\n    v_p := v_p + 1;\n  ELSIF v_n > 5 THEN\n    v_p := v_p + 10;\n  END IF;\n  IF v_n > 0 THEN\n    v_p := v_p + 100;\n  END IF;\n  DBMS_OUTPUT.PUT_LINE(v_p);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`111`",
+    "correct": false,
+    "explanation": "12 este și mai mare decât 5, dar ramura `ELSIF` se verifică doar dacă prima condiție nu a fost TRUE."
+   },
+   {
+    "id": "b",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Al doilea `IF` este o instrucțiune separată, care se execută indiferent de primul."
+   },
+   {
+    "id": "c",
+    "text": "`110`",
+    "correct": false,
+    "explanation": "Se execută prima ramură cu condiția TRUE, adică `v_n > 10`, nu ultima."
+   },
+   {
+    "id": "d",
+    "text": "`101`",
+    "correct": true,
+    "explanation": "Corect. În primul `IF` se execută doar ramura `v_n > 10`, care adaugă 1. Al doilea `IF` este independent și adaugă 100."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0027",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un departament este mare dacă are peste 30 de angajați, mediu dacă are între 10 și 30 și mic în rest. Ce greșeală are instrucțiunea?\n```sql\nCASE\n  WHEN v_nr >= 10 THEN v_dim := 'mediu';\n  WHEN v_nr > 30  THEN v_dim := 'mare';\n  ELSE v_dim := 'mic';\nEND CASE;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un departament cu 45 de angajați este declarat mediu",
+    "correct": true,
+    "explanation": "Corect. Ramurile se verifică de sus în jos și se execută prima adevărată. 45 îndeplinește deja `>= 10`, deci ramura `mare` nu este atinsă niciodată. Condiția mai restrictivă se pune prima."
+   },
+   {
+    "id": "b",
+    "text": "Un departament cu 45 de angajați este declarat mare, apoi mediu",
+    "correct": false,
+    "explanation": "Într-un `CASE` se execută o singură ramură. Nu există trecere automată la ramura următoare, ca la `switch` din C."
+   },
+   {
+    "id": "c",
+    "text": "Un departament cu 10 angajați este declarat mic",
+    "correct": false,
+    "explanation": "Condiția `>= 10` include valoarea 10, deci rezultatul este `mediu`, cum se cere."
+   },
+   {
+    "id": "d",
+    "text": "Pentru 45 apare o excepție, pentru că două condiții sunt adevărate",
+    "correct": false,
+    "explanation": "Condițiile suprapuse sunt permise. Contează doar ordinea lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0028",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_cod VARCHAR2(2) := 'X';\n  v_zi  VARCHAR2(10) := 'gol';\nBEGIN\n  v_zi := CASE v_cod WHEN 'L' THEN 'Luni'\n                     WHEN 'J' THEN 'Joi' END;\n  DBMS_OUTPUT.PUT_LINE('[' || v_zi || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[gol]`",
+    "correct": false,
+    "explanation": "Atribuirea are loc oricum: valoarea veche este înlocuită cu rezultatul expresiei, chiar dacă acesta este NULL."
+   },
+   {
+    "id": "b",
+    "text": "Nimic, apare `CASE_NOT_FOUND`",
+    "correct": false,
+    "explanation": "Excepția aparține instrucțiunii `CASE`, încheiată cu `END CASE;`. Aici este o expresie, folosită într-o atribuire."
+   },
+   {
+    "id": "c",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. Expresia `CASE` fără `ELSE` și fără potrivire dă NULL, care înlocuiește valoarea `gol`. La concatenare, NULL se comportă ca un șir vid."
+   },
+   {
+    "id": "d",
+    "text": "`[Joi]`",
+    "correct": false,
+    "explanation": "Ultima ramură nu este implicită. Pentru o valoare implicită se scrie `ELSE`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0029",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Într-o buclă, instrucțiunea următoare se oprește cu `CASE_NOT_FOUND` când `v_stare` este `'S'`. Celelalte stări trebuie pur și simplu ignorate.\n```sql\nCASE v_stare\n  WHEN 'A' THEN v_nr_activi := v_nr_activi + 1;\n  WHEN 'I' THEN v_nr_inactivi := v_nr_inactivi + 1;\nEND CASE;\n```\n\nCe modificare rezolvă problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se înlocuiește `END CASE;` cu `END;`",
+    "correct": false,
+    "explanation": "`END` încheie expresia `CASE`, care nu poate conține instrucțiuni. Codul nu ar mai compila."
+   },
+   {
+    "id": "b",
+    "text": "Se adaugă `ELSE NULL;` înainte de `END CASE;`",
+    "correct": true,
+    "explanation": "Corect. Instrucțiunea `CASE` lansează excepția doar când lipsește `ELSE` și nimic nu se potrivește. `NULL;` este instrucțiunea vidă, deci starea este ignorată."
+   },
+   {
+    "id": "c",
+    "text": "Se adaugă `WHEN NULL THEN NULL;` înainte de `END CASE;`",
+    "correct": false,
+    "explanation": "Valoarea este `'S'`, nu NULL, deci ramura nu ajută. În plus, o comparație cu NULL nu este niciodată TRUE."
+   },
+   {
+    "id": "d",
+    "text": "Se inițializează cele două contoare cu 0",
+    "correct": false,
+    "explanation": "Inițializarea este necesară pentru adunări, dar nu are legătură cu lipsa unei ramuri potrivite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   },
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0030",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v_n` este `NUMBER`, iar `v_t` este `VARCHAR2(10)`. Care instrucțiune este scrisă corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_t := CASE WHEN v_n > 0 THEN 'plus' ELSE 'minus' END CASE;`",
+    "correct": false,
+    "explanation": "`END CASE` încheie instrucțiunea `CASE`. O expresie folosită într-o atribuire se încheie doar cu `END`."
+   },
+   {
+    "id": "b",
+    "text": "`CASE WHEN v_n > 0 THEN 'plus' ELSE 'minus' END CASE;`",
+    "correct": false,
+    "explanation": "În instrucțiunea `CASE`, după `THEN` trebuie să stea o instrucțiune, nu o valoare."
+   },
+   {
+    "id": "c",
+    "text": "`v_t := CASE WHEN v_n > 0 THEN 'plus' ELSE 'minus' END;`",
+    "correct": true,
+    "explanation": "Corect. Este o expresie `CASE`: ramurile sunt valori, fără punct și virgulă, iar finalul este `END`."
+   },
+   {
+    "id": "d",
+    "text": "`v_t := CASE WHEN v_n > 0 THEN 'plus'; ELSE 'minus'; END;`",
+    "correct": false,
+    "explanation": "Ramurile unei expresii nu se încheie cu punct și virgulă. Acesta apare doar după instrucțiuni."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0031",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`v_varsta` și `v_pret` sunt declarate `NUMBER`. Fragmentul trebuie să aleagă prețul după vârstă, dar nu compilează. Cum se corectează?\n```sql\nCASE v_varsta\n  WHEN v_varsta < 18 THEN v_pret := 10;\n  WHEN v_varsta < 65 THEN v_pret := 20;\n  ELSE v_pret := 5;\nEND CASE;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se înlocuiește `END CASE;` cu `END;`",
+    "correct": false,
+    "explanation": "Este o instrucțiune `CASE`, deci se încheie corect cu `END CASE;`."
+   },
+   {
+    "id": "b",
+    "text": "Se scoate `v_varsta` de după cuvântul `CASE`",
+    "correct": true,
+    "explanation": "Corect. Forma cu selector compară valoarea selectorului, un număr, cu fiecare valoare de după `WHEN`, aici una logică. Pentru condiții se folosește forma searched, fără selector."
+   },
+   {
+    "id": "c",
+    "text": "Se scoate ramura `ELSE`, care nu este permisă aici",
+    "correct": false,
+    "explanation": "`ELSE` este permisă în ambele forme. Fără ea, o vârstă de 70 de ani ar lansa `CASE_NOT_FOUND`."
+   },
+   {
+    "id": "d",
+    "text": "Se adaugă o limită inferioară: `WHEN v_varsta >= 18 AND v_varsta < 65`",
+    "correct": false,
+    "explanation": "Nu este necesară, pentru că ramurile se verifică în ordine. Condiția ar rămâne o valoare logică, comparată cu un număr."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0032",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_x  NUMBER;\n  v_ok BOOLEAN;\nBEGIN\n  v_ok := v_x > 10;\n  IF v_ok THEN\n    DBMS_OUTPUT.PUT_LINE('mare');\n  ELSIF NOT v_ok THEN\n    DBMS_OUTPUT.PUT_LINE('mic');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('lipsa');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mic`",
+    "correct": false,
+    "explanation": "O comparație cu NULL nu dă FALSE, ci NULL, iar `NOT NULL` rămâne NULL. Ramura `ELSIF` nu se execută."
+   },
+   {
+    "id": "b",
+    "text": "`mare`",
+    "correct": false,
+    "explanation": "NULL nu este mai mare decât 10. Comparația dă NULL, nu TRUE."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, `v_ok` nu poate primi rezultatul unei comparații",
+    "correct": false,
+    "explanation": "O variabilă `BOOLEAN` poate primi direct valoarea unei condiții: TRUE, FALSE sau NULL."
+   },
+   {
+    "id": "d",
+    "text": "`lipsa`",
+    "correct": true,
+    "explanation": "Corect. `v_x` este NULL, deci și `v_ok` este NULL. Nici `v_ok`, nici `NOT v_ok` nu sunt TRUE, deci se execută `ELSE`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0033",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei să detectezi dacă două valori diferă. Dacă lipsește doar una, ele diferă; dacă lipsesc amândouă, nu diferă. Ce condiție pui în `IF`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_a <> v_b`",
+    "correct": false,
+    "explanation": "Dacă una dintre valori este NULL, comparația dă NULL și se merge pe `ELSE`, ca și cum valorile ar fi egale."
+   },
+   {
+    "id": "b",
+    "text": "`v_a <> v_b OR v_a IS NULL OR v_b IS NULL`",
+    "correct": false,
+    "explanation": "Este TRUE și când ambele valori lipsesc, dar atunci ele trebuie considerate la fel."
+   },
+   {
+    "id": "c",
+    "text": "`v_a <> v_b OR (v_a IS NULL AND v_b IS NOT NULL) OR (v_a IS NOT NULL AND v_b IS NULL)`",
+    "correct": true,
+    "explanation": "Corect. Cazurile cu o singură valoare lipsă sunt tratate explicit cu `IS NULL`. Când ambele sunt NULL, niciun termen nu este TRUE, deci se merge pe `ELSE`."
+   },
+   {
+    "id": "d",
+    "text": "`v_a <> v_b OR (v_a IS NULL AND v_b IS NULL) OR (v_a IS NOT NULL AND v_b IS NOT NULL)`",
+    "correct": false,
+    "explanation": "Tratează exact cazurile greșite: este TRUE când lipsesc ambele valori și chiar când ele sunt egale, de exemplu 5 și 5."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   },
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0034",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "conditii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează un bloc care conține fragmentul următor? (Variabilele sunt declarate corect.)\n```sql\nIF v_n > 0 THEN\n  v_s := 'pozitiv';\nELSE IF v_n < 0 THEN\n  v_s := 'negativ';\nELSE\n  v_s := 'zero';\nEND IF;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ELSE IF` deschide un al doilea `IF`, care nu este închis",
+    "correct": true,
+    "explanation": "Corect. Scris în două cuvinte, `ELSE IF` începe un `IF` nou, în interiorul lui `ELSE`, și cere încă un `END IF;`. Forma cu o singură închidere este `ELSIF`."
+   },
+   {
+    "id": "b",
+    "text": "Un `IF` nu poate avea mai mult de două ramuri",
+    "correct": false,
+    "explanation": "Poate avea oricâte ramuri `ELSIF`. Problema este scrierea."
+   },
+   {
+    "id": "c",
+    "text": "`ELSE` trebuie să aibă și el o condiție",
+    "correct": false,
+    "explanation": "`ELSE` nu are condiție: se execută când niciuna dintre cele dinainte nu a fost TRUE."
+   },
+   {
+    "id": "d",
+    "text": "Pentru trei cazuri este obligatorie instrucțiunea `CASE`",
+    "correct": false,
+    "explanation": "`CASE` ar fi o alternativă, nu o obligație. `IF` cu `ELSIF` acoperă orice număr de cazuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0035",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Blocul trebuie să calculeze suma 1 + 2 + … + `v_n`. Pentru `v_n = 0`, suma corectă este 0.\n```sql\nDECLARE\n  v_n PLS_INTEGER := 0;\n  i   PLS_INTEGER := 1;\n  v_s PLS_INTEGER := 0;\nBEGIN\n  LOOP\n    v_s := v_s + i;\n    i := i + 1;\n    EXIT WHEN i > v_n;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_s);\nEND;\n/\n```\n\nCe afișează și cum se corectează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0`; blocul este corect",
+    "correct": false,
+    "explanation": "Condiția de ieșire se verifică după prima adunare, deci corpul se execută o dată și pentru `v_n = 0`."
+   },
+   {
+    "id": "b",
+    "text": "`1`; se folosește `WHILE i <= v_n LOOP`",
+    "correct": true,
+    "explanation": "Corect. Cu testul la final, corpul se execută cel puțin o dată și adună 1. `WHILE` verifică înainte de prima execuție, deci pentru 0 nu adună nimic."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, bucla este infinită; se inițializează `i` cu 0",
+    "correct": false,
+    "explanation": "După prima iterație `i` este 2, iar `2 > 0` este TRUE, deci bucla se oprește."
+   },
+   {
+    "id": "d",
+    "text": "`1`; se folosește `EXIT WHEN i >= v_n`",
+    "correct": false,
+    "explanation": "Testul ar rămâne după prima adunare, deci rezultatul ar fi tot 1. În plus, pentru alte valori s-ar pierde ultimul termen."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0036",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  i   PLS_INTEGER := 0;\n  v_s PLS_INTEGER := 0;\nBEGIN\n  LOOP\n    i := i + 1;\n    EXIT WHEN i = 4;\n    v_s := v_s + i;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(i || ' ' || v_s);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4 10`",
+    "correct": false,
+    "explanation": "Valoarea 4 nu se mai adună: `EXIT` iese înainte de instrucțiunea care adună."
+   },
+   {
+    "id": "b",
+    "text": "`3 6`",
+    "correct": false,
+    "explanation": "Suma este corectă, dar `i` a fost deja crescut la 4 când s-a verificat condiția."
+   },
+   {
+    "id": "c",
+    "text": "`4 6`",
+    "correct": true,
+    "explanation": "Corect. Se adună 1, 2 și 3. La a patra trecere `i` devine 4, iar `EXIT` părăsește bucla înainte de adunare."
+   },
+   {
+    "id": "d",
+    "text": "`5 10`",
+    "correct": false,
+    "explanation": "După `EXIT` nu se mai execută nimic din corp, deci `i` nu mai crește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0037",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  i PLS_INTEGER;\nBEGIN\n  WHILE i <= 3 LOOP\n    DBMS_OUTPUT.PUT_LINE('pas');\n    i := i + 1;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('gata');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`pas` de patru ori, apoi `gata`",
+    "correct": false,
+    "explanation": "Ar fi adevărat dacă `i` ar porni de la 0. O variabilă neinițializată este NULL, nu zero."
+   },
+   {
+    "id": "b",
+    "text": "Doar `gata`",
+    "correct": true,
+    "explanation": "Corect. `i` este NULL, deci `i <= 3` este NULL. O condiție NULL la `WHILE` se comportă ca FALSE, iar corpul nu se execută deloc."
+   },
+   {
+    "id": "c",
+    "text": "`pas` la nesfârșit",
+    "correct": false,
+    "explanation": "Bucla ar fi infinită dacă ar intra în corp, pentru că `NULL + 1` este NULL. Dar condiția nu este TRUE nici prima dată."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, apare o excepție la comparația cu NULL",
+    "correct": false,
+    "explanation": "Comparația cu NULL este permisă și dă NULL, fără excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   },
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0038",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  i PLS_INTEGER := 10;\nBEGIN\n  FOR i IN 1..3 LOOP\n    NULL;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(i);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "3 este ultima valoare a contorului, dar contorul dispare odată cu bucla."
+   },
+   {
+    "id": "b",
+    "text": "`4`",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla cu un `for` din C peste o variabilă externă. În PL/SQL, contorul este o variabilă nouă, a buclei."
+   },
+   {
+    "id": "c",
+    "text": "`10`",
+    "correct": true,
+    "explanation": "Corect. `FOR` își declară singur contorul, vizibil doar în buclă. El ascunde variabila `i` din bloc, care rămâne 10."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, `i` este declarat de două ori",
+    "correct": false,
+    "explanation": "Contorul aparține buclei, iar variabila aparține blocului. Sunt domenii diferite, deci codul compilează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0039",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Corpul buclei este `DBMS_OUTPUT.PUT(i || ' ');`. Cu ce antet se afișează `3 2 1`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FOR i IN REVERSE 3..1 LOOP`",
+    "correct": false,
+    "explanation": "Limitele se scriu tot de la cea mică la cea mare. Cu limita inferioară 3 și superioară 1, corpul nu se execută."
+   },
+   {
+    "id": "b",
+    "text": "`FOR i IN 3..1 LOOP`",
+    "correct": false,
+    "explanation": "Pasul este mereu 1, crescător. Dacă limita inferioară este mai mare decât cea superioară, corpul nu se execută."
+   },
+   {
+    "id": "c",
+    "text": "`FOR i IN 1..3 REVERSE LOOP`",
+    "correct": false,
+    "explanation": "`REVERSE` se scrie înaintea limitelor: `FOR i IN REVERSE lim_inf..lim_sup LOOP`."
+   },
+   {
+    "id": "d",
+    "text": "`FOR i IN REVERSE 1..3 LOOP`",
+    "correct": true,
+    "explanation": "Corect. `REVERSE` schimbă sensul parcurgerii, dar limitele rămân în ordinea inferioară, superioară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0040",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care buclă afișează `2 4 6 8 10`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FOR i IN 1..10 LOOP EXIT WHEN MOD(i, 2) = 1; DBMS_OUTPUT.PUT(i || ' '); END LOOP;`",
+    "correct": false,
+    "explanation": "`EXIT` oprește toată bucla chiar la prima valoare impară, adică la 1. Pentru a sări doar un pas se folosește `CONTINUE`."
+   },
+   {
+    "id": "b",
+    "text": "`FOR i IN 1..5 LOOP DBMS_OUTPUT.PUT(2 * i || ' '); END LOOP;`",
+    "correct": true,
+    "explanation": "Corect. Contorul are pasul 1, deci valorile din doi în doi se obțin prin calcul: `2 * i` pentru `i` de la 1 la 5."
+   },
+   {
+    "id": "c",
+    "text": "`FOR i IN 1..5 LOOP CONTINUE WHEN MOD(i, 2) = 1; DBMS_OUTPUT.PUT(i || ' '); END LOOP;`",
+    "correct": false,
+    "explanation": "Sare corect peste numerele impare, dar se oprește la 5, deci afișează doar `2 4`."
+   },
+   {
+    "id": "d",
+    "text": "`FOR i IN 1..10 LOOP DBMS_OUTPUT.PUT(2 * i || ' '); END LOOP;`",
+    "correct": false,
+    "explanation": "Afișează zece valori, de la 2 până la 20, pentru că limita superioară a contorului este 10."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0041",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul ar trebui să afișeze 1, 2, 4, 5. Ce se întâmplă la rulare?\n```sql\nDECLARE\n  i PLS_INTEGER := 1;\nBEGIN\n  WHILE i <= 5 LOOP\n    CONTINUE WHEN i = 3;\n    DBMS_OUTPUT.PUT_LINE(i);\n    i := i + 1;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează 1, 2 și se oprește normal",
+    "correct": false,
+    "explanation": "Așa s-ar comporta `EXIT WHEN i = 3`. `CONTINUE` nu părăsește bucla, ci sare la următoarea verificare a condiției."
+   },
+   {
+    "id": "b",
+    "text": "Afișează 1, 2, 4, 5, cum era de așteptat",
+    "correct": false,
+    "explanation": "Ar fi adevărat la o buclă `FOR`, unde contorul crește singur. La `WHILE`, creșterea este o instrucțiune din corp și este sărită."
+   },
+   {
+    "id": "c",
+    "text": "Bucla devine infinită când `i` ajunge la 3",
+    "correct": true,
+    "explanation": "Corect. `CONTINUE` sare și peste `i := i + 1`, deci `i` rămâne 3, iar condiția `i <= 5` este mereu TRUE. Creșterea trebuie făcută înainte de `CONTINUE`."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează, `CONTINUE` este permis doar în `FOR`",
+    "correct": false,
+    "explanation": "`CONTINUE` se poate folosi în orice buclă: `LOOP`, `WHILE` sau `FOR`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0042",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_n PLS_INTEGER := 0;\nBEGIN\n  FOR i IN 1..3 LOOP\n    FOR j IN 1..3 LOOP\n      EXIT WHEN j > i;\n      v_n := v_n + 1;\n    END LOOP;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul dacă `EXIT` ar părăsi ambele bucle. Fără etichetă, iese doar din cea interioară."
+   },
+   {
+    "id": "b",
+    "text": "`6`",
+    "correct": true,
+    "explanation": "Corect. `EXIT` iese doar din bucla interioară, iar cea exterioară continuă. Se numără 1, apoi 2, apoi 3 pași, adică 6."
+   },
+   {
+    "id": "c",
+    "text": "`9`",
+    "correct": false,
+    "explanation": "Ar fi numărul de pași fără `EXIT`. Pentru `i` = 1 și `i` = 2, bucla interioară se oprește mai devreme."
+   },
+   {
+    "id": "d",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Ar însemna un singur pas interior pentru fiecare `i`. Pentru `i` = 2 se execută doi pași, iar pentru `i` = 3, trei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0043",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei să te oprești la prima pereche găsită, dar să se afișeze și `gata`. Ce pui în locul comentariului?\n```sql\nBEGIN\n  <<linii>>\n  FOR i IN 1..100 LOOP\n    <<coloane>>\n    FOR j IN 1..100 LOOP\n      IF i * i + j * j = 100 THEN\n        DBMS_OUTPUT.PUT_LINE(i || ' ' || j);\n        -- aici\n      END IF;\n    END LOOP coloane;\n  END LOOP linii;\n  DBMS_OUTPUT.PUT_LINE('gata');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`EXIT;`",
+    "correct": false,
+    "explanation": "Iese doar din bucla `coloane`. Căutarea continuă cu următorul `i` și se găsește și perechea 8 6."
+   },
+   {
+    "id": "b",
+    "text": "`EXIT coloane;`",
+    "correct": false,
+    "explanation": "Este același lucru cu `EXIT` simplu: părăsește doar bucla interioară."
+   },
+   {
+    "id": "c",
+    "text": "`EXIT linii;`",
+    "correct": true,
+    "explanation": "Corect. `EXIT` cu eticheta buclei exterioare le părăsește pe amândouă, iar execuția continuă după `END LOOP linii`, deci se afișează `gata`."
+   },
+   {
+    "id": "d",
+    "text": "`RETURN;`",
+    "correct": false,
+    "explanation": "Încheie tot blocul, nu doar buclele, deci `gata` nu se mai afișează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0044",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care salt cu `GOTO` este permis?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Din corpul blocului la o etichetă aflată într-un `IF`",
+    "correct": false,
+    "explanation": "Nu se poate intra direct pe o ramură: s-ar ocoli condiția."
+   },
+   {
+    "id": "b",
+    "text": "Dinainte de o buclă la o etichetă din corpul buclei",
+    "correct": false,
+    "explanation": "Nu se poate intra în mijlocul unei bucle, pentru că nu ar exista un contor inițializat."
+   },
+   {
+    "id": "c",
+    "text": "Din bloc la o etichetă dintr-un subbloc al lui",
+    "correct": false,
+    "explanation": "Nu se poate intra într-un subbloc pe la mijloc, pentru că i s-ar ocoli declarațiile."
+   },
+   {
+    "id": "d",
+    "text": "Din corpul unei bucle la o etichetă aflată după buclă",
+    "correct": true,
+    "explanation": "Corect. `GOTO` poate ieși dintr-o structură. Interzis este saltul în interiorul unui subbloc, al unui `IF` sau al unei bucle."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0045",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. Ce lipsește?\n```sql\nDECLARE\n  v_n NUMBER := 5;\nBEGIN\n  IF v_n > 0 THEN\n    -- nu este nimic de facut\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('valoare gresita');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Instrucțiunea `NULL;` pe ramura `THEN`",
+    "correct": true,
+    "explanation": "Corect. Fiecare ramură trebuie să conțină cel puțin o instrucțiune, iar un comentariu nu este una. `NULL;` nu face nimic, dar ocupă locul."
+   },
+   {
+    "id": "b",
+    "text": "Instrucțiunea `EXIT;` pe ramura `THEN`",
+    "correct": false,
+    "explanation": "`EXIT` iese dintr-o buclă. În afara unei bucle nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "Cuvântul `CONTINUE;` pe ramura `THEN`",
+    "correct": false,
+    "explanation": "`CONTINUE` trece la iterația următoare a unei bucle, iar aici nu există buclă."
+   },
+   {
+    "id": "d",
+    "text": "Ramura `ELSIF` dintre `THEN` și `ELSE`",
+    "correct": false,
+    "explanation": "`ELSIF` este opțională. Problema este ramura fără nicio instrucțiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0046",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un depozit de 1000 lei crește cu 5% pe an. Vrei să afli după câți ani depășește o sumă citită de la tastatură, care poate fi și mai mică decât 1000 (atunci răspunsul este 0). Ce buclă se potrivește cel mai bine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FOR an IN 1..suma LOOP`",
+    "correct": false,
+    "explanation": "`FOR` se alege când numărul de pași este cunoscut dinainte. Aici tocmai numărul de pași este necunoscut."
+   },
+   {
+    "id": "b",
+    "text": "`WHILE depozit <= suma LOOP`",
+    "correct": true,
+    "explanation": "Corect. Numărul de ani nu este cunoscut, iar testul la început acoperă și cazul în care nu este nevoie de niciun an."
+   },
+   {
+    "id": "c",
+    "text": "`LOOP`, cu `EXIT WHEN depozit > suma` la sfârșit",
+    "correct": false,
+    "explanation": "Corpul s-ar executa cel puțin o dată, deci pentru o sumă mică răspunsul ar fi 1 în loc de 0."
+   },
+   {
+    "id": "d",
+    "text": "`LOOP`, fără `EXIT`",
+    "correct": false,
+    "explanation": "O buclă `LOOP` fără `EXIT` nu se termină niciodată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c05-0047",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v_s NUMBER;\nBEGIN\n  FOR i IN 1..3 LOOP\n    v_s := v_s + i;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Suma: ' || NVL(v_s, -1));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Suma: 6`",
+    "correct": false,
+    "explanation": "Ar fi corect cu `v_s NUMBER := 0;`. Fără inițializare, variabila pornește de la NULL."
+   },
+   {
+    "id": "b",
+    "text": "`Suma: 3`",
+    "correct": false,
+    "explanation": "Ar însemna că se păstrează doar ultimul termen. Dar NULL plus orice număr rămâne NULL."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, adunarea cu NULL dă eroare",
+    "correct": false,
+    "explanation": "Aritmetica cu NULL este permisă și dă NULL, fără excepție. De aceea greșeala este greu de observat."
+   },
+   {
+    "id": "d",
+    "text": "`Suma: -1`",
+    "correct": true,
+    "explanation": "Corect. `v_s` este NULL la început, iar NULL plus un număr este NULL la fiecare pas. La afișare, `NVL` îl înlocuiește cu -1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   },
+   {
+    "source": "C2",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0048",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul trebuie să afișeze numerele prime de la 2 la 7. Ce afișează de fapt?\n```sql\nDECLARE\n  v_prim BOOLEAN := TRUE;\nBEGIN\n  FOR n IN 2..7 LOOP\n    FOR d IN 2..n - 1 LOOP\n      IF MOD(n, d) = 0 THEN\n        v_prim := FALSE;\n        EXIT;\n      END IF;\n    END LOOP;\n    IF v_prim THEN DBMS_OUTPUT.PUT(n || ' '); END IF;\n  END LOOP;\n  DBMS_OUTPUT.NEW_LINE;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 3 5 7`",
+    "correct": false,
+    "explanation": "Ar fi corect dacă `v_prim := TRUE;` ar fi la începutul buclei exterioare. Aici valoarea se setează o singură dată, la declarare."
+   },
+   {
+    "id": "b",
+    "text": "`2 3`",
+    "correct": true,
+    "explanation": "Corect. La `n` = 4, `v_prim` devine FALSE și nu mai revine niciodată la TRUE, deci 5 și 7 nu se mai afișează. Indicatorul trebuie resetat pentru fiecare `n`."
+   },
+   {
+    "id": "c",
+    "text": "`3 5 7`",
+    "correct": false,
+    "explanation": "Pentru `n` = 2, bucla interioară `2..1` nu se execută, deci `v_prim` rămâne TRUE și 2 se afișează."
+   },
+   {
+    "id": "d",
+    "text": "`2 3 5 6 7`",
+    "correct": false,
+    "explanation": "6 se împarte la 2, deci nu poate fi declarat prim. Oricum, după 4 nu se mai afișează nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 4
+   },
+   {
+    "source": "C2",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0049",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "bucle",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  a PLS_INTEGER := 1;\n  b PLS_INTEGER := 1;\n  t PLS_INTEGER;\nBEGIN\n  WHILE b < 20 LOOP\n    t := a + b;\n    a := b;\n    b := t;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(a || ' ' || b);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`13 21`",
+    "correct": true,
+    "explanation": "Corect. `b` ia pe rând valorile 2, 3, 5, 8, 13, 21. La 21 condiția devine FALSE, iar `a` are valoarea dinainte, 13."
+   },
+   {
+    "id": "b",
+    "text": "`8 13`",
+    "correct": false,
+    "explanation": "La `b` = 13 condiția `b < 20` este încă TRUE, deci corpul se mai execută o dată."
+   },
+   {
+    "id": "c",
+    "text": "`21 34`",
+    "correct": false,
+    "explanation": "La `b` = 21 condiția este FALSE înainte de o nouă execuție, deci 34 nu se mai calculează."
+   },
+   {
+    "id": "d",
+    "text": "`13 13`",
+    "correct": false,
+    "explanation": "`t` păstrează suma înainte ca `a` să fie schimbat, deci `b` primește 8 + 13, nu valoarea lui `a`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 15
+   },
+   {
+    "source": "L2",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0050",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "practici",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Blocul calculează 15!, adică aproximativ 1,3 · 10¹². El funcționează pentru 10!, dar pentru 15! se oprește cu o eroare. Care este corectura?\n```sql\nDECLARE\n  v_f PLS_INTEGER := 1;\nBEGIN\n  FOR i IN 1..15 LOOP\n    v_f := v_f * i;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v_f);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Contorul se declară explicit ca `NUMBER`",
+    "correct": false,
+    "explanation": "Contorul ajunge doar până la 15. Valoarea prea mare este în `v_f`."
+   },
+   {
+    "id": "b",
+    "text": "Se inițializează `v_f` cu 0, ca să fie loc pentru rezultat",
+    "correct": false,
+    "explanation": "Produsul ar rămâne mereu 0. Valoarea inițială nu schimbă limitele tipului."
+   },
+   {
+    "id": "c",
+    "text": "Variabila `v_f` se declară `NUMBER`",
+    "correct": true,
+    "explanation": "Corect. `PLS_INTEGER` reține numere întregi pe 32 de biți, până la aproximativ 2,1 miliarde, iar depășirea dă ORA-01426. `NUMBER` este potrivit pentru factoriale și sume mari."
+   },
+   {
+    "id": "d",
+    "text": "Bucla `FOR` se înlocuiește cu `WHILE`",
+    "correct": false,
+    "explanation": "Tipul buclei nu contează: produsul depășește aceeași limită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 16
+   },
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0051",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "practici",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `t` are 70 de linii, cu `cod` de la 1 la 70. Care comandă unică înlocuiește corect blocul, trimițând motorului SQL o comandă în loc de 70?\n```sql\nBEGIN\n  FOR i IN 1..70 LOOP\n    IF MOD(i, 2) = 0 THEN\n      UPDATE t SET tip = 'par' WHERE cod = i;\n    ELSE\n      UPDATE t SET tip = 'impar' WHERE cod = i;\n    END IF;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UPDATE t SET tip = IF MOD(cod, 2) = 0 THEN 'par' ELSE 'impar' END IF;`",
+    "correct": false,
+    "explanation": "`IF` este instrucțiune PL/SQL și nu există în SQL. Echivalentul în interiorul unei comenzi este expresia `CASE`."
+   },
+   {
+    "id": "b",
+    "text": "`UPDATE t SET tip = 'par' WHERE MOD(cod, 2) = 0;`",
+    "correct": false,
+    "explanation": "Completează doar liniile pare. Cele impare rămân neschimbate."
+   },
+   {
+    "id": "c",
+    "text": "`UPDATE t SET tip = CASE MOD(cod, 2) WHEN 0 THEN 'par' ELSE 'impar' END CASE;`",
+    "correct": false,
+    "explanation": "În SQL se folosește expresia `CASE`, care se încheie cu `END`, nu cu `END CASE`."
+   },
+   {
+    "id": "d",
+    "text": "`UPDATE t SET tip = CASE MOD(cod, 2) WHEN 0 THEN 'par' ELSE 'impar' END;`",
+    "correct": true,
+    "explanation": "Corect. Expresia `CASE` se calculează pentru fiecare linie, în aceeași comandă. O comandă pe mulțime este preferată buclei cu câte un `UPDATE` pe linie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 16
+   },
+   {
+    "source": "L2",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0052",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "practici",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce efect are comanda `ALTER SESSION SET PLSQL_WARNINGS = 'ENABLE:ALL';`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Oprește compilarea oricărui subprogram care conține cod suspect",
+    "correct": false,
+    "explanation": "Avertismentele nu opresc compilarea. Subprogramul rămâne utilizabil."
+   },
+   {
+    "id": "b",
+    "text": "Afișează mesajele scrise cu `DBMS_OUTPUT`",
+    "correct": false,
+    "explanation": "Afișarea se pornește cu `SET SERVEROUTPUT ON`. Aici este vorba despre mesaje ale compilatorului."
+   },
+   {
+    "id": "c",
+    "text": "Compilatorul semnalează codul suspect, deși acesta este valid",
+    "correct": true,
+    "explanation": "Corect. Avertismentele atrag atenția asupra unor probleme care nu sunt erori, de exemplu cod la care nu se ajunge niciodată."
+   },
+   {
+    "id": "d",
+    "text": "Transformă excepțiile de la execuție în simple avertismente",
+    "correct": false,
+    "explanation": "Excepțiile de la execuție nu sunt afectate. Setarea privește doar compilarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0053",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "practici",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | sal |\n|---|---|\n| 1 | 100 |\n| 2 | 200 |\n| 3 | 300 |\n\nPornind de la aceste date, se rulează fie blocul, fie comanda unică.\n```sql\nDECLARE\n  v_media NUMBER;\nBEGIN\n  FOR i IN 1..3 LOOP\n    SELECT AVG(sal) INTO v_media FROM ang;\n    UPDATE ang SET sal = sal + 90\n    WHERE  id = i AND sal < v_media;\n  END LOOP;\nEND;\n/\n```\n```sql\nUPDATE ang SET sal = sal + 90 WHERE sal < (SELECT AVG(sal) FROM ang);\n```\n\nCare afirmație este adevărată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele măresc doar salariul angajatului 1",
+    "correct": false,
+    "explanation": "Este adevărat pentru comanda unică. În bloc, media se recalculează după prima mărire, iar 200 ajunge sub medie."
+   },
+   {
+    "id": "b",
+    "text": "Ambele măresc salariile angajaților 1 și 2",
+    "correct": false,
+    "explanation": "Comanda unică folosește media de la început, 200, iar `200 < 200` este FALSE, deci angajatul 2 nu este mărit."
+   },
+   {
+    "id": "c",
+    "text": "Comanda unică mărește doi angajați, blocul doar unul",
+    "correct": false,
+    "explanation": "Este invers. Blocul recalculează media la fiecare pas, deci pragul crește pe parcurs."
+   },
+   {
+    "id": "d",
+    "text": "Blocul mărește doi angajați, comanda unică doar unul",
+    "correct": true,
+    "explanation": "Corect. În bloc, după prima mărire media devine 230, deci și 200 este sub medie. Comanda unică folosește o singură medie, cea inițială, 200."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C2",
+    "page": 16
+   },
+   {
+    "source": "L2",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c05-0054",
+  "subject": "sabd",
+  "chapter": "05",
+  "topic": "practici",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fiecare angajat din departamentul 10 trebuie să primească un bonus: 10% din salariu dacă are cel puțin salariul mediu al departamentului, altfel 5%. Comanda următoare dă eroare.\n\n```sql\nINSERT INTO bonus (cod, val)\nSELECT cod, sal * CASE WHEN sal >= AVG(sal) THEN 0.10 ELSE 0.05 END\nFROM   ang\nWHERE  dep = 10;\n```\n\nCare corectură dă bonusurile cerute?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Media se aduce întâi în `v_media`, iar în `CASE` se scrie `sal >= v_media`",
+    "correct": true,
+    "explanation": "Corect. Media este o valoare a grupului, iar bonusul se calculează pe linie. Media se pune întâi în variabilă, apoi un singur `INSERT ... SELECT` tratează toți angajații."
+   },
+   {
+    "id": "b",
+    "text": "Se adaugă la final `GROUP BY cod, sal`",
+    "correct": false,
+    "explanation": "Comanda ar rula, dar fiecare grup ar fi un angajat, deci media ar fi chiar salariul lui și toți ar primi 10%."
+   },
+   {
+    "id": "c",
+    "text": "Se mută condiția în `WHERE`: `AND sal >= AVG(sal)`",
+    "correct": false,
+    "explanation": "Funcțiile de grup nu sunt permise în `WHERE`, iar angajații sub medie ar fi excluși în loc să primească 5%."
+   },
+   {
+    "id": "d",
+    "text": "Se înlocuiește `CASE` cu `IF sal >= AVG(sal) THEN … END IF`",
+    "correct": false,
+    "explanation": "`IF` este o instrucțiune PL/SQL și nu poate apărea într-o comandă SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L2",
+    "page": 4
+   },
+   {
+    "source": "C2",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

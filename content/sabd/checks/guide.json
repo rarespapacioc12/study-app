@@ -347,6 +347,11 @@
    "decl": "CREATE OR REPLACE VIEW viz_dep60_pnu AS\nSELECT employee_id, last_name, email, hire_date, job_id, salary, department_id\nFROM   emp_pnu\nWHERE  department_id = 60\nWITH CHECK OPTION CONSTRAINT ck_viz_dep60_pnu;",
    "expr": "SELECT constraint_type FROM user_constraints WHERE constraint_name = 'CK_VIZ_DEP60_PNU';",
    "expect": "V"
+  },
+  {
+   "decl": "CREATE TABLE d_pnu (id NUMBER PRIMARY KEY, nume VARCHAR2(10));\nCREATE TABLE a_pnu (id NUMBER PRIMARY KEY, dep NUMBER REFERENCES d_pnu(id));\nINSERT INTO d_pnu VALUES (10, 'IT');\nINSERT INTO d_pnu VALUES (20, 'HR');\nINSERT INTO a_pnu VALUES (1, 10);\nCREATE VIEW v_pnu AS SELECT a.id, d.id AS dep FROM a_pnu a JOIN d_pnu d ON d.id = a.dep;\nUPDATE v_pnu SET dep = 20 WHERE id = 1;\nINSERT INTO v_pnu (id, dep) VALUES (2, 10);",
+   "expr": "SELECT id || ':' || dep FROM a_pnu ORDER BY id;\nSELECT updatable FROM user_updatable_columns WHERE table_name = 'V_PNU' AND column_name = 'DEP';",
+   "expect": "1:20 2:10 NO"
   }
  ],
  "ghid 04": [
@@ -1014,6 +1019,15 @@
   },
   {
    "expr": "UPDATE dep_pnu SET manager_id = NULL WHERE department_id = 10;   -- comentariu\nSELECT manager_id FROM dep_pnu WHERE department_id = 10;",
+   "error": "ORA-"
+  },
+  {
+   "decl": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/",
+   "expr": "SELECT x.cod_ang || ' ' || x.job FROM TABLE(CAST(MULTISET(SELECT employee_id, job_id FROM employees WHERE department_id = 90) AS info_pnu)) x ORDER BY 1;",
+   "expect": "100 AD_PRES 101 AD_VP 102 AD_VP"
+  },
+  {
+   "expr": "CREATE OR REPLACE TYPE ang_job_pnu AS OBJECT (cod_ang NUMBER(6), job VARCHAR2(10));\n/\nCREATE OR REPLACE TYPE info_pnu AS TABLE OF ang_job_pnu;\n/\nSELECT x.cod_ang || ' ' || x.job FROM TABLE(CAST(MULTISET(SELECT employee_id FROM employees WHERE department_id = 90) AS info_pnu)) x ORDER BY 1;",
    "error": "ORA-"
   }
  ],

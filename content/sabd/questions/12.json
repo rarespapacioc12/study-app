@@ -1,0 +1,2224 @@
+[
+ {
+  "id": "sabd-c12-0001",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dictionar",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O procedură a fost creată cu erori de compilare. În ce vizualizare din dicționar găsești linia, coloana și mesajul fiecărei erori?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`USER_ERRORS`",
+    "correct": true,
+    "explanation": "Corect. Fiecare rând este o eroare, cu `LINE`, `POSITION` și `TEXT`. `SHOW ERRORS` afișează aceleași informații."
+   },
+   {
+    "id": "b",
+    "text": "`USER_SOURCE`",
+    "correct": false,
+    "explanation": "Aici este textul subprogramului, câte o linie de cod pe rând, fără mesajele de eroare."
+   },
+   {
+    "id": "c",
+    "text": "`USER_OBJECTS`",
+    "correct": false,
+    "explanation": "Arată doar că obiectul este INVALID, nu și de ce."
+   },
+   {
+    "id": "d",
+    "text": "`USER_PROCEDURES`",
+    "correct": false,
+    "explanation": "Conține proprietăți precum AUTHID și DETERMINISTIC, nu erorile de compilare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0002",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dictionar",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția `calc_tva` există în schema ta și este validă. Cererea următoare nu întoarce nicio linie. De ce?\n\n```sql\nSELECT text FROM user_source\nWHERE  name = 'calc_tva'\nORDER  BY line;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Textul unei funcții se vede numai cu `DESCRIBE`",
+    "correct": false,
+    "explanation": "`DESCRIBE` arată parametrii și tipul întors, nu codul."
+   },
+   {
+    "id": "b",
+    "text": "Numele obiectelor se păstrează cu majuscule, deci trebuie căutat `CALC_TVA`",
+    "correct": true,
+    "explanation": "Corect. Identificatorii scriși fără ghilimele sunt memorați cu majuscule, iar comparația de șiruri ține cont de majuscule."
+   },
+   {
+    "id": "c",
+    "text": "`USER_SOURCE` conține doar textul procedurilor, nu și pe cel al funcțiilor",
+    "correct": false,
+    "explanation": "`USER_SOURCE` conține textul tuturor subprogramelor stocate, inclusiv al funcțiilor."
+   },
+   {
+    "id": "d",
+    "text": "Textul apare în `USER_SOURCE` doar dacă funcția are erori",
+    "correct": false,
+    "explanation": "Confuzie cu `USER_ERRORS`. Codul sursă se păstrează și pentru obiectele valide."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0003",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dictionar",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are doar coloanele `cod` și `salary`. Rulezi codul următor, iar SQL*Plus afișează avertismentul că procedura a fost creată cu erori de compilare. Ce se întâmplă apoi la `EXECUTE arata`?\n\n```sql\nCREATE OR REPLACE PROCEDURE arata IS\n  v NUMBER;\nBEGIN\n  SELECT salariu INTO v FROM ang WHERE cod = 1;\n  DBMS_OUTPUT.PUT_LINE(v);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procedura rulează, iar eroarea este semnalată abia la SELECT",
+    "correct": false,
+    "explanation": "Coloanele din SQL static se verifică la compilare, deci codul nu ajunge să fie executat."
+   },
+   {
+    "id": "b",
+    "text": "Procedura rulează și `v` rămâne NULL",
+    "correct": false,
+    "explanation": "O coloană inexistentă nu este tratată ca NULL. Procedura nu se poate executa deloc."
+   },
+   {
+    "id": "c",
+    "text": "Apelul eșuează: procedura există în schemă, dar este INVALID",
+    "correct": true,
+    "explanation": "Corect. Obiectul se creează și cu erori, cu STATUS = INVALID. Apelul dă PLS-00905."
+   },
+   {
+    "id": "d",
+    "text": "Apelul eșuează: procedura nu a fost creată, deci numele nu este cunoscut",
+    "correct": false,
+    "explanation": "Avertismentul nu înseamnă că obiectul lipsește. El apare în `USER_OBJECTS`, cu starea INVALID."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0004",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dictionar",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "După crearea unei proceduri, `SHOW ERRORS` afișează:\n\n```text\nLINE/COL ERROR\n-------- ------------------------------------------\n4/3      PL/SQL: SQL Statement ignored\n4/10     PL/SQL: ORA-00904: \"SALARIU\": invalid identifier\n```\n\nCum interpretezi rezultatul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Comanda de la linia 4 va fi sărită, iar restul procedurii se execută",
+    "correct": false,
+    "explanation": "„Ignored” se referă la compilare. Procedura rămâne INVALID și nu se execută deloc."
+   },
+   {
+    "id": "b",
+    "text": "Au fost 4 erori, iar ultima este la linia 10",
+    "correct": false,
+    "explanation": "Numerele sunt linia și coloana din textul procedurii, nu un număr de erori."
+   },
+   {
+    "id": "c",
+    "text": "Numele de la linia 4, coloana 10 este greșit; prima eroare este urmarea lui",
+    "correct": true,
+    "explanation": "Corect. Mesajul concret este ORA-00904. Comanda SQL de la coloana 3 a fost ignorată tocmai din cauza lui."
+   },
+   {
+    "id": "d",
+    "text": "Sunt două greșeli independente, deci trebuie corectate două comenzi",
+    "correct": false,
+    "explanation": "Ambele rânduri se referă la aceeași comandă: una spune unde începe, cealaltă ce nu este în regulă în ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0005",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dictionar",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Procedura `raport` este VALID și este folosită zilnic. Rulezi `CREATE OR REPLACE PROCEDURE raport` cu o versiune nouă care are o greșeală de compilare. Ce se întâmplă cu apelurile următoare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Folosesc versiunea veche, fiindcă înlocuirea are loc doar la compilare reușită",
+    "correct": false,
+    "explanation": "Oracle nu păstrează versiunea anterioară. Textul nou intră în dicționar și cu erori."
+   },
+   {
+    "id": "b",
+    "text": "Eșuează până dai ROLLBACK, care readuce versiunea veche",
+    "correct": false,
+    "explanation": "CREATE este o comandă LDD, validată implicit. ROLLBACK nu o anulează."
+   },
+   {
+    "id": "c",
+    "text": "Folosesc versiunea veche în sesiunile deja deschise și pe cea nouă în rest",
+    "correct": false,
+    "explanation": "Obiectul stocat este unul singur, comun tuturor sesiunilor."
+   },
+   {
+    "id": "d",
+    "text": "Eșuează: versiunea nouă a înlocuit-o pe cea veche și este INVALID",
+    "correct": true,
+    "explanation": "Corect. CREATE OR REPLACE păstrează textul nou chiar dacă are erori, deci codul vechi nu mai există în bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0006",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dictionar",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei să afli care dintre funcțiile tale sunt marcate DETERMINISTIC și ce valoare AUTHID au. Pe ce vizualizare faci cererea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`USER_PROCEDURES`",
+    "correct": true,
+    "explanation": "Corect. Are câte o coloană pentru aceste proprietăți: `DETERMINISTIC`, `RESULT_CACHE`, `AUTHID`."
+   },
+   {
+    "id": "b",
+    "text": "`USER_ARGUMENTS`",
+    "correct": false,
+    "explanation": "Descrie parametrii: nume, tip și mod. Proprietățile subprogramului nu apar aici."
+   },
+   {
+    "id": "c",
+    "text": "`USER_OBJECTS`",
+    "correct": false,
+    "explanation": "Oferă tipul, starea și data ultimei modificări, nu și clauzele din antet."
+   },
+   {
+    "id": "d",
+    "text": "`USER_DEPENDENCIES`",
+    "correct": false,
+    "explanation": "Arată ce obiecte folosește fiecare subprogram, nu proprietățile lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0007",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dictionar",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Vrei să afli numele, tipul și modul (IN, OUT) parametrilor unei proceduri stocate. Selectează toate căile care îți dau direct aceste informații.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Comanda `DESCRIBE nume_procedura`",
+    "correct": true,
+    "explanation": "Corect. Afișează fiecare parametru cu tipul, modul și existența unei valori implicite."
+   },
+   {
+    "id": "b",
+    "text": "O cerere pe `USER_ARGUMENTS`",
+    "correct": true,
+    "explanation": "Corect. Are câte un rând pentru fiecare parametru, cu tipul și modul lui."
+   },
+   {
+    "id": "c",
+    "text": "O cerere pe `USER_OBJECTS`",
+    "correct": false,
+    "explanation": "Conține un singur rând pentru procedură, cu tipul obiectului și starea, fără parametri."
+   },
+   {
+    "id": "d",
+    "text": "Comanda `SHOW ERRORS`",
+    "correct": false,
+    "explanation": "Afișează erorile ultimei compilări, nu antetul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0008",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția `dependent` apelează `helper(p)` și ambele sunt VALID. Funcția `helper` întorcea `p * 2`. Rulezi codul de mai jos. Ce stare are `dependent` imediat după aceea?\n\n```sql\nCREATE OR REPLACE FUNCTION helper (p NUMBER) RETURN NUMBER IS\nBEGIN\n  RETURN p * 3;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "VALID, dar continuă să folosească vechiul calcul până la recompilare",
+    "correct": false,
+    "explanation": "Apelul se face la execuție către codul curent al lui `helper`, deci noul calcul se vede imediat."
+   },
+   {
+    "id": "b",
+    "text": "VALID, fiindcă antetul lui `helper` a rămas același",
+    "correct": true,
+    "explanation": "Corect. Dependenții țin de antet (signature). O schimbare doar în corp nu îi afectează."
+   },
+   {
+    "id": "c",
+    "text": "INVALID, fiindcă orice CREATE OR REPLACE invalidează apelanții",
+    "correct": false,
+    "explanation": "Regula este prea largă: contează dacă s-a schimbat antetul, nu faptul că obiectul a fost recreat."
+   },
+   {
+    "id": "d",
+    "text": "INVALID, fiindcă rezultatul lui `helper` este acum altul",
+    "correct": false,
+    "explanation": "Oracle nu compară rezultatele, ci antetul: numele, parametrii și tipul întors."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0009",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Funcția `dependent` conține apelul `helper(p)`. Recreezi `helper` cu un al doilea parametru, obligatoriu, fără valoare implicită. Ce se întâmplă cu `dependent`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rămâne VALID, iar parametrul lipsă primește NULL",
+    "correct": false,
+    "explanation": "Un parametru fără DEFAULT este obligatoriu. Oracle nu completează cu NULL."
+   },
+   {
+    "id": "b",
+    "text": "Rămâne VALID, dar dă eroare la primul apel cu argumente numerice",
+    "correct": false,
+    "explanation": "Schimbarea antetului invalidează imediat apelantul, nu abia la execuție."
+   },
+   {
+    "id": "c",
+    "text": "Devine INVALID, iar recompilarea eșuează până când adaptezi apelul",
+    "correct": true,
+    "explanation": "Corect. Antetul s-a schimbat, iar apelul cu un singur argument nu se mai potrivește cu el (PLS-00306)."
+   },
+   {
+    "id": "d",
+    "text": "Devine INVALID, dar o simplă recompilare o repară",
+    "correct": false,
+    "explanation": "Recompilarea ajută doar când codul este încă corect. Aici apelul are prea puține argumente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 13
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0010",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția `dependent(p)` întoarce `helper(p) + 1`. Recreezi `helper` cu un parametru în plus și apoi recompilezi `dependent`, fără să îi modifici codul. Ce afișează ultima linie?\n\n```sql\nCREATE OR REPLACE FUNCTION helper (p NUMBER, q NUMBER DEFAULT 10)\n  RETURN NUMBER IS\nBEGIN\n  RETURN p * q;\nEND;\n/\nALTER FUNCTION dependent COMPILE;\nEXECUTE DBMS_OUTPUT.PUT_LINE(dependent(2))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "NULL",
+    "correct": false,
+    "explanation": "Ar apărea dacă `q` ar fi NULL. Un parametru omis cu DEFAULT primește valoarea implicită, 10."
+   },
+   {
+    "id": "b",
+    "text": "O eroare, fiindcă `dependent` apelează `helper` cu prea puține argumente",
+    "correct": false,
+    "explanation": "Argumentele parametrilor cu DEFAULT pot lipsi, deci apelul rămâne valid."
+   },
+   {
+    "id": "c",
+    "text": "21",
+    "correct": true,
+    "explanation": "Corect. Parametrul nou are DEFAULT, deci apelul `helper(p)` rămâne corect și recompilarea reușește: 2 * 10 + 1 = 21."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ar fi vechiul calcul, `p * 2 + 1`. După recreare se execută corpul nou al lui `helper`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 13
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0011",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are coloanele `cod` și `sal`. Patru proceduri valide conțin câte una dintre comenzile de mai jos. Rulezi `ALTER TABLE ang ADD (oras VARCHAR2(20))`. Care procedură rămâne VALID?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT * INTO r FROM ang WHERE cod = 1;`, unde `r` este `ang%ROWTYPE`",
+    "correct": false,
+    "explanation": "Lista de coloane și structura lui `r` s-au schimbat, deci codul trebuie recompilat."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO ang VALUES (1, 100);`",
+    "correct": false,
+    "explanation": "Fără listă de coloane, comanda depinde de toate coloanele tabelului. Acum îi lipsește o valoare."
+   },
+   {
+    "id": "c",
+    "text": "`FOR r IN (SELECT * FROM ang) LOOP NULL; END LOOP;`",
+    "correct": false,
+    "explanation": "`SELECT *` înseamnă toate coloanele, deci o coloană nouă schimbă forma lui `r`."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT MAX(sal) INTO v FROM ang;`",
+    "correct": true,
+    "explanation": "Corect. Depinde doar de coloana `sal`, care nu s-a schimbat. Dependențele se urmăresc fin, pe coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0012",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` avea coloanele `cod` și `sal`. După `ALTER TABLE ang ADD (oras VARCHAR2(20))`, procedura de mai jos este INVALID și nici `ALTER PROCEDURE adauga COMPILE` nu o repară. Ce schimbare o face să compileze și o ferește de viitoarele coloane opționale?\n\n```sql\nCREATE OR REPLACE PROCEDURE adauga (p_cod NUMBER) IS\nBEGIN\n  INSERT INTO ang VALUES (p_cod, 100);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO ang (cod, sal) VALUES (p_cod, 100);`",
+    "correct": true,
+    "explanation": "Corect. Lista explicită leagă valorile de coloanele cunoscute, iar coloanele noi primesc NULL sau valoarea implicită."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO ang VALUES (p_cod, 100, NULL);`",
+    "correct": false,
+    "explanation": "Compilează acum, dar se strică din nou la următoarea coloană adăugată."
+   },
+   {
+    "id": "c",
+    "text": "Parametrul declarat `p_cod ang.cod%TYPE`",
+    "correct": false,
+    "explanation": "`%TYPE` ferește de schimbarea tipului. Problema este numărul de valori din INSERT."
+   },
+   {
+    "id": "d",
+    "text": "`AUTHID CURRENT_USER` în antet",
+    "correct": false,
+    "explanation": "Schimbă drepturile și schema în care se caută tabelul, nu numărul de coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 13
+   },
+   {
+    "source": "C7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0013",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Procedura `raport` citește tabelul `vanzari`. Tabelul este șters, apoi recreat cu aceeași structură. Procedura nu a fost modificată și apare acum ca INVALID. Ce este suficient să faci?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Să o recompilezi: `ALTER PROCEDURE raport COMPILE`",
+    "correct": true,
+    "explanation": "Corect. INVALID înseamnă că trebuie verificată din nou. Tabelul există iar, deci compilarea reușește fără schimbări în cod."
+   },
+   {
+    "id": "b",
+    "text": "Să o ștergi și să o creezi din nou cu alt nume, fiindcă legătura cu tabelul s-a pierdut",
+    "correct": false,
+    "explanation": "Dependența se reface după nume la recompilare. Nu este nevoie de alt obiect."
+   },
+   {
+    "id": "c",
+    "text": "Să corectezi codul, fiindcă INVALID înseamnă că are o greșeală",
+    "correct": false,
+    "explanation": "INVALID nu înseamnă neapărat cod greșit, ci obiect care trebuie recompilat."
+   },
+   {
+    "id": "d",
+    "text": "Să dai din nou GRANT EXECUTE pe ea",
+    "correct": false,
+    "explanation": "Invalidarea nu retrage privilegiile, iar GRANT nu compilează procedura."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 13
+   },
+   {
+    "source": "C7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0014",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În schemă, funcția `a` apelează funcția `b`, iar `b` apelează funcția `c`. Alte obiecte nu folosesc `c`. Ce întoarce cererea?\n\n```sql\nSELECT name FROM user_dependencies\nWHERE  referenced_name = 'C';\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nicio linie",
+    "correct": false,
+    "explanation": "Ar fi rezultatul pentru `name = 'C'`, dacă `c` nu ar folosi nimic. Aici se caută cine se referă la `c`."
+   },
+   {
+    "id": "b",
+    "text": "Doar `B`",
+    "correct": true,
+    "explanation": "Corect. `USER_DEPENDENCIES` conține numai dependențe directe, iar singurul apelant direct al lui `c` este `b`."
+   },
+   {
+    "id": "c",
+    "text": "`A` și `B`",
+    "correct": false,
+    "explanation": "`a` depinde de `c` doar indirect. Lanțul se obține cu o cerere ierarhică."
+   },
+   {
+    "id": "d",
+    "text": "Doar `A`",
+    "correct": false,
+    "explanation": "`a` este capătul lanțului, dar nu îl apelează pe `c` direct."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0015",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei toate obiectele care depind, direct sau indirect, de funcția `C`. Ce condiție completează cererea?\n\n```sql\nSELECT LEVEL, name\nFROM   user_dependencies\nSTART  WITH referenced_name = 'C'\nCONNECT BY ...;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`name = PRIOR name`",
+    "correct": false,
+    "explanation": "Leagă rândurile aceluiași obiect între ele și produce o buclă, nu un lanț de dependențe."
+   },
+   {
+    "id": "b",
+    "text": "`referenced_name = PRIOR referenced_name`",
+    "correct": false,
+    "explanation": "Leagă între ei toți apelanții aceluiași obiect, deci nu trece la nivelul următor."
+   },
+   {
+    "id": "c",
+    "text": "`referenced_name = PRIOR name`",
+    "correct": true,
+    "explanation": "Corect. Obiectul găsit la nivelul anterior (`name`) devine obiectul referit la nivelul următor, deci se urcă spre apelanți."
+   },
+   {
+    "id": "d",
+    "text": "`name = PRIOR referenced_name`",
+    "correct": false,
+    "explanation": "Merge în sens invers: coboară de la `C` la obiectele pe care le folosește, deci `C` ar apărea în rezultat, iar apelanții indirecți nu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0016",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "După modificarea mai multor tabele, zeci de subprograme din schema ta sunt INVALID. Cum le recompilezi pe toate printr-un singur apel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UTL_CALL_STACK`",
+    "correct": false,
+    "explanation": "Pachetul descrie stiva de apeluri la execuție. Nu compilează nimic."
+   },
+   {
+    "id": "b",
+    "text": "`SHOW ERRORS`",
+    "correct": false,
+    "explanation": "Doar afișează erorile unei compilări, nu pornește una."
+   },
+   {
+    "id": "c",
+    "text": "`DBMS_UTILITY.COMPILE_SCHEMA`",
+    "correct": true,
+    "explanation": "Corect. Procedura recompilează obiectele PL/SQL dintr-o schemă, fără să le enumeri."
+   },
+   {
+    "id": "d",
+    "text": "`ALTER PROCEDURE ... COMPILE`",
+    "correct": false,
+    "explanation": "Este corectă pentru un singur subprogram, dat prin nume."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 14
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0017",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Coloana `ang.nume` este `VARCHAR2(20)`. Ea este mărită cu `ALTER TABLE ang MODIFY (nume VARCHAR2(60))`, apoi se introduce un nume de 40 de caractere. Procedurile `p1` și `p2` citesc acest nume cu SELECT INTO, prima într-o variabilă `ang.nume%TYPE`, a doua într-una `VARCHAR2(20)`. Ce se întâmplă la următorul apel, fără să schimbi codul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele funcționează, fiindcă Oracle recompilează procedurile afectate",
+    "correct": false,
+    "explanation": "Recompilarea nu schimbă textul: o declarație `VARCHAR2(20)` rămâne de 20 de caractere."
+   },
+   {
+    "id": "b",
+    "text": "Ambele dau eroare, fiindcă un tip modificat cere rescrierea codului",
+    "correct": false,
+    "explanation": "Cu `%TYPE` codul se adaptează la recompilare, fără nicio modificare."
+   },
+   {
+    "id": "c",
+    "text": "`p1` dă eroare, iar `p2` funcționează și trunchiază valoarea la 20 de caractere",
+    "correct": false,
+    "explanation": "Este invers, iar PL/SQL nu trunchiază tacit la atribuire: ridică o eroare."
+   },
+   {
+    "id": "d",
+    "text": "`p1` funcționează, iar `p2` dă eroare la execuție",
+    "correct": true,
+    "explanation": "Corect. La recompilare, `%TYPE` preia noua dimensiune. Dimensiunea scrisă fix rămâne 20 și valoarea nu încape (ORA-06502)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 13
+   },
+   {
+    "source": "C7",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0018",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` există și conține linii. Ce se întâmplă la crearea funcției?\n\n```sql\nCREATE OR REPLACE FUNCTION nr_ang RETURN NUMBER DETERMINISTIC IS\n  v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM ang;\n  RETURN v;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se creează fără erori, dar promisiunea DETERMINISTIC este falsă",
+    "correct": true,
+    "explanation": "Corect. Oracle nu verifică promisiunea. Rezultatul depinde de tabel, deci se pot primi valori vechi."
+   },
+   {
+    "id": "b",
+    "text": "Compilarea eșuează, fiindcă o funcție DETERMINISTIC nu poate citi tabele",
+    "correct": false,
+    "explanation": "Este o recomandare pentru programator, nu o regulă pe care compilatorul o impune."
+   },
+   {
+    "id": "c",
+    "text": "Se creează fără erori, iar Oracle ignoră clauza DETERMINISTIC",
+    "correct": false,
+    "explanation": "Clauza rămâne activă și apare în `USER_PROCEDURES`. Tocmai de aceea rezultatele pot fi greșite."
+   },
+   {
+    "id": "d",
+    "text": "Se creează fără erori, iar rezultatul se recalculează la orice modificare a tabelului",
+    "correct": false,
+    "explanation": "Invalidarea automată este proprietatea lui RESULT_CACHE, nu a lui DETERMINISTIC."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0019",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are coloana `sal`. Crearea indexului dă eroare. Ce trebuie schimbat?\n\n```sql\nCREATE OR REPLACE FUNCTION anual (p NUMBER) RETURN NUMBER IS\nBEGIN\n  RETURN p * 12;\nEND;\n/\nCREATE INDEX idx_anual ON ang (anual(sal));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Funcția trebuie declarată DETERMINISTIC",
+    "correct": true,
+    "explanation": "Corect. Un index funcțional memorează rezultatele, deci Oracle cere promisiunea că ele nu se schimbă (ORA-30553)."
+   },
+   {
+    "id": "b",
+    "text": "Funcția trebuie declarată cu PRAGMA UDF",
+    "correct": false,
+    "explanation": "Pragma reduce costul apelului din SQL, dar nu spune nimic despre stabilitatea rezultatului."
+   },
+   {
+    "id": "c",
+    "text": "Funcția trebuie declarată cu RESULT_CACHE",
+    "correct": false,
+    "explanation": "Rezultatele din memorie se pot schimba odată cu datele. Pentru index se cere DETERMINISTIC."
+   },
+   {
+    "id": "d",
+    "text": "Indexul trebuie creat pe `sal`, fiindcă un index nu acceptă funcții proprii",
+    "correct": false,
+    "explanation": "Indecșii funcționali acceptă și funcții definite de utilizator, dacă sunt deterministe."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0020",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care funcție respectă promisiunea făcută prin DETERMINISTIC?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Una care întoarce următorul număr de factură, folosind o secvență",
+    "correct": false,
+    "explanation": "Fiecare apel dă altă valoare, chiar și fără parametri diferiți."
+   },
+   {
+    "id": "b",
+    "text": "Una care întoarce prețul cu TVA, calculat din cei doi parametri: preț și cotă",
+    "correct": true,
+    "explanation": "Corect. Rezultatul depinde numai de argumente, deci este mereu același pentru aceleași valori."
+   },
+   {
+    "id": "c",
+    "text": "Una care întoarce vechimea în luni, calculată din data angajării și SYSDATE",
+    "correct": false,
+    "explanation": "Pentru aceeași dată de angajare, rezultatul se schimbă odată cu trecerea timpului."
+   },
+   {
+    "id": "d",
+    "text": "Una care întoarce numele departamentului cu codul primit ca parametru",
+    "correct": false,
+    "explanation": "Citește un tabel, deci rezultatul depinde de starea bazei, nu doar de argument."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0021",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `joburi` are o singură linie: `id = 1`, `titlu = 'Analist'`. Funcția de mai jos a fost creată cu succes. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE FUNCTION titlu_job (p_id NUMBER)\n  RETURN VARCHAR2 RESULT_CACHE IS\n  v VARCHAR2(30);\nBEGIN\n  SELECT titlu INTO v FROM joburi WHERE id = p_id;\n  RETURN v;\nEND;\n/\n```\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(titlu_job(1));\n  UPDATE joburi SET titlu = 'Tester' WHERE id = 1;\n  COMMIT;\n  DBMS_OUTPUT.PUT_LINE(titlu_job(1));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Analist` și apoi NULL",
+    "correct": false,
+    "explanation": "Invalidarea șterge rezultatul din memorie, nu îl face NULL. Funcția se execută din nou."
+   },
+   {
+    "id": "b",
+    "text": "`Tester` de două ori",
+    "correct": false,
+    "explanation": "Primul apel are loc înainte de UPDATE, deci citește titlul vechi."
+   },
+   {
+    "id": "c",
+    "text": "`Analist` și apoi `Tester`",
+    "correct": true,
+    "explanation": "Corect. La COMMIT, serverul invalidează automat rezultatele care depind de `joburi`, deci al doilea apel citește din nou tabelul."
+   },
+   {
+    "id": "d",
+    "text": "`Analist` de două ori",
+    "correct": false,
+    "explanation": "Ar însemna că memoria cache păstrează valori vechi. Oracle o invalidează când se schimbă tabelul citit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0022",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit, iar funcția abia a fost creată. Memoria pentru rezultate este activă și are loc. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE FUNCTION patrat (p NUMBER)\n  RETURN NUMBER RESULT_CACHE IS\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('calcul');\n  RETURN p * p;\nEND;\n/\n```\n\n```sql\nDECLARE\n  s NUMBER;\nBEGIN\n  s := patrat(5) + patrat(5);\n  DBMS_OUTPUT.PUT_LINE(s);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`calcul` o singură dată, apoi `25`",
+    "correct": false,
+    "explanation": "Se refolosește rezultatul, nu se omite apelul: ambii termeni ai sumei sunt 25."
+   },
+   {
+    "id": "b",
+    "text": "Doar `50`",
+    "correct": false,
+    "explanation": "Primul apel nu găsește nimic în memorie, deci execută corpul și afișează mesajul."
+   },
+   {
+    "id": "c",
+    "text": "`calcul` o singură dată, apoi `50`",
+    "correct": true,
+    "explanation": "Corect. Al doilea apel are același argument, deci ia 25 din memorie fără să execute corpul. Efectul secundar, afișarea, se pierde."
+   },
+   {
+    "id": "d",
+    "text": "`calcul` de două ori, apoi `50`",
+    "correct": false,
+    "explanation": "Așa s-ar comporta o funcție fără RESULT_CACHE, al cărei corp se execută la fiecare apel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0023",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O funcție întoarce cursul unei monede dintr-un tabel mare, actualizat o dată pe săptămână. Zeci de sesiuni o apelează de mii de ori pe zi, cu aceleași câteva monede. Ce mecanism ajută cel mai mult?",
+  "options": [
+   {
+    "id": "a",
+    "text": "PRAGMA UDF",
+    "correct": false,
+    "explanation": "Ieftinește apelul din SQL, dar funcția ar citi tabelul la fiecare apel."
+   },
+   {
+    "id": "b",
+    "text": "DETERMINISTIC",
+    "correct": false,
+    "explanation": "Promisiunea ar fi falsă, fiindcă funcția citește un tabel, iar refolosirea nu trece de comanda SQL curentă."
+   },
+   {
+    "id": "c",
+    "text": "WITH FUNCTION",
+    "correct": false,
+    "explanation": "Definește funcția într-o singură cerere. Nu păstrează rezultate și nu este comună sesiunilor."
+   },
+   {
+    "id": "d",
+    "text": "RESULT_CACHE",
+    "correct": true,
+    "explanation": "Corect. Rezultatele se păstrează în SGA, comune tuturor sesiunilor, și se invalidează singure la actualizarea tabelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0024",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Prin ce diferă refolosirea rezultatelor la RESULT_CACHE față de DETERMINISTIC?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La RESULT_CACHE se face și între sesiuni, la DETERMINISTIC doar între apelurile aceleiași comenzi SQL",
+    "correct": true,
+    "explanation": "Corect. RESULT_CACHE ține rezultatele în SGA. DETERMINISTIC permite doar reutilizarea locală, în cadrul comenzii."
+   },
+   {
+    "id": "b",
+    "text": "La RESULT_CACHE programatorul golește memoria după fiecare modificare, la DETERMINISTIC o face serverul",
+    "correct": false,
+    "explanation": "La RESULT_CACHE serverul invalidează automat rezultatele, iar la DETERMINISTIC nu există o astfel de urmărire."
+   },
+   {
+    "id": "c",
+    "text": "La RESULT_CACHE rezultatul se scrie într-un tabel, la DETERMINISTIC rămâne în SGA",
+    "correct": false,
+    "explanation": "RESULT_CACHE folosește memoria SGA, nu un tabel, iar DETERMINISTIC nu păstrează nimic după comandă."
+   },
+   {
+    "id": "d",
+    "text": "La RESULT_CACHE funcția nu poate avea parametri, la DETERMINISTIC trebuie să aibă",
+    "correct": false,
+    "explanation": "RESULT_CACHE păstrează câte un rezultat pentru fiecare combinație de argumente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0025",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O funcție mică, fără acces la tabele, este apelată din SELECT pentru milioane de linii, mereu cu alte argumente. Calculul din ea este ieftin, dar apelul în sine durează. Funcția trebuie să rămână stocată. Ce adaugi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`PRAGMA UDF`",
+    "correct": true,
+    "explanation": "Corect. Reduce costul comutării de context dintre SQL și PL/SQL, care este problema descrisă."
+   },
+   {
+    "id": "b",
+    "text": "`RESULT_CACHE`",
+    "correct": false,
+    "explanation": "Argumentele nu se repetă, deci aproape niciun rezultat nu ar fi refolosit. Ar rămâne doar costul căutării în memorie."
+   },
+   {
+    "id": "c",
+    "text": "`PRAGMA AUTONOMOUS_TRANSACTION`",
+    "correct": false,
+    "explanation": "Izolează tranzacția subprogramului. Ar adăuga cost, nu viteză."
+   },
+   {
+    "id": "d",
+    "text": "`AUTHID CURRENT_USER`",
+    "correct": false,
+    "explanation": "Stabilește cu ale cui drepturi rulează codul și nu are rol de optimizare aici."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0026",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "optimizare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce avantaj are o funcție definită cu `WITH FUNCTION` față de una creată cu `CREATE FUNCTION`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Își păstrează rezultatele în SGA până se schimbă tabelele citite",
+    "correct": false,
+    "explanation": "Aceasta este proprietatea lui RESULT_CACHE."
+   },
+   {
+    "id": "b",
+    "text": "Nu lasă un obiect în schemă și există doar în cererea respectivă",
+    "correct": true,
+    "explanation": "Corect. Definiția stă în textul cererii, deci nu trebuie creată, întreținută sau ștearsă."
+   },
+   {
+    "id": "c",
+    "text": "Poate fi apelată și din alte sesiuni, după prima rulare a cererii",
+    "correct": false,
+    "explanation": "Este invers: funcția nu este vizibilă în afara cererii în care a fost scrisă."
+   },
+   {
+    "id": "d",
+    "text": "Poate fi apelată după nume din blocurile PL/SQL următoare",
+    "correct": false,
+    "explanation": "Funcția nu se memorează, deci blocurile următoare nu o cunosc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0027",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "drepturi",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O procedură stocată este creată fără clauza AUTHID. Cu ale cui drepturi se execută comenzile SQL din ea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ale proprietarului tabelelor folosite în ea",
+    "correct": false,
+    "explanation": "Proprietarul tabelelor nu intervine. Contează cine deține procedura, sau cine apelează la CURRENT_USER."
+   },
+   {
+    "id": "b",
+    "text": "Ale administratorului bazei de date",
+    "correct": false,
+    "explanation": "Un subprogram nu primește drepturi de administrator, ci doar pe cele ale proprietarului."
+   },
+   {
+    "id": "c",
+    "text": "Ale proprietarului procedurii",
+    "correct": true,
+    "explanation": "Corect. Implicit este `AUTHID DEFINER`: drepturile și numele se iau de la proprietar."
+   },
+   {
+    "id": "d",
+    "text": "Ale utilizatorului care o apelează",
+    "correct": false,
+    "explanation": "Aceasta ar cere `AUTHID CURRENT_USER`, scris explicit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0028",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "drepturi",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Utilizatorii `ana` și `dan` au fiecare un tabel propriu `jurnal`. Procedura Anei conține `INSERT INTO jurnal VALUES ('ok')` și are clauza `AUTHID CURRENT_USER`. Dan are EXECUTE pe ea și rulează `EXECUTE ana.scrie`. Unde ajunge linia?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În ambele tabele",
+    "correct": false,
+    "explanation": "Un nume se rezolvă la un singur obiect, deci comanda scrie într-un singur tabel."
+   },
+   {
+    "id": "b",
+    "text": "Nicăieri: Dan nu are drept de INSERT pe `ana.jurnal`",
+    "correct": false,
+    "explanation": "Tabelul Anei nici nu este folosit. Dan scrie în propriul tabel, cu propriile drepturi."
+   },
+   {
+    "id": "c",
+    "text": "În `dan.jurnal`",
+    "correct": true,
+    "explanation": "Corect. Cu CURRENT_USER, numele fără schemă se caută la execuție în schema apelantului."
+   },
+   {
+    "id": "d",
+    "text": "În `ana.jurnal`",
+    "correct": false,
+    "explanation": "Așa ar fi cu `AUTHID DEFINER`, unde numele se rezolvă în schema proprietarului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0029",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "drepturi",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Operatorii trebuie să poată modifica salarii doar printr-o procedură care verifică limitele, fără să poată face UPDATE direct pe tabelul din schema `hr_app`. Ce soluție alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procedură în `hr_app` cu AUTHID CURRENT_USER și GRANT EXECUTE pe ea către operatori",
+    "correct": false,
+    "explanation": "Codul ar rula cu drepturile operatorilor, care nu au UPDATE pe tabel, deci ar eșua."
+   },
+   {
+    "id": "b",
+    "text": "Procedură în `hr_app` cu AUTHID CURRENT_USER și GRANT UPDATE pe tabel către operatori",
+    "correct": false,
+    "explanation": "Ar funcționa apelul, dar operatorii ar putea ocoli procedura cu UPDATE direct."
+   },
+   {
+    "id": "c",
+    "text": "Procedură în schema fiecărui operator și GRANT UPDATE pe tabel către operatori",
+    "correct": false,
+    "explanation": "Din nou, dreptul direct pe tabel permite ocolirea verificărilor."
+   },
+   {
+    "id": "d",
+    "text": "Procedură în `hr_app` cu AUTHID DEFINER și GRANT EXECUTE pe ea către operatori",
+    "correct": true,
+    "explanation": "Corect. Codul rulează cu drepturile proprietarului, deci operatorii au nevoie doar de EXECUTE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0030",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "drepturi",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Dan poate rula direct `SELECT COUNT(*) FROM ana.comenzi`, dreptul de citire fiind primit printr-un rol. Când pune aceeași cerere într-o procedură proprie, fără clauza AUTHID, compilarea spune că tabelul nu există. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rolurile nu sunt active în subprogramele cu drepturile proprietarului",
+    "correct": true,
+    "explanation": "Corect. La DEFINER contează doar privilegiile acordate direct. Soluția este `GRANT SELECT ON ana.comenzi TO dan`."
+   },
+   {
+    "id": "b",
+    "text": "În PL/SQL nu se pot citi tabele din alte scheme",
+    "correct": false,
+    "explanation": "Se pot, cu numele calificat și cu un privilegiu acordat direct."
+   },
+   {
+    "id": "c",
+    "text": "Procedura caută tabelul în schema lui Dan, deși numele este calificat",
+    "correct": false,
+    "explanation": "Prefixul `ana.` stabilește schema. Regula AUTHID despre nume se aplică doar celor necalificate."
+   },
+   {
+    "id": "d",
+    "text": "Funcțiile de grup nu sunt permise în procedurile altui utilizator",
+    "correct": false,
+    "explanation": "Procedura este chiar a lui Dan, iar COUNT cu INTO este permis în orice subprogram."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0031",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "drepturi",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ești proprietarul ambelor proceduri și ele se creează fără erori. Ce apeluri din SQL*Plus reușesc?\n\n```sql\nCREATE OR REPLACE PROCEDURE intern\n  ACCESSIBLE BY (PROCEDURE public_api) IS\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('intern');\nEND;\n/\nCREATE OR REPLACE PROCEDURE public_api IS\nBEGIN\n  intern;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Reușește `EXECUTE public_api`, dar `EXECUTE intern` dă eroare",
+    "correct": true,
+    "explanation": "Corect. Doar unitatea din listă poate apela `intern`. Un bloc anonim este refuzat la compilare, chiar și pentru proprietar."
+   },
+   {
+    "id": "b",
+    "text": "Reușesc ambele, fiindcă proprietarul nu este restricționat",
+    "correct": false,
+    "explanation": "ACCESSIBLE BY limitează unitățile apelante, indiferent de utilizator."
+   },
+   {
+    "id": "c",
+    "text": "Reușește `EXECUTE intern`, dar `EXECUTE public_api` dă eroare",
+    "correct": false,
+    "explanation": "Este invers: `public_api` este tocmai apelantul permis."
+   },
+   {
+    "id": "d",
+    "text": "Niciunul nu reușește: lipsește GRANT EXECUTE pe `intern`",
+    "correct": false,
+    "explanation": "Proprietarul are implicit dreptul de execuție. Restricția vine doar din lista ACCESSIBLE BY."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0032",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "drepturi",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Prin ce diferă `ACCESSIBLE BY` de `GRANT EXECUTE`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "ACCESSIBLE BY dă și drepturi pe tabelele folosite, GRANT EXECUTE numai pe subprogram",
+    "correct": false,
+    "explanation": "ACCESSIBLE BY nu acordă niciun drept, ci restrânge apelurile."
+   },
+   {
+    "id": "b",
+    "text": "ACCESSIBLE BY precizează ce unități de cod pot apela, GRANT EXECUTE ce utilizatori",
+    "correct": true,
+    "explanation": "Corect. Sunt controale diferite: unul privește codul apelant, celălalt contul care apelează."
+   },
+   {
+    "id": "c",
+    "text": "ACCESSIBLE BY precizează ce utilizatori pot apela, GRANT EXECUTE ce unități de cod",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: GRANT se dă unui utilizator, iar lista ACCESSIBLE BY conține subprograme."
+   },
+   {
+    "id": "d",
+    "text": "ACCESSIBLE BY este verificată doar pentru alți utilizatori, GRANT EXECUTE și pentru proprietar",
+    "correct": false,
+    "explanation": "Lista ACCESSIBLE BY se aplică și codului proprietarului, care nu are nevoie de GRANT pe obiectele lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0033",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "drepturi",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ai creat funcția `calc_tva` în schema ta. Ce comandă îi permite utilizatorului `dan` să o apeleze?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`GRANT EXECUTE FUNCTION calc_tva TO dan;`",
+    "correct": false,
+    "explanation": "Lipsește ON, iar tipul obiectului nu se scrie în comandă."
+   },
+   {
+    "id": "b",
+    "text": "`ALTER FUNCTION calc_tva ACCESSIBLE BY (dan);`",
+    "correct": false,
+    "explanation": "ACCESSIBLE BY se scrie în antet și conține unități de cod, nu utilizatori."
+   },
+   {
+    "id": "c",
+    "text": "`GRANT EXECUTE ON calc_tva TO dan;`",
+    "correct": true,
+    "explanation": "Corect. EXECUTE este privilegiul pe subprograme stocate, la fel pentru proceduri și funcții."
+   },
+   {
+    "id": "d",
+    "text": "`GRANT SELECT ON calc_tva TO dan;`",
+    "correct": false,
+    "explanation": "SELECT se acordă pe tabele și vizualizări. Folosirea funcției într-un SELECT cere tot EXECUTE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0034",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "pipelined",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tipul `numere` este `TABLE OF NUMBER`, creat în schemă. Ce instrucțiune trebuie pusă în locul comentariului pentru ca funcția să trimită fiecare număr?\n\n```sql\nCREATE FUNCTION primele (n NUMBER) RETURN numere PIPELINED IS\nBEGIN\n  FOR i IN 1 .. n LOOP\n    -- ?\n  END LOOP;\n  RETURN;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`PIPE ROW (numere(i));`",
+    "correct": false,
+    "explanation": "Trimite o colecție întreagă, dar PIPE ROW cere un element, adică un NUMBER."
+   },
+   {
+    "id": "b",
+    "text": "`numere(i) := i;`",
+    "correct": false,
+    "explanation": "`numere` este un tip, nu o variabilă, iar funcția PIPELINED nu construiește colecția."
+   },
+   {
+    "id": "c",
+    "text": "`PIPE ROW (i);`",
+    "correct": true,
+    "explanation": "Corect. Trimite un element al colecției către cererea care consumă funcția."
+   },
+   {
+    "id": "d",
+    "text": "`RETURN i;`",
+    "correct": false,
+    "explanation": "Într-o funcție PIPELINED, RETURN nu are valoare și încheie funcția."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0035",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "pipelined",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`numere` este un tip `TABLE OF NUMBER`, iar `primele` este o funcție PIPELINED validă, care întoarce `numere`. De ce dă eroare blocul?\n\n```sql\nDECLARE\n  v numere;\nBEGIN\n  v := primele(3);\n  DBMS_OUTPUT.PUT_LINE(v.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Variabila `v` trebuia inițializată cu `numere()` înainte de atribuire",
+    "correct": false,
+    "explanation": "Atribuirea unei colecții întregi nu cere inițializare. Aceasta contează la accesul pe elemente."
+   },
+   {
+    "id": "b",
+    "text": "O funcție PIPELINED întoarce un singur element, deci `v` trebuia să fie NUMBER",
+    "correct": false,
+    "explanation": "Antetul întoarce tipul colecției. Nici cu alt tip al lui `v` apelul direct nu ar fi permis."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește EXTEND pentru cele trei elemente",
+    "correct": false,
+    "explanation": "EXTEND adaugă locuri când scrii element cu element, nu la o atribuire de colecție."
+   },
+   {
+    "id": "d",
+    "text": "O funcție PIPELINED se consumă din SQL, nu printr-o atribuire în PL/SQL",
+    "correct": true,
+    "explanation": "Corect. Liniile sunt trimise pe rând unei cereri. În bloc se poate scrie `SELECT ... BULK COLLECT INTO v FROM TABLE(primele(3))`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0036",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "pipelined",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tipul `numere` este `TABLE OF NUMBER`. Ce afișează cererea?\n\n```sql\nCREATE OR REPLACE FUNCTION trimite RETURN numere PIPELINED IS\nBEGIN\n  FOR i IN 1 .. 6 LOOP\n    IF i = 4 THEN\n      RETURN;\n    END IF;\n    PIPE ROW (i);\n  END LOOP;\n  RETURN;\nEND;\n/\nSELECT COUNT(*) FROM TABLE(trimite);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Se trimit 1, 2 și 3. La `i = 4` RETURN încheie funcția, dar liniile deja trimise rămân în rezultat."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "RETURN fără valoare nu golește rezultatul. El doar încheie producerea de linii."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": false,
+    "explanation": "Testul este înainte de PIPE ROW, deci valoarea 4 nu mai este trimisă."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ar fi numărul de pași ai buclei, dacă RETURN ar sări doar peste pasul curent, cum face CONTINUE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0037",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "pipelined",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O funcție poate întoarce o colecție construită complet sau poate fi PIPELINED. Când este preferabilă varianta PIPELINED?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Când sunt multe linii și cererea trebuie să primească primele rezultate repede",
+    "correct": true,
+    "explanation": "Corect. Liniile pleacă pe măsură ce sunt produse, deci nu se ține toată colecția în memorie."
+   },
+   {
+    "id": "b",
+    "text": "Când rezultatul trebuie parcurs de mai multe ori într-un bloc PL/SQL",
+    "correct": false,
+    "explanation": "Pentru acces repetat este potrivită o colecție obișnuită. O funcție PIPELINED nici nu se poate apela direct din PL/SQL."
+   },
+   {
+    "id": "c",
+    "text": "Când funcția trebuie să întoarcă o singură valoare scalară pentru fiecare linie",
+    "correct": false,
+    "explanation": "Pentru aceasta ajunge o funcție obișnuită, folosită în lista SELECT."
+   },
+   {
+    "id": "d",
+    "text": "Când funcția trebuie să modifice tabele în timpul cererii",
+    "correct": false,
+    "explanation": "PIPELINED nu schimbă regulile: o funcție apelată dintr-un SELECT nu poate face LMD în tranzacția cererii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 15
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0038",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "pipelined",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei o funcție PIPELINED care întoarce linii cu două coloane, `cod` și `nume`, consumată cu `SELECT * FROM TABLE(f)`. În ce ordine creezi obiectele de schemă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tabel cu `cod` și `nume`, apoi funcția care întoarce `tabel%ROWTYPE`",
+    "correct": false,
+    "explanation": "O funcție PIPELINED întoarce un tip colecție. `%ROWTYPE` descrie o singură linie."
+   },
+   {
+    "id": "b",
+    "text": "Tipul obiect cu `cod` și `nume`, tipul `TABLE OF` acel obiect, funcția",
+    "correct": true,
+    "explanation": "Corect. Funcția întoarce tipul colecției, iar colecția se bazează pe tipul liniei, deci fiecare are nevoie de cel dinainte."
+   },
+   {
+    "id": "c",
+    "text": "Funcția, tipul `TABLE OF`, tipul obiect cu `cod` și `nume`",
+    "correct": false,
+    "explanation": "Funcția s-ar crea INVALID, fiindcă tipul întors nu există încă."
+   },
+   {
+    "id": "d",
+    "text": "Tipul `TABLE OF`, tipul obiect cu `cod` și `nume`, funcția",
+    "correct": false,
+    "explanation": "Tipul colecției se referă la tipul obiect, care trebuie să existe înainte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 15
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0039",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "pipelined",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`numere` este un tip `TABLE OF NUMBER`. Tabelul `ang` conține:\n\n| cod | sal |\n|---|---|\n| 1 | 100 |\n| 2 | 200 |\n| 3 | 300 |\n\nCe afișează cererea?\n\n```sql\nCREATE OR REPLACE FUNCTION dublu (c SYS_REFCURSOR)\n  RETURN numere PIPELINED IS\n  v NUMBER;\nBEGIN\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%NOTFOUND;\n    PIPE ROW (v * 2);\n  END LOOP;\n  RETURN;\nEND;\n/\nSELECT SUM(COLUMN_VALUE)\nFROM   TABLE(dublu(CURSOR(SELECT sal FROM ang WHERE sal > 100)));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1200",
+    "correct": false,
+    "explanation": "Este dublul tuturor salariilor. Filtrul din expresia CURSOR elimină linia cu 100."
+   },
+   {
+    "id": "b",
+    "text": "O eroare, fiindcă un cursor nu poate fi argument într-o cerere",
+    "correct": false,
+    "explanation": "Expresia CURSOR(SELECT ...) este tocmai modul de a transmite o cerere unui parametru SYS_REFCURSOR."
+   },
+   {
+    "id": "c",
+    "text": "1000",
+    "correct": true,
+    "explanation": "Corect. Expresia CURSOR trimite salariile 200 și 300, iar funcția le dublează pe rând: 400 + 600."
+   },
+   {
+    "id": "d",
+    "text": "500",
+    "correct": false,
+    "explanation": "Este suma salariilor filtrate, fără dublarea făcută în PIPE ROW."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0040",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelele `t(x)` și `jurnal(mesaj)` sunt goale, iar tranzacția este nouă. Câte linii au `t` și `jurnal` după rularea blocului?\n\n```sql\nCREATE OR REPLACE PROCEDURE noteaza (p VARCHAR2) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO jurnal VALUES (p);\n  COMMIT;\nEND;\n/\n```\n\n```sql\nBEGIN\n  INSERT INTO t VALUES (1);\n  noteaza('am inserat');\n  ROLLBACK;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`t`: 0, `jurnal`: 0",
+    "correct": false,
+    "explanation": "ROLLBACK nu poate anula ce a validat deja tranzacția autonomă."
+   },
+   {
+    "id": "b",
+    "text": "`t`: 1, `jurnal`: 0",
+    "correct": false,
+    "explanation": "Este invers: linia din jurnal este validată, iar cea din `t` este anulată."
+   },
+   {
+    "id": "c",
+    "text": "`t`: 0, `jurnal`: 1",
+    "correct": true,
+    "explanation": "Corect. COMMIT din procedură validează doar tranzacția autonomă. ROLLBACK anulează doar inserarea din `t`."
+   },
+   {
+    "id": "d",
+    "text": "`t`: 1, `jurnal`: 1",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla fără pragma, când COMMIT ar valida toată tranzacția."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0041",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un bloc inserează o linie în tabelul `t`, apelează procedura de mai jos, apoi execută ROLLBACK. Constați că linia din `t` a rămas. Vrei să rămână doar linia din `jurnal`. Ce modificare rezolvă problema, fără să schimbi blocul?\n\n```sql\nCREATE OR REPLACE PROCEDURE noteaza (p VARCHAR2) IS\nBEGIN\n  INSERT INTO jurnal VALUES (p);\n  COMMIT;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Elimini COMMIT din procedură",
+    "correct": false,
+    "explanation": "Linia din `t` s-ar anula, dar odată cu ea și mesajul din `jurnal`, fiindcă sunt în aceeași tranzacție."
+   },
+   {
+    "id": "b",
+    "text": "Înlocuiești COMMIT cu ROLLBACK",
+    "correct": false,
+    "explanation": "S-ar anula ambele inserări chiar în procedură, deci nici jurnalul nu ar păstra mesajul."
+   },
+   {
+    "id": "c",
+    "text": "Pui `SAVEPOINT s;` înainte de INSERT-ul din procedură",
+    "correct": false,
+    "explanation": "COMMIT validează întreaga tranzacție, indiferent de savepoint-uri, deci linia din `t` ar rămâne."
+   },
+   {
+    "id": "d",
+    "text": "Adaugi `PRAGMA AUTONOMOUS_TRANSACTION;` între IS și BEGIN",
+    "correct": true,
+    "explanation": "Corect. COMMIT va valida doar inserarea din `jurnal`, iar linia din `t` rămâne în tranzacția blocului și se anulează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   },
+   {
+    "source": "L7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0042",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, iar tranzacția este nouă. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE FUNCTION cate RETURN NUMBER IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\n  v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM t;\n  RETURN v;\nEND;\n/\n```\n\n```sql\nBEGIN\n  INSERT INTO t VALUES (1);\n  DBMS_OUTPUT.PUT_LINE(cate);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0",
+    "correct": true,
+    "explanation": "Corect. Funcția rulează în altă tranzacție, care nu vede linia inserată, dar nevalidată, de tranzacția principală."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "Ar fi corect fără pragma, când funcția ar vedea modificările propriei tranzacții."
+   },
+   {
+    "id": "c",
+    "text": "NULL",
+    "correct": false,
+    "explanation": "COUNT(*) nu întoarce niciodată NULL. Când nu vede linii, întoarce 0."
+   },
+   {
+    "id": "d",
+    "text": "O eroare, fiindcă funcția nu are COMMIT sau ROLLBACK",
+    "correct": false,
+    "explanation": "Încheierea explicită este obligatorie doar dacă s-au făcut modificări. Aici este doar o citire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0043",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `jurnal(mesaj)` este gol. Procedura compilează. Ce se întâmplă la `EXECUTE noteaza('test')`?\n\n```sql\nCREATE OR REPLACE PROCEDURE noteaza (p VARCHAR2) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO jurnal VALUES (p);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apare o eroare, iar linia nu rămâne în tabel",
+    "correct": true,
+    "explanation": "Corect. O tranzacție autonomă activă trebuie încheiată înainte de ieșire. Altfel Oracle dă ORA-06519 și anulează inserarea."
+   },
+   {
+    "id": "b",
+    "text": "Linia este inserată și așteaptă COMMIT-ul sesiunii apelante",
+    "correct": false,
+    "explanation": "Tranzacția autonomă este independentă, deci apelantul nu o poate valida."
+   },
+   {
+    "id": "c",
+    "text": "Linia este validată automat la ieșirea din procedură",
+    "correct": false,
+    "explanation": "Nu există COMMIT implicit la sfârșitul unui subprogram autonom."
+   },
+   {
+    "id": "d",
+    "text": "Linia este anulată tacit, fără nicio eroare",
+    "correct": false,
+    "explanation": "Anularea are loc, dar însoțită de o eroare care ajunge la apelant."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0044",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `conturi` are linia `(id = 1, sold = 100)`. Procedura `corecteaza` este autonomă și conține `UPDATE conturi SET sold = 0 WHERE id = 1; COMMIT;`. Ce se întâmplă la rularea blocului?\n\n```sql\nBEGIN\n  UPDATE conturi SET sold = sold + 50 WHERE id = 1;\n  corecteaza;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procedura nu găsește linia, fiindcă modificarea din bloc nu este validată",
+    "correct": false,
+    "explanation": "Vede versiunea validată anterior, cu sold 100, deci găsește linia, dar aceasta este blocată."
+   },
+   {
+    "id": "b",
+    "text": "Apare deadlock: procedura așteaptă o blocare ținută de apelantul suspendat",
+    "correct": true,
+    "explanation": "Corect. Cele două tranzacții nu împart blocările. Principala nu poate elibera linia până nu se termină autonoma (ORA-00060)."
+   },
+   {
+    "id": "c",
+    "text": "Procedura reușește: ambele tranzacții aparțin aceleiași sesiuni",
+    "correct": false,
+    "explanation": "Blocarea este a tranzacției, nu a sesiunii, deci tranzacția autonomă trebuie să aștepte."
+   },
+   {
+    "id": "d",
+    "text": "Procedura reușește, iar COMMIT validează și modificarea din bloc",
+    "correct": false,
+    "explanation": "Fără pragma ar fi așa. Aici COMMIT-ul privește doar tranzacția autonomă, care nici nu ajunge la el."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0045",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, iar tranzacția este nouă. Ce linii are `t` după rularea blocului?\n\n```sql\nCREATE OR REPLACE PROCEDURE incearca IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO t VALUES (2);\n  ROLLBACK;\nEND;\n/\n```\n\n```sql\nBEGIN\n  INSERT INTO t VALUES (1);\n  incearca;\n  COMMIT;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Liniile cu 1 și 2",
+    "correct": false,
+    "explanation": "Linia 2 a fost anulată înainte de întoarcerea în bloc. COMMIT-ul principal nu o mai poate valida."
+   },
+   {
+    "id": "b",
+    "text": "Doar linia cu 2",
+    "correct": false,
+    "explanation": "Linia 2 aparține tranzacției autonome, încheiată cu ROLLBACK."
+   },
+   {
+    "id": "c",
+    "text": "Doar linia cu 1",
+    "correct": true,
+    "explanation": "Corect. ROLLBACK din procedură anulează numai inserarea lui 2, iar COMMIT validează inserarea făcută de bloc."
+   },
+   {
+    "id": "d",
+    "text": "Nicio linie",
+    "correct": false,
+    "explanation": "Așa ar fi fără pragma, când ROLLBACK ar anula și linia 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c12-0046",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pentru care dintre operații este potrivită o tranzacție autonomă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Creditarea contului destinatar într-un transfer",
+    "correct": false,
+    "explanation": "Debitarea și creditarea trebuie să reușească sau să se anuleze împreună, deci în aceeași tranzacție."
+   },
+   {
+    "id": "b",
+    "text": "Verificarea totalului unei facturi abia inserate",
+    "correct": false,
+    "explanation": "Tranzacția autonomă nu ar vedea liniile nevalidate ale facturii."
+   },
+   {
+    "id": "c",
+    "text": "Notarea fiecărei încercări de plată, inclusiv a celor anulate ulterior",
+    "correct": true,
+    "explanation": "Corect. Mesajul trebuie să rămână și după ROLLBACK, exact scopul unui jurnal autonom."
+   },
+   {
+    "id": "d",
+    "text": "Scăderea stocului la înregistrarea unei comenzi",
+    "correct": false,
+    "explanation": "Dacă înregistrarea comenzii se anulează, stocul scăzut separat ar rămâne validat, deci greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c12-0047",
+  "subject": "sabd",
+  "chapter": "12",
+  "topic": "autonome",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Unde se scrie `PRAGMA AUTONOMOUS_TRANSACTION` într-o procedură stocată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ca primă instrucțiune după BEGIN",
+    "correct": false,
+    "explanation": "O pragma nu este instrucțiune executabilă, deci aici dă eroare de compilare."
+   },
+   {
+    "id": "b",
+    "text": "În antet, înainte de IS, ca AUTHID",
+    "correct": false,
+    "explanation": "În antet stau clauze precum AUTHID sau ACCESSIBLE BY, nu pragma."
+   },
+   {
+    "id": "c",
+    "text": "În blocul apelant, înainte de apelul procedurii",
+    "correct": false,
+    "explanation": "Proprietatea aparține procedurii, nu apelului. Apelantul nu o poate cere din afară."
+   },
+   {
+    "id": "d",
+    "text": "În secțiunea declarativă, între IS și BEGIN",
+    "correct": true,
+    "explanation": "Corect. Este o directivă pentru compilator, pusă printre declarații."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

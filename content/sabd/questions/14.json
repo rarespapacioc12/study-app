@@ -1,0 +1,2272 @@
+[
+ {
+  "id": "sabd-c14-0001",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Prin ce diferă un trigger LMD de o procedură stocată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se execută implicit, la un INSERT, UPDATE sau DELETE pe obiectul lui",
+    "correct": true,
+    "explanation": "Corect. Nu îl apelezi tu: îl pornește serverul când apare evenimentul la care este asociat."
+   },
+   {
+    "id": "b",
+    "text": "Se execută doar dacă aplicația îl apelează după fiecare comandă LMD",
+    "correct": false,
+    "explanation": "Tocmai asta ar permite ca regula să fie uitată. Triggerul pornește indiferent de aplicație."
+   },
+   {
+    "id": "c",
+    "text": "Se execută mai repede, fiindcă rămâne în memoria sesiunii",
+    "correct": false,
+    "explanation": "Diferența este modul de pornire, nu locul în care este păstrat. Ambele sunt obiecte stocate în bază."
+   },
+   {
+    "id": "d",
+    "text": "Se execută doar pentru utilizatorul care l-a creat",
+    "correct": false,
+    "explanation": "Triggerul pornește la comanda oricărui utilizator pe tabelul respectiv."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0002",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Patru reguli trebuie impuse pe tabelul `produse`. Pentru care dintre ele este justificat un trigger?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Categoria produsului trebuie să existe în tabelul `categorii`",
+    "correct": false,
+    "explanation": "Se declară cu o cheie externă."
+   },
+   {
+    "id": "b",
+    "text": "Prețul nou nu poate fi mai mic decât prețul vechi",
+    "correct": true,
+    "explanation": "Corect. Regula compară două stări ale aceleiași linii. O constrângere vede doar valoarea curentă, triggerul vede `:OLD` și `:NEW`."
+   },
+   {
+    "id": "c",
+    "text": "Prețul trebuie să fie mai mare decât 0",
+    "correct": false,
+    "explanation": "Se declară cu CHECK, mai simplu și mai rapid."
+   },
+   {
+    "id": "d",
+    "text": "Codul de bare nu se poate repeta",
+    "correct": false,
+    "explanation": "Se declară cu UNIQUE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 3
+   },
+   {
+    "source": "C9",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0003",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, nume, sal)` conține linia `(1, 'Ana', 100)`. Ce se afișează la rularea celor două comenzi UPDATE?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_sal\n  BEFORE UPDATE OF sal ON ang\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('trigger');\nEND;\n/\n```\n\n```sql\nUPDATE ang SET nume = 'Ina' WHERE cod = 1;\nUPDATE ang SET sal = 100 WHERE cod = 1;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic, fiindcă lipsește FOR EACH ROW",
+    "correct": false,
+    "explanation": "Fără FOR EACH ROW triggerul este la nivel de instrucțiune, dar tot se execută."
+   },
+   {
+    "id": "b",
+    "text": "Nimic, fiindcă a doua comandă nu schimbă salariul",
+    "correct": false,
+    "explanation": "Contează prezența coloanei în SET, nu dacă valoarea este alta."
+   },
+   {
+    "id": "c",
+    "text": "`trigger` o singură dată",
+    "correct": true,
+    "explanation": "Corect. `UPDATE OF sal` limitează triggerul la comenzile care au coloana `sal` în SET. Prima comandă nu îl pornește."
+   },
+   {
+    "id": "d",
+    "text": "`trigger` de două ori",
+    "correct": false,
+    "explanation": "Așa ar fi cu `BEFORE UPDATE ON ang`, fără lista de coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0004",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Triggerul de mai jos se creează fără erori. Tabelul `jurnal(mesaj)` există. Ce se întâmplă la `INSERT INTO ang (cod) VALUES (1)`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_jurnal\n  AFTER INSERT ON ang\nBEGIN\n  INSERT INTO jurnal VALUES ('inserare');\n  COMMIT;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Inserarea reușește, iar COMMIT este ignorat",
+    "correct": false,
+    "explanation": "Instrucțiunea nu este ignorată: ea oprește triggerul, iar comanda se anulează."
+   },
+   {
+    "id": "b",
+    "text": "Inserarea reușește, dar numai mesajul este confirmat",
+    "correct": false,
+    "explanation": "Ar cere ca triggerul să ruleze într-o tranzacție autonomă, declarată cu PRAGMA."
+   },
+   {
+    "id": "c",
+    "text": "Inserarea eșuează, fiindcă triggerul încearcă să încheie tranzacția",
+    "correct": true,
+    "explanation": "Corect. COMMIT nu este permis în corpul unui trigger. Tranzacția aparține celui care a dat comanda."
+   },
+   {
+    "id": "d",
+    "text": "Inserarea reușește, iar mesajul și linia sunt confirmate",
+    "correct": false,
+    "explanation": "Aceasta ar fi intenția, dar COMMIT într-un trigger obișnuit ridică o eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 3
+   },
+   {
+    "source": "C9",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0005",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Antetul unui trigger conține `REFERENCING OLD AS vechi NEW AS nou` și `FOR EACH ROW`. Cum scrii corect condiția din antet și citirea salariului nou în corp?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`WHEN (:nou.sal > 0)` și `:nou.sal`",
+    "correct": false,
+    "explanation": "Cele două puncte se folosesc doar în corp, nu și în clauza WHEN."
+   },
+   {
+    "id": "b",
+    "text": "`WHEN (nou.sal > 0)` și `nou.sal`",
+    "correct": false,
+    "explanation": "În corp, valorile liniei se citesc cu două puncte, altfel numele este căutat ca variabilă PL/SQL."
+   },
+   {
+    "id": "c",
+    "text": "`WHEN (NEW.sal > 0)` și `:NEW.sal`",
+    "correct": false,
+    "explanation": "După REFERENCING, noile nume le înlocuiesc pe cele implicite."
+   },
+   {
+    "id": "d",
+    "text": "`WHEN (nou.sal > 0)` și `:nou.sal`",
+    "correct": true,
+    "explanation": "Corect. În WHEN numele se scriu fără două puncte, iar în corp cu două puncte. Redenumirea se aplică în ambele locuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0006",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei un trigger care să pornească la inserarea unui angajat și la schimbarea salariului, dar nu la schimbarea numelui. Cum scrii evenimentul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`BEFORE INSERT OR UPDATE OF sal ON ang`",
+    "correct": true,
+    "explanation": "Corect. Evenimentele se combină cu OR, iar `OF sal` limitează doar UPDATE."
+   },
+   {
+    "id": "b",
+    "text": "`BEFORE INSERT AND UPDATE OF sal ON ang`",
+    "correct": false,
+    "explanation": "O comandă nu poate fi în același timp INSERT și UPDATE. Evenimentele se leagă prin OR."
+   },
+   {
+    "id": "c",
+    "text": "`BEFORE INSERT, UPDATE (sal) ON ang`",
+    "correct": false,
+    "explanation": "Nici virgula, nici paranteza nu fac parte din sintaxa evenimentului."
+   },
+   {
+    "id": "d",
+    "text": "`BEFORE INSERT OR UPDATE ON ang OF sal`",
+    "correct": false,
+    "explanation": "`OF sal` se scrie imediat după UPDATE, înainte de ON."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0007",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "ordine",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Pe tabelul `ang` există patru triggeri pentru UPDATE: BEFORE și AFTER la nivel de instrucțiune, BEFORE și AFTER la nivel de linie. Fiecare afișează un mesaj. Câte mesaje apar la o comandă UPDATE care modifică 3 linii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "8",
+    "correct": true,
+    "explanation": "Corect. Cei doi de instrucțiune rulează o dată, iar cei doi de linie câte o dată pentru fiecare linie: 2 + 2 * 3."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Triggerii de linie se repetă pentru fiecare linie afectată, nu rulează o singură dată."
+   },
+   {
+    "id": "c",
+    "text": "12",
+    "correct": false,
+    "explanation": "Triggerii de instrucțiune nu se repetă pentru fiecare linie."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Lipsesc mesajele celor doi triggeri de instrucțiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0008",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "ordine",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O comandă UPDATE modifică o singură linie, iar tabelul are triggeri de toate cele patru feluri. În ce ordine se petrec lucrurile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "BEFORE instrucțiune, AFTER instrucțiune, BEFORE linie, modificarea, AFTER linie",
+    "correct": false,
+    "explanation": "AFTER instrucțiune nu poate rula înainte ca liniile să fie modificate."
+   },
+   {
+    "id": "b",
+    "text": "BEFORE instrucțiune, BEFORE linie, modificarea, AFTER linie, AFTER instrucțiune",
+    "correct": true,
+    "explanation": "Corect. Triggerii de instrucțiune încadrează întreaga comandă, iar cei de linie încadrează modificarea fiecărei linii."
+   },
+   {
+    "id": "c",
+    "text": "BEFORE linie, BEFORE instrucțiune, modificarea, AFTER instrucțiune, AFTER linie",
+    "correct": false,
+    "explanation": "Nivelurile sunt inversate: instrucțiunea cuprinde liniile, nu invers."
+   },
+   {
+    "id": "d",
+    "text": "BEFORE instrucțiune, BEFORE linie, modificarea, AFTER instrucțiune, AFTER linie",
+    "correct": false,
+    "explanation": "AFTER instrucțiune este ultimul, după ce toate liniile au fost prelucrate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0009",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "ordine",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține doar codurile 1, 2 și 3. Pe el există acești doi triggeri. Ce afișează comanda `DELETE FROM ang WHERE cod = 99`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_i\n  BEFORE DELETE ON ang\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('comanda');\nEND;\n/\nCREATE OR REPLACE TRIGGER tr_l\n  BEFORE DELETE ON ang FOR EACH ROW\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('linie');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`comanda` și `linie`",
+    "correct": false,
+    "explanation": "Triggerul de linie rulează de atâtea ori câte linii sunt afectate, adică de zero ori."
+   },
+   {
+    "id": "b",
+    "text": "O eroare NO_DATA_FOUND",
+    "correct": false,
+    "explanation": "Un DELETE care nu găsește linii se încheie normal."
+   },
+   {
+    "id": "c",
+    "text": "`comanda`",
+    "correct": true,
+    "explanation": "Corect. Triggerul de instrucțiune rulează o dată, chiar fără linii afectate. Cel de linie nu are pentru ce linie să ruleze."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, fiindcă nu se șterge nicio linie",
+    "correct": false,
+    "explanation": "Este adevărat doar pentru triggerul de linie. Cel de instrucțiune ține de comandă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 6
+   },
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0010",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "ordine",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `jurnal(mesaj)` este gol, iar `ang` conține linia `(1, 'Ana', 100)`. După crearea triggerilor rulezi `UPDATE ang SET sal = 900`, care dă eroare. Ce conțin tabelele?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_a\n  BEFORE UPDATE ON ang\nBEGIN\n  INSERT INTO jurnal VALUES ('incep');\nEND;\n/\nCREATE OR REPLACE TRIGGER tr_b\n  AFTER UPDATE ON ang FOR EACH ROW\nBEGIN\n  IF :NEW.sal > 500 THEN\n    RAISE_APPLICATION_ERROR(-20010, 'Prea mare');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`sal` este 900, iar `jurnal` are o linie",
+    "correct": false,
+    "explanation": "AFTER nu înseamnă că modificarea este deja definitivă. Eroarea o anulează."
+   },
+   {
+    "id": "b",
+    "text": "`sal` este 900, iar `jurnal` este gol",
+    "correct": false,
+    "explanation": "Comanda și triggerii ei se anulează împreună, nu doar triggerii."
+   },
+   {
+    "id": "c",
+    "text": "`sal` este 100, iar `jurnal` este gol",
+    "correct": true,
+    "explanation": "Corect. La eșecul unui trigger se anulează comanda și toate efectele triggerilor ei, inclusiv mesajul inserat mai devreme."
+   },
+   {
+    "id": "d",
+    "text": "`sal` este 100, iar `jurnal` are o linie",
+    "correct": false,
+    "explanation": "Primul trigger a rulat cu succes, dar efectul lui face parte din comanda anulată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0011",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "ordine",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pe tabelul `ang` există doi triggeri BEFORE INSERT la nivel de linie: `tr_completeaza` pune valori lipsă, iar `tr_valideaza` le verifică. Validarea trebuie să ruleze mereu a doua. Cum garantezi ordinea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Creezi `tr_valideaza` după `tr_completeaza`",
+    "correct": false,
+    "explanation": "Ordinea creării nu garantează ordinea execuției."
+   },
+   {
+    "id": "b",
+    "text": "Alegi nume în ordine alfabetică",
+    "correct": false,
+    "explanation": "Oracle nu promite o execuție după nume."
+   },
+   {
+    "id": "c",
+    "text": "Transformi `tr_valideaza` în trigger la nivel de instrucțiune",
+    "correct": false,
+    "explanation": "Nu ar mai avea acces la `:NEW`, deci nu ar putea verifica valorile liniei."
+   },
+   {
+    "id": "d",
+    "text": "Clauza `FOLLOWS tr_completeaza` în `tr_valideaza`",
+    "correct": true,
+    "explanation": "Corect. Este mecanismul care stabilește ordinea între triggeri de același tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 5
+   },
+   {
+    "source": "C9",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0012",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține linia `(1, 'Ana', 100)`. Ce afișează comanda `DELETE FROM ang WHERE cod = 1`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_sterge\n  AFTER DELETE ON ang FOR EACH ROW\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('[' || :OLD.nume || '] [' || :NEW.nume || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Ana] []`",
+    "correct": true,
+    "explanation": "Corect. La DELETE, `:OLD` conține linia ștearsă, iar toate coloanele din `:NEW` sunt NULL."
+   },
+   {
+    "id": "b",
+    "text": "`[] [Ana]`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate. Așa ar arăta un INSERT cu numele Ana."
+   },
+   {
+    "id": "c",
+    "text": "`[Ana] [Ana]`",
+    "correct": false,
+    "explanation": "După ștergere nu există o linie nouă din care `:NEW` să ia valori."
+   },
+   {
+    "id": "d",
+    "text": "O eroare, fiindcă `:NEW` nu există la DELETE",
+    "correct": false,
+    "explanation": "`:NEW` poate fi citit, dar valorile lui sunt NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0013",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, nume, sal)` este gol. Ce conține coloana `nume` după comanda INSERT?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_nume\n  BEFORE INSERT ON ang FOR EACH ROW\nBEGIN\n  :NEW.nume := UPPER(:NEW.nume);\nEND;\n/\n```\n\n```sql\nINSERT INTO ang VALUES (1, 'ana', 100);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ANA`",
+    "correct": true,
+    "explanation": "Corect. BEFORE ROW rulează înainte de scrierea liniei, deci valoarea atribuită lui `:NEW` este cea memorată."
+   },
+   {
+    "id": "b",
+    "text": "`ana`",
+    "correct": false,
+    "explanation": "Comanda trimite `ana`, dar triggerul schimbă valoarea înainte ca ea să ajungă în tabel."
+   },
+   {
+    "id": "c",
+    "text": "NULL",
+    "correct": false,
+    "explanation": "`:NEW` conține la INSERT valorile trimise. Doar `:OLD` este NULL."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna: comanda eșuează, fiindcă `:NEW` nu poate fi modificat",
+    "correct": false,
+    "explanation": "Restricția este pentru AFTER ROW. În BEFORE ROW atribuirea este permisă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   },
+   {
+    "source": "C9",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0014",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu poate fi creat triggerul?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_plafon\n  AFTER UPDATE OF sal ON ang FOR EACH ROW\nBEGIN\n  IF :NEW.sal > 5000 THEN\n    :NEW.sal := 5000;\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UPDATE OF sal` interzice modificarea coloanei `sal` în corp",
+    "correct": false,
+    "explanation": "`OF sal` spune doar când pornește triggerul."
+   },
+   {
+    "id": "b",
+    "text": "Valorile `:NEW` se pot modifica doar într-un trigger BEFORE",
+    "correct": true,
+    "explanation": "Corect. La AFTER ROW linia a fost deja scrisă, deci atribuirea nu ar mai avea efect (ORA-04084)."
+   },
+   {
+    "id": "c",
+    "text": "Valorile `:NEW` se pot modifica doar la INSERT, nu și la UPDATE",
+    "correct": false,
+    "explanation": "La ambele comenzi se pot modifica, dacă triggerul este BEFORE ROW."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește clauza WHEN, obligatorie la nivel de linie",
+    "correct": false,
+    "explanation": "WHEN este opțională. Fără ea, corpul rulează pentru fiecare linie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 15
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0015",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ion | 300 |\n\nCe salarii rămân după comanda UPDATE, în ordinea codurilor?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_nescazut\n  BEFORE UPDATE OF sal ON ang\n  FOR EACH ROW\n  WHEN (NEW.sal < OLD.sal)\nBEGIN\n  RAISE_APPLICATION_ERROR(-20222, 'Salariul nu poate scadea');\nEND;\n/\n```\n\n```sql\nUPDATE ang SET sal = 250;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "250, 250, 250",
+    "correct": false,
+    "explanation": "Condiția WHEN este adevărată pentru codul 3, deci triggerul oprește comanda."
+   },
+   {
+    "id": "b",
+    "text": "250, 200, 300",
+    "correct": false,
+    "explanation": "Liniile modificate înainte de eroare nu se păstrează, oricare ar fi ordinea lor."
+   },
+   {
+    "id": "c",
+    "text": "100, 200, 300",
+    "correct": true,
+    "explanation": "Corect. Pentru codul 3 salariul ar scădea de la 300 la 250, deci triggerul ridică o eroare, iar comanda se anulează pentru toate liniile."
+   },
+   {
+    "id": "d",
+    "text": "250, 250, 300",
+    "correct": false,
+    "explanation": "Ar însemna că este respinsă doar linia greșită. O comandă SQL reușește sau eșuează în întregime."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   },
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0016",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce greșeală împiedică crearea triggerului?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_limita\n  BEFORE INSERT ON ang\n  FOR EACH ROW\n  WHEN (NEW.sal > (SELECT maxim FROM limite))\nBEGIN\n  RAISE_APPLICATION_ERROR(-20030, 'Peste limita');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Folosirea clauzei WHEN la nivel de linie",
+    "correct": false,
+    "explanation": "WHEN este permisă doar la nivel de linie, deci locul ei este corect."
+   },
+   {
+    "id": "b",
+    "text": "Citirea altui tabel decât cel al triggerului",
+    "correct": false,
+    "explanation": "Un trigger poate citi alte tabele, dar din corp, nu din WHEN."
+   },
+   {
+    "id": "c",
+    "text": "O subcerere în clauza WHEN",
+    "correct": true,
+    "explanation": "Corect. WHEN acceptă doar condiții simple pe valorile liniei. Subcererea se mută în corp, cu SELECT INTO și IF."
+   },
+   {
+    "id": "d",
+    "text": "Lipsa celor două puncte înaintea lui `NEW.sal`",
+    "correct": false,
+    "explanation": "În WHEN, NEW se scrie tocmai fără două puncte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0017",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Triggerul de mai jos scrie în `audit_sal(cod, vechi, nou)`. Tranzacția este nouă și ambele tabele erau confirmate, `audit_sal` fiind gol. Rulezi un UPDATE reușit pe 3 linii, apoi ROLLBACK. Ce conține `audit_sal`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_audit\n  AFTER UPDATE OF sal ON ang FOR EACH ROW\nBEGIN\n  INSERT INTO audit_sal VALUES (:OLD.cod, :OLD.sal, :NEW.sal);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3 linii, fiindcă un trigger își confirmă singur modificările",
+    "correct": false,
+    "explanation": "Un trigger nu face COMMIT. Doar unul cu tranzacție autonomă și-ar păstra liniile."
+   },
+   {
+    "id": "b",
+    "text": "3 linii, fiindcă AFTER rulează după încheierea comenzii",
+    "correct": false,
+    "explanation": "După comandă nu înseamnă după tranzacție. Modificările rămân neconfirmate."
+   },
+   {
+    "id": "c",
+    "text": "1 linie, fiindcă o comandă pornește triggerul o singură dată",
+    "correct": false,
+    "explanation": "Cu FOR EACH ROW ar fi scrise 3 linii, iar ROLLBACK le anulează pe toate."
+   },
+   {
+    "id": "d",
+    "text": "Nicio linie",
+    "correct": true,
+    "explanation": "Corect. Triggerul scrie în tranzacția comenzii, deci ROLLBACK anulează și jurnalul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0018",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un trigger de linie arhivează angajații șterși printr-o procedură autonomă, cu COMMIT. Un utilizator șterge 5 angajați, observă greșeala și dă ROLLBACK. Ce problemă apare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Arhiva conține 5 angajați care există în continuare în tabel",
+    "correct": true,
+    "explanation": "Corect. Tranzacția autonomă a confirmat liniile din arhivă, iar ROLLBACK a anulat doar ștergerea."
+   },
+   {
+    "id": "b",
+    "text": "Angajații rămân șterși, fiindcă COMMIT a confirmat și ștergerea",
+    "correct": false,
+    "explanation": "Fiind autonomă, procedura confirmă doar propriile modificări."
+   },
+   {
+    "id": "c",
+    "text": "Ștergerea eșuează, fiindcă un trigger nu poate apela o procedură cu COMMIT",
+    "correct": false,
+    "explanation": "Interdicția se referă la tranzacția comenzii. O procedură autonomă are tranzacția ei."
+   },
+   {
+    "id": "d",
+    "text": "Arhiva rămâne goală, fiindcă ROLLBACK ajunge și la tranzacția autonomă",
+    "correct": false,
+    "explanation": "Ce a confirmat o tranzacție autonomă nu mai poate fi anulat de cea principală."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0019",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Regula „salariul nu poate scădea” se poate scrie cu condiția în WHEN sau cu un IF în corpul triggerului. Care este avantajul variantei cu WHEN?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Corpul nu mai pornește pentru liniile care respectă regula",
+    "correct": true,
+    "explanation": "Corect. Condiția se evaluează în antet, deci se evită executarea codului PL/SQL pentru fiecare linie corectă."
+   },
+   {
+    "id": "b",
+    "text": "Triggerul rulează o singură dată pentru toată comanda",
+    "correct": false,
+    "explanation": "Rămâne un trigger de linie: condiția este verificată pentru fiecare linie."
+   },
+   {
+    "id": "c",
+    "text": "Condiția poate folosi subcereri și funcții proprii",
+    "correct": false,
+    "explanation": "Este invers: în WHEN acestea nu sunt permise, iar în corp da."
+   },
+   {
+    "id": "d",
+    "text": "Liniile greșite sunt sărite, iar celelalte sunt modificate",
+    "correct": false,
+    "explanation": "Eroarea ridicată în corp anulează comanda, indiferent unde este scrisă condiția."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0020",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, dep, sal)` este gol, iar `dep(id, total)` conține `(10, 0)` și `(20, 0)`. Ce total are departamentul 10 după cele patru comenzi?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_total\n  AFTER INSERT OR DELETE ON ang FOR EACH ROW\nBEGIN\n  IF INSERTING THEN\n    UPDATE dep SET total = total + :NEW.sal WHERE id = :NEW.dep;\n  ELSE\n    UPDATE dep SET total = total - :OLD.sal WHERE id = :OLD.dep;\n  END IF;\nEND;\n/\n```\n\n```sql\nINSERT INTO ang VALUES (1, 10, 100);\nINSERT INTO ang VALUES (2, 10, 300);\nINSERT INTO ang VALUES (3, 10, 200);\nDELETE FROM ang WHERE cod = 2;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "900",
+    "correct": false,
+    "explanation": "Pe ramura de ștergere salariul se scade, nu se adună."
+   },
+   {
+    "id": "b",
+    "text": "300",
+    "correct": true,
+    "explanation": "Corect. Se adună 100, 300 și 200, apoi se scade 300 la ștergerea codului 2. Ștergerea folosește valorile din `:OLD`."
+   },
+   {
+    "id": "c",
+    "text": "600",
+    "correct": false,
+    "explanation": "Ștergerea pornește și ea triggerul, care scade salariul liniei șterse."
+   },
+   {
+    "id": "d",
+    "text": "NULL",
+    "correct": false,
+    "explanation": "La DELETE, `:NEW.sal` ar fi NULL, dar triggerul folosește `:OLD` pe această ramură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 8
+   },
+   {
+    "source": "L9",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0021",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `dep(id, total)` păstrează suma salariilor pe departament. Un trigger AFTER UPDATE OF sal, dep, la nivel de linie, trebuie să o mențină corectă și când un angajat se mută cu salariu schimbat. Ce trebuie să facă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scade `:NEW.sal` din departamentul `:OLD.dep` și adaugă `:NEW.sal` la `:NEW.dep`",
+    "correct": false,
+    "explanation": "Din vechiul departament trebuie scos salariul vechi, cel care fusese adunat acolo."
+   },
+   {
+    "id": "b",
+    "text": "Scade `:OLD.sal` din departamentul `:NEW.dep` și adaugă `:NEW.sal` la `:OLD.dep`",
+    "correct": false,
+    "explanation": "Valorile sunt asociate cu departamentele greșite."
+   },
+   {
+    "id": "c",
+    "text": "Scade `:OLD.sal` din departamentul `:OLD.dep` și adaugă `:NEW.sal` la `:NEW.dep`",
+    "correct": true,
+    "explanation": "Corect. Se anulează contribuția veche și se adaugă cea nouă. Regula acoperă și cazul în care departamentul nu se schimbă."
+   },
+   {
+    "id": "d",
+    "text": "Adaugă `:NEW.sal - :OLD.sal` la departamentul `:NEW.dep`",
+    "correct": false,
+    "explanation": "Este corect doar dacă angajatul rămâne în același departament. La mutare, vechiul departament ar păstra salariul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 2
+   },
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0022",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Regula: doar angajații cu jobul `DIRECTOR` pot avea salariul peste 15000. Triggerul este `BEFORE INSERT OR UPDATE OF salariu`, la nivel de linie, și testează corect `:NEW.job` și `:NEW.salariu`. Totuși, în tabel apare un `ANALIST` cu 20000. Cum a fost posibil?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un INSERT ... SELECT a adus linia din alt tabel",
+    "correct": false,
+    "explanation": "Triggerul pornește la orice formă de INSERT, pentru fiecare linie."
+   },
+   {
+    "id": "b",
+    "text": "Un UPDATE a schimbat în aceeași comandă jobul și salariul",
+    "correct": false,
+    "explanation": "Coloana `salariu` este în SET, deci triggerul pornește și vede ambele valori noi."
+   },
+   {
+    "id": "c",
+    "text": "Un director cu 20000 a fost trecut pe jobul `ANALIST`, fără modificarea salariului",
+    "correct": true,
+    "explanation": "Corect. Comanda a schimbat doar `job`, deci triggerul nu a pornit. Trebuie `UPDATE OF salariu, job`."
+   },
+   {
+    "id": "d",
+    "text": "Un UPDATE a mărit salariile mai multor analiști deodată",
+    "correct": false,
+    "explanation": "La nivel de linie, fiecare linie este verificată, oricât de multe ar fi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 2
+   },
+   {
+    "source": "C9",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0023",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "linie",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține liniile `(1, 'Ana', NULL)` și `(2, 'Dan', 200)`, unde ultima coloană este `sal`. Tabelul `audit_sal(cod)` este gol. Ce coduri conține `audit_sal` după UPDATE?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_audit\n  AFTER UPDATE OF sal ON ang\n  FOR EACH ROW\n  WHEN (NEW.sal <> OLD.sal)\nBEGIN\n  INSERT INTO audit_sal VALUES (:NEW.cod);\nEND;\n/\n```\n\n```sql\nUPDATE ang SET sal = 500;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 și 2",
+    "correct": false,
+    "explanation": "Trecerea de la NULL la o valoare nu este prinsă de `<>`. Ar trebui adăugat `OLD.sal IS NULL`."
+   },
+   {
+    "id": "b",
+    "text": "Doar 1",
+    "correct": false,
+    "explanation": "Este invers: 500 diferit de 200 este TRUE, iar comparația cu NULL nu este."
+   },
+   {
+    "id": "c",
+    "text": "Niciunul, fiindcă o comparație cu NULL oprește comanda",
+    "correct": false,
+    "explanation": "O condiție WHEN care nu este TRUE doar sare peste corp. Comanda continuă."
+   },
+   {
+    "id": "d",
+    "text": "Doar 2",
+    "correct": true,
+    "explanation": "Corect. Pentru codul 1 se compară 500 cu NULL. Rezultatul nu este TRUE, deci corpul nu rulează, deși salariul s-a schimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   },
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0024",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "instructiune",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce greșeală împiedică compilarea triggerului?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_scade\n  BEFORE UPDATE OF sal ON ang\nBEGIN\n  IF :NEW.sal < :OLD.sal THEN\n    RAISE_APPLICATION_ERROR(-20222, 'Interzis');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `FOR EACH ROW`, deci `:NEW` și `:OLD` nu sunt disponibile",
+    "correct": true,
+    "explanation": "Corect. Fără clauză, triggerul este la nivel de instrucțiune și nu are o linie curentă."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `WHEN`, obligatorie când se compară `:NEW` cu `:OLD`",
+    "correct": false,
+    "explanation": "Comparația se poate face și în corp, cu IF. Problema este nivelul triggerului."
+   },
+   {
+    "id": "c",
+    "text": "Compararea lui `:NEW` cu `:OLD` este permisă doar în triggerii AFTER",
+    "correct": false,
+    "explanation": "Ambele se pot citi și în BEFORE ROW."
+   },
+   {
+    "id": "d",
+    "text": "`RAISE_APPLICATION_ERROR` nu poate fi apelată dintr-un trigger",
+    "correct": false,
+    "explanation": "Este tocmai modul obișnuit în care un trigger refuză o comandă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0025",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "instructiune",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Modificările în tabelul `ang` sunt permise doar între orele 8 și 18. Comenzile pot atinge mii de linii. Ce trigger alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "BEFORE, la nivel de instrucțiune",
+    "correct": true,
+    "explanation": "Corect. Verificarea nu depinde de valorile liniilor, deci ajunge o singură dată, înainte să se facă vreo modificare."
+   },
+   {
+    "id": "b",
+    "text": "BEFORE, la nivel de linie",
+    "correct": false,
+    "explanation": "Ar repeta aceeași verificare pentru fiecare linie, fără niciun câștig."
+   },
+   {
+    "id": "c",
+    "text": "AFTER, la nivel de linie",
+    "correct": false,
+    "explanation": "Ar verifica de mii de ori și abia după modificarea fiecărei linii."
+   },
+   {
+    "id": "d",
+    "text": "AFTER, la nivel de instrucțiune",
+    "correct": false,
+    "explanation": "Ar refuza comanda, dar numai după ce toată munca a fost făcută și trebuie anulată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0026",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "instructiune",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La un UPDATE al salariului se afișează `modificare`, nu `salariu`. Care este cauza?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_mesaj\n  BEFORE UPDATE ON ang\nBEGIN\n  IF UPDATING THEN\n    DBMS_OUTPUT.PUT_LINE('modificare');\n  ELSIF UPDATING('SAL') THEN\n    DBMS_OUTPUT.PUT_LINE('salariu');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numele coloanei din `UPDATING('SAL')` trebuia scris cu litere mici",
+    "correct": false,
+    "explanation": "Ramura nici nu este evaluată, deci scrierea numelui nu are legătură cu simptomul."
+   },
+   {
+    "id": "b",
+    "text": "Testul general `UPDATING` este adevărat și oprește căutarea la prima ramură",
+    "correct": true,
+    "explanation": "Corect. IF ... ELSIF execută prima condiție adevărată. Testul particular trebuie pus înaintea celui general."
+   },
+   {
+    "id": "c",
+    "text": "`UPDATING('SAL')` funcționează doar în triggerii la nivel de linie",
+    "correct": false,
+    "explanation": "Predicatele se pot folosi la ambele niveluri."
+   },
+   {
+    "id": "d",
+    "text": "`UPDATING('SAL')` cere clauza `UPDATE OF sal` în antet",
+    "correct": false,
+    "explanation": "Predicatul verifică singur coloanele din SET. Nu depinde de o listă din antet."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "L9",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0027",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "instructiune",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține trei linii. Ce afișează comanda `UPDATE ang SET sal = sal, nume = 'X'`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_col\n  AFTER UPDATE ON ang\nBEGIN\n  IF UPDATING('SAL') THEN DBMS_OUTPUT.PUT_LINE('S'); END IF;\n  IF UPDATING('NUME') THEN DBMS_OUTPUT.PUT_LINE('N'); END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`S` și `N`, de câte trei ori",
+    "correct": false,
+    "explanation": "Fără FOR EACH ROW triggerul nu se repetă pentru fiecare linie."
+   },
+   {
+    "id": "b",
+    "text": "Doar `S`",
+    "correct": false,
+    "explanation": "Sunt două instrucțiuni IF separate, deci se evaluează amândouă."
+   },
+   {
+    "id": "c",
+    "text": "`S` și `N`, câte o dată",
+    "correct": true,
+    "explanation": "Corect. Ambele coloane sunt în SET, iar triggerul rulează o singură dată pe comandă. Faptul că `sal` rămâne aceeași nu contează."
+   },
+   {
+    "id": "d",
+    "text": "Doar `N`",
+    "correct": false,
+    "explanation": "`UPDATING(coloană)` spune că ea apare în SET, nu că valoarea s-a schimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0028",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "instructiune",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un singur trigger, `BEFORE INSERT OR UPDATE OR DELETE ON ang`, trebuie să afișeze alt mesaj pentru fiecare fel de comandă. Cum afli în corp ce comandă l-a pornit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Testând dacă `:OLD` și `:NEW` sunt NULL",
+    "correct": false,
+    "explanation": "Triggerul este la nivel de instrucțiune, deci `:OLD` și `:NEW` nu există."
+   },
+   {
+    "id": "b",
+    "text": "Cu trei clauze `WHEN`, câte una pentru fiecare comandă",
+    "correct": false,
+    "explanation": "WHEN conține o condiție pe linie și este permisă doar la nivel de linie."
+   },
+   {
+    "id": "c",
+    "text": "Cu predicatele `INSERTING`, `UPDATING` și `DELETING`",
+    "correct": true,
+    "explanation": "Corect. Sunt condiții logice, disponibile în orice trigger LMD, și se pot pune direct în IF."
+   },
+   {
+    "id": "d",
+    "text": "Cu `SQL%ROWCOUNT`, care diferă după comandă",
+    "correct": false,
+    "explanation": "Atributul numără linii ale ultimei comenzi SQL din cod, nu spune ce eveniment a pornit triggerul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0029",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "insteadof",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Vizualizarea `v_ang` unește angajații cu departamentele. Un INSERT prin ea, cu valori pentru coloane din ambele tabele, este refuzat. Vrei ca o singură comandă pe vizualizare să scrie în ambele tabele. Ce creezi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un trigger BEFORE INSERT pe vizualizare",
+    "correct": false,
+    "explanation": "Pe vizualizări triggerii LMD sunt INSTEAD OF. BEFORE și AFTER sunt pentru tabele."
+   },
+   {
+    "id": "b",
+    "text": "Câte un trigger AFTER INSERT pe fiecare tabel de bază",
+    "correct": false,
+    "explanation": "Comanda este refuzată înainte să ajungă la tabele, deci acești triggeri nu ar porni."
+   },
+   {
+    "id": "c",
+    "text": "O cheie externă între cele două tabele",
+    "correct": false,
+    "explanation": "Cheia păstrează integritatea, dar nu face vizualizarea capabilă să scrie în două tabele."
+   },
+   {
+    "id": "d",
+    "text": "Un trigger INSTEAD OF INSERT pe vizualizare",
+    "correct": true,
+    "explanation": "Corect. Codul lui înlocuiește comanda și decide ce se inserează în fiecare tabel de bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 10
+   },
+   {
+    "source": "L9",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0030",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "insteadof",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Vizualizarea `v_ang` se bazează pe tabelul `ang(cod, nume, sal)`, care conține linia `(1, 'Ana', 100)`. Ce se întâmplă la `UPDATE v_ang SET sal = 900 WHERE cod = 1`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_v\n  INSTEAD OF INSERT OR UPDATE ON v_ang\nBEGIN\n  IF INSERTING THEN\n    INSERT INTO ang VALUES (:NEW.cod, :NEW.nume, :NEW.sal);\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Comanda reușește, dar salariul rămâne 100",
+    "correct": true,
+    "explanation": "Corect. Triggerul înlocuiește comanda. Cum ramura pentru UPDATE nu există, nu se scrie nimic în tabel și nu apare nicio eroare."
+   },
+   {
+    "id": "b",
+    "text": "Comanda reușește, iar salariul devine 900",
+    "correct": false,
+    "explanation": "INSTEAD OF nu completează comanda, ci o înlocuiește. Fără cod pentru UPDATE nu se modifică nimic."
+   },
+   {
+    "id": "c",
+    "text": "Comanda eșuează, fiindcă triggerul nu tratează UPDATE",
+    "correct": false,
+    "explanation": "Evenimentul UPDATE este în antet, deci triggerul rulează. Lipsa unei ramuri nu este o eroare."
+   },
+   {
+    "id": "d",
+    "text": "Comanda eșuează, fiindcă tabelul `ang` este mutating",
+    "correct": false,
+    "explanation": "Vizualizările nu sunt mutating, iar triggerul oricum nu accesează tabelul în acest caz."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0031",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "insteadof",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Prin vizualizarea `v_ang` se văd trei angajați. Ce afișează comanda `DELETE FROM v_ang`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_v\n  INSTEAD OF DELETE ON v_ang\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('x');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`x` de trei ori",
+    "correct": true,
+    "explanation": "Corect. Un trigger INSTEAD OF este mereu la nivel de linie, chiar dacă FOR EACH ROW lipsește."
+   },
+   {
+    "id": "b",
+    "text": "`x` o singură dată",
+    "correct": false,
+    "explanation": "Regula „fără FOR EACH ROW înseamnă nivel de instrucțiune” este pentru triggerii BEFORE și AFTER."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, fiindcă triggerul nu șterge linii din tabel",
+    "correct": false,
+    "explanation": "Triggerul pornește pentru liniile vizate de comandă, indiferent ce face corpul lui."
+   },
+   {
+    "id": "d",
+    "text": "O eroare, fiindcă lipsește `FOR EACH ROW`",
+    "correct": false,
+    "explanation": "Clauza este opțională la INSTEAD OF."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0032",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "insteadof",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile corecte despre triggerii INSTEAD OF.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Acceptă o clauză `WHEN`, ca orice trigger la nivel de linie",
+    "correct": false,
+    "explanation": "Deși sunt la nivel de linie, nu acceptă WHEN. Condiția se scrie cu IF în corp."
+   },
+   {
+    "id": "b",
+    "text": "Comenzile din corpul lor pornesc triggerii tabelelor de bază",
+    "correct": true,
+    "explanation": "Corect. Pentru tabele, acestea sunt comenzi LMD obișnuite, deci triggerii lor se execută."
+   },
+   {
+    "id": "c",
+    "text": "Pot trata inserarea, modificarea și ștergerea în același trigger",
+    "correct": true,
+    "explanation": "Corect. Evenimentele se combină cu OR și se deosebesc prin predicatele condiționale."
+   },
+   {
+    "id": "d",
+    "text": "Se execută înaintea comenzii pe vizualizare, care continuă apoi normal",
+    "correct": false,
+    "explanation": "Aceasta este descrierea unui trigger BEFORE. INSTEAD OF înlocuiește comanda."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0033",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ion | 300 |\n\nTriggerul se creează fără erori. Ce se întâmplă la `UPDATE ang SET sal = 110 WHERE cod = 1`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_medie\n  BEFORE UPDATE OF sal ON ang FOR EACH ROW\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT AVG(sal) INTO v FROM ang;\n  IF :NEW.sal > 3 * v THEN\n    RAISE_APPLICATION_ERROR(-20040, 'Prea mare');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroarea proprie -20040",
+    "correct": false,
+    "explanation": "Comparația nu mai este atinsă, iar 110 oricum nu depășește 600."
+   },
+   {
+    "id": "b",
+    "text": "Salariul devine 110, fiindcă o singură linie este afectată",
+    "correct": false,
+    "explanation": "Excepția pentru o singură linie privește INSERT ... VALUES, nu UPDATE."
+   },
+   {
+    "id": "c",
+    "text": "Eroare de tabel mutating (ORA-04091)",
+    "correct": true,
+    "explanation": "Corect. Triggerul de linie citește chiar tabelul pe care comanda îl modifică."
+   },
+   {
+    "id": "d",
+    "text": "Salariul devine 110, fiindcă este sub triplul mediei",
+    "correct": false,
+    "explanation": "Regula ar fi respectată, dar triggerul se oprește la SELECT, înainte de test."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "L9",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0034",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, nume, sal)` are 3 linii, iar `nou` are aceeași structură și 2 linii. Pe `ang` există doar triggerul de mai jos. Care inserări reușesc?\n\n1. `INSERT INTO ang VALUES (4, 'Eva', 100);`\n2. `INSERT INTO ang SELECT * FROM nou;`\n\n```sql\nCREATE OR REPLACE TRIGGER tr_max\n  BEFORE INSERT ON ang FOR EACH ROW\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM ang;\n  IF v >= 50 THEN\n    RAISE_APPLICATION_ERROR(-20050, 'Prea multi');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar a doua",
+    "correct": false,
+    "explanation": "Excepția este pentru inserarea unei singure linii cu VALUES, nu pentru SELECT."
+   },
+   {
+    "id": "b",
+    "text": "Niciuna",
+    "correct": false,
+    "explanation": "Pentru prima formă, un trigger BEFORE ROW poate citi tabelul."
+   },
+   {
+    "id": "c",
+    "text": "Doar prima",
+    "correct": true,
+    "explanation": "Corect. INSERT ... VALUES cu o linie este excepția la BEFORE ROW. La INSERT ... SELECT tabelul este mutating și apare ORA-04091."
+   },
+   {
+    "id": "d",
+    "text": "Ambele",
+    "correct": false,
+    "explanation": "Un test făcut numai cu INSERT ... VALUES lasă această impresie, dar forma cu SELECT eșuează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "L9",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0035",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține 3 linii. Ce afișează comanda `INSERT INTO ang (cod) SELECT 4 FROM dual UNION ALL SELECT 5 FROM dual`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_nr\n  AFTER INSERT ON ang\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM ang;\n  DBMS_OUTPUT.PUT_LINE(v);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroarea ORA-04091",
+    "correct": false,
+    "explanation": "Restricția este pentru triggerii de linie. Aici FOR EACH ROW lipsește."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Ar fi valoarea văzută de un trigger BEFORE la nivel de instrucțiune."
+   },
+   {
+    "id": "c",
+    "text": "`4` și `5`",
+    "correct": false,
+    "explanation": "Triggerul rulează o singură dată, după toate liniile, nu după fiecare."
+   },
+   {
+    "id": "d",
+    "text": "`5`",
+    "correct": true,
+    "explanation": "Corect. La nivel de instrucțiune tabelul nu este mutating, iar AFTER vede toate liniile inserate de comandă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0036",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Regula „cel mult 50 de angajați într-un departament” se verifică numărând liniile din `ang` cu un trigger compus pe același tabel. Cum împarți munca între secțiuni?",
+  "options": [
+   {
+    "id": "a",
+    "text": "AFTER EACH ROW memorează departamentele, iar AFTER STATEMENT numără",
+    "correct": true,
+    "explanation": "Corect. În secțiunile de linie ai `:NEW`, dar nu poți citi tabelul. La sfârșitul comenzii îl poți citi."
+   },
+   {
+    "id": "b",
+    "text": "AFTER EACH ROW numără, iar AFTER STATEMENT memorează departamentele",
+    "correct": false,
+    "explanation": "Numărarea într-o secțiune de linie citește tabelul mutating și dă ORA-04091."
+   },
+   {
+    "id": "c",
+    "text": "BEFORE STATEMENT memorează departamentele, iar AFTER EACH ROW numără",
+    "correct": false,
+    "explanation": "La nivel de instrucțiune nu există `:NEW`, iar numărarea pe linie nu este permisă."
+   },
+   {
+    "id": "d",
+    "text": "BEFORE STATEMENT numără, iar AFTER STATEMENT memorează departamentele",
+    "correct": false,
+    "explanation": "Numărătoarea făcută înainte de comandă nu include liniile noi, iar departamentele nu sunt încă știute."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   },
+   {
+    "source": "L9",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0037",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține liniile cu `cod` 1, 2 și 3. Ce afișează cele două comenzi?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_numara\n  FOR UPDATE ON ang COMPOUND TRIGGER\n  n PLS_INTEGER := 0;\n\n  AFTER EACH ROW IS BEGIN\n    n := n + 1;\n  END AFTER EACH ROW;\n\n  AFTER STATEMENT IS BEGIN\n    DBMS_OUTPUT.PUT_LINE(n);\n  END AFTER STATEMENT;\nEND;\n/\n```\n\n```sql\nUPDATE ang SET sal = 1 WHERE cod IN (1, 2);\nUPDATE ang SET sal = 1 WHERE cod = 3;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2`, apoi `1`",
+    "correct": true,
+    "explanation": "Corect. Variabila comună este vie cât durează o comandă. A doua comandă o inițializează din nou cu 0."
+   },
+   {
+    "id": "b",
+    "text": "`2`, apoi `3`",
+    "correct": false,
+    "explanation": "Așa s-ar comporta o variabilă de pachet neresetată, care își păstrează valoarea în sesiune."
+   },
+   {
+    "id": "c",
+    "text": "`1`, apoi `1`",
+    "correct": false,
+    "explanation": "Secțiunea AFTER EACH ROW rulează pentru fiecare linie, deci prima comandă numără 2."
+   },
+   {
+    "id": "d",
+    "text": "`0`, apoi `0`",
+    "correct": false,
+    "explanation": "Secțiunile triggerului compus împart aceeași variabilă `n`, nu au fiecare copia ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0038",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `joburi(id, minim)` conține `('IT', 50)`, iar `lucr(cod, job, sal)` conține `(1, 'IT', 100)`. Ce se întâmplă la `UPDATE joburi SET minim = 80 WHERE id = 'IT'`?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_minim\n  BEFORE UPDATE OF minim ON joburi FOR EACH ROW\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM lucr\n  WHERE  job = :NEW.id AND sal < :NEW.minim;\n  IF v > 0 THEN\n    RAISE_APPLICATION_ERROR(-20060, 'Salarii sub minim');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Reușește, dar verificarea este ignorată la UPDATE",
+    "correct": false,
+    "explanation": "Triggerul rulează. Condiția lui nu este îndeplinită pentru aceste date."
+   },
+   {
+    "id": "b",
+    "text": "Reușește: triggerul citește alt tabel decât cel modificat",
+    "correct": true,
+    "explanation": "Corect. Mutating este tabelul comenzii, `joburi`. Tabelul `lucr` poate fi citit. Nimeni nu are salariul sub 80."
+   },
+   {
+    "id": "c",
+    "text": "Eșuează cu ORA-04091: un trigger de linie nu poate conține SELECT",
+    "correct": false,
+    "explanation": "Interdicția este doar pentru tabelul modificat de comanda curentă."
+   },
+   {
+    "id": "d",
+    "text": "Eșuează cu ORA-20060: există un angajat pe acest job",
+    "correct": false,
+    "explanation": "Se numără doar angajații cu salariul sub noul minim, iar 100 nu este sub 80."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 2
+   },
+   {
+    "source": "C9",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0039",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` poate avea cel mult 3 angajați și acum are 2. Inserarea celui de-al treilea este refuzată de trigger. Ce trebuie corectat?\n\n```sql\nCREATE OR REPLACE TRIGGER tr_max3\n  AFTER INSERT ON ang\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT COUNT(*) INTO v FROM ang;\n  IF v >= 3 THEN\n    RAISE_APPLICATION_ERROR(-20070, 'Maximum 3 angajati');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Momentul: `BEFORE INSERT` cu condiția `v > 3`",
+    "correct": false,
+    "explanation": "Înainte de comandă COUNT nu include liniile noi, deci s-ar ajunge la 4 angajați."
+   },
+   {
+    "id": "b",
+    "text": "Condiția: `v > 2` în loc de `v >= 3`",
+    "correct": false,
+    "explanation": "Pentru numere întregi, cele două condiții sunt echivalente."
+   },
+   {
+    "id": "c",
+    "text": "Condiția: `v > 3` în loc de `v >= 3`",
+    "correct": true,
+    "explanation": "Corect. În AFTER, la nivel de instrucțiune, COUNT include deja linia nouă, deci 3 este o valoare permisă."
+   },
+   {
+    "id": "d",
+    "text": "Nivelul: trebuie adăugat `FOR EACH ROW`",
+    "correct": false,
+    "explanation": "Triggerul ar citi atunci tabelul mutating, la AFTER ROW, și ar da ORA-04091."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   },
+   {
+    "source": "C9",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0040",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În loc de trigger compus se folosesc doi triggeri: unul de linie adună valorile într-o colecție dintr-un pachet, iar unul AFTER la nivel de instrucțiune le verifică. Prima comandă este verificată corect, dar a doua verifică și valorile primei. Ce s-a uitat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "COMMIT la sfârșitul triggerului de instrucțiune",
+    "correct": false,
+    "explanation": "COMMIT nu este permis în trigger și nu ar goli variabilele din pachet."
+   },
+   {
+    "id": "b",
+    "text": "Declararea triggerului de linie ca BEFORE",
+    "correct": false,
+    "explanation": "Momentul în care se adună valorile nu influențează ce a rămas de la comanda anterioară."
+   },
+   {
+    "id": "c",
+    "text": "Golirea datelor din pachet după verificare",
+    "correct": true,
+    "explanation": "Corect. Variabilele de pachet își păstrează valorile între comenzile sesiunii, deci trebuie resetate explicit."
+   },
+   {
+    "id": "d",
+    "text": "Clauza `FOLLOWS` între cei doi triggeri",
+    "correct": false,
+    "explanation": "Triggerul AFTER de instrucțiune rulează oricum după cei de linie. Ordinea nu este problema."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0041",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "mutating",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce nu lasă Oracle un trigger de linie să citească tabelul modificat de comanda curentă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabelul este blocat exclusiv, chiar și pentru sesiunea care îl modifică",
+    "correct": false,
+    "explanation": "Sesiunea își poate citi propriile modificări. Restricția privește starea incompletă, nu o blocare."
+   },
+   {
+    "id": "b",
+    "text": "Un trigger nu poate conține comenzi SELECT INTO",
+    "correct": false,
+    "explanation": "Poate, dacă tabelul citit este altul sau dacă triggerul este la nivel de instrucțiune."
+   },
+   {
+    "id": "c",
+    "text": "Modificările nu sunt încă validate cu COMMIT",
+    "correct": false,
+    "explanation": "O sesiune vede propriile modificări nevalidate, de exemplu dintr-un trigger la nivel de instrucțiune."
+   },
+   {
+    "id": "d",
+    "text": "Ar vedea o stare intermediară, cu doar o parte din linii modificate",
+    "correct": true,
+    "explanation": "Corect. Rezultatul ar depinde de ordinea prelucrării liniilor, deci regula nu ar fi sigură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0042",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "gestionare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pe tabelul `ang` sunt cinci triggeri. Vrei să îi oprești temporar pe toți, păstrându-i definiți. Ce comandă folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ALTER TABLE ang DISABLE ALL TRIGGERS;`",
+    "correct": true,
+    "explanation": "Corect. Oprește toți triggerii tabelului. Se repornesc cu ENABLE ALL TRIGGERS."
+   },
+   {
+    "id": "b",
+    "text": "`ALTER TRIGGER ang DISABLE;`",
+    "correct": false,
+    "explanation": "ALTER TRIGGER cere numele unui trigger, nu al tabelului."
+   },
+   {
+    "id": "c",
+    "text": "`DROP TRIGGER ALL ON ang;`",
+    "correct": false,
+    "explanation": "DROP șterge definitiv și lucrează cu un singur trigger, dat prin nume."
+   },
+   {
+    "id": "d",
+    "text": "`ALTER TABLE ang DROP TRIGGERS;`",
+    "correct": false,
+    "explanation": "Nu există o astfel de clauză, iar scopul nu este ștergerea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0043",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "gestionare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un trigger AFTER INSERT pe `ang` a fost creat cu erori de compilare, deci este INVALID, dar activ. Ce se întâmplă la următorul `INSERT INTO ang`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Comanda eșuează până când triggerul este corectat sau dezactivat",
+    "correct": true,
+    "explanation": "Corect. Un trigger activ și invalid blochează LMD-ul (ORA-04098). Dezactivat, nu ar mai deranja."
+   },
+   {
+    "id": "b",
+    "text": "Comanda reușește, iar triggerul invalid este sărit",
+    "correct": false,
+    "explanation": "Ar însemna ca o regulă a bazei să fie ocolită tacit. Doar un trigger dezactivat este sărit."
+   },
+   {
+    "id": "c",
+    "text": "Comanda reușește, cu un avertisment de compilare",
+    "correct": false,
+    "explanation": "Avertismentul apare la crearea triggerului. La INSERT apare o eroare."
+   },
+   {
+    "id": "d",
+    "text": "Comanda reușește, iar triggerul este dezactivat automat",
+    "correct": false,
+    "explanation": "Oracle nu schimbă singur starea triggerului. O faci tu, cu ALTER TRIGGER."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0044",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "gestionare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Unde vezi pentru triggerii tăi tipul, evenimentul, tabelul și starea ENABLED sau DISABLED?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`USER_ERRORS`",
+    "correct": false,
+    "explanation": "Conține doar erorile de compilare."
+   },
+   {
+    "id": "b",
+    "text": "`USER_TRIGGERS`",
+    "correct": true,
+    "explanation": "Corect. Are câte un rând pentru fiecare trigger, inclusiv condiția WHEN și corpul."
+   },
+   {
+    "id": "c",
+    "text": "`USER_OBJECTS`",
+    "correct": false,
+    "explanation": "Arată că triggerul există și dacă este VALID, dar nu și evenimentul sau dacă este activ."
+   },
+   {
+    "id": "d",
+    "text": "`USER_TRIGGER_COLS`",
+    "correct": false,
+    "explanation": "Arată coloanele folosite de triggeri, nu starea lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c14-0045",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "gestionare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `mesaje(txt)` este gol și confirmat, iar tranzacția este nouă. Câte linii conține `mesaje` la sfârșit?\n\n```sql\n-- triggerul tr_m, AFTER UPDATE ON ang, la nivel de instrucțiune,\n-- inserează o linie în mesaje\nUPDATE ang SET sal = sal + 1;\nDROP TRIGGER tr_m;\nROLLBACK;\nSELECT COUNT(*) FROM mesaje;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0, iar triggerul reapare",
+    "correct": false,
+    "explanation": "ROLLBACK nu anulează nici comenzile LDD, nici ce au validat ele."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Triggerul de instrucțiune rulează o singură dată pentru un UPDATE, chiar dacă sunt mai multe linii."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. DROP TRIGGER este o comandă LDD și validează implicit tranzacția. ROLLBACK nu mai are ce anula."
+   },
+   {
+    "id": "d",
+    "text": "0",
+    "correct": false,
+    "explanation": "Ar fi corect dacă ROLLBACK s-ar executa înainte de DROP TRIGGER."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 1
+   },
+   {
+    "source": "L9",
+    "page": 2
+   },
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0046",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "gestionare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un trigger refuză salariile sub 1000. Pentru o încărcare mare îl dezactivezi, inserezi 500 de linii, dintre care 3 cu salariul 800, apoi îl reactivezi. Ce se întâmplă cu cele 3 linii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Sunt șterse automat la reactivare",
+    "correct": false,
+    "explanation": "Un trigger nu are efect fără o comandă LMD care să îl pornească."
+   },
+   {
+    "id": "b",
+    "text": "Rămân în tabel, dar triggerul nu poate fi reactivat",
+    "correct": false,
+    "explanation": "Reactivarea nu depinde de datele din tabel, spre deosebire de activarea obișnuită a unei constrângeri."
+   },
+   {
+    "id": "c",
+    "text": "Rămân în tabel: triggerul nu verifică liniile existente",
+    "correct": true,
+    "explanation": "Corect. Triggerul pornește doar la comenzile date cât timp este activ. Liniile încărcate trebuie verificate separat."
+   },
+   {
+    "id": "d",
+    "text": "Sunt respinse la reactivare, cu eroarea triggerului",
+    "correct": false,
+    "explanation": "ENABLE schimbă doar starea triggerului și nu parcurge tabelul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 13
+   },
+   {
+    "source": "L9",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c14-0047",
+  "subject": "sabd",
+  "chapter": "14",
+  "topic": "gestionare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă cu triggerii unui tabel când tabelul este șters cu DROP TABLE?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rămân în schemă cu starea INVALID",
+    "correct": false,
+    "explanation": "Așa se comportă o procedură care citește tabelul, nu un trigger definit pe el."
+   },
+   {
+    "id": "b",
+    "text": "Rămân în schemă cu starea DISABLED",
+    "correct": false,
+    "explanation": "Dezactivarea se face doar explicit, cu ALTER."
+   },
+   {
+    "id": "c",
+    "text": "Împiedică ștergerea până când sunt șterși manual",
+    "correct": false,
+    "explanation": "Triggerii LMD nu blochează DROP TABLE."
+   },
+   {
+    "id": "d",
+    "text": "Sunt șterși automat odată cu tabelul",
+    "correct": true,
+    "explanation": "Corect. Un trigger LMD aparține tabelului pe care este definit. (Completare: cu coșul de reciclare activ, `FLASHBACK TABLE` îi poate readuce împreună cu tabelul.)"
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

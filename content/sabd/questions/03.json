@@ -1,0 +1,2106 @@
+[
+ {
+  "id": "sabd-c03-0001",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care comandă este LMD (modifică date, nu structura)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "MERGE",
+    "correct": true,
+    "explanation": "Corect. LMD înseamnă INSERT, UPDATE, DELETE și MERGE. Efectul lor se poate anula cu ROLLBACK până la încheierea tranzacției."
+   },
+   {
+    "id": "b",
+    "text": "SAVEPOINT",
+    "correct": false,
+    "explanation": "Controlează tranzacția. Nu modifică nici date, nici structură."
+   },
+   {
+    "id": "c",
+    "text": "ALTER TABLE",
+    "correct": false,
+    "explanation": "Este LDD: schimbă structura tabelului și face COMMIT implicit."
+   },
+   {
+    "id": "d",
+    "text": "CREATE VIEW",
+    "correct": false,
+    "explanation": "Este LDD: creează un obiect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c03-0002",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t`:\n\n| id | a | b |\n|---|---|---|\n| 1 | 10 | 20 |\n\nCe valori au `a` și `b` după comandă?\n\n```sql\nUPDATE t SET a = b, b = a WHERE id = 1;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`a` = 20, `b` = 10",
+    "correct": true,
+    "explanation": "Corect. Toate expresiile din SET folosesc valorile dinaintea comenzii, deci coloanele se schimbă între ele."
+   },
+   {
+    "id": "b",
+    "text": "neschimbate, fiindcă referirea este circulară",
+    "correct": false,
+    "explanation": "Nu există circularitate: în dreapta sunt valorile vechi."
+   },
+   {
+    "id": "c",
+    "text": "`a` = 10, `b` = 10",
+    "correct": false,
+    "explanation": "Prima parte din SET se aplică: `a` primește 20."
+   },
+   {
+    "id": "d",
+    "text": "`a` = 20, `b` = 20",
+    "correct": false,
+    "explanation": "Ar fi așa într-un program cu două atribuiri succesive. UPDATE nu le execută pe rând."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0003",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ion | 300 |\n\nTabelul `noi`:\n\n| id | sal |\n|---|---|\n| 1 | 150 |\n| 3 | 350 |\n\nNu există constrângeri. Ce salarii au, în ordine, Ana, Dan și Ion după comandă?\n\n```sql\nUPDATE ang a\nSET    sal = (SELECT n.sal FROM noi n WHERE n.id = a.id);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "150, 200, 350",
+    "correct": false,
+    "explanation": "Dan ar rămâne neatins doar cu `WHERE id IN (SELECT id FROM noi)` sau cu MERGE."
+   },
+   {
+    "id": "b",
+    "text": "150, 0, 350",
+    "correct": false,
+    "explanation": "O subcerere fără rezultat dă NULL, nu 0."
+   },
+   {
+    "id": "c",
+    "text": "150, NULL, 350",
+    "correct": true,
+    "explanation": "Corect. UPDATE fără WHERE atinge toate liniile. Pentru Dan subcererea nu găsește nimic, deci dă NULL."
+   },
+   {
+    "id": "d",
+    "text": "100, 200, 300, plus o eroare",
+    "correct": false,
+    "explanation": "Subcererea dă cel mult o linie pentru fiecare angajat, deci comanda reușește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0004",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Vrei câte o linie în `bonus` pentru fiecare angajat, dar comanda dă eroare. Cum o corectezi?\n\n```sql\nINSERT INTO bonus (cod, valoare)\nVALUES (SELECT id, sal * 0.1 FROM ang);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO bonus (cod, valoare) SELECT id, sal * 0.1 FROM ang;`",
+    "correct": true,
+    "explanation": "Corect. La inserarea din cerere, SELECT ia locul lui VALUES și nu are nevoie de paranteze."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO bonus VALUES (SELECT id, sal * 0.1 FROM ang);`",
+    "correct": false,
+    "explanation": "Lista de coloane nu era problema. VALUES cere valori, nu o cerere cu mai multe linii."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO bonus (cod, valoare) VALUES (id, sal * 0.1) FROM ang;`",
+    "correct": false,
+    "explanation": "VALUES nu are clauza FROM, deci coloanele din `ang` nu sunt cunoscute."
+   },
+   {
+    "id": "d",
+    "text": "`UPDATE bonus SET (cod, valoare) = (SELECT id, sal * 0.1 FROM ang);`",
+    "correct": false,
+    "explanation": "UPDATE modifică linii existente, nu adaugă altele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0005",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Cineva rulează `DELETE FROM ang;`, uitând condiția WHERE. Tabelul nu este referit de altele, iar tranzacția este încă deschisă. Ce s-a întâmplat și ce se poate face?",
+  "options": [
+   {
+    "id": "a",
+    "text": "S-a șters tabelul cu tot cu structură; trebuie recreat",
+    "correct": false,
+    "explanation": "Structura dispare cu DROP TABLE. DELETE șterge doar liniile."
+   },
+   {
+    "id": "b",
+    "text": "Nu s-a șters nimic: WHERE este obligatoriu la DELETE",
+    "correct": false,
+    "explanation": "WHERE este opțional la DELETE și la UPDATE. Tocmai de aceea uitarea lui este periculoasă."
+   },
+   {
+    "id": "c",
+    "text": "S-au șters toate liniile; ROLLBACK le aduce înapoi",
+    "correct": true,
+    "explanation": "Corect. Fără WHERE, comanda se aplică întregului tabel. DELETE este LMD, deci se poate anula până la încheierea tranzacției."
+   },
+   {
+    "id": "d",
+    "text": "S-au șters toate liniile, definitiv, fiindcă DELETE confirmă automat",
+    "correct": false,
+    "explanation": "COMMIT implicit fac comenzile LDD, nu cele LMD."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0006",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ion | 300 |\n\nTabelul `sursa`:\n\n| id | nume | sal |\n|---|---|---|\n| 2 | Dan | 250 |\n| 4 | Eva | 400 |\n\nCe conține `ang` după comandă?\n\n```sql\nMERGE INTO ang a\nUSING sursa s ON (a.id = s.id)\nWHEN MATCHED THEN UPDATE SET a.sal = s.sal\nWHEN NOT MATCHED THEN INSERT (id, nume, sal) VALUES (s.id, s.nume, s.sal);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dan 250, Eva 400",
+    "correct": false,
+    "explanation": "MERGE nu șterge liniile din țintă care lipsesc din sursă."
+   },
+   {
+    "id": "b",
+    "text": "Ana 100, Dan 250, Ion 300, Eva 400",
+    "correct": true,
+    "explanation": "Corect. Dan se potrivește și este actualizat, Eva nu există și este inserată. Ana și Ion nu apar în sursă, deci rămân neatinși."
+   },
+   {
+    "id": "c",
+    "text": "Ana 100, Dan 200, Dan 250, Ion 300, Eva 400",
+    "correct": false,
+    "explanation": "Linia care se potrivește este actualizată, nu inserată încă o dată."
+   },
+   {
+    "id": "d",
+    "text": "Ana 100, Dan 200, Ion 300, Eva 400",
+    "correct": false,
+    "explanation": "La potrivire se execută UPDATE: Dan primește 250."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0007",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce este respinsă comanda?\n\n```sql\nMERGE INTO ang a\nUSING sursa s ON (a.nume = s.nume)\nWHEN MATCHED THEN UPDATE SET a.nume = UPPER(s.nume), a.sal = s.sal;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "SET modifică două coloane deodată",
+    "correct": false,
+    "explanation": "UPDATE din MERGE acceptă mai multe coloane, separate prin virgulă."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește ramura WHEN NOT MATCHED",
+    "correct": false,
+    "explanation": "Oricare dintre ramuri poate lipsi. Fără ea, liniile noi sunt pur și simplu ignorate."
+   },
+   {
+    "id": "c",
+    "text": "Potrivirea se face după un șir, nu după cheia primară",
+    "correct": false,
+    "explanation": "Condiția ON poate folosi orice coloane."
+   },
+   {
+    "id": "d",
+    "text": "Actualizează `a.nume`, coloană folosită în condiția ON",
+    "correct": true,
+    "explanation": "Corect. Coloana după care se potrivesc liniile nu poate fi schimbată în același MERGE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0008",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ion | 300 |\n\nTabelul `sursa`:\n\n| id | sal |\n|---|---|\n| 2 | 250 |\n| 2 | 270 |\n\nCe se întâmplă la rularea comenzii?\n\n```sql\nMERGE INTO ang a\nUSING sursa s ON (a.id = s.id)\nWHEN MATCHED THEN UPDATE SET a.sal = s.sal;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dan primește 270, valoarea ultimei linii din sursă",
+    "correct": false,
+    "explanation": "Liniile nu au o ordine garantată, deci „ultima” nu are sens. MERGE nu alege."
+   },
+   {
+    "id": "b",
+    "text": "Dan primește 520, suma celor două linii din sursă",
+    "correct": false,
+    "explanation": "MERGE nu adună singur valorile."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: aceeași linie din `ang` ar fi actualizată de două linii din sursă",
+    "correct": true,
+    "explanation": "Corect. Nu este clar dacă Dan primește 250 sau 270, iar serverul refuză să aleagă. Sursa se grupează înainte, de exemplu cu MAX(sal)."
+   },
+   {
+    "id": "d",
+    "text": "Dan apare de două ori, cu 250 și cu 270",
+    "correct": false,
+    "explanation": "Ramura MATCHED actualizează, nu inserează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0009",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Primești zilnic o listă de produse cu prețuri. Produsele existente trebuie actualizate, cele noi adăugate. Ce comandă face totul dintr-o dată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "UNION",
+    "correct": false,
+    "explanation": "Combină rezultatele a două cereri, dar nu scrie nimic în tabel."
+   },
+   {
+    "id": "b",
+    "text": "MERGE",
+    "correct": true,
+    "explanation": "Corect. Pentru fiecare linie din listă, MERGE alege: UPDATE la potrivire, INSERT altfel."
+   },
+   {
+    "id": "c",
+    "text": "UPDATE cu subcerere",
+    "correct": false,
+    "explanation": "Schimbă doar produsele care există deja. Cele noi s-ar pierde."
+   },
+   {
+    "id": "d",
+    "text": "INSERT ... SELECT",
+    "correct": false,
+    "explanation": "Adaugă toate liniile din listă; pentru produsele existente ar da dubluri sau eroare de cheie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c03-0010",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ion | 300 |\n\nCe afișează PRINT?\n\n```sql\nVARIABLE x NUMBER\nUPDATE ang SET sal = sal + 50 WHERE id = 1\nRETURNING sal INTO :x;\nPRINT x\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Numărul de linii modificate este altă informație. Aici se cere `sal`."
+   },
+   {
+    "id": "b",
+    "text": "100",
+    "correct": false,
+    "explanation": "Valoarea veche se obține prin RETURNING doar la DELETE, unde linia nu mai are altă valoare."
+   },
+   {
+    "id": "c",
+    "text": "150",
+    "correct": true,
+    "explanation": "Corect. La UPDATE, RETURNING dă valoarea de după modificare."
+   },
+   {
+    "id": "d",
+    "text": "50",
+    "correct": false,
+    "explanation": "RETURNING dă valoarea coloanei, nu diferența adăugată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0011",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | sal |\n|---|---|\n| 1 | 300 |\n| 2 | 200 |\n| 3 | 200 |\n\n`id` este cheie primară. Vrei să ștergi **exact unul** dintre angajații cu salariul minim, oricâți ar avea acel salariu. Ce condiție pui la `DELETE FROM ang WHERE ...`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`id = (SELECT MIN(id) FROM ang WHERE sal = (SELECT MIN(sal) FROM ang))`",
+    "correct": true,
+    "explanation": "Corect. Dintre cei cu salariul minim alege un singur cod, iar cheia primară garantează o singură linie. Se șterge 2."
+   },
+   {
+    "id": "b",
+    "text": "`id = (SELECT id FROM ang WHERE sal = (SELECT MIN(sal) FROM ang))`",
+    "correct": false,
+    "explanation": "Subcererea dă două coduri, iar `=` acceptă unul singur: eroare."
+   },
+   {
+    "id": "c",
+    "text": "`id = (SELECT MIN(id) FROM ang) AND sal = (SELECT MIN(sal) FROM ang)`",
+    "correct": false,
+    "explanation": "Cel mai mic cod din tot tabelul este 1, care nu are salariul minim. Nu se șterge nimic."
+   },
+   {
+    "id": "d",
+    "text": "`sal = (SELECT MIN(sal) FROM ang)`",
+    "correct": false,
+    "explanation": "Șterge toți angajații cu salariul minim: 2 și 3."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0012",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Când începe o tranzacție în Oracle?",
+  "options": [
+   {
+    "id": "a",
+    "text": "la prima comandă LMD de după încheierea celei anterioare",
+    "correct": true,
+    "explanation": "Corect. Nu există o comandă obligatorie de început. Tranzacția se încheie cu COMMIT, ROLLBACK sau o comandă LDD."
+   },
+   {
+    "id": "b",
+    "text": "la fiecare comandă SELECT, care o și încheie automat la final",
+    "correct": false,
+    "explanation": "Un SELECT obișnuit doar citește și nu deschide o tranzacție de modificare."
+   },
+   {
+    "id": "c",
+    "text": "la conectare, și durează până la deconectare",
+    "correct": false,
+    "explanation": "O sesiune poate avea oricâte tranzacții, una după alta."
+   },
+   {
+    "id": "d",
+    "text": "la comanda SAVEPOINT, care îi dă și un nume",
+    "correct": false,
+    "explanation": "SAVEPOINT pune un punct intermediar; nu este o condiție pentru începerea tranzacției."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c03-0013",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Ai modificări neconfirmate. Selectează toate comenzile care încheie tranzacția curentă.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SAVEPOINT b;`",
+    "correct": false,
+    "explanation": "Pune doar un semn în tranzacție."
+   },
+   {
+    "id": "b",
+    "text": "`ALTER TABLE ang ADD (obs VARCHAR2(50));`",
+    "correct": true,
+    "explanation": "Corect. Orice comandă LDD face COMMIT implicit."
+   },
+   {
+    "id": "c",
+    "text": "`ROLLBACK TO a;`",
+    "correct": false,
+    "explanation": "Anulează doar ce s-a făcut după punctul `a`. Tranzacția rămâne deschisă."
+   },
+   {
+    "id": "d",
+    "text": "`ROLLBACK;`",
+    "correct": true,
+    "explanation": "Corect. Anulează toate modificările și încheie tranzacția."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c03-0014",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol. Ce valori conține la final?\n\n```sql\nINSERT INTO t VALUES (1);\nSAVEPOINT a;\nINSERT INTO t VALUES (2);\nROLLBACK TO a;\nINSERT INTO t VALUES (3);\nCOMMIT;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 2 și 3",
+    "correct": false,
+    "explanation": "COMMIT nu readuce ce a anulat ROLLBACK TO."
+   },
+   {
+    "id": "b",
+    "text": "doar 1",
+    "correct": false,
+    "explanation": "ROLLBACK TO nu închide tranzacția și nu blochează comenzile următoare: 3 este inserat normal."
+   },
+   {
+    "id": "c",
+    "text": "doar 3",
+    "correct": false,
+    "explanation": "1 a fost inserat înaintea punctului, deci nu este anulat."
+   },
+   {
+    "id": "d",
+    "text": "1 și 3",
+    "correct": true,
+    "explanation": "Corect. Se anulează doar inserarea lui 2, făcută după punctul `a`. Tranzacția continuă, iar COMMIT confirmă 1 și 3."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0015",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, iar tranzacția este nouă. Câte linii are la final?\n\n```sql\nINSERT INTO t VALUES (1);\nSAVEPOINT a;\nINSERT INTO t VALUES (2);\nROLLBACK TO a;\nROLLBACK;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "0",
+    "correct": true,
+    "explanation": "Corect. După `ROLLBACK TO a`, linia 1 este încă neconfirmată, în aceeași tranzacție. ROLLBACK simplu o anulează și pe ea."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "ROLLBACK TO nu confirmă ce era înaintea punctului."
+   },
+   {
+    "id": "c",
+    "text": "1, fiindcă al doilea ROLLBACK nu mai are ce anula",
+    "correct": false,
+    "explanation": "Mai are: tranzacția nu s-a încheiat la `ROLLBACK TO a`."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ambele inserări au fost anulate, pe rând."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0016",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol. Ce efect are ultima comandă?\n\n```sql\nINSERT INTO t VALUES (1);\nSAVEPOINT a;\nINSERT INTO t VALUES (2);\nROLLBACK TO a;\nINSERT INTO t VALUES (3);\nROLLBACK TO a;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu are efect; rămân 1 și 3",
+    "correct": false,
+    "explanation": "3 a fost inserat după punctul `a`, deci este anulat."
+   },
+   {
+    "id": "b",
+    "text": "Anulează toată tranzacția; tabelul este gol",
+    "correct": false,
+    "explanation": "Pentru asta se scrie ROLLBACK, fără TO. 1 este dinaintea punctului."
+   },
+   {
+    "id": "c",
+    "text": "Anulează inserarea lui 3; rămâne doar 1",
+    "correct": true,
+    "explanation": "Corect. Punctul `a` rămâne valabil după ce te-ai întors la el, deci poate fi folosit din nou."
+   },
+   {
+    "id": "d",
+    "text": "Dă eroare: punctul `a` a fost deja folosit",
+    "correct": false,
+    "explanation": "Întoarcerea la un punct le șterge doar pe cele definite după el, nu pe el însuși."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0017",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, iar tabelul `u` nu există. Ce valori conține `t` la final?\n\n```sql\nINSERT INTO t VALUES (1);\nCREATE TABLE u (y NUMBER);\nINSERT INTO t VALUES (2);\nROLLBACK;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1 și 2",
+    "correct": false,
+    "explanation": "2 a fost inserat după CREATE, fără alt COMMIT, deci este anulat."
+   },
+   {
+    "id": "b",
+    "text": "doar 1",
+    "correct": true,
+    "explanation": "Corect. CREATE TABLE confirmă implicit inserarea lui 1. Inserarea lui 2 este într-o tranzacție nouă, anulată de ROLLBACK."
+   },
+   {
+    "id": "c",
+    "text": "niciuna",
+    "correct": false,
+    "explanation": "ROLLBACK nu poate trece înapoi peste un COMMIT, nici peste unul implicit."
+   },
+   {
+    "id": "d",
+    "text": "doar 2",
+    "correct": false,
+    "explanation": "Este invers: 1 este confirmat, 2 este anulat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0018",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `t` conține linia cu `x` = 1, confirmată. Ce se întâmplă la ultima comandă și ce conține tabelul?\n\n```sql\nSAVEPOINT a;\nDELETE FROM t WHERE x = 1;\nALTER TABLE t ADD (obs VARCHAR2(10));\nROLLBACK TO a;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: punctul `a` nu mai există; linia rămâne ștearsă",
+    "correct": true,
+    "explanation": "Corect. ALTER TABLE a făcut COMMIT implicit: a confirmat ștergerea și a încheiat tranzacția, împreună cu punctele ei."
+   },
+   {
+    "id": "b",
+    "text": "Linia reapare, iar coloana `obs` dispare",
+    "correct": false,
+    "explanation": "ROLLBACK TO nu anulează comenzi LDD."
+   },
+   {
+    "id": "c",
+    "text": "Linia reapare, iar coloana `obs` rămâne",
+    "correct": false,
+    "explanation": "Ștergerea a fost confirmată de ALTER, deci nu mai poate fi anulată."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: punctul `a` nu mai există; linia reapare",
+    "correct": false,
+    "explanation": "Prima parte este corectă, dar COMMIT-ul implicit a confirmat ștergerea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0019",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t` are o singură linie, cu `x` = 1. Ce valoare are `x` la final?\n\n```sql\nUPDATE t SET x = 5;\nCOMMIT;\nUPDATE t SET x = 9;\nROLLBACK;\nROLLBACK;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": false,
+    "explanation": "Al doilea ROLLBACK nu mai coboară o treaptă: după COMMIT, valoarea 5 este definitivă."
+   },
+   {
+    "id": "b",
+    "text": "NULL",
+    "correct": false,
+    "explanation": "ROLLBACK readuce ultima valoare confirmată, nu golește coloana."
+   },
+   {
+    "id": "c",
+    "text": "9",
+    "correct": false,
+    "explanation": "A doua modificare nu a fost confirmată, deci este anulată."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. Primul ROLLBACK anulează modificarea la 9. Al doilea nu are ce anula, fiindcă 5 este deja confirmat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0020",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un transfer scade 100 din contul A și adaugă 100 în contul B, prin două UPDATE-uri. Unde pui COMMIT, ca o întrerupere să nu lase banii pierduți?",
+  "options": [
+   {
+    "id": "a",
+    "text": "între cele două UPDATE-uri",
+    "correct": false,
+    "explanation": "Desparte transferul în două tranzacții, exact ce vrem să evităm."
+   },
+   {
+    "id": "b",
+    "text": "după fiecare UPDATE",
+    "correct": false,
+    "explanation": "Dacă apare o întrerupere între ele, scăderea este deja confirmată, iar adăugarea nu există."
+   },
+   {
+    "id": "c",
+    "text": "înaintea primului UPDATE",
+    "correct": false,
+    "explanation": "Confirmă ce era dinainte. Cele două modificări rămân neconfirmate."
+   },
+   {
+    "id": "d",
+    "text": "o singură dată, după ambele UPDATE-uri",
+    "correct": true,
+    "explanation": "Corect. Cele două modificări formează o tranzacție: se confirmă împreună sau se anulează împreună."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c03-0021",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "tranzactii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ion | 300 |\n\nDatele sunt confirmate. Ce afișează PRINT, apoi SELECT?\n\n```sql\nVARIABLE x NUMBER\nDELETE FROM ang WHERE id = 2 RETURNING sal INTO :x;\nROLLBACK;\nPRINT x\nSELECT COUNT(*) FROM ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "NULL, apoi 3",
+    "correct": false,
+    "explanation": "ROLLBACK nu afectează variabilele, ci doar datele din tabele."
+   },
+   {
+    "id": "b",
+    "text": "200, apoi 2",
+    "correct": false,
+    "explanation": "Ștergerea lui Dan a fost anulată, deci toate cele 3 linii există."
+   },
+   {
+    "id": "c",
+    "text": "NULL, apoi 2",
+    "correct": false,
+    "explanation": "Ambele sunt inversate: datele revin, variabila rămâne completată."
+   },
+   {
+    "id": "d",
+    "text": "200, apoi 3",
+    "correct": true,
+    "explanation": "Corect. ROLLBACK anulează modificările din tabele. Variabila `x` aparține sesiunii client și își păstrează valoarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0022",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Se creează tabelul:\n\n```sql\nCREATE TABLE proiecte (\n  id      NUMBER PRIMARY KEY,\n  inceput DATE NOT NULL,\n  sfarsit DATE,\n  CONSTRAINT ck_date CHECK (sfarsit >= inceput)\n);\n```\n\nApoi se rulează trei inserări. Care sunt acceptate?\n\n```sql\nINSERT INTO proiecte VALUES (1, DATE '2026-05-01', NULL);\nINSERT INTO proiecte VALUES (2, DATE '2026-05-01', DATE '2026-04-01');\nINSERT INTO proiecte VALUES (3, DATE '2026-05-01', DATE '2026-05-01');\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "doar 3",
+    "correct": false,
+    "explanation": "CHECK nu se comportă ca WHERE: o condiție necunoscută este acceptată."
+   },
+   {
+    "id": "b",
+    "text": "1, 2 și 3",
+    "correct": false,
+    "explanation": "La 2, sfârșitul este înaintea începutului, deci condiția este falsă."
+   },
+   {
+    "id": "c",
+    "text": "doar 1",
+    "correct": false,
+    "explanation": "La 3, datele sunt egale, iar `>=` permite egalitatea."
+   },
+   {
+    "id": "d",
+    "text": "1 și 3",
+    "correct": true,
+    "explanation": "Corect. La 1, comparația cu NULL este UNKNOWN, iar CHECK respinge numai condițiile false. La 3, datele egale respectă `>=`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0023",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` există deja. Ce comandă interzice salariile NULL printr-o constrângere cu numele `nn_sal`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ALTER TABLE ang ADD CONSTRAINT nn_sal CHECK (sal <> NULL);`",
+    "correct": false,
+    "explanation": "`sal <> NULL` este mereu UNKNOWN, iar CHECK respinge doar ce este fals. Constrângerea nu ar opri nimic."
+   },
+   {
+    "id": "b",
+    "text": "`ALTER TABLE ang ADD CONSTRAINT nn_sal UNIQUE (sal);`",
+    "correct": false,
+    "explanation": "Interzice salariile egale, nu cele NULL."
+   },
+   {
+    "id": "c",
+    "text": "`ALTER TABLE ang ADD CONSTRAINT nn_sal CHECK (sal > 0);`",
+    "correct": false,
+    "explanation": "Acceptă NULL, fiindcă `NULL > 0` este UNKNOWN."
+   },
+   {
+    "id": "d",
+    "text": "`ALTER TABLE ang ADD CONSTRAINT nn_sal CHECK (sal IS NOT NULL);`",
+    "correct": true,
+    "explanation": "Corect. Pentru NULL condiția este falsă, deci linia este respinsă. Numele permite eliminarea ei cu DROP CONSTRAINT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 3
+   },
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0024",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `dep`:\n\n| id | nume |\n|---|---|\n| 10 | IT |\n| 20 | HR |\n| 30 | PR |\n\nTabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 10 |\n| 2 | Dan | 20 |\n\n`ang.dep` este cheie externă spre `dep.id`, fără alte opțiuni. Care comandă este respinsă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO ang VALUES (3, 'Ion', NULL);`",
+    "correct": false,
+    "explanation": "Reușește: o cheie externă acceptă NULL, care înseamnă „fără departament”."
+   },
+   {
+    "id": "b",
+    "text": "`DELETE FROM dep WHERE id = 30;`",
+    "correct": false,
+    "explanation": "Reușește: niciun angajat nu este în departamentul 30."
+   },
+   {
+    "id": "c",
+    "text": "`DELETE FROM dep WHERE id = 20;`",
+    "correct": true,
+    "explanation": "Corect. Dan este în departamentul 20 și ar rămâne fără părinte. Este situația „child record found”."
+   },
+   {
+    "id": "d",
+    "text": "`UPDATE ang SET dep = 30 WHERE id = 1;`",
+    "correct": false,
+    "explanation": "Reușește: departamentul 30 există."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0025",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "`INSERT INTO ang (id, dep) VALUES (7, 999)` este respins cu mesajul „parent key not found”. Ce înseamnă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Departamentul 999 are deja angajați",
+    "correct": false,
+    "explanation": "Aceasta ar împiedica ștergerea departamentului, nu adăugarea unui angajat."
+   },
+   {
+    "id": "b",
+    "text": "Tabelul `ang` nu are cheie primară",
+    "correct": false,
+    "explanation": "„Parent” se referă la tabelul spre care trimite cheia externă, nu la cheia lui `ang`."
+   },
+   {
+    "id": "c",
+    "text": "Angajatul 7 există deja",
+    "correct": false,
+    "explanation": "Aceasta este o încălcare a cheii primare, cu alt mesaj."
+   },
+   {
+    "id": "d",
+    "text": "Departamentul 999 nu există în tabelul referit",
+    "correct": true,
+    "explanation": "Corect. O cheie externă cere ca valoarea să existe în tabelul părinte. Se inserează întâi departamentul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 3
+   },
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0026",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `dep`:\n\n| id | nume |\n|---|---|\n| 10 | IT |\n| 20 | HR |\n| 30 | PR |\n\nTabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 10 |\n| 2 | Dan | 20 |\n\n`ang.dep` este cheie externă spre `dep.id`, fără alte opțiuni. Vrei să elimini departamentul 10 împreună cu angajații lui. În ce ordine lucrezi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ștergi întâi departamentul, apoi angajații",
+    "correct": false,
+    "explanation": "Prima comandă este respinsă, fiindcă Ana trimite la departamentul 10."
+   },
+   {
+    "id": "b",
+    "text": "Ordinea nu contează, dacă ambele sunt în aceeași tranzacție",
+    "correct": false,
+    "explanation": "Cheia se verifică la fiecare comandă, nu la COMMIT."
+   },
+   {
+    "id": "c",
+    "text": "Ștergi doar departamentul; angajații dispar odată cu el",
+    "correct": false,
+    "explanation": "Așa ar fi doar dacă s-ar cere explicit ștergerea în cascadă la definirea cheii."
+   },
+   {
+    "id": "d",
+    "text": "Ștergi întâi angajații, apoi departamentul",
+    "correct": true,
+    "explanation": "Corect. Când ajungi la departament, niciun copil nu mai trimite la el."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0027",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "După aceste comenzi, care inserare este acceptată?\n\n```sql\nCREATE TABLE cont (\n  id    NUMBER PRIMARY KEY,\n  email VARCHAR2(30) UNIQUE\n);\nINSERT INTO cont VALUES (1, 'a@x.ro');\nINSERT INTO cont VALUES (2, NULL);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO cont VALUES (3, 'a@x.ro');`",
+    "correct": false,
+    "explanation": "Adresa există deja la linia 1, iar UNIQUE interzice dublurile."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO cont VALUES (NULL, 'b@x.ro');`",
+    "correct": false,
+    "explanation": "Cheia primară nu acceptă NULL. Aceasta este diferența față de UNIQUE."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO cont VALUES (3, NULL);`",
+    "correct": true,
+    "explanation": "Corect. UNIQUE nu interzice NULL, nici pe mai multe linii: două valori necunoscute nu sunt considerate egale."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO cont VALUES (2, 'b@x.ro');`",
+    "correct": false,
+    "explanation": "Codul 2 există deja, iar cheia primară nu acceptă dubluri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0028",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `perioade`:\n\n| id | inceput | sfarsit |\n|---|---|---|\n| 1 | 5 | 9 |\n| 2 | 8 | 3 |\n\nCe se întâmplă la rularea comenzii?\n\n```sql\nALTER TABLE perioade ADD CONSTRAINT ck_per CHECK (sfarsit >= inceput);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Constrângerea se adaugă, iar `sfarsit` devine NULL la linia 2",
+    "correct": false,
+    "explanation": "Serverul nu corectează valori."
+   },
+   {
+    "id": "b",
+    "text": "Constrângerea se adaugă, iar linia 2 este ștearsă",
+    "correct": false,
+    "explanation": "O constrângere nu modifică date, ci doar acceptă sau respinge."
+   },
+   {
+    "id": "c",
+    "text": "Constrângerea se adaugă și este valabilă doar pentru liniile viitoare",
+    "correct": false,
+    "explanation": "Aceasta nu este comportarea implicită: liniile existente sunt verificate."
+   },
+   {
+    "id": "d",
+    "text": "Constrângerea este respinsă, fiindcă linia 2 nu o respectă",
+    "correct": true,
+    "explanation": "Corect. La adăugare se verifică și datele existente. Întâi se corectează sau se șterge linia 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 2
+   },
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0029",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "După aceste comenzi, care inserare este respinsă?\n\n```sql\nCREATE TABLE lucreaza (\n  proiect NUMBER,\n  angajat NUMBER,\n  ore     NUMBER,\n  PRIMARY KEY (proiect, angajat)\n);\nINSERT INTO lucreaza VALUES (1, 100, 8);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO lucreaza VALUES (1, 100, 5);`",
+    "correct": true,
+    "explanation": "Corect. Perechea (1, 100) există deja. Numărul de ore nu face parte din cheie."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO lucreaza VALUES (1, 101, 8);`",
+    "correct": false,
+    "explanation": "Același proiect, alt angajat: perechea este nouă."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO lucreaza VALUES (2, 101, NULL);`",
+    "correct": false,
+    "explanation": "`ore` nu face parte din cheie și nu este NOT NULL."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO lucreaza VALUES (2, 100, 8);`",
+    "correct": false,
+    "explanation": "Același angajat, alt proiect: perechea este nouă. Unicitatea se aplică perechii, nu fiecărei coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 7
+   },
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0030",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `oameni`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Dan | 1 |\n| 3 | Ion | 1 |\n| 4 | Eva | 2 |\n\nTabelul `sectii`:\n\n| cod | sef_sectie |\n|---|---|\n| 10 | 1 |\n| 20 | 3 |\n\n`oameni.sef` și `sectii.sef_sectie` sunt chei externe spre `oameni.id`, fără alte opțiuni. Ce om poate fi șters direct, fără eroare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eva",
+    "correct": true,
+    "explanation": "Corect. Niciun om nu o are ca șef și nicio secție nu o are ca șef de secție."
+   },
+   {
+    "id": "b",
+    "text": "Ion",
+    "correct": false,
+    "explanation": "Nu are subordonați, dar conduce secția 20."
+   },
+   {
+    "id": "c",
+    "text": "Dan",
+    "correct": false,
+    "explanation": "Nu conduce o secție, dar este șeful Evei."
+   },
+   {
+    "id": "d",
+    "text": "Ana",
+    "correct": false,
+    "explanation": "Are subordonați și conduce secția 10. Faptul că ea nu are șef nu contează la ștergere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0031",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce salarii au, în ordine, liniile 1, 2 și 3?\n\n```sql\nCREATE TABLE t (id NUMBER, sal NUMBER DEFAULT 1000);\nINSERT INTO t (id) VALUES (1);\nINSERT INTO t (id, sal) VALUES (2, NULL);\nINSERT INTO t (id, sal) VALUES (3, DEFAULT);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1000, NULL, NULL",
+    "correct": false,
+    "explanation": "Cuvântul DEFAULT din VALUES înseamnă valoarea implicită a coloanei, nu NULL."
+   },
+   {
+    "id": "b",
+    "text": "1000, 1000, 1000",
+    "correct": false,
+    "explanation": "Valoarea implicită nu înlocuiește un NULL dat explicit."
+   },
+   {
+    "id": "c",
+    "text": "NULL, NULL, 1000",
+    "correct": false,
+    "explanation": "La linia 1 coloana lipsește din listă, deci primește valoarea implicită."
+   },
+   {
+    "id": "d",
+    "text": "1000, NULL, 1000",
+    "correct": true,
+    "explanation": "Corect. DEFAULT se aplică atunci când coloana lipsește din listă sau când scrii cuvântul DEFAULT. Un NULL scris explicit rămâne NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0032",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce salarii au, în ordine, liniile 1 și 2?\n\n```sql\nCREATE TABLE t (id NUMBER, sal NUMBER);\nINSERT INTO t (id) VALUES (1);\nALTER TABLE t MODIFY (sal DEFAULT 500);\nINSERT INTO t (id) VALUES (2);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "500 și 500",
+    "correct": false,
+    "explanation": "ALTER nu completează liniile vechi. Pentru linia 1 trebuie `UPDATE t SET sal = DEFAULT WHERE id = 1`."
+   },
+   {
+    "id": "b",
+    "text": "NULL și NULL",
+    "correct": false,
+    "explanation": "A doua inserare omite coloana, deci folosește valoarea implicită nouă."
+   },
+   {
+    "id": "c",
+    "text": "0 și 500",
+    "correct": false,
+    "explanation": "O coloană omisă, fără DEFAULT, primește NULL, nu 0."
+   },
+   {
+    "id": "d",
+    "text": "NULL și 500",
+    "correct": true,
+    "explanation": "Corect. Valoarea implicită se folosește doar la inserările de după ALTER. Liniile existente nu se schimbă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 4
+   },
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0033",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul este creat astfel:\n\n```sql\nCREATE TABLE bonus (\n  id  NUMBER GENERATED ALWAYS AS IDENTITY,\n  cod NUMBER,\n  val NUMBER\n);\n```\n\nCare comandă adaugă corect un bonus de 50 pentru angajatul 104?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO bonus (id, cod, val) VALUES (NULL, 104, 50);`",
+    "correct": false,
+    "explanation": "Și NULL este o valoare dată explicit, deci este refuzată."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO bonus VALUES (104, 50);`",
+    "correct": false,
+    "explanation": "Fără listă de coloane trebuie valori pentru toate cele trei coloane."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO bonus (id, cod, val) VALUES (1, 104, 50);`",
+    "correct": false,
+    "explanation": "La GENERATED ALWAYS nu ai voie să dai tu valoarea coloanei `id`."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO bonus (cod, val) VALUES (104, 50);`",
+    "correct": true,
+    "explanation": "Corect. Coloana `id` lipsește din listă, iar serverul îi dă singur numărul următor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0034",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Fiecare factură nouă trebuie să primească automat următorul număr: 1, 2, 3 și așa mai departe. Ce alegi la definirea coloanei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "IDENTITY",
+    "correct": true,
+    "explanation": "Corect. Serverul generează câte un număr nou la fiecare inserare."
+   },
+   {
+    "id": "b",
+    "text": "`DEFAULT 1`",
+    "correct": false,
+    "explanation": "Toate facturile ar primi aceeași valoare, 1."
+   },
+   {
+    "id": "c",
+    "text": "NOT NULL",
+    "correct": false,
+    "explanation": "Obligă pe cineva să dea o valoare, dar nu o generează."
+   },
+   {
+    "id": "d",
+    "text": "PRIMARY KEY",
+    "correct": false,
+    "explanation": "Interzice dublurile și NULL, dar nu produce valori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c03-0035",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "lmd",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `bonus` are coloana `id` generată automat (IDENTITY), `cod` și `val`. După ce inserezi un bonus, ai nevoie de `id`-ul primit chiar de linia ta, fără altă cerere. Ce scrii în SQL*Plus, după `VARIABLE x NUMBER`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO bonus (cod, val) SELECT id INTO :x FROM bonus;`",
+    "correct": false,
+    "explanation": "Ar încerca să insereze din date existente. SELECT ... INTO nu face parte din INSERT."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO bonus (id, cod, val) VALUES (:x, 104, 50);`",
+    "correct": false,
+    "explanation": "Aici tu ai da valoarea coloanei, din variabila goală. Numărul trebuie generat de server."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO bonus (cod, val) VALUES (104, 50) RETURNING id INTO :x;`",
+    "correct": true,
+    "explanation": "Corect. RETURNING dă valorile liniei tocmai inserate, inclusiv pe cele generate de server."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO bonus (cod, val) VALUES (104, 50) INTO :x RETURNING id;`",
+    "correct": false,
+    "explanation": "Ordinea este inversată: întâi RETURNING cu coloana, apoi INTO cu variabila."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   },
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0036",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "constrangeri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Coloana `sal` din `ang` are valoarea implicită 1000. Cum readuci salariul angajatului 7 la valoarea implicită, oricare ar fi ea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ALTER TABLE ang MODIFY (sal DEFAULT 1000);`",
+    "correct": false,
+    "explanation": "Definește valoarea implicită pentru inserările viitoare. Liniile existente nu se schimbă."
+   },
+   {
+    "id": "b",
+    "text": "`UPDATE ang SET sal = NULL WHERE id = 7;`",
+    "correct": false,
+    "explanation": "Un NULL scris explicit rămâne NULL; nu este înlocuit cu valoarea implicită."
+   },
+   {
+    "id": "c",
+    "text": "`UPDATE ang SET sal = DEFAULT WHERE id = 7;`",
+    "correct": true,
+    "explanation": "Corect. Cuvântul DEFAULT ia valoarea din definiția coloanei. Comanda rămâne bună și dacă ea se schimbă."
+   },
+   {
+    "id": "d",
+    "text": "`UPDATE ang SET sal = 'DEFAULT' WHERE id = 7;`",
+    "correct": false,
+    "explanation": "Între apostrofuri este un text, care nu se poate converti în număr."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 4
+   },
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0037",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 60 |\n| 2 | Dan | 50 |\n\nCe afișează SELECT?\n\n```sql\nCREATE VIEW v AS SELECT nume FROM ang WHERE dep = 60;\nUPDATE ang SET dep = 60 WHERE nume = 'Dan';\nSELECT nume FROM v ORDER BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dan",
+    "correct": false,
+    "explanation": "Ana este în continuare în departamentul 60."
+   },
+   {
+    "id": "b",
+    "text": "nicio linie, până la COMMIT",
+    "correct": false,
+    "explanation": "Sesiunea își vede propriile modificări și înainte de COMMIT."
+   },
+   {
+    "id": "c",
+    "text": "Ana",
+    "correct": false,
+    "explanation": "Așa ar fi dacă vizualizarea ar fi o copie făcută la creare, ca un CREATE TABLE AS SELECT."
+   },
+   {
+    "id": "d",
+    "text": "Ana, Dan",
+    "correct": true,
+    "explanation": "Corect. Vizualizarea păstrează cererea, nu datele. La fiecare SELECT se citește starea curentă a tabelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0038",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 60 |\n| 2 | Dan | 50 |\n\n```sql\nCREATE VIEW v60 AS\nSELECT id, nume, dep FROM ang WHERE dep = 60\nWITH CHECK OPTION;\n```\n\nCare comandă este respinsă din cauza lui WITH CHECK OPTION?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UPDATE v60 SET nume = 'Maria' WHERE id = 1;`",
+    "correct": false,
+    "explanation": "Linia rămâne în departamentul 60, deci modificarea este permisă."
+   },
+   {
+    "id": "b",
+    "text": "`UPDATE v60 SET dep = 50 WHERE id = 1;`",
+    "correct": true,
+    "explanation": "Corect. După modificare, linia nu ar mai fi vizibilă prin vizualizare. Exact asta interzice opțiunea."
+   },
+   {
+    "id": "c",
+    "text": "`DELETE FROM v60 WHERE id = 1;`",
+    "correct": false,
+    "explanation": "Opțiunea verifică liniile inserate sau modificate, nu pe cele șterse."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO v60 VALUES (3, 'Ion', 60);`",
+    "correct": false,
+    "explanation": "Linia nouă respectă condiția `dep = 60`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0039",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 60 |\n| 2 | Dan | 50 |\n\nCe afișează cele două numărări?\n\n```sql\nCREATE VIEW v60 AS SELECT id, nume, dep FROM ang WHERE dep = 60;\nINSERT INTO v60 VALUES (3, 'Ion', 70);\nSELECT COUNT(*) FROM v60;\nSELECT COUNT(*) FROM ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, apoi 2, fiindcă inserarea este respinsă",
+    "correct": false,
+    "explanation": "Respingerea ar apărea doar cu WITH CHECK OPTION."
+   },
+   {
+    "id": "b",
+    "text": "2, apoi 2, fiindcă linia rămâne în vizualizare",
+    "correct": false,
+    "explanation": "O vizualizare nu ține linii proprii. Inserarea se face în tabelul de bază."
+   },
+   {
+    "id": "c",
+    "text": "2, apoi 3",
+    "correct": false,
+    "explanation": "Ion are departamentul 70, deci cererea vizualizării nu îl alege."
+   },
+   {
+    "id": "d",
+    "text": "1, apoi 3",
+    "correct": true,
+    "explanation": "Corect. Fără WITH CHECK OPTION, linia ajunge în `ang`, dar nu respectă filtrul, deci nu se vede prin `v60`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0040",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O vizualizare leagă `comenzi(nr, id_client, suma)`, cu cheia `nr`, și `clienti(id, nume)`, cu cheia `id`, prin `id_client = id`. Un client poate avea mai multe comenzi. Ce tabel este key-preserved?",
+  "options": [
+   {
+    "id": "a",
+    "text": "doar `comenzi`",
+    "correct": true,
+    "explanation": "Corect. Fiecare comandă apare cel mult o dată, deci `nr` rămâne unic în rezultat. Un client se repetă la fiecare comandă a lui."
+   },
+   {
+    "id": "b",
+    "text": "doar `clienti`",
+    "correct": false,
+    "explanation": "Codul clientului se repetă în rezultat, câte o dată pentru fiecare comandă."
+   },
+   {
+    "id": "c",
+    "text": "niciunul, fiindcă este un join",
+    "correct": false,
+    "explanation": "Un join nu exclude proprietatea: aici partea „mulți” o păstrează."
+   },
+   {
+    "id": "d",
+    "text": "ambele, fiindcă au cheie primară",
+    "correct": false,
+    "explanation": "Nu ajunge ca tabelul să aibă cheie; ea trebuie să rămână unică după join."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0041",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`ang.id` și `dep.id` sunt chei primare, iar `ang.dep` este cheie externă spre `dep`.\n\n```sql\nCREATE VIEW v AS\nSELECT a.id, a.nume, a.dep, d.oras\nFROM   ang a JOIN dep d ON d.id = a.dep;\n```\n\nDe ce este respinsă comanda `INSERT INTO v (id, nume, dep, oras) VALUES (3, 'Ion', 20, 'Cluj');`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ar trebui să scrie în două tabele de bază deodată",
+    "correct": true,
+    "explanation": "Corect. `oras` este din `dep`, restul din `ang`. O comandă prin vizualizare poate modifica un singur tabel de bază. Fără `oras`, inserarea reușește."
+   },
+   {
+    "id": "b",
+    "text": "Orașul Cluj există deja în tabelul `dep`",
+    "correct": false,
+    "explanation": "Orașul nu are constrângere de unicitate. Comanda ar fi respinsă cu orice oraș."
+   },
+   {
+    "id": "c",
+    "text": "Printr-o vizualizare nu se poate insera, ci doar citi",
+    "correct": false,
+    "explanation": "Se poate, dacă se dau numai coloanele tabelului key-preserved, `ang`."
+   },
+   {
+    "id": "d",
+    "text": "Departamentul 20 nu are încă niciun angajat",
+    "correct": false,
+    "explanation": "Pentru cheia externă ajunge ca departamentul 20 să existe."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0042",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`ang.id` și `dep.id` sunt chei primare, iar `ang.dep` este cheie externă spre `dep`.\n\n```sql\nCREATE VIEW v AS\nSELECT a.id, a.nume, a.dep, d.oras\nFROM   ang a JOIN dep d ON d.id = a.dep;\n```\n\nTabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 10 |\n| 2 | Dan | 10 |\n\nCe se întâmplă la `DELETE FROM v WHERE id = 1;`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se șterge Ana din `ang`; departamentul 10 rămâne",
+    "correct": true,
+    "explanation": "Corect. Ștergerea se aplică tabelului key-preserved, aici `ang`. `dep` nu este atins."
+   },
+   {
+    "id": "b",
+    "text": "Se șterg Ana din `ang` și departamentul 10 din `dep`",
+    "correct": false,
+    "explanation": "O comandă prin vizualizare modifică un singur tabel de bază."
+   },
+   {
+    "id": "c",
+    "text": "Ana dispare din vizualizare, dar rămâne în `ang`",
+    "correct": false,
+    "explanation": "Vizualizarea nu are date proprii, deci nu poate ascunde o linie."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: departamentul 10 are doi angajați",
+    "correct": false,
+    "explanation": "Aceasta ar fi o problemă la ștergerea departamentului, nu a unui angajat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0043",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ai o vizualizare cu join și vrei să afli, fără încercări, ce coloane ale ei acceptă INSERT sau UPDATE. Unde cauți?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`user_updatable_columns`",
+    "correct": true,
+    "explanation": "Corect. Arată, pentru fiecare coloană, dacă se poate insera, modifica sau șterge prin ea."
+   },
+   {
+    "id": "b",
+    "text": "`user_tab_columns`",
+    "correct": false,
+    "explanation": "Arată numele și tipul coloanelor, nu și dacă se pot modifica."
+   },
+   {
+    "id": "c",
+    "text": "`user_constraints`",
+    "correct": false,
+    "explanation": "Arată constrângerile. O vizualizare cu join obișnuită nu are acolo lista coloanelor."
+   },
+   {
+    "id": "d",
+    "text": "`user_views`",
+    "correct": false,
+    "explanation": "Arată textul cererii. Concluzia ar trebui trasă de tine."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c03-0044",
+  "subject": "sabd",
+  "chapter": "03",
+  "topic": "vizualizari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are coloanele `id`, `nume`, `dep`. Cum adaugi un angajat prin vizualizare?\n\n```sql\nCREATE VIEW va AS\nSELECT id AS cod_ang, nume AS nume_ang, dep AS cod_dep FROM ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO va (cod_ang, nume_ang, cod_dep) VALUES (3, 'Ion', 20);`",
+    "correct": true,
+    "explanation": "Corect. Prin vizualizare se folosesc numele ei de coloane. Serverul le traduce în cele din `ang`."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO va (id, nume, dep) VALUES (3, 'Ion', 20);`",
+    "correct": false,
+    "explanation": "Numele din tabelul de bază nu există în vizualizare, unde coloanele au aliasuri."
+   },
+   {
+    "id": "c",
+    "text": "`UPDATE va SET cod_ang = 3, nume_ang = 'Ion', cod_dep = 20;`",
+    "correct": false,
+    "explanation": "UPDATE nu adaugă linii, ci le modifică pe cele existente."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO va (nume_ang, cod_ang, cod_dep) VALUES (3, 'Ion', 20);`",
+    "correct": false,
+    "explanation": "Valorile urmează ordinea din lista de coloane: aici 3 ar ajunge nume, iar „Ion” cod."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L1",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

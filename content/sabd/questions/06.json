@@ -1,0 +1,2336 @@
+[
+ {
+  "id": "sabd-c06-0001",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu compilează blocul?\n```sql\nDECLARE\n  TYPE t_client IS RECORD (\n    cod  NUMBER,\n    oras VARCHAR2(30) NOT NULL);\n  v_c t_client;\nBEGIN\n  v_c.cod  := 1;\n  v_c.oras := 'Sibiu';\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lui `v_c` îi lipsește constructorul, `t_client()`",
+    "correct": false,
+    "explanation": "Constructorul gol este necesar la vectori și la tablouri imbricate. O înregistrare se folosește imediat după declarare."
+   },
+   {
+    "id": "b",
+    "text": "Câmpul `oras` este `NOT NULL`, dar nu are valoare inițială",
+    "correct": true,
+    "explanation": "Corect. Un câmp `NOT NULL` trebuie inițializat chiar în declararea tipului, de exemplu `oras VARCHAR2(30) NOT NULL := 'Sibiu'`. Atribuirea din corp vine prea târziu."
+   },
+   {
+    "id": "c",
+    "text": "Câmpurile unui `RECORD` pot fi declarate doar cu `%TYPE`",
+    "correct": false,
+    "explanation": "`%TYPE` este recomandat, nu obligatoriu. Câmpurile pot avea orice tip scalar sau compus."
+   },
+   {
+    "id": "d",
+    "text": "Un câmp de `RECORD` nu poate avea constrângerea `NOT NULL`",
+    "correct": false,
+    "explanation": "Poate, dar cu condiția să primească o valoare inițială în declarare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0002",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | prenume |\n|---|---|---|\n| 1 | Pop | Ana |\n| 2 | Dinu | Radu |\n\nAmbele coloane text sunt destul de lungi pentru orice valoare din tabel. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_ang IS RECORD (prenume ang.prenume%TYPE,\n                        nume    ang.nume%TYPE);\n  v t_ang;\nBEGIN\n  SELECT nume, prenume INTO v FROM ang WHERE id = 1;\n  DBMS_OUTPUT.PUT_LINE(v.nume);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Pop`",
+    "correct": false,
+    "explanation": "Ar fi corect dacă `SELECT INTO` ar potrivi coloanele cu câmpurile după nume. Potrivirea se face după poziție."
+   },
+   {
+    "id": "b",
+    "text": "`Ana`",
+    "correct": true,
+    "explanation": "Corect. Prima coloană, `nume`, ajunge în primul câmp, `prenume`, iar a doua în câmpul `nume`. Tipurile se potrivesc, deci greșeala nu produce eroare."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, ordinea diferită a numelor dă eroare",
+    "correct": false,
+    "explanation": "Oracle verifică numărul și tipurile, nu numele. Două șiruri inversate trec neobservate."
+   },
+   {
+    "id": "d",
+    "text": "`Pop Ana`",
+    "correct": false,
+    "explanation": "`v.nume` este un singur câmp. Pentru ambele valori ar trebui concatenate două câmpuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 5
+   },
+   {
+    "source": "C3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0003",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v_a` și `v_b` sunt declarate `employees%ROWTYPE`. Vrei să verifici dacă au același cod și același salariu, ambele completate. Ce scrii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IF v_a = v_b THEN`",
+    "correct": false,
+    "explanation": "Înregistrările nu pot fi comparate direct cu `=`. Blocul nu compilează."
+   },
+   {
+    "id": "b",
+    "text": "`IF v_a.employee_id = v_b.employee_id AND v_a.salary = v_b.salary THEN`",
+    "correct": true,
+    "explanation": "Corect. Înregistrările se compară câmp cu câmp. Operatorii `=`, `<>` și `IS NULL` nu se aplică înregistrării întregi."
+   },
+   {
+    "id": "c",
+    "text": "`IF (v_a.employee_id, v_a.salary) = (v_b.employee_id, v_b.salary) THEN`",
+    "correct": false,
+    "explanation": "Compararea de perechi există în SQL, cu subcereri. Într-un `IF` nu este permisă."
+   },
+   {
+    "id": "d",
+    "text": "`IF v_a.ROWTYPE = v_b.ROWTYPE THEN`",
+    "correct": false,
+    "explanation": "`%ROWTYPE` este un atribut folosit la declarare, nu un câmp al înregistrării."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0004",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v_dep` este `dep%ROWTYPE` și are câmpurile completate. Cu ce comandă o inserezi ca linie nouă în tabelul `dep`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO dep VALUES (v_dep);`",
+    "correct": false,
+    "explanation": "Parantezele cer o listă cu câte o valoare pentru fiecare coloană. Înregistrarea întreagă se scrie fără paranteze."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO dep SET ROW = v_dep;`",
+    "correct": false,
+    "explanation": "`SET ROW` aparține comenzii `UPDATE`, unde rescrie o linie existentă."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO dep SELECT * FROM v_dep;`",
+    "correct": false,
+    "explanation": "O înregistrare nu este un tabel, deci nu poate apărea în `FROM`."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO dep VALUES v_dep;`",
+    "correct": true,
+    "explanation": "Corect. Cu o înregistrare, `VALUES` se scrie fără paranteze și fără lista câmpurilor. Ordinea câmpurilor trebuie să fie cea a coloanelor, ceea ce `%ROWTYPE` garantează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0005",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_punct IS RECORD (x NUMBER := 1, y NUMBER);\n  a t_punct;\n  b t_punct;\nBEGIN\n  a.y := 5;\n  b := a;\n  b.x := 9;\n  DBMS_OUTPUT.PUT_LINE(a.x || ' ' || a.y || ' ' || b.x || ' ' || b.y);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`9 5 9 5`",
+    "correct": false,
+    "explanation": "Ar fi adevărat dacă `a` și `b` ar indica aceeași înregistrare, ca referințele din Java. Atribuirea copiază valorile."
+   },
+   {
+    "id": "b",
+    "text": "`1 5 9 5`",
+    "correct": true,
+    "explanation": "Corect. `x` pornește de la valoarea implicită 1. `b := a` copiază toate câmpurile, iar modificarea lui `b.x` nu îl afectează pe `a`."
+   },
+   {
+    "id": "c",
+    "text": "` 5 9 5`, cu primul loc gol",
+    "correct": false,
+    "explanation": "Valoarea implicită din declararea tipului se aplică fiecărei variabile, deci `a.x` este 1, nu NULL."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, atribuirea `b := a` nu este permisă",
+    "correct": false,
+    "explanation": "Atribuirea este permisă între înregistrări de același tip. Nepermisă este compararea lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0006",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ai nevoie, într-o singură variabilă, de numele angajatului (din `employees`), de numele departamentului (din `departments`) și de un bonus calculat în bloc. Ce declari?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O variabilă `employees%ROWTYPE`",
+    "correct": false,
+    "explanation": "Aceasta are exact coloanele tabelului `employees`. Numele departamentului și bonusul nu au loc în ea."
+   },
+   {
+    "id": "b",
+    "text": "Un tablou imbricat cu trei elemente",
+    "correct": false,
+    "explanation": "Elementele unei colecții au toate același tip. Aici sunt valori de tipuri diferite, cu semnificații diferite."
+   },
+   {
+    "id": "c",
+    "text": "Un tip `RECORD` propriu, cu trei câmpuri",
+    "correct": true,
+    "explanation": "Corect. `RECORD` grupează câmpuri cu nume, posibil de tipuri diferite și din surse diferite. `%ROWTYPE` se potrivește când vrei linia întreagă a unui tabel."
+   },
+   {
+    "id": "d",
+    "text": "O variabilă `departments.department_name%TYPE`",
+    "correct": false,
+    "explanation": "`%TYPE` preia tipul unei singure coloane, deci variabila este scalară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   },
+   {
+    "source": "C3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c06-0007",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `comenzi`:\n\n| nr | client | total |\n|---|---|---|\n| 1 | Ene | 50 |\n| 2 | Ilie | 80 |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_sters IS RECORD (cine VARCHAR2(20), cat NUMBER);\n  v t_sters;\n  n NUMBER;\nBEGIN\n  DELETE FROM comenzi WHERE nr = 2\n  RETURNING client, total INTO v;\n  SELECT COUNT(*) INTO n FROM comenzi;\n  DBMS_OUTPUT.PUT_LINE(v.cine || ' ' || v.cat || ' ' || n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ilie 80 1`",
+    "correct": true,
+    "explanation": "Corect. `RETURNING` preia în înregistrare valorile liniei șterse, după poziție: `client` în `cine` și `total` în `cat`. În tabel rămâne o singură linie."
+   },
+   {
+    "id": "b",
+    "text": "` 1`, cu câmpurile goale",
+    "correct": false,
+    "explanation": "`RETURNING` citește valorile chiar în timpul ștergerii, deci ele nu sunt pierdute."
+   },
+   {
+    "id": "c",
+    "text": "`Ilie 80 2`",
+    "correct": false,
+    "explanation": "Ștergerea are efect imediat în propria tranzacție, chiar fără `COMMIT`, deci numărul este 1."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, câmpurile trebuie să se numească precum coloanele",
+    "correct": false,
+    "explanation": "Contează numărul, ordinea și tipurile câmpurilor, nu numele lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 5
+   },
+   {
+    "source": "L3",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0008",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce instrucțiune, pusă în locul comentariului, face ca blocul să afișeze `Brad`?\n```sql\nDECLARE\n  TYPE t_adresa IS RECORD (oras VARCHAR2(20), strada VARCHAR2(20));\n  TYPE t_client IS RECORD (nume VARCHAR2(20), adresa t_adresa);\n  v t_client;\nBEGIN\n  -- aici\n  DBMS_OUTPUT.PUT_LINE(v.adresa.oras);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v.t_adresa.oras := 'Brad';`",
+    "correct": false,
+    "explanation": "`t_adresa` este numele tipului. Accesul se face prin numele câmpului, `adresa`."
+   },
+   {
+    "id": "b",
+    "text": "`v.oras := 'Brad';`",
+    "correct": false,
+    "explanation": "`oras` nu este câmp direct al lui `v`, ci al înregistrării `adresa` din interior."
+   },
+   {
+    "id": "c",
+    "text": "`v.adresa.oras := 'Brad';`",
+    "correct": true,
+    "explanation": "Corect. Un câmp poate fi el însuși o înregistrare. Se coboară pe niveluri, cu câte un punct: variabila, câmpul `adresa`, câmpul `oras`."
+   },
+   {
+    "id": "d",
+    "text": "`adresa.oras := 'Brad';`",
+    "correct": false,
+    "explanation": "`adresa` nu este o variabilă. Trebuie pornit de la variabila `v`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0009",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "record",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are coloanele `id`, `nume`, `sal`, iar `arhiva` are `id`, `nume`, `data_plecarii DATE`, `sal`. Variabila `v` este `arhiva%ROWTYPE`. Cum o încarci cu angajatul 1, lăsând necompletată data plecării?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT * INTO v FROM ang WHERE id = 1;`",
+    "correct": false,
+    "explanation": "`ang` are trei coloane, iar înregistrarea are patru câmpuri. Numărul nu se potrivește."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT id, nume, sal, NULL INTO v FROM ang WHERE id = 1;`",
+    "correct": false,
+    "explanation": "Salariul ar ajunge în câmpul `DATE`, care este al treilea. Tipurile nu se potrivesc."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT id, nume, sal INTO v FROM ang WHERE id = 1;`",
+    "correct": false,
+    "explanation": "Lipsește o valoare pentru al patrulea câmp. Câmpurile omise nu se completează singure cu NULL."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT id, nume, NULL, sal INTO v FROM ang WHERE id = 1;`",
+    "correct": true,
+    "explanation": "Corect. Valorile se așază după poziție, deci `NULL` trebuie pus exact pe locul câmpului `data_plecarii`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 1
+   },
+   {
+    "source": "C3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0010",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF VARCHAR2(5) INDEX BY PLS_INTEGER;\n  v t;\nBEGIN\n  v(7)  := 'a';\n  v(-2) := 'b';\n  v(40) := 'c';\n  v(7)  := 'd';\n  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.FIRST || ' ' || v(v.FIRST));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4 7 a`",
+    "correct": false,
+    "explanation": "A doua atribuire la cheia 7 înlocuiește valoarea, nu adaugă un element. În plus, `FIRST` este cheia cea mai mică, nu prima introdusă."
+   },
+   {
+    "id": "b",
+    "text": "`3 7 d`",
+    "correct": false,
+    "explanation": "Numărul este corect, dar `FIRST` nu ține cont de ordinea introducerii. Cheia cea mai mică este -2."
+   },
+   {
+    "id": "c",
+    "text": "`3 -2 b`",
+    "correct": true,
+    "explanation": "Corect. Cheile distincte sunt -2, 7 și 40, deci trei elemente. Elementele sunt ordonate după cheie, iar `FIRST` dă cheia minimă, -2."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, indicele negativ dă eroare",
+    "correct": false,
+    "explanation": "La tablourile indexate cu `PLS_INTEGER`, cheile pot fi și negative. Eroarea ar apărea la un tablou imbricat sau la un vector."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 7
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0011",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF PLS_INTEGER INDEX BY VARCHAR2(1);\n  v t;\n  k VARCHAR2(1);\n  s VARCHAR2(10) := 'banana';\nBEGIN\n  FOR i IN 1..LENGTH(s) LOOP\n    k := SUBSTR(s, i, 1);\n    IF v.EXISTS(k) THEN v(k) := v(k) + 1; ELSE v(k) := 1; END IF;\n  END LOOP;\n  k := v.FIRST;\n  WHILE k IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT(k || v(k) || ' ');\n    k := v.NEXT(k);\n  END LOOP;\n  DBMS_OUTPUT.NEW_LINE;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`b1 a3 n2`",
+    "correct": false,
+    "explanation": "Este ordinea primei apariții. Tabloul indexat se parcurge în ordinea cheilor, nu a introducerii."
+   },
+   {
+    "id": "b",
+    "text": "`a3 b1 n2`",
+    "correct": true,
+    "explanation": "Corect. Fiecare literă este o cheie, iar valoarea este numărul de apariții. `FIRST` și `NEXT` parcurg cheile text în ordine alfabetică."
+   },
+   {
+    "id": "c",
+    "text": "`a3 n2 b1`",
+    "correct": false,
+    "explanation": "Este ordinea descrescătoare după frecvență. Colecția nu se ordonează după valori."
+   },
+   {
+    "id": "d",
+    "text": "`b1 a1 n1 a1 n1 a1`",
+    "correct": false,
+    "explanation": "O cheie apare o singură dată în tablou. Aparițiile următoare cresc valoarea deja existentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 7
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0012",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER INDEX BY VARCHAR2(5);\n  v t;\n  k VARCHAR2(5);\nBEGIN\n  v('9')   := 1;\n  v('10')  := 1;\n  v('100') := 1;\n  k := v.FIRST;\n  WHILE k IS NOT NULL LOOP\n    DBMS_OUTPUT.PUT(k || ' ');\n    k := v.NEXT(k);\n  END LOOP;\n  DBMS_OUTPUT.NEW_LINE;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`9 10 100`",
+    "correct": false,
+    "explanation": "Ar fi ordinea cu `INDEX BY PLS_INTEGER`, unde cheile se compară ca numere (și aici ar coincide cu ordinea introducerii)."
+   },
+   {
+    "id": "b",
+    "text": "`100 10 9`",
+    "correct": false,
+    "explanation": "`FIRST` cu `NEXT` parcurg cheile crescător. În plus, `10` este mai mic decât `100`, fiind începutul lui."
+   },
+   {
+    "id": "c",
+    "text": "`10 9 100`",
+    "correct": false,
+    "explanation": "Lungimea cheii nu contează. `100` începe cu `1`, deci este înaintea lui `9`."
+   },
+   {
+    "id": "d",
+    "text": "`10 100 9`",
+    "correct": true,
+    "explanation": "Corect. Cheile `VARCHAR2` se compară ca text, caracter cu caracter: `1` este înaintea lui `9`, iar `10` este înaintea lui `100`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 7
+   },
+   {
+    "source": "C3",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0013",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ene | 10 | 100 |\n| Pop | NULL | 200 |\n| Rusu | 20 | 300 |\n\nCe se întâmplă la rularea blocului și de ce?\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n  v t;\nBEGIN\n  FOR r IN (SELECT dep, SUM(sal) AS s FROM ang GROUP BY dep) LOOP\n    v(r.dep) := r.s;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează `3`; linia fără departament ajunge la cheia 0",
+    "correct": false,
+    "explanation": "NULL nu se transformă în 0. O cheie NULL nu este acceptată."
+   },
+   {
+    "id": "b",
+    "text": "Afișează `2`; linia fără departament este ignorată",
+    "correct": false,
+    "explanation": "Ignorarea nu este automată. Ea se obține adăugând în cerere `WHERE dep IS NOT NULL`."
+   },
+   {
+    "id": "c",
+    "text": "Apare `VALUE_ERROR`; cheia unui element nu poate fi NULL",
+    "correct": true,
+    "explanation": "Corect. `GROUP BY` formează și un grup cu `dep` NULL, iar atribuirea `v(NULL) := ...` lansează `VALUE_ERROR`. Se evită cu `WHERE dep IS NOT NULL`."
+   },
+   {
+    "id": "d",
+    "text": "Apare `NO_DATA_FOUND`; cheia nu există încă în tablou",
+    "correct": false,
+    "explanation": "Atribuirea creează elementul, deci cheia nu trebuie să existe dinainte. `NO_DATA_FOUND` apare la citirea unei chei lipsă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   },
+   {
+    "source": "C3",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0014",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care declarare de tablou indexat este acceptată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`TYPE t IS TABLE OF VARCHAR2(10) INDEX BY NUMBER;`",
+    "correct": false,
+    "explanation": "`NUMBER` poate avea zecimale și nu este permis ca tip al cheii. Pentru numere se folosește `PLS_INTEGER`."
+   },
+   {
+    "id": "b",
+    "text": "`TYPE t IS TABLE OF VARCHAR2(10) INDEX BY DATE;`",
+    "correct": false,
+    "explanation": "Cheia nu poate fi `DATE`. O dată poate fi transformată în text cu `TO_CHAR` și folosită drept cheie `VARCHAR2`."
+   },
+   {
+    "id": "c",
+    "text": "`TYPE t IS TABLE OF NUMBER INDEX BY INTEGER;`",
+    "correct": false,
+    "explanation": "`INTEGER` este un subtip al lui `NUMBER` și nu este permis ca tip al cheii, deși pare potrivit."
+   },
+   {
+    "id": "d",
+    "text": "`TYPE t IS TABLE OF DATE INDEX BY VARCHAR2(10);`",
+    "correct": true,
+    "explanation": "Corect. Restricția privește cheia, care poate fi `PLS_INTEGER` sau `VARCHAR2(n)`. Elementele pot avea orice tip, inclusiv `DATE`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0015",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. Care este cea mai mică modificare corectă?\n```sql\nDECLARE\n  TYPE t IS TABLE OF VARCHAR2(10) INDEX BY PLS_INTEGER;\n  v t;\nBEGIN\n  FOR i IN 1..3 LOOP\n    v.EXTEND;\n    v(i) := 'x' || i;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se elimină linia `v.EXTEND;`",
+    "correct": true,
+    "explanation": "Corect. `EXTEND` nu există la tablourile indexate, unde elementul apare prin simpla atribuire. Restul blocului este corect și afișează 3."
+   },
+   {
+    "id": "b",
+    "text": "Se adaugă `v := t();` înainte de buclă",
+    "correct": false,
+    "explanation": "Un tablou indexat nu are nevoie de inițializare, iar `EXTEND` tot nu ar exista pentru el."
+   },
+   {
+    "id": "c",
+    "text": "Se mută `v.EXTEND;` după atribuire",
+    "correct": false,
+    "explanation": "Locul nu contează: metoda nu este disponibilă pentru acest tip de colecție."
+   },
+   {
+    "id": "d",
+    "text": "Se scrie `v.EXTEND(3);` înainte de buclă",
+    "correct": false,
+    "explanation": "Și forma cu argument este disponibilă doar la tablouri imbricate și vectori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 8
+   },
+   {
+    "source": "C3",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0016",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | job |\n|---|---|\n| Ana | IT |\n| Dan | HR |\n| Emil | IT |\n| Ion | IT |\n| Lia | HR |\n\nCe calculează blocul și ce afișează?\n```sql\nDECLARE\n  TYPE t IS TABLE OF BOOLEAN INDEX BY VARCHAR2(10);\n  v t;\nBEGIN\n  FOR r IN (SELECT job FROM ang) LOOP\n    v(r.job) := TRUE;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numărul de angajați: `5`",
+    "correct": false,
+    "explanation": "Bucla face cinci atribuiri, dar cele cu aceeași cheie scriu peste același element."
+   },
+   {
+    "id": "b",
+    "text": "Numărul de joburi distincte: `2`",
+    "correct": true,
+    "explanation": "Corect. Cheia unui tablou indexat este unică, deci fiecare job apare o singură dată, oricâți angajați ar avea. Valoarea elementului nici nu contează."
+   },
+   {
+    "id": "c",
+    "text": "Numărul de angajați cu ultimul job citit: `2`",
+    "correct": false,
+    "explanation": "Tabloul nu numără apariții. Pentru aceasta, valoarea ar trebui să fie un contor crescut la fiecare pas."
+   },
+   {
+    "id": "d",
+    "text": "Numărul de joburi care se repetă: `3`",
+    "correct": false,
+    "explanation": "`COUNT` este numărul de chei din tablou, nu numărul atribuirilor repetate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 7
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0017",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.) (Oracle 19c)\n```sql\nDECLARE\n  TYPE t IS TABLE OF VARCHAR2(10) INDEX BY PLS_INTEGER;\n  v t := t(3 => 'Mi', 1 => 'Lu', 2 => 'Ma');\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(v(v.LAST) || ' ' || v.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ma 3`",
+    "correct": false,
+    "explanation": "Ordinea scrierii în expresie nu contează. `LAST` este cheia cea mai mare, 3."
+   },
+   {
+    "id": "b",
+    "text": "`Mi 3`",
+    "correct": true,
+    "explanation": "Corect. Expresia calificată asociază direct chei și valori. Cheia maximă este 3, cu valoarea `Mi`, iar elementele sunt trei."
+   },
+   {
+    "id": "c",
+    "text": "`3 3`",
+    "correct": false,
+    "explanation": "`v.LAST` este cheia 3, dar se afișează `v(v.LAST)`, adică valoarea de la acea cheie."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, tabloul indexat nu poate fi inițializat la declarare",
+    "correct": false,
+    "explanation": "Nu are constructor clasic, dar din 18c acceptă această formă, numită „qualified expression”."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 13
+   },
+   {
+    "source": "L3",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0018",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un bloc umple un tablou indexat declarat în el cu totalurile pe departamente. După terminarea blocului, un al doilea bloc din aceeași sesiune are nevoie de ele. Unde le găsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În tabloul inițial, până la primul `COMMIT`",
+    "correct": false,
+    "explanation": "Colecția nu face parte din tranzacție. `COMMIT` nu o păstrează și nu o șterge."
+   },
+   {
+    "id": "b",
+    "text": "În tabloul inițial, până la sfârșitul sesiunii",
+    "correct": false,
+    "explanation": "Colecția stă în memoria sesiunii, dar variabila există doar cât rulează blocul care o declară."
+   },
+   {
+    "id": "c",
+    "text": "Nicăieri: variabila a dispărut odată cu primul bloc",
+    "correct": true,
+    "explanation": "Corect. Tabloul indexat există doar în memorie, iar o variabilă declarată în bloc trăiește cât rulează blocul. Pentru păstrare, valorile trebuie scrise într-un tabel."
+   },
+   {
+    "id": "d",
+    "text": "În dicționarul datelor, sub numele tipului",
+    "correct": false,
+    "explanation": "Un tip declarat într-un bloc nu ajunge în dicționar, iar dicționarul nu păstrează valorile variabilelor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 3
+   },
+   {
+    "source": "C3",
+    "page": 7
+   },
+   {
+    "source": "C3",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c06-0019",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "indexat",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v_ang` este un tablou indexat cu elemente `employees%ROWTYPE`, iar cheia este codul angajatului. Cum citești salariul angajatului 101?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_ang.salary(101)`",
+    "correct": false,
+    "explanation": "Ar însemna o înregistrare cu un câmp de tip colecție. Aici este invers: colecția conține înregistrări."
+   },
+   {
+    "id": "b",
+    "text": "`v_ang(101, salary)`",
+    "correct": false,
+    "explanation": "Între paranteze stă doar cheia elementului."
+   },
+   {
+    "id": "c",
+    "text": "`v_ang(101).salary`",
+    "correct": true,
+    "explanation": "Corect. Întâi se alege elementul, prin cheie, apoi câmpul înregistrării, prin punct."
+   },
+   {
+    "id": "d",
+    "text": "`v_ang.101.salary`",
+    "correct": false,
+    "explanation": "Elementele unei colecții se accesează cu paranteze, nu cu punct."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0020",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "varray",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_luni IS VARRAY(12) OF VARCHAR2(12);\n  v t_luni := t_luni('ian', 'feb', 'mar', 'apr');\nBEGIN\n  v.EXTEND(3);\n  v(5) := 'mai';\n  v.TRIM(2);\n  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.LIMIT || ' ' || v(v.LAST));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5 12 mai`",
+    "correct": true,
+    "explanation": "Corect. `EXTEND(3)` duce la 7 elemente, iar `TRIM(2)` le scoate pe ultimele două, rămase NULL. Rămân 5, ultimul fiind `mai`. `LIMIT` este mereu dimensiunea maximă."
+   },
+   {
+    "id": "b",
+    "text": "`5 5 mai`",
+    "correct": false,
+    "explanation": "`LIMIT` este capacitatea din declarare, 12. Nu se schimbă prin `EXTEND` sau `TRIM`."
+   },
+   {
+    "id": "c",
+    "text": "`3 12 mar`",
+    "correct": false,
+    "explanation": "`EXTEND(3)` a adăugat trei poziții, chiar dacă doar una a primit valoare. `TRIM` scoate două dintre cele șapte."
+   },
+   {
+    "id": "d",
+    "text": "`4 12 apr`",
+    "correct": false,
+    "explanation": "`EXTEND` numără și elementele NULL. După extindere sunt 7 elemente, nu 6."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 8
+   },
+   {
+    "source": "C3",
+    "page": 9
+   },
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0021",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "varray",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Blocul trebuie să elimine al doilea element al vectorului și să afișeze `10 30 40`. Ce pui în locul comentariului?\n```sql\nDECLARE\n  TYPE t IS VARRAY(10) OF NUMBER;\n  v t := t(10, 20, 30, 40);\nBEGIN\n  FOR i IN 2..v.COUNT - 1 LOOP\n    v(i) := v(i + 1);\n  END LOOP;\n  -- aici\n  FOR i IN 1..v.COUNT LOOP\n    DBMS_OUTPUT.PUT(v(i) || ' ');\n  END LOOP;\n  DBMS_OUTPUT.NEW_LINE;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v.DELETE(2);`",
+    "correct": false,
+    "explanation": "Un vector nu poate avea goluri, deci `DELETE` cu indice nu există la el. Blocul nu compilează."
+   },
+   {
+    "id": "b",
+    "text": "`v.DELETE;`",
+    "correct": false,
+    "explanation": "Este forma permisă la vectori, dar șterge toate elementele."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, deplasarea este suficientă",
+    "correct": false,
+    "explanation": "După deplasare vectorul este 10, 30, 40, 40: ultimul element apare de două ori."
+   },
+   {
+    "id": "d",
+    "text": "`v.TRIM;`",
+    "correct": true,
+    "explanation": "Corect. Elementele de după poziția 2 se mută cu un loc spre stânga, apoi `TRIM` scoate ultimul element, care a rămas dublat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 12
+   },
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0022",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "varray",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS VARRAY(3) OF NUMBER;\n  v t := t(5, 6, 7);\nBEGIN\n  v.DELETE;\n  v.EXTEND;\n  v(1) := 8;\n  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.LIMIT || ' ' || v(1));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4 3 5`",
+    "correct": false,
+    "explanation": "`DELETE` fără argumente chiar golește vectorul, deci numărătoarea reîncepe de la zero. `COUNT` nu poate depăși `LIMIT`."
+   },
+   {
+    "id": "b",
+    "text": "Nimic, `DELETE` nu este permis la vectori",
+    "correct": false,
+    "explanation": "Nepermisă este forma cu indice, `DELETE(n)`. Ștergerea totală este permisă."
+   },
+   {
+    "id": "c",
+    "text": "`1 3 8`",
+    "correct": true,
+    "explanation": "Corect. `DELETE` fără argumente este permis la vectori și îi golește. Vectorul rămâne inițializat, deci `EXTEND` adaugă poziția 1, iar limita este tot 3."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, `EXTEND` lansează `COLLECTION_IS_NULL`",
+    "correct": false,
+    "explanation": "După `DELETE`, vectorul este vid, nu NULL. Excepția apare la o colecție neinițializată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 8
+   },
+   {
+    "source": "C3",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0023",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "varray",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce excepție apare la rulare și care este cauza?\n```sql\nDECLARE\n  TYPE t IS VARRAY(3) OF NUMBER;\n  v t := t(1, 2, 3);\nBEGIN\n  v.EXTEND;\n  v(3) := 30;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SUBSCRIPT_BEYOND_COUNT`; elementul 3 nu a fost creat",
+    "correct": false,
+    "explanation": "Elementul 3 există, creat de constructor. Oricum, eroarea apare înainte, la `EXTEND`."
+   },
+   {
+    "id": "b",
+    "text": "`SUBSCRIPT_OUTSIDE_LIMIT`; vectorul are deja trei elemente",
+    "correct": true,
+    "explanation": "Corect. Vectorul este plin, iar `EXTEND` nu poate trece de dimensiunea maximă declarată. Atribuirea `v(3) := 30`, singură, ar fi mers."
+   },
+   {
+    "id": "c",
+    "text": "`COLLECTION_IS_NULL`; vectorul nu este inițializat",
+    "correct": false,
+    "explanation": "Vectorul este inițializat de constructorul `t(1, 2, 3)`."
+   },
+   {
+    "id": "d",
+    "text": "`VALUE_ERROR`; 30 depășește limita 3",
+    "correct": false,
+    "explanation": "Limita se referă la numărul de elemente, nu la valorile lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 9
+   },
+   {
+    "source": "C3",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0024",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "imbricat",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.) (Rezultatul este scris pe un singur rând.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF VARCHAR2(10);\n  a t := t();\n  b t := t(NULL);\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(a.COUNT || ' ' || b.COUNT);\n  b.EXTEND;\n  DBMS_OUTPUT.PUT_LINE(b.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0 0 1`",
+    "correct": false,
+    "explanation": "`t(NULL)` nu este o colecție vidă, ci una cu un element a cărui valoare este NULL."
+   },
+   {
+    "id": "b",
+    "text": "`0 1 1`",
+    "correct": false,
+    "explanation": "`EXTEND` adaugă mereu o poziție nouă la sfârșit. Nu refolosește elementul NULL existent."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, `a.COUNT` lansează `COLLECTION_IS_NULL`",
+    "correct": false,
+    "explanation": "`t()` inițializează colecția: este vidă, dar nu NULL, deci `COUNT` dă 0."
+   },
+   {
+    "id": "d",
+    "text": "`0 1 2`",
+    "correct": true,
+    "explanation": "Corect. Constructorul fără argumente dă o colecție vidă, iar `t(NULL)` dă o colecție cu un element NULL. `COUNT` numără și elementele fără valoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 10
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0025",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "imbricat",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(4, 9);\nBEGIN\n  v.EXTEND(2, 1);\n  v.EXTEND;\n  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v(3) || ' ' || NVL(v(5), 0));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5 4 0`",
+    "correct": true,
+    "explanation": "Corect. `EXTEND(2, 1)` adaugă două copii ale elementului 1, deci `v(3)` și `v(4)` sunt 4. `EXTEND` simplu adaugă un element NULL pe poziția 5."
+   },
+   {
+    "id": "b",
+    "text": "`5 9 0`",
+    "correct": false,
+    "explanation": "Al doilea argument este indicele elementului copiat. Elementul 1 are valoarea 4; 9 este elementul 2."
+   },
+   {
+    "id": "c",
+    "text": "`4 4 0`",
+    "correct": false,
+    "explanation": "Ar însemna o singură copie. Primul argument arată câte elemente se adaugă: două."
+   },
+   {
+    "id": "d",
+    "text": "`5 1 0`",
+    "correct": false,
+    "explanation": "Al doilea argument este un indice, nu valoarea care se pune în elementele noi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0026",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "imbricat",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce linie lipsește, astfel încât blocul să afișeze `9`?\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t();\nBEGIN\n  FOR i IN 1..3 LOOP\n    -- aici\n    v(v.LAST) := i * i;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(v(3));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v := t();`",
+    "correct": false,
+    "explanation": "Ar goli colecția la fiecare pas, iar `v.LAST` ar fi NULL, deci atribuirea ar da eroare."
+   },
+   {
+    "id": "b",
+    "text": "`v.EXTEND;`",
+    "correct": true,
+    "explanation": "Corect. La un tablou imbricat, atribuirea nu creează elemente. `EXTEND` adaugă întâi o poziție, iar `v.LAST` devine indicele ei."
+   },
+   {
+    "id": "c",
+    "text": "`v.EXTEND(3);`",
+    "correct": false,
+    "explanation": "Ar adăuga câte trei poziții la fiecare pas. Primul pas ar completa chiar `v(3)`, cu 1, nu cu 9."
+   },
+   {
+    "id": "d",
+    "text": "`v.NEXT;`",
+    "correct": false,
+    "explanation": "`NEXT(n)` este o funcție care dă indicele următor. Nu adaugă elemente și cere un argument."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 10
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0027",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "imbricat",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  a t := t(1, 2, 3);\n  b t := t(3, 1, 2);\nBEGIN\n  IF a = b THEN DBMS_OUTPUT.PUT('egale '); ELSE DBMS_OUTPUT.PUT('diferite '); END IF;\n  IF 4 MEMBER OF a THEN DBMS_OUTPUT.PUT('da '); ELSE DBMS_OUTPUT.PUT('nu '); END IF;\n  DBMS_OUTPUT.PUT_LINE(CARDINALITY(b));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`diferite nu 3`",
+    "correct": false,
+    "explanation": "La tablourile imbricate, `=` nu ține cont de ordine. Ordinea contează doar dacă parcurgi elementele pe indici."
+   },
+   {
+    "id": "b",
+    "text": "`egale nu 2`",
+    "correct": false,
+    "explanation": "`CARDINALITY` dă numărul de elemente, adică 3, nu valoarea ultimului element."
+   },
+   {
+    "id": "c",
+    "text": "`egale nu 3`",
+    "correct": true,
+    "explanation": "Corect. Tablourile imbricate cu aceleași elemente sunt egale, indiferent de ordine. 4 nu este element al lui `a`, iar `b` are trei elemente."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, colecțiile nu pot fi comparate cu `=`",
+    "correct": false,
+    "explanation": "Regula este valabilă pentru vectori și tablouri indexate. Tablourile imbricate de numere se pot compara."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 10
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0028",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "imbricat",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(1, 2);\nBEGIN\n  v.DELETE;\n  IF v IS NULL THEN DBMS_OUTPUT.PUT('NULL ');\n  ELSE DBMS_OUTPUT.PUT('nenula '); END IF;\n  v := NULL;\n  IF v IS NULL THEN DBMS_OUTPUT.PUT_LINE('NULL');\n  ELSE DBMS_OUTPUT.PUT_LINE('nenula'); END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`NULL NULL`",
+    "correct": false,
+    "explanation": "`DELETE` șterge elementele, nu colecția. Rămâne o colecție vidă, cu `COUNT` = 0, care nu este NULL."
+   },
+   {
+    "id": "b",
+    "text": "`nenula nenula`",
+    "correct": false,
+    "explanation": "Atribuirea `v := NULL` readuce variabila în starea de colecție neinițializată, deci al doilea test este TRUE."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, unei colecții nu i se poate atribui NULL",
+    "correct": false,
+    "explanation": "Atribuirea este permisă. După ea, colecția trebuie inițializată din nou înainte de folosire."
+   },
+   {
+    "id": "d",
+    "text": "`nenula NULL`",
+    "correct": true,
+    "explanation": "Corect. Golirea și anularea sunt lucruri diferite: după `DELETE` colecția există, cu zero elemente, iar după `v := NULL` nu mai există deloc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 10
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0029",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(10, 20, 30, 40);\nBEGIN\n  v.DELETE(3);\n  v.EXTEND;\n  v(v.LAST) := 50;\n  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.LAST);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4 4`",
+    "correct": false,
+    "explanation": "Ar însemna că noul element ocupă golul de pe poziția 3. `EXTEND` adaugă mereu după ultimul indice."
+   },
+   {
+    "id": "b",
+    "text": "`5 5`",
+    "correct": false,
+    "explanation": "Elementul șters nu mai este numărat, deci `COUNT` este mai mic decât `LAST`."
+   },
+   {
+    "id": "c",
+    "text": "`4 5`",
+    "correct": true,
+    "explanation": "Corect. După ștergere rămân trei elemente, cu `LAST` = 4. `EXTEND` adaugă poziția 5, nu umple golul, deci sunt 4 elemente, iar ultimul indice este 5."
+   },
+   {
+    "id": "d",
+    "text": "`3 5`",
+    "correct": false,
+    "explanation": "3 este numărul elementelor după ștergere, dar `EXTEND` a mai adăugat unul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "C3",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0030",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(10, 20, 30, 40, 50);\nBEGIN\n  v.DELETE(2, 3);\n  DBMS_OUTPUT.PUT_LINE(v.NEXT(1) || ' ' || v.PRIOR(4) || ' [' || v.NEXT(5) || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`40 10 []`",
+    "correct": false,
+    "explanation": "`NEXT` și `PRIOR` întorc indici, nu valori. Valoarea s-ar obține cu `v(v.NEXT(1))`."
+   },
+   {
+    "id": "b",
+    "text": "`4 1 []`",
+    "correct": true,
+    "explanation": "Corect. `DELETE(2, 3)` șterge intervalul de la 2 la 3. `NEXT` și `PRIOR` sar peste goluri, iar după ultimul indice `NEXT` dă NULL."
+   },
+   {
+    "id": "c",
+    "text": "`2 3 []`",
+    "correct": false,
+    "explanation": "Pozițiile 2 și 3 au fost șterse, iar `NEXT` și `PRIOR` întorc doar indici de elemente existente."
+   },
+   {
+    "id": "d",
+    "text": "`4 1 [1]`",
+    "correct": false,
+    "explanation": "Parcurgerea nu este circulară. După ultimul element, `NEXT` dă NULL, ceea ce oprește o buclă `WHILE`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 8
+   },
+   {
+    "source": "C3",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0031",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pentru care instrucțiune, pusă în locul comentariului, bucla însumează corect toate elementele rămase, fără excepție?\n\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(10, 20, 30, 40, 50);\n  s NUMBER := 0;\nBEGIN\n  -- aici\n  FOR i IN 1..v.COUNT LOOP\n    s := s + v(i);\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(s);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v.DELETE(1);`",
+    "correct": false,
+    "explanation": "Rămân indicii 2, 3, 4, 5, dar bucla merge de la 1 la 4 și citește `v(1)`, șters: `NO_DATA_FOUND`."
+   },
+   {
+    "id": "b",
+    "text": "`v.DELETE(3);`",
+    "correct": false,
+    "explanation": "Golul din mijloc este citit la `i` = 3, deci apare `NO_DATA_FOUND`."
+   },
+   {
+    "id": "c",
+    "text": "`v.DELETE(2, 5); v.EXTEND;`",
+    "correct": false,
+    "explanation": "Rămân două elemente: indicele 1 și unul nou, adăugat după ultima poziție, nu pe locul 2. Citirea lui `v(2)` eșuează."
+   },
+   {
+    "id": "d",
+    "text": "`v.DELETE(5);`",
+    "correct": true,
+    "explanation": "Corect. Ștergerea ultimului element nu lasă goluri: rămân indicii 1, 2, 3, 4, iar `COUNT` este 4. Bucla dă suma 100."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 12
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0032",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fragmentul trebuie să afișeze valorile mai mari decât 100 dintr-o colecție. Pentru (200, 50, 300), ce se întâmplă?\n```sql\ni := v.FIRST;\nWHILE i IS NOT NULL LOOP\n  IF v(i) > 100 THEN\n    DBMS_OUTPUT.PUT_LINE(v(i));\n    i := v.NEXT(i);\n  END IF;\nEND LOOP;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează 200, apoi bucla nu se mai termină",
+    "correct": true,
+    "explanation": "Corect. Trecerea la elementul următor este în interiorul lui `IF`. La 50 condiția este FALSE, deci `i` nu se mai schimbă. Linia `i := v.NEXT(i);` trebuie pusă după `END IF;`."
+   },
+   {
+    "id": "b",
+    "text": "Afișează 200 și 300",
+    "correct": false,
+    "explanation": "Ar fi corect dacă `i := v.NEXT(i);` ar fi în afara lui `IF`."
+   },
+   {
+    "id": "c",
+    "text": "Afișează 200, apoi se oprește la 50",
+    "correct": false,
+    "explanation": "Condiția buclei este `i IS NOT NULL`, iar `i` rămâne 2, deci bucla nu are de ce să se oprească."
+   },
+   {
+    "id": "d",
+    "text": "Apare `NO_DATA_FOUND` la elementul 50",
+    "correct": false,
+    "explanation": "Elementul există și poate fi citit. Problema este că se citește la nesfârșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0033",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n  v t;\nBEGIN\n  FOR k IN 1..20 LOOP v(k) := k * k; END LOOP;\n  v.DELETE(5);\n  v.DELETE(10, 15);\n  v.DELETE(5);\n  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.LAST);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`13 20`",
+    "correct": true,
+    "explanation": "Corect. Se șterg elementul 5 și cele șase elemente de la 10 la 15, deci rămân 20 - 7 = 13. A doua ștergere a lui 5 nu are efect. Ultimul indice este tot 20."
+   },
+   {
+    "id": "b",
+    "text": "`14 20`",
+    "correct": false,
+    "explanation": "Intervalul de la 10 la 15 include ambele capete, deci are șase elemente, nu cinci."
+   },
+   {
+    "id": "c",
+    "text": "`13 13`",
+    "correct": false,
+    "explanation": "`LAST` este ultimul indice, nu numărul de elemente. Elementul 20 nu a fost șters."
+   },
+   {
+    "id": "d",
+    "text": "`12 20`",
+    "correct": false,
+    "explanation": "Elementul 5 se șterge o singură dată. Ștergerea unui element inexistent nu schimbă nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 2
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0034",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v` este un tablou imbricat cu valorile 1, 2, 3, 4, din care s-a șters elementul 2. Care buclă afișează toate elementele rămase?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FOR i IN 1..v.COUNT LOOP IF v.EXISTS(i) THEN DBMS_OUTPUT.PUT_LINE(v(i)); END IF; END LOOP;`",
+    "correct": false,
+    "explanation": "Nu mai apare eroare, dar `COUNT` este 3, deci elementul de pe poziția 4 nu este afișat niciodată. Este o greșeală mai greu de observat."
+   },
+   {
+    "id": "b",
+    "text": "`FOR i IN 1..v.COUNT LOOP DBMS_OUTPUT.PUT_LINE(v(i)); END LOOP;`",
+    "correct": false,
+    "explanation": "La `i` = 2 citește un element șters și lansează `NO_DATA_FOUND`."
+   },
+   {
+    "id": "c",
+    "text": "`FOR i IN v.FIRST..v.LAST LOOP DBMS_OUTPUT.PUT_LINE(v(i)); END LOOP;`",
+    "correct": false,
+    "explanation": "Limitele sunt bune, dar între `FIRST` și `LAST` există golul de pe poziția 2, deci apare `NO_DATA_FOUND`."
+   },
+   {
+    "id": "d",
+    "text": "`FOR i IN 1..v.LAST LOOP IF v.EXISTS(i) THEN DBMS_OUTPUT.PUT_LINE(v(i)); END IF; END LOOP;`",
+    "correct": true,
+    "explanation": "Corect. `LAST` acoperă toate pozițiile, iar `EXISTS` sare peste goluri fără să lanseze excepții. Alternativa este parcurgerea cu `FIRST` și `NEXT`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 12
+   },
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0035",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(1, 2, 3);\nBEGIN\n  IF v.LIMIT IS NULL THEN\n    DBMS_OUTPUT.PUT_LINE('fara limita');\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('limita ' || v.LIMIT);\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`limita 3`",
+    "correct": false,
+    "explanation": "3 este `COUNT`, numărul de elemente existente. `LIMIT` este capacitatea maximă declarată."
+   },
+   {
+    "id": "b",
+    "text": "`limita 0`",
+    "correct": false,
+    "explanation": "Lipsa unei limite este reprezentată prin NULL, nu prin 0."
+   },
+   {
+    "id": "c",
+    "text": "`fara limita`",
+    "correct": true,
+    "explanation": "Corect. Un tablou imbricat nu are dimensiune maximă declarată, deci `LIMIT` dă NULL. Metoda are o valoare utilă doar la vectori."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, `LIMIT` nu compilează la un tablou imbricat",
+    "correct": false,
+    "explanation": "Metoda poate fi apelată, dar rezultatul este NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0036",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un tablou imbricat este folosit ca stivă. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  s t := t();\nBEGIN\n  FOR i IN 1..3 LOOP\n    s.EXTEND;  s(s.LAST) := i;\n  END LOOP;\n  s.TRIM;\n  s.EXTEND;  s(s.LAST) := 7;\n  s.TRIM(2);\n  DBMS_OUTPUT.PUT_LINE(s.COUNT || ' ' || s(s.LAST));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 2`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul pentru `TRIM` în loc de `TRIM(2)` la sfârșit. Ultima operație scoate două elemente."
+   },
+   {
+    "id": "b",
+    "text": "`1 1`",
+    "correct": true,
+    "explanation": "Corect. Stiva devine 1 2 3, apoi 1 2, apoi 1 2 7. `TRIM(2)` scoate 7 și 2, deci rămâne doar 1."
+   },
+   {
+    "id": "c",
+    "text": "`1 7`",
+    "correct": false,
+    "explanation": "`TRIM` scoate elemente de la sfârșit, deci tocmai 7 dispare primul."
+   },
+   {
+    "id": "d",
+    "text": "`1 3`",
+    "correct": false,
+    "explanation": "3 a fost scos de primul `TRIM`, înainte de adăugarea lui 7."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0037",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "metode",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un tablou imbricat `q` este folosit drept coadă: elementele noi se adaugă la sfârșit cu `EXTEND`. Cum scoți elementul cel mai vechi, știind că alte elemente vechi au fost deja scoase la fel?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`q.TRIM;`",
+    "correct": false,
+    "explanation": "`TRIM` scoate de la sfârșit, deci elementul cel mai nou. Așa se comportă o stivă."
+   },
+   {
+    "id": "b",
+    "text": "`q.DELETE(1);`",
+    "correct": false,
+    "explanation": "Merge doar prima dată. Apoi poziția 1 este deja goală, iar comanda nu mai are efect."
+   },
+   {
+    "id": "c",
+    "text": "`q.DELETE(q.FIRST);`",
+    "correct": true,
+    "explanation": "Corect. `FIRST` dă indicele primului element existent, chiar dacă pozițiile dinaintea lui au fost șterse, deci cel mai vechi rămas."
+   },
+   {
+    "id": "d",
+    "text": "`q.DELETE(q.COUNT);`",
+    "correct": false,
+    "explanation": "`COUNT` este un număr de elemente, nu un indice al primului. După ștergeri poate indica un element oarecare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0038",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "exceptii",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v` este un tablou imbricat de numere, inițializat cu trei elemente. Care instrucțiune lansează `SUBSCRIPT_OUTSIDE_LIMIT`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v(4) := 7;`",
+    "correct": false,
+    "explanation": "Indicele 4 este valid pentru acest tip, dar poziția nu a fost creată cu `EXTEND`: excepția este `SUBSCRIPT_BEYOND_COUNT`."
+   },
+   {
+    "id": "b",
+    "text": "`v(0) := 7;`",
+    "correct": true,
+    "explanation": "Corect. Indicii unui tablou imbricat încep de la 1, deci 0 este în afara domeniului permis, indiferent câte elemente există."
+   },
+   {
+    "id": "c",
+    "text": "`v(NULL) := 7;`",
+    "correct": false,
+    "explanation": "Un indice NULL nu poate fi interpretat ca poziție: excepția este `VALUE_ERROR`."
+   },
+   {
+    "id": "d",
+    "text": "`v(3) := NULL;`",
+    "correct": false,
+    "explanation": "Se execută normal. Un element poate avea valoarea NULL; problema ar fi un indice NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 11
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0039",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "exceptii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la rularea blocului? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(10, 20, 30);\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(v('2'));\n  DBMS_OUTPUT.PUT_LINE(v('doi'));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu compilează, pentru că indicele trebuie să fie număr",
+    "correct": false,
+    "explanation": "Oracle încearcă o conversie implicită la execuție, deci blocul compilează."
+   },
+   {
+    "id": "b",
+    "text": "Se oprește la prima afișare cu `VALUE_ERROR`",
+    "correct": false,
+    "explanation": "Șirul `'2'` poate fi convertit la numărul 2, deci prima afișare reușește."
+   },
+   {
+    "id": "c",
+    "text": "Afișează `20`, apoi apare `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "`NO_DATA_FOUND` ar însemna un indice valid al unui element inexistent. Aici indicele nici nu poate fi calculat."
+   },
+   {
+    "id": "d",
+    "text": "Afișează `20`, apoi apare `VALUE_ERROR`",
+    "correct": true,
+    "explanation": "Corect. `'2'` se convertește implicit la 2. `'doi'` nu poate fi convertit la un întreg, deci apare `VALUE_ERROR`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 11
+   },
+   {
+    "source": "L3",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0040",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "exceptii",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul ar trebui să afișeze `colectie goala`, dar se oprește cu `COLLECTION_IS_NULL`. Ce schimbi?\n```sql\nDECLARE\n  TYPE t IS TABLE OF VARCHAR2(10);\n  v t;\nBEGIN\n  IF v.COUNT = 0 THEN\n    DBMS_OUTPUT.PUT_LINE('colectie goala');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Condiția devine `v.COUNT IS NULL`",
+    "correct": false,
+    "explanation": "`COUNT` nu dă NULL pentru o colecție neinițializată, ci lansează excepția înainte de comparație."
+   },
+   {
+    "id": "b",
+    "text": "Declararea devine `v t := t();`",
+    "correct": true,
+    "explanation": "Corect. Fără constructor, variabila este o colecție NULL, iar metoda `COUNT` nu poate fi apelată. Constructorul gol o face vidă, cu `COUNT` = 0."
+   },
+   {
+    "id": "c",
+    "text": "Se adaugă `v.EXTEND;` înainte de `IF`",
+    "correct": false,
+    "explanation": "Și `EXTEND` lansează `COLLECTION_IS_NULL` pe o colecție neinițializată."
+   },
+   {
+    "id": "d",
+    "text": "Se adaugă `v.DELETE;` înainte de `IF`",
+    "correct": false,
+    "explanation": "`DELETE` golește o colecție existentă. Pe una NULL lansează aceeași excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 10
+   },
+   {
+    "source": "C3",
+    "page": 11
+   },
+   {
+    "source": "L3",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0041",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "exceptii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc care lucrează doar cu un tablou indexat, fără nicio comandă SQL, se oprește cu `NO_DATA_FOUND`. Care este explicația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabloul nu a fost inițializat cu un constructor",
+    "correct": false,
+    "explanation": "Tablourile indexate nu au nevoie de inițializare. La celelalte colecții, excepția ar fi `COLLECTION_IS_NULL`."
+   },
+   {
+    "id": "b",
+    "text": "S-a atribuit o valoare la o cheie care nu exista",
+    "correct": false,
+    "explanation": "Atribuirea la o cheie nouă creează elementul. Este modul obișnuit de umplere."
+   },
+   {
+    "id": "c",
+    "text": "S-a citit un element la o cheie care nu există",
+    "correct": true,
+    "explanation": "Corect. Excepția nu aparține doar lui `SELECT INTO`: apare și la citirea unui element șters sau inexistent. Se evită cu testul `EXISTS`."
+   },
+   {
+    "id": "d",
+    "text": "S-a apelat `FIRST` pe un tablou fără elemente",
+    "correct": false,
+    "explanation": "Pe o colecție vidă, `FIRST` și `LAST` dau NULL, fără excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 11
+   },
+   {
+    "source": "C3",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0042",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "exceptii",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La care linie se oprește blocul și cu ce excepție?\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(1, 2);\nBEGIN\n  v.EXTEND;          -- 1\n  v.DELETE(1);       -- 2\n  v(3) := v(2);      -- 3\n  v(2) := v(1);      -- 4\n  v(4) := 0;         -- 5\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Linia 3, `SUBSCRIPT_BEYOND_COUNT`",
+    "correct": false,
+    "explanation": "Poziția 3 există, creată de `EXTEND` la linia 1. Faptul că `COUNT` a scăzut la 2 după ștergere nu o desființează."
+   },
+   {
+    "id": "b",
+    "text": "Linia 4, `NO_DATA_FOUND`",
+    "correct": true,
+    "explanation": "Corect. Elementul 1 a fost șters, iar linia 4 încearcă să îl citească. Primele trei linii se execută normal."
+   },
+   {
+    "id": "c",
+    "text": "Linia 5, `SUBSCRIPT_BEYOND_COUNT`",
+    "correct": false,
+    "explanation": "Linia 5 chiar ar da această excepție, dar execuția nu ajunge la ea."
+   },
+   {
+    "id": "d",
+    "text": "Linia 2, `SUBSCRIPT_OUTSIDE_LIMIT`",
+    "correct": false,
+    "explanation": "Un tablou imbricat permite ștergerea oricărui element. Restricția există la vectori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 11
+   },
+   {
+    "source": "C3",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c06-0043",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "alegere",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc citește cursurile valutare și apoi are nevoie de multe ori de cursul unei monede după codul ei, de exemplu `'EUR'`. Datele nu trebuie păstrate după bloc. Ce colecție alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vector",
+    "correct": false,
+    "explanation": "Indicii unui vector sunt 1, 2, 3 și așa mai departe. Ar trebui căutată moneda element cu element."
+   },
+   {
+    "id": "b",
+    "text": "Tablou imbricat",
+    "correct": false,
+    "explanation": "Și acesta are indici întregi. Avantajul lui, stocarea într-o coloană, nu este necesar aici."
+   },
+   {
+    "id": "c",
+    "text": "Tablou indexat cu `PLS_INTEGER`",
+    "correct": false,
+    "explanation": "Codul monedei este text și nu poate fi folosit drept cheie de tip `PLS_INTEGER`."
+   },
+   {
+    "id": "d",
+    "text": "Tablou indexat cu `VARCHAR2`",
+    "correct": true,
+    "explanation": "Corect. Cheia text permite accesul direct, `v_curs('EUR')`, ca într-un dicționar. Colecția există doar în memorie, ceea ce aici este suficient."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 14
+   },
+   {
+    "source": "C3",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c06-0044",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile adevărate despre vectori în comparație cu tablourile imbricate.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vectorul păstrează ordinea elementelor și când este stocat într-o coloană",
+    "correct": true,
+    "explanation": "Corect. La tabloul imbricat stocat, ordinea elementelor nu este garantată."
+   },
+   {
+    "id": "b",
+    "text": "Doar vectorul are o dimensiune maximă declarată",
+    "correct": true,
+    "explanation": "Corect. `VARRAY(n)` fixează limita, iar un tablou imbricat crește fără o limită declarată."
+   },
+   {
+    "id": "c",
+    "text": "Doar vectorul trebuie inițializat cu un constructor",
+    "correct": false,
+    "explanation": "Ambele trebuie inițializate. Doar tabloul indexat se folosește direct după declarare."
+   },
+   {
+    "id": "d",
+    "text": "Din vector se poate șterge un element din mijloc, cu `DELETE(n)`",
+    "correct": false,
+    "explanation": "Este invers: `DELETE(n)` merge la tabloul imbricat, unde rămâne un gol. Vectorul este mereu dens."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 6
+   },
+   {
+    "source": "C3",
+    "page": 9
+   },
+   {
+    "source": "C3",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c06-0045",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "alegere",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Două colecții de numere au indicii și valorile din tabel. Știi că fiecare este fie tablou indexat cu `PLS_INTEGER`, fie tablou imbricat, fie vector.\n\n| Colecție | Conținut după mai multe operații |\n|---|---|\n| X | `-3 → 5`, `8 → 1` |\n| Y | `1 → 5`, `3 → 1` |\n\nCe poți spune sigur?",
+  "options": [
+   {
+    "id": "a",
+    "text": "X este tablou indexat, iar Y nu poate fi vector",
+    "correct": true,
+    "explanation": "Corect. Doar un tablou indexat acceptă indici negativi. Y are un gol la 2, ceea ce este imposibil la un vector, dar posibil la un tablou indexat sau la unul imbricat după `DELETE(2)`."
+   },
+   {
+    "id": "b",
+    "text": "X este tablou indexat, iar Y este sigur tablou imbricat",
+    "correct": false,
+    "explanation": "Y poate fi și tablou indexat: cheile 1 și 3 puteau fi atribuite direct."
+   },
+   {
+    "id": "c",
+    "text": "X este tablou imbricat cu elemente șterse, iar Y este vector",
+    "correct": false,
+    "explanation": "Indicii unui tablou imbricat încep de la 1, deci -3 este imposibil. Un vector nu poate avea goluri."
+   },
+   {
+    "id": "d",
+    "text": "Ambele sunt sigur tablouri indexate",
+    "correct": false,
+    "explanation": "Pentru Y nu este sigur: un tablou imbricat cu trei elemente, după `DELETE(2)`, arată la fel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 6
+   },
+   {
+    "source": "C3",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c06-0046",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un coleg parcurge tot tabelul `employees`, adună salariile pe departamente într-un tablou indexat și afișează totalurile. Nimic altceva nu se face cu ele. Ce îi recomanzi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Să înlocuiască tabloul indexat cu un vector, care este dens și ocupă mai puțină memorie",
+    "correct": false,
+    "explanation": "Codurile departamentelor nu sunt 1, 2, 3, deci accesul ar fi mai greu. Problema de fond, bucla inutilă, rămâne."
+   },
+   {
+    "id": "b",
+    "text": "Să păstreze soluția: colecțiile sunt mereu mai rapide decât SQL",
+    "correct": false,
+    "explanation": "Datele sunt deja în baza de date, iar motorul SQL le grupează direct. Bucla aduce toate liniile în PL/SQL fără folos."
+   },
+   {
+    "id": "c",
+    "text": "Să scrie o singură cerere cu `GROUP BY` și `SUM`",
+    "correct": true,
+    "explanation": "Corect. Este exact ce face `GROUP BY`, mai scurt și fără transferul tuturor liniilor. Colecția devine utilă când totalurile sunt refolosite în bloc sau când logica nu încape într-o cerere."
+   },
+   {
+    "id": "d",
+    "text": "Să adauge `COMMIT` în buclă, ca să elibereze memoria colecției",
+    "correct": false,
+    "explanation": "Colecția nu face parte din tranzacție, iar `COMMIT` nu îi eliberează memoria."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "C2",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c06-0047",
+  "subject": "sabd",
+  "chapter": "06",
+  "topic": "alegere",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc încarcă într-o colecție de `%ROWTYPE` toate cele 20 de milioane de linii ale unui tabel. Care este riscul principal?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabelul rămâne blocat pentru celelalte sesiuni",
+    "correct": false,
+    "explanation": "Citirea unui tabel nu blochează liniile pentru alții."
+   },
+   {
+    "id": "b",
+    "text": "Se pierd modificările neconfirmate din tranzacție",
+    "correct": false,
+    "explanation": "Încărcarea într-o variabilă nu afectează tranzacția curentă."
+   },
+   {
+    "id": "c",
+    "text": "Colecția se umple și restul liniilor sunt ignorate fără avertisment",
+    "correct": false,
+    "explanation": "Un tablou indexat sau imbricat nu are limită declarată și nu ignoră elemente."
+   },
+   {
+    "id": "d",
+    "text": "Se consumă foarte multă memorie a sesiunii (PGA)",
+    "correct": true,
+    "explanation": "Corect. Colecțiile trăiesc în memoria PGA a sesiunii, deci fiecare linie încărcată o ocupă. Volumele mari se prelucrează pe bucăți sau direct în SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

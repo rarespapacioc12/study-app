@@ -1,0 +1,2582 @@
+[
+ {
+  "id": "sabd-c13-0001",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "SERVEROUTPUT este pornit. Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('A');\n  v := 1 / v;\n  DBMS_OUTPUT.PUT_LINE('B');\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN\n    DBMS_OUTPUT.PUT_LINE('H');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`A` și `H`",
+    "correct": true,
+    "explanation": "Corect. Împărțirea la zero oprește secțiunea executabilă. După handler blocul se încheie, deci `B` nu mai apare."
+   },
+   {
+    "id": "b",
+    "text": "`A`, `H` și `B`",
+    "correct": false,
+    "explanation": "După un handler, execuția nu revine la instrucțiunea următoare din același bloc."
+   },
+   {
+    "id": "c",
+    "text": "`A` și `B`",
+    "correct": false,
+    "explanation": "Eroarea nu este sărită tacit: controlul trece la handler."
+   },
+   {
+    "id": "d",
+    "text": "Doar `H`",
+    "correct": false,
+    "explanation": "`A` a fost scris înainte de eroare, iar textul afișat nu se pierde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 4
+   },
+   {
+    "source": "C8",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0002",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are doar coloanele `cod` și `sal`. Ce se întâmplă la rularea blocului?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT salariu INTO v FROM ang WHERE cod = 1;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('eroare');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Blocul se termină fără mesaj, cu `v` NULL",
+    "correct": false,
+    "explanation": "O coloană greșită nu este tratată ca NULL. Clientul primește eroarea de compilare."
+   },
+   {
+    "id": "b",
+    "text": "Blocul nu pornește, iar handler-ul nu se execută",
+    "correct": true,
+    "explanation": "Corect. Coloana inexistentă este o eroare de compilare. Handler-ele tratează doar erori apărute la execuție."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează `eroare`, fiindcă OTHERS prinde orice",
+    "correct": false,
+    "explanation": "OTHERS prinde orice excepție de execuție. Aici codul nu a trecut de compilare."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează `eroare`, iar `v` rămâne NULL",
+    "correct": false,
+    "explanation": "Nici declarațiile nu se execută, fiindcă tot blocul este refuzat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0003",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu se compilează blocul?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  v := 1 / 0;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('alta');\n  WHEN ZERO_DIVIDE THEN\n    DBMS_OUTPUT.PUT_LINE('zero');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește declararea excepției `ZERO_DIVIDE`",
+    "correct": false,
+    "explanation": "Este predefinită în pachetul STANDARD, deci nu se declară."
+   },
+   {
+    "id": "b",
+    "text": "O împărțire la zero între constante este refuzată la compilare",
+    "correct": false,
+    "explanation": "Este o eroare de execuție. Problema blocului este ordinea clauzelor."
+   },
+   {
+    "id": "c",
+    "text": "`WHEN OTHERS` trebuie să fie ultima clauză din secțiune",
+    "correct": true,
+    "explanation": "Corect. OTHERS acoperă tot, deci clauzele de după el nu ar putea fi atinse. Compilatorul refuză blocul."
+   },
+   {
+    "id": "d",
+    "text": "`WHEN OTHERS` nu poate fi folosit împreună cu excepții numite",
+    "correct": false,
+    "explanation": "Combinația este obișnuită: întâi excepțiile prevăzute, apoi OTHERS."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0004",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei același handler pentru `NO_DATA_FOUND` și pentru `TOO_MANY_ROWS`. Cum scrii clauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`WHEN NO_DATA_FOUND, TOO_MANY_ROWS THEN`",
+    "correct": false,
+    "explanation": "Lista cu virgulă nu este permisă aici."
+   },
+   {
+    "id": "b",
+    "text": "`WHEN IN (NO_DATA_FOUND, TOO_MANY_ROWS) THEN`",
+    "correct": false,
+    "explanation": "IN compară valori, iar numele excepțiilor nu sunt valori."
+   },
+   {
+    "id": "c",
+    "text": "`WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN`",
+    "correct": true,
+    "explanation": "Corect. Numele se leagă prin OR: handler-ul rulează dacă a apărut oricare dintre ele."
+   },
+   {
+    "id": "d",
+    "text": "`WHEN NO_DATA_FOUND AND TOO_MANY_ROWS THEN`",
+    "correct": false,
+    "explanation": "AND ar cere două excepții simultan, dar activă este mereu una singură. Sintaxa nu este acceptată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0005",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  v := 10 / v;\n  DBMS_OUTPUT.PUT_LINE('gata');\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN\n    DBMS_OUTPUT.PUT_LINE('zero');\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('altceva');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`zero` și `altceva`",
+    "correct": false,
+    "explanation": "Clauzele nu se execută în cascadă, ca instrucțiunile dintr-un șir: după handler blocul se încheie."
+   },
+   {
+    "id": "b",
+    "text": "Doar `altceva`",
+    "correct": false,
+    "explanation": "OTHERS nu are prioritate față de o clauză care numește excepția."
+   },
+   {
+    "id": "c",
+    "text": "`altceva` și `gata`",
+    "correct": false,
+    "explanation": "Nici OTHERS nu se aplică, nici instrucțiunea de după eroare nu se mai execută."
+   },
+   {
+    "id": "d",
+    "text": "Doar `zero`",
+    "correct": true,
+    "explanation": "Corect. Se execută un singur handler, cel potrivit. OTHERS prinde numai ce nu a fost tratat de clauzele dinaintea lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0006",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nBEGIN\n  FOR i IN 1 .. 3 LOOP\n    BEGIN\n      DBMS_OUTPUT.PUT_LINE(10 / (i - 2));\n    EXCEPTION\n      WHEN ZERO_DIVIDE THEN\n        DBMS_OUTPUT.PUT_LINE('eroare');\n    END;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`-10`, `eroare`, `10`",
+    "correct": true,
+    "explanation": "Corect. Subblocul tratează eroarea pasului 2, apoi bucla continuă cu pasul 3: 10/(1-2), eroare, 10/(3-2)."
+   },
+   {
+    "id": "b",
+    "text": "`-10`, `eroare`",
+    "correct": false,
+    "explanation": "Așa ar fi dacă handler-ul ar sta în blocul exterior, în afara buclei."
+   },
+   {
+    "id": "c",
+    "text": "`-10`, `10`",
+    "correct": false,
+    "explanation": "Pasul 2 nu este sărit tacit: handler-ul afișează mesajul."
+   },
+   {
+    "id": "d",
+    "text": "`eroare`",
+    "correct": false,
+    "explanation": "Eroarea apare abia la pasul 2, după ce primul rezultat a fost deja afișat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0007",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc parcurge 1000 de angajați cu un ciclu FOR cursor și apelează `actualizeaza(cod)`. Singurul handler, `WHEN OTHERS`, este la sfârșitul blocului și notează eroarea. Apelul pentru al 40-lea angajat eșuează. Ce s-a întâmplat cu ceilalți și cum se corectează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ultimii 960 nu au fost prelucrați; apelul se pune într-un subbloc cu handler, în ciclu",
+    "correct": true,
+    "explanation": "Corect. Handler-ul blocului se află în afara ciclului, deci eroarea a încheiat ciclul. Subblocul permite trecerea la linia următoare."
+   },
+   {
+    "id": "b",
+    "text": "Toți ceilalți 999 au fost prelucrați; nu este nimic de corectat, fiindcă OTHERS a tratat eroarea",
+    "correct": false,
+    "explanation": "OTHERS a oprit propagarea, dar controlul nu se întoarce în ciclu."
+   },
+   {
+    "id": "c",
+    "text": "Ultimii 960 nu au fost prelucrați; se adaugă `CONTINUE;` în handler-ul blocului",
+    "correct": false,
+    "explanation": "Handler-ul nu este în interiorul ciclului, deci CONTINUE nu are la ce ciclu să se refere."
+   },
+   {
+    "id": "d",
+    "text": "Niciunul nu a fost prelucrat, fiindcă eroarea a anulat primii 39; se adaugă COMMIT în ciclu",
+    "correct": false,
+    "explanation": "Excepția este tratată, deci modificările anterioare rămân în tranzacție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0008",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Programatorul vrea ca, după tratarea erorii, blocul să ajungă la afișare. Ce se întâmplă?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  v := 1 / 0;\n  <<afisare>>\n  DBMS_OUTPUT.PUT_LINE(v);\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN\n    v := 1;\n    GOTO afisare;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Blocul intră în buclă infinită: împărțirea se reia la nesfârșit",
+    "correct": false,
+    "explanation": "Eticheta este după împărțire, iar codul oricum nu se compilează."
+   },
+   {
+    "id": "b",
+    "text": "Blocul nu se compilează: din handler nu se poate sări înapoi în blocul curent",
+    "correct": true,
+    "explanation": "Corect. GOTO nu poate reveni în secțiunea executabilă a aceluiași bloc. Împărțirea trebuie pusă într-un subbloc cu handler."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează `1`: GOTO reia blocul de la etichetă",
+    "correct": false,
+    "explanation": "Aceasta era intenția, dar saltul din EXCEPTION în același bloc este interzis."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează o linie goală: atribuirea din handler se pierde",
+    "correct": false,
+    "explanation": "Atribuirile din handler se păstrează. Problema este saltul, refuzat la compilare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 12
+   },
+   {
+    "source": "L8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0009",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "mecanism",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O procedură de mărire a salariilor se termină mereu fără erori, dar uneori salariile rămân neschimbate și nimeni nu știe de ce. Care fragment din procedură explică cel mai bine simptomul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20001, 'Angajat inexistent');`",
+    "correct": false,
+    "explanation": "Apelantul ar primi un mesaj clar, nu o terminare aparent normală."
+   },
+   {
+    "id": "b",
+    "text": "Lipsa secțiunii EXCEPTION",
+    "correct": false,
+    "explanation": "Fără handler, eroarea s-ar propaga la client, deci nu ar trece neobservată."
+   },
+   {
+    "id": "c",
+    "text": "`WHEN OTHERS THEN NULL;`",
+    "correct": true,
+    "explanation": "Corect. Orice eroare este înghițită: apelul pare reușit, iar cauza se pierde."
+   },
+   {
+    "id": "d",
+    "text": "`WHEN OTHERS THEN RAISE;`",
+    "correct": false,
+    "explanation": "Eroarea ar ajunge la apelant, deci ar fi vizibilă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 4
+   },
+   {
+    "source": "C8",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c13-0010",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține:\n\n| cod | sal |\n|---|---|\n| 1 | 100 |\n| 2 | 200 |\n| 3 | 200 |\n\nCe afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT cod INTO v FROM ang WHERE sal = 200;\n  DBMS_OUTPUT.PUT_LINE(v);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('nimic');\n  WHEN TOO_MANY_ROWS THEN DBMS_OUTPUT.PUT_LINE('mai multe');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Variabila nu primește ultima linie. Atribuirea este refuzată prin excepție."
+   },
+   {
+    "id": "b",
+    "text": "`nimic`",
+    "correct": false,
+    "explanation": "NO_DATA_FOUND apare când nu există nicio linie, nu când sunt prea multe."
+   },
+   {
+    "id": "c",
+    "text": "`mai multe`",
+    "correct": true,
+    "explanation": "Corect. Două linii au salariul 200, iar SELECT INTO cere exact una. Se ridică TOO_MANY_ROWS."
+   },
+   {
+    "id": "d",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Oracle nu alege prima linie găsită: mai multe linii înseamnă excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0011",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, sal)` nu are nicio linie cu `cod = 99`. Ce afișează blocul?\n\n```sql\nBEGIN\n  UPDATE ang SET sal = sal + 10 WHERE cod = 99;\n  DBMS_OUTPUT.PUT_LINE('gata');\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('inexistent');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`inexistent`",
+    "correct": false,
+    "explanation": "NO_DATA_FOUND apare la SELECT INTO fără linii, nu la UPDATE sau DELETE."
+   },
+   {
+    "id": "b",
+    "text": "`inexistent` și `gata`",
+    "correct": false,
+    "explanation": "Nu există nicio excepție. Dacă ar fi existat, `gata` nu s-ar mai fi afișat."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, blocul se oprește la UPDATE",
+    "correct": false,
+    "explanation": "Comanda se încheie normal, deci execuția continuă."
+   },
+   {
+    "id": "d",
+    "text": "`gata`",
+    "correct": true,
+    "explanation": "Corect. Un UPDATE care nu găsește linii reușește, cu zero linii modificate. Nu ridică nicio excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   },
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0012",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, dep, sal)` nu are angajați în departamentul 99. Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT MAX(sal) INTO v FROM ang WHERE dep = 99;\n  DBMS_OUTPUT.PUT_LINE('maxim: ' || v);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('fara angajati');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`maxim: `",
+    "correct": true,
+    "explanation": "Corect. MAX întoarce mereu o linie. Fără date, valoarea este NULL, iar NULL concatenat nu adaugă text."
+   },
+   {
+    "id": "b",
+    "text": "`fara angajati`",
+    "correct": false,
+    "explanation": "O funcție de grup fără GROUP BY întoarce o linie și când nu are ce prelucra, deci NO_DATA_FOUND nu apare."
+   },
+   {
+    "id": "c",
+    "text": "`maxim: 0`",
+    "correct": false,
+    "explanation": "Rezultatul este NULL, nu 0. Doar COUNT întoarce 0 pentru zero linii."
+   },
+   {
+    "id": "d",
+    "text": "O eroare netratată, fiindcă `v` nu poate primi NULL",
+    "correct": false,
+    "explanation": "Variabila nu este declarată NOT NULL, deci acceptă NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   },
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0013",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Aceeași conversie greșită apare într-o atribuire PL/SQL și într-o comandă SQL. Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER;\n  s VARCHAR2(5) := 'abc';\nBEGIN\n  BEGIN\n    v := TO_NUMBER(s);\n  EXCEPTION WHEN VALUE_ERROR THEN DBMS_OUTPUT.PUT_LINE('VE');\n            WHEN INVALID_NUMBER THEN DBMS_OUTPUT.PUT_LINE('IN');\n  END;\n  BEGIN\n    SELECT TO_NUMBER(s) INTO v FROM dual;\n  EXCEPTION WHEN VALUE_ERROR THEN DBMS_OUTPUT.PUT_LINE('VE');\n            WHEN INVALID_NUMBER THEN DBMS_OUTPUT.PUT_LINE('IN');\n  END;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`VE` și `IN`",
+    "correct": true,
+    "explanation": "Corect. Atribuirea este convertită de motorul PL/SQL, care ridică VALUE_ERROR. Comanda SELECT este convertită de motorul SQL, care ridică INVALID_NUMBER."
+   },
+   {
+    "id": "b",
+    "text": "`IN` și `VE`",
+    "correct": false,
+    "explanation": "Asocierea este inversată: INVALID_NUMBER ține de SQL."
+   },
+   {
+    "id": "c",
+    "text": "`VE` și `VE`",
+    "correct": false,
+    "explanation": "VALUE_ERROR apare la conversia făcută de PL/SQL. În SELECT conversia o face motorul SQL."
+   },
+   {
+    "id": "d",
+    "text": "`IN` și `IN`",
+    "correct": false,
+    "explanation": "INVALID_NUMBER nu apare la o atribuire, deși funcția este tot TO_NUMBER."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   },
+   {
+    "source": "L8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0014",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la rularea blocului?\n\n```sql\nDECLARE\n  v NUMBER := 7;\nBEGIN\n  CASE v\n    WHEN 9 THEN DBMS_OUTPUT.PUT_LINE('bine');\n    WHEN 10 THEN DBMS_OUTPUT.PUT_LINE('excelent');\n  END CASE;\n  DBMS_OUTPUT.PUT_LINE('gata');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se ridică NO_DATA_FOUND",
+    "correct": false,
+    "explanation": "Această excepție ține de SELECT INTO și de elemente lipsă dintr-un tablou."
+   },
+   {
+    "id": "b",
+    "text": "Se ridică CASE_NOT_FOUND",
+    "correct": true,
+    "explanation": "Corect. Instrucțiunea CASE fără ELSE cere ca o ramură să se potrivească. Pentru 7 nu există niciuna."
+   },
+   {
+    "id": "c",
+    "text": "Blocul se încheie normal, fără să afișeze nimic",
+    "correct": false,
+    "explanation": "O încheiere normală ar ajunge la ultima instrucțiune și ar afișa `gata`. Aici execuția este întreruptă."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează doar `gata`",
+    "correct": false,
+    "explanation": "Așa se comportă IF fără ELSE. Instrucțiunea CASE ridică o excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0015",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce excepție predefinită se ridică la atribuire?\n\n```sql\nDECLARE\n  v VARCHAR2(5);\nBEGIN\n  v := 'Botosani';\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "SUBSCRIPT_BEYOND_COUNT",
+    "correct": false,
+    "explanation": "Se referă la indicele unei colecții, nu la lungimea unui șir."
+   },
+   {
+    "id": "b",
+    "text": "Niciuna: se păstrează `Botos`",
+    "correct": false,
+    "explanation": "PL/SQL nu trunchiază tacit un șir prea lung."
+   },
+   {
+    "id": "c",
+    "text": "VALUE_ERROR",
+    "correct": true,
+    "explanation": "Corect. Șirul are 8 caractere, iar variabila acceptă 5. Depășirea lungimii în PL/SQL este ORA-06502."
+   },
+   {
+    "id": "d",
+    "text": "INVALID_NUMBER",
+    "correct": false,
+    "explanation": "Nu are loc nicio conversie la număr, iar excepția aceasta apare în SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0016",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`t_nr` este un tip local `TABLE OF NUMBER`. Ce excepții ridică, în ordine, atribuirile din cele două blocuri?\n\n```sql\nDECLARE\n  TYPE t_nr IS TABLE OF NUMBER;\n  v t_nr;\nBEGIN\n  v(1) := 5;\nEND;\n/\n```\n\n```sql\nDECLARE\n  TYPE t_nr IS TABLE OF NUMBER;\n  v t_nr := t_nr();\nBEGIN\n  v(1) := 5;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "COLLECTION_IS_NULL în ambele",
+    "correct": false,
+    "explanation": "`t_nr()` creează o colecție vidă, care nu este același lucru cu una NULL."
+   },
+   {
+    "id": "b",
+    "text": "NO_DATA_FOUND în ambele",
+    "correct": false,
+    "explanation": "NO_DATA_FOUND apare la citirea unui element inexistent, de exemplu dintr-un tablou indexat."
+   },
+   {
+    "id": "c",
+    "text": "COLLECTION_IS_NULL, apoi SUBSCRIPT_BEYOND_COUNT",
+    "correct": true,
+    "explanation": "Corect. Prima colecție nu este inițializată, deci este NULL. A doua există, dar are 0 elemente, deci indicele 1 depășește COUNT."
+   },
+   {
+    "id": "d",
+    "text": "SUBSCRIPT_BEYOND_COUNT, apoi COLLECTION_IS_NULL",
+    "correct": false,
+    "explanation": "Este ordinea inversă: colecția goală, creată cu constructorul, nu este NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0017",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  TYPE t_tab IS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n  v t_tab;\nBEGIN\n  v(1) := 10;\n  v(3) := 20;\n  DBMS_OUTPUT.PUT_LINE(v(2));\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('lipsa');\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('alta');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "O linie goală, fiindcă elementul lipsă este NULL",
+    "correct": false,
+    "explanation": "Un element inexistent nu este un element cu valoarea NULL. Citirea lui ridică excepție."
+   },
+   {
+    "id": "b",
+    "text": "`20`",
+    "correct": false,
+    "explanation": "Indicele 2 nu este rotunjit la următorul existent. Pentru aceasta s-ar folosi `v.NEXT(1)`."
+   },
+   {
+    "id": "c",
+    "text": "`alta`",
+    "correct": false,
+    "explanation": "Ar corespunde altei excepții, de exemplu SUBSCRIPT_BEYOND_COUNT la tablourile imbricate."
+   },
+   {
+    "id": "d",
+    "text": "`lipsa`",
+    "correct": true,
+    "explanation": "Corect. Citirea unui element inexistent dintr-un tablou indexat ridică NO_DATA_FOUND, chiar fără nicio comandă SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0018",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Coloana `email` are constrângere UNIQUE. Un bloc inserează un e-mail care există deja. Ce excepție predefinită tratezi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`DUP_VAL_ON_INDEX`",
+    "correct": true,
+    "explanation": "Corect. Constrângerea UNIQUE este susținută de un index unic, iar valoarea duplicată dă ORA-00001."
+   },
+   {
+    "id": "b",
+    "text": "`TOO_MANY_ROWS`",
+    "correct": false,
+    "explanation": "Apare la un SELECT INTO care găsește mai multe linii, nu la inserarea unui duplicat."
+   },
+   {
+    "id": "c",
+    "text": "`VALUE_ERROR`",
+    "correct": false,
+    "explanation": "Ține de conversii și lungimi în PL/SQL, nu de constrângerile tabelului."
+   },
+   {
+    "id": "d",
+    "text": "`INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Se referă la operații pe un cursor care nu este deschis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0019",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  CURSOR c IS SELECT 1 FROM dual;\n  v NUMBER;\nBEGIN\n  OPEN c;\n  CLOSE c;\n  FETCH c INTO v;\n  DBMS_OUTPUT.PUT_LINE(v);\nEXCEPTION\n  WHEN CURSOR_ALREADY_OPEN THEN DBMS_OUTPUT.PUT_LINE('deja deschis');\n  WHEN INVALID_CURSOR THEN DBMS_OUTPUT.PUT_LINE('invalid');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`invalid`",
+    "correct": true,
+    "explanation": "Corect. După CLOSE, cursorul nu mai este accesibil, deci FETCH ridică INVALID_CURSOR."
+   },
+   {
+    "id": "b",
+    "text": "`deja deschis`",
+    "correct": false,
+    "explanation": "CURSOR_ALREADY_OPEN apare la un al doilea OPEN fără CLOSE, nu la FETCH."
+   },
+   {
+    "id": "c",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Valoarea nu se mai poate citi: setul de rezultate a fost eliberat la CLOSE."
+   },
+   {
+    "id": "d",
+    "text": "O linie goală, fiindcă FETCH lasă `v` NULL",
+    "correct": false,
+    "explanation": "FETCH lasă variabila neschimbată la sfârșitul liniilor, dar pe un cursor închis ridică excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0020",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "predefinite",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, sal)` nu are `cod = 99`. Programatorul se așteaptă la mesajul `Nu exista`. De ce nu apare?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT sal INTO v FROM ang WHERE cod = 99;\n  IF SQL%NOTFOUND THEN\n    DBMS_OUTPUT.PUT_LINE('Nu exista');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v` primește NULL și trebuia testat cu `v IS NULL`",
+    "correct": false,
+    "explanation": "SELECT INTO fără linii nu atribuie NULL, ci ridică o excepție."
+   },
+   {
+    "id": "b",
+    "text": "Eroarea apare la SELECT, deci testul IF nu mai este executat",
+    "correct": true,
+    "explanation": "Corect. SELECT INTO fără linii ridică NO_DATA_FOUND și controlul părăsește secțiunea. Mesajul trebuie pus într-un handler."
+   },
+   {
+    "id": "c",
+    "text": "`SQL%NOTFOUND` este FALSE după SELECT INTO, chiar fără linii",
+    "correct": false,
+    "explanation": "Valoarea atributului nu contează: excepția a oprit deja blocul înainte de test."
+   },
+   {
+    "id": "d",
+    "text": "`SQL%NOTFOUND` se poate testa doar după UPDATE și DELETE",
+    "correct": false,
+    "explanation": "Atributul există și după SELECT INTO. La zero linii însă nu se mai ajunge la test."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   },
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0021",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "init",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce secțiune declarativă asociază corect numele `copii_exista` cu eroarea ORA-02292?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`copii_exista EXCEPTION; PRAGMA EXCEPTION_INIT(copii_exista, 2292);`",
+    "correct": false,
+    "explanation": "Fără semnul minus codul nu este acceptat."
+   },
+   {
+    "id": "b",
+    "text": "`copii_exista EXCEPTION := -2292;`",
+    "correct": false,
+    "explanation": "O excepție nu este o variabilă și nu primește valori prin atribuire."
+   },
+   {
+    "id": "c",
+    "text": "`copii_exista EXCEPTION; PRAGMA EXCEPTION_INIT(copii_exista, -2292);`",
+    "correct": true,
+    "explanation": "Corect. Numele se declară întâi, iar codul erorii Oracle se scrie negativ."
+   },
+   {
+    "id": "d",
+    "text": "`PRAGMA EXCEPTION_INIT(copii_exista, -2292); copii_exista EXCEPTION;`",
+    "correct": false,
+    "explanation": "Pragma folosește un nume care nu a fost încă declarat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0022",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "init",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `dep(id)` are cheia primară `id` și o singură linie, cu 10. În `ang(cod, dep_id, sal)`, `dep_id` este cheie externă către `dep`, iar `sal` are `CHECK (sal > 0)`. Ce afișează blocul?\n\n```sql\nDECLARE\n  e1 EXCEPTION;  PRAGMA EXCEPTION_INIT(e1, -2291);\n  e2 EXCEPTION;  PRAGMA EXCEPTION_INIT(e2, -2292);\n  e3 EXCEPTION;  PRAGMA EXCEPTION_INIT(e3, -2290);\nBEGIN\n  INSERT INTO ang VALUES (2, 77, 500);\nEXCEPTION\n  WHEN e1 THEN DBMS_OUTPUT.PUT_LINE('parinte lipsa');\n  WHEN e2 THEN DBMS_OUTPUT.PUT_LINE('are copii');\n  WHEN e3 THEN DBMS_OUTPUT.PUT_LINE('conditie incalcata');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`conditie incalcata`",
+    "correct": false,
+    "explanation": "ORA-02290 este pentru CHECK, iar salariul 500 respectă condiția."
+   },
+   {
+    "id": "b",
+    "text": "Eroare netratată, fiindcă lipsește WHEN OTHERS",
+    "correct": false,
+    "explanation": "Eroarea are nume prin pragma, deci handler-ul ei o prinde."
+   },
+   {
+    "id": "c",
+    "text": "`parinte lipsa`",
+    "correct": true,
+    "explanation": "Corect. Departamentul 77 nu există, deci cheia externă este încălcată la inserarea copilului: ORA-02291."
+   },
+   {
+    "id": "d",
+    "text": "`are copii`",
+    "correct": false,
+    "explanation": "ORA-02292 apare la ștergerea sau schimbarea unui părinte care are copii, nu la inserarea unui copil."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 8
+   },
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0023",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "init",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Eroarea ORA-01400 (NULL într-o coloană obligatorie) nu are nume predefinit. Selectează toate modurile corecte de a o trata într-un bloc.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Folosești `WHEN OTHERS` și testezi `SQLCODE = -1400`",
+    "correct": true,
+    "explanation": "Corect. OTHERS prinde și erorile fără nume, iar SQLCODE spune care a apărut."
+   },
+   {
+    "id": "b",
+    "text": "Scrii `WHEN ORA-01400 THEN`",
+    "correct": false,
+    "explanation": "După WHEN urmează un nume de excepție, nu codul erorii."
+   },
+   {
+    "id": "c",
+    "text": "Folosești `WHEN VALUE_ERROR`, fiindcă NULL este o valoare greșită",
+    "correct": false,
+    "explanation": "VALUE_ERROR este ORA-06502, altă eroare. Nu prinde încălcarea NOT NULL din SQL."
+   },
+   {
+    "id": "d",
+    "text": "Declari o excepție, o asociezi cu -1400 prin `PRAGMA EXCEPTION_INIT` și scrii `WHEN` cu numele ei",
+    "correct": true,
+    "explanation": "Corect. Pragma dă un nume erorii, care devine astfel tratabilă separat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 5
+   },
+   {
+    "source": "C8",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0024",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "init",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Departamentul 10 din `dep` are angajați legați printr-o cheie externă fără ON DELETE. Ce se întâmplă la rularea blocului?\n\n```sql\nDECLARE\n  are_copii EXCEPTION;\nBEGIN\n  DELETE FROM dep WHERE id = 10;\nEXCEPTION\n  WHEN are_copii THEN\n    DBMS_OUTPUT.PUT_LINE('Are angajati');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "ORA-02292 ajunge la client: `are_copii` nu este legată de nicio eroare Oracle",
+    "correct": true,
+    "explanation": "Corect. Numele nu spune nimic compilatorului. Fără PRAGMA EXCEPTION_INIT sau RAISE, excepția nu se activează niciodată."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează `Are angajati`: Oracle ridică singura excepție declarată",
+    "correct": false,
+    "explanation": "Oracle nu ghicește legătura dintre o eroare a sa și o excepție a programatorului."
+   },
+   {
+    "id": "c",
+    "text": "Departamentul este șters, iar handler-ul este ignorat",
+    "correct": false,
+    "explanation": "Constrângerea oprește ștergerea indiferent de handler."
+   },
+   {
+    "id": "d",
+    "text": "Blocul nu se compilează: `are_copii` nu este ridicată cu RAISE",
+    "correct": false,
+    "explanation": "O excepție declarată, dar neridicată, este permisă de compilator."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 8
+   },
+   {
+    "source": "C8",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0025",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "init",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Procedura `verifica` a fost creată cu succes. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PROCEDURE verifica (p_sal NUMBER) IS\nBEGIN\n  IF p_sal < 1000 THEN\n    RAISE_APPLICATION_ERROR(-20005, 'Salariu prea mic');\n  END IF;\nEND;\n/\n```\n\n```sql\nDECLARE\n  e_mic EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_mic, -20005);\nBEGIN\n  verifica(900);\n  DBMS_OUTPUT.PUT_LINE('acceptat');\nEXCEPTION\n  WHEN e_mic THEN DBMS_OUTPUT.PUT_LINE('refuzat');\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('altceva');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`refuzat`",
+    "correct": true,
+    "explanation": "Corect. Pragma leagă `e_mic` de codul -20005, deci eroarea ridicată de procedură este prinsă după nume în apelant."
+   },
+   {
+    "id": "b",
+    "text": "`altceva`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul fără pragma, când codul -20005 nu ar avea nume în bloc."
+   },
+   {
+    "id": "c",
+    "text": "`refuzat` și `acceptat`",
+    "correct": false,
+    "explanation": "După handler blocul se încheie, deci instrucțiunea de după apel nu se execută."
+   },
+   {
+    "id": "d",
+    "text": "O eroare netratată, fiindcă excepția nu este declarată în procedură",
+    "correct": false,
+    "explanation": "Procedura trimite un cod. Numele îi este dat de apelant, în propria secțiune declarativă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0026",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "raise",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un depozit nu acceptă comenzi de peste 100 de bucăți. Pentru Oracle, valoarea 150 este perfect validă. Cum semnalezi într-un bloc această situație ca excepție proprie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scrii `WHEN cantitate > 100 THEN ...` în EXCEPTION",
+    "correct": false,
+    "explanation": "După WHEN stă un nume de excepție, nu o condiție."
+   },
+   {
+    "id": "b",
+    "text": "Declari `e_prea_mult EXCEPTION;`, testezi cu IF și scrii `RAISE e_prea_mult;`",
+    "correct": true,
+    "explanation": "Corect. Regula este a aplicației, deci excepția trebuie declarată și ridicată explicit."
+   },
+   {
+    "id": "c",
+    "text": "Declari `e_prea_mult EXCEPTION;`, iar Oracle o ridică singur la valori peste 100",
+    "correct": false,
+    "explanation": "Oracle nu cunoaște regula. Fără RAISE, excepția nu apare niciodată."
+   },
+   {
+    "id": "d",
+    "text": "Scrii doar `WHEN e_prea_mult THEN ...` în EXCEPTION, fără declarație",
+    "correct": false,
+    "explanation": "Numele trebuie declarat, altfel blocul nu se compilează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0027",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "raise",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Procedura a fost creată cu succes. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PROCEDURE comanda (p_cant NUMBER) IS\n  e_prea_mult EXCEPTION;\nBEGIN\n  IF p_cant > 100 THEN\n    RAISE e_prea_mult;\n  END IF;\nEND;\n/\n```\n\n```sql\nBEGIN\n  comanda(150);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('lipsa');\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('altceva ' || SQLCODE);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`altceva -20000`",
+    "correct": false,
+    "explanation": "Codurile de la -20000 apar doar cu RAISE_APPLICATION_ERROR sau cu un cod asociat explicit."
+   },
+   {
+    "id": "b",
+    "text": "Nimic: o excepție locală nu iese din procedură",
+    "correct": false,
+    "explanation": "Excepția se propagă chiar dacă numele ei nu este vizibil în exterior."
+   },
+   {
+    "id": "c",
+    "text": "`altceva 1`",
+    "correct": true,
+    "explanation": "Corect. Excepția locală a procedurii nu este vizibilă în bloc, deci o prinde doar OTHERS. Fără pragma, SQLCODE este 1."
+   },
+   {
+    "id": "d",
+    "text": "`altceva 100`",
+    "correct": false,
+    "explanation": "100 este codul pentru NO_DATA_FOUND, nu pentru o excepție a utilizatorului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0028",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "raise",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care apel ridică eroarea aplicației cu mesajul dorit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`RAISE_APPLICATION_ERROR(-1403, 'Stoc insuficient');`",
+    "correct": false,
+    "explanation": "Codurile erorilor Oracle nu pot fi folosite. Aplicațiile au intervalul -20000 ... -20999."
+   },
+   {
+    "id": "b",
+    "text": "`RAISE_APPLICATION_ERROR('Stoc insuficient', -20150);`",
+    "correct": false,
+    "explanation": "Ordinea argumentelor este inversată: întâi codul, apoi mesajul."
+   },
+   {
+    "id": "c",
+    "text": "`RAISE_APPLICATION_ERROR(-20150, 'Stoc insuficient');`",
+    "correct": true,
+    "explanation": "Corect. Codul este negativ, între -20000 și -20999, urmat de mesaj."
+   },
+   {
+    "id": "d",
+    "text": "`RAISE_APPLICATION_ERROR(20150, 'Stoc insuficient');`",
+    "correct": false,
+    "explanation": "Codul trebuie scris cu minus."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0029",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "raise",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  BEGIN\n    v := 5 / v;\n  EXCEPTION\n    WHEN ZERO_DIVIDE THEN\n      DBMS_OUTPUT.PUT_LINE('jurnal');\n      RAISE;\n  END;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`jurnal` și `1`",
+    "correct": false,
+    "explanation": "1 este codul unei excepții proprii. RAISE simplu nu creează una nouă, ci o retransmite pe cea curentă."
+   },
+   {
+    "id": "b",
+    "text": "Doar `jurnal`",
+    "correct": false,
+    "explanation": "Handler-ul a tratat eroarea, dar RAISE o ridică din nou, deci ea ajunge în exterior."
+   },
+   {
+    "id": "c",
+    "text": "`jurnal` și `0`",
+    "correct": false,
+    "explanation": "SQLCODE este 0 doar când nu există o excepție activă. Aici exteriorul tratează una."
+   },
+   {
+    "id": "d",
+    "text": "`jurnal` și `-1476`",
+    "correct": true,
+    "explanation": "Corect. RAISE fără nume trimite mai departe aceeași eroare, deci exteriorul vede codul împărțirii la zero."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0030",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "raise",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce apare în ieșirea blocului?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  BEGIN\n    v := 5 / v;\n  EXCEPTION\n    WHEN ZERO_DIVIDE THEN\n      RAISE_APPLICATION_ERROR(-20999, 'Medie gresita', TRUE);\n  END;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE(SQLCODE);\n    DBMS_OUTPUT.PUT_LINE(DBMS_UTILITY.FORMAT_ERROR_STACK);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul -20999, iar în stivă atât ORA-20999, cât și ORA-01476",
+    "correct": true,
+    "explanation": "Corect. Al treilea argument, TRUE, adaugă eroarea nouă la stivă. Eroarea curentă rămâne cea ridicată ultima."
+   },
+   {
+    "id": "b",
+    "text": "Codul -20999, iar în stivă doar ORA-20999",
+    "correct": false,
+    "explanation": "Aceasta este comportarea implicită, cu FALSE: eroarea veche este înlocuită."
+   },
+   {
+    "id": "c",
+    "text": "Codul -1476, iar în stivă atât ORA-20999, cât și ORA-01476",
+    "correct": false,
+    "explanation": "Păstrarea stivei nu schimbă eroarea curentă, care este cea nouă."
+   },
+   {
+    "id": "d",
+    "text": "Codul -1476, iar în stivă doar ORA-01476",
+    "correct": false,
+    "explanation": "Ar fi rezultatul unui RAISE simplu, care retransmite eroarea inițială."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 10
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0031",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "raise",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O procedură stocată este apelată dintr-o aplicație externă. Când clientul nu există, aplicația trebuie să primească un cod stabil și un mesaj cu numărul clientului. Ce folosești în procedură?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`RAISE_APPLICATION_ERROR` cu un cod din intervalul aplicației",
+    "correct": true,
+    "explanation": "Corect. Trimite apelantului și codul, și mesajul construit de tine."
+   },
+   {
+    "id": "b",
+    "text": "`RAISE e_client;`, unde `e_client` este declarată în procedură",
+    "correct": false,
+    "explanation": "Aplicația nu vede numele și nu primește niciun mesaj propriu."
+   },
+   {
+    "id": "c",
+    "text": "`DBMS_OUTPUT.PUT_LINE` cu mesajul, în handler",
+    "correct": false,
+    "explanation": "Textul rămâne într-un buffer, iar apelul pare reușit. Aplicația nu află de eroare."
+   },
+   {
+    "id": "d",
+    "text": "`RETURN;` în handler-ul pentru NO_DATA_FOUND",
+    "correct": false,
+    "explanation": "Încheie procedura normal, deci ascunde situația."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c13-0032",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "raise",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce problemă are blocul?\n\n```sql\nDECLARE\n  v NUMBER := 150;\nBEGIN\n  IF v > 100 THEN\n    RAISE;\n  END IF;\nEXCEPTION\n  WHEN VALUE_ERROR THEN\n    DBMS_OUTPUT.PUT_LINE('valoare gresita');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu se compilează: lipsește `WHEN OTHERS`",
+    "correct": false,
+    "explanation": "Un bloc poate avea doar handler-ele de care are nevoie. OTHERS nu este obligatoriu."
+   },
+   {
+    "id": "b",
+    "text": "Nu se compilează: `RAISE;` fără nume este permis doar într-un handler",
+    "correct": true,
+    "explanation": "Corect. RAISE simplu retransmite excepția curentă, iar în secțiunea executabilă nu există una."
+   },
+   {
+    "id": "c",
+    "text": "Se compilează, dar `RAISE;` nu are niciun efect",
+    "correct": false,
+    "explanation": "Compilatorul respinge blocul, deci nu se ajunge la execuție."
+   },
+   {
+    "id": "d",
+    "text": "Se compilează și ridică eroarea cu codul 1",
+    "correct": false,
+    "explanation": "Codul 1 apare la o excepție proprie, ridicată cu numele ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0033",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "informatii",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(cod, sal)` nu are `cod = 99`. Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  SELECT sal INTO v FROM ang WHERE cod = 99;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1403`",
+    "correct": false,
+    "explanation": "Codurile erorilor Oracle sunt negative în SQLCODE, iar NO_DATA_FOUND are valoarea specială 100."
+   },
+   {
+    "id": "b",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "0 înseamnă execuție normală. În handler există o excepție activă."
+   },
+   {
+    "id": "c",
+    "text": "`100`",
+    "correct": true,
+    "explanation": "Corect. NO_DATA_FOUND este excepția de la regulă: SQLCODE este +100, deși mesajul conține ORA-01403."
+   },
+   {
+    "id": "d",
+    "text": "`-1403`",
+    "correct": false,
+    "explanation": "Este codul din mesaj. SQLCODE întoarce însă 100 pentru această excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 7
+   },
+   {
+    "source": "L8",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0034",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "informatii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  BEGIN\n    v := 1 / v;\n  EXCEPTION\n    WHEN OTHERS THEN\n      DBMS_OUTPUT.PUT_LINE(SQLCODE);\n  END;\n  DBMS_OUTPUT.PUT_LINE(SQLCODE);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar `-1476`",
+    "correct": false,
+    "explanation": "Eroarea a fost tratată în subbloc, deci blocul exterior continuă cu instrucțiunea următoare."
+   },
+   {
+    "id": "b",
+    "text": "`-1476` și `1`",
+    "correct": false,
+    "explanation": "1 este codul unei excepții proprii fără cod asociat, nu semnul unei erori tratate."
+   },
+   {
+    "id": "c",
+    "text": "`-1476` și `0`",
+    "correct": true,
+    "explanation": "Corect. În handler excepția este activă. După subbloc ea a fost tratată, deci SQLCODE revine la 0."
+   },
+   {
+    "id": "d",
+    "text": "`-1476` și `-1476`",
+    "correct": false,
+    "explanation": "SQLCODE nu păstrează ultima eroare din sesiune, ci descrie excepția aflată în tratare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 7
+   },
+   {
+    "source": "C8",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0035",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "informatii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `erori(cod NUMBER, mesaj VARCHAR2(200))` există. De ce nu se compilează blocul?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  v := 1 / 0;\nEXCEPTION\n  WHEN OTHERS THEN\n    INSERT INTO erori VALUES (SQLCODE, SQLERRM);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Comenzile LMD nu sunt permise în secțiunea EXCEPTION",
+    "correct": false,
+    "explanation": "Într-un handler se pot executa comenzi SQL, de exemplu pentru un jurnal."
+   },
+   {
+    "id": "b",
+    "text": "SQLERRM are peste 200 de caractere",
+    "correct": false,
+    "explanation": "Lungimea ar putea da o eroare la execuție, nu la compilare."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește COMMIT după INSERT",
+    "correct": false,
+    "explanation": "COMMIT nu este cerut de compilator. Decide doar dacă linia este validată."
+   },
+   {
+    "id": "d",
+    "text": "SQLCODE și SQLERRM nu pot fi folosite direct într-o comandă SQL",
+    "correct": true,
+    "explanation": "Corect. Sunt funcții PL/SQL. Valorile se copiază întâi în variabile locale, iar acestea se folosesc în INSERT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0036",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "informatii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un handler `WHEN OTHERS` trebuie să noteze și linia de cod unde s-a produs eroarea. Ce folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`DBMS_UTILITY.FORMAT_ERROR_BACKTRACE`",
+    "correct": true,
+    "explanation": "Corect. Întoarce traseul ORA-06512, cu unitatea și linia de la care a pornit eroarea."
+   },
+   {
+    "id": "b",
+    "text": "`DBMS_UTILITY.FORMAT_ERROR_STACK`",
+    "correct": false,
+    "explanation": "Arată mesajele de eroare suprapuse, nu traseul liniilor până la locul inițial."
+   },
+   {
+    "id": "c",
+    "text": "`SQLERRM`",
+    "correct": false,
+    "explanation": "Întoarce mesajul erorii, adică ce s-a întâmplat, nu unde."
+   },
+   {
+    "id": "d",
+    "text": "`USER_ERRORS`",
+    "correct": false,
+    "explanation": "Conține erorile de compilare ale obiectelor, nu pe cele de la execuție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c13-0037",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "informatii",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un bloc anonim prinde o eroare și afișează `FORMAT_ERROR_BACKTRACE`:\n\n```text\nORA-06512: at \"HR.CALCUL\", line 4\nORA-06512: at \"HR.RAPORT\", line 12\nORA-06512: at line 3\n```\n\nUnde s-a produs eroarea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În `CALCUL`, la linia 4, apelată de `RAPORT` la linia 12",
+    "correct": true,
+    "explanation": "Corect. Prima linie este locul erorii, iar următoarele sunt apelanții, până la blocul anonim."
+   },
+   {
+    "id": "b",
+    "text": "În blocul anonim, la linia 3, care a apelat apoi `RAPORT`",
+    "correct": false,
+    "explanation": "Ultima linie este apelantul cel mai îndepărtat, nu locul erorii."
+   },
+   {
+    "id": "c",
+    "text": "În `RAPORT`, la linia 12, după ce `CALCUL` s-a încheiat",
+    "correct": false,
+    "explanation": "Linia 12 este doar locul din care `RAPORT` a apelat `CALCUL`."
+   },
+   {
+    "id": "d",
+    "text": "În toate trei unitățile, câte o eroare diferită în fiecare",
+    "correct": false,
+    "explanation": "Este o singură eroare, urmărită prin apelurile pe care le-a întrerupt."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 7
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c13-0038",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "informatii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER := 0;\n  m VARCHAR2(10);\nBEGIN\n  BEGIN\n    v := 1 / v;\n  EXCEPTION\n    WHEN ZERO_DIVIDE THEN\n      m := SQLERRM;\n      DBMS_OUTPUT.PUT_LINE('interior ' || m);\n  END;\nEXCEPTION\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('exterior ' || SQLCODE);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`interior `, urmat de un text gol",
+    "correct": false,
+    "explanation": "O atribuire prea lungă nu dă NULL, ci ridică o excepție."
+   },
+   {
+    "id": "b",
+    "text": "`exterior -6502`",
+    "correct": true,
+    "explanation": "Corect. Mesajul nu încape în `m`, deci chiar handler-ul ridică VALUE_ERROR. O eroare din handler se propagă în exterior."
+   },
+   {
+    "id": "c",
+    "text": "`exterior -1476`",
+    "correct": false,
+    "explanation": "Eroarea inițială a fost înlocuită de cea apărută în handler."
+   },
+   {
+    "id": "d",
+    "text": "`interior ORA-01476`",
+    "correct": false,
+    "explanation": "Atribuirea eșuează înainte de afișare. PL/SQL nu trunchiază textul la 10 caractere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 7
+   },
+   {
+    "source": "C8",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0039",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "propagare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nBEGIN\n  DECLARE\n    v VARCHAR2(2) := 'abc';\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(v);\n  EXCEPTION\n    WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('interior');\n  END;\nEXCEPTION\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('exterior');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`interior` și `exterior`",
+    "correct": false,
+    "explanation": "O excepție este tratată o singură dată, dacă nu este ridicată din nou."
+   },
+   {
+    "id": "b",
+    "text": "`abc`",
+    "correct": false,
+    "explanation": "Șirul de 3 caractere nu încape în VARCHAR2(2), deci instrucțiunea de afișare nu este atinsă."
+   },
+   {
+    "id": "c",
+    "text": "`exterior`",
+    "correct": true,
+    "explanation": "Corect. Eroarea apare la inițializare, în secțiunea declarativă. Handler-ul aceluiași bloc apără doar codul dintre BEGIN și EXCEPTION."
+   },
+   {
+    "id": "d",
+    "text": "`interior`",
+    "correct": false,
+    "explanation": "Subblocul are OTHERS, dar acesta nu acoperă propriile declarații."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 11
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0040",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "propagare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  e1 EXCEPTION;\n  e2 EXCEPTION;\nBEGIN\n  BEGIN\n    RAISE e1;\n  EXCEPTION\n    WHEN e1 THEN DBMS_OUTPUT.PUT_LINE('h1'); RAISE e2;\n    WHEN e2 THEN DBMS_OUTPUT.PUT_LINE('h2');\n  END;\nEXCEPTION\n  WHEN e2 THEN DBMS_OUTPUT.PUT_LINE('exterior');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`h1`, `h2` și `exterior`",
+    "correct": false,
+    "explanation": "Handler-ul `h2` nu se execută deloc, iar o excepție tratată nu ar ajunge și în exterior."
+   },
+   {
+    "id": "b",
+    "text": "Doar `h1`",
+    "correct": false,
+    "explanation": "`e2` nu dispare: se propagă imediat în blocul exterior."
+   },
+   {
+    "id": "c",
+    "text": "`h1` și `exterior`",
+    "correct": true,
+    "explanation": "Corect. `e2` este ridicată din secțiunea EXCEPTION, deci handler-ele aceluiași bloc nu o mai pot prinde."
+   },
+   {
+    "id": "d",
+    "text": "`h1` și `h2`",
+    "correct": false,
+    "explanation": "Handler-ul vecin nu apără secțiunea EXCEPTION din care face parte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 11
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0041",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "propagare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nDECLARE\n  e EXCEPTION;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('1');\n  BEGIN\n    RAISE e;\n    DBMS_OUTPUT.PUT_LINE('2');\n  END;\n  DBMS_OUTPUT.PUT_LINE('3');\nEXCEPTION\n  WHEN e THEN DBMS_OUTPUT.PUT_LINE('4');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1`, `2` și `4`",
+    "correct": false,
+    "explanation": "Instrucțiunea de după RAISE din subbloc nu se mai execută."
+   },
+   {
+    "id": "b",
+    "text": "`1`, `3` și `4`",
+    "correct": false,
+    "explanation": "`3` ar apărea doar dacă subblocul ar trata excepția și s-ar încheia normal."
+   },
+   {
+    "id": "c",
+    "text": "`1`, `4` și `3`",
+    "correct": false,
+    "explanation": "După handler blocul exterior se încheie, nu revine la instrucțiunile rămase."
+   },
+   {
+    "id": "d",
+    "text": "`1` și `4`",
+    "correct": true,
+    "explanation": "Corect. Subblocul nu tratează excepția, deci se părăsesc și el, și restul blocului exterior, până la handler."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 11
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0042",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "propagare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Subblocul are un handler, dar pentru altă excepție decât cea apărută. Ce afișează codul?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  BEGIN\n    v := 1 / v;\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('lipsa');\n  END;\n  DBMS_OUTPUT.PUT_LINE('dupa');\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN DBMS_OUTPUT.PUT_LINE('zero');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`zero`",
+    "correct": true,
+    "explanation": "Corect. Handler-ul interior nu se potrivește, deci eroarea se propagă, iar blocul exterior o tratează."
+   },
+   {
+    "id": "b",
+    "text": "`lipsa` și `dupa`",
+    "correct": false,
+    "explanation": "NO_DATA_FOUND nu acoperă împărțirea la zero. Fiecare clauză prinde doar excepția numită."
+   },
+   {
+    "id": "c",
+    "text": "`dupa`",
+    "correct": false,
+    "explanation": "Subblocul nu s-a încheiat normal, deci nu se continuă după el."
+   },
+   {
+    "id": "d",
+    "text": "`lipsa` și `zero`",
+    "correct": false,
+    "explanation": "O clauză nepotrivită este ignorată, nu executată înainte de propagare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 3
+   },
+   {
+    "source": "C8",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0043",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "propagare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Procedura a fost creată cu succes. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PROCEDURE plateste IS\n  v NUMBER := 0;\nBEGIN\n  v := 100 / v;\nEXCEPTION\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('problema');\nEND;\n/\n```\n\n```sql\nBEGIN\n  plateste;\n  DBMS_OUTPUT.PUT_LINE('succes');\nEXCEPTION\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('esec');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`problema` și `succes`",
+    "correct": true,
+    "explanation": "Corect. Procedura a tratat eroarea și s-a încheiat normal, deci apelantul nu află nimic și continuă."
+   },
+   {
+    "id": "b",
+    "text": "`problema` și `esec`",
+    "correct": false,
+    "explanation": "Ar cere un RAISE în handler-ul procedurii, ca eroarea să ajungă la apelant."
+   },
+   {
+    "id": "c",
+    "text": "Doar `esec`",
+    "correct": false,
+    "explanation": "Handler-ul procedurii are prioritate, fiind cel mai apropiat de eroare."
+   },
+   {
+    "id": "d",
+    "text": "Doar `problema`",
+    "correct": false,
+    "explanation": "Eroarea tratată nu oprește apelantul: el continuă cu instrucțiunea de după apel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 3
+   },
+   {
+    "source": "C8",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0044",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, fără triggeri, iar tranzacția este nouă. Rulezi blocul în SQL*Plus. Câte linii vede apoi sesiunea ta în `t`?\n\n```sql\nBEGIN\n  INSERT INTO t VALUES (1);\n  RAISE_APPLICATION_ERROR(-20001, 'Oprit');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna: tabelul rămâne blocat până la ROLLBACK",
+    "correct": false,
+    "explanation": "Anularea este automată și eliberează linia, deci nu este nevoie de ROLLBACK."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": true,
+    "explanation": "Corect. Excepția nu este tratată și ajunge la client, deci modificările făcute de acest apel sunt anulate."
+   },
+   {
+    "id": "c",
+    "text": "1, dar linia nu este confirmată",
+    "correct": false,
+    "explanation": "Așa ar fi dacă excepția ar fi fost tratată în bloc."
+   },
+   {
+    "id": "d",
+    "text": "1, iar linia este confirmată",
+    "correct": false,
+    "explanation": "O eroare nu face niciodată COMMIT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 13
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0045",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, iar tranzacția este nouă. Ce este adevărat după rularea blocului?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  INSERT INTO t VALUES (1);\n  v := 1 / v;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('eroare');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Linia 1 există și este confirmată",
+    "correct": false,
+    "explanation": "Încheierea normală a unui bloc nu face COMMIT."
+   },
+   {
+    "id": "b",
+    "text": "Tabelul este gol: handler-ul face implicit ROLLBACK",
+    "correct": false,
+    "explanation": "Un handler execută numai instrucțiunile scrise în el."
+   },
+   {
+    "id": "c",
+    "text": "Linia 1 există în tranzacție, neconfirmată",
+    "correct": true,
+    "explanation": "Corect. Oracle nu face ROLLBACK când excepția este tratată. Decizia aparține programatorului."
+   },
+   {
+    "id": "d",
+    "text": "Tabelul este gol: eroarea a anulat tot blocul",
+    "correct": false,
+    "explanation": "Anularea întregului apel are loc doar când excepția ajunge netratată la client."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0046",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, iar tranzacția este nouă. Ce valori are `t` după rularea blocului?\n\n```sql\nDECLARE\n  v NUMBER := 0;\nBEGIN\n  INSERT INTO t VALUES (1);\n  SAVEPOINT s;\n  INSERT INTO t VALUES (2);\n  v := 1 / v;\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN\n    ROLLBACK TO s;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nicio valoare",
+    "correct": false,
+    "explanation": "ROLLBACK TO anulează doar ce s-a făcut după savepoint, nu toată tranzacția."
+   },
+   {
+    "id": "b",
+    "text": "Doar 2",
+    "correct": false,
+    "explanation": "Savepoint-ul este pus după inserarea lui 1, deci linia ei este cea protejată."
+   },
+   {
+    "id": "c",
+    "text": "Doar 1",
+    "correct": true,
+    "explanation": "Corect. Handler-ul revine la savepoint, deci anulează numai inserarea lui 2. Linia 1 rămâne în tranzacție."
+   },
+   {
+    "id": "d",
+    "text": "1 și 2",
+    "correct": false,
+    "explanation": "Excepția tratată nu anulează nimic singură, dar aici handler-ul cere explicit ROLLBACK TO."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0047",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "tranzactii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `cont` are `CHECK (sold >= 0)` și liniile confirmate:\n\n| id | sold |\n|---|---|\n| 1 | 100 |\n| 2 | 80 |\n| 3 | 20 |\n\nCe solduri au conturile 1, 2 și 3 după bloc?\n\n```sql\nBEGIN\n  UPDATE cont SET sold = sold + 10 WHERE id = 1;\n  UPDATE cont SET sold = sold - 50;\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('respins');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "60, 30, 20",
+    "correct": false,
+    "explanation": "Ar însemna că se păstrează liniile corecte din a doua comandă. O comandă SQL reușește sau eșuează în întregime."
+   },
+   {
+    "id": "b",
+    "text": "100, 80, 20",
+    "correct": false,
+    "explanation": "Tratarea excepției nu anulează comenzile reușite dinaintea ei."
+   },
+   {
+    "id": "c",
+    "text": "60, 30, -30",
+    "correct": false,
+    "explanation": "Constrângerea CHECK nu poate fi ocolită prin tratarea erorii."
+   },
+   {
+    "id": "d",
+    "text": "110, 80, 20",
+    "correct": true,
+    "explanation": "Corect. Al doilea UPDATE încalcă CHECK la contul 3, deci este anulat în întregime. Primul UPDATE rămâne, fiindcă excepția este tratată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0048",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "tranzactii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol, iar tranzacția este nouă. În aceeași sesiune SQL*Plus, fără oprire la eroare, rulezi:\n\n```sql\nINSERT INTO t VALUES (1);\n\nBEGIN\n  INSERT INTO t VALUES (2);\n  RAISE_APPLICATION_ERROR(-20001, 'Oprit');\nEND;\n/\n\nSELECT x FROM t ORDER BY x;\n```\n\nCe valori afișează SELECT?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar 1",
+    "correct": true,
+    "explanation": "Corect. Eroarea netratată anulează numai modificările blocului eșuat. Inserarea anterioară rămâne în tranzacția deschisă."
+   },
+   {
+    "id": "b",
+    "text": "Nicio valoare",
+    "correct": false,
+    "explanation": "Nu se face ROLLBACK pentru toată tranzacția, ci doar pentru apelul care a eșuat."
+   },
+   {
+    "id": "c",
+    "text": "1 și 2",
+    "correct": false,
+    "explanation": "Inserarea lui 2 face parte din blocul eșuat, deci este anulată odată cu el."
+   },
+   {
+    "id": "d",
+    "text": "Doar 2",
+    "correct": false,
+    "explanation": "Este invers: valoarea 2 aparține tocmai apelului anulat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0049",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "tranzactii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` este gol. Ce valori rămân în `t` după ce blocul se termină cu eroare?\n\n```sql\nBEGIN\n  INSERT INTO t VALUES (1);\n  COMMIT;\n  INSERT INTO t VALUES (2);\n  RAISE_APPLICATION_ERROR(-20001, 'Oprit');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar 1",
+    "correct": true,
+    "explanation": "Corect. COMMIT a confirmat prima inserare, iar anularea automată nu poate trece înapoi de el."
+   },
+   {
+    "id": "b",
+    "text": "Nicio valoare",
+    "correct": false,
+    "explanation": "Anularea apelului eșuat privește doar modificările neconfirmate."
+   },
+   {
+    "id": "c",
+    "text": "1 și 2",
+    "correct": false,
+    "explanation": "Inserarea lui 2 nu era confirmată când a apărut eroarea netratată."
+   },
+   {
+    "id": "d",
+    "text": "Doar 2",
+    "correct": false,
+    "explanation": "Linia confirmată este 1, iar 2 este cea anulată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0050",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "jurnal",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Procedura autonomă `noteaza` scrie codul erorii în tabelul `erori` și face COMMIT. Erorile ajung la client, dar tabelul `erori` rămâne gol. Care este greșeala din handler?\n\n```sql\nBEGIN\n  INSERT INTO t VALUES (1 / 0);\nEXCEPTION\n  WHEN OTHERS THEN\n    RAISE;\n    noteaza(SQLCODE);\n    ROLLBACK;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`noteaza` nu poate fi apelată dintr-o secțiune EXCEPTION",
+    "correct": false,
+    "explanation": "Un handler poate apela orice subprogram, iar jurnalizarea este folosirea tipică."
+   },
+   {
+    "id": "b",
+    "text": "`RAISE` este prima instrucțiune, deci restul handler-ului nu se execută",
+    "correct": true,
+    "explanation": "Corect. RAISE părăsește imediat blocul. Ordinea bună este: jurnal, ROLLBACK, RAISE."
+   },
+   {
+    "id": "c",
+    "text": "`ROLLBACK` șterge și linia scrisă de `noteaza`",
+    "correct": false,
+    "explanation": "Procedura este autonomă și își confirmă singură linia, deci ROLLBACK nu o afectează."
+   },
+   {
+    "id": "d",
+    "text": "`SQLCODE` nu poate fi transmis ca argument unei proceduri",
+    "correct": false,
+    "explanation": "Interdicția este pentru comenzile SQL. Într-un apel PL/SQL, SQLCODE este o expresie obișnuită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 14
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0051",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "jurnal",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `dest(id)` are cheia primară `id` și linia 1. Tabelul `sursa(id)` conține 1, 2 și 3. Tabelul de erori al lui `dest` a fost creat cu `DBMS_ERRLOG`. Ce efect are comanda?\n\n```sql\nINSERT INTO dest\nSELECT id FROM sursa\nLOG ERRORS INTO err$_dest ('lot1') REJECT LIMIT UNLIMITED;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se inserează 2 și 3, iar comanda se încheie cu ORA-00001",
+    "correct": false,
+    "explanation": "Eroarea este înregistrată, nu ridicată, cât timp limita de respingeri nu este depășită."
+   },
+   {
+    "id": "b",
+    "text": "Se inserează 1, 2 și 3, iar vechea linie 1 ajunge în tabelul de erori",
+    "correct": false,
+    "explanation": "Linia existentă nu este înlocuită. Cea respinsă este linia nouă."
+   },
+   {
+    "id": "c",
+    "text": "Se inserează 2 și 3, iar linia respinsă apare în tabelul de erori",
+    "correct": true,
+    "explanation": "Corect. LOG ERRORS lasă comanda să continue: duplicatul este notat, celelalte linii intră în tabel."
+   },
+   {
+    "id": "d",
+    "text": "Nu se inserează nimic, iar cele trei linii apar în tabelul de erori",
+    "correct": false,
+    "explanation": "Sunt notate doar liniile respinse. Fără LOG ERRORS, comanda ar fi eșuat în întregime."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 14
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c13-0052",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "jurnal",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Încarci 10 000 de linii și vrei ca liniile greșite să nu oprească încărcarea. Ce mecanism se potrivește fiecărei comenzi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`WHEN OTHERS THEN NULL` în ambele cazuri",
+    "correct": false,
+    "explanation": "Handler-ul se execută după ce comanda a eșuat și a fost anulată, deci nu salvează liniile corecte."
+   },
+   {
+    "id": "b",
+    "text": "`PRAGMA EXCEPTION_INIT` în ambele cazuri",
+    "correct": false,
+    "explanation": "Pragma dă doar un nume erorii. Comanda s-ar opri la fel la prima linie greșită."
+   },
+   {
+    "id": "c",
+    "text": "`LOG ERRORS` la `INSERT ... SELECT`, `SAVE EXCEPTIONS` la `FORALL`",
+    "correct": true,
+    "explanation": "Corect. LOG ERRORS este o clauză a comenzii SQL, iar SAVE EXCEPTIONS a instrucțiunii PL/SQL FORALL."
+   },
+   {
+    "id": "d",
+    "text": "`SAVE EXCEPTIONS` la `INSERT ... SELECT`, `LOG ERRORS` la `BULK COLLECT`",
+    "correct": false,
+    "explanation": "SAVE EXCEPTIONS nu există în SQL, iar BULK COLLECT citește date, nu scrie linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c13-0053",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "jurnal",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei să folosești `LOG ERRORS` la inserări în tabelul `comenzi`. Ce trebuie să existe înainte?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O procedură autonomă de jurnalizare, apelată din comandă",
+    "correct": false,
+    "explanation": "Aceasta este folosită în handler-e. LOG ERRORS scrie singur în tabelul de erori."
+   },
+   {
+    "id": "b",
+    "text": "Un bloc PL/SQL cu `WHEN OTHERS` în jurul comenzii",
+    "correct": false,
+    "explanation": "Clauza funcționează și într-o comandă SQL simplă, fără bloc."
+   },
+   {
+    "id": "c",
+    "text": "Un savepoint înaintea comenzii",
+    "correct": false,
+    "explanation": "Savepoint-ul ajută la anulare, dar LOG ERRORS nu depinde de el."
+   },
+   {
+    "id": "d",
+    "text": "Un tabel de erori, creat cu `DBMS_ERRLOG.CREATE_ERROR_LOG`",
+    "correct": true,
+    "explanation": "Corect. Liniile respinse trebuie scrise undeva. Pachetul creează tabelul potrivit pentru `comenzi`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 14
+   },
+   {
+    "source": "L8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c13-0054",
+  "subject": "sabd",
+  "chapter": "13",
+  "topic": "jurnal",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care mesaj din jurnal ajută cel mai mult la găsirea cauzei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Transfer respins: cont 17, suma 500, sold 320, ORA-20010`",
+    "correct": true,
+    "explanation": "Corect. Conține cheia, valorile și codul, deci cazul poate fi reprodus."
+   },
+   {
+    "id": "b",
+    "text": "`Eroare la transfer. Va rugam reincercati mai tarziu.`",
+    "correct": false,
+    "explanation": "Este un mesaj pentru utilizator. Nu spune ce cont și ce valori au produs problema."
+   },
+   {
+    "id": "c",
+    "text": "`ORA-20010`",
+    "correct": false,
+    "explanation": "Codul spune ce regulă a fost încălcată, dar nu pentru ce date."
+   },
+   {
+    "id": "d",
+    "text": "`Transfer respins din cauza unor date invalide in cerere`",
+    "correct": false,
+    "explanation": "Descrie situația general, fără cheia liniei și fără valori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

@@ -1,0 +1,2180 @@
+[
+ {
+  "id": "sabd-c15-0001",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O funcție a unui pachet trebuie să poată fi apelată de alte programe. Ce scrii în fiecare parte a pachetului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Antetul în specificație și implementarea în corp",
+    "correct": true,
+    "explanation": "Corect. Specificația este interfața publică, iar corpul conține codul."
+   },
+   {
+    "id": "b",
+    "text": "Implementarea în specificație și antetul în corp",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: specificația conține doar declarații."
+   },
+   {
+    "id": "c",
+    "text": "Doar implementarea, în corp",
+    "correct": false,
+    "explanation": "Fără antet în specificație, funcția este privată și nu poate fi apelată din afară."
+   },
+   {
+    "id": "d",
+    "text": "Doar antetul, în specificație",
+    "correct": false,
+    "explanation": "Un antet fără implementare lasă corpul incomplet, deci apelul eșuează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 3
+   },
+   {
+    "source": "C10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0002",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pachetul are doar specificație, fără corp. Ce se întâmplă la rularea blocului?\n\n```sql\nCREATE OR REPLACE PACKAGE fiscal AS\n  c_tva CONSTANT NUMBER := 0.19;\nEND fiscal;\n/\n```\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(100 * (1 + fiscal.c_tva));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `100`, fiindcă `c_tva` este NULL până la crearea corpului",
+    "correct": false,
+    "explanation": "Constanta primește valoarea din specificație. Un NULL ar face tot rezultatul NULL."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează `119`",
+    "correct": true,
+    "explanation": "Corect. Un pachet doar cu constante, tipuri sau variabile nu are nevoie de corp."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: pachetul nu poate fi folosit fără corp",
+    "correct": false,
+    "explanation": "Corpul este necesar când specificația declară subprograme sau cursoare cu implementare în corp."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: constantele se citesc doar din subprogramele pachetului",
+    "correct": false,
+    "explanation": "O constantă din specificație este publică, deci accesibilă ca `pachet.obiect`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0003",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "structura",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce nu se compilează corpul pachetului?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  PROCEDURE arata (x NUMBER);\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  PROCEDURE arata (x VARCHAR2) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(x);\n  END;\nEND p;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "O procedură din pachet nu poate folosi DBMS_OUTPUT",
+    "correct": false,
+    "explanation": "Un pachet poate apela alte pachete, inclusiv pe cele predefinite."
+   },
+   {
+    "id": "b",
+    "text": "Antetul nu trebuia repetat în corp",
+    "correct": false,
+    "explanation": "Repetarea antetului este obligatorie, dar el trebuie să fie identic."
+   },
+   {
+    "id": "c",
+    "text": "Antetul din corp nu coincide cu cel din specificație",
+    "correct": true,
+    "explanation": "Corect. În specificație parametrul este NUMBER, iar în corp VARCHAR2. Procedura din corp este alta, deci cea declarată rămâne neimplementată."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește secțiunea de inițializare de la sfârșitul corpului",
+    "correct": false,
+    "explanation": "Inițializarea este opțională."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0004",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "structura",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "După rularea codului, corpul pachetului are erori de compilare. Ce se întâmplă la `EXECUTE p.unu`?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  PROCEDURE unu;\n  PROCEDURE doi;\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  PROCEDURE unu IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(1);\n  END;\nEND p;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `1`, fiindcă specificația este VALID",
+    "correct": false,
+    "explanation": "Specificația validă permite compilarea apelului, dar executarea are nevoie de corp."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: `unu` nu este vizibilă în afara pachetului",
+    "correct": false,
+    "explanation": "`unu` este în specificație, deci este publică."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: tot corpul este INVALID, deci nici `unu` nu se poate executa",
+    "correct": true,
+    "explanation": "Corect. Specificația promite și `doi`. Corpul se compilează ca întreg, așa că lipsa unui subprogram le blochează pe toate."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează `1`, iar eroarea apare doar la apelul lui `doi`",
+    "correct": false,
+    "explanation": "Validitatea este a corpului întreg, nu a fiecărui subprogram."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 5
+   },
+   {
+    "source": "C10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0005",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pachetul `calcule` are procedura publică `raport(p_an NUMBER)`. Cum o rulezi din SQL*Plus pentru anul 2025?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`EXECUTE calcule(2025)`",
+    "correct": false,
+    "explanation": "Un pachet nu se apelează și nu are parametri. Se apelează subprogramele lui."
+   },
+   {
+    "id": "b",
+    "text": "`EXECUTE raport(2025)`",
+    "correct": false,
+    "explanation": "Fără numele pachetului se caută o procedură independentă numită `raport`."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT calcule.raport(2025) FROM dual;`",
+    "correct": false,
+    "explanation": "`raport` este o procedură. Din SQL se pot apela numai funcții."
+   },
+   {
+    "id": "d",
+    "text": "`EXECUTE calcule.raport(2025)`",
+    "correct": true,
+    "explanation": "Corect. Un obiect public se referă cu numele pachetului, urmat de punct și de numele lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 3
+   },
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0006",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "structura",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce apelurile repetate ale subprogramelor dintr-un pachet pot fi mai rapide decât primul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La prima referire pachetul se încarcă în SGA, iar apoi nu mai este citit de pe disc",
+    "correct": true,
+    "explanation": "Corect. Codul rămâne în memoria comună a instanței și este folosit direct la apelurile următoare."
+   },
+   {
+    "id": "b",
+    "text": "La prima referire se păstrează rezultatele tuturor funcțiilor pentru apelurile următoare",
+    "correct": false,
+    "explanation": "Păstrarea rezultatelor cere RESULT_CACHE sau un cache scris de tine. Pachetul păstrează codul."
+   },
+   {
+    "id": "c",
+    "text": "La prima referire corpul este recompilat, iar apoi rămâne optimizat",
+    "correct": false,
+    "explanation": "Un pachet valid nu se recompilează la apel."
+   },
+   {
+    "id": "d",
+    "text": "La prima referire codul este copiat în aplicația client",
+    "correct": false,
+    "explanation": "Codul rămâne pe server, în SGA."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0007",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pachetul se compilează fără erori. Ce se întâmplă la rularea blocului?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  PROCEDURE arata (x NUMBER);\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  FUNCTION dublu (x NUMBER) RETURN NUMBER IS\n  BEGIN\n    RETURN 2 * x;\n  END;\n  PROCEDURE arata (x NUMBER) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(dublu(x));\n  END;\nEND p;\n/\n```\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('start');\n  DBMS_OUTPUT.PUT_LINE(p.dublu(5));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Blocul nu se compilează, deci nu se afișează nici `start`",
+    "correct": true,
+    "explanation": "Corect. `dublu` apare doar în corp, deci este privată. Referirea din exterior este respinsă înainte de execuție (PLS-00302)."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează `start` și `10`",
+    "correct": false,
+    "explanation": "Existența funcției în corp nu o face vizibilă. Ar trebui declarată în specificație."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează `start`, apoi apare o eroare de execuție",
+    "correct": false,
+    "explanation": "Numele se verifică la compilarea blocului, înainte de prima instrucțiune."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează `start` și o linie goală",
+    "correct": false,
+    "explanation": "O funcție inaccesibilă nu întoarce NULL, ci oprește compilarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 6
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0008",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Corpul pachetului nu se compilează, iar `dublu` trebuie să rămână privată. Cum îl corectezi?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  PROCEDURE arata (x NUMBER);\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  PROCEDURE arata (x NUMBER) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE(dublu(x));\n  END;\n\n  FUNCTION dublu (x NUMBER) RETURN NUMBER IS\n  BEGIN\n    RETURN 2 * x;\n  END;\nEND p;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adaugi o secțiune de inițializare care apelează `dublu`",
+    "correct": false,
+    "explanation": "Inițializarea se află la sfârșit și nu declară subprograme."
+   },
+   {
+    "id": "b",
+    "text": "Muți `dublu` înaintea lui `arata` sau o declari forward la începutul corpului",
+    "correct": true,
+    "explanation": "Corect. Un subprogram privat trebuie cunoscut înainte de primul apel."
+   },
+   {
+    "id": "c",
+    "text": "Adaugi antetul lui `dublu` în specificație",
+    "correct": false,
+    "explanation": "Ar compila, dar funcția ar deveni publică, ceea ce nu se dorește."
+   },
+   {
+    "id": "d",
+    "text": "Apelezi funcția cu `p.dublu(x)`",
+    "correct": false,
+    "explanation": "Numele pachetului nu schimbă ordinea declarațiilor: `dublu` nu este încă declarată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0009",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un pachet are în specificație variabila `g_contor`, mărită de funcția `urmator`. Uneori contorul sare la valori ciudate, deși `urmator` este corectă. Cum previi problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adaugi un comentariu și păstrezi `g_contor` în specificație",
+    "correct": false,
+    "explanation": "Comentariul nu împiedică pe nimeni să scrie în variabilă."
+   },
+   {
+    "id": "b",
+    "text": "Muți `g_contor` în secțiunea declarativă a funcției `urmator`",
+    "correct": false,
+    "explanation": "O variabilă locală s-ar reinițializa la fiecare apel, deci contorul nu ar mai crește."
+   },
+   {
+    "id": "c",
+    "text": "Muți `g_contor` în corp și o expui printr-o funcție de citire",
+    "correct": true,
+    "explanation": "Corect. Variabila publică poate fi modificată de orice bloc. În corp, doar subprogramele pachetului o pot schimba."
+   },
+   {
+    "id": "d",
+    "text": "Declari `g_contor` cu `CONSTANT` în specificație",
+    "correct": false,
+    "explanation": "O constantă nu mai poate fi mărită de `urmator`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 14
+   },
+   {
+    "source": "C10",
+    "page": 6
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0010",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "vizibilitate",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Într-o sesiune nouă rulezi blocul. Ce se afișează?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  PROCEDURE pas;\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  g NUMBER := 0;\n  PROCEDURE pas IS\n    v NUMBER := 0;\n  BEGIN\n    g := g + 1;\n    v := v + 1;\n    DBMS_OUTPUT.PUT_LINE(g || ' ' || v);\n  END;\nEND p;\n/\n```\n\n```sql\nBEGIN\n  p.pas;\n  p.pas;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 1`, apoi `1 1`",
+    "correct": false,
+    "explanation": "`g` nu se reinițializează la fiecare apel, ci persistă în sesiune."
+   },
+   {
+    "id": "b",
+    "text": "`1 1`, apoi `1 2`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: persistă variabila pachetului, nu cea locală."
+   },
+   {
+    "id": "c",
+    "text": "`1 1`, apoi `2 1`",
+    "correct": true,
+    "explanation": "Corect. `g` este a pachetului și își păstrează valoarea între apeluri. `v` este locală, deci se inițializează la fiecare apel."
+   },
+   {
+    "id": "d",
+    "text": "`1 1`, apoi `2 2`",
+    "correct": false,
+    "explanation": "`v` aparține procedurii și dispare la sfârșitul apelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 6
+   },
+   {
+    "source": "C10",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0011",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "vizibilitate",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pachetul `angajati` are procedura `adauga`, folosită de aplicații, și funcția `email_valid`, apelată doar de `adauga`. Ce pui în specificație?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Antetele ambelor subprograme",
+    "correct": false,
+    "explanation": "`email_valid` ar deveni publică fără motiv și ar lega alte programe de un detaliu intern."
+   },
+   {
+    "id": "b",
+    "text": "Doar antetul funcției `email_valid`",
+    "correct": false,
+    "explanation": "Atunci aplicațiile nu ar mai putea apela `adauga`."
+   },
+   {
+    "id": "c",
+    "text": "Niciun antet, fiindcă ambele sunt în corp",
+    "correct": false,
+    "explanation": "Tot ce lipsește din specificație este privat, deci `adauga` nu ar putea fi apelată din aplicații."
+   },
+   {
+    "id": "d",
+    "text": "Doar antetul procedurii `adauga`",
+    "correct": true,
+    "explanation": "Corect. Specificația conține numai ce este necesar în exterior. Funcția ajutătoare rămâne privată, în corp."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 14
+   },
+   {
+    "source": "C10",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0012",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pachetul `stare` nu a fost folosit încă în sesiune. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PACKAGE stare AS\n  g_contor PLS_INTEGER := 0;\n  FUNCTION urmator RETURN PLS_INTEGER;\nEND stare;\n/\nCREATE OR REPLACE PACKAGE BODY stare AS\n  FUNCTION urmator RETURN PLS_INTEGER IS\n  BEGIN\n    g_contor := g_contor + 1;\n    RETURN g_contor;\n  END;\nEND stare;\n/\n```\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(stare.urmator);\n  stare.g_contor := 10;\n  DBMS_OUTPUT.PUT_LINE(stare.urmator);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1` și `11`",
+    "correct": true,
+    "explanation": "Corect. Primul apel dă 1. Variabila publică este apoi setată la 10 din bloc, iar al doilea apel o mărește."
+   },
+   {
+    "id": "b",
+    "text": "`1` și `2`",
+    "correct": false,
+    "explanation": "Atribuirea din bloc este permisă, fiindcă `g_contor` este în specificație."
+   },
+   {
+    "id": "c",
+    "text": "`1` și `1`",
+    "correct": false,
+    "explanation": "Valoarea nu se reinițializează între apeluri."
+   },
+   {
+    "id": "d",
+    "text": "Eroare: un bloc nu poate modifica variabila unui pachet",
+    "correct": false,
+    "explanation": "Restricția ar exista dacă variabila ar fi privată sau constantă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 7
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0013",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Funcția `stare.urmator` mărește cu 1 o variabilă din pachet, inițial 0, și o întoarce. Sesiunea A o apelează de 3 ori, apoi sesiunea B, nouă, o apelează de 2 ori. Ce întoarce următorul apel din A?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Fiecare sesiune are copia ei a stării. Apelurile din B nu influențează contorul din A."
+   },
+   {
+    "id": "b",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ar fi corect dacă starea ar fi comună tuturor sesiunilor, ca o secvență sau un tabel."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ar însemna că A a pornit din nou sau a preluat contorul din B, care este 2."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": false,
+    "explanation": "Starea lui A nu se pierde când alt utilizator folosește pachetul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0014",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pachetul nu a fost folosit încă în sesiune. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  PROCEDURE salut;\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  PROCEDURE salut IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('salut');\n  END;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('pornire');\nEND p;\n/\n```\n\n```sql\nBEGIN\n  p.salut;\n  p.salut;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`salut`, `salut`",
+    "correct": false,
+    "explanation": "Inițializarea nu trebuie apelată explicit. Ea pornește singură."
+   },
+   {
+    "id": "b",
+    "text": "`pornire`, `salut`, `salut`",
+    "correct": true,
+    "explanation": "Corect. Secțiunea de inițializare rulează o singură dată pe sesiune, la prima referire a pachetului."
+   },
+   {
+    "id": "c",
+    "text": "`pornire`, `salut`, `pornire`, `salut`",
+    "correct": false,
+    "explanation": "Inițializarea nu se repetă la fiecare apel."
+   },
+   {
+    "id": "d",
+    "text": "`salut`, `salut`, `pornire`",
+    "correct": false,
+    "explanation": "Deși este scrisă la sfârșitul corpului, inițializarea rulează înaintea primului subprogram."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 5
+   },
+   {
+    "source": "C10",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0015",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pachetul `stare` nu a fost folosit încă în sesiune, iar tabelul `t(x)` este gol. Funcția `stare.urmator` mărește o variabilă de pachet, inițial 0, și o întoarce. Ce afișează blocul?\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  v := stare.urmator;\n  INSERT INTO t VALUES (v);\n  ROLLBACK;\n  DBMS_OUTPUT.PUT_LINE(stare.urmator);\n  SELECT COUNT(*) INTO v FROM t;\n  DBMS_OUTPUT.PUT_LINE(v);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2` și `1`",
+    "correct": false,
+    "explanation": "Inserarea nu a fost confirmată, deci ROLLBACK o anulează."
+   },
+   {
+    "id": "b",
+    "text": "`1` și `1`",
+    "correct": false,
+    "explanation": "Este invers: se anulează linia din tabel, nu contorul."
+   },
+   {
+    "id": "c",
+    "text": "`2` și `0`",
+    "correct": true,
+    "explanation": "Corect. ROLLBACK anulează inserarea, dar variabila de pachet ține de sesiune, nu de tranzacție, deci își păstrează valoarea 1."
+   },
+   {
+    "id": "d",
+    "text": "`1` și `0`",
+    "correct": false,
+    "explanation": "Ar însemna că ROLLBACK a readus variabila la 0. El afectează doar datele din tabele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0016",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În sesiunea A, contorul din pachetul `stare` a ajuns la 7. Din sesiunea B, corpul pachetului este modificat și recompilat, cu succes. A apelează `stare.urmator` de două ori. Funcția mărește cu 1 un contor inițializat cu 0. Ce obține?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Întâi ORA-04068, apoi 8",
+    "correct": false,
+    "explanation": "Eroarea nu este doar un avertisment: valoarea 7 s-a pierdut."
+   },
+   {
+    "id": "b",
+    "text": "De două ori ORA-04068, până la reconectare",
+    "correct": false,
+    "explanation": "Eroarea apare o singură dată. La apelul următor starea se reinițializează."
+   },
+   {
+    "id": "c",
+    "text": "Întâi ORA-04068, apoi 1",
+    "correct": true,
+    "explanation": "Corect. Starea sesiunii A a fost eliminată prin recompilare. Eroarea anunță pierderea, iar apelul următor pornește de la valorile inițiale."
+   },
+   {
+    "id": "d",
+    "text": "Întâi 8, apoi 9",
+    "correct": false,
+    "explanation": "A nu poate continua cu starea veche după ce pachetul a fost recompilat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 7
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0017",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `dep(id)` conține 10 și 20, iar pachetul nu a fost folosit încă în sesiune. Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PACKAGE dept_cache AS\n  FUNCTION exista (p NUMBER) RETURN VARCHAR2;\nEND dept_cache;\n/\nCREATE OR REPLACE PACKAGE BODY dept_cache AS\n  TYPE t_dep IS TABLE OF BOOLEAN INDEX BY PLS_INTEGER;\n  g t_dep;\n  FUNCTION exista (p NUMBER) RETURN VARCHAR2 IS\n  BEGIN\n    RETURN CASE WHEN g.EXISTS(p) THEN 'da' ELSE 'nu' END;\n  END;\nBEGIN\n  FOR r IN (SELECT id FROM dep) LOOP g(r.id) := TRUE; END LOOP;\nEND dept_cache;\n/\n```\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(dept_cache.exista(10));\n  INSERT INTO dep VALUES (30);\n  DBMS_OUTPUT.PUT_LINE(dept_cache.exista(30));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`da` și `da`",
+    "correct": false,
+    "explanation": "Pachetul nu urmărește tabelul. Actualizarea ar cere o procedură de reîncărcare."
+   },
+   {
+    "id": "b",
+    "text": "`nu` și `nu`",
+    "correct": false,
+    "explanation": "Inițializarea rulează înaintea primului apel, deci 10 este deja în tablou."
+   },
+   {
+    "id": "c",
+    "text": "`da`, apoi ORA-04068",
+    "correct": false,
+    "explanation": "Eroarea apare la recompilarea pachetului, nu la modificarea datelor."
+   },
+   {
+    "id": "d",
+    "text": "`da` și `nu`",
+    "correct": true,
+    "explanation": "Corect. Codurile s-au încărcat o singură dată, la primul apel. Departamentul 30, adăugat ulterior, lipsește din tablou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 14
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0018",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Vrei să păstrezi date din tabele în variabile de pachet, ca să eviți citirile repetate. Pentru care date este potrivit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lista țărilor, modificată de câteva ori pe an",
+    "correct": true,
+    "explanation": "Corect. Datele sunt citite des și se schimbă rar, deci riscul de valori învechite este mic."
+   },
+   {
+    "id": "b",
+    "text": "Stocul produselor, modificat la fiecare vânzare",
+    "correct": false,
+    "explanation": "Copia din memorie ar fi învechită aproape imediat."
+   },
+   {
+    "id": "c",
+    "text": "Soldul conturilor, modificat de mai multe sesiuni",
+    "correct": false,
+    "explanation": "Fiecare sesiune ar avea propria copie și nu ar vedea schimbările celorlalte."
+   },
+   {
+    "id": "d",
+    "text": "Ultimul număr de factură, comun tuturor sesiunilor",
+    "correct": false,
+    "explanation": "Starea pachetului nu este comună. Pentru aceasta se folosește o secvență."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0019",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Trebuie numărate apelurile unei proceduri făcute de toate sesiunile, iar numărul trebuie să rămână și după deconectare. O variabilă privată din pachet nu dă rezultatul corect. Ce alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tabel actualizat printr-o procedură cu tranzacție autonomă",
+    "correct": true,
+    "explanation": "Corect. Tabelul este comun și persistent, iar tranzacția autonomă păstrează numărul și dacă apelantul dă ROLLBACK."
+   },
+   {
+    "id": "b",
+    "text": "O variabilă publică, în specificația pachetului",
+    "correct": false,
+    "explanation": "Devine vizibilă din exterior, dar tot câte o copie pentru fiecare sesiune."
+   },
+   {
+    "id": "c",
+    "text": "O variabilă privată și `PRAGMA SERIALLY_REUSABLE`",
+    "correct": false,
+    "explanation": "Pragma scurtează viața stării la un apel de server, deci face contrariul."
+   },
+   {
+    "id": "d",
+    "text": "O variabilă inițializată în secțiunea de inițializare a pachetului",
+    "correct": false,
+    "explanation": "Inițializarea rulează separat în fiecare sesiune, deci contorul pornește mereu de la început."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 4
+   },
+   {
+    "source": "C10",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0020",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "stare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Funcția `stare.urmator` mărește o variabilă de pachet, inițial 0, și o întoarce. Pachetul nu a fost folosit în sesiune. Ce valoare întoarce ultimul SELECT?\n\n```sql\nSELECT stare.urmator FROM dual;\nSELECT stare.urmator FROM dual;\nEXECUTE DBMS_SESSION.RESET_PACKAGE\nSELECT stare.urmator FROM dual;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna: apare ORA-04068",
+    "correct": false,
+    "explanation": "Eroarea semnalează o recompilare. Resetarea cerută de sesiune nu o produce."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. RESET_PACKAGE elimină starea din sesiune, deci variabila pornește din nou de la valoarea ei inițială."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ar fi rezultatul fără apelul de resetare."
+   },
+   {
+    "id": "d",
+    "text": "0",
+    "correct": false,
+    "explanation": "Funcția mărește contorul înainte să îl întoarcă, deci primul rezultat este 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 7
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0021",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "supraincarcare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  PROCEDURE scrie (x NUMBER);\n  PROCEDURE scrie (x VARCHAR2);\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  PROCEDURE scrie (x NUMBER) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('numar');\n  END;\n  PROCEDURE scrie (x VARCHAR2) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('sir');\n  END;\nEND p;\n/\n```\n\n```sql\nBEGIN\n  p.scrie(25);\n  p.scrie('25');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`sir` și `sir`",
+    "correct": false,
+    "explanation": "A doua definiție nu o înlocuiește pe prima. Ambele există în pachet."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: numele `scrie` este folosit de două ori",
+    "correct": false,
+    "explanation": "Supraîncărcarea este permisă în pachete dacă tipurile fac parte din familii diferite."
+   },
+   {
+    "id": "c",
+    "text": "`numar` și `sir`",
+    "correct": true,
+    "explanation": "Corect. Varianta se alege după tipul argumentului: 25 este număr, iar `'25'` este șir."
+   },
+   {
+    "id": "d",
+    "text": "`numar` și `numar`",
+    "correct": false,
+    "explanation": "Conversia implicită a lui `'25'` nu este necesară, fiindcă există o variantă cu VARCHAR2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0022",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "supraincarcare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pachetul are și corp și este valid. Ce se întâmplă la `EXECUTE emp.adauga('Pop', 'Ana', 'IT')`?\n\n```sql\nCREATE OR REPLACE PACKAGE emp AS\n  PROCEDURE adauga (p_prenume VARCHAR2, p_nume VARCHAR2,\n                    p_email VARCHAR2, p_job VARCHAR2 DEFAULT 'REP');\n  PROCEDURE adauga (p_nume VARCHAR2, p_prenume VARCHAR2,\n                    p_job VARCHAR2);\nEND emp;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se execută prima variantă din specificație",
+    "correct": false,
+    "explanation": "Ordinea declarării nu este un criteriu de alegere."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: un pachet nu poate avea două proceduri cu același nume",
+    "correct": false,
+    "explanation": "Specificația este validă. Problema este doar apelul ambiguu."
+   },
+   {
+    "id": "c",
+    "text": "Eroare: apelul se potrivește cu ambele variante",
+    "correct": true,
+    "explanation": "Corect. Trei șiruri pot fi primii trei parametri ai fiecărei variante, fiindcă al patrulea are DEFAULT (PLS-00307)."
+   },
+   {
+    "id": "d",
+    "text": "Se execută varianta cu trei parametri, fiind potrivirea exactă",
+    "correct": false,
+    "explanation": "PL/SQL nu preferă varianta fără parametri impliciți. Amândouă sunt valide pentru acest apel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0023",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pachetul `emp` are ambele variante de mai jos. Care apel alege fără ambiguitate varianta cu trei parametri?\n\n```sql\nCREATE OR REPLACE PACKAGE emp AS\n  PROCEDURE adauga (p_prenume VARCHAR2, p_nume VARCHAR2,\n                    p_email VARCHAR2, p_job VARCHAR2 DEFAULT 'REP');\n  PROCEDURE adauga (p_nume VARCHAR2, p_prenume VARCHAR2,\n                    p_job VARCHAR2);\nEND emp;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`emp.adauga('Pop', 'Ana', 'IT')`",
+    "correct": false,
+    "explanation": "Prin poziție, trei șiruri se potrivesc cu ambele variante."
+   },
+   {
+    "id": "b",
+    "text": "`emp.adauga('Pop', 'Ana', 'IT', NULL)`",
+    "correct": false,
+    "explanation": "Patru argumente se potrivesc doar cu varianta cu patru parametri, deci s-ar alege cealaltă procedură."
+   },
+   {
+    "id": "c",
+    "text": "`emp.adauga(p_nume => 'Pop', p_prenume => 'Ana', p_email => 'IT')`",
+    "correct": false,
+    "explanation": "`p_email` există numai în prima variantă, deci aceea ar fi aleasă."
+   },
+   {
+    "id": "d",
+    "text": "`emp.adauga(p_nume => 'Pop', p_prenume => 'Ana', p_job => 'IT')`",
+    "correct": true,
+    "explanation": "Corect. Prima variantă cere și `p_email`, care lipsește, deci rămâne o singură potrivire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   },
+   {
+    "source": "L10",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0024",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la rularea blocului?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  FUNCTION cod RETURN NUMBER;\n  FUNCTION cod RETURN VARCHAR2;\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  FUNCTION cod RETURN NUMBER IS\n  BEGIN\n    RETURN 7;\n  END;\n  FUNCTION cod RETURN VARCHAR2 IS\n  BEGIN\n    RETURN 'A7';\n  END;\nEND p;\n/\n```\n\n```sql\nDECLARE\n  v NUMBER;\nBEGIN\n  v := p.cod;\n  DBMS_OUTPUT.PUT_LINE(v);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: tipul rezultatului nu ajută la alegerea variantei",
+    "correct": true,
+    "explanation": "Corect. Se compară doar parametrii, iar cele două funcții au aceeași listă, vidă. Apelul este ambiguu."
+   },
+   {
+    "id": "b",
+    "text": "`v` primește 7, fiindcă este declarată NUMBER",
+    "correct": false,
+    "explanation": "Tipul variabilei care primește rezultatul nu este luat în considerare la alegere."
+   },
+   {
+    "id": "c",
+    "text": "`v` primește `'A7'`, apoi apare o eroare de conversie",
+    "correct": false,
+    "explanation": "Nu se ajunge la execuție: blocul nu se compilează."
+   },
+   {
+    "id": "d",
+    "text": "`v` primește 7, fiindcă aceasta este prima variantă declarată",
+    "correct": false,
+    "explanation": "Ordinea declarării nu contează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0025",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un student creează funcția independentă `media(p_dep NUMBER)`, apoi rulează `CREATE OR REPLACE FUNCTION media(p_dep NUMBER, p_job VARCHAR2)`. Apelul `media(50)` nu mai funcționează. De ce și cum se rezolvă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A doua funcție a înlocuit-o pe prima; ambele variante se pun într-un pachet",
+    "correct": true,
+    "explanation": "Corect. Un nume de funcție independentă desemnează un singur obiect. Supraîncărcarea este posibilă în pachete și la subprogramele locale."
+   },
+   {
+    "id": "b",
+    "text": "Apelul este ambiguu; se folosește asocierea prin nume",
+    "correct": false,
+    "explanation": "Nu există două variante între care să se aleagă. Prima nu mai există."
+   },
+   {
+    "id": "c",
+    "text": "A doua funcție are erori de compilare; trebuie declarată forward",
+    "correct": false,
+    "explanation": "Funcția este validă. Declarația forward este pentru subprograme din același bloc sau pachet."
+   },
+   {
+    "id": "d",
+    "text": "Funcțiile sunt corecte; trebuie recompilate în ordinea creării",
+    "correct": false,
+    "explanation": "Recompilarea nu readuce o funcție al cărei text a fost înlocuit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0026",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "continut",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei ca pachetul să ofere un cursor public, dar interogarea lui să rămână ascunsă în corp. Tabelul este `ang`. Ce scrii în specificație?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`TYPE c IS REF CURSOR RETURN ang%ROWTYPE;`",
+    "correct": false,
+    "explanation": "Declară un tip de variabilă cursor, nu un cursor cu o interogare a lui."
+   },
+   {
+    "id": "b",
+    "text": "`CURSOR c (p_min NUMBER) RETURN ang%ROWTYPE;`",
+    "correct": true,
+    "explanation": "Corect. Antetul cu RETURN spune ce fel de linii întoarce cursorul. SELECT-ul se scrie în corp."
+   },
+   {
+    "id": "c",
+    "text": "`CURSOR c (p_min NUMBER);`",
+    "correct": false,
+    "explanation": "Fără RETURN, apelanții nu ar ști structura liniilor, iar interogarea nu este nici ea dată."
+   },
+   {
+    "id": "d",
+    "text": "`CURSOR c (p_min NUMBER) IS SELECT * FROM ang WHERE sal >= p_min;`",
+    "correct": false,
+    "explanation": "Este permis, dar face interogarea vizibilă în specificație, ceea ce nu se dorește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0027",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "continut",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține codurile 1 și 2. Ce se întâmplă la rularea blocului, într-o sesiune nouă?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  CURSOR c IS SELECT cod FROM ang ORDER BY cod;\n  PROCEDURE primul;\nEND p;\n/\nCREATE OR REPLACE PACKAGE BODY p AS\n  PROCEDURE primul IS\n    v NUMBER;\n  BEGIN\n    OPEN c;\n    FETCH c INTO v;\n    DBMS_OUTPUT.PUT_LINE(v);\n  END;\nEND p;\n/\n```\n\n```sql\nBEGIN\n  p.primul;\n  p.primul;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `1` și `2`",
+    "correct": false,
+    "explanation": "Cursorul rămâne deschis, dar al doilea apel încearcă întâi OPEN, care eșuează."
+   },
+   {
+    "id": "b",
+    "text": "Eroare la primul OPEN, fiindcă `c` nu este declarat în corp",
+    "correct": false,
+    "explanation": "Obiectele din specificație sunt vizibile în corp."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează `1`, apoi apare o eroare la al doilea OPEN",
+    "correct": true,
+    "explanation": "Corect. Cursorul de pachet rămâne deschis după primul apel, deci OPEN ridică CURSOR_ALREADY_OPEN. Lipsește CLOSE."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează `1` și `1`",
+    "correct": false,
+    "explanation": "Ar fi corect pentru un cursor local, închis automat la ieșirea din procedură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0028",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "continut",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul?\n\n```sql\nCREATE OR REPLACE PACKAGE erori AS\n  c_stoc CONSTANT PLS_INTEGER := -20410;\n  e_stoc EXCEPTION;\n  PRAGMA EXCEPTION_INIT(e_stoc, -20410);\nEND erori;\n/\n```\n\n```sql\nBEGIN\n  RAISE_APPLICATION_ERROR(erori.c_stoc, 'Stoc insuficient');\nEXCEPTION\n  WHEN erori.e_stoc THEN DBMS_OUTPUT.PUT_LINE('stoc');\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('alta');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`stoc` și `alta`",
+    "correct": false,
+    "explanation": "Se execută un singur handler."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: pachetul nu are corp, deci excepția nu poate fi folosită",
+    "correct": false,
+    "explanation": "Constantele și excepțiile nu cer corp."
+   },
+   {
+    "id": "c",
+    "text": "`stoc`",
+    "correct": true,
+    "explanation": "Corect. Constanta dă codul la ridicare, iar excepția publică, legată de același cod prin pragma, îl recunoaște la tratare."
+   },
+   {
+    "id": "d",
+    "text": "`alta`",
+    "correct": false,
+    "explanation": "Excepția este vizibilă ca `erori.e_stoc`, deci clauza ei are prioritate față de OTHERS."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0029",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "continut",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Într-o aplicație, codul -20010 înseamnă „client inexistent” într-o procedură și „stoc insuficient” în alta. Cum previi astfel de suprapuneri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Câte un pachet cu propriile coduri pentru fiecare procedură",
+    "correct": false,
+    "explanation": "Codurile ar rămâne împrăștiate, deci s-ar putea repeta la fel de ușor."
+   },
+   {
+    "id": "b",
+    "text": "Un singur cod, -20000, pentru toate erorile aplicației",
+    "correct": false,
+    "explanation": "Apelantul nu ar mai putea deosebi erorile după cod."
+   },
+   {
+    "id": "c",
+    "text": "Înlocuirea codurilor cu mesaje afișate prin DBMS_OUTPUT",
+    "correct": false,
+    "explanation": "Un mesaj afișat nu oprește execuția și nu poate fi tratat cu WHEN."
+   },
+   {
+    "id": "d",
+    "text": "Un pachet comun cu constante și excepții numite pentru toate erorile",
+    "correct": true,
+    "explanation": "Corect. Codurile stau într-un singur loc, deci se vede imediat care sunt folosite și ce înseamnă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0030",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "continut",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pachetul `tipuri` declară public `TYPE t_nr IS TABLE OF NUMBER;`. De ce nu se compilează blocul?\n\n```sql\nCREATE OR REPLACE PROCEDURE suma (v tipuri.t_nr) IS\n  s NUMBER := 0;\nBEGIN\n  FOR i IN 1 .. v.COUNT LOOP\n    s := s + v(i);\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(s);\nEND;\n/\n```\n\n```sql\nDECLARE\n  TYPE t_nr IS TABLE OF NUMBER;\n  x t_nr := t_nr(1, 2, 3);\nBEGIN\n  suma(x);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tipul local `t_nr` este alt tip decât `tipuri.t_nr`, chiar cu aceeași definiție",
+    "correct": true,
+    "explanation": "Corect. Colecțiile sunt compatibile dacă au același tip declarat. Variabila trebuie declarată `x tipuri.t_nr`."
+   },
+   {
+    "id": "b",
+    "text": "O colecție nu poate fi transmisă ca parametru unei proceduri independente",
+    "correct": false,
+    "explanation": "Se poate, dacă tipul este vizibil ambelor părți, de exemplu dintr-un pachet."
+   },
+   {
+    "id": "c",
+    "text": "Pachetul `tipuri` nu are corp, deci tipul lui nu poate fi folosit",
+    "correct": false,
+    "explanation": "Declararea unui tip public nu cere corp."
+   },
+   {
+    "id": "d",
+    "text": "Constructorul `t_nr(1, 2, 3)` nu poate fi folosit în secțiunea declarativă",
+    "correct": false,
+    "explanation": "Inițializarea cu constructorul este permisă în DECLARE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0031",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "continut",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pachetul `p` are în specificație funcția `f`, procedura `q` și variabila numerică `g`, iar în corp și funcția privată `h`. Niciuna nu are parametri. Care cerere funcționează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT p.f FROM dual;`",
+    "correct": true,
+    "explanation": "Corect. Din SQL se pot apela funcțiile publice ale unui pachet, cu restricțiile obișnuite."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT p.q FROM dual;`",
+    "correct": false,
+    "explanation": "O procedură nu întoarce o valoare, deci nu poate fi parte dintr-o expresie."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT p.h FROM dual;`",
+    "correct": false,
+    "explanation": "Funcția este privată, deci nu este cunoscută în afara corpului."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT p.g FROM dual;`",
+    "correct": false,
+    "explanation": "O variabilă de pachet se citește din PL/SQL. Pentru SQL se expune printr-o funcție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   },
+   {
+    "source": "C10",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0032",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "continut",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Vrei ca `dan` să poată apela doar procedura `raport` din pachetul `hr_api`, care mai are trei proceduri publice. Ce este adevărat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu este nevoie de GRANT: obiectele din specificație sunt publice pentru toți utilizatorii",
+    "correct": false,
+    "explanation": "Public înseamnă vizibil în afara corpului, dar alt utilizator are nevoie de EXECUTE pe pachet."
+   },
+   {
+    "id": "b",
+    "text": "EXECUTE se acordă pe tot pachetul, deci `raport` trebuie separată în alt pachet",
+    "correct": true,
+    "explanation": "Corect. Dreptul se dă global: cine are EXECUTE poate apela orice obiect public al pachetului."
+   },
+   {
+    "id": "c",
+    "text": "Se poate da `GRANT EXECUTE ON hr_api.raport TO dan`",
+    "correct": false,
+    "explanation": "Privilegiul nu se acordă pe un subprogram din interiorul unui pachet."
+   },
+   {
+    "id": "d",
+    "text": "Se dă `GRANT EXECUTE ON hr_api`, iar celelalte proceduri sunt refuzate automat",
+    "correct": false,
+    "explanation": "După GRANT sunt accesibile toate obiectele publice."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   },
+   {
+    "source": "C10",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0033",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Zeci de proceduri apelează funcția publică `tarife.calc`. Trebuie schimbată formula, fără ca aceste proceduri să devină INVALID. Ce modifici?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele, cu un parametru nou pentru formula nouă",
+    "correct": false,
+    "explanation": "Schimbarea antetului invalidează apelanții și poate cere adaptarea lor."
+   },
+   {
+    "id": "b",
+    "text": "Ștergi pachetul și îl creezi din nou cu formula nouă",
+    "correct": false,
+    "explanation": "DROP PACKAGE elimină și specificația, deci dependenții devin INVALID."
+   },
+   {
+    "id": "c",
+    "text": "Doar corpul pachetului, cu specificația neschimbată",
+    "correct": true,
+    "explanation": "Corect. Apelanții depind de specificație. Corpul poate fi înlocuit fără să îi afecteze."
+   },
+   {
+    "id": "d",
+    "text": "Doar specificația, cu corpul neschimbat",
+    "correct": false,
+    "explanation": "Formula se află în corp, iar o specificație schimbată poate invalida și corpul, și apelanții."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 11
+   },
+   {
+    "source": "C10",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0034",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "dependente",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pachetul `p` are funcția `f(x NUMBER)`, implementată în corp, iar funcția independentă `client` apelează `p.f(x)`. Totul este VALID. Rulezi doar codul de mai jos. Ce stare au obiectele imediat după aceea?\n\n```sql\nCREATE OR REPLACE PACKAGE p AS\n  FUNCTION f (x NUMBER, y NUMBER) RETURN NUMBER;\nEND p;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Specificația INVALID, corpul INVALID, `client` INVALID",
+    "correct": false,
+    "explanation": "Specificația s-a compilat fără erori, deci este VALID."
+   },
+   {
+    "id": "b",
+    "text": "Specificația VALID, corpul VALID, `client` INVALID",
+    "correct": false,
+    "explanation": "Corpul nu se actualizează singur: el implementează încă antetul vechi."
+   },
+   {
+    "id": "c",
+    "text": "Specificația VALID, corpul INVALID, `client` INVALID",
+    "correct": true,
+    "explanation": "Corect. Noua specificație este corectă, dar antetul s-a schimbat, iar corpul și apelantul foloseau forma veche."
+   },
+   {
+    "id": "d",
+    "text": "Specificația VALID, corpul INVALID, `client` VALID",
+    "correct": false,
+    "explanation": "`client` depinde de antetul lui `f`, care tocmai s-a schimbat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 11
+   },
+   {
+    "source": "C10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0035",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "dependente",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pachetul `p` are în specificație constanta `c_max` și procedura `arata`. Rulezi `DROP PACKAGE BODY p`. Ce mai funcționează dintr-un bloc nou?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apelul `p.arata`, dar nu și citirea lui `p.c_max`",
+    "correct": false,
+    "explanation": "Este invers: codul procedurii era în corp, constanta este în specificație."
+   },
+   {
+    "id": "b",
+    "text": "Ambele, fiindcă pachetul este deja încărcat în memorie",
+    "correct": false,
+    "explanation": "Ștergerea corpului invalidează codul încărcat. Apelul procedurii eșuează."
+   },
+   {
+    "id": "c",
+    "text": "Niciuna, fiindcă fără corp dispare tot pachetul",
+    "correct": false,
+    "explanation": "Pentru aceasta s-ar folosi `DROP PACKAGE p`."
+   },
+   {
+    "id": "d",
+    "text": "Citirea lui `p.c_max`, dar nu și apelul `p.arata`",
+    "correct": true,
+    "explanation": "Corect. Specificația rămâne, cu tot ce este complet definit în ea. Procedura nu mai are implementare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 11
+   },
+   {
+    "source": "C10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0036",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "dependente",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Funcția independentă `helper` este apelată doar în corpul pachetului `p`. Funcția `client` apelează `p.f`. Recreezi `helper` cu un parametru obligatoriu în plus. Ce devine INVALID imediat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar corpul pachetului `p`",
+    "correct": true,
+    "explanation": "Corect. Numai corpul folosește `helper`. Specificația și, prin ea, `client` nu depind de detaliul schimbat."
+   },
+   {
+    "id": "b",
+    "text": "Corpul și specificația pachetului `p`",
+    "correct": false,
+    "explanation": "Specificația conține doar antetul lui `f`, care nu se referă la `helper`."
+   },
+   {
+    "id": "c",
+    "text": "Corpul pachetului `p` și funcția `client`",
+    "correct": false,
+    "explanation": "`client` depinde de specificație, nu de corp. Tocmai de aceea pachetul oprește invalidarea în lanț."
+   },
+   {
+    "id": "d",
+    "text": "Specificația, corpul și funcția `client`",
+    "correct": false,
+    "explanation": "Așa ar fi după o schimbare a antetului lui `f` în specificație."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0037",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "dependente",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Corpul pachetului `stoc` este INVALID, după ce un tabel a fost recreat, iar specificația este VALID. Ce comandă recompilează doar corpul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ALTER PACKAGE stoc COMPILE BODY;`",
+    "correct": true,
+    "explanation": "Corect. Opțiunea BODY limitează recompilarea la corp, fără să atingă specificația."
+   },
+   {
+    "id": "b",
+    "text": "`ALTER PACKAGE BODY stoc COMPILE;`",
+    "correct": false,
+    "explanation": "Comanda este ALTER PACKAGE, iar partea se precizează după COMPILE."
+   },
+   {
+    "id": "c",
+    "text": "`ALTER PACKAGE stoc COMPILE SPECIFICATION;`",
+    "correct": false,
+    "explanation": "Recompilează cealaltă parte, care este deja validă."
+   },
+   {
+    "id": "d",
+    "text": "`CREATE OR REPLACE PACKAGE BODY stoc;`",
+    "correct": false,
+    "explanation": "Crearea cere textul complet al corpului, nu doar numele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0038",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "dependente",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei lista subprogramelor publice din pachetul `EMP_API` și numărul de ordine al variantelor pentru cele supraîncărcate. Ce cerere folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT name, type FROM user_dependencies WHERE referenced_name = 'EMP_API';`",
+    "correct": false,
+    "explanation": "Arată cine folosește pachetul, nu ce conține el."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT procedure_name, overload FROM user_procedures WHERE object_name = 'EMP_API';`",
+    "correct": true,
+    "explanation": "Corect. Are câte un rând pentru fiecare subprogram al pachetului, iar OVERLOAD numerotează variantele."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT object_name, status FROM user_objects WHERE object_name = 'EMP_API';`",
+    "correct": false,
+    "explanation": "Arată doar pachetul și corpul lui, nu subprogramele din interior."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT object_name FROM user_objects WHERE object_type = 'PROCEDURE';`",
+    "correct": false,
+    "explanation": "Listează procedurile independente. Cele din pachete nu sunt obiecte separate ale schemei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 12
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0039",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "compilare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează ultima comandă?\n\n```sql\nALTER SESSION SET PLSQL_CCFLAGS = 'debug:TRUE';\nCREATE OR REPLACE PROCEDURE test IS\nBEGIN\n  $IF $$debug $THEN\n    DBMS_OUTPUT.PUT_LINE('debug');\n  $END\n  DBMS_OUTPUT.PUT_LINE('executie');\nEND;\n/\nALTER SESSION SET PLSQL_CCFLAGS = 'debug:FALSE';\nEXECUTE test\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar `debug`",
+    "correct": false,
+    "explanation": "Mesajul `executie` este în afara lui `$IF`, deci apare mereu."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: procedura a devenit INVALID",
+    "correct": false,
+    "explanation": "Schimbarea unui parametru de sesiune nu invalidează obiectele deja compilate."
+   },
+   {
+    "id": "c",
+    "text": "`debug` și `executie`",
+    "correct": true,
+    "explanation": "Corect. Flag-ul contează la compilare. Procedura a fost compilată cu TRUE și nu a mai fost recompilată."
+   },
+   {
+    "id": "d",
+    "text": "Doar `executie`",
+    "correct": false,
+    "explanation": "Ar cere recompilarea procedurii după schimbarea flag-ului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0040",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "compilare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `log_nou` nu există. Ce se întâmplă la rularea codului?\n\n```sql\nALTER SESSION SET PLSQL_CCFLAGS = 'cu_log:FALSE';\nCREATE OR REPLACE PROCEDURE test IS\nBEGIN\n  $IF $$cu_log $THEN\n    INSERT INTO log_nou VALUES (1);\n  $END\n  DBMS_OUTPUT.PUT_LINE('gata');\nEND;\n/\nEXECUTE test\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procedura este validă, dar dă eroare la execuție, la INSERT",
+    "correct": false,
+    "explanation": "INSERT nu face parte din programul compilat, deci nu are cum să fie executat."
+   },
+   {
+    "id": "b",
+    "text": "Procedura este validă și nu afișează nimic",
+    "correct": false,
+    "explanation": "Afișarea este în afara directivei, deci rămâne în program."
+   },
+   {
+    "id": "c",
+    "text": "Procedura este validă și afișează `gata`",
+    "correct": true,
+    "explanation": "Corect. Codul dintre `$THEN` și `$END` este exclus înainte de verificarea numelor, deci tabelul lipsă nu contează."
+   },
+   {
+    "id": "d",
+    "text": "Procedura este INVALID, fiindcă tabelul nu există",
+    "correct": false,
+    "explanation": "Așa s-ar întâmpla cu un IF obișnuit, unde ambele ramuri sunt compilate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0041",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "compilare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Mesajele de depanare pot fi oprite cu `IF v_debug THEN` sau cu `$IF $$debug $THEN`. Ce avantaj are a doua formă în producție?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul de depanare poate fi pornit imediat, fără recompilarea procedurii",
+    "correct": false,
+    "explanation": "Este avantajul variantei cu IF. Directivele cer recompilare după schimbarea flag-ului."
+   },
+   {
+    "id": "b",
+    "text": "Codul de depanare rulează într-o tranzacție separată, deci rămâne după ROLLBACK",
+    "correct": false,
+    "explanation": "Aceasta face PRAGMA AUTONOMOUS_TRANSACTION, nu compilarea condiționată."
+   },
+   {
+    "id": "c",
+    "text": "Codul de depanare este verificat mai strict, chiar când este exclus din program",
+    "correct": false,
+    "explanation": "Este invers: codul exclus nu este verificat de compilator."
+   },
+   {
+    "id": "d",
+    "text": "Codul de depanare lipsește din programul compilat, deci nu costă nimic la execuție",
+    "correct": true,
+    "explanation": "Corect. Decizia se ia la compilare. Cu un IF obișnuit, condiția se testează la fiecare trecere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0042",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "compilare",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Procedura `test` a fost compilată cu `debug:TRUE` și conține cod între `$IF $$debug $THEN` și `$END`. Între timp, sesiunea ta are `debug:FALSE`. Ce comandă o recompilează păstrând codul de depanare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ALTER PROCEDURE test COMPILE REUSE SETTINGS;`",
+    "correct": true,
+    "explanation": "Corect. Se folosesc setările salvate cu procedura la compilarea anterioară, nu cele ale sesiunii."
+   },
+   {
+    "id": "b",
+    "text": "`ALTER PROCEDURE test COMPILE;`",
+    "correct": false,
+    "explanation": "Preia flag-urile sesiunii, deci codul de depanare este exclus."
+   },
+   {
+    "id": "c",
+    "text": "`ALTER PROCEDURE test COMPILE DEBUG;`",
+    "correct": false,
+    "explanation": "Pregătește procedura pentru debugger. Flag-ul `debug` este doar un nume ales de programator și se ia tot din sesiune."
+   },
+   {
+    "id": "d",
+    "text": "`EXECUTE DBMS_UTILITY.COMPILE_SCHEMA(USER)`",
+    "correct": false,
+    "explanation": "Recompilează toată schema cu setările curente ale sesiunii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 3
+   },
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0043",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "compilare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Același pachet trebuie instalat pe servere 11g și 19c. O instrucțiune folosește o clauză care nu este recunoscută de compilatorul din 11g. Cum o scrii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Într-un `$IF`, cu o condiție pe constantele din `DBMS_DB_VERSION`",
+    "correct": true,
+    "explanation": "Corect. Pe 11g, codul nerecunoscut este exclus înainte de compilare, deci pachetul rămâne valid."
+   },
+   {
+    "id": "b",
+    "text": "Într-un `IF`, cu versiunea citită într-o variabilă la execuție",
+    "correct": false,
+    "explanation": "Compilatorul verifică și ramura care nu se execută, deci pe 11g pachetul ar fi INVALID."
+   },
+   {
+    "id": "c",
+    "text": "Într-un subbloc cu `WHEN OTHERS THEN NULL`",
+    "correct": false,
+    "explanation": "Un handler tratează erori de execuție. Aici eroarea apare la compilare."
+   },
+   {
+    "id": "d",
+    "text": "În secțiunea de inițializare a pachetului",
+    "correct": false,
+    "explanation": "Locul din pachet nu schimbă faptul că instrucțiunea trebuie compilată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c15-0044",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "compilare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Sesiunea are `PLSQL_CCFLAGS = 'nivel:1'`. Ce efect are comanda?\n\n```sql\nCREATE OR REPLACE PROCEDURE test IS\nBEGIN\n  $IF $$nivel < 2 $THEN\n    $ERROR 'Nivel nepermis' $END\n  $END\n  DBMS_OUTPUT.PUT_LINE('ok');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procedura este validă, iar directiva este ignorată",
+    "correct": false,
+    "explanation": "Ar fi ignorată doar dacă `nivel` ar fi cel puțin 2."
+   },
+   {
+    "id": "b",
+    "text": "Compilarea eșuează cu mesajul `Nivel nepermis`",
+    "correct": true,
+    "explanation": "Corect. Condiția este adevărată la compilare, deci `$ERROR` este inclusă și oprește compilarea cu mesajul ei."
+   },
+   {
+    "id": "c",
+    "text": "Procedura este validă, dar ridică eroarea la execuție",
+    "correct": false,
+    "explanation": "`$ERROR` acționează la compilare. La execuție s-ar folosi RAISE_APPLICATION_ERROR."
+   },
+   {
+    "id": "d",
+    "text": "Procedura este validă și afișează `Nivel nepermis` la execuție",
+    "correct": false,
+    "explanation": "Mesajul este al compilatorului, nu o instrucțiune de afișare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c15-0045",
+  "subject": "sabd",
+  "chapter": "15",
+  "topic": "compilare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O procedură de jurnalizare trebuie să scrie numele unității din care face parte codul, fără ca numele să fie scris de mână. Ce folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`$$PLSQL_OPTIMIZE_LEVEL`",
+    "correct": false,
+    "explanation": "Dă nivelul de optimizare folosit la compilare."
+   },
+   {
+    "id": "b",
+    "text": "`SQLERRM`",
+    "correct": false,
+    "explanation": "Dă mesajul erorii curente, nu locul din cod."
+   },
+   {
+    "id": "c",
+    "text": "`$$PLSQL_UNIT`",
+    "correct": true,
+    "explanation": "Corect. Directiva predefinită este înlocuită la compilare cu numele unității curente."
+   },
+   {
+    "id": "d",
+    "text": "`$$PLSQL_LINE`",
+    "correct": false,
+    "explanation": "Dă numărul liniei din codul sursă, nu numele unității."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

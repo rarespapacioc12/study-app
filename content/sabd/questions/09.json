@@ -1,0 +1,3112 @@
+[
+ {
+  "id": "sabd-c09-0001",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În tabelul `ang` nu există nicio linie cu `cod = 99`. Ce se întâmplă la rularea blocului? `SERVEROUTPUT` este pornit.\n\n```sql\nBEGIN\n  UPDATE ang SET sal = sal + 10 WHERE cod = 99;\n  DBMS_OUTPUT.PUT_LINE('actualizat: ' || SQL%ROWCOUNT);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('negasit');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează `actualizat: 0`",
+    "correct": true,
+    "explanation": "Corect. UPDATE fără linii reușește; singurul semn este `SQL%ROWCOUNT` egal cu 0."
+   },
+   {
+    "id": "b",
+    "text": "Afișează `negasit`",
+    "correct": false,
+    "explanation": "`NO_DATA_FOUND` este ridicată de SELECT INTO, nu de un UPDATE care nu găsește linii."
+   },
+   {
+    "id": "c",
+    "text": "Afișează `actualizat: `, fără număr",
+    "correct": false,
+    "explanation": "`SQL%ROWCOUNT` este NULL doar înainte de prima comandă SQL din bloc; aici UPDATE s-a executat."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Cursorul implicit este gestionat de Oracle, iar atributele lui se pot citi după comandă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0002",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un bloc începe direct cu afișarea de mai jos, înaintea oricărei comenzi SQL. Ce afișează? `SERVEROUTPUT` este pornit.\n\n```sql\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('[' || SQL%ROWCOUNT || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. În bloc nu s-a executat nicio comandă SQL, deci `SQL%ROWCOUNT` este NULL, iar concatenarea cu NULL nu adaugă nimic."
+   },
+   {
+    "id": "b",
+    "text": "`[0]`",
+    "correct": false,
+    "explanation": "Zero ar însemna o comandă executată care nu a atins nicio linie. Aici nu există încă o comandă."
+   },
+   {
+    "id": "c",
+    "text": "`[1]`",
+    "correct": false,
+    "explanation": "Confuzie cu SELECT INTO reușit, care pune `SQL%ROWCOUNT` pe 1."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: apare eroarea `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Eroarea apare la atributele unui cursor explicit nedeschis; cursorul `SQL` nu se deschide de către programator."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   },
+   {
+    "source": "L5",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0003",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`, fără triggeri:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nBEGIN\n  UPDATE ang SET nume = UPPER(nume);\n  DELETE FROM ang WHERE sal >= 200;\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2`",
+    "correct": true,
+    "explanation": "Corect. Atributele se referă la ultima comandă SQL executată, adică la DELETE, care a șters liniile cu salariile 200 și 300."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Este numărul de linii al lui UPDATE; valoarea a fost înlocuită când s-a executat DELETE."
+   },
+   {
+    "id": "c",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "`SQL%ROWCOUNT` nu adună liniile comenzilor succesive."
+   },
+   {
+    "id": "d",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Este numărul de linii rămase în tabel, nu al celor șterse."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0004",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_nume VARCHAR2(20);\nBEGIN\n  SELECT nume INTO v_nume FROM ang;\nEXCEPTION\n  WHEN TOO_MANY_ROWS THEN\n    DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1`",
+    "correct": true,
+    "explanation": "Corect. La TOO_MANY_ROWS, `SQL%ROWCOUNT` este 1: Oracle se oprește imediat ce vede că mai există o linie."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Oracle nu numără toate liniile; renunță la a doua, deci numărul real nu este disponibil aici."
+   },
+   {
+    "id": "c",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "A doua linie dovedește eroarea, dar nu este contorizată."
+   },
+   {
+    "id": "d",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Zero este valoarea din handler-ul `NO_DATA_FOUND`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   },
+   {
+    "source": "L5",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0005",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are liniile cu `cod` 1, 2 și 3. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang;\n  v NUMBER;\nBEGIN\n  UPDATE ang SET sal = 0 WHERE cod > 1;\n  OPEN c;\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%NOTFOUND;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' ' || c%ROWCOUNT);\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 3`",
+    "correct": true,
+    "explanation": "Corect. `SQL%` descrie ultima comandă cu cursor implicit (UPDATE, 2 linii), iar `c%` descrie cursorul explicit, din care s-au citit 3 linii."
+   },
+   {
+    "id": "b",
+    "text": "`3 3`",
+    "correct": false,
+    "explanation": "FETCH pe un cursor explicit nu schimbă atributele cursorului implicit `SQL`."
+   },
+   {
+    "id": "c",
+    "text": "`2 4`",
+    "correct": false,
+    "explanation": "S-au executat patru FETCH-uri, dar ultimul nu a găsit linie și nu crește contorul."
+   },
+   {
+    "id": "d",
+    "text": "`0 3`",
+    "correct": false,
+    "explanation": "OPEN și FETCH nu aduc la zero `SQL%ROWCOUNT`; valoarea lui UPDATE rămâne."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   },
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0006",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`, fără constrângeri sau triggeri:\n\n| cod | comision |\n|---|---|\n| 1 | 0.1 |\n| 2 | NULL |\n| 3 | 0.2 |\n| 4 | NULL |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nBEGIN\n  UPDATE ang SET comision = comision * 2;\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4`",
+    "correct": true,
+    "explanation": "Corect. Comanda nu are WHERE, deci atinge toate liniile. NULL * 2 rămâne NULL, dar linia tot se numără."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "`SQL%ROWCOUNT` numără liniile atinse, nu pe cele a căror valoare s-a schimbat efectiv."
+   },
+   {
+    "id": "c",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Un rezultat NULL pe unele linii nu anulează actualizarea celorlalte."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: calculul cu NULL oprește comanda",
+    "correct": false,
+    "explanation": "Aritmetica cu NULL dă NULL, fără eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   },
+   {
+    "source": "L5",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0007",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un coleg vrea mesajul `lipsa` când codul 99 nu există în `ang`. La rulare, blocul se oprește cu o eroare netratată. De ce?\n\n```sql\nDECLARE\n  v_nume VARCHAR2(20);\nBEGIN\n  SELECT nume INTO v_nume FROM ang WHERE cod = 99;\n  IF SQL%NOTFOUND THEN\n    DBMS_OUTPUT.PUT_LINE('lipsa');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "SELECT INTO fără linii ridică `NO_DATA_FOUND`, deci testul nu mai este atins",
+    "correct": true,
+    "explanation": "Corect. Controlul trece direct la secțiunea EXCEPTION, care lipsește. Situația se tratează cu `WHEN NO_DATA_FOUND`."
+   },
+   {
+    "id": "b",
+    "text": "`SQL%NOTFOUND` este NULL după SELECT INTO, deci condiția IF produce o eroare",
+    "correct": false,
+    "explanation": "O condiție NULL nu produce eroare; IF ar trece pur și simplu pe ramura ELSE. Problema apare înainte de IF."
+   },
+   {
+    "id": "c",
+    "text": "Atributul `SQL%NOTFOUND` este definit doar pentru INSERT, UPDATE și DELETE",
+    "correct": false,
+    "explanation": "Atributele există și pentru SELECT INTO; după o citire reușită `SQL%NOTFOUND` este FALSE."
+   },
+   {
+    "id": "d",
+    "text": "Cursorul implicit s-a închis, deci atributele lui nu mai pot fi citite",
+    "correct": false,
+    "explanation": "Cursorul implicit este mereu închis după execuție, dar atributele lui rămân disponibile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0008",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` nu are nicio linie cu `cod > 50`. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_max NUMBER;\nBEGIN\n  SELECT MAX(sal) INTO v_max FROM ang WHERE cod > 50;\n  IF SQL%FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('gasit ' || SQL%ROWCOUNT);\n  ELSE\n    DBMS_OUTPUT.PUT_LINE('negasit ' || SQL%ROWCOUNT);\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`gasit 1`",
+    "correct": true,
+    "explanation": "Corect. O funcție de grup fără GROUP BY întoarce mereu o linie (aici cu NULL), deci pentru cursorul implicit a fost găsită o linie."
+   },
+   {
+    "id": "b",
+    "text": "`negasit 0`",
+    "correct": false,
+    "explanation": "Nicio linie nu trece de WHERE, dar rezultatul lui MAX este tot o linie, iar atributele se referă la rezultat."
+   },
+   {
+    "id": "c",
+    "text": "`gasit 0`",
+    "correct": false,
+    "explanation": "Combinație imposibilă: `SQL%FOUND` este TRUE tocmai când cel puțin o linie a fost citită."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "Excepția ar apărea pentru `SELECT sal`, nu pentru `SELECT MAX(sal)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0009",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Imediat după un UPDATE care a modificat 5 linii, ce valoare are `SQL%ISOPEN`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "FALSE, pentru că Oracle închide singur cursorul implicit după comandă",
+    "correct": true,
+    "explanation": "Corect. Cursorul implicit este deschis și închis automat, de aceea atributul este mereu FALSE după execuție."
+   },
+   {
+    "id": "b",
+    "text": "TRUE, pentru că au fost găsite linii",
+    "correct": false,
+    "explanation": "Confuzie cu `SQL%FOUND`, care este TRUE când cel puțin o linie a fost afectată."
+   },
+   {
+    "id": "c",
+    "text": "TRUE, până la COMMIT sau ROLLBACK",
+    "correct": false,
+    "explanation": "Până la sfârșitul tranzacției rămân blocările pe linii, nu cursorul deschis."
+   },
+   {
+    "id": "d",
+    "text": "NULL, pentru că atributul are sens doar la cursoare explicite",
+    "correct": false,
+    "explanation": "Atributul există și la cursorul implicit și are o valoare BOOLEAN, nu NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0010",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` conține liniile cu `cod` 1, 2 și 3. Tabelul `nou`:\n\n| cod | sal |\n|---|---|\n| 2 | 250 |\n| 3 | 300 |\n| 4 | 400 |\n| 5 | 500 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nBEGIN\n  MERGE INTO ang a USING nou n ON (a.cod = n.cod)\n  WHEN MATCHED THEN UPDATE SET a.sal = n.sal\n  WHEN NOT MATCHED THEN INSERT (cod, sal) VALUES (n.cod, n.sal);\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4`",
+    "correct": true,
+    "explanation": "Corect. La MERGE se numără împreună liniile actualizate (2 și 3) și cele inserate (4 și 5)."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Ar însemna că se numără doar una dintre ramuri; contorul acoperă toată comanda."
+   },
+   {
+    "id": "c",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "Este numărul de linii din `ang` după MERGE; linia cu codul 1 nu a fost atinsă."
+   },
+   {
+    "id": "d",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Este numărul inițial de linii din `ang`, nu al celor prelucrate de MERGE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 3
+   },
+   {
+    "source": "C5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0011",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "implicit",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ai de citit toți angajații unui departament (zeci de linii) și de prelucrat fiecare linie cu cod PL/SQL. De ce nu ajunge un cursor implicit cu `SELECT nume, sal INTO v_nume, v_sal`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "SELECT INTO cu variabile scalare acceptă exact o linie",
+    "correct": true,
+    "explanation": "Corect. La mai multe linii apare `TOO_MANY_ROWS`; pentru parcurgere linie cu linie ai nevoie de un cursor explicit sau de un ciclu FOR cursor."
+   },
+   {
+    "id": "b",
+    "text": "SELECT INTO păstrează doar ultima linie citită",
+    "correct": false,
+    "explanation": "Nu se păstrează nimic în tăcere: a doua linie produce o excepție."
+   },
+   {
+    "id": "c",
+    "text": "SELECT INTO nu poate citi mai multe coloane",
+    "correct": false,
+    "explanation": "Lista INTO poate avea oricâte variabile, câte una pentru fiecare coloană."
+   },
+   {
+    "id": "d",
+    "text": "SELECT INTO nu actualizează atributele cursorului `SQL`",
+    "correct": false,
+    "explanation": "Le actualizează, dar asta nu ajută la parcurgerea mai multor linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 3
+   },
+   {
+    "source": "C5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0012",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_min NUMBER := 0;\n  CURSOR c IS SELECT nume FROM ang WHERE sal >= v_min;\n  v ang.nume%TYPE;\nBEGIN\n  v_min := 200;\n  OPEN c;\n  v_min := 1000;\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%NOTFOUND;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(c%ROWCOUNT);\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2`",
+    "correct": true,
+    "explanation": "Corect. Cererea se execută la OPEN, când `v_min` este deja 200, deci găsește salariile 200 și 300."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul pentru `v_min = 0`, ca și cum cererea s-ar executa la declarare."
+   },
+   {
+    "id": "c",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "`v_min` este folosit la OPEN; atribuirea lui 1000 vine după ce mulțimea activă a fost stabilită."
+   },
+   {
+    "id": "d",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Salariul egal cu 200 trece și el condiția `sal >= v_min`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0013",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang;\n  v NUMBER;  v_n NUMBER;\nBEGIN\n  OPEN c;\n  INSERT INTO ang VALUES (4, 'Ion', 400);\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%NOTFOUND;\n  END LOOP;\n  SELECT COUNT(*) INTO v_n FROM ang;\n  DBMS_OUTPUT.PUT_LINE(c%ROWCOUNT || ' ' || v_n);\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 4`",
+    "correct": true,
+    "explanation": "Corect. Mulțimea activă este stabilită la OPEN, deci linia inserată după aceea nu apare la FETCH. SELECT COUNT o vede, fiind o cerere nouă."
+   },
+   {
+    "id": "b",
+    "text": "`4 4`",
+    "correct": false,
+    "explanation": "Cursorul nu recitește tabelul la fiecare FETCH; parcurge mulțimea stabilită la OPEN."
+   },
+   {
+    "id": "c",
+    "text": "`3 3`",
+    "correct": false,
+    "explanation": "SELECT COUNT este executat după INSERT, în aceeași sesiune, deci vede linia nouă chiar fără COMMIT."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu ORA-01002",
+    "correct": false,
+    "explanation": "Eroarea apare la FETCH după COMMIT într-un cursor FOR UPDATE; aici nu există nici COMMIT, nici FOR UPDATE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0014",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul trebuie să afișeze salariul anual, dar nu compilează. Ce modificare îl repară?\n\n```sql\nBEGIN\n  FOR r IN (SELECT nume, sal * 12 FROM ang) LOOP\n    DBMS_OUTPUT.PUT_LINE(r.nume || ' ' || r.anual);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`sal * 12 AS anual` în SELECT",
+    "correct": true,
+    "explanation": "Corect. Câmpurile lui `r` iau numele coloanelor din cerere; expresia are nevoie de un alias ca să poată fi citită."
+   },
+   {
+    "id": "b",
+    "text": "`r.sal * 12` în loc de `r.anual`",
+    "correct": false,
+    "explanation": "Cererea nu selectează coloana `sal`, ci o expresie, deci nici câmpul `r.sal` nu există."
+   },
+   {
+    "id": "c",
+    "text": "`r ang%ROWTYPE;` într-o secțiune DECLARE",
+    "correct": false,
+    "explanation": "Indexul ciclului se declară singur și ar ascunde variabila; în plus, tipul liniei nu are câmpul `anual`."
+   },
+   {
+    "id": "d",
+    "text": "`FETCH r INTO v_anual;` ca primă linie din ciclu",
+    "correct": false,
+    "explanation": "În ciclul FOR citirea este automată, iar `r` este o înregistrare, nu un cursor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0015",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Când se manifestă greșeala din blocul următor? Tabelul `ang(cod, nume, sal)` are o singură linie.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume, sal FROM ang;\n  v_nume VARCHAR2(20);\nBEGIN\n  OPEN c;\n  FETCH c INTO v_nume;\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "La compilare: numărul de variabile nu corespunde listei SELECT",
+    "correct": true,
+    "explanation": "Corect. Cererea este statică, deci compilatorul compară lista INTO cu lista SELECT și refuză blocul înainte de execuție."
+   },
+   {
+    "id": "b",
+    "text": "La execuția lui FETCH: a doua coloană nu are unde să fie pusă",
+    "correct": false,
+    "explanation": "Cererea este cunoscută de la compilare, deci nepotrivirea este găsită înainte de rulare."
+   },
+   {
+    "id": "c",
+    "text": "La execuția lui OPEN, când se stabilește mulțimea activă",
+    "correct": false,
+    "explanation": "OPEN nu cunoaște lista INTO; oricum blocul nu ajunge să ruleze."
+   },
+   {
+    "id": "d",
+    "text": "Nu se manifestă: coloana în plus este ignorată",
+    "correct": false,
+    "explanation": "PL/SQL cere potrivire ca număr, ordine și tip; nu ignoră coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0016",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cursorul este declarat astfel, iar `ang` are coloanele `cod`, `nume` și `sal`:\n\n```sql\nCURSOR c IS SELECT nume, sal * 12 AS anual FROM ang;\n```\n\nCe declarație permite `FETCH c INTO v;`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v c%ROWTYPE;`",
+    "correct": true,
+    "explanation": "Corect. Înregistrarea are exact câmpurile cererii: `nume` și `anual`."
+   },
+   {
+    "id": "b",
+    "text": "`v ang%ROWTYPE;`",
+    "correct": false,
+    "explanation": "Are trei câmpuri, câte unul pentru fiecare coloană a tabelului, nu cele două ale cererii."
+   },
+   {
+    "id": "c",
+    "text": "`v c%TYPE;`",
+    "correct": false,
+    "explanation": "`%TYPE` se aplică unei variabile sau unei coloane, nu unui cursor."
+   },
+   {
+    "id": "d",
+    "text": "`v ang.sal%TYPE;`",
+    "correct": false,
+    "explanation": "Este un singur scalar, iar cererea are două coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0017",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang ORDER BY cod;\n  v ang.nume%TYPE;\nBEGIN\n  OPEN c;\n  FETCH c INTO v;\n  FETCH c INTO v;\n  CLOSE c;\n  OPEN c;\n  FETCH c INTO v;\n  DBMS_OUTPUT.PUT_LINE(v || ' ' || c%ROWCOUNT);\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana 1`",
+    "correct": true,
+    "explanation": "Corect. OPEN execută din nou cererea: citirea reîncepe de la prima linie, iar contorul de la zero."
+   },
+   {
+    "id": "b",
+    "text": "`Ema 3`",
+    "correct": false,
+    "explanation": "Poziția nu se păstrează după CLOSE; cursorul redeschis nu continuă de unde a rămas."
+   },
+   {
+    "id": "c",
+    "text": "`Ana 3`",
+    "correct": false,
+    "explanation": "Este corect că se revine la prima linie, dar și `c%ROWCOUNT` pornește din nou de la 0."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu `CURSOR_ALREADY_OPEN`",
+    "correct": false,
+    "explanation": "Cursorul a fost închis înainte de al doilea OPEN, deci redeschiderea este permisă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 5
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0018",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul, pe linii succesive? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang ORDER BY cod;\n  v ang.nume%TYPE;\nBEGIN\n  OPEN c;\n  FETCH c INTO v;\n  BEGIN\n    OPEN c;\n  EXCEPTION\n    WHEN CURSOR_ALREADY_OPEN THEN DBMS_OUTPUT.PUT_LINE('deja deschis');\n  END;\n  FETCH c INTO v;\n  DBMS_OUTPUT.PUT_LINE(v);\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`deja deschis`, apoi `Dan`",
+    "correct": true,
+    "explanation": "Corect. Al doilea OPEN ridică excepția, tratată în subbloc, dar cursorul rămâne deschis pe poziția lui: următorul FETCH dă a doua linie."
+   },
+   {
+    "id": "b",
+    "text": "`deja deschis`, apoi `Ana`",
+    "correct": false,
+    "explanation": "OPEN pe un cursor deschis nu îl repoziționează la început; doar CLOSE urmat de OPEN face asta."
+   },
+   {
+    "id": "c",
+    "text": "`deja deschis`, apoi eroarea `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Excepția nu închide cursorul; el este în continuare valid."
+   },
+   {
+    "id": "d",
+    "text": "Doar `Dan`",
+    "correct": false,
+    "explanation": "OPEN pe un cursor deschis nu este ignorat: ridică `CURSOR_ALREADY_OPEN`, iar handler-ul afișează mesajul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 5
+   },
+   {
+    "source": "C5",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0019",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "explicit",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai citit deja 10 linii dintr-un cursor explicit și ai nevoie din nou de prima. Cum procedezi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Închizi cursorul, îl redeschizi și faci un FETCH",
+    "correct": true,
+    "explanation": "Corect. Mulțimea activă se parcurge într-un singur sens; la început se revine doar prin redeschidere."
+   },
+   {
+    "id": "b",
+    "text": "Faci FETCH repetat: după ultima linie, citirea reîncepe singură cu prima",
+    "correct": false,
+    "explanation": "După ultima linie FETCH nu mai găsește nimic, iar `c%NOTFOUND` este TRUE; nu există revenire automată."
+   },
+   {
+    "id": "c",
+    "text": "Execuți din nou OPEN, fără CLOSE",
+    "correct": false,
+    "explanation": "OPEN pe un cursor deschis produce `CURSOR_ALREADY_OPEN`."
+   },
+   {
+    "id": "d",
+    "text": "Atribui `c%ROWCOUNT := 0`, apoi FETCH",
+    "correct": false,
+    "explanation": "Atributele cursorului se pot doar citi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 3
+   },
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0020",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang;\nBEGIN\n  OPEN c;\n  IF c%FOUND THEN DBMS_OUTPUT.PUT_LINE('are linii');\n  ELSIF c%NOTFOUND THEN DBMS_OUTPUT.PUT_LINE('gol');\n  ELSE DBMS_OUTPUT.PUT_LINE('necunoscut');\n  END IF;\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`necunoscut`",
+    "correct": true,
+    "explanation": "Corect. Între OPEN și primul FETCH, `c%FOUND` și `c%NOTFOUND` sunt NULL, deci nicio condiție nu este adevărată."
+   },
+   {
+    "id": "b",
+    "text": "`are linii`",
+    "correct": false,
+    "explanation": "Mulțimea activă are 3 linii, dar `%FOUND` descrie rezultatul ultimului FETCH, iar acesta încă nu a avut loc."
+   },
+   {
+    "id": "c",
+    "text": "`gol`",
+    "correct": false,
+    "explanation": "`%NOTFOUND` devine TRUE numai după un FETCH care nu a găsit linie."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: apare `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Cursorul este deschis, deci atributele se pot citi; ele sunt NULL, nu eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0021",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 5 linii, cu `cod` de la 1 la 5. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang ORDER BY cod;\n  v NUMBER;  s VARCHAR2(50);\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%NOTFOUND OR c%ROWCOUNT > 2;\n    s := s || v || ' ';\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(s || '| ' || c%ROWCOUNT);\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 2 | 3`",
+    "correct": true,
+    "explanation": "Corect. A treia linie este citită, deci numărată, dar ieșirea are loc înainte de prelucrare."
+   },
+   {
+    "id": "b",
+    "text": "`1 2 3 | 3`",
+    "correct": false,
+    "explanation": "Testul stă înaintea adăugării la șir; la a treia linie condiția `> 2` este deja adevărată."
+   },
+   {
+    "id": "c",
+    "text": "`1 2 | 2`",
+    "correct": false,
+    "explanation": "`c%ROWCOUNT` numără liniile citite prin FETCH, nu pe cele prelucrate de codul tău."
+   },
+   {
+    "id": "d",
+    "text": "`1 2 | 5`",
+    "correct": false,
+    "explanation": "`c%ROWCOUNT` nu este numărul total de linii ale cererii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0022",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "La un moment dat, un cursor explicit `c` are `%ISOPEN` TRUE, `%FOUND` FALSE, `%NOTFOUND` TRUE și `%ROWCOUNT` 4. Ce s-a întâmplat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "S-au făcut cel puțin cinci FETCH-uri, iar ultimul nu a găsit linie",
+    "correct": true,
+    "explanation": "Corect. Patru FETCH-uri au adus linii, iar următorul nu; contorul rămâne la 4."
+   },
+   {
+    "id": "b",
+    "text": "S-au făcut exact patru FETCH-uri, toate reușite",
+    "correct": false,
+    "explanation": "După un FETCH reușit `%FOUND` este TRUE, chiar dacă linia citită este ultima."
+   },
+   {
+    "id": "c",
+    "text": "Cursorul tocmai a fost deschis și are 4 linii de citit",
+    "correct": false,
+    "explanation": "După OPEN, `%FOUND` și `%NOTFOUND` sunt NULL, iar `%ROWCOUNT` este 0."
+   },
+   {
+    "id": "d",
+    "text": "Cursorul a fost închis după citirea celor 4 linii",
+    "correct": false,
+    "explanation": "După CLOSE, `%ISOPEN` este FALSE, iar celelalte atribute dau eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0023",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii. Ce se întâmplă la rularea blocului?\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang;\n  v NUMBER;  n NUMBER := 0;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%ROWCOUNT > 5;\n    n := n + 1;\n  END LOOP;\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ciclul nu se termină: `c%ROWCOUNT` rămâne la 3",
+    "correct": true,
+    "explanation": "Corect. După ultima linie FETCH nu mai crește contorul și nu ridică eroare, deci condiția nu devine niciodată adevărată. Lipsește `c%NOTFOUND`."
+   },
+   {
+    "id": "b",
+    "text": "Ciclul se termină după a șasea citire, cu `n = 6`",
+    "correct": false,
+    "explanation": "Contorul numără doar liniile găsite; al patrulea, al cincilea și al șaselea FETCH nu îl cresc."
+   },
+   {
+    "id": "c",
+    "text": "Al patrulea FETCH ridică `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "FETCH pe un cursor explicit nu ridică excepție când nu mai sunt linii; schimbă doar atributele."
+   },
+   {
+    "id": "d",
+    "text": "Ciclul se oprește singur după a treia linie",
+    "correct": false,
+    "explanation": "LOOP simplu nu cunoaște cursorul; numai ciclul FOR cursor se oprește singur."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0024",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-un handler nu știi dacă ai ajuns acolo înainte sau după deschiderea cursorului `c`. Ce atribut poți citi fără risc de `INVALID_CURSOR`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`c%ISOPEN`",
+    "correct": true,
+    "explanation": "Corect. Este singurul atribut care are valoare (FALSE) și când cursorul nu este deschis."
+   },
+   {
+    "id": "b",
+    "text": "`c%ROWCOUNT`",
+    "correct": false,
+    "explanation": "Pe un cursor nedeschis dă eroare, nu 0; zero apare abia după OPEN."
+   },
+   {
+    "id": "c",
+    "text": "`c%NOTFOUND`",
+    "correct": false,
+    "explanation": "Pe un cursor nedeschis dă eroare; nu înseamnă „cursorul nu a fost găsit”."
+   },
+   {
+    "id": "d",
+    "text": "`c%FOUND`",
+    "correct": false,
+    "explanation": "Pe un cursor nedeschis dă eroare; NULL este valoarea de după OPEN, înainte de FETCH."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   },
+   {
+    "source": "C5",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0025",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` nu are nicio linie cu `cod > 50`. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang WHERE cod > 50;\n  v NUMBER;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%NOTFOUND;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('total ' || c%ROWCOUNT);\n  CLOSE c;\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('nimic');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`total 0`",
+    "correct": true,
+    "explanation": "Corect. Primul FETCH nu găsește linie, ciclul se oprește imediat, iar contorul a rămas 0."
+   },
+   {
+    "id": "b",
+    "text": "`total 1`",
+    "correct": false,
+    "explanation": "FETCH-ul fără rezultat nu este numărat; `%ROWCOUNT` numără linii, nu încercări."
+   },
+   {
+    "id": "c",
+    "text": "`nimic`",
+    "correct": false,
+    "explanation": "Un cursor explicit fără linii nu ridică `NO_DATA_FOUND`; asta face SELECT INTO."
+   },
+   {
+    "id": "d",
+    "text": "`total `, fără număr",
+    "correct": false,
+    "explanation": "`%ROWCOUNT` este 0 încă de la OPEN, nu NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0026",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul, linie cu linie? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang ORDER BY cod;\nBEGIN\n  FOR r IN c LOOP\n    DBMS_OUTPUT.PUT_LINE(c%ROWCOUNT || '.' || r.nume);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1.Ana 2.Dan 3.Ema`",
+    "correct": true,
+    "explanation": "Corect. În ciclul FOR cursorul este deschis, iar `c%ROWCOUNT` crește cu fiecare linie dată buclei."
+   },
+   {
+    "id": "b",
+    "text": "`3.Ana 3.Dan 3.Ema`",
+    "correct": false,
+    "explanation": "`%ROWCOUNT` arată câte linii s-au citit până acum, nu totalul cererii."
+   },
+   {
+    "id": "c",
+    "text": "`0.Ana 1.Dan 2.Ema`",
+    "correct": false,
+    "explanation": "În corpul ciclului linia curentă a fost deja citită, deci la prima trecere contorul este 1."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu `INVALID_CURSOR`: `c` nu a fost deschis cu OPEN",
+    "correct": false,
+    "explanation": "Ciclul FOR îl deschide automat; în interiorul lui atributele sunt valabile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   },
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0027",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul afișează numele, apoi se oprește cu ORA-01001 (`INVALID_CURSOR`) la ultima afișare. Care este cauza?\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang ORDER BY cod;\nBEGIN\n  FOR r IN c LOOP\n    DBMS_OUTPUT.PUT_LINE(r.nume);\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('Total: ' || c%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ciclul FOR a închis cursorul la terminare, iar `c%ROWCOUNT` cere un cursor deschis",
+    "correct": true,
+    "explanation": "Corect. Numărul de linii se ține într-un contor propriu sau se citește `c%ROWCOUNT` în interiorul ciclului."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește OPEN înaintea ciclului, deci cursorul nu a fost niciodată deschis",
+    "correct": false,
+    "explanation": "Ciclul FOR îl deschide singur, iar numele au fost afișate. Un OPEN în plus ar da `CURSOR_ALREADY_OPEN`."
+   },
+   {
+    "id": "c",
+    "text": "La un cursor parcurs cu FOR, atributele se citesc prin index: `r%ROWCOUNT`",
+    "correct": false,
+    "explanation": "`r` este o înregistrare, nu un cursor, și nu are atribute."
+   },
+   {
+    "id": "d",
+    "text": "După ciclu trebuia citit `SQL%ROWCOUNT`, care păstrează numărul de linii ale lui `c`",
+    "correct": false,
+    "explanation": "`SQL%` descrie cursorul implicit; nu știe nimic despre cursorul explicit `c`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   },
+   {
+    "source": "C5",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0028",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Un cursor explicit a citit toate cele 3 linii ale cererii, iar al patrulea FETCH tocmai s-a executat. Selectează toate afirmațiile adevărate în acest moment.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cursorul este încă deschis",
+    "correct": true,
+    "explanation": "Corect. Epuizarea liniilor nu închide cursorul; este nevoie de CLOSE."
+   },
+   {
+    "id": "b",
+    "text": "`c%ROWCOUNT` este 3",
+    "correct": true,
+    "explanation": "Corect. Un FETCH fără linie nu modifică contorul."
+   },
+   {
+    "id": "c",
+    "text": "A fost ridicată excepția `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "FETCH fără linii nu ridică excepție; situația se vede doar în atribute."
+   },
+   {
+    "id": "d",
+    "text": "`c%FOUND` este NULL",
+    "correct": false,
+    "explanation": "NULL este valoarea dinaintea primului FETCH; după un FETCH fără linii este FALSE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0029",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang ORDER BY cod;\n  v ang.nume%TYPE;  s VARCHAR2(50);\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO v;\n    s := s || v || ' ';\n    EXIT WHEN c%NOTFOUND;\n  END LOOP;\n  CLOSE c;\n  DBMS_OUTPUT.PUT_LINE(s);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana Dan Ema Ema`",
+    "correct": true,
+    "explanation": "Corect. Al patrulea FETCH nu găsește linie și lasă în `v` valoarea veche, prelucrată încă o dată înainte de test."
+   },
+   {
+    "id": "b",
+    "text": "`Ana Dan Ema`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu EXIT imediat după FETCH; aici testul vine după prelucrare."
+   },
+   {
+    "id": "c",
+    "text": "`Ana Dan`",
+    "correct": false,
+    "explanation": "Ultima linie nu se pierde: `%NOTFOUND` devine TRUE abia după FETCH-ul care nu găsește nimic."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare la al patrulea FETCH",
+    "correct": false,
+    "explanation": "FETCH după ultima linie nu este o eroare, cât timp cursorul este deschis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   },
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0030",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang;\n  v NUMBER;  n NUMBER := 0;\nBEGIN\n  OPEN c;\n  WHILE c%FOUND LOOP\n    FETCH c INTO v;\n    n := n + 1;\n  END LOOP;\n  CLOSE c;\n  DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0`",
+    "correct": true,
+    "explanation": "Corect. După OPEN `c%FOUND` este NULL, condiția lui WHILE nu este adevărată și corpul nu se execută deloc."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Ar fi nevoie de un FETCH înainte de WHILE, ca `c%FOUND` să aibă o valoare."
+   },
+   {
+    "id": "c",
+    "text": "`4`",
+    "correct": false,
+    "explanation": "Bucla nu pornește, deci nu se execută niciun FETCH."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Cursorul este deschis; citirea lui `c%FOUND` este permisă și dă NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   },
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0031",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fragmentul trebuie să afișeze fiecare linie a cursorului o singură dată. Ce se scrie în locul comentariului?\n\n```sql\nOPEN c;\nFETCH c INTO v;\nWHILE c%FOUND LOOP\n  DBMS_OUTPUT.PUT_LINE(v);\n  -- linia care lipsește\nEND LOOP;\nCLOSE c;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FETCH c INTO v;`",
+    "correct": true,
+    "explanation": "Corect. Citirea următoare stă la sfârșitul buclei, astfel încât testul din WHILE să se refere la ea."
+   },
+   {
+    "id": "b",
+    "text": "`EXIT WHEN c%NOTFOUND;`",
+    "correct": false,
+    "explanation": "Fără un nou FETCH, `c%NOTFOUND` rămâne FALSE și bucla afișează la nesfârșit prima linie."
+   },
+   {
+    "id": "c",
+    "text": "`OPEN c;`",
+    "correct": false,
+    "explanation": "Cursorul este deja deschis: apare `CURSOR_ALREADY_OPEN`."
+   },
+   {
+    "id": "d",
+    "text": "`v := NULL;`",
+    "correct": false,
+    "explanation": "Cursorul nu avansează prin schimbarea variabilei; bucla ar fi infinită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0032",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă la rularea blocului?\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang;\nBEGIN\n  OPEN c;\n  FOR r IN c LOOP\n    DBMS_OUTPUT.PUT_LINE(r.nume);\n  END LOOP;\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare la execuție: `CURSOR_ALREADY_OPEN`",
+    "correct": true,
+    "explanation": "Corect. Ciclul FOR încearcă să deschidă el însuși cursorul, care este deja deschis."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează toate numele, dar cursorul rămâne deschis",
+    "correct": false,
+    "explanation": "FOR nu preia un cursor deja deschis; OPEN-ul lui automat eșuează înainte de prima linie."
+   },
+   {
+    "id": "c",
+    "text": "Eroare la compilare: `r` nu este declarat",
+    "correct": false,
+    "explanation": "Indexul ciclului cursor se declară implicit, cu tipul `c%ROWTYPE`."
+   },
+   {
+    "id": "d",
+    "text": "Eroare la execuție: `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "Aceasta apare la folosirea unui cursor nedeschis; aici problema este inversă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   },
+   {
+    "source": "C5",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0033",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume, sal FROM ang ORDER BY cod;\n  r c%ROWTYPE;\n  s NUMBER := 0;\nBEGIN\n  FOR r IN c LOOP\n    s := s + r.sal;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE('[' || r.nume || '] ' || s);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[] 600`",
+    "correct": true,
+    "explanation": "Corect. Ciclul își creează propriul `r`, care îl ascunde pe cel declarat și dispare la END LOOP. Variabila din DECLARE a rămas neinițializată."
+   },
+   {
+    "id": "b",
+    "text": "`[Ema] 600`",
+    "correct": false,
+    "explanation": "Ar însemna că bucla scrie în `r` din DECLARE; în realitate folosește un index propriu, cu același nume."
+   },
+   {
+    "id": "c",
+    "text": "Blocul nu compilează: `r` este declarat de două ori",
+    "correct": false,
+    "explanation": "Cele două nume sunt în domenii diferite: blocul și ciclul. Ascunderea este permisă."
+   },
+   {
+    "id": "d",
+    "text": "`[Ana] 600`",
+    "correct": false,
+    "explanation": "Nicio linie a cursorului nu ajunge în variabila din DECLARE, nici prima, nici ultima."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0034",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce pierzi când scrii `FOR r IN (SELECT ...) LOOP` în loc de `FOR r IN c LOOP`, cu `c` declarat cu aceeași cerere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Numele cursorului, deci și atributele de tip `c%ROWCOUNT`",
+    "correct": true,
+    "explanation": "Corect. Cursorul din ciclu este anonim: nu îl poți refolosi și nu îi poți citi atributele."
+   },
+   {
+    "id": "b",
+    "text": "Închiderea automată a cursorului la END LOOP",
+    "correct": false,
+    "explanation": "Ambele forme deschid, citesc și închid singure cursorul."
+   },
+   {
+    "id": "c",
+    "text": "Posibilitatea de a folosi ORDER BY sau WHERE în cerere",
+    "correct": false,
+    "explanation": "Subcererea din FOR poate avea orice clauză a unui SELECT."
+   },
+   {
+    "id": "d",
+    "text": "Accesul la coloane prin `r.coloana`",
+    "correct": false,
+    "explanation": "În ambele forme `r` este o înregistrare cu câte un câmp pentru fiecare coloană."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0035",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Același tabel de 1000 de linii este parcurs cu `FOR r IN c LOOP` și cu OPEN, FETCH linie cu linie, CLOSE. Cu setările implicite, de ce este ciclul FOR de obicei mai rapid?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Citește câte 100 de linii odată, deci face mai puține treceri între PL/SQL și SQL",
+    "correct": true,
+    "explanation": "Corect. Compilatorul optimizează ciclurile cursor (nivel de optimizare cel puțin 2, cel implicit), încărcând liniile în loturi."
+   },
+   {
+    "id": "b",
+    "text": "Execută cererea o singură dată, pe când varianta cu FETCH o execută la fiecare citire",
+    "correct": false,
+    "explanation": "În ambele variante cererea se execută o dată, la OPEN; FETCH doar avansează."
+   },
+   {
+    "id": "c",
+    "text": "Trimite corpul buclei la motorul SQL, care prelucrează toate liniile într-o comandă",
+    "correct": false,
+    "explanation": "Corpul rămâne cod PL/SQL, executat pentru fiecare linie."
+   },
+   {
+    "id": "d",
+    "text": "Blochează liniile de la început, deci nu mai verifică modificările altor sesiuni",
+    "correct": false,
+    "explanation": "Ciclul FOR nu blochează nimic; blocarea apare doar cu FOR UPDATE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   },
+   {
+    "source": "L5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0036",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang;\nBEGIN\n  FOR r IN c LOOP\n    EXIT WHEN c%ROWCOUNT = 2;\n  END LOOP;\n  IF c%ISOPEN THEN DBMS_OUTPUT.PUT_LINE('deschis');\n  ELSE DBMS_OUTPUT.PUT_LINE('inchis');\n  END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`inchis`",
+    "correct": true,
+    "explanation": "Corect. Ciclul FOR închide cursorul și când este părăsit mai devreme, cu EXIT."
+   },
+   {
+    "id": "b",
+    "text": "`deschis`",
+    "correct": false,
+    "explanation": "Închiderea automată nu cere ca toate liniile să fi fost citite."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: blocul se oprește cu `INVALID_CURSOR`",
+    "correct": false,
+    "explanation": "`c%ISOPEN` se poate citi și pe un cursor închis; dă FALSE."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: EXIT nu este permis într-un ciclu FOR cursor",
+    "correct": false,
+    "explanation": "EXIT este permis în orice tip de ciclu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 6
+   },
+   {
+    "source": "C5",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0037",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un raport cu ruptură de control parcurge un singur cursor. Tabelul `ang`:\n\n| dep | nume | sal |\n|---|---|---|\n| 10 | Ana | 100 |\n| 10 | Dan | 200 |\n| 20 | Ema | 300 |\n| 20 | Ion | 400 |\n| 30 | Oana | 500 |\n\nSe așteaptă trei subtotaluri. Ce afișează blocul de fapt? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_dep NUMBER;  v_sum NUMBER := 0;\nBEGIN\n  FOR r IN (SELECT dep, sal FROM ang ORDER BY dep) LOOP\n    IF r.dep <> v_dep THEN\n      DBMS_OUTPUT.PUT_LINE(v_dep || ':' || v_sum);\n      v_sum := 0;\n    END IF;\n    v_dep := r.dep;\n    v_sum := v_sum + r.sal;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`10:300` și `20:700`",
+    "correct": true,
+    "explanation": "Corect. Subtotalul se scrie doar când se schimbă departamentul; după ultimul grup nu mai vine nicio schimbare, deci trebuie scris încă o dată după END LOOP."
+   },
+   {
+    "id": "b",
+    "text": "`10:300`, `20:700` și `30:500`",
+    "correct": false,
+    "explanation": "Pentru departamentul 30 nu există o linie următoare care să declanșeze afișarea."
+   },
+   {
+    "id": "c",
+    "text": "`10:300` și `20:1000`",
+    "correct": false,
+    "explanation": "Suma este readusă la 0 la fiecare schimbare de grup, deci nu se cumulează."
+   },
+   {
+    "id": "d",
+    "text": "`20:700` și `30:500`",
+    "correct": false,
+    "explanation": "Se pierde ultimul grup, nu primul; la schimbare se afișează departamentul vechi, `v_dep`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0038",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parcurgere",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un ciclu FOR cursor cu ruptură de control afișează un antet la fiecare schimbare a departamentului. Pe unele date, același departament apare cu antet de mai multe ori. Care este cauza probabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cererea cursorului nu este ordonată după departament",
+    "correct": true,
+    "explanation": "Corect. Ruptura de control presupune că liniile aceluiași grup vin una după alta; doar ORDER BY garantează asta."
+   },
+   {
+    "id": "b",
+    "text": "Ciclul FOR citește liniile în loturi de 100 și reia grupul la fiecare lot",
+    "correct": false,
+    "explanation": "Citirea în loturi nu schimbă ordinea și nu se vede în logica buclei."
+   },
+   {
+    "id": "c",
+    "text": "Cererea cursorului nu conține GROUP BY pe departament",
+    "correct": false,
+    "explanation": "GROUP BY ar da o singură linie pe departament și ar pierde angajații; problema este ordinea liniilor."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește CLOSE la sfârșitul fiecărui grup",
+    "correct": false,
+    "explanation": "Cursorul este unul singur, închis automat la sfârșitul ciclului, nu la fiecare grup."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 4
+   },
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0039",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Care declarație de cursor cu parametru este greșită sintactic?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CURSOR c (p NUMBER(4)) IS SELECT nume FROM ang WHERE cod = p;`",
+    "correct": true,
+    "explanation": "Corect. Tipul parametrului se scrie fără dimensiune: `NUMBER`, nu `NUMBER(4)`."
+   },
+   {
+    "id": "b",
+    "text": "`CURSOR c (p ang.cod%TYPE) IS SELECT nume FROM ang WHERE cod = p;`",
+    "correct": false,
+    "explanation": "Este permis: tipul se poate prelua de la o coloană cu `%TYPE`."
+   },
+   {
+    "id": "c",
+    "text": "`CURSOR c (p NUMBER DEFAULT 1) IS SELECT nume FROM ang WHERE cod = p;`",
+    "correct": false,
+    "explanation": "Este permis: un parametru de cursor poate avea valoare implicită."
+   },
+   {
+    "id": "d",
+    "text": "`CURSOR c (p IN NUMBER) IS SELECT nume FROM ang WHERE cod = p;`",
+    "correct": false,
+    "explanation": "Este permis: parametrii de cursor sunt de tip IN, iar cuvântul poate fi scris."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0040",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cursorul este declarat astfel:\n\n```sql\nCURSOR c (p_dep NUMBER, p_min NUMBER DEFAULT 0) IS\n  SELECT nume FROM ang WHERE dep = p_dep AND sal >= p_min;\n```\n\nCare deschidere **nu** este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`OPEN c(p_min => 3000);`",
+    "correct": true,
+    "explanation": "Corect. `p_dep` nu are valoare implicită, deci trebuie dat la orice deschidere."
+   },
+   {
+    "id": "b",
+    "text": "`OPEN c(50);`",
+    "correct": false,
+    "explanation": "Este corectă: `p_min` ia valoarea implicită 0."
+   },
+   {
+    "id": "c",
+    "text": "`OPEN c(p_min => 3000, p_dep => 50);`",
+    "correct": false,
+    "explanation": "Este corectă: la asocierea prin nume ordinea nu contează."
+   },
+   {
+    "id": "d",
+    "text": "`OPEN c(50, NULL);`",
+    "correct": false,
+    "explanation": "Este corectă sintactic. NULL dat explicit înlocuiește valoarea implicită, iar cererea nu va găsi linii, dar deschiderea reușește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0041",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| dep | nume | sal |\n|---|---|---|\n| 10 | Ana | 100 |\n| 10 | Dan | 200 |\n| 20 | Ema | 300 |\n| 20 | Ion | 400 |\n| 30 | Oana | 500 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c (p_min NUMBER, p_max NUMBER DEFAULT NULL) IS\n    SELECT nume FROM ang\n    WHERE  sal >= p_min AND (sal <= p_max OR p_max IS NULL)\n    AND    nume <> 'Ema'\n    ORDER  BY nume;\nBEGIN\n  FOR r IN c(200) LOOP\n    DBMS_OUTPUT.PUT_LINE(r.nume);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Dan Ion Oana`",
+    "correct": true,
+    "explanation": "Corect. `p_max` lipsește la deschidere, deci este NULL și nu mai limitează nimic. Rămân salariile de cel puțin 200, din care Ema este exclusă de ultima condiție."
+   },
+   {
+    "id": "b",
+    "text": "Nimic: comparația cu NULL elimină toate liniile",
+    "correct": false,
+    "explanation": "`sal <= p_max` este UNKNOWN, dar `OR p_max IS NULL` face condiția adevărată."
+   },
+   {
+    "id": "c",
+    "text": "`Dan Ema Ion Oana`",
+    "correct": false,
+    "explanation": "Ema are salariul în interval, dar este exclusă de a doua condiție."
+   },
+   {
+    "id": "d",
+    "text": "`Ana Dan Ion Oana`",
+    "correct": false,
+    "explanation": "Ana are 100, sub limita minimă transmisă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   },
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0042",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Cursorul trebuie să dea angajații unui singur departament. Tabelul `ang` are 5 linii cu `dep` completat, dintre care 2 au `dep = 10`. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c (dep NUMBER) IS SELECT nume FROM ang WHERE dep = dep;\n  n NUMBER := 0;\nBEGIN\n  FOR r IN c(10) LOOP\n    n := n + 1;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5`",
+    "correct": true,
+    "explanation": "Corect. În cerere, numele coloanei are prioritate față de parametru: `dep = dep` compară coloana cu ea însăși. Parametrul trebuie să aibă alt nume."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu un parametru numit diferit, de exemplu `p_dep`."
+   },
+   {
+    "id": "c",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Condiția nu este falsă: pentru orice `dep` completat, coloana este egală cu ea însăși."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: blocul nu compilează, numele `dep` fiind ambiguu",
+    "correct": false,
+    "explanation": "Nu există ambiguitate: regula este că în comanda SQL coloana câștigă, fără avertisment."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0043",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | dep |\n|---|---|\n| 1 | 10 |\n| 2 | 10 |\n| 3 | NULL |\n| 4 | 20 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c_ang (p_dep NUMBER) IS SELECT cod FROM ang WHERE dep = p_dep;\n  n NUMBER;\nBEGIN\n  FOR d IN (SELECT DISTINCT dep FROM ang ORDER BY dep DESC NULLS LAST) LOOP\n    n := 0;\n    FOR a IN c_ang(d.dep) LOOP n := n + 1; END LOOP;\n    DBMS_OUTPUT.PUT_LINE(d.dep || ': ' || n);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`20: 1`, `10: 2`, `: 0`",
+    "correct": true,
+    "explanation": "Corect. Cursorul exterior dă și departamentul NULL, dar `dep = NULL` nu este adevărat pentru nicio linie, deci cel interior nu găsește nimic."
+   },
+   {
+    "id": "b",
+    "text": "`20: 1`, `10: 2`, `: 1`",
+    "correct": false,
+    "explanation": "Linia cu `dep` NULL există, însă condiția `dep = p_dep` nu o poate regăsi; ar fi nevoie de `IS NULL`."
+   },
+   {
+    "id": "c",
+    "text": "`20: 1`, `10: 2`",
+    "correct": false,
+    "explanation": "DISTINCT păstrează valoarea NULL ca pe o valoare separată, deci bucla exterioară are trei treceri."
+   },
+   {
+    "id": "d",
+    "text": "`20: 1`, `10: 3`, `: 3`",
+    "correct": false,
+    "explanation": "`n` este readus la 0 la fiecare departament, deci nu se cumulează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 8
+   },
+   {
+    "source": "L5",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0044",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `dep`:\n\n| id | den |\n|---|---|\n| 10 | IT |\n| 20 | HR |\n| 30 | PR |\n\nTabelul `ang`:\n\n| cod | id_dep |\n|---|---|\n| 1 | 10 |\n| 2 | 30 |\n\nBlocul trebuie să semnaleze departamentele fără angajați, dar nu afișează nimic. Ce modificare îl corectează?\n\n```sql\nDECLARE\n  CURSOR c (p NUMBER) IS SELECT cod FROM ang WHERE id_dep = p;\n  v_gol BOOLEAN := TRUE;\nBEGIN\n  FOR d IN (SELECT id, den FROM dep ORDER BY id) LOOP\n    FOR a IN c(d.id) LOOP\n      v_gol := FALSE;\n    END LOOP;\n    IF v_gol THEN DBMS_OUTPUT.PUT_LINE(d.den || ' fara angajati'); END IF;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Atribuirea `v_gol := TRUE;` ca primă comandă din ciclul exterior",
+    "correct": true,
+    "explanation": "Corect. Indicatorul trebuie reluat pentru fiecare părinte; altfel rămâne FALSE după primul departament care are angajați."
+   },
+   {
+    "id": "b",
+    "text": "Atribuirea `v_gol := TRUE;` ca primă comandă din ciclul interior",
+    "correct": false,
+    "explanation": "Pentru HR ciclul interior nu se execută deloc, deci atribuirea nu are loc tocmai când este nevoie de ea."
+   },
+   {
+    "id": "c",
+    "text": "Testul `IF c%NOTFOUND THEN` în locul lui `IF v_gol THEN`",
+    "correct": false,
+    "explanation": "După ciclul FOR cursorul este închis, iar `c%NOTFOUND` dă `INVALID_CURSOR`."
+   },
+   {
+    "id": "d",
+    "text": "Un handler `WHEN NO_DATA_FOUND` în jurul ciclului interior",
+    "correct": false,
+    "explanation": "Un cursor fără linii nu ridică `NO_DATA_FOUND`; ciclul are pur și simplu zero treceri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   },
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0045",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `dep` are 4 departamente. Tabelul `ang` are 9 angajați, repartizați în 3 dintre ele. Un ciclu FOR peste `dep` conține un ciclu `FOR a IN c_ang(d.id)`, care citește angajații departamentului curent. De câte ori se deschide cursorul `c_ang`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Se deschide o dată pentru fiecare linie a cursorului exterior, inclusiv pentru departamentul fără angajați."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Oracle nu știe dinainte că un departament nu are angajați; deschide cursorul și constată că nu are linii."
+   },
+   {
+    "id": "c",
+    "text": "9",
+    "correct": false,
+    "explanation": "Este numărul total de treceri prin ciclul interior, nu de deschideri."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": false,
+    "explanation": "Fiecare valoare nouă a parametrului cere o nouă deschidere, deci o nouă execuție a cererii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0046",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal |\n|---|---|\n| Ana | 900 |\n| Dan | 700 |\n| Ema | 700 |\n| Ion | 500 |\n| Oana | 500 |\n\nCe nume afișează blocul, în ordine? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c_sal IS SELECT DISTINCT sal FROM ang ORDER BY sal DESC;\n  CURSOR c_ang (p NUMBER) IS SELECT nume FROM ang WHERE sal = p ORDER BY nume;\nBEGIN\n  FOR s IN c_sal LOOP\n    EXIT WHEN c_sal%ROWCOUNT > 2;\n    FOR a IN c_ang(s.sal) LOOP\n      DBMS_OUTPUT.PUT_LINE(a.nume);\n    END LOOP;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana Dan Ema`",
+    "correct": true,
+    "explanation": "Corect. Cursorul exterior dă salariile distincte 900 și 700, iar cel interior toți angajații cu acel salariu."
+   },
+   {
+    "id": "b",
+    "text": "`Ana Dan`",
+    "correct": false,
+    "explanation": "Ar fi primele două linii; aici limita se aplică valorilor distincte, nu angajaților."
+   },
+   {
+    "id": "c",
+    "text": "`Ana`",
+    "correct": false,
+    "explanation": "Testul este `> 2`, iar a doua valoare este încă prelucrată."
+   },
+   {
+    "id": "d",
+    "text": "`Ana Dan Ema Ion Oana`",
+    "correct": false,
+    "explanation": "La a treia valoare distinctă, 500, `c_sal%ROWCOUNT` este 3 și ciclul se oprește înainte de prelucrare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L5",
+    "page": 3
+   },
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0047",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "parametri",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc are trei cursoare identice, cu excepția codului departamentului scris ca literal: 10, 20 și 30. Ce simplifică cel mai direct codul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un singur cursor cu parametru, deschis pe rând cu cele trei valori",
+    "correct": true,
+    "explanation": "Corect. Parametrul înlocuiește literalul, iar cererea se scrie o singură dată."
+   },
+   {
+    "id": "b",
+    "text": "Un singur cursor fără WHERE, din care se ies cu EXIT la alt departament",
+    "correct": false,
+    "explanation": "S-ar citi linii inutile, iar EXIT ar opri parcurgerea la prima linie din alt departament."
+   },
+   {
+    "id": "c",
+    "text": "Un cursor FOR UPDATE, pentru că acela se poate redeschide cu altă condiție",
+    "correct": false,
+    "explanation": "FOR UPDATE blochează linii; nu are legătură cu schimbarea condiției."
+   },
+   {
+    "id": "d",
+    "text": "Atributul `%ROWTYPE` în locul celor trei cereri",
+    "correct": false,
+    "explanation": "`%ROWTYPE` descrie structura unei linii, nu înlocuiește cererea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0048",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un bloc declară un cursor cu FOR UPDATE, apoi execută OPEN, mai multe FETCH, un UPDATE cu WHERE CURRENT OF și COMMIT. În ce moment sunt blocate liniile mulțimii active?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La OPEN, toate odată",
+    "correct": true,
+    "explanation": "Corect. FOR UPDATE blochează la deschidere toate liniile care îndeplinesc condiția, înainte de prima citire."
+   },
+   {
+    "id": "b",
+    "text": "La FETCH, fiecare când este citită",
+    "correct": false,
+    "explanation": "Citirea unei linii nu mai adaugă blocări; toate au fost obținute la deschidere."
+   },
+   {
+    "id": "c",
+    "text": "La UPDATE, doar cele modificate",
+    "correct": false,
+    "explanation": "Așa se comportă un UPDATE obișnuit, fără cursor FOR UPDATE."
+   },
+   {
+    "id": "d",
+    "text": "La declararea cursorului, în DECLARE",
+    "correct": false,
+    "explanation": "Declarația doar dă un nume cererii; nu execută nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0049",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Sesiunea A deschide un cursor FOR UPDATE pe departamentul 50, citește toate liniile și execută CLOSE, fără COMMIT sau ROLLBACK. Sesiunea B execută un UPDATE pe aceleași linii. Ce se întâmplă în B?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Așteaptă până când A încheie tranzacția",
+    "correct": true,
+    "explanation": "Corect. Blocările țin de tranzacție și dispar la COMMIT sau ROLLBACK, nu la CLOSE."
+   },
+   {
+    "id": "b",
+    "text": "Reușește imediat, pentru că A a închis cursorul",
+    "correct": false,
+    "explanation": "CLOSE eliberează resursele cursorului, nu blocările pe linii."
+   },
+   {
+    "id": "c",
+    "text": "Reușește imediat, pentru că A nu a modificat nimic",
+    "correct": false,
+    "explanation": "FOR UPDATE blochează liniile chiar dacă nu urmează nicio modificare."
+   },
+   {
+    "id": "d",
+    "text": "Primește ORA-00054 imediat",
+    "correct": false,
+    "explanation": "Codul apare când comanda cere explicit să nu aștepte (NOWAIT); un UPDATE obișnuit așteaptă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0050",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Mai multe procese identice iau comenzi dintr-un tabel-coadă. Fiecare trebuie să ia imediat linii pe care nu lucrează alt proces, fără așteptare și fără eroare. Ce opțiune se pune după FOR UPDATE?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SKIP LOCKED`",
+    "correct": true,
+    "explanation": "Corect. Liniile blocate de alții sunt sărite, iar cursorul primește doar liniile libere."
+   },
+   {
+    "id": "b",
+    "text": "`NOWAIT`",
+    "correct": false,
+    "explanation": "Nu așteaptă, dar dă eroare dacă găsește o linie blocată, în loc să treacă la următoarea."
+   },
+   {
+    "id": "c",
+    "text": "`WAIT 0`",
+    "correct": false,
+    "explanation": "O limită de timp duce tot la eroare la expirare, nu la omiterea liniilor blocate."
+   },
+   {
+    "id": "d",
+    "text": "`OF stare`",
+    "correct": false,
+    "explanation": "`OF` alege tabelul ale cărui linii se blochează; liniile deja blocate tot trebuie așteptate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0051",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O aplicație deschide un cursor `SELECT ... FOR UPDATE`, fără altă opțiune. Uneori rămâne blocată minute în șir, fără nicio eroare. Care este explicația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Altă sesiune ține blocate linii din mulțimea activă, iar OPEN așteaptă",
+    "correct": true,
+    "explanation": "Corect. Fără NOWAIT, WAIT sau SKIP LOCKED, așteptarea nu are limită."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește COMMIT după fiecare FETCH, deci cursorul nu avansează",
+    "correct": false,
+    "explanation": "FETCH avansează fără COMMIT, iar COMMIT în ciclu ar provoca o eroare la citirea următoare."
+   },
+   {
+    "id": "c",
+    "text": "Altă sesiune citește liniile cu un SELECT simplu, iar OPEN așteaptă terminarea citirii",
+    "correct": false,
+    "explanation": "Un SELECT simplu nu blochează linii, deci nu poate ține în loc un FOR UPDATE."
+   },
+   {
+    "id": "d",
+    "text": "Cursorul blochează întregul tabel și așteaptă golirea lui",
+    "correct": false,
+    "explanation": "Se blochează doar liniile mulțimii active, nu tabelul întreg."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0052",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un cursor face join între `ang` (alias `a`) și `dep` (alias `d`). Vrei să modifici doar salarii și să nu blochezi liniile din `dep`. Ce clauză folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FOR UPDATE OF a.sal`",
+    "correct": true,
+    "explanation": "Corect. La join, blocarea se aplică tabelului căruia îi aparține coloana din OF, adică `ang`."
+   },
+   {
+    "id": "b",
+    "text": "`FOR UPDATE`",
+    "correct": false,
+    "explanation": "Fără OF se blochează liniile din ambele tabele ale join-ului."
+   },
+   {
+    "id": "c",
+    "text": "`FOR UPDATE OF d.id`",
+    "correct": false,
+    "explanation": "S-ar bloca tocmai liniile din `dep`, nu cele din `ang`."
+   },
+   {
+    "id": "d",
+    "text": "`FOR UPDATE SKIP LOCKED`",
+    "correct": false,
+    "explanation": "Opțiunea spune ce se face cu liniile deja blocate; nu alege tabelul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0053",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. Ce îi lipsește?\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod, sal FROM ang;\nBEGIN\n  FOR r IN c LOOP\n    UPDATE ang SET sal = sal + 10 WHERE CURRENT OF c;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FOR UPDATE` la sfârșitul cererii cursorului",
+    "correct": true,
+    "explanation": "Corect. `WHERE CURRENT OF` cere un cursor declarat cu FOR UPDATE."
+   },
+   {
+    "id": "b",
+    "text": "`ROWID` în lista SELECT a cursorului",
+    "correct": false,
+    "explanation": "`WHERE CURRENT OF` găsește singur linia; ROWID se selectează doar în varianta fără FOR UPDATE."
+   },
+   {
+    "id": "c",
+    "text": "`OPEN c` înaintea ciclului",
+    "correct": false,
+    "explanation": "Ciclul FOR deschide singur cursorul; OPEN ar produce o eroare la execuție."
+   },
+   {
+    "id": "d",
+    "text": "`r` în loc de `c` după `CURRENT OF`",
+    "correct": false,
+    "explanation": "Se scrie numele cursorului; `r` este doar copia valorilor citite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0054",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nSe rulează blocul de mai jos. Care este starea tabelului după terminarea lui?\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang ORDER BY cod FOR UPDATE;\n  v NUMBER;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c INTO v;\n    EXIT WHEN c%NOTFOUND;\n    UPDATE ang SET sal = 0 WHERE CURRENT OF c;\n    COMMIT;\n  END LOOP;\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar salariul Anei este 0, iar modificarea este permanentă",
+    "correct": true,
+    "explanation": "Corect. Prima linie este confirmată de COMMIT; al doilea FETCH eșuează cu ORA-01002, pentru că blocările au dispărut."
+   },
+   {
+    "id": "b",
+    "text": "Toate cele trei salarii sunt 0",
+    "correct": false,
+    "explanation": "COMMIT în ciclul unui cursor FOR UPDATE oprește parcurgerea la următorul FETCH."
+   },
+   {
+    "id": "c",
+    "text": "Niciun salariu nu s-a schimbat, pentru că eroarea anulează tot blocul",
+    "correct": false,
+    "explanation": "Eroarea nu poate anula ce a confirmat deja COMMIT."
+   },
+   {
+    "id": "d",
+    "text": "Doar salariul Emei este 0, ultima linie citită",
+    "correct": false,
+    "explanation": "Parcurgerea se oprește după prima linie; Ema nu mai este citită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   },
+   {
+    "source": "L5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0055",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O prelucrare lungă trebuie să facă COMMIT după fiecare linie. Înlocuiești cursorul FOR UPDATE cu unul simplu, care încarcă ROWID, și UPDATE cu `WHERE ROWID = r.rid`. Ce risc nou accepți?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Altă sesiune poate modifica linia între citirea și actualizarea ei",
+    "correct": true,
+    "explanation": "Corect. Liniile nu mai sunt blocate de la OPEN, deci valoarea citită poate fi deja depășită."
+   },
+   {
+    "id": "b",
+    "text": "Al doilea FETCH eșuează cu ORA-01002, din cauza lui COMMIT",
+    "correct": false,
+    "explanation": "Eroarea ține de cursorul FOR UPDATE, care își pierde blocările; un cursor simplu poate continua."
+   },
+   {
+    "id": "c",
+    "text": "Alte sesiuni așteaptă până la sfârșitul întregii prelucrări",
+    "correct": false,
+    "explanation": "Este dezavantajul variantei FOR UPDATE; aici fiecare COMMIT eliberează linia modificată."
+   },
+   {
+    "id": "d",
+    "text": "UPDATE poate atinge mai multe linii cu același ROWID",
+    "correct": false,
+    "explanation": "ROWID identifică o singură linie a tabelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   },
+   {
+    "source": "L5",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0056",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT sal FROM ang WHERE cod = 1 FOR UPDATE;\n  v NUMBER;\nBEGIN\n  FOR r IN c LOOP\n    UPDATE ang SET sal = sal * 2 WHERE CURRENT OF c;\n    SELECT sal INTO v FROM ang WHERE cod = 1;\n    DBMS_OUTPUT.PUT_LINE(r.sal || ' ' || v);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`100 200`",
+    "correct": true,
+    "explanation": "Corect. `r.sal` este copia citită din cursor; UPDATE schimbă linia din tabel, nu și înregistrarea."
+   },
+   {
+    "id": "b",
+    "text": "`200 200`",
+    "correct": false,
+    "explanation": "Înregistrarea `r` nu se reîmprospătează după UPDATE."
+   },
+   {
+    "id": "c",
+    "text": "`100 100`",
+    "correct": false,
+    "explanation": "SELECT INTO este o cerere nouă, din aceeași sesiune, deci vede valoarea modificată chiar fără COMMIT."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare: linia este blocată de cursor",
+    "correct": false,
+    "explanation": "Blocarea oprește alte tranzacții; cea care a blocat linia o poate modifica și citi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0057",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nProgramatorul voia să crească fiecare salariu cu 10. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang FOR UPDATE;\n  s NUMBER;\nBEGIN\n  FOR r IN c LOOP\n    UPDATE ang SET sal = sal + 10;\n  END LOOP;\n  SELECT SUM(sal) INTO s FROM ang;\n  DBMS_OUTPUT.PUT_LINE(s);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`690`",
+    "correct": true,
+    "explanation": "Corect. UPDATE nu are WHERE, deci fiecare dintre cele 3 treceri crește toate cele 3 salarii: 600 + 3 · 3 · 10."
+   },
+   {
+    "id": "b",
+    "text": "`630`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu `WHERE CURRENT OF c`; cursorul nu restrânge singur comenzile din ciclu."
+   },
+   {
+    "id": "c",
+    "text": "`600`",
+    "correct": false,
+    "explanation": "Modificările din ciclu sunt vizibile imediat în aceeași sesiune."
+   },
+   {
+    "id": "d",
+    "text": "`610`",
+    "correct": false,
+    "explanation": "Fiecare UPDATE atinge toate liniile, nu doar una."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0058",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are liniile cu `cod` 1, 2 și 3. Blocul se oprește cu o eroare. De ce?\n\n```sql\nDECLARE\n  CURSOR c IS SELECT cod FROM ang ORDER BY cod FOR UPDATE;\nBEGIN\n  OPEN c;\n  DELETE FROM ang WHERE CURRENT OF c;\n  CLOSE c;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cursorul nu are încă o linie curentă, pentru că nu s-a făcut niciun FETCH",
+    "correct": true,
+    "explanation": "Corect. OPEN stabilește și blochează mulțimea activă, dar poziționarea pe o linie are loc abia la FETCH."
+   },
+   {
+    "id": "b",
+    "text": "`WHERE CURRENT OF` se poate folosi doar cu UPDATE, nu cu DELETE",
+    "correct": false,
+    "explanation": "Este permis și la DELETE; linia curentă poate fi ștearsă."
+   },
+   {
+    "id": "c",
+    "text": "Cererea nu selectează `ROWID`, deci linia nu poate fi găsită",
+    "correct": false,
+    "explanation": "Cu FOR UPDATE, Oracle ține singur evidența liniei curente."
+   },
+   {
+    "id": "d",
+    "text": "Liniile sunt blocate de cursor, deci nu pot fi șterse înainte de CLOSE",
+    "correct": false,
+    "explanation": "Tranzacția care a blocat liniile le poate modifica și șterge."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0059",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "forupdate",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile adevărate despre `UPDATE ... WHERE CURRENT OF c`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Modifică linia adusă de ultimul FETCH din `c`",
+    "correct": true,
+    "explanation": "Corect. Linia curentă este cea pe care stă cursorul după ultima citire."
+   },
+   {
+    "id": "b",
+    "text": "Nu are nevoie ca tabelul să aibă cheie primară",
+    "correct": true,
+    "explanation": "Corect. Linia este identificată prin poziția cursorului, nu printr-o coloană."
+   },
+   {
+    "id": "c",
+    "text": "Funcționează cu orice cursor explicit deschis",
+    "correct": false,
+    "explanation": "Cursorul trebuie declarat cu FOR UPDATE; altfel codul nu compilează."
+   },
+   {
+    "id": "d",
+    "text": "Modifică toate liniile mulțimii active, într-o singură comandă",
+    "correct": false,
+    "explanation": "Acționează asupra unei singure linii; pentru celelalte trebuie repetată în ciclu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0060",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un bloc deschide un cursor explicit, iar prelucrarea poate ridica excepții înainte de CLOSE. Ce secvență din handler este sigură, oriunde ar fi apărut eroarea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IF c%ISOPEN THEN CLOSE c; END IF;`",
+    "correct": true,
+    "explanation": "Corect. `%ISOPEN` se poate citi oricând, iar CLOSE se execută numai dacă există ce închide."
+   },
+   {
+    "id": "b",
+    "text": "`CLOSE c;`",
+    "correct": false,
+    "explanation": "Dacă eroarea a apărut înainte de OPEN, CLOSE ridică o nouă excepție, `INVALID_CURSOR`."
+   },
+   {
+    "id": "c",
+    "text": "`IF c%FOUND THEN CLOSE c; END IF;`",
+    "correct": false,
+    "explanation": "Pe un cursor nedeschis `%FOUND` dă eroare, iar după ultimul FETCH este FALSE, deci cursorul ar rămâne deschis."
+   },
+   {
+    "id": "d",
+    "text": "`IF c%ROWCOUNT > 0 THEN CLOSE c; END IF;`",
+    "correct": false,
+    "explanation": "Pe un cursor nedeschis `%ROWCOUNT` dă eroare, iar un cursor deschis fără linii citite nu ar fi închis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 12
+   },
+   {
+    "source": "C5",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0061",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  CURSOR c IS SELECT nume FROM ang ORDER BY cod;\n  v ang.nume%TYPE;\nBEGIN\n  OPEN c;\n  FETCH c INTO v;\n  CLOSE c;\n  DBMS_OUTPUT.PUT_LINE(v);\nEXCEPTION\n  WHEN TOO_MANY_ROWS THEN DBMS_OUTPUT.PUT_LINE('prea multe');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana`",
+    "correct": true,
+    "explanation": "Corect. Un cursor explicit poate avea oricâte linii; un FETCH aduce doar prima, fără eroare."
+   },
+   {
+    "id": "b",
+    "text": "`prea multe`",
+    "correct": false,
+    "explanation": "`TOO_MANY_ROWS` este ridicată de SELECT INTO, nu de FETCH."
+   },
+   {
+    "id": "c",
+    "text": "`Ema`",
+    "correct": false,
+    "explanation": "FETCH citește o singură linie, prima în ordinea cererii, nu trece prin toate până la ultima."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: blocul nu compilează fără o buclă",
+    "correct": false,
+    "explanation": "Bucla nu este obligatorie; FETCH se poate executa o singură dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 11
+   },
+   {
+    "source": "C5",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0062",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Cursorul explicit `c` a fost închis cu CLOSE. Selectează toate operațiile care ridică acum `INVALID_CURSOR`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FETCH c INTO v;`",
+    "correct": true,
+    "explanation": "Corect. Nu mai există o mulțime activă din care să se citească."
+   },
+   {
+    "id": "b",
+    "text": "`CLOSE c;`",
+    "correct": true,
+    "explanation": "Corect. Nici CLOSE nu acceptă un cursor care nu este deschis."
+   },
+   {
+    "id": "c",
+    "text": "`OPEN c;`",
+    "correct": false,
+    "explanation": "Redeschiderea unui cursor închis este permisă."
+   },
+   {
+    "id": "d",
+    "text": "`IF c%ISOPEN THEN NULL; END IF;`",
+    "correct": false,
+    "explanation": "`%ISOPEN` este singurul atribut care se poate citi pe un cursor închis; dă FALSE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 11
+   },
+   {
+    "source": "L5",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0063",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "erori",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "După câteva ore de funcționare, o aplicație primește ORA-01000, „maximum open cursors exceeded”. Ce cauți mai întâi în cod?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cursoare explicite care nu ajung la CLOSE pe toate ramurile",
+    "correct": true,
+    "explanation": "Corect. Eroarea arată că sesiunea a atins limita `OPEN_CURSORS`, de obicei din cauza cursoarelor rămase deschise, de exemplu când o excepție sare peste CLOSE."
+   },
+   {
+    "id": "b",
+    "text": "Cursoare redeschise fără CLOSE prealabil",
+    "correct": false,
+    "explanation": "Al doilea OPEN pe același cursor dă ORA-06511, `CURSOR_ALREADY_OPEN`, imediat."
+   },
+   {
+    "id": "c",
+    "text": "Cursoare FOR UPDATE cu COMMIT în ciclu",
+    "correct": false,
+    "explanation": "Acolo eroarea este ORA-01002, la următorul FETCH."
+   },
+   {
+    "id": "d",
+    "text": "Cicluri FOR cursor fără CLOSE după END LOOP",
+    "correct": false,
+    "explanation": "Ciclurile FOR își închid singure cursorul; un CLOSE după ele ar fi chiar greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 11
+   },
+   {
+    "source": "C5",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c09-0064",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "erori",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În `ang`, coloana `cod` este unică, iar `sal` este mereu completat și poate fi orice număr pozitiv. Ciclul de mai jos se înlocuiește cu SQL fără cursor. Ce variantă are mereu același efect?\n\n```sql\nFOR r IN (SELECT cod, sal FROM ang WHERE dep = 10) LOOP\n  IF r.sal < 150 THEN\n    UPDATE ang SET sal = sal + 50 WHERE cod = r.cod;\n  ELSE\n    UPDATE ang SET sal = sal + 20 WHERE cod = r.cod;\n  END IF;\nEND LOOP;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "```sql\nUPDATE ang SET sal = sal + CASE WHEN sal < 150 THEN 50 ELSE 20 END\nWHERE dep = 10;\n```",
+    "correct": true,
+    "explanation": "Corect. CASE alege mărirea pentru fiecare linie după salariul inițial, iar WHERE păstrează filtrul cursorului."
+   },
+   {
+    "id": "b",
+    "text": "```sql\nUPDATE ang SET sal = sal + CASE WHEN sal < 150 THEN 50 ELSE 20 END;\n```",
+    "correct": false,
+    "explanation": "Lipsește filtrul pe departament: s-ar modifica și ceilalți angajați."
+   },
+   {
+    "id": "c",
+    "text": "```sql\nUPDATE ang SET sal = sal + 50 WHERE dep = 10 AND sal < 150;\nUPDATE ang SET sal = sal + 20 WHERE dep = 10 AND sal >= 150;\n```",
+    "correct": false,
+    "explanation": "Un salariu de 100 devine 150 la prima comandă și este mărit încă o dată de a doua."
+   },
+   {
+    "id": "d",
+    "text": "```sql\nUPDATE ang SET sal = CASE WHEN sal < 150 THEN 50 ELSE 20 END\nWHERE dep = 10;\n```",
+    "correct": false,
+    "explanation": "Salariul ar fi înlocuit cu mărirea, în loc să fie crescut cu ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c09-0065",
+  "subject": "sabd",
+  "chapter": "09",
+  "topic": "erori",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Două sesiuni blochează liniile câte una, cu câte un UPDATE la fiecare trecere prin ciclu. Prima parcurge angajații crescător după cod, a doua descrescător. Uneori una dintre ele primește eroare de deadlock. Ce măsură previne situația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele sesiuni parcurg liniile în aceeași ordine",
+    "correct": true,
+    "explanation": "Corect. Cu o ordine comună, a doua sesiune așteaptă la prima linie comună și nu apucă să țină o linie de care are nevoie cealaltă."
+   },
+   {
+    "id": "b",
+    "text": "Ambele sesiuni fac COMMIT o singură dată, la sfârșitul ciclului",
+    "correct": false,
+    "explanation": "Așa blocările sunt ținute mai mult, iar ordinea inversă rămâne; riscul nu dispare."
+   },
+   {
+    "id": "c",
+    "text": "Ambele sesiuni trec de la UPDATE după cod la UPDATE după ROWID",
+    "correct": false,
+    "explanation": "Contează ordinea în care sunt blocate liniile, nu modul în care sunt găsite."
+   },
+   {
+    "id": "d",
+    "text": "Ambele sesiuni închid cursorul înainte de fiecare UPDATE",
+    "correct": false,
+    "explanation": "Blocările aparțin tranzacției, iar închiderea cursorului nu le eliberează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

@@ -13,7 +13,7 @@
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
-| SABD | 0 | ghidul și exercițiile sunt gata; urmează întrebările |
+| SABD | 747 | lotul 1 gata, toate capitolele; un lot 2 (70–110 întrebări) rămâne opțional |
 | DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -64,7 +64,7 @@
 
 ## SABD, ghid și exerciții: ce s-a verificat
 - 15 capitole de ghid, 318 exerciții (toate cele 301 sarcini din laboratoare, inclusiv temele), 197 de termeni în glosar, 34 de greșeli semnalate în materiale.
-- Cod: 307 programe SQL și PL/SQL, toate cu ieșirea comparată; ghid: 529 de verificări. Rulare în Oracle Database Free 26ai (`scripts/oracle.ts`), în container local.
+- Cod: 307 programe SQL și PL/SQL, toate cu ieșirea comparată; ghid: 532 de verificări. Rulare în Oracle Database Free 26ai (`scripts/oracle.ts`), în container local.
 - Materia este pentru Oracle 19c. Nimic nu a fost rulat pe 19c; diferențele cunoscute sunt marcate „Completare”, iar răspunsul este cel pentru 19c.
 - Toate ghidurile și exercițiile au fost recitite integral.
 - 6 exerciții apar ca „neverificat”: interfața SQL Developer, întrebările deschise din introducere și temele de lectură.
@@ -72,8 +72,16 @@
 - Neverificate prin rulare: afișarea în SQL Developer și AUTHID între doi utilizatori.
 - Browser: 25 de pagini de bază pe desktop și telefon, toate exercițiile pe desktop și fiecare al patrulea pe telefon. Reparat: numele lungi ieșeau din desenul arborilor.
 
+## SABD, întrebări: ce s-a verificat
+- 747 de întrebări: 199 ușoare, 404 medii, 144 grele. Pe capitole, 01–15: 30, 77, 44, 52, 54, 47, 42, 40, 65, 53, 50, 47, 54, 47, 45.
+- Toate au fost citite și rezolvate a doua oară fără cheie: 747 din 747 coincid. După aceea au fost precizate 8 formulări și două explicații.
+- 1102 verificări rulate, pentru 608 întrebări, fără erori. Celelalte 139 (conceptuale, mai mulți utilizatori, două sesiuni) au fost judecate doar prin raționament.
+- Corectat în ghid: la `CAST(MULTISET(...))` constructorul de obiect nu este obligatoriu (07); codul departamentului luat din `d` este refuzat doar în 19c (03). `CARDINALITY` pe o colecție vidă dă 0 la rulare, deși documentația anunță NULL (07).
+- Browser: fiecare întrebare, desktop și telefon, fără erori.
+- Loc estimat de autori: încă 70–110 întrebări fără repetări.
+
 ## Urmează
-Întrebările SABD, apoi DAW, PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) și la SO (70–108). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (70–110). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - Mediul de rulare pentru DAW (.NET 10) nu este pregătit.

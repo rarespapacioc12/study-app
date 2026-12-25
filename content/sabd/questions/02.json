@@ -1,0 +1,3616 @@
+[
+ {
+  "id": "sabd-c02-0001",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume |\n|---|---|\n| 1 | Matei |\n| 2 | Ana |\n| 3 | Barbu |\n| 4 | Adam |\n\nCe nume întoarce cererea?\n\n```sql\nSELECT nume FROM ang WHERE nume LIKE '_a%' ORDER BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciun nume",
+    "correct": false,
+    "explanation": "Ar fi așa dacă `_` ar fi un caracter obișnuit. În LIKE el ține locul oricărui caracter."
+   },
+   {
+    "id": "b",
+    "text": "Barbu, Matei",
+    "correct": true,
+    "explanation": "Corect. `_` înseamnă exact un caracter, deci al doilea caracter trebuie să fie `a`, urmat de orice."
+   },
+   {
+    "id": "c",
+    "text": "Adam, Ana, Barbu, Matei",
+    "correct": false,
+    "explanation": "Toate conțin un `a`, dar șablonul îl cere pe poziția a doua. „Conține a” se scrie `%a%`."
+   },
+   {
+    "id": "d",
+    "text": "Adam, Ana",
+    "correct": false,
+    "explanation": "Acestea încep cu `A`. Șablonul pentru ele ar fi `A%`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0002",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | com |\n|---|---|---|\n| 1 | Ana | 10 |\n| 2 | Dan | NULL |\n| 3 | Ion | 20 |\n| 4 | Eva | NULL |\n\nCe afișează cererea?\n\n```sql\nSELECT COUNT(*) FROM ang WHERE com <> 10;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": false,
+    "explanation": "Așa ar fi dacă NULL ar fi considerat diferit de 10. Comparația cu NULL dă UNKNOWN, nu TRUE."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "Un NULL în alte linii nu afectează linia lui Ion, unde `20 <> 10` este adevărat."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. Doar Ion are un comision cunoscut și diferit de 10. Pentru NULL, comparația nu este adevărată, deci linia este eliminată."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Nu se numără doar liniile cu NULL: tocmai ele sunt eliminate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0003",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal | com |\n|---|---|---|\n| Ana | 900 | NULL |\n| Dan | 300 | NULL |\n| Ion | 300 | 20 |\n\nCe nume întoarce cererea?\n\n```sql\nSELECT nume FROM ang WHERE sal > 500 OR com > 10 ORDER BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ion",
+    "correct": false,
+    "explanation": "Un NULL nu anulează toată condiția: la OR ajunge o parte adevărată."
+   },
+   {
+    "id": "b",
+    "text": "Ana, Ion",
+    "correct": true,
+    "explanation": "Corect. La Ana, prima condiție este TRUE, iar TRUE OR UNKNOWN este TRUE. La Dan, FALSE OR UNKNOWN este UNKNOWN, deci linia cade."
+   },
+   {
+    "id": "c",
+    "text": "Ana",
+    "correct": false,
+    "explanation": "Ion îndeplinește a doua condiție: 20 > 10."
+   },
+   {
+    "id": "d",
+    "text": "Ana, Dan, Ion",
+    "correct": false,
+    "explanation": "La Dan nicio condiție nu este adevărată: 300 este sub 500, iar comisionul este necunoscut."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0004",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | com |\n|---|---|\n| Ana | 0 |\n| Dan | NULL |\n\nCe afișează cererea, linie cu linie?\n\n```sql\nSELECT NVL2(com, 'cu', 'fara') FROM ang ORDER BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "fara, fara",
+    "correct": false,
+    "explanation": "Zero nu este NULL."
+   },
+   {
+    "id": "b",
+    "text": "0, cu",
+    "correct": false,
+    "explanation": "`NVL2` nu întoarce primul argument, ci unul dintre celelalte două. `NVL` este cel care îl întoarce."
+   },
+   {
+    "id": "c",
+    "text": "fara, cu",
+    "correct": false,
+    "explanation": "Ordinea este inversată: al doilea argument este pentru valoarea existentă, al treilea pentru NULL."
+   },
+   {
+    "id": "d",
+    "text": "cu, fara",
+    "correct": true,
+    "explanation": "Corect. `NVL2(a, x, y)` dă x când a nu este NULL. Ana are 0, adică o valoare cunoscută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0005",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `contact`:\n\n| nume | mobil | fix |\n|---|---|---|\n| Ana | NULL | 021 |\n| Dan | 07 | 022 |\n| Ion | NULL | NULL |\n\nVrei, pentru fiecare om, mobilul; dacă lipsește, telefonul fix; dacă lipsesc ambele, textul `fara`. Ce expresie alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`NVL2(mobil, fix, 'fara')`",
+    "correct": false,
+    "explanation": "La Dan ar da fixul, fiindcă mobilul există, iar la Ana ar da `fara`."
+   },
+   {
+    "id": "b",
+    "text": "`NULLIF(mobil, NVL(fix, 'fara'))`",
+    "correct": false,
+    "explanation": "NULLIF compară două valori și dă NULL dacă sunt egale; nu caută o înlocuire."
+   },
+   {
+    "id": "c",
+    "text": "`NVL(mobil, 'fara') || fix`",
+    "correct": false,
+    "explanation": "Lipește cele două valori. La Dan ar ieși 07022."
+   },
+   {
+    "id": "d",
+    "text": "`COALESCE(mobil, fix, 'fara')`",
+    "correct": true,
+    "explanation": "Corect. COALESCE întoarce prima valoare care nu este NULL: 021 la Ana, 07 la Dan, fara la Ion."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0006",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `vanzari`:\n\n| luna | suma | nr |\n|---|---|---|\n| 1 | 100 | 4 |\n| 2 | 0 | 0 |\n\nCe se întâmplă la rularea cererii?\n\n```sql\nSELECT luna, NVL(TO_CHAR(suma / NULLIF(nr, 0)), 'necunoscut') AS medie\nFROM vanzari ORDER BY luna;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează 25 pentru luna 1 și 0 pentru luna 2",
+    "correct": false,
+    "explanation": "Împărțirea la NULL dă NULL, nu 0, iar NVL înlocuiește NULL cu textul."
+   },
+   {
+    "id": "b",
+    "text": "Dă eroare de împărțire la zero la luna 2",
+    "correct": false,
+    "explanation": "Tocmai asta evită NULLIF: împărțitorul devine NULL, nu 0."
+   },
+   {
+    "id": "c",
+    "text": "Afișează `necunoscut` pentru ambele luni",
+    "correct": false,
+    "explanation": "La luna 1, `NULLIF(4, 0)` este 4, fiindcă valorile diferă."
+   },
+   {
+    "id": "d",
+    "text": "Afișează 25 pentru luna 1 și `necunoscut` pentru luna 2",
+    "correct": true,
+    "explanation": "Corect. `NULLIF(0, 0)` dă NULL, iar împărțirea la NULL dă NULL, fără eroare. Apoi NVL pune textul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0007",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează cererea?\n\n```sql\nSELECT '[' || 'a' || NULL || 'b' || ']' AS x,\n       '[' || (5 + NULL) || ']' AS y\nFROM   dual;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[ab]` și `[]`",
+    "correct": true,
+    "explanation": "Corect. Concatenarea ignoră NULL. Aritmetica cu NULL dă NULL, care apoi nu adaugă nimic între paranteze."
+   },
+   {
+    "id": "b",
+    "text": "`[ab]` și `[5]`",
+    "correct": false,
+    "explanation": "NULL nu este zero: `5 + NULL` este NULL."
+   },
+   {
+    "id": "c",
+    "text": "`[aNULLb]` și `[]`",
+    "correct": false,
+    "explanation": "NULL nu este cuvântul „NULL”; la concatenare se comportă ca un șir gol."
+   },
+   {
+    "id": "d",
+    "text": "`[]` și `[]`",
+    "correct": false,
+    "explanation": "Regula „expresia cu NULL dă NULL” nu se aplică la concatenare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0008",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pentru care cerință NU poți folosi direct `DECODE(expresie, valoare, rezultat, ...)` pe coloana implicată, ci ai nevoie de `CASE WHEN`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "numele zilei pentru coduri de la 1 la 7",
+    "correct": false,
+    "explanation": "Fiecare cod este o egalitate, deci șapte perechi."
+   },
+   {
+    "id": "b",
+    "text": "„mare” pentru salariu peste 10000, „mic” în rest",
+    "correct": true,
+    "explanation": "Corect. DECODE testează doar egalități cu valori date. Condițiile de tip interval cer CASE."
+   },
+   {
+    "id": "c",
+    "text": "„da” pentru departamentele 10 și 20, „nu” în rest",
+    "correct": false,
+    "explanation": "Sunt două egalități, scrise ca două perechi în DECODE."
+   },
+   {
+    "id": "d",
+    "text": "„IT” pentru departamentul 60, „altul” în rest",
+    "correct": false,
+    "explanation": "Este o egalitate: `DECODE(department_id, 60, 'IT', 'altul')`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c02-0009",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal |\n|---|---|\n| Ana | 6000 |\n| Dan | 2000 |\n| Ion | 1000 |\n\nCe niveluri primesc, în ordine, Ana, Dan și Ion?\n\n```sql\nSELECT nume,\n       CASE WHEN sal > 1000 THEN 'A'\n            WHEN sal > 5000 THEN 'B'\n            ELSE 'C' END AS nivel\nFROM ang ORDER BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "A, A, C",
+    "correct": true,
+    "explanation": "Corect. Se ia prima condiție adevărată. La 6000 aceasta este `sal > 1000`, deci ramura B nu se atinge niciodată."
+   },
+   {
+    "id": "b",
+    "text": "A, A, A",
+    "correct": false,
+    "explanation": "La Ion, `1000 > 1000` este fals, deci ajunge pe ELSE."
+   },
+   {
+    "id": "c",
+    "text": "AB, A, C",
+    "correct": false,
+    "explanation": "Se execută o singură ramură."
+   },
+   {
+    "id": "d",
+    "text": "B, A, C",
+    "correct": false,
+    "explanation": "CASE nu caută cea mai potrivită ramură, ci se oprește la prima adevărată. Pentru acest rezultat, condiția cu 5000 trebuia scrisă prima."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0010",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `t(id, sal)` are 100 de linii cu salarii diferite. Care cerere întoarce sigur liniile cu cele mai mari 3 salarii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT * FROM (SELECT * FROM t WHERE ROWNUM <= 3) ORDER BY sal DESC;`",
+    "correct": false,
+    "explanation": "Subcererea alege 3 linii oarecare; sortarea vine prea târziu."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT * FROM t WHERE ROWNUM <= 3 ORDER BY sal DESC;`",
+    "correct": false,
+    "explanation": "WHERE se aplică înainte de ORDER BY: ia 3 linii oarecare și le sortează pe acelea."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT * FROM (SELECT * FROM t ORDER BY sal DESC) WHERE ROWNUM <= 3;`",
+    "correct": true,
+    "explanation": "Corect. Sortarea se face în subcerere, iar ROWNUM numerotează liniile deja sortate."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT * FROM (SELECT * FROM t ORDER BY sal) WHERE ROWNUM <= 3;`",
+    "correct": false,
+    "explanation": "Sortarea este la locul ei, dar crescătoare: ies cele mai mici 3 salarii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   },
+   {
+    "source": "L1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0011",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal |\n|---|---|\n| Ana | 90 |\n| Dan | 80 |\n| Ion | 80 |\n| Eva | 80 |\n| Radu | 70 |\n\nCâte linii întoarce cererea?\n\n```sql\nSELECT nume FROM ang ORDER BY sal DESC FETCH FIRST 2 ROWS WITH TIES;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": false,
+    "explanation": "Așa ar fi cu ONLY. WITH TIES păstrează și egalii ultimei linii."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": true,
+    "explanation": "Corect. Primele două linii se opresc la salariul 80, iar WITH TIES adaugă toate liniile egale cu ultima: Ana plus cei trei cu 80."
+   },
+   {
+    "id": "c",
+    "text": "5",
+    "correct": false,
+    "explanation": "Radu are 70, deci nu este egal cu ultima linie păstrată."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": false,
+    "explanation": "Se adaugă toți egalii ultimei linii, nu doar unul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0012",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal |\n|---|---|\n| Ana | 90 |\n| Dan | 80 |\n| Ion | 80 |\n| Eva | 80 |\n| Radu | 70 |\n\nCererea de mai jos ar trebui să îi includă pe toți cei egali la salariu cu a doua linie, dar întoarce doar 2 linii. De ce?\n\n```sql\nSELECT nume FROM ang\nORDER BY sal DESC, nume\nFETCH FIRST 2 ROWS WITH TIES;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "WITH TIES compară doar prima linie cu a doua",
+    "correct": false,
+    "explanation": "Se compară ultima linie păstrată cu următoarele."
+   },
+   {
+    "id": "b",
+    "text": "WITH TIES funcționează numai cu ordine crescătoare",
+    "correct": false,
+    "explanation": "Merge în ambele sensuri. Fără `nume`, cererea ar da 4 linii."
+   },
+   {
+    "id": "c",
+    "text": "Egalitatea se judecă după tot ORDER BY, iar numele diferă",
+    "correct": true,
+    "explanation": "Corect. Cu `nume` în ORDER BY, nicio linie nu mai este egală cu Dan. Pentru egalii la salariu, ORDER BY trebuie să conțină doar `sal`."
+   },
+   {
+    "id": "d",
+    "text": "`nume` nu poate apărea în ORDER BY alături de WITH TIES",
+    "correct": false,
+    "explanation": "Este permis, doar că schimbă ce înseamnă „egal”."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0013",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are `SUBSTR('Hunold', 3, 2)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "nol",
+    "correct": false,
+    "explanation": "Ar fi caracterele de la 3 la 5. Al treilea argument este lungimea, nu poziția finală, și aici este 2."
+   },
+   {
+    "id": "b",
+    "text": "un",
+    "correct": false,
+    "explanation": "Argumentele sunt poziția, apoi lungimea. Aici par inversate."
+   },
+   {
+    "id": "c",
+    "text": "no",
+    "correct": true,
+    "explanation": "Corect. Începe de la al treilea caracter și ia două caractere."
+   },
+   {
+    "id": "d",
+    "text": "ol",
+    "correct": false,
+    "explanation": "Numerotarea începe de la 1, nu de la 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0014",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce valoare are expresia?\n\n```sql\nMONTHS_BETWEEN(DATE '2026-01-15', DATE '2026-04-15')\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "-3",
+    "correct": true,
+    "explanation": "Corect. Se calculează prima dată minus a doua, deci rezultatul este negativ când prima este mai veche."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "Zero ar da două date egale, nu două date cu aceeași zi din lună."
+   },
+   {
+    "id": "c",
+    "text": "-90",
+    "correct": false,
+    "explanation": "Rezultatul este în luni. Diferența în zile se obține prin scăderea datelor."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": false,
+    "explanation": "Funcția nu ia valoarea absolută. Pentru 3, data mai nouă trebuie scrisă prima."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0015",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `plati`, cu `data_p` de tip DATE:\n\n| id | data_p |\n|---|---|\n| 1 | 31.01.2026 14:00 |\n| 2 | 31.01.2026 00:00 |\n| 3 | 01.02.2026 00:00 |\n\nVrei toate plățile din ianuarie 2026. Care condiție este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`data_p >= DATE '2026-01-01' AND data_p < DATE '2026-02-01'`",
+    "correct": true,
+    "explanation": "Corect. DATE conține și ora. Limita de sus exclusivă prinde toată ziua de 31, fără 1 februarie."
+   },
+   {
+    "id": "b",
+    "text": "`data_p > DATE '2026-01-01' AND data_p <= DATE '2026-01-31'`",
+    "correct": false,
+    "explanation": "Pierde plata de la 14:00 din ultima zi și ar pierde și plățile făcute la 00:00 pe 1 ianuarie."
+   },
+   {
+    "id": "c",
+    "text": "`data_p BETWEEN DATE '2026-01-01' AND DATE '2026-01-31'`",
+    "correct": false,
+    "explanation": "`DATE '2026-01-31'` înseamnă ora 00:00, deci plata de la 14:00 se pierde."
+   },
+   {
+    "id": "d",
+    "text": "`data_p BETWEEN DATE '2026-01-01' AND DATE '2026-02-01'`",
+    "correct": false,
+    "explanation": "BETWEEN include capetele, deci apare și plata din 1 februarie, ora 00:00."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0016",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | functie |\n|---|---|---|\n| Ana | 10 | IT |\n| Dan | 10 | IT |\n| Ion | 10 | HR |\n| Eva | 20 | IT |\n\nCâte linii întoarce cererea?\n\n```sql\nSELECT DISTINCT dep, functie FROM ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. DISTINCT se aplică perechii întregi: (10, IT), (10, HR), (20, IT)."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "DISTINCT nu se aplică doar primei coloane."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": false,
+    "explanation": "Se elimină doar liniile identice pe toate coloanele afișate."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ana și Dan au aceeași pereche (10, IT), care apare o singură dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0017",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal |\n|---|---|\n| King | 900 |\n| KING | 800 |\n| Popa | 700 |\n\nCineva caută numele indiferent de literele mari sau mici, dar cererea nu întoarce nimic. Ce trebuie schimbat?\n\n```sql\nSELECT sal FROM ang WHERE UPPER(nume) = 'king';\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UPPER(nume)` devine `nume`",
+    "correct": false,
+    "explanation": "S-ar căuta exact `king`, care nu există în tabel."
+   },
+   {
+    "id": "b",
+    "text": "`'king'` devine `'KING'`",
+    "correct": true,
+    "explanation": "Corect. `UPPER(nume)` dă litere mari, deci și textul comparat trebuie scris cu litere mari."
+   },
+   {
+    "id": "c",
+    "text": "`UPPER(nume)` devine `UPPER('nume')`",
+    "correct": false,
+    "explanation": "Între apostrofuri este textul `nume`, nu coloana."
+   },
+   {
+    "id": "d",
+    "text": "`=` devine `LIKE`",
+    "correct": false,
+    "explanation": "Fără `%` sau `_`, LIKE face aceeași comparație, sensibilă la litere mari și mici."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   },
+   {
+    "source": "L2",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0018",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "interogari",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal |\n|---|---|\n| Ana | 900 |\n| Dan | 700 |\n\nDe ce dă eroare cererea?\n\n```sql\nSELECT nume, sal * 12 AS anual\nFROM   ang\nWHERE  anual > 10000\nORDER  BY anual;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "O coloană calculată nu poate avea alias",
+    "correct": false,
+    "explanation": "Poate, iar aliasul este chiar util pentru expresii."
+   },
+   {
+    "id": "b",
+    "text": "Aliasul `anual` nu este cunoscut în WHERE",
+    "correct": true,
+    "explanation": "Corect. WHERE se evaluează înainte de SELECT, unde se naște aliasul. Se scrie `WHERE sal * 12 > 10000`. În ORDER BY aliasul este permis."
+   },
+   {
+    "id": "c",
+    "text": "Filtrarea unei coloane calculate cere HAVING",
+    "correct": false,
+    "explanation": "HAVING este pentru grupuri. Aici ajunge expresia repetată în WHERE."
+   },
+   {
+    "id": "d",
+    "text": "Aliasul `anual` nu este cunoscut în ORDER BY",
+    "correct": false,
+    "explanation": "ORDER BY se evaluează după SELECT, deci acolo aliasul merge."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0019",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 10 |\n| 2 | Dan | 20 |\n| 3 | Ion | NULL |\n\nTabelul `sectii`:\n\n| dep | oras |\n|---|---|\n| 10 | Iasi |\n| 20 | Cluj |\n| 30 | Arad |\n\nCu ce join obții câte o linie pentru fiecare angajat, inclusiv Ion, dar fără secția 30?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FROM ang a INNER JOIN sectii s ON s.dep = a.dep`",
+    "correct": false,
+    "explanation": "Păstrează doar perechile, deci Ion dispare."
+   },
+   {
+    "id": "b",
+    "text": "`FROM ang a FULL OUTER JOIN sectii s ON s.dep = a.dep`",
+    "correct": false,
+    "explanation": "Îl păstrează pe Ion, dar adaugă și secția 30."
+   },
+   {
+    "id": "c",
+    "text": "`FROM ang a RIGHT JOIN sectii s ON s.dep = a.dep`",
+    "correct": false,
+    "explanation": "Păstrează toate secțiile, deci apare 30 și dispare Ion."
+   },
+   {
+    "id": "d",
+    "text": "`FROM ang a LEFT JOIN sectii s ON s.dep = a.dep`",
+    "correct": true,
+    "explanation": "Corect. Se păstrează toate liniile din tabelul din stânga, `ang`; la Ion, coloanele din `sectii` sunt NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0020",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `clienti`:\n\n| id | nume |\n|---|---|\n| 1 | Ana |\n| 2 | Dan |\n| 3 | Ion |\n\nTabelul `comenzi`:\n\n| id_c | an |\n|---|---|\n| 1 | 2025 |\n| 1 | 2026 |\n| 2 | 2025 |\n\nCâte linii întoarce cererea?\n\n```sql\nSELECT c.nume, o.an\nFROM   clienti c LEFT JOIN comenzi o ON o.id_c = c.id\nWHERE  o.an = 2026;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ion nu trece de filtru: `NULL = 2026` nu este adevărat."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Atât ar fi dacă filtrul ar sta în ON: toți clienții ar rămâne, cei fără comandă în 2026 cu NULL."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. Filtrul din WHERE se aplică după join. Liniile completate cu NULL (Ion) și comanda din 2025 cad, deci rămâne doar Ana cu 2026."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Este numărul de linii de după join, înainte de WHERE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0021",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `clienti`:\n\n| id | nume |\n|---|---|\n| 1 | Ana |\n| 2 | Dan |\n| 3 | Ion |\n\nTabelul `comenzi`:\n\n| id_c | an |\n|---|---|\n| 1 | 2025 |\n| 1 | 2026 |\n| 2 | 2025 |\n\nVrei numărul de comenzi al fiecărui client, cu 0 la Ion. Cererea îi dă însă 1. Ce schimbi?\n\n```sql\nSELECT c.nume, COUNT(*) AS nr\nFROM   clienti c LEFT JOIN comenzi o ON o.id_c = c.id\nGROUP  BY c.nume ORDER BY c.nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`COUNT(*)` devine `NVL(COUNT(*), 0)`",
+    "correct": false,
+    "explanation": "COUNT nu dă niciodată NULL, deci NVL nu schimbă nimic."
+   },
+   {
+    "id": "b",
+    "text": "`COUNT(*)` devine `COUNT(c.id)`",
+    "correct": false,
+    "explanation": "`c.id` nu este NULL la Ion, deci rezultatul rămâne 1."
+   },
+   {
+    "id": "c",
+    "text": "`COUNT(*)` devine `COUNT(o.id_c)`",
+    "correct": true,
+    "explanation": "Corect. Ion are o linie completată cu NULL, pe care `COUNT(*)` o numără. `COUNT(coloană)` ignoră NULL."
+   },
+   {
+    "id": "d",
+    "text": "`LEFT JOIN` devine `INNER JOIN`",
+    "correct": false,
+    "explanation": "Ion ar dispărea cu totul din rezultat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   },
+   {
+    "source": "L1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0022",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Dan | 1 |\n| 3 | Ion | 1 |\n| 4 | Eva | 2 |\n\nColoana `sef` este codul șefului. Ce întoarce cererea?\n\n```sql\nSELECT DISTINCT m.nume\nFROM   ang e JOIN ang m ON e.sef = m.id\nORDER  BY m.nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ana",
+    "correct": false,
+    "explanation": "Și Dan este șef, al Evei."
+   },
+   {
+    "id": "b",
+    "text": "Ana, Dan",
+    "correct": true,
+    "explanation": "Corect. `e` este subordonatul, `m` este șeful lui. Apar cei care au cel puțin un subordonat."
+   },
+   {
+    "id": "c",
+    "text": "Ana, Dan, Eva, Ion",
+    "correct": false,
+    "explanation": "Self-join-ul nu păstrează toți angajații: Ion și Eva nu sunt șefii nimănui."
+   },
+   {
+    "id": "d",
+    "text": "Dan, Eva, Ion",
+    "correct": false,
+    "explanation": "Aceștia sunt cei care au șef, adică liniile din `e`. Cererea afișează însă `m`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0023",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Tabelele `employees` și `departments` au în comun coloanele `department_id` și `manager_id`. După ce leagă `employees NATURAL JOIN departments`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "după nicio coloană, deci dă produsul cartezian",
+    "correct": false,
+    "explanation": "Produsul cartezian apare doar când nu există nume comune."
+   },
+   {
+    "id": "b",
+    "text": "doar după `department_id`, fiindcă este cheie externă",
+    "correct": false,
+    "explanation": "NATURAL JOIN nu ține cont de chei, ci numai de numele coloanelor."
+   },
+   {
+    "id": "c",
+    "text": "doar după `manager_id`, fiindcă este ultima coloană comună",
+    "correct": false,
+    "explanation": "Se folosesc toate coloanele comune, nu una aleasă după poziție."
+   },
+   {
+    "id": "d",
+    "text": "după ambele coloane, deci pierde majoritatea angajaților",
+    "correct": true,
+    "explanation": "Corect. Rămân doar angajații al căror șef direct este chiar șeful departamentului. De aceea NATURAL JOIN este de evitat; folosește ON sau USING (department_id)."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0024",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 10 |\n| 2 | Dan | 20 |\n| 3 | Ion | NULL |\n\nTabelul `sectii`:\n\n| dep | oras |\n|---|---|\n| 10 | Iasi |\n| 20 | Cluj |\n| 30 | Arad |\n\nCare cerere în sintaxa veche este echivalentă cu `ang a LEFT JOIN sectii s ON s.dep = a.dep`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FROM ang a, sectii s WHERE s.dep = a.dep`",
+    "correct": false,
+    "explanation": "Este INNER JOIN: Ion se pierde."
+   },
+   {
+    "id": "b",
+    "text": "`FROM ang a, sectii s WHERE s.dep (+) = a.dep (+)`",
+    "correct": false,
+    "explanation": "`(+)` pe ambele părți nu este permis. Pentru ambele se folosește FULL OUTER JOIN."
+   },
+   {
+    "id": "c",
+    "text": "`FROM ang a, sectii s WHERE s.dep = a.dep (+)`",
+    "correct": false,
+    "explanation": "Aici poate lipsi `ang`, deci se păstrează toate secțiile: este RIGHT JOIN."
+   },
+   {
+    "id": "d",
+    "text": "`FROM ang a, sectii s WHERE s.dep (+) = a.dep`",
+    "correct": true,
+    "explanation": "Corect. `(+)` stă lângă coloana tabelului care poate lipsi, adică `sectii`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   },
+   {
+    "source": "L1",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0025",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `a` are 3 linii, iar `b` are 4 linii. Câte linii întoarce `SELECT * FROM a, b;`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": false,
+    "explanation": "Join-ul nu ia numărul mai mare de linii."
+   },
+   {
+    "id": "b",
+    "text": "7",
+    "correct": false,
+    "explanation": "Suma ar fi dată de UNION ALL, care pune liniile una sub alta."
+   },
+   {
+    "id": "c",
+    "text": "12",
+    "correct": true,
+    "explanation": "Corect. Fără condiție de join, fiecare linie din `a` se combină cu fiecare linie din `b`: 3 × 4."
+   },
+   {
+    "id": "d",
+    "text": "0",
+    "correct": false,
+    "explanation": "Lipsa condiției nu elimină liniile, ci le combină pe toate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0026",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `note`:\n\n| nume | nota |\n|---|---|\n| Ana | 95 |\n| Dan | 72 |\n| Ion | 40 |\n\nTabelul `praguri`:\n\n| calif | jos | sus |\n|---|---|---|\n| A | 90 | 100 |\n| B | 70 | 89 |\n| C | 50 | 69 |\n\nCe întoarce cererea?\n\n```sql\nSELECT n.nume, p.calif\nFROM   note n JOIN praguri p ON n.nota BETWEEN p.jos AND p.sus\nORDER  BY n.nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "o eroare, fiindcă ON cere o egalitate",
+    "correct": false,
+    "explanation": "ON acceptă orice condiție. Așa se leagă, de exemplu, salariul de `job_grades`."
+   },
+   {
+    "id": "b",
+    "text": "9 linii, fiindcă tabelele nu au coloane comune",
+    "correct": false,
+    "explanation": "Coloanele comune nu sunt necesare. Condiția BETWEEN păstrează doar combinațiile potrivite."
+   },
+   {
+    "id": "c",
+    "text": "Ana cu A și Dan cu B",
+    "correct": true,
+    "explanation": "Corect. Condiția de join poate fi orice expresie, nu doar egalitate. Nota lui Ion nu intră în niciun interval, deci INNER JOIN îl elimină."
+   },
+   {
+    "id": "d",
+    "text": "Ana cu A, Dan cu B și Ion cu NULL",
+    "correct": false,
+    "explanation": "Linia lui Ion ar rămâne doar cu LEFT JOIN."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   },
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0027",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | dep |\n|---|---|---|\n| 1 | Ana | 10 |\n| 2 | Dan | 10 |\n| 3 | Ion | 10 |\n| 4 | Eva | 20 |\n\nCâte linii întoarce cererea?\n\n```sql\nSELECT a.nume, b.nume\nFROM   ang a JOIN ang b ON a.dep = b.dep AND a.id < b.id;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "4",
+    "correct": false,
+    "explanation": "Numărul de linii nu este numărul de angajați: se formează perechi."
+   },
+   {
+    "id": "b",
+    "text": "10",
+    "correct": false,
+    "explanation": "Atât ar fi numai cu `a.dep = b.dep`: 9 combinații în 10 și una în 20, inclusiv omul cu el însuși."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. În departamentul 10 sunt perechile (Ana, Dan), (Ana, Ion), (Dan, Ion). Condiția `a.id < b.id` ia fiecare pereche o dată. Eva nu are colegi."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Atât ar fi cu `a.id <> b.id`: fiecare pereche ar apărea în ambele sensuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0028",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `a`:\n\n| x |\n|---|\n| 1 |\n| 1 |\n| 2 |\n| 3 |\n\nTabelul `b`:\n\n| x |\n|---|\n| 2 |\n| 4 |\n\nCe valori întoarce cererea?\n\n```sql\nSELECT x FROM a\nMINUS\nSELECT x FROM b;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 3, 4",
+    "correct": false,
+    "explanation": "4 există numai în a doua cerere. MINUS pornește de la prima și nu adaugă nimic."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "2 este valoarea comună, adică rezultatul lui INTERSECT."
+   },
+   {
+    "id": "c",
+    "text": "1, 1, 3",
+    "correct": false,
+    "explanation": "Dublurile rămân doar la UNION ALL. MINUS dă valori distincte."
+   },
+   {
+    "id": "d",
+    "text": "1, 3",
+    "correct": true,
+    "explanation": "Corect. MINUS scoate valorile din a doua cerere și elimină și dublurile din rezultat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0029",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `a`:\n\n| x |\n|---|\n| 1 |\n| 2 |\n| 2 |\n\nTabelul `b`:\n\n| x |\n|---|\n| 2 |\n| 3 |\n\nCâte linii dau, în ordine, `a UNION b` și `a UNION ALL b` (cu `SELECT x` din fiecare)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5 și 3",
+    "correct": false,
+    "explanation": "Este invers: cuvântul ALL înseamnă „cu dubluri”."
+   },
+   {
+    "id": "b",
+    "text": "1 și 5",
+    "correct": false,
+    "explanation": "O singură linie, 2, ar da INTERSECT."
+   },
+   {
+    "id": "c",
+    "text": "3 și 5",
+    "correct": true,
+    "explanation": "Corect. UNION păstrează valorile distincte 1, 2, 3. UNION ALL păstrează toate cele 3 + 2 linii."
+   },
+   {
+    "id": "d",
+    "text": "4 și 5",
+    "correct": false,
+    "explanation": "UNION elimină toate dublurile, și pe cele din interiorul aceleiași cereri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0030",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "join",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul `a`:\n\n| x |\n|---|\n| 1 |\n| NULL |\n\nTabelul `b`:\n\n| x |\n|---|\n| 2 |\n| NULL |\n\nCâte linii dă fiecare cerere?\n\n```sql\nSELECT x FROM a INTERSECT SELECT x FROM b;       -- cererea 1\nSELECT a.x FROM a JOIN b ON a.x = b.x;           -- cererea 2\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "prima 1, a doua 0",
+    "correct": true,
+    "explanation": "Corect. Operatorii pe mulțimi consideră două valori NULL egale. În ON, `NULL = NULL` este UNKNOWN, deci perechea nu se formează."
+   },
+   {
+    "id": "b",
+    "text": "prima 1, a doua 1",
+    "correct": false,
+    "explanation": "Egalitatea din join nu este niciodată adevărată pentru NULL."
+   },
+   {
+    "id": "c",
+    "text": "prima 0, a doua 0",
+    "correct": false,
+    "explanation": "La INTERSECT, valoarea NULL este găsită în ambele cereri."
+   },
+   {
+    "id": "d",
+    "text": "prima 0, a doua 1",
+    "correct": false,
+    "explanation": "Este invers: operatorii pe mulțimi potrivesc NULL cu NULL, operatorul `=` nu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   },
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0031",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Bogdan | 1 |\n| 3 | Corina | 1 |\n| 4 | Dan | 2 |\n| 5 | Ema | 2 |\n| 6 | Filip | 4 |\n\n```tree\n(Ana (Bogdan (Dan Filip) Ema) Corina)\n```\n\nCe valoare afișează cererea?\n\n```sql\nSELECT LEVEL FROM ang WHERE nume = 'Filip'\nSTART WITH id = 2\nCONNECT BY PRIOR id = sef;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. LEVEL se numără de la rădăcina aleasă în START WITH: Bogdan 1, Dan 2, Filip 3."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar fi nivelul în arborele întreg, pornind de la Ana. Aici se pornește de la Bogdan."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": false,
+    "explanation": "Nivelul 1 îl are rădăcina, Bogdan."
+   },
+   {
+    "id": "d",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ar fi așa dacă rădăcina ar avea nivelul 0. LEVEL începe de la 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0032",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Bogdan | 1 |\n| 3 | Corina | 1 |\n| 4 | Dan | 2 |\n| 5 | Ema | 2 |\n| 6 | Filip | 4 |\n\n```tree\n(Ana (Bogdan (Dan Filip) Ema) Corina)\n```\n\nCe nume întoarce cererea, în ordine?\n\n```sql\nSELECT nume FROM ang\nSTART WITH id = 4\nCONNECT BY PRIOR sef = id\nORDER BY LEVEL;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dan",
+    "correct": false,
+    "explanation": "Nu se oprește la prima linie: Dan are șef, care are și el șef."
+   },
+   {
+    "id": "b",
+    "text": "Dan, Filip",
+    "correct": false,
+    "explanation": "Ar fi coborârea la subordonați, cu `PRIOR id = sef`."
+   },
+   {
+    "id": "c",
+    "text": "Dan, Bogdan, Ana",
+    "correct": true,
+    "explanation": "Corect. `PRIOR sef = id`: linia nouă este șeful liniei deja găsite, deci se urcă spre rădăcină."
+   },
+   {
+    "id": "d",
+    "text": "Ana, Bogdan, Dan",
+    "correct": false,
+    "explanation": "Rădăcina parcurgerii este Dan, deci el are LEVEL 1 și apare primul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   },
+   {
+    "source": "L1",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0033",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Bogdan | 1 |\n| 3 | Corina | 1 |\n| 4 | Dan | 2 |\n| 5 | Ema | 2 |\n| 6 | Filip | 4 |\n\n```tree\n(Ana (Bogdan (Dan Filip) Ema) Corina)\n```\n\nCe afișează cererea?\n\n```sql\nSELECT SYS_CONNECT_BY_PATH(nume, '/') FROM ang WHERE id = 5\nSTART WITH sef IS NULL\nCONNECT BY PRIOR id = sef;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana/Bogdan/Ema/`",
+    "correct": false,
+    "explanation": "Separatorul se pune înaintea fiecărei valori, nu după."
+   },
+   {
+    "id": "b",
+    "text": "`/Ema/Bogdan/Ana`",
+    "correct": false,
+    "explanation": "Drumul se scrie de la rădăcină spre linia curentă, nu invers."
+   },
+   {
+    "id": "c",
+    "text": "`/Ana/Bogdan/Ema`",
+    "correct": true,
+    "explanation": "Corect. Funcția adună valorile de la rădăcină până la linia curentă, cu separatorul în fața fiecăreia."
+   },
+   {
+    "id": "d",
+    "text": "`/Ana/Bogdan/Dan/Ema`",
+    "correct": false,
+    "explanation": "Dan este fratele Emei, nu se află pe drumul ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0034",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Bogdan | 1 |\n| 3 | Corina | 1 |\n| 4 | Dan | 2 |\n| 5 | Ema | 2 |\n| 6 | Filip | 4 |\n\n```tree\n(Ana (Bogdan (Dan Filip) Ema) Corina)\n```\n\nCâte linii întoarce cererea?\n\n```sql\nSELECT nume, LEVEL FROM ang\nSTART WITH id IN (2, 4)\nCONNECT BY PRIOR id = sef;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": false,
+    "explanation": "START WITH alege numai rădăcinile; CONNECT BY adaugă apoi urmașii."
+   },
+   {
+    "id": "b",
+    "text": "4",
+    "correct": false,
+    "explanation": "Subarborele lui Dan este inclus în al lui Bogdan, dar liniile nu se elimină: Dan este și el rădăcină."
+   },
+   {
+    "id": "c",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ar fi numărul de oameni de sub Ana. Corina nu este sub Bogdan, nici sub Dan."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Sunt două rădăcini, fiecare cu arborele ei: Bogdan, Dan, Filip, Ema, apoi Dan, Filip. Dan și Filip apar de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0035",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(id, nume, sef)` are în `sef` codul șefului. Ce condiție lipsește, ca cererea să coboare de la angajatul 1 la toți subordonații lui, direcți și indirecți?\n\n```sql\nWITH r (id, nume, nivel) AS (\n  SELECT id, nume, 1 FROM ang WHERE id = 1\n  UNION ALL\n  SELECT a.id, a.nume, r.nivel + 1\n  FROM   r JOIN ang a ON ...\n)\nSELECT nume, nivel FROM r;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`a.sef = 1`",
+    "correct": false,
+    "explanation": "Ar găsi mereu doar subordonații direcți ai lui 1, la fiecare pas."
+   },
+   {
+    "id": "b",
+    "text": "`a.id = r.id`",
+    "correct": false,
+    "explanation": "Fiecare linie s-ar găsi pe ea însăși, deci recursia nu ar avansa."
+   },
+   {
+    "id": "c",
+    "text": "`a.sef = a.id`",
+    "correct": false,
+    "explanation": "Condiția nu folosește `r`, deci nu leagă pasul nou de cel anterior."
+   },
+   {
+    "id": "d",
+    "text": "`a.sef = r.id`",
+    "correct": true,
+    "explanation": "Corect. Linia nouă, `a`, trebuie să aibă ca șef o linie găsită la pasul anterior, `r`. Corespunde lui `CONNECT BY PRIOR id = sef`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   },
+   {
+    "source": "L1",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0036",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valori întoarce cererea?\n\n```sql\nWITH r (n) AS (\n  SELECT 1 FROM dual\n  UNION ALL\n  SELECT n + 2 FROM r WHERE n < 6\n)\nSELECT n FROM r ORDER BY n;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3, 5, 7",
+    "correct": false,
+    "explanation": "Și linia din ancoră, 1, face parte din rezultat."
+   },
+   {
+    "id": "b",
+    "text": "1, 3, 5",
+    "correct": false,
+    "explanation": "Condiția `n < 6` limitează linia din care se pornește, nu valoarea nouă."
+   },
+   {
+    "id": "c",
+    "text": "1, 3",
+    "correct": false,
+    "explanation": "Recursia nu face un singur pas, ci continuă cât timp apar linii noi."
+   },
+   {
+    "id": "d",
+    "text": "1, 3, 5, 7",
+    "correct": true,
+    "explanation": "Corect. Condiția se testează pe linia veche: 5 este sub 6, deci se mai produce 7. Pentru 7 condiția este falsă și recursia se oprește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0037",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O ierarhie se poate parcurge cu CONNECT BY sau cu WITH recursiv. Ce parte din WITH recursiv are rolul lui START WITH?",
+  "options": [
+   {
+    "id": "a",
+    "text": "lista de coloane scrisă după numele din WITH",
+    "correct": false,
+    "explanation": "Lista dă nume coloanelor, nu alege linii."
+   },
+   {
+    "id": "b",
+    "text": "ancora, adică primul SELECT, dinainte de UNION ALL",
+    "correct": true,
+    "explanation": "Corect. Ea dă liniile de pornire. Membrul recursiv, de după UNION ALL, corespunde lui CONNECT BY."
+   },
+   {
+    "id": "c",
+    "text": "SELECT-ul final, scris după paranteza închisă",
+    "correct": false,
+    "explanation": "Acesta doar citește rezultatul deja construit."
+   },
+   {
+    "id": "d",
+    "text": "membrul recursiv, adică al doilea SELECT, de după UNION ALL",
+    "correct": false,
+    "explanation": "Acesta adaugă nivelurile următoare, ca CONNECT BY."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   },
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c02-0038",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Vrei toți subordonații direcți și indirecți ai unui șef, fără să știi câte niveluri are ierarhia. De ce nu ajunge un număr fix de self-join-uri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un self-join funcționează doar dacă toți au șef",
+    "correct": false,
+    "explanation": "Rădăcina fără șef nu împiedică join-ul."
+   },
+   {
+    "id": "b",
+    "text": "Fiecare self-join adaugă un singur nivel",
+    "correct": true,
+    "explanation": "Corect. Cu un număr fix de join-uri se văd doar atâtea niveluri. CONNECT BY și WITH recursiv continuă cât timp mai există urmași."
+   },
+   {
+    "id": "c",
+    "text": "Un self-join pierde mereu subordonații direcți",
+    "correct": false,
+    "explanation": "Îi găsește tocmai pe aceștia. Nivelurile următoare lipsesc."
+   },
+   {
+    "id": "d",
+    "text": "Un tabel nu se poate lega cu el însuși de mai multe ori",
+    "correct": false,
+    "explanation": "Se poate, cu câte un alias diferit la fiecare apariție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c02-0039",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "ierarhii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Bogdan | 1 |\n| 3 | Corina | 1 |\n| 4 | Dan | 2 |\n| 5 | Ema | 2 |\n| 6 | Filip | 4 |\n\n```tree\n(Ana (Bogdan (Dan Filip) Ema) Corina)\n```\n\nCe obții cu cererea?\n\n```sql\nSELECT nume FROM ang\nWHERE LEVEL = 2\nSTART WITH id = 1\nCONNECT BY PRIOR id = sef;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "angajații aflați la 2 pași sub Ana",
+    "correct": false,
+    "explanation": "La doi pași sub rădăcină, nivelul este 3."
+   },
+   {
+    "id": "b",
+    "text": "angajații care au exact 2 subordonați",
+    "correct": false,
+    "explanation": "LEVEL este adâncimea în arbore, nu numărul de copii."
+   },
+   {
+    "id": "c",
+    "text": "toți subordonații Anei, direcți și indirecți",
+    "correct": false,
+    "explanation": "Filtrul păstrează un singur nivel. Toți subordonații ar cere `LEVEL >= 2`."
+   },
+   {
+    "id": "d",
+    "text": "subordonații direcți ai Anei",
+    "correct": true,
+    "explanation": "Corect. Ana are nivelul 1, iar cei aflați imediat sub ea au nivelul 2: Bogdan și Corina."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0040",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ana | 10 | 1000 |\n| Dan | 10 | 5000 |\n| Ion | 20 | 3000 |\n| Eva | 20 | 3000 |\n\nCe întoarce cererea?\n\n```sql\nSELECT dep, AVG(sal)\nFROM   ang\nWHERE  sal < 4000\nGROUP  BY dep\nHAVING AVG(sal) > 2000;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "doar departamentul 10, cu media 5000",
+    "correct": false,
+    "explanation": "Dan nu trece de WHERE, iar grupul 20 trece de HAVING."
+   },
+   {
+    "id": "b",
+    "text": "departamentele 10 și 20, cu mediile 1000 și 3000",
+    "correct": false,
+    "explanation": "Media 1000 nu trece de HAVING."
+   },
+   {
+    "id": "c",
+    "text": "departamentele 10 și 20, ambele cu media 3000",
+    "correct": false,
+    "explanation": "Media lui 10 ar fi 3000 doar cu Dan inclus, dar WHERE îl elimină înainte."
+   },
+   {
+    "id": "d",
+    "text": "doar departamentul 20, cu media 3000",
+    "correct": true,
+    "explanation": "Corect. WHERE îl scoate pe Dan înainte de grupare, deci media lui 10 devine 1000 și grupul cade la HAVING."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0041",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Vrei departamentele cu mai mult de un angajat, dar cererea dă eroare. Cum o corectezi?\n\n```sql\nSELECT dep, COUNT(*)\nFROM   ang\nWHERE  COUNT(*) > 1\nGROUP  BY dep;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Înlocuiești `COUNT(*)` cu `COUNT(dep)` în WHERE",
+    "correct": false,
+    "explanation": "Orice funcție de grup este interzisă în WHERE."
+   },
+   {
+    "id": "b",
+    "text": "Muți condiția în HAVING, după GROUP BY",
+    "correct": true,
+    "explanation": "Corect. WHERE se aplică liniilor, înainte de grupare, când COUNT încă nu există. Grupurile se filtrează cu HAVING."
+   },
+   {
+    "id": "c",
+    "text": "Muți WHERE după GROUP BY, neschimbat",
+    "correct": false,
+    "explanation": "Ordinea clauzelor este fixă, iar WHERE tot nu acceptă funcții de grup."
+   },
+   {
+    "id": "d",
+    "text": "Adaugi un alias la `COUNT(*)` și îl folosești în WHERE",
+    "correct": false,
+    "explanation": "Aliasul nu este cunoscut în WHERE, care se evaluează înainte de SELECT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0042",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ana | 10 | 1000 |\n| Dan | 10 | 5000 |\n| Ion | 20 | 3000 |\n| Eva | 20 | 3000 |\n\nCineva vrea numele celui mai bine plătit din fiecare departament. Ce se întâmplă?\n\n```sql\nSELECT dep, nume, MAX(sal)\nFROM   ang\nGROUP  BY dep;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cererea dă eroare: `nume` nu este nici în GROUP BY, nici într-o funcție de grup",
+    "correct": true,
+    "explanation": "Corect. Un grup are mai multe nume, iar serverul nu știe pe care să îl afișeze. Se rezolvă cu o subcerere sau cu RANK."
+   },
+   {
+    "id": "b",
+    "text": "Cererea întoarce, pentru fiecare departament, numele celui cu salariul maxim",
+    "correct": false,
+    "explanation": "Legătura dintre MAX și nume este în mintea noastră; SQL nu o presupune."
+   },
+   {
+    "id": "c",
+    "text": "Cererea întoarce, pentru fiecare departament, un nume ales la întâmplare din grup",
+    "correct": false,
+    "explanation": "Alte sisteme pot accepta asta, Oracle nu."
+   },
+   {
+    "id": "d",
+    "text": "Cererea întoarce o linie pentru fiecare angajat, cu maximul departamentului lui",
+    "correct": false,
+    "explanation": "Aceasta face funcția analitică `MAX(sal) OVER (PARTITION BY dep)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0043",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | com |\n|---|---|\n| Ana | 10 |\n| Dan | NULL |\n| Ion | 20 |\n| Eva | NULL |\n\nCe valori afișează cererea?\n\n```sql\nSELECT AVG(com), AVG(NVL(com, 0)) FROM ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "15 și 7.5",
+    "correct": true,
+    "explanation": "Corect. AVG ignoră NULL: 30 / 2. Cu NVL, valorile lipsă devin 0 și intră în numărătoare: 30 / 4."
+   },
+   {
+    "id": "b",
+    "text": "7.5 și 7.5",
+    "correct": false,
+    "explanation": "Prima medie nu împarte la toate liniile, ci doar la cele cu valoare."
+   },
+   {
+    "id": "c",
+    "text": "NULL și 7.5",
+    "correct": false,
+    "explanation": "Funcțiile de grup sar peste NULL, nu devin NULL din cauza lui."
+   },
+   {
+    "id": "d",
+    "text": "7.5 și 15",
+    "correct": false,
+    "explanation": "Valorile sunt inversate: zerourile adăugate de NVL micșorează media."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   },
+   {
+    "source": "L1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0044",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep |\n|---|---|\n| Ana | 10 |\n| Dan | 10 |\n| Ion | 20 |\n| Eva | NULL |\n\nCe valori afișează cererea?\n\n```sql\nSELECT COUNT(*), COUNT(dep), COUNT(DISTINCT dep) FROM ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "4, 4, 3",
+    "correct": false,
+    "explanation": "NULL nu este numărat nici de `COUNT(dep)`, nici ca valoare distinctă."
+   },
+   {
+    "id": "b",
+    "text": "4, 3, 2",
+    "correct": true,
+    "explanation": "Corect. `COUNT(*)` numără linii, `COUNT(dep)` valorile care nu sunt NULL, iar DISTINCT le numără pe cele diferite."
+   },
+   {
+    "id": "c",
+    "text": "3, 3, 2",
+    "correct": false,
+    "explanation": "`COUNT(*)` numără și linia Evei, chiar dacă departamentul este NULL."
+   },
+   {
+    "id": "d",
+    "text": "4, 3, 3",
+    "correct": false,
+    "explanation": "NULL nu intră în `COUNT(DISTINCT dep)`: rămân 10 și 20."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0045",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang(nume, dep, sal)` are angajați, dar niciunul în departamentul 99. Ce întoarce cererea?\n\n```sql\nSELECT COUNT(*), SUM(sal) FROM ang WHERE dep = 99;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "o eroare, fiindcă nu există date",
+    "correct": false,
+    "explanation": "Lipsa liniilor nu este eroare în SQL."
+   },
+   {
+    "id": "b",
+    "text": "nicio linie",
+    "correct": false,
+    "explanation": "Nicio linie s-ar obține dacă cererea ar avea și `GROUP BY dep`."
+   },
+   {
+    "id": "c",
+    "text": "o linie, cu 0 și 0",
+    "correct": false,
+    "explanation": "Doar COUNT dă 0. Pentru suma 0 se scrie `NVL(SUM(sal), 0)`."
+   },
+   {
+    "id": "d",
+    "text": "o linie, cu 0 și NULL",
+    "correct": true,
+    "explanation": "Corect. Fără GROUP BY, o funcție de grup dă mereu o linie. COUNT este 0, iar suma pe zero linii este NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0046",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | functie |\n|---|---|---|\n| Ana | 10 | IT |\n| Dan | 10 | HR |\n| Ion | 20 | IT |\n| Eva | 20 | IT |\n\nCâte linii întoarce cererea?\n\n```sql\nSELECT dep, functie, COUNT(*)\nFROM   ang\nGROUP  BY ROLLUP(dep, functie);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "6",
+    "correct": true,
+    "explanation": "Corect. Sunt 3 perechi existente (departament, funcție), 2 subtotaluri pe departament și totalul general."
+   },
+   {
+    "id": "b",
+    "text": "8",
+    "correct": false,
+    "explanation": "Atât ar da CUBE, care adaugă și câte un total pentru fiecare dintre cele 2 funcții."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "Atât ar da GROUP BY simplu. ROLLUP adaugă subtotalurile și totalul."
+   },
+   {
+    "id": "d",
+    "text": "7",
+    "correct": false,
+    "explanation": "Perechea (20, HR) nu există în date, deci nu primește linie: sunt 3 perechi, nu 4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0047",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un raport are nevoie doar de totalul pe fiecare funcție și de totalul general, fără detalii pe departamente. Ce clauză dă exact atât?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`GROUP BY ROLLUP(dep, functie)`",
+    "correct": false,
+    "explanation": "Dă perechile, totalul pe departament și totalul general. Totalul pe funcție lipsește."
+   },
+   {
+    "id": "b",
+    "text": "`GROUP BY CUBE(dep, functie)`",
+    "correct": false,
+    "explanation": "Conține ce ai nevoie, dar și perechile și totalurile pe departament."
+   },
+   {
+    "id": "c",
+    "text": "`GROUP BY ROLLUP(functie)`",
+    "correct": true,
+    "explanation": "Corect. ROLLUP pe o coloană dă grupările (functie) și ()."
+   },
+   {
+    "id": "d",
+    "text": "`GROUP BY GROUPING SETS ((functie), (dep))`",
+    "correct": false,
+    "explanation": "Dă totaluri pe funcție și pe departament, fără totalul general."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0048",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ana | 10 | 100 |\n| Dan | NULL | 300 |\n\nÎn rezultat, două linii au `dep` NULL. Cum se deosebesc?\n\n```sql\nSELECT dep, GROUPING(dep) AS g, SUM(sal)\nFROM   ang\nGROUP  BY ROLLUP(dep);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Totalul general are `g` = 0, iar angajatul fără departament are `g` = 1",
+    "correct": false,
+    "explanation": "Este invers: 1 înseamnă că acea coloană a fost adunată, nu că valoarea din date este NULL."
+   },
+   {
+    "id": "b",
+    "text": "Totalul general are `g` = 1, iar angajatul fără departament are `g` = 0",
+    "correct": true,
+    "explanation": "Corect. GROUPING dă 1 când NULL vine din subtotal și 0 când este o valoare din date. Sumele sunt 400 și 300."
+   },
+   {
+    "id": "c",
+    "text": "Ambele au `g` = 1; se deosebesc doar prin sumă",
+    "correct": false,
+    "explanation": "GROUPING nu testează dacă valoarea este NULL. Pentru asta există IS NULL."
+   },
+   {
+    "id": "d",
+    "text": "Ambele au `g` = 0; numai detaliile au `g` = 1",
+    "correct": false,
+    "explanation": "Detaliile au 0. Valoarea 1 marchează liniile de subtotal și de total."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0049",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | functie | sal |\n|---|---|---|---|\n| Ana | 10 | IT | 100 |\n| Dan | 10 | IT | 200 |\n| Ion | 20 | IT | 300 |\n\nVrei o singură linie pentru funcția IT, cu totalul pe departamentele 10 și 20. Cererea întoarce însă 3 linii. De ce?\n\n```sql\nSELECT * FROM ang\nPIVOT (SUM(sal) FOR dep IN (10 AS d10, 20 AS d20));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lista din IN trebuie să conțină și funcția IT",
+    "correct": false,
+    "explanation": "IN enumeră valorile coloanei `dep`, care devin coloane."
+   },
+   {
+    "id": "b",
+    "text": "PIVOT nu adună valorile dacă lipsește GROUP BY",
+    "correct": false,
+    "explanation": "PIVOT grupează singur, implicit. Un GROUP BY scris separat nu este necesar."
+   },
+   {
+    "id": "c",
+    "text": "SUM trebuie înlocuit cu COUNT ca să rezulte o linie",
+    "correct": false,
+    "explanation": "Funcția schimbă valorile din celule, nu numărul de linii."
+   },
+   {
+    "id": "d",
+    "text": "PIVOT grupează și după `nume`, coloană rămasă nefolosită",
+    "correct": true,
+    "explanation": "Corect. Toate coloanele care nu apar în PIVOT devin criterii de grupare. Sursa trebuie să fie o subcerere doar cu `functie`, `dep` și `sal`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0050",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fără PIVOT, care expresie dă, în `SELECT job_id, ... FROM employees GROUP BY job_id`, salariul total al fiecărui job doar pentru departamentul 30?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SUM(CASE WHEN department_id = 30 THEN salary END)`",
+    "correct": true,
+    "explanation": "Corect. CASE dă salariul doar pentru departamentul 30 și NULL în rest, iar SUM ignoră NULL."
+   },
+   {
+    "id": "b",
+    "text": "`CASE WHEN department_id = 30 THEN SUM(salary) END`",
+    "correct": false,
+    "explanation": "`department_id` este în afara funcției de grup și nu apare în GROUP BY, deci cererea dă eroare."
+   },
+   {
+    "id": "c",
+    "text": "`SUM(salary) WHERE department_id = 30`",
+    "correct": false,
+    "explanation": "WHERE nu se poate scrie după o expresie din SELECT, ci numai după FROM."
+   },
+   {
+    "id": "d",
+    "text": "`COUNT(CASE WHEN department_id = 30 THEN salary END)`",
+    "correct": false,
+    "explanation": "Numără angajații din departamentul 30, nu le adună salariile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   },
+   {
+    "source": "L1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0051",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep |\n|---|---|\n| Radu | 10 |\n| Ana | 10 |\n| Ion | 20 |\n\nCe întoarce cererea?\n\n```sql\nSELECT dep, LISTAGG(nume, ', ') WITHIN GROUP (ORDER BY nume) AS lista\nFROM   ang GROUP BY dep ORDER BY dep;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "o linie: `Ana, Ion, Radu`",
+    "correct": false,
+    "explanation": "GROUP BY dep face câte un șir pentru fiecare departament."
+   },
+   {
+    "id": "b",
+    "text": "două linii: `10` cu `Radu, Ana` și `20` cu `Ion`",
+    "correct": false,
+    "explanation": "Ordinea din șir este cea din WITHIN GROUP, nu cea din tabel."
+   },
+   {
+    "id": "c",
+    "text": "două linii: `10` cu `Ana, Radu` și `20` cu `Ion`",
+    "correct": true,
+    "explanation": "Corect. LISTAGG este funcție de grup: lipește valorile fiecărui grup într-un șir, în ordinea din WITHIN GROUP."
+   },
+   {
+    "id": "d",
+    "text": "trei linii, câte una pentru fiecare nume",
+    "correct": false,
+    "explanation": "Liniile grupului se strâng într-una singură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0052",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "agregare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O cerere cu `LISTAGG(last_name, ', ') WITHIN GROUP (ORDER BY last_name)` merge pe departamentele mici, dar pe un tabel cu milioane de nume dă eroarea „rezultatul concatenării este prea lung”. Vrei un șir tăiat, fără eroare. Ce adaugi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`DISTINCT` imediat după SELECT",
+    "correct": false,
+    "explanation": "Se aplică liniilor rezultatului, nu numelor dinaintea concatenării."
+   },
+   {
+    "id": "b",
+    "text": "`ON OVERFLOW TRUNCATE` în paranteza lui LISTAGG",
+    "correct": true,
+    "explanation": "Corect. Șirul este oprit la limita permisă, în loc să apară eroare."
+   },
+   {
+    "id": "c",
+    "text": "`HAVING COUNT(*) < 100` după GROUP BY",
+    "correct": false,
+    "explanation": "Elimină cu totul grupurile mari, în loc să le taie șirul."
+   },
+   {
+    "id": "d",
+    "text": "`FETCH FIRST 100 ROWS ONLY` la sfârșitul cererii",
+    "correct": false,
+    "explanation": "Limitează liniile rezultatului, după ce LISTAGG a încercat deja concatenarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0053",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ana | 10 | 100 |\n| Dan | 10 | 300 |\n| Ion | 20 | 200 |\n| Eva | 20 | 400 |\n\nCe nume întoarce cererea?\n\n```sql\nSELECT nume FROM ang\nWHERE  sal > ANY (SELECT sal FROM ang WHERE dep = 10)\nORDER  BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ana, Dan, Eva, Ion",
+    "correct": false,
+    "explanation": "Ana are 100, care nu este mai mare decât nicio valoare din listă."
+   },
+   {
+    "id": "b",
+    "text": "Eva, Ion",
+    "correct": false,
+    "explanation": "Subcererea nu îi exclude pe cei din departamentul 10: Dan are 300, mai mult decât 100."
+   },
+   {
+    "id": "c",
+    "text": "Dan, Eva, Ion",
+    "correct": true,
+    "explanation": "Corect. `> ANY` cere să fie mai mare decât cel puțin o valoare, deci decât minimul, 100. Ana are chiar 100."
+   },
+   {
+    "id": "d",
+    "text": "Eva",
+    "correct": false,
+    "explanation": "Ar fi rezultatul pentru `> ALL`: mai mare decât maximul, 300."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0054",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "multiple",
+  "prompt": "Tabelul `ang`:\n\n| id | nume | sef |\n|---|---|---|\n| 1 | Ana | NULL |\n| 2 | Dan | 1 |\n| 3 | Ion | 1 |\n\nCererea ar trebui să dea angajații care nu sunt șefi, dar nu întoarce nimic:\n\n```sql\nSELECT nume FROM ang\nWHERE  id NOT IN (SELECT sef FROM ang);\n```\n\nSelectează toate variantele care repară cererea.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rescrii cu `NOT EXISTS` și o subcerere corelată pe `s.sef = ang.id`",
+    "correct": true,
+    "explanation": "Corect. NOT EXISTS întreabă doar dacă există linii, deci NULL-ul din `sef` nu îl afectează."
+   },
+   {
+    "id": "b",
+    "text": "Adaugi `WHERE sef IS NOT NULL` în subcerere",
+    "correct": true,
+    "explanation": "Corect. Lista rămâne fără NULL, deci comparațiile `<>` pot fi toate adevărate."
+   },
+   {
+    "id": "c",
+    "text": "Adaugi `DISTINCT` în subcerere",
+    "correct": false,
+    "explanation": "Dublurile nu sunt problema. NULL rămâne în listă."
+   },
+   {
+    "id": "d",
+    "text": "Înlocuiești `NOT IN` cu `<> ALL`",
+    "correct": false,
+    "explanation": "`<> ALL` înseamnă același lucru ca NOT IN: cere să difere de fiecare valoare, inclusiv de NULL, deci nu devine niciodată adevărat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0055",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `t(x)` conține valorile 10, 20, 30. Ce întoarce cererea?\n\n```sql\nSELECT x FROM t WHERE x IN (10, 30, NULL) ORDER BY x;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "nicio linie",
+    "correct": false,
+    "explanation": "Aceasta este problema lui NOT IN, unde toate comparațiile trebuie să fie adevărate."
+   },
+   {
+    "id": "b",
+    "text": "10, 30",
+    "correct": true,
+    "explanation": "Corect. IN este adevărat dacă o singură egalitate este adevărată. NULL-ul din listă nu strică potrivirile găsite."
+   },
+   {
+    "id": "c",
+    "text": "10, 20, 30",
+    "correct": false,
+    "explanation": "La 20, comparația cu NULL este UNKNOWN, nu TRUE, deci linia cade."
+   },
+   {
+    "id": "d",
+    "text": "o eroare, fiindcă NULL nu este permis în listă",
+    "correct": false,
+    "explanation": "NULL este permis, doar că nu se potrivește cu nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   },
+   {
+    "source": "C1",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0056",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ana | 10 | 100 |\n| Dan | 10 | 200 |\n| Ion | 20 | 500 |\n| Eva | 20 | 700 |\n\nCe nume întoarce cererea?\n\n```sql\nSELECT nume FROM ang a\nWHERE  sal > (SELECT AVG(sal) FROM ang WHERE dep = a.dep)\nORDER  BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eva",
+    "correct": false,
+    "explanation": "Dan depășește media propriului departament: 200 este peste 150."
+   },
+   {
+    "id": "b",
+    "text": "Eva, Ion",
+    "correct": false,
+    "explanation": "Ar fi rezultatul față de media generală, 375, fără condiția `dep = a.dep`."
+   },
+   {
+    "id": "c",
+    "text": "Dan, Eva, Ion",
+    "correct": false,
+    "explanation": "Ion are 500, sub media 600 a departamentului 20."
+   },
+   {
+    "id": "d",
+    "text": "Dan, Eva",
+    "correct": true,
+    "explanation": "Corect. Subcererea este corelată: media se calculează pe departamentul liniei curente. Mediile sunt 150 și 600."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0057",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care subcerere este corelată? Cererea exterioară este `SELECT ... FROM employees e WHERE ...`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`e.department_id IN (SELECT d.department_id FROM departments d WHERE d.location_id = 1700)`",
+    "correct": false,
+    "explanation": "`e.department_id` este în afara subcererii. Înăuntru se folosește doar `d`."
+   },
+   {
+    "id": "b",
+    "text": "`EXISTS (SELECT 1 FROM job_history h WHERE h.employee_id = e.employee_id)`",
+    "correct": true,
+    "explanation": "Corect. Folosește `e.employee_id`, o coloană din cererea exterioară, deci se evaluează pentru fiecare linie a ei."
+   },
+   {
+    "id": "c",
+    "text": "`e.salary >= ALL (SELECT x.salary FROM employees x WHERE x.job_id = 'IT_PROG')`",
+    "correct": false,
+    "explanation": "ALL nu face subcererea corelată. Ea depinde numai de `x`."
+   },
+   {
+    "id": "d",
+    "text": "`e.salary > (SELECT AVG(x.salary) FROM employees x WHERE x.department_id = 50)`",
+    "correct": false,
+    "explanation": "Subcererea se poate rula singură: nu folosește nimic din `e`. Se evaluează o dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c02-0058",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ana | 10 | 100 |\n| Dan | 10 | 200 |\n| Ion | 20 | 500 |\n| Eva | 20 | 700 |\n\nDe ce dă eroare cererea?\n\n```sql\nSELECT nume FROM ang\nWHERE  sal = (SELECT sal FROM ang WHERE dep = 10);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Salariile din departamentul 10 nu apar în alt departament",
+    "correct": false,
+    "explanation": "Ar da un rezultat mai mic, nu o eroare."
+   },
+   {
+    "id": "b",
+    "text": "Subcererea întoarce două linii, iar `=` acceptă una singură",
+    "correct": true,
+    "explanation": "Corect. Departamentul 10 are doi angajați. Cu mai multe valori se folosește IN, ANY sau ALL."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește un alias pentru tabelul din subcerere",
+    "correct": false,
+    "explanation": "Aliasul este necesar doar când trebuie deosebite coloanele celor două cereri."
+   },
+   {
+    "id": "d",
+    "text": "O subcerere nu poate citi același tabel ca cererea exterioară",
+    "correct": false,
+    "explanation": "Poate, și se întâmplă des. Fiecare apariție a tabelului este tratată separat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0059",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `clienti`:\n\n| id | nume |\n|---|---|\n| 1 | Ana |\n| 2 | Dan |\n| 3 | Ion |\n\nTabelul `comenzi`:\n\n| nr | id_c |\n|---|---|\n| 100 | 1 |\n| 101 | 1 |\n\nCineva vrea clienții care au comenzi. Ce întoarce, de fapt, cererea?\n\n```sql\nSELECT nume FROM clienti c\nWHERE  EXISTS (SELECT 1 FROM comenzi o)\nORDER  BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ana, Dan, Ion",
+    "correct": true,
+    "explanation": "Corect. Subcererea nu este legată de client, deci are mereu linii și EXISTS este adevărat pentru toți. Lipsește `WHERE o.id_c = c.id`."
+   },
+   {
+    "id": "b",
+    "text": "nicio linie",
+    "correct": false,
+    "explanation": "Tabelul `comenzi` are linii, deci EXISTS este adevărat."
+   },
+   {
+    "id": "c",
+    "text": "Ana, Ana",
+    "correct": false,
+    "explanation": "EXISTS nu multiplică liniile cererii exterioare. Asta s-ar întâmpla la un join."
+   },
+   {
+    "id": "d",
+    "text": "Ana",
+    "correct": false,
+    "explanation": "Așa ar fi cu condiția de corelare `o.id_c = c.id`. EXISTS nu leagă singur tabelele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0060",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul `clienti`:\n\n| id | nume |\n|---|---|\n| 1 | Ana |\n| 2 | Dan |\n| 3 | Ion |\n\nTabelul `comenzi`:\n\n| nr | id_c |\n|---|---|\n| 100 | 1 |\n| 101 | 1 |\n\nCu ce diferă rezultatele celor două cereri?\n\n```sql\nSELECT c.nume FROM clienti c JOIN comenzi o ON o.id_c = c.id;    -- cererea 1\nSELECT nume FROM clienti WHERE id IN (SELECT id_c FROM comenzi);   -- cererea 2\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prima îi dă pe toți clienții, a doua doar pe Ana",
+    "correct": false,
+    "explanation": "JOIN simplu este INNER JOIN, deci Dan și Ion lipsesc din ambele."
+   },
+   {
+    "id": "b",
+    "text": "Prima o dă pe Ana o singură dată, a doua de două ori",
+    "correct": false,
+    "explanation": "Este invers. Dublurile din lista lui IN nu multiplică linia cererii exterioare."
+   },
+   {
+    "id": "c",
+    "text": "Nu diferă: ambele o dau pe Ana de două ori",
+    "correct": false,
+    "explanation": "La IN, fiecare client este testat o singură dată."
+   },
+   {
+    "id": "d",
+    "text": "Prima o dă pe Ana de două ori, a doua o singură dată",
+    "correct": true,
+    "explanation": "Corect. Join-ul produce câte o linie pentru fiecare pereche, iar Ana are două comenzi. IN doar testează apartenența."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   },
+   {
+    "source": "C1",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0061",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep |\n|---|---|\n| Ana | 10 |\n| Dan | 20 |\n\nTabelul `sectii`:\n\n| cod | oras |\n|---|---|\n| 10 | Iasi |\n\nAtenție: `sectii` nu are nicio coloană `dep`. Ce se întâmplă la rularea cererii?\n\n```sql\nSELECT nume FROM ang\nWHERE  dep IN (SELECT dep FROM sectii)\nORDER  BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu întoarce nicio linie",
+    "correct": false,
+    "explanation": "Subcererea nu dă NULL, ci chiar valoarea `dep` a liniei curente."
+   },
+   {
+    "id": "b",
+    "text": "Întoarce doar Ana",
+    "correct": false,
+    "explanation": "Așa ar fi cu `SELECT cod FROM sectii`, cererea dorită."
+   },
+   {
+    "id": "c",
+    "text": "Dă eroare, fiindcă `sectii.dep` nu există",
+    "correct": false,
+    "explanation": "Eroarea ar apărea numai dacă ai scrie explicit `sectii.dep`. Un nume simplu se caută și în cererea exterioară."
+   },
+   {
+    "id": "d",
+    "text": "Întoarce Ana și Dan",
+    "correct": true,
+    "explanation": "Corect. Negăsit în `sectii`, `dep` este luat din cererea exterioară, deci subcererea devine corelată și testează `dep IN (dep)`. Trebuia scris `cod`, de preferat cu alias."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0062",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "subcereri",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce avantaj are clauza WITH în această cerere?\n\n```sql\nWITH m AS (\n  SELECT dep, AVG(sal) AS medie FROM ang GROUP BY dep\n)\nSELECT dep FROM m WHERE medie = (SELECT MAX(medie) FROM m);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Coloana `medie` se poate modifica fără să fie atins tabelul `ang`",
+    "correct": false,
+    "explanation": "WITH doar citește date."
+   },
+   {
+    "id": "b",
+    "text": "Funcția AVG poate fi folosită fără GROUP BY",
+    "correct": false,
+    "explanation": "Gruparea este scrisă explicit în `m` și rămâne necesară."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul lui `m` rămâne salvat ca tabel, pentru cererile următoare",
+    "correct": false,
+    "explanation": "`m` există numai în cererea curentă."
+   },
+   {
+    "id": "d",
+    "text": "Subcererea are un nume și este folosită de două ori, dar scrisă o dată",
+    "correct": true,
+    "explanation": "Corect. `m` apare și în FROM, și în subcererea cu MAX. Fără WITH, gruparea ar fi scrisă de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0063",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "analitice",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | sal |\n|---|---|\n| Ana | 900 |\n| Dan | 800 |\n| Ion | 800 |\n| Eva | 700 |\n| Radu | 600 |\n\nCererea păstrează liniile cu `poz <= 3`:\n\n```sql\nSELECT nume FROM (\n  SELECT nume, FUNCTIE() OVER (ORDER BY sal DESC) AS poz FROM ang\n) WHERE poz <= 3;\n```\n\nCu ce funcție în locul lui `FUNCTIE` se obțin 4 linii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "doar cu DENSE_RANK",
+    "correct": true,
+    "explanation": "Corect. DENSE_RANK dă 1, 2, 2, 3, 4, deci Eva are 3 și intră. RANK dă 1, 2, 2, 4, 5, iar ROW_NUMBER 1, 2, 3, 4, 5: câte 3 linii."
+   },
+   {
+    "id": "b",
+    "text": "doar cu RANK",
+    "correct": false,
+    "explanation": "După cei doi egali pe locul 2, RANK sare la 4, deci Eva nu intră."
+   },
+   {
+    "id": "c",
+    "text": "cu RANK și cu DENSE_RANK",
+    "correct": false,
+    "explanation": "Diferă tocmai după egalități: Eva primește 4 la RANK și 3 la DENSE_RANK."
+   },
+   {
+    "id": "d",
+    "text": "doar cu ROW_NUMBER",
+    "correct": false,
+    "explanation": "ROW_NUMBER dă numere diferite tuturor, deci `<= 3` înseamnă exact 3 linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   },
+   {
+    "source": "L1",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0064",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "analitice",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "De ce dă eroare cererea și cum se repară?\n\n```sql\nSELECT nume, sal\nFROM   ang\nWHERE  RANK() OVER (ORDER BY sal DESC) <= 2;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește PARTITION BY din OVER; fără partiție, RANK nu are pe ce grup să numere",
+    "correct": false,
+    "explanation": "PARTITION BY este opțional. Fără el, tot rezultatul este o singură partiție."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește coloana calculată din SELECT; o expresie din WHERE trebuie și afișată",
+    "correct": false,
+    "explanation": "WHERE poate folosi expresii neafișate. Problema este locul funcției analitice."
+   },
+   {
+    "id": "c",
+    "text": "Funcția analitică este o funcție de grup; condiția se mută în clauza HAVING, după un GROUP BY pe nume",
+    "correct": false,
+    "explanation": "Nu este permisă nici în HAVING: se calculează după grupare și după filtrarea grupurilor."
+   },
+   {
+    "id": "d",
+    "text": "Funcția analitică nu este permisă în WHERE; se calculează într-o subcerere și se filtrează în afara ei",
+    "correct": true,
+    "explanation": "Corect. Funcțiile analitice se calculează după WHERE, deci valoarea lor nu există încă la filtrare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0065",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "analitice",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 10 angajați în 3 departamente. Câte linii dau, în ordine, cererile?\n\n```sql\nSELECT dep, AVG(sal) FROM ang GROUP BY dep;\nSELECT dep, AVG(sal) OVER (PARTITION BY dep) FROM ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "10 și 3",
+    "correct": false,
+    "explanation": "Este invers: gruparea reduce liniile, funcția analitică nu."
+   },
+   {
+    "id": "b",
+    "text": "10 și 10",
+    "correct": false,
+    "explanation": "GROUP BY dă o singură linie pentru fiecare departament."
+   },
+   {
+    "id": "c",
+    "text": "3 și 3",
+    "correct": false,
+    "explanation": "PARTITION BY alege grupul de calcul, dar nu strânge liniile."
+   },
+   {
+    "id": "d",
+    "text": "3 și 10",
+    "correct": true,
+    "explanation": "Corect. GROUP BY strânge fiecare grup într-o linie. Funcția analitică păstrează toate liniile și adaugă media lângă fiecare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0066",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "analitice",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `vanzari`:\n\n| magazin | luna | suma |\n|---|---|---|\n| A | 1 | 10 |\n| A | 2 | 20 |\n| B | 1 | 5 |\n| B | 2 | 7 |\n\nCe valori are coloana `s`, în ordinea afișării?\n\n```sql\nSELECT magazin, luna,\n       SUM(suma) OVER (PARTITION BY magazin ORDER BY luna) AS s\nFROM   vanzari\nORDER  BY magazin, luna;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "30, 30, 12, 12",
+    "correct": false,
+    "explanation": "Acesta este totalul pe magazin, fără ORDER BY în OVER."
+   },
+   {
+    "id": "b",
+    "text": "10, 20, 5, 7",
+    "correct": false,
+    "explanation": "Acestea sunt sumele simple. Funcția adună și liniile dinainte din partiție."
+   },
+   {
+    "id": "c",
+    "text": "10, 30, 5, 12",
+    "correct": true,
+    "explanation": "Corect. ORDER BY din OVER face suma cumulată, iar PARTITION BY o reia de la zero la fiecare magazin."
+   },
+   {
+    "id": "d",
+    "text": "10, 30, 35, 42",
+    "correct": false,
+    "explanation": "Suma nu continuă de la un magazin la altul, fiindcă partițiile sunt separate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0067",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "analitice",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `vanzari`:\n\n| luna | suma |\n|---|---|\n| 1 | 100 |\n| 2 | 150 |\n| 3 | 120 |\n\nVrei la fiecare lună diferența față de luna precedentă: NULL, 50, -30. Ce expresie folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`suma - LEAD(suma) OVER (ORDER BY luna)`",
+    "correct": false,
+    "explanation": "LEAD ia luna următoare: ar ieși -50, 30, NULL."
+   },
+   {
+    "id": "b",
+    "text": "`LAG(suma) OVER (ORDER BY luna) - suma`",
+    "correct": false,
+    "explanation": "Semnul este invers: ar ieși NULL, -50, 30."
+   },
+   {
+    "id": "c",
+    "text": "`suma - LAG(suma) OVER (ORDER BY luna)`",
+    "correct": true,
+    "explanation": "Corect. LAG dă valoarea din linia precedentă. La prima lună nu există, deci rezultatul este NULL."
+   },
+   {
+    "id": "d",
+    "text": "`suma - SUM(suma) OVER (ORDER BY luna)`",
+    "correct": false,
+    "explanation": "Scade suma cumulată, care include și luna curentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0068",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "analitice",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep | sal |\n|---|---|---|\n| Ana | 10 | 300 |\n| Dan | 10 | 500 |\n| Ion | 20 | 400 |\n\nCe valori `nr` primesc, în ordine, Ana, Dan și Ion?\n\n```sql\nSELECT nume,\n       ROW_NUMBER() OVER (PARTITION BY dep ORDER BY sal DESC) AS nr\nFROM   ang ORDER BY nume;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 2, 3",
+    "correct": false,
+    "explanation": "ORDER BY de la sfârșit ordonează afișarea, nu numerotarea."
+   },
+   {
+    "id": "b",
+    "text": "1, 2, 1",
+    "correct": false,
+    "explanation": "Ordinea din OVER este descrescătoare, deci Dan, cu 500, este primul în departamentul 10."
+   },
+   {
+    "id": "c",
+    "text": "2, 1, 1",
+    "correct": true,
+    "explanation": "Corect. Numerotarea se face separat în fiecare departament, descrescător după salariu."
+   },
+   {
+    "id": "d",
+    "text": "3, 1, 2",
+    "correct": false,
+    "explanation": "Ar fi numerotarea pe tot tabelul, fără PARTITION BY."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0069",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "analitice",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pentru fiecare angajat din `ang(nume, dep, sal)` vrei ce fracție din totalul salariilor departamentului său reprezintă salariul lui. Ce expresie folosești, fără GROUP BY?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`sal / SUM(sal) OVER (ORDER BY dep)`",
+    "correct": false,
+    "explanation": "ORDER BY face o sumă cumulată de la un departament la altul, nu totalul departamentului."
+   },
+   {
+    "id": "b",
+    "text": "`sal / SUM(sal)`",
+    "correct": false,
+    "explanation": "Fără OVER, SUM este funcție de grup. Amestecată cu `sal` și fără GROUP BY, dă eroare."
+   },
+   {
+    "id": "c",
+    "text": "`SUM(sal / dep) OVER (PARTITION BY sal)`",
+    "correct": false,
+    "explanation": "Împarte la codul departamentului și grupează după salariu, ambele fără sens aici."
+   },
+   {
+    "id": "d",
+    "text": "`sal / SUM(sal) OVER (PARTITION BY dep)`",
+    "correct": true,
+    "explanation": "Corect. Fără ORDER BY în OVER, suma este totalul partiției, disponibil la fiecare linie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0070",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care cerință se rezolvă prin diviziune relațională?",
+  "options": [
+   {
+    "id": "a",
+    "text": "angajații care au lucrat la cel puțin un proiect cu buget 10000",
+    "correct": false,
+    "explanation": "„Cel puțin unul” se rezolvă cu join, IN sau EXISTS."
+   },
+   {
+    "id": "b",
+    "text": "angajații care nu au lucrat la niciun proiect cu buget 10000",
+    "correct": false,
+    "explanation": "„Niciunul” se rezolvă cu un singur NOT EXISTS."
+   },
+   {
+    "id": "c",
+    "text": "angajații care au lucrat la toate proiectele cu buget 10000",
+    "correct": true,
+    "explanation": "Corect. Diviziunea răspunde la cerințe cu „toate”: fiecare element al unei mulțimi trebuie să fie legat de angajat."
+   },
+   {
+    "id": "d",
+    "text": "numărul de angajați de la fiecare proiect cu buget 10000",
+    "correct": false,
+    "explanation": "Este o agregare cu GROUP BY."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c02-0071",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `proiecte`:\n\n| pid | buget |\n|---|---|\n| 1 | 10 |\n| 2 | 20 |\n| 3 | 10 |\n\nTabelul `lucreaza`:\n\n| ang | pid |\n|---|---|\n| Ana | 1 |\n| Ana | 3 |\n| Dan | 1 |\n| Dan | 2 |\n| Ion | 1 |\n| Ion | 2 |\n| Ion | 3 |\n\nCe angajați întoarce cererea?\n\n```sql\nSELECT DISTINCT l.ang FROM lucreaza l\nWHERE NOT EXISTS (\n  SELECT 1 FROM proiecte p WHERE p.buget = 10\n  AND NOT EXISTS (SELECT 1 FROM lucreaza x\n                  WHERE x.pid = p.pid AND x.ang = l.ang))\nORDER BY l.ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ion",
+    "correct": false,
+    "explanation": "Nu se cer toate proiectele, ci doar cele cu buget 10. Ana le are."
+   },
+   {
+    "id": "b",
+    "text": "Ana, Ion",
+    "correct": true,
+    "explanation": "Corect. Se cer cei cărora nu le lipsește niciun proiect cu buget 10, adică 1 și 3. Lui Dan îi lipsește 3."
+   },
+   {
+    "id": "c",
+    "text": "Ana",
+    "correct": false,
+    "explanation": "Ion are și proiectul 2, dar proiectele în plus nu contează. „Toate” nu înseamnă „numai”."
+   },
+   {
+    "id": "d",
+    "text": "Ana, Dan, Ion",
+    "correct": false,
+    "explanation": "Dan are un singur proiect cu buget 10, nu pe ambele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0072",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `proiecte`:\n\n| pid | buget |\n|---|---|\n| 1 | 10 |\n| 2 | 20 |\n| 3 | 10 |\n\nTabelul `lucreaza`:\n\n| ang | pid |\n|---|---|\n| Ana | 1 |\n| Ana | 3 |\n| Dan | 1 |\n| Dan | 2 |\n| Ion | 1 |\n| Ion | 2 |\n| Ion | 3 |\n\nCererea ar trebui să dea angajații de la toate proiectele cu buget 10 (corect: Ana și Ion). Ce greșește?\n\n```sql\nSELECT ang FROM lucreaza\nGROUP  BY ang\nHAVING COUNT(DISTINCT pid) =\n       (SELECT COUNT(*) FROM proiecte WHERE buget = 10)\nORDER  BY ang;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Folosește `=` în loc de `>=`, singura schimbare necesară",
+    "correct": false,
+    "explanation": "Cu `>=` ar intra Ion, dar și Dan, care nu a lucrat la proiectul 3."
+   },
+   {
+    "id": "b",
+    "text": "Folosește COUNT cu DISTINCT, deși ar trebui numărate toate liniile",
+    "correct": false,
+    "explanation": "DISTINCT este corect: protejează de proiecte repetate. Fără el, rezultatul ar fi același aici."
+   },
+   {
+    "id": "c",
+    "text": "Numără toate proiectele angajatului, nu doar pe cele cu buget 10",
+    "correct": true,
+    "explanation": "Corect. Dan are 2 proiecte și apare greșit, Ion are 3 și lipsește. Trebuie join cu `proiecte` și `WHERE buget = 10` înainte de grupare."
+   },
+   {
+    "id": "d",
+    "text": "Compară cu o subcerere, ceea ce HAVING nu permite",
+    "correct": false,
+    "explanation": "HAVING acceptă subcereri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0073",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `lucreaza`:\n\n| ang | pid | an |\n|---|---|---|\n| Ana | 1 | 2024 |\n| Ana | 2 | 2025 |\n| Dan | 1 | 2024 |\n| Dan | 1 | 2025 |\n\nUn angajat poate reveni la același proiect. Mulțimea cerută este {1, 2}. Se numără cu `GROUP BY ang` și se compară cu 2. De ce trebuie `COUNT(DISTINCT pid)`, nu `COUNT(*)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`COUNT(*)` nu numără liniile care au anul diferit",
+    "correct": false,
+    "explanation": "`COUNT(*)` numără toate liniile grupului."
+   },
+   {
+    "id": "b",
+    "text": "Dan ar fi acceptat, deși a lucrat numai la proiectul 1",
+    "correct": true,
+    "explanation": "Corect. Are două linii, ambele pentru proiectul 1. `COUNT(DISTINCT pid)` îi dă 1, deci este respins."
+   },
+   {
+    "id": "c",
+    "text": "`COUNT(*)` nu poate fi folosit în HAVING",
+    "correct": false,
+    "explanation": "Poate. Problema este ce numără."
+   },
+   {
+    "id": "d",
+    "text": "Ana ar fi respinsă, deși a lucrat la ambele proiecte",
+    "correct": false,
+    "explanation": "Ana are 2 linii și 2 proiecte, deci este acceptată în ambele feluri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0074",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `lucreaza`:\n\n| ang | pid |\n|---|---|\n| Ana | 1 |\n| Ana | 2 |\n| Dan | 1 |\n| Ion | 1 |\n| Ion | 2 |\n| Ion | 3 |\n| Eva | 3 |\n\nCare angajați, în afară de Ana, au lucrat **cel mult** la aceleași proiecte ca Ana?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dan",
+    "correct": true,
+    "explanation": "Corect. Proiectele lui trebuie să fie incluse în {1, 2}. Dan are {1}."
+   },
+   {
+    "id": "b",
+    "text": "Dan, Ion",
+    "correct": false,
+    "explanation": "Ion are un proiect în plus, 3, deci nu respectă „cel mult”."
+   },
+   {
+    "id": "c",
+    "text": "Ion",
+    "correct": false,
+    "explanation": "Ion are {1, 2, 3}, deci toate proiectele Anei și încă unul: este „cel puțin aceleași”."
+   },
+   {
+    "id": "d",
+    "text": "Dan, Eva",
+    "correct": false,
+    "explanation": "Eva are {3}, care nu este printre proiectele Anei. Nu contează câte sunt, ci care sunt."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   },
+   {
+    "source": "L1",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0075",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fie P(e) mulțimea proiectelor angajatului `e` și P(200) mulțimea proiectelor angajatului 200. Ce condiție îi alege pe cei care au lucrat **cel puțin** la aceleași proiecte ca 200?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`NOT EXISTS (P(e) MINUS P(200))`",
+    "correct": false,
+    "explanation": "Spune că `e` nu are proiecte în afara celor ale lui 200, adică „cel mult aceleași”."
+   },
+   {
+    "id": "b",
+    "text": "`EXISTS (P(e) INTERSECT P(200))`",
+    "correct": false,
+    "explanation": "Cere doar un proiect comun, nu toate."
+   },
+   {
+    "id": "c",
+    "text": "`NOT EXISTS (P(200) MINUS P(e))`",
+    "correct": true,
+    "explanation": "Corect. Nu rămâne niciun proiect al lui 200 pe care `e` să nu îl aibă, deci P(200) este inclusă în P(e)."
+   },
+   {
+    "id": "d",
+    "text": "`NOT EXISTS (P(e) INTERSECT P(200))`",
+    "correct": false,
+    "explanation": "Cere să nu aibă niciun proiect comun cu 200."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   },
+   {
+    "source": "C1",
+    "page": 10
+   },
+   {
+    "source": "L1",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0076",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `proiecte`:\n\n| pid | manager |\n|---|---|\n| 1 | 102 |\n| 2 | 102 |\n| 3 | 101 |\n\nTabelul `lucreaza`:\n\n| ang | pid |\n|---|---|\n| Ana | 1 |\n| Ana | 2 |\n| Dan | 1 |\n| Dan | 3 |\n| Ion | 3 |\n| Eva | 1 |\n\nVrei angajații care au lucrat **numai** la proiecte conduse de managerul 102. Cum formulezi condiția?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu există un proiect al angajatului condus de alt manager decât 102",
+    "correct": true,
+    "explanation": "Corect. „Numai” se verifică prin lipsa excepțiilor. Rezultatul este Ana și Eva."
+   },
+   {
+    "id": "b",
+    "text": "Există un proiect al angajatului condus de alt manager decât 102",
+    "correct": false,
+    "explanation": "Îi dă tocmai pe cei care nu respectă cerința: Dan și Ion."
+   },
+   {
+    "id": "c",
+    "text": "Nu există un proiect condus de 102 la care angajatul să nu fi lucrat",
+    "correct": false,
+    "explanation": "Este diviziunea, adică „la toate proiectele lui 102”. Eva ar fi pierdută, fiindcă nu a lucrat la 2."
+   },
+   {
+    "id": "d",
+    "text": "Există un proiect al angajatului condus de managerul 102",
+    "correct": false,
+    "explanation": "Îl acceptă și pe Dan, care a lucrat și la proiectul 3, condus de 101."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   },
+   {
+    "source": "L1",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c02-0077",
+  "subject": "sabd",
+  "chapter": "02",
+  "topic": "diviziune",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Niciun proiect din tabelul `proiecte` nu are bugetul 10000. Ce întoarce cererea?\n\n```sql\nSELECT a.nume FROM ang a\nWHERE NOT EXISTS (\n  SELECT 1 FROM proiecte p WHERE p.buget = 10000\n  AND NOT EXISTS (SELECT 1 FROM lucreaza l\n                  WHERE l.pid = p.pid AND l.ang = a.nume));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciun angajat",
+    "correct": false,
+    "explanation": "Pentru acest rezultat ar trebui metoda cu numărare: după filtrarea bugetului nu rămâne niciun grup."
+   },
+   {
+    "id": "b",
+    "text": "doar angajații fără proiecte",
+    "correct": false,
+    "explanation": "Participările nu mai contează, fiindcă nu există proiect de verificat."
+   },
+   {
+    "id": "c",
+    "text": "o eroare, fiindcă subcererea nu găsește linii",
+    "correct": false,
+    "explanation": "O subcerere din EXISTS poate fi vidă. Rezultatul este FALSE, iar NOT EXISTS este TRUE."
+   },
+   {
+    "id": "d",
+    "text": "toți angajații",
+    "correct": true,
+    "explanation": "Corect. Subcererea exterioară nu are nicio linie, deci NOT EXISTS este adevărat pentru oricine. Într-o mulțime vidă nu lipsește nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C1",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

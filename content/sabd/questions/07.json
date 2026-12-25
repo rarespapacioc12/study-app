@@ -1,0 +1,2038 @@
+[
+ {
+  "id": "sabd-c07-0001",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tipul `t_limbi` a fost creat în schemă cu `CREATE TYPE t_limbi AS TABLE OF VARCHAR2(20);`. De ce eșuează comanda următoare?\n\n```sql\nCREATE TABLE angajati (\n  cod     NUMBER PRIMARY KEY,\n  limbi   t_limbi);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tip creat de utilizator nu poate fi tipul unei coloane",
+    "correct": false,
+    "explanation": "Tocmai tipurile create în schemă pot fi folosite drept tip de coloană. Interzise sunt cele declarate într-un bloc."
+   },
+   {
+    "id": "b",
+    "text": "Coloana `limbi` trebuie inițializată cu `DEFAULT t_limbi()`",
+    "correct": false,
+    "explanation": "Valoarea implicită este opțională. Fără ea, coloana primește NULL la inserare."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește clauza `NESTED TABLE limbi STORE AS …`",
+    "correct": true,
+    "explanation": "Corect. Un tablou imbricat se păstrează într-un tabel separat, pe care trebuie să îl numești la crearea coloanei. La un vector, clauza nu este necesară."
+   },
+   {
+    "id": "d",
+    "text": "Un tabel cu cheie primară nu poate avea o coloană colecție",
+    "correct": false,
+    "explanation": "Cheia primară este pe altă coloană și nu interacționează cu tipul colecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0002",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce reprezintă `limbi` și `limbi_nt` în clauza `NESTED TABLE limbi STORE AS limbi_nt`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`limbi` este coloana, iar `limbi_nt` este tabelul în care se păstrează elementele",
+    "correct": true,
+    "explanation": "Corect. Prima parte spune despre ce coloană este vorba, a doua dă numele tabelului de stocare, creat automat."
+   },
+   {
+    "id": "b",
+    "text": "`limbi` este tipul colecției, iar `limbi_nt` este coloana",
+    "correct": false,
+    "explanation": "Tipul apare în definiția coloanei, nu în această clauză. Aici se numește coloana."
+   },
+   {
+    "id": "c",
+    "text": "`limbi` este tabelul părinte, iar `limbi_nt` este tipul elementelor",
+    "correct": false,
+    "explanation": "Tabelul părinte este cel din `CREATE TABLE` sau `ALTER TABLE`. Clauza se referă la una dintre coloanele lui."
+   },
+   {
+    "id": "d",
+    "text": "`limbi` este coloana, iar `limbi_nt` este un index pe elementele ei",
+    "correct": false,
+    "explanation": "Nu se creează un index cerut de utilizator, ci un tabel separat, unde stau efectiv elementele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c07-0003",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care comandă creează în schemă un tip valid, care poate fi folosit apoi pentru o coloană?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CREATE TYPE t_x AS TABLE OF NUMBER INDEX BY PLS_INTEGER;`",
+    "correct": false,
+    "explanation": "Tablourile indexate există doar în PL/SQL. Nu pot fi tipuri de schemă și nici nu pot fi stocate."
+   },
+   {
+    "id": "b",
+    "text": "`CREATE TYPE t_x IS RECORD (a NUMBER, b NUMBER);`",
+    "correct": false,
+    "explanation": "`RECORD` este un tip PL/SQL. Echivalentul cunoscut de SQL este `CREATE TYPE … AS OBJECT`."
+   },
+   {
+    "id": "c",
+    "text": "`CREATE TYPE t_x AS VARRAY OF NUMBER;`",
+    "correct": false,
+    "explanation": "La un vector, dimensiunea maximă este obligatorie: `VARRAY(n)`."
+   },
+   {
+    "id": "d",
+    "text": "`CREATE TYPE t_x AS VARRAY(4) OF NUMBER;`",
+    "correct": true,
+    "explanation": "Corect. La nivel de schemă se pot crea vectori, tablouri imbricate și tipuri obiect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 4
+   },
+   {
+    "source": "C4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0004",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Vrei o coloană în care fiecare linie să țină o listă de perechi (cod, job). În ce ordine creezi obiectele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabelul, apoi tipul tablou imbricat, apoi tipul obiect",
+    "correct": false,
+    "explanation": "Ordinea este inversă dependențelor: tabelul are nevoie de tipul colecției, care are nevoie de tipul elementului."
+   },
+   {
+    "id": "b",
+    "text": "Tipul tablou imbricat, apoi tipul obiect, apoi tabelul",
+    "correct": false,
+    "explanation": "Tipul colecției se referă la tipul obiect, care încă nu există."
+   },
+   {
+    "id": "c",
+    "text": "Tipul obiect, apoi tipul tablou imbricat, apoi tabelul",
+    "correct": true,
+    "explanation": "Corect. Fiecare obiect se bazează pe cel dinainte: întâi elementul (`AS OBJECT`), apoi colecția (`AS TABLE OF`), apoi coloana de acel tip."
+   },
+   {
+    "id": "d",
+    "text": "Tipul obiect, apoi tabelul, apoi tipul tablou imbricat",
+    "correct": false,
+    "explanation": "Coloana trebuie să aibă un tip existent, deci colecția se creează înaintea tabelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 4
+   },
+   {
+    "source": "C4",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0005",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are o coloană de tipul `t_proiecte`. Comanda `DROP TYPE t_proiecte;` este respinsă. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tipul are deja valori, care trebuie șterse înainte cu `DELETE FROM ang`",
+    "correct": false,
+    "explanation": "Contează structura, nu datele: comanda este respinsă și când tabelul este gol."
+   },
+   {
+    "id": "b",
+    "text": "Un tip se poate șterge doar din blocul în care a fost declarat",
+    "correct": false,
+    "explanation": "Un tip creat cu `CREATE TYPE` este obiect al schemei, nu al unui bloc, și se șterge cu `DROP TYPE`."
+   },
+   {
+    "id": "c",
+    "text": "Un tabel depinde de el, iar ștergerea ar cere `DROP TYPE … FORCE`",
+    "correct": true,
+    "explanation": "Corect. Coloana `ang.p` nu ar mai avea tip. Oracle refuză ștergerea fără `FORCE`, iar pentru modificări există `ALTER TYPE`."
+   },
+   {
+    "id": "d",
+    "text": "Tranzacția curentă nu este încheiată cu `COMMIT`",
+    "correct": false,
+    "explanation": "`DROP` este o comandă LDD și confirmă singură tranzacția. Cauza este dependența."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 4
+   },
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0006",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`lista_nr` este un tip `TABLE OF NUMBER`, iar tabelul `t (id, l lista_nr)` este gol. Se rulează:\n\n```sql\nINSERT INTO t VALUES (1, NULL);\nINSERT INTO t VALUES (2, lista_nr());\nINSERT INTO t VALUES (3, lista_nr(7, NULL));\nSELECT id, NVL(CARDINALITY(l), -1) AS n FROM t ORDER BY id;\n```\n\nCe valori are coloana `n`, în ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0`, `0`, `2`",
+    "correct": false,
+    "explanation": "Colecția NULL nu este vidă: `CARDINALITY` dă NULL pentru ea, iar `NVL` îl transformă în -1."
+   },
+   {
+    "id": "b",
+    "text": "`-1`, `0`, `2`",
+    "correct": true,
+    "explanation": "Corect. Prima colecție este NULL, deci `CARDINALITY` este NULL. A doua este vidă, cu 0 elemente. A treia are două elemente, unul cu valoarea NULL. (Completare: documentația Oracle anunță NULL și la o colecție vidă, dar la rulare rezultatul este 0.)"
+   },
+   {
+    "id": "c",
+    "text": "`-1`, `-1`, `2`",
+    "correct": false,
+    "explanation": "Constructorul gol dă o colecție vidă, dar existentă. `CARDINALITY` este 0, nu NULL."
+   },
+   {
+    "id": "d",
+    "text": "`-1`, `0`, `1`",
+    "correct": false,
+    "explanation": "Un element NULL este tot un element și este numărat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   },
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0007",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile adevărate despre coloanele de tip colecție.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Elementele unui vector stau în linia tabelului, ca parte a ei",
+    "correct": true,
+    "explanation": "Corect. Vectorul se stochează „în linie”, fără un tabel separat. (Completare: vectorii foarte mari sunt mutați de Oracle într-un LOB.)"
+   },
+   {
+    "id": "b",
+    "text": "Un vector stocat se poate modifica element cu element din SQL",
+    "correct": false,
+    "explanation": "La vectori operațiile sunt atomice: se citește colecția, se modifică în PL/SQL și se rescrie întreagă."
+   },
+   {
+    "id": "c",
+    "text": "Coloana poate fi adăugată și într-un tabel existent",
+    "correct": true,
+    "explanation": "Corect. Se folosește `ALTER TABLE … ADD`, cu clauza de stocare dacă tipul este tablou imbricat."
+   },
+   {
+    "id": "d",
+    "text": "După adăugarea coloanei, liniile existente au o colecție vidă",
+    "correct": false,
+    "explanation": "Au NULL. Devin vide abia după un `UPDATE` cu constructorul gol."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 5
+   },
+   {
+    "source": "C4",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0008",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Se dau tipurile și tabelul:\n\n```sql\nCREATE TYPE t_ang AS OBJECT (cod NUMBER, job VARCHAR2(10));\n/\nCREATE TYPE t_echipa AS TABLE OF t_ang;\n/\nCREATE TABLE dep (id NUMBER, e t_echipa)\n  NESTED TABLE e STORE AS e_nt;\n```\n\nCum inserezi departamentul 10 cu doi angajați?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO dep VALUES (10, t_echipa(1, 'IT', 2, 'HR'));`",
+    "correct": false,
+    "explanation": "Elementele colecției trebuie să fie obiecte `t_ang`, nu valori scalare puse una după alta."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO dep VALUES (10, t_ang(1, 'IT'), t_ang(2, 'HR'));`",
+    "correct": false,
+    "explanation": "Tabelul are două coloane, iar aici sunt trei valori. Obiectele trebuie strânse într-o colecție."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO dep VALUES (10, t_echipa(t_ang(1, 'IT'), t_ang(2, 'HR')));`",
+    "correct": true,
+    "explanation": "Corect. Constructorul colecției primește elementele, iar fiecare element este construit cu constructorul tipului obiect."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO dep VALUES (10, t_ang(t_echipa(1, 'IT'), t_echipa(2, 'HR')));`",
+    "correct": false,
+    "explanation": "Constructorii sunt inversați: colecția conține obiecte, nu obiectul conține colecții."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 6
+   },
+   {
+    "source": "C4",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0009",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`lista_nr` este un tip de schemă `TABLE OF NUMBER`, iar tabelul `t (id, l lista_nr)` este gol. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  v lista_nr := lista_nr(10, 20, 30);\nBEGIN\n  v.DELETE(1);\n  DBMS_OUTPUT.PUT(v.FIRST || ' ' || v.LAST || ' ');\n  INSERT INTO t VALUES (1, v);\n  SELECT l INTO v FROM t WHERE id = 1;\n  DBMS_OUTPUT.PUT_LINE(v.FIRST || ' ' || v.LAST);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 3 2 3`",
+    "correct": false,
+    "explanation": "În tabel se păstrează elementele, nu și pozițiile lor. La recitire, golul dispare."
+   },
+   {
+    "id": "b",
+    "text": "`2 3 1 2`",
+    "correct": true,
+    "explanation": "Corect. În memorie, după ștergere, indicii rămân 2 și 3. Se stochează doar cele două elemente, iar la citire ele primesc din nou indici consecutivi, de la 1."
+   },
+   {
+    "id": "c",
+    "text": "`1 2 1 2`",
+    "correct": false,
+    "explanation": "`DELETE` nu renumerotează elementele colecției din memorie: `FIRST` devine 2."
+   },
+   {
+    "id": "d",
+    "text": "`2 3 1 3`",
+    "correct": false,
+    "explanation": "Elementul șters nu este stocat ca NULL. La recitire sunt doar două elemente, deci `LAST` este 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 6
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0010",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Coloana `ang.p` este un vector de cel mult cinci șiruri. Blocul rulează fără eroare, dar proiectul `Gama` nu apare în tabel. De ce?\n```sql\nDECLARE\n  v t_proiecte;\nBEGIN\n  SELECT p INTO v FROM ang WHERE id = 1;\n  v.EXTEND;\n  v(v.LAST) := 'Gama';\n  COMMIT;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`COMMIT` nu salvează coloanele de tip colecție",
+    "correct": false,
+    "explanation": "Colecțiile stocate fac parte din tranzacție ca orice altă coloană."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește un `UPDATE` care să rescrie coloana cu `v`",
+    "correct": true,
+    "explanation": "Corect. `SELECT INTO` aduce o copie. Modificarea ei nu schimbă tabelul, deci trebuie rescrisă: `UPDATE ang SET p = v WHERE id = 1;`."
+   },
+   {
+    "id": "c",
+    "text": "`EXTEND` nu are efect asupra unui vector",
+    "correct": false,
+    "explanation": "`EXTEND` merge la vectori până la dimensiunea maximă, iar aici mai este loc."
+   },
+   {
+    "id": "d",
+    "text": "Trebuia folosit `INSERT INTO TABLE(…)` în loc de `EXTEND`",
+    "correct": false,
+    "explanation": "DML-ul pe elemente există doar pentru tablouri imbricate. Vectorul se modifică atomic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 6
+   },
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0011",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Coloana `ang.p` are tipul de schemă `t_proiecte`, creat ca `VARRAY(5) OF VARCHAR2(15)`. Blocul următor eșuează. Ce trebuie schimbat?\n```sql\nDECLARE\n  TYPE t_local IS VARRAY(5) OF VARCHAR2(15);\n  v t_local := t_local('Alfa');\nBEGIN\n  INSERT INTO ang VALUES (1, v);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vectorul trebuie să aibă toate cele cinci elemente",
+    "correct": false,
+    "explanation": "5 este numărul maxim. Un vector cu un singur element este valid."
+   },
+   {
+    "id": "b",
+    "text": "În `VALUES` trebuie scris `TABLE(v)`",
+    "correct": false,
+    "explanation": "`TABLE` transformă o colecție în linii, pentru `FROM`. Coloana are nevoie de colecția însăși."
+   },
+   {
+    "id": "c",
+    "text": "Variabila trebuie declarată cu tipul coloanei, de exemplu `v ang.p%TYPE`",
+    "correct": true,
+    "explanation": "Corect. Două tipuri cu aceeași structură, dar cu nume diferite, sunt tipuri diferite. Variabila trebuie să aibă tipul `t_proiecte`, scris direct sau preluat cu `%TYPE`."
+   },
+   {
+    "id": "d",
+    "text": "Constructorul nu este permis în `DECLARE`; se mută după `BEGIN`",
+    "correct": false,
+    "explanation": "Inițializarea cu constructorul la declarare este permisă și obișnuită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 6
+   },
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0012",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Proiectele unui angajat pot sta într-o coloană de tip colecție sau într-un tabel copil. Care este un avantaj al coloanei colecție?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Interogările devin mai simple decât un `JOIN`",
+    "correct": false,
+    "explanation": "Interogările cu `TABLE` sunt mai complexe. Acesta este unul dintre dezavantaje."
+   },
+   {
+    "id": "b",
+    "text": "Schema se mută mai ușor pe alt SGBD",
+    "correct": false,
+    "explanation": "Tipurile colecție sunt specifice Oracle, deci schema este mai puțin portabilă."
+   },
+   {
+    "id": "c",
+    "text": "Lista stă în linia angajatului, fără tabel de legătură",
+    "correct": true,
+    "explanation": "Corect. Relația unu-la-mulți încape într-o singură linie, care poate fi citită și scrisă ca întreg."
+   },
+   {
+    "id": "d",
+    "text": "Se pot folosi și tablouri indexate, mai rapide",
+    "correct": false,
+    "explanation": "Tablourile indexate nu pot fi stocate în coloane, ci există doar în PL/SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 3
+   },
+   {
+    "source": "L4",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c07-0013",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are o coloană colecție, `p`:\n\n| id | p |\n|---|---|\n| 1 | (Alfa, Beta) |\n| 2 | NULL |\n| 3 | (Alfa) |\n| 4 | vidă |\n\nCâte linii întoarce cererea?\n\n```sql\nSELECT a.id, x.COLUMN_VALUE\nFROM   ang a, TABLE(a.p) x;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "Ar însemna câte o linie și pentru colecția NULL sau pentru cea vidă. Fără elemente, părintele nu apare deloc."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": true,
+    "explanation": "Corect. Rezultă o linie pentru fiecare element: două pentru angajatul 1 și una pentru 3. Colecția NULL și cea vidă nu au elemente."
+   },
+   {
+    "id": "c",
+    "text": "`12`",
+    "correct": false,
+    "explanation": "Nu este produs cartezian între cele patru linii și toate cele trei elemente. `TABLE(a.p)` se evaluează separat pentru fiecare linie."
+   },
+   {
+    "id": "d",
+    "text": "`4`",
+    "correct": false,
+    "explanation": "Numărul de linii este dat de elemente, nu de angajați."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0014",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Coloana `ang.p` este un vector de șiruri cu numele proiectelor. Cum afli angajații care lucrează la proiectul `Beta`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT id FROM ang a WHERE a.p = t_proiecte('Beta');`",
+    "correct": false,
+    "explanation": "Vectorii nu pot fi comparați cu `=`. Chiar dacă s-ar putea, s-ar căuta angajații care au doar proiectul `Beta`."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT id FROM ang a WHERE TABLE(a.p).COLUMN_VALUE = 'Beta';`",
+    "correct": false,
+    "explanation": "`COLUMN_VALUE` este pseudocoloana rezultatului lui `TABLE`, iar `TABLE` se scrie în `FROM`, nu într-o condiție."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT id FROM ang WHERE 'Beta' IN p;`",
+    "correct": false,
+    "explanation": "`IN` cere o listă sau o subcerere. Colecția trebuie întâi transformată în linii."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT id FROM ang a WHERE 'Beta' IN (SELECT COLUMN_VALUE FROM TABLE(a.p));`",
+    "correct": true,
+    "explanation": "Corect. `TABLE(a.p)` transformă vectorul liniei curente în linii, iar valorile scalare se citesc prin `COLUMN_VALUE`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0015",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are o coloană colecție, `p`:\n\n| id | p |\n|---|---|\n| 1 | (Alfa, Beta) |\n| 2 | NULL |\n| 3 | (Alfa) |\n| 4 | vidă |\n\nCe afișează cererea?\n\n```sql\nSELECT x.COLUMN_VALUE, COUNT(*)\nFROM   ang a, TABLE(a.p) x\nGROUP  BY x.COLUMN_VALUE\nORDER  BY 1;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Alfa 2`, apoi `Beta 1`",
+    "correct": true,
+    "explanation": "Corect. După desfacerea colecțiilor, elementele se grupează ca orice coloană. `Alfa` apare la doi angajați, iar `Beta` la unul."
+   },
+   {
+    "id": "b",
+    "text": "`Alfa 1`, apoi `Beta 1`",
+    "correct": false,
+    "explanation": "Cererea numără toate aparițiile, din toate colecțiile, nu proiectele distincte."
+   },
+   {
+    "id": "c",
+    "text": "`(Alfa, Beta) 1`, apoi `(Alfa) 1`",
+    "correct": false,
+    "explanation": "Gruparea se face după element, nu după colecția întreagă."
+   },
+   {
+    "id": "d",
+    "text": "Eroare, funcțiile de grup nu se aplică pe `TABLE`",
+    "correct": false,
+    "explanation": "Rezultatul lui `TABLE` se comportă ca un tabel: acceptă `WHERE`, `JOIN` și funcții de grup."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0016",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`dep.e` este un tablou imbricat de obiecte cu atributele `cod` și `job`. Ce scrii în locul punctelor pentru a afișa jobul fiecărui element?\n\n```sql\nSELECT d.id, …\nFROM   dep d, TABLE(d.e) x;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`x.COLUMN_VALUE.job`",
+    "correct": false,
+    "explanation": "`COLUMN_VALUE` se folosește la colecții de valori scalare. La obiecte se scriu direct atributele."
+   },
+   {
+    "id": "b",
+    "text": "`x.job`",
+    "correct": true,
+    "explanation": "Corect. Pentru elemente de tip obiect, atributele devin coloane ale rezultatului lui `TABLE`."
+   },
+   {
+    "id": "c",
+    "text": "`d.e.job`",
+    "correct": false,
+    "explanation": "`d.e` este colecția întreagă, care nu are atributul `job`. Atributul aparține elementelor."
+   },
+   {
+    "id": "d",
+    "text": "`d.job`",
+    "correct": false,
+    "explanation": "Tabelul `dep` nu are coloana `job`. Ea vine din elementele colecției."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0017",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `dep` are două departamente, 10 și 20, ambele cu tabloul imbricat `e` inițializat. Vrei să adaugi un angajat în departamentul 10, dar comanda dă eroare. De ce?\n\n```sql\nINSERT INTO TABLE(SELECT e FROM dep)\nVALUES (t_ang(4, 'PR'));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`VALUES` trebuie să primească o colecție `t_echipa(…)`, nu un element",
+    "correct": false,
+    "explanation": "Prin `TABLE`, ținta este chiar lista de elemente, deci se inserează câte un element."
+   },
+   {
+    "id": "b",
+    "text": "Pe un tablou imbricat stocat se poate face doar `UPDATE` al colecției întregi",
+    "correct": false,
+    "explanation": "Restricția este a vectorilor. Tablourile imbricate acceptă DML pe elemente."
+   },
+   {
+    "id": "c",
+    "text": "Subcererea alege două colecții; îi lipsește `WHERE id = 10`",
+    "correct": true,
+    "explanation": "Corect. `TABLE(SELECT …)` trebuie să indice o singură colecție, adică o singură linie a părintelui. Cu `WHERE id = 10` comanda reușește."
+   },
+   {
+    "id": "d",
+    "text": "Inserarea trebuie făcută în tabelul de stocare `e_nt`",
+    "correct": false,
+    "explanation": "La tabelul de stocare se ajunge doar prin coloana părintelui, cu `TABLE`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0018",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`dep.e` este un tablou imbricat de obiecte (`cod`, `job`), stocat în `e_nt`. Departamentul 10 are angajații 1 și 2. Cum schimbi doar jobul angajatului 2 în `PR`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UPDATE dep SET e.job = 'PR' WHERE id = 10 AND e.cod = 2;`",
+    "correct": false,
+    "explanation": "Coloana `e` este o colecție, nu un obiect, deci nu are atributele `job` și `cod`."
+   },
+   {
+    "id": "b",
+    "text": "`UPDATE dep SET e = t_echipa(t_ang(2, 'PR')) WHERE id = 10;`",
+    "correct": false,
+    "explanation": "Se execută, dar înlocuiește toată colecția: angajatul 1 dispare."
+   },
+   {
+    "id": "c",
+    "text": "`UPDATE e_nt SET job = 'PR' WHERE cod = 2;`",
+    "correct": false,
+    "explanation": "Tabelul de stocare nu poate fi accesat direct, ci doar prin coloana părintelui."
+   },
+   {
+    "id": "d",
+    "text": "`UPDATE TABLE(SELECT e FROM dep WHERE id = 10) x SET x.job = 'PR' WHERE x.cod = 2;`",
+    "correct": true,
+    "explanation": "Corect. `TABLE` cu o subcerere care alege colecția departamentului 10 face ca elementele ei să poată fi modificate ca niște linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0019",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`dep.e` este un tablou imbricat. Departamentul 10 are două elemente, iar departamentul 20 are unul. Alte departamente nu există. Ce dau, pe rând, cele două cereri?\n\n```sql\nDELETE FROM TABLE(SELECT e FROM dep WHERE id = 20);\nSELECT COUNT(*) FROM dep;\nSELECT NVL(CARDINALITY(e), -1) FROM dep WHERE id = 20;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1` și nicio linie",
+    "correct": false,
+    "explanation": "S-ar întâmpla cu `DELETE FROM dep WHERE id = 20`. Aici ținta este colecția, nu linia departamentului."
+   },
+   {
+    "id": "b",
+    "text": "`2` și `-1`",
+    "correct": false,
+    "explanation": "Colecția rămâne fără elemente, dar nu devine NULL, deci `CARDINALITY` este 0."
+   },
+   {
+    "id": "c",
+    "text": "`2` și `0`",
+    "correct": true,
+    "explanation": "Corect. Se șterg elementele colecției, nu linia părinte. Departamentul 20 rămâne, cu o colecție vidă."
+   },
+   {
+    "id": "d",
+    "text": "`2` și `1`",
+    "correct": false,
+    "explanation": "Fără `WHERE` pe elemente se șterg toate elementele colecției alese, deci și singurul element."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   },
+   {
+    "source": "C4",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0020",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Coloana `ang.p` este `VARRAY(5)` și are două elemente la angajatul 1. Comanda următoare dă eroare:\n\n```sql\nINSERT INTO TABLE(SELECT p FROM ang WHERE id = 1) VALUES ('Gama');\n```\n\nCare este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vectorul este plin; trebuie mărită limita",
+    "correct": false,
+    "explanation": "Limita este 5, iar vectorul are două elemente. Nu lipsa locului este problema."
+   },
+   {
+    "id": "b",
+    "text": "Colecția este NULL; trebuie inițializată cu `UPDATE`",
+    "correct": false,
+    "explanation": "Colecția are deja două elemente, deci este inițializată."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește constructorul: `VALUES (t_proiecte('Gama'))`",
+    "correct": false,
+    "explanation": "Prin `TABLE` s-ar insera un element, nu o colecție. Oricum, operația nu este permisă pe un vector."
+   },
+   {
+    "id": "d",
+    "text": "Elementele unui vector nu pot fi modificate separat, prin `TABLE`",
+    "correct": true,
+    "explanation": "Corect. DML-ul pe elemente este permis doar la tablouri imbricate. Vectorul se citește într-o variabilă, se modifică și se rescrie întreg."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 6
+   },
+   {
+    "source": "C4",
+    "page": 7
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0021",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelele `dep (id, lista)` și `ang (cod, dep)`; `lista` are tipul de schemă `lista_nr`, `TABLE OF NUMBER`:\n\n| dep.id |\n|---|\n| 10 |\n| 20 |\n| 30 |\n\n| ang.cod | ang.dep |\n|---|---|\n| 1 | 10 |\n| 2 | 10 |\n| 3 | 20 |\n\nCe valori are coloana `n`, în ordine?\n\n```sql\nUPDATE dep d SET lista = CAST(MULTISET(\n    SELECT a.cod FROM ang a WHERE a.dep = d.id) AS lista_nr);\nSELECT id, CARDINALITY(lista) AS n FROM dep ORDER BY id;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2`, `1`, `0`",
+    "correct": true,
+    "explanation": "Corect. Subcererea corelată se evaluează pentru fiecare departament. Pentru 30 nu găsește linii, iar `CAST(MULTISET(…))` dă o colecție vidă, nu NULL. (Completare: documentația Oracle anunță NULL și la o colecție vidă, dar la rulare rezultatul este 0.)"
+   },
+   {
+    "id": "b",
+    "text": "`2`, `1`, NULL",
+    "correct": false,
+    "explanation": "Un `MULTISET` peste zero linii este o colecție fără elemente, deci `CARDINALITY` este 0."
+   },
+   {
+    "id": "c",
+    "text": "`3`, `3`, `3`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul fără condiția `a.dep = d.id`, care leagă subcererea de departamentul curent."
+   },
+   {
+    "id": "d",
+    "text": "Eroare la departamentul 30, care nu are angajați",
+    "correct": false,
+    "explanation": "Regula „exact o linie” este a lui `SELECT INTO`. `MULTISET` acceptă oricâte linii, inclusiv zero."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0022",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`lista_nr` este un tip de schemă `TABLE OF NUMBER`. Ce expresie construiește o colecție de acest tip din codurile tabelului `ang`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`TABLE(SELECT cod FROM ang) AS lista_nr`",
+    "correct": false,
+    "explanation": "`TABLE` face operația inversă: din colecție în linii."
+   },
+   {
+    "id": "b",
+    "text": "`MULTISET(CAST(SELECT cod FROM ang) AS lista_nr)`",
+    "correct": false,
+    "explanation": "Ordinea este inversă. Întâi `MULTISET` adună liniile, apoi `CAST` le dă tipul."
+   },
+   {
+    "id": "c",
+    "text": "`CAST(MULTISET(SELECT cod FROM ang) AS lista_nr)`",
+    "correct": true,
+    "explanation": "Corect. `MULTISET` adună liniile subcererii, iar `CAST … AS` precizează tipul colecției rezultate."
+   },
+   {
+    "id": "d",
+    "text": "`CAST(SELECT cod FROM ang AS lista_nr)`",
+    "correct": false,
+    "explanation": "Fără `MULTISET`, `CAST` așteaptă o singură valoare, nu mai multe linii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0023",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tipul `t_echipa` este un tablou imbricat de obiecte cu atributele `cod` și `job`. Ce scrii în locul punctelor pentru a afișa jobul fiecărui angajat?\n```sql\nDECLARE\n  v t_echipa;\nBEGIN\n  SELECT e INTO v FROM dep WHERE id = 10;\n  FOR i IN 1..v.COUNT LOOP\n    DBMS_OUTPUT.PUT_LINE(…);\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v.job(i)`",
+    "correct": false,
+    "explanation": "Colecția nu are atributul `job`. Întâi se alege elementul, apoi atributul lui."
+   },
+   {
+    "id": "b",
+    "text": "`v(i).COLUMN_VALUE`",
+    "correct": false,
+    "explanation": "`COLUMN_VALUE` există doar în SQL, în rezultatul lui `TABLE`, pentru valori scalare."
+   },
+   {
+    "id": "c",
+    "text": "`v(i)(job)`",
+    "correct": false,
+    "explanation": "Două seturi de paranteze se folosesc la colecții de colecții. Atributul unui obiect se scrie după punct."
+   },
+   {
+    "id": "d",
+    "text": "`v(i).job`",
+    "correct": true,
+    "explanation": "Corect. `v(i)` este un obiect, iar atributele lui se citesc cu punct, ca la o înregistrare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 2
+   },
+   {
+    "source": "C4",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0024",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "table",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. Ce schimbare îl face să afișeze 15?\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(4, 5, 6);\n  s NUMBER;\nBEGIN\n  SELECT SUM(COLUMN_VALUE) INTO s FROM TABLE(v);\n  DBMS_OUTPUT.PUT_LINE(s);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se înlocuiește `COLUMN_VALUE` cu `v(i)`",
+    "correct": false,
+    "explanation": "În rezultatul lui `TABLE`, valorile scalare chiar se citesc prin `COLUMN_VALUE`. Variabila `i` nici nu există."
+   },
+   {
+    "id": "b",
+    "text": "Se creează tipul cu `CREATE TYPE` și se folosește acela pentru `v`",
+    "correct": true,
+    "explanation": "Corect. Motorul SQL nu cunoaște un tip declarat local, într-un bloc. Cu un tip de schemă, `TABLE(v)` funcționează."
+   },
+   {
+    "id": "c",
+    "text": "Se declară `v` ca vector: `VARRAY(3) OF NUMBER`",
+    "correct": false,
+    "explanation": "Și un vector declarat local este necunoscut motorului SQL. Contează unde este declarat tipul, nu felul colecției."
+   },
+   {
+    "id": "d",
+    "text": "Se scrie `SELECT … BULK COLLECT INTO s`",
+    "correct": false,
+    "explanation": "Suma este o singură valoare, deci `INTO s` este corect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   },
+   {
+    "source": "C4",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0025",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_linie IS TABLE OF NUMBER;\n  TYPE t_mat   IS TABLE OF t_linie;\n  m t_mat := t_mat(t_linie(1, 2, 3), t_linie(4, 5, 6));\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(m(2)(1) || ' ' || m.COUNT || ' ' || m(2).COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 2 3`",
+    "correct": false,
+    "explanation": "Prima paranteză alege linia, a doua coloana. `m(1)(2)` ar fi 2."
+   },
+   {
+    "id": "b",
+    "text": "`4 6 3`",
+    "correct": false,
+    "explanation": "`m.COUNT` numără elementele colecției exterioare, adică liniile, nu toate numerele."
+   },
+   {
+    "id": "c",
+    "text": "`4 2 3`",
+    "correct": true,
+    "explanation": "Corect. `m(2)` este a doua linie, iar `m(2)(1)` primul ei element, 4. Matricea are două linii, iar linia 2 are trei elemente."
+   },
+   {
+    "id": "d",
+    "text": "`4 3 2`",
+    "correct": false,
+    "explanation": "Dimensiunile sunt inversate. Colecția exterioară are două elemente, fiecare cu câte trei numere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0026",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "La care linie apare `COLLECTION_IS_NULL`?\n```sql\nDECLARE\n  TYPE t_linie IS TABLE OF NUMBER;\n  TYPE t_mat   IS TABLE OF t_linie;\n  m t_mat := t_mat();       -- 1\nBEGIN\n  m.EXTEND(2);              -- 2\n  m(1) := t_linie(7);       -- 3\n  m(1).EXTEND;              -- 4\n  m(2).EXTEND;              -- 5\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "La linia 2",
+    "correct": false,
+    "explanation": "`m` este inițializată cu constructorul, deci poate fi extinsă."
+   },
+   {
+    "id": "b",
+    "text": "La linia 4",
+    "correct": false,
+    "explanation": "`m(1)` a fost inițializată la linia 3, cu un element, deci poate fi extinsă."
+   },
+   {
+    "id": "c",
+    "text": "La linia 3",
+    "correct": false,
+    "explanation": "Atribuirea unei colecții pe o poziție existentă este permisă și chiar inițializează elementul."
+   },
+   {
+    "id": "d",
+    "text": "La linia 5",
+    "correct": true,
+    "explanation": "Corect. `EXTEND` pe colecția exterioară adaugă elemente NULL. `m(2)` nu a primit niciun constructor, deci este o colecție neinițializată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0027",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_int IS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n  TYPE t_ext IS TABLE OF t_int INDEX BY VARCHAR2(5);\n  v t_ext;\nBEGIN\n  v('a')(3) := 10;\n  v('a')(8) := 20;\n  v('b')(3) := 30;\n  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v('a').COUNT || ' ' || v('b').LAST);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 2 3`",
+    "correct": true,
+    "explanation": "Corect. La colecții indexate nu este nevoie de inițializare pe niciun nivel. Cheile exterioare sunt `a` și `b`, `v('a')` are două elemente, iar ultimul indice din `v('b')` este 3."
+   },
+   {
+    "id": "b",
+    "text": "`3 2 3`",
+    "correct": false,
+    "explanation": "Trei este numărul total de valori. `v.COUNT` numără doar cheile exterioare."
+   },
+   {
+    "id": "c",
+    "text": "`2 2 30`",
+    "correct": false,
+    "explanation": "`LAST` dă indicele, nu valoarea. Valoarea ar fi `v('b')(3)`."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, `v('a')` trebuie inițializat înainte",
+    "correct": false,
+    "explanation": "Inițializarea este obligatorie la tablouri imbricate și vectori. Elementele tablourilor indexate apar prin atribuire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0028",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v` este un vector ale cărui elemente sunt tablouri indexate. Ce instrucțiuni sunt necesare și suficiente în locul comentariului pentru ca blocul să afișeze 7?\n```sql\nDECLARE\n  TYPE t_nr  IS TABLE OF NUMBER INDEX BY PLS_INTEGER;\n  TYPE t_vec IS VARRAY(5) OF t_nr;\n  v t_vec;\nBEGIN\n  -- aici\n  v(1)(100) := 7;\n  DBMS_OUTPUT.PUT_LINE(v(1)(100));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v := t_vec(); v.EXTEND; v(1) := t_nr(); v(1).EXTEND(100);`",
+    "correct": false,
+    "explanation": "`EXTEND` nu există la tablourile indexate, deci blocul nu compilează. Nivelul interior nu are nevoie de pregătire."
+   },
+   {
+    "id": "b",
+    "text": "`v := t_vec();`",
+    "correct": false,
+    "explanation": "Vectorul este inițializat, dar vid: poziția 1 nu există încă, deci apare `SUBSCRIPT_BEYOND_COUNT`."
+   },
+   {
+    "id": "c",
+    "text": "`v := t_vec(); v.EXTEND;`",
+    "correct": true,
+    "explanation": "Corect. Regula se aplică pe fiecare nivel. Vectorul exterior cere constructor și `EXTEND`, iar tabloul indexat din interior acceptă direct orice cheie."
+   },
+   {
+    "id": "d",
+    "text": "`v(1) := t_vec(); v(1).EXTEND(100);`",
+    "correct": false,
+    "explanation": "`v(1)` este un tablou indexat, nu un vector, iar `v` însuși rămâne neinițializat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   },
+   {
+    "source": "L4",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0029",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul trebuie să afișeze toate cele patru numere. Ce se întâmplă la rulare?\n```sql\nDECLARE\n  TYPE t_linie IS TABLE OF NUMBER;\n  TYPE t_mat   IS TABLE OF t_linie;\n  m t_mat := t_mat(t_linie(1, 2, 3), t_linie(4));\nBEGIN\n  FOR i IN 1..m.COUNT LOOP\n    FOR j IN 1..m.COUNT LOOP\n      DBMS_OUTPUT.PUT_LINE(m(i)(j));\n    END LOOP;\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Afișează 1, 2, 3, 4",
+    "correct": false,
+    "explanation": "Ar fi corect dacă bucla interioară ar merge până la `m(i).COUNT`, lungimea liniei curente."
+   },
+   {
+    "id": "b",
+    "text": "Afișează 1, 2, 4, apoi apare `SUBSCRIPT_BEYOND_COUNT`",
+    "correct": true,
+    "explanation": "Corect. `m.COUNT` este 2, deci din prima linie se pierde 3, iar din a doua se cere `m(2)(2)`, care nu există. Limita corectă este `m(i).COUNT`."
+   },
+   {
+    "id": "c",
+    "text": "Afișează 1, 2, 4 și se termină normal",
+    "correct": false,
+    "explanation": "Citirea unei poziții inexistente nu este ignorată: lansează o excepție."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează, liniile au lungimi diferite",
+    "correct": false,
+    "explanation": "Colecțiile interioare pot avea oricâte elemente. Doar programul trebuie să țină cont de asta."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0030",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_linie IS TABLE OF NUMBER;\n  TYPE t_mat   IS TABLE OF t_linie;\n  a t_mat := t_mat(t_linie(1, 2), t_linie(3, 4));\n  b t_mat := t_mat(t_linie(0, 0), t_linie(0, 0));\nBEGIN\n  FOR i IN 1..2 LOOP\n    FOR j IN 1..2 LOOP\n      b(j)(i) := a(i)(j);\n    END LOOP;\n  END LOOP;\n  DBMS_OUTPUT.PUT_LINE(b(1)(1) || b(1)(2) || b(2)(1) || b(2)(2));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1234`",
+    "correct": false,
+    "explanation": "Ar fi o copie simplă, cu `b(i)(j) := a(i)(j)`. Aici indicii din stânga sunt inversați."
+   },
+   {
+    "id": "b",
+    "text": "`1324`",
+    "correct": true,
+    "explanation": "Corect. Elementul de pe linia `i`, coloana `j` ajunge pe linia `j`, coloana `i`, deci `b` este transpusa: liniile ei sunt 1 3 și 2 4."
+   },
+   {
+    "id": "c",
+    "text": "`4321`",
+    "correct": false,
+    "explanation": "Ar însemna inversarea ordinii tuturor elementelor. Transpunerea păstrează diagonala: 1 și 4 rămân pe loc."
+   },
+   {
+    "id": "d",
+    "text": "`2143`",
+    "correct": false,
+    "explanation": "Ar însemna inversarea coloanelor. Transpunerea schimbă liniile cu coloanele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 4
+   },
+   {
+    "source": "C4",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0031",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`m` este o matrice cu liniile (1, 2) și (3, 4), păstrată ca tablou imbricat de tablouri imbricate (liniile). Cum îi adaugi o coloană nouă, plină cu zero?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`m.EXTEND; m(3) := t_linie(0, 0);`",
+    "correct": false,
+    "explanation": "Adaugă o linie nouă, nu o coloană: crește colecția exterioară."
+   },
+   {
+    "id": "b",
+    "text": "`FOR i IN 1..m.COUNT LOOP m(i) := t_linie(0); END LOOP;`",
+    "correct": false,
+    "explanation": "Înlocuiește fiecare linie cu una nouă, de un singur element. Valorile vechi se pierd."
+   },
+   {
+    "id": "c",
+    "text": "`FOR i IN 1..m.COUNT LOOP m(i).EXTEND; m(i)(m(i).LAST) := 0; END LOOP;`",
+    "correct": true,
+    "explanation": "Corect. O coloană nouă înseamnă câte un element în plus la fiecare colecție interioară, deci `EXTEND` se aplică fiecărei linii `m(i)`."
+   },
+   {
+    "id": "d",
+    "text": "`m(1).EXTEND; m(1)(3) := 0;`",
+    "correct": false,
+    "explanation": "Lungește doar prima linie. Matricea ar avea linii de lungimi diferite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0032",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multinivel",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O coloană păstrează o matrice ca vector de vectori. Cum schimbi un singur element al ei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cu `UPDATE TABLE(…)`, aplicat pe colecția interioară",
+    "correct": false,
+    "explanation": "DML-ul pe elemente este posibil doar la tablouri imbricate stocate."
+   },
+   {
+    "id": "b",
+    "text": "Citești toată matricea într-o variabilă, schimbi elementul, apoi rescrii coloana",
+    "correct": true,
+    "explanation": "Corect. Pentru vectori, inclusiv multinivel, operațiile sunt doar atomice, pe colecția întreagă."
+   },
+   {
+    "id": "c",
+    "text": "Rescrii doar linia modificată a matricei, cu `UPDATE … SET col(2) = …`",
+    "correct": false,
+    "explanation": "SQL nu permite accesul prin indice la elementele unei coloane colecție."
+   },
+   {
+    "id": "d",
+    "text": "Nu se poate: o colecție stocată nu se mai modifică după `INSERT`",
+    "correct": false,
+    "explanation": "Colecția poate fi înlocuită oricând cu alta, prin `UPDATE`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 8
+   },
+   {
+    "source": "C4",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0033",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  a t := t(1, 2, 2);\n  b t := t(2, 3);\n  x t;\n  y t;\nBEGIN\n  x := a MULTISET UNION b;\n  y := a MULTISET UNION DISTINCT b;\n  DBMS_OUTPUT.PUT_LINE(x.COUNT || ' ' || y.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 3`",
+    "correct": false,
+    "explanation": "Ar însemna că ambele elimină dublurile, ca `UNION` din SQL. `MULTISET UNION` simplu le păstrează."
+   },
+   {
+    "id": "b",
+    "text": "`5 3`",
+    "correct": true,
+    "explanation": "Corect. `MULTISET UNION` pune colecțiile cap la cap: 3 + 2 = 5 elemente. Cu `DISTINCT` rămân valorile 1, 2 și 3."
+   },
+   {
+    "id": "c",
+    "text": "`4 3`",
+    "correct": false,
+    "explanation": "Ar însemna că valoarea comună 2 este numărată o dată mai puțin. `MULTISET UNION` nu elimină nimic."
+   },
+   {
+    "id": "d",
+    "text": "`5 4`",
+    "correct": false,
+    "explanation": "Cu `DISTINCT` dispar și dublurile din interiorul aceleiași colecții, nu doar cele dintre `a` și `b`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0034",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  a t := t(5, 5, 6, 7);\n  b t := t(6, 8);\n  c t;\nBEGIN\n  c := a MULTISET EXCEPT b;\n  FOR i IN 1..c.COUNT LOOP DBMS_OUTPUT.PUT(c(i) || ' '); END LOOP;\n  c := a MULTISET EXCEPT DISTINCT b;\n  DBMS_OUTPUT.PUT_LINE('/ ' || c.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5 7 / 2`",
+    "correct": false,
+    "explanation": "Fără `DISTINCT`, dublurile din `a` se păstrează, deci 5 apare de două ori."
+   },
+   {
+    "id": "b",
+    "text": "`5 5 7 8 / 3`",
+    "correct": false,
+    "explanation": "8 este doar în `b`. `EXCEPT` nu aduce elemente din a doua colecție."
+   },
+   {
+    "id": "c",
+    "text": "`5 5 7 / 3`",
+    "correct": false,
+    "explanation": "Prima parte este corectă. Cu `DISTINCT`, rezultatul nu mai are dubluri, deci rămân două elemente: 5 și 7."
+   },
+   {
+    "id": "d",
+    "text": "`5 5 7 / 2`",
+    "correct": true,
+    "explanation": "Corect. Din `a` se scoate 6, care există în `b`. Fără `DISTINCT` rămân ambele valori 5, iar cu `DISTINCT` una singură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0035",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce elemente are colecția `c` la sfârșit, indiferent de ordine?\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  a t := t(1, 2, 3, 4);\n  b t := t(3, 4, 5);\n  c t;\nBEGIN\n  c := (a MULTISET UNION DISTINCT b)\n       MULTISET EXCEPT (a MULTISET INTERSECT b);\n  -- afisarea elementelor lui c\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 2, 5",
+    "correct": true,
+    "explanation": "Corect. Reuniunea fără dubluri este 1, 2, 3, 4, 5, iar intersecția este 3, 4. Scăderea lasă elementele care sunt doar într-una dintre colecții."
+   },
+   {
+    "id": "b",
+    "text": "1, 2",
+    "correct": false,
+    "explanation": "Ar fi `a MULTISET EXCEPT b`. Reuniunea aduce și elementul 5, care este doar în `b`."
+   },
+   {
+    "id": "c",
+    "text": "3, 4",
+    "correct": false,
+    "explanation": "Aceasta este intersecția, adică tocmai ce se scade."
+   },
+   {
+    "id": "d",
+    "text": "1, 2, 3, 4, 5",
+    "correct": false,
+    "explanation": "Aceasta este reuniunea, înainte de scăderea elementelor comune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0036",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tablourile imbricate `j50` și `j80` conțin joburile din departamentele 50 și 80. Ce expresie dă joburile din 50 care nu apar în 80?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`j80 MULTISET EXCEPT j50`",
+    "correct": false,
+    "explanation": "Ordinea contează: așa rezultă joburile din 80 care nu apar în 50."
+   },
+   {
+    "id": "b",
+    "text": "`j50 MULTISET INTERSECT j80`",
+    "correct": false,
+    "explanation": "Intersecția dă joburile comune, adică exact cele care trebuie eliminate."
+   },
+   {
+    "id": "c",
+    "text": "`j50 MULTISET EXCEPT j80`",
+    "correct": true,
+    "explanation": "Corect. Din prima colecție se scot elementele celei de-a doua, la fel ca la `MINUS` între două cereri."
+   },
+   {
+    "id": "d",
+    "text": "`j50 NOT MEMBER OF j80`",
+    "correct": false,
+    "explanation": "`MEMBER OF` testează un singur element și dă o valoare logică, nu o colecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0037",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  a t := t(1, 2, 3);\n  b t := t(3, 1);\n  c t := t(1, 1);\nBEGIN\n  IF b SUBMULTISET OF a THEN DBMS_OUTPUT.PUT('da '); ELSE DBMS_OUTPUT.PUT('nu '); END IF;\n  IF c SUBMULTISET OF a THEN DBMS_OUTPUT.PUT('da '); ELSE DBMS_OUTPUT.PUT('nu '); END IF;\n  IF c IS A SET THEN DBMS_OUTPUT.PUT_LINE('da'); ELSE DBMS_OUTPUT.PUT_LINE('nu'); END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`nu nu nu`",
+    "correct": false,
+    "explanation": "Ordinea nu contează la `SUBMULTISET OF`, deci (3, 1) este inclusă în (1, 2, 3)."
+   },
+   {
+    "id": "b",
+    "text": "`da da nu`",
+    "correct": false,
+    "explanation": "Se ține cont de numărul de apariții. 1 apare de două ori în `c`, dar o singură dată în `a`."
+   },
+   {
+    "id": "c",
+    "text": "`da nu nu`",
+    "correct": true,
+    "explanation": "Corect. `b` are elemente care apar toate în `a`. `c` cere două apariții ale lui 1, iar `a` are una. `c` are dubluri, deci nu este o mulțime."
+   },
+   {
+    "id": "d",
+    "text": "`da nu da`",
+    "correct": false,
+    "explanation": "`IS A SET` este adevărat doar dacă niciun element nu se repetă, iar în `c` valoarea 1 se repetă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0038",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  a t := t(2, 1, 1);\n  b t := t(1, 2);\nBEGIN\n  IF a = b THEN DBMS_OUTPUT.PUT('da '); ELSE DBMS_OUTPUT.PUT('nu '); END IF;\n  IF SET(a) = SET(b) THEN DBMS_OUTPUT.PUT_LINE('da'); ELSE DBMS_OUTPUT.PUT_LINE('nu'); END IF;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`nu da`",
+    "correct": true,
+    "explanation": "Corect. Egalitatea ignoră ordinea, dar nu și numărul de apariții: `a` are de două ori valoarea 1. `SET` elimină dublurile, iar apoi colecțiile coincid."
+   },
+   {
+    "id": "b",
+    "text": "`da da`",
+    "correct": false,
+    "explanation": "Ar însemna că `=` compară ca mulțimi, fără dubluri. Colecțiile au însă trei, respectiv două elemente."
+   },
+   {
+    "id": "c",
+    "text": "`nu nu`",
+    "correct": false,
+    "explanation": "După `SET`, ambele conțin doar 1 și 2, iar ordinea nu contează la comparație."
+   },
+   {
+    "id": "d",
+    "text": "`da nu`",
+    "correct": false,
+    "explanation": "`SET` poate doar să apropie două colecții, eliminând dublurile. Dacă erau egale înainte, rămân egale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0039",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`a` și `b` sunt tablouri imbricate de numere, inițializate. Ce condiție este adevărată exact atunci când ele au cel puțin un element comun?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`(a MULTISET INTERSECT b) IS NOT NULL`",
+    "correct": false,
+    "explanation": "Fără elemente comune, intersecția este vidă, dar nu NULL, deci condiția ar fi mereu adevărată."
+   },
+   {
+    "id": "b",
+    "text": "`a SUBMULTISET OF b`",
+    "correct": false,
+    "explanation": "Cere ca toate elementele lui `a` să fie în `b`, nu doar unul."
+   },
+   {
+    "id": "c",
+    "text": "`a MEMBER OF b`",
+    "correct": false,
+    "explanation": "`MEMBER OF` compară un element cu o colecție. Aici în stânga este o colecție de același fel, nu un număr."
+   },
+   {
+    "id": "d",
+    "text": "`(a MULTISET INTERSECT b) IS NOT EMPTY`",
+    "correct": true,
+    "explanation": "Corect. Intersecția conține elementele comune. Dacă nu este vidă, există cel puțin unul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0040",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Coloanele `a` și `b` sunt de tip `VARRAY(10) OF NUMBER`. Cererea `SELECT a MULTISET EXCEPT b FROM t` dă eroare de tip. Care este explicația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Colecțiile din coloane trebuie întâi inițializate cu constructorul gol",
+    "correct": false,
+    "explanation": "O colecție NULL ar da un rezultat NULL, nu o eroare de tip. Problema este felul colecției."
+   },
+   {
+    "id": "b",
+    "text": "Operatorii `MULTISET` merg doar pe tablouri imbricate, nu pe vectori",
+    "correct": true,
+    "explanation": "Corect. Pentru a-i folosi, coloanele ar trebui să fie `TABLE OF` sau vectorii să fie convertiți întâi într-un tip tablou imbricat."
+   },
+   {
+    "id": "c",
+    "text": "Operatorii `MULTISET` există doar în PL/SQL, nu și în SQL",
+    "correct": false,
+    "explanation": "Există în ambele. În SQL cer însă un tip tablou imbricat creat în schemă."
+   },
+   {
+    "id": "d",
+    "text": "`MULTISET EXCEPT` cere colecții cu același număr de elemente",
+    "correct": false,
+    "explanation": "Dimensiunile pot fi diferite. Contează să fie același tip de tablou imbricat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0041",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`lista_nr` este un tip de schemă `TABLE OF NUMBER`. Câte linii dau cele două cereri?\n\n```sql\n-- cererea 1\nSELECT COLUMN_VALUE FROM TABLE(lista_nr(4, 4, 6) MULTISET EXCEPT lista_nr(6));\n-- cererea 2\nSELECT COLUMN_VALUE FROM TABLE(lista_nr(4, 4, 6))\nMINUS\nSELECT COLUMN_VALUE FROM TABLE(lista_nr(6));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prima dă două linii, a doua una",
+    "correct": true,
+    "explanation": "Corect. `MULTISET EXCEPT` păstrează ambele valori 4. `MINUS` lucrează ca un operator pe mulțimi și elimină dublurile, deci dă un singur 4."
+   },
+   {
+    "id": "b",
+    "text": "Prima dă o linie, a doua două",
+    "correct": false,
+    "explanation": "Este invers: `MINUS` elimină dublurile, iar `MULTISET EXCEPT` fără `DISTINCT` le păstrează."
+   },
+   {
+    "id": "c",
+    "text": "Ambele dau câte două linii",
+    "correct": false,
+    "explanation": "`MINUS` dă rezultatul fără dubluri, chiar dacă valoarea se repetă în prima cerere."
+   },
+   {
+    "id": "d",
+    "text": "Ambele dau câte o linie",
+    "correct": false,
+    "explanation": "`MULTISET EXCEPT` ar da o singură linie doar cu `DISTINCT`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c07-0042",
+  "subject": "sabd",
+  "chapter": "07",
+  "topic": "multime",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "`lista_nr` este un tip de schemă `TABLE OF NUMBER`. Ce valoare dă cererea?\n\n```sql\nSELECT CARDINALITY(SET(lista_nr(3, 1, 3, 3, 2))) FROM dual;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5`",
+    "correct": false,
+    "explanation": "Este numărul de elemente înainte de `SET`, care elimină dublurile."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Ar însemna că valoarea repetată dispare de tot. `SET` păstrează câte o apariție."
+   },
+   {
+    "id": "c",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Nu se numără valorile care se repetă, ci cele distincte."
+   },
+   {
+    "id": "d",
+    "text": "`3`",
+    "correct": true,
+    "explanation": "Corect. `SET` lasă câte o apariție din fiecare valoare: 1, 2 și 3. `CARDINALITY` le numără."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ }
+]

@@ -1,0 +1,1918 @@
+[
+ {
+  "id": "sabd-c08-0001",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "context",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Trebuie mărite salariile a 1000 de angajați, ale căror coduri sunt într-o colecție. Compari o buclă `FOR` cu câte un `UPDATE` pe iterație și un `FORALL` cu același `UPDATE`. Câte schimburi de context au loc pentru aceste modificări?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Câte 1000 la ambele, dar `FORALL` le execută în paralel",
+    "correct": false,
+    "explanation": "`FORALL` nu lucrează în paralel. Câștigul vine din trimiterea tuturor valorilor odată."
+   },
+   {
+    "id": "b",
+    "text": "Unul la buclă și unul la `FORALL`, pentru că ambele sunt în același bloc",
+    "correct": false,
+    "explanation": "Blocul nu grupează comenzile. Fiecare `UPDATE` din buclă este trimis separat motorului SQL."
+   },
+   {
+    "id": "c",
+    "text": "1000 la buclă și unul la `FORALL`",
+    "correct": true,
+    "explanation": "Corect. La buclă, motorul PL/SQL apelează motorul SQL la fiecare iterație. `FORALL` trimite toată colecția într-un singur apel."
+   },
+   {
+    "id": "d",
+    "text": "Unul la buclă și 1000 la `FORALL`",
+    "correct": false,
+    "explanation": "Este invers: tocmai apelurile repetate fac bucla lentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 10
+   },
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0002",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "context",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "`v_cod` și `v_sal` sunt colecții deja încărcate, iar `v_nou` este o variabilă numerică. Ce instrucțiune din buclă produce schimburile de context între motorul PL/SQL și motorul SQL?\n```sql\nFOR i IN 1..v_cod.COUNT LOOP\n  v_nou := v_sal(i) * 1.1;\n  IF v_nou < 5000 THEN\n    v_nou := v_nou + 50;\n  END IF;\n  UPDATE ang SET sal = v_nou WHERE cod = v_cod(i);\nEND LOOP;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Citirea elementelor `v_sal(i)` și `v_cod(i)`",
+    "correct": false,
+    "explanation": "Colecțiile sunt în memorie, la dispoziția motorului PL/SQL. Citirea lor nu cere motorul SQL."
+   },
+   {
+    "id": "b",
+    "text": "Instrucțiunea `IF`",
+    "correct": false,
+    "explanation": "Deciziile sunt executate chiar de motorul PL/SQL."
+   },
+   {
+    "id": "c",
+    "text": "Comanda `UPDATE`",
+    "correct": true,
+    "explanation": "Corect. Doar comenzile SQL trec la motorul SQL. Calculele, testele și accesul la colecții rămân în motorul PL/SQL, deci doar `UPDATE` merită mutat într-un `FORALL`."
+   },
+   {
+    "id": "d",
+    "text": "Fiecare dintre cele trei instrucțiuni, câte o dată",
+    "correct": false,
+    "explanation": "Atribuirea și `IF` nu implică motorul SQL, chiar dacă valorile provin din tabele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0003",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "context",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Coloana `cod` este cheia primară a tabelului `ang`. Blocul următor este corect. Ce îl poate înlocui cel mai eficient?\n```sql\nDECLARE\n  TYPE t IS TABLE OF ang.cod%TYPE;\n  v t;\nBEGIN\n  SELECT cod BULK COLLECT INTO v FROM ang WHERE sal < 5000;\n  FORALL i IN 1..v.COUNT\n    UPDATE ang SET sal = sal * 1.1 WHERE cod = v(i);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "O buclă `FOR` peste `v`, cu `UPDATE` și `COMMIT` la fiecare pas",
+    "correct": false,
+    "explanation": "Ar crește numărul de schimburi de context, iar confirmarea la fiecare pas nu este necesară."
+   },
+   {
+    "id": "b",
+    "text": "Comanda `UPDATE ang SET sal = sal * 1.1 WHERE sal < 5000;`",
+    "correct": true,
+    "explanation": "Corect. Dacă problema se rezolvă cu o singură comandă SQL pe mulțime, aceasta este cea mai bună variantă. Operațiile în bloc se justifică doar când între citire și scriere este nevoie de logică procedurală."
+   },
+   {
+    "id": "c",
+    "text": "Același bloc, cu `LIMIT 1` la citire",
+    "correct": false,
+    "explanation": "Loturile de o linie ar aduce înapoi câte un schimb de context pentru fiecare angajat."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: `FORALL` este mereu mai rapid decât o comandă `UPDATE` simplă",
+    "correct": false,
+    "explanation": "`FORALL` este mai rapid decât o buclă, nu decât o singură comandă pe mulțime. Aici se citesc coduri doar pentru a le trimite înapoi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 10
+   },
+   {
+    "source": "C4",
+    "page": 15
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0004",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "context",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`DBMS_UTILITY.GET_TIME` dă 48200 înaintea unui `FORALL` și 48450 după el. Ce știi despre durata operației?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A durat 48450 de sutimi de secundă",
+    "correct": false,
+    "explanation": "O singură valoare nu are sens luată separat, pentru că numărătoarea nu pornește de la începutul operației."
+   },
+   {
+    "id": "b",
+    "text": "A durat aproximativ 250 de secunde",
+    "correct": false,
+    "explanation": "Diferența este corectă, dar unitatea este sutimea de secundă, nu secunda."
+   },
+   {
+    "id": "c",
+    "text": "A durat aproximativ 2,5 secunde",
+    "correct": true,
+    "explanation": "Corect. Contează diferența a două citiri: 48450 - 48200 = 250 de sutimi de secundă, adică 2,5 secunde."
+   },
+   {
+    "id": "d",
+    "text": "A făcut 250 de schimburi de context",
+    "correct": false,
+    "explanation": "Funcția măsoară timpul scurs, nu numărul de apeluri către motorul SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0005",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| nume | dep |\n|---|---|\n| Ana | 10 |\n| Dan | 20 |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF VARCHAR2(20);\n  v t;\nBEGIN\n  SELECT nume BULK COLLECT INTO v FROM ang WHERE dep = 99;\n  DBMS_OUTPUT.PUT_LINE('gasiti: ' || v.COUNT);\nEXCEPTION\n  WHEN NO_DATA_FOUND THEN\n    DBMS_OUTPUT.PUT_LINE('niciunul');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`niciunul`",
+    "correct": false,
+    "explanation": "Regula „exact o linie” este a lui `SELECT INTO` cu variabile simple. Cu `BULK COLLECT`, zero linii nu înseamnă eroare."
+   },
+   {
+    "id": "b",
+    "text": "`gasiti: 0`",
+    "correct": true,
+    "explanation": "Corect. Fără linii, `BULK COLLECT` dă o colecție vidă, nu `NO_DATA_FOUND`. Lipsa datelor se testează cu `v.COUNT = 0`."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, `v.COUNT` lansează `COLLECTION_IS_NULL`",
+    "correct": false,
+    "explanation": "`BULK COLLECT` inițializează colecția și când nu găsește linii, deci `COUNT` este 0."
+   },
+   {
+    "id": "d",
+    "text": "`gasiti: `, fără număr",
+    "correct": false,
+    "explanation": "`COUNT` pentru o colecție vidă este 0, nu NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0006",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume |\n|---|---|\n| 3 | Radu |\n| 1 | Vera |\n| 2 | Bogdan |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t_cod  IS TABLE OF NUMBER;\n  TYPE t_nume IS TABLE OF VARCHAR2(20);\n  v_cod  t_cod;\n  v_nume t_nume;\nBEGIN\n  SELECT cod, nume BULK COLLECT INTO v_cod, v_nume\n  FROM   ang\n  ORDER  BY nume;\n  DBMS_OUTPUT.PUT_LINE(v_cod(1) || ' ' || v_nume(1) || ' ' || v_nume.LAST);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 Bogdan 3`",
+    "correct": true,
+    "explanation": "Corect. Liniile sunt ordonate după nume, iar elementele cu același indice provin din aceeași linie. Indicii sunt 1, 2, 3, deci `LAST` este 3."
+   },
+   {
+    "id": "b",
+    "text": "`1 Bogdan 3`",
+    "correct": false,
+    "explanation": "`v_cod(1)` este codul primei linii din rezultat, nu linia cu codul 1."
+   },
+   {
+    "id": "c",
+    "text": "`3 Radu 3`",
+    "correct": false,
+    "explanation": "`Radu` este prima linie din tabel, dar rezultatul este ordonat după nume."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, colecțiile trebuie întâi inițializate și extinse",
+    "correct": false,
+    "explanation": "`BULK COLLECT` inițializează și extinde singur colecțiile. Constructorul și `EXTEND` nu sunt necesare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0007",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | sal |\n|---|---|\n| 1 | 1000 |\n| 2 | 2000 |\n| 3 | 3000 |\n\nBlocul următor dă eroare la execuție. Cum îl corectezi, astfel încât să ai toate salariile noi?\n```sql\nDECLARE\n  v_sal NUMBER;\nBEGIN\n  UPDATE ang SET sal = sal + 100 WHERE cod >= 2\n  RETURNING sal INTO v_sal;\n  DBMS_OUTPUT.PUT_LINE(v_sal);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se scrie `RETURNING SUM(sal) INTO v_sal`",
+    "correct": false,
+    "explanation": "Suma ar încăpea într-o variabilă, dar nu ai avea salariile, unul câte unul."
+   },
+   {
+    "id": "b",
+    "text": "Se mută `RETURNING` înaintea clauzei `WHERE`",
+    "correct": false,
+    "explanation": "`RETURNING` se scrie la sfârșitul comenzii. Poziția actuală este cea corectă."
+   },
+   {
+    "id": "c",
+    "text": "Se declară `v_sal ang%ROWTYPE`",
+    "correct": false,
+    "explanation": "O înregistrare ține tot o singură linie, iar comanda modifică două."
+   },
+   {
+    "id": "d",
+    "text": "`v_sal` devine colecție, cu `RETURNING sal BULK COLLECT INTO`",
+    "correct": true,
+    "explanation": "Corect. Sunt modificate două linii, iar o variabilă simplă primește o singură valoare. Cu `BULK COLLECT`, toate valorile ajung într-o colecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0008",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Cursorul `c` are exact 30 de linii, iar `n` pornește de la 0. Ce valoare are `n` după buclă?\n\n```sql\n  OPEN c;\n  LOOP\n    FETCH c BULK COLLECT INTO v LIMIT 10;\n    n := n + 1;\n    EXIT WHEN v.COUNT = 0;\n  END LOOP;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Cele trei loturi de câte 10 epuizează liniile, dar condiția de ieșire cere un lot gol, deci mai este nevoie de un `FETCH`."
+   },
+   {
+    "id": "b",
+    "text": "`30`",
+    "correct": false,
+    "explanation": "Fiecare `FETCH` aduce până la 10 linii, nu una singură."
+   },
+   {
+    "id": "c",
+    "text": "`4`",
+    "correct": true,
+    "explanation": "Corect. Primele trei `FETCH`-uri aduc câte 10 linii. Al patrulea aduce zero linii, iar abia atunci `v.COUNT = 0` oprește bucla."
+   },
+   {
+    "id": "d",
+    "text": "`10`",
+    "correct": false,
+    "explanation": "10 este mărimea unui lot, nu numărul de citiri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0009",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Codul de mai jos a trecut testul pe un tabel cu 300 de linii, dar în producție, pe 350 de linii, unele nu sunt prelucrate.\n```sql\nOPEN c;\nLOOP\n  FETCH c BULK COLLECT INTO v LIMIT 100;\n  EXIT WHEN c%NOTFOUND;\n  prelucreaza(v);\nEND LOOP;\nCLOSE c;\n```\n\nCare este explicația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`LIMIT 100` citește cel mult 100 de linii în total, deci restul se pierd",
+    "correct": false,
+    "explanation": "Limita se aplică fiecărui `FETCH`, nu întregului cursor. Altfel și testul cu 300 de linii ar fi eșuat."
+   },
+   {
+    "id": "b",
+    "text": "La ultimul lot, de 50 de linii, `c%NOTFOUND` este deja TRUE",
+    "correct": true,
+    "explanation": "Corect. `%NOTFOUND` devine TRUE când `FETCH` aduce mai puține linii decât limita, deci se iese înainte de prelucrare. La 300 de linii toate loturile sunt pline și greșeala nu se vede. Corect este `EXIT WHEN v.COUNT = 0`."
+   },
+   {
+    "id": "c",
+    "text": "Fiecare `FETCH` adaugă la colecție, iar aceasta depășește memoria la 350 de linii",
+    "correct": false,
+    "explanation": "Fiecare `FETCH` înlocuiește conținutul colecției, care are cel mult 100 de elemente."
+   },
+   {
+    "id": "d",
+    "text": "Cursorul se închide singur după trei citiri",
+    "correct": false,
+    "explanation": "Cursorul explicit rămâne deschis până la `CLOSE`, indiferent de numărul de citiri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0010",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`c` este un cursor deschis, iar `v` este o colecție potrivită. Care comandă citește următoarele cel mult 100 de linii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FETCH c INTO v BULK COLLECT LIMIT 100;`",
+    "correct": false,
+    "explanation": "`BULK COLLECT` se scrie înainte de `INTO`, la fel ca la `SELECT`."
+   },
+   {
+    "id": "b",
+    "text": "`FETCH c LIMIT 100 BULK COLLECT INTO v;`",
+    "correct": false,
+    "explanation": "`LIMIT` se scrie la sfârșit, după numele colecției."
+   },
+   {
+    "id": "c",
+    "text": "`FETCH BULK COLLECT c INTO v LIMIT 100;`",
+    "correct": false,
+    "explanation": "După `FETCH` urmează numele cursorului, apoi `BULK COLLECT INTO`."
+   },
+   {
+    "id": "d",
+    "text": "`FETCH c BULK COLLECT INTO v LIMIT 100;`",
+    "correct": true,
+    "explanation": "Corect. Ordinea este: cursorul, `BULK COLLECT INTO`, colecția, apoi `LIMIT` cu mărimea lotului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0011",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce se câștigă prin adăugarea lui `LIMIT 1000` la un `FETCH … BULK COLLECT` care parcurge un tabel cu 5 milioane de linii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un singur schimb de context pentru tot tabelul",
+    "correct": false,
+    "explanation": "Aceasta se întâmplă fără `LIMIT`. Cu loturi există câte un schimb pentru fiecare `FETCH`, adică vreo 5000."
+   },
+   {
+    "id": "b",
+    "text": "Memorie controlată: colecția are cel mult 1000 de elemente",
+    "correct": true,
+    "explanation": "Corect. Fără `LIMIT`, toate cele 5 milioane de linii ar ajunge deodată în memoria sesiunii. Loturile păstrează mare parte din avantajul citirii în bloc."
+   },
+   {
+    "id": "c",
+    "text": "Prelucrarea doar a primelor 1000 de linii",
+    "correct": false,
+    "explanation": "Limita este pe citire. Bucla continuă cu loturile următoare, până la epuizarea cursorului."
+   },
+   {
+    "id": "d",
+    "text": "Continuarea după erori, lot cu lot",
+    "correct": false,
+    "explanation": "Erorile din `FORALL` se adună cu `SAVE EXCEPTIONS`. `LIMIT` stabilește doar câte linii se citesc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0012",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are coloana `nume VARCHAR2(20)` și două linii. De ce nu compilează blocul?\n```sql\nDECLARE\n  v_nume VARCHAR2(20);\nBEGIN\n  SELECT nume BULK COLLECT INTO v_nume FROM ang;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește clauza `LIMIT`",
+    "correct": false,
+    "explanation": "`LIMIT` este opțională și se folosește la `FETCH`, nu la `SELECT … INTO`."
+   },
+   {
+    "id": "b",
+    "text": "`BULK COLLECT` se poate folosi doar cu un cursor explicit",
+    "correct": false,
+    "explanation": "Merge în trei locuri: `SELECT`, `FETCH` și `RETURNING`."
+   },
+   {
+    "id": "c",
+    "text": "`v_nume` este o variabilă simplă, nu o colecție",
+    "correct": true,
+    "explanation": "Corect. `BULK COLLECT INTO` pune toate valorile într-o colecție, de exemplu una de tip `TABLE OF ang.nume%TYPE`."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește `ORDER BY`, obligatoriu la citirea în bloc",
+    "correct": false,
+    "explanation": "Ordonarea este opțională. Fără ea, doar ordinea elementelor nu este garantată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0013",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cursorul `c` are cinci linii. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t;\n  n PLS_INTEGER := 0;\n  CURSOR c IS SELECT LEVEL FROM dual CONNECT BY LEVEL <= 5;\nBEGIN\n  OPEN c;\n  LOOP\n    FETCH c BULK COLLECT INTO v LIMIT 2;\n    EXIT WHEN v.COUNT = 0;\n    n := n + v.COUNT;\n  END LOOP;\n  CLOSE c;\n  DBMS_OUTPUT.PUT_LINE(n || ' ' || v.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5 5`",
+    "correct": false,
+    "explanation": "Colecția nu acumulează loturile. Fiecare `FETCH` îi înlocuiește conținutul."
+   },
+   {
+    "id": "b",
+    "text": "`5 1`",
+    "correct": false,
+    "explanation": "Ultimul lot cu date are o linie, dar urmează încă un `FETCH`, cel care produce ieșirea din buclă."
+   },
+   {
+    "id": "c",
+    "text": "`5 0`",
+    "correct": true,
+    "explanation": "Corect. Loturile au 2, 2 și 1 linii, în total 5. Ultimul `FETCH` nu mai găsește nimic și lasă colecția vidă, deci după buclă `v` nu mai conține date."
+   },
+   {
+    "id": "d",
+    "text": "`4 0`",
+    "correct": false,
+    "explanation": "Lotul incomplet, de o linie, este și el prelucrat, pentru că ieșirea se face doar la `v.COUNT = 0`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0014",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "bulk",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul funcționează pentru departamentele cu angajați, dar dă eroare pentru 9999, care nu există. Ce schimbi?\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t;\nBEGIN\n  SELECT employee_id BULK COLLECT INTO v\n  FROM   employees WHERE department_id = 9999;\n  FOR i IN v.FIRST..v.LAST LOOP\n    DBMS_OUTPUT.PUT_LINE(v(i));\n  END LOOP;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se adaugă `v := t();` înainte de `SELECT`",
+    "correct": false,
+    "explanation": "`BULK COLLECT` inițializează singur colecția. Ea este deja vidă, nu NULL, după `SELECT`."
+   },
+   {
+    "id": "b",
+    "text": "Limitele buclei devin `1..v.COUNT`",
+    "correct": true,
+    "explanation": "Corect. Colecția este vidă, deci `FIRST` și `LAST` sunt NULL și nu pot fi limitele unei bucle `FOR`. Cu `1..v.COUNT`, adică `1..0`, corpul nu se execută și nu apare nicio eroare."
+   },
+   {
+    "id": "c",
+    "text": "Se adaugă un handler pentru `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "`SELECT … BULK COLLECT` nu lansează această excepție, iar eroarea vine de la buclă."
+   },
+   {
+    "id": "d",
+    "text": "Limitele buclei devin `0..v.LAST`",
+    "correct": false,
+    "explanation": "`LAST` este tot NULL. În plus, la departamentele cu angajați s-ar citi elementul 0, inexistent."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 11
+   },
+   {
+    "source": "C3",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0015",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fragmentul nu compilează. Ce trebuie făcut ca să rămână un `FORALL` corect?\n```sql\nFORALL i IN 1..v.COUNT LOOP\n  DELETE FROM ang WHERE cod = v(i);\n  DBMS_OUTPUT.PUT_LINE('sters ' || v(i));\nEND LOOP;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se elimină `LOOP`, `END LOOP;` și afișarea; rămâne doar `DELETE`",
+    "correct": true,
+    "explanation": "Corect. `FORALL` nu este o buclă: antetul este urmat de o singură comandă DML, fără `LOOP` și fără alte instrucțiuni."
+   },
+   {
+    "id": "b",
+    "text": "Se elimină doar afișarea; `LOOP` și `END LOOP;` rămân",
+    "correct": false,
+    "explanation": "`FORALL` nu are `LOOP`. Aceste cuvinte aparțin buclei `FOR`."
+   },
+   {
+    "id": "c",
+    "text": "Se elimină doar `LOOP` și `END LOOP;`; afișarea rămâne",
+    "correct": false,
+    "explanation": "Afișarea ar fi în afara lui `FORALL`, unde `i` nu mai există. În plus, `FORALL` acoperă o singură comandă."
+   },
+   {
+    "id": "d",
+    "text": "Se pune `DELETE` între `BEGIN` și `END`, împreună cu afișarea",
+    "correct": false,
+    "explanation": "După antet poate urma doar o comandă DML, nu un bloc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0016",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | dep |\n|---|---|\n| 1 | 10 |\n| 2 | 10 |\n| 3 | 30 |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(10, 20, 30);\nBEGIN\n  FORALL i IN 1..v.COUNT\n    DELETE FROM ang WHERE dep = v(i);\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' ' ||\n    SQL%BULK_ROWCOUNT(1) || ' ' || SQL%BULK_ROWCOUNT(2));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 2 0`",
+    "correct": false,
+    "explanation": "`SQL%ROWCOUNT` nu se referă doar la ultima iterație. După `FORALL`, el este totalul."
+   },
+   {
+    "id": "b",
+    "text": "`3 2 2`",
+    "correct": false,
+    "explanation": "`SQL%BULK_ROWCOUNT(2)` nu este cumulat. Arată doar liniile iterației 2, adică ale departamentului 20."
+   },
+   {
+    "id": "c",
+    "text": "`3 2 0`",
+    "correct": true,
+    "explanation": "Corect. `SQL%ROWCOUNT` este totalul: 2 + 0 + 1 = 3. Prima iterație a șters două linii, iar a doua niciuna, pentru că departamentul 20 nu are angajați."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, iterația 2 lansează `NO_DATA_FOUND`",
+    "correct": false,
+    "explanation": "Un `DELETE` care nu găsește linii nu este o eroare, nici în `FORALL`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0017",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `plati` este gol, iar coloana `suma` are constrângerea `CHECK (suma > 0)`. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v t := t(10, 20, -5, 40);\n  n NUMBER;\nBEGIN\n  FORALL i IN 1..v.COUNT\n    INSERT INTO plati (suma) VALUES (v(i));\nEXCEPTION\n  WHEN OTHERS THEN\n    SELECT SUM(suma) INTO n FROM plati;\n    DBMS_OUTPUT.PUT_LINE('total ' || n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`total 70`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu `SAVE EXCEPTIONS`. Fără el, `FORALL` se oprește la prima eroare, deci 40 nu se mai inserează."
+   },
+   {
+    "id": "b",
+    "text": "`total ` urmat de nimic",
+    "correct": false,
+    "explanation": "Ar însemna că se anulează toate inserările. Efectul iterațiilor reușite dinaintea erorii rămâne, dacă excepția este tratată."
+   },
+   {
+    "id": "c",
+    "text": "`total 65`",
+    "correct": false,
+    "explanation": "Valoarea -5 încalcă constrângerea, deci nu ajunge în tabel."
+   },
+   {
+    "id": "d",
+    "text": "`total 30`",
+    "correct": true,
+    "explanation": "Corect. Iterațiile 1 și 2 reușesc și rămân făcute. Iterația 3 dă eroare, iar a patra nu se mai execută. Excepția este tratată, deci totalul este 10 + 20."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0018",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`v` este un tablou indexat cu 500 de elemente de tip `t%ROWTYPE`. Ce comandă pui după `FORALL i IN 1..v.COUNT` pentru a insera toate liniile în tabelul `t`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`INSERT INTO t VALUES v;`",
+    "correct": false,
+    "explanation": "`FORALL` trimite colecția, dar în comandă trebuie indicat elementul curent, prin `v(i)`."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO t VALUES v(i);`",
+    "correct": true,
+    "explanation": "Corect. Elementul `v(i)` este o înregistrare cu toate coloanele, iar o înregistrare se scrie după `VALUES` fără paranteze."
+   },
+   {
+    "id": "c",
+    "text": "`INSERT INTO t VALUES (v(i));`",
+    "correct": false,
+    "explanation": "Parantezele cer o listă de valori scalare. O înregistrare întreagă se scrie fără ele."
+   },
+   {
+    "id": "d",
+    "text": "`INSERT INTO t SELECT * FROM v(i);`",
+    "correct": false,
+    "explanation": "`v(i)` este o înregistrare, nu un tabel, deci nu poate sta în `FROM`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L4",
+    "page": 3
+   },
+   {
+    "source": "C4",
+    "page": 12
+   },
+   {
+    "source": "C3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0019",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Colecția `v_cod` are 10000 de coduri. Doar unele trebuie șterse din tabel, iar decizia cere calcule în PL/SQL. Un coleg vrea să pună un `IF` în interiorul lui `FORALL`. Ce îi propui?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Să scrie `FORALL i IN 1..v_cod.COUNT WHEN conditie`",
+    "correct": false,
+    "explanation": "`FORALL` nu are clauză de filtrare de acest fel."
+   },
+   {
+    "id": "b",
+    "text": "Să revină la o buclă `FOR` cu `IF` și `DELETE`, singura soluție cu condiții",
+    "correct": false,
+    "explanation": "Funcționează, dar revine la un schimb de context pentru fiecare ștergere. Decizia și ștergerea se pot separa."
+   },
+   {
+    "id": "c",
+    "text": "Să pună `IF` și `DELETE` într-un subbloc `BEGIN … END` după `FORALL`",
+    "correct": false,
+    "explanation": "După `FORALL` poate urma doar o comandă DML, nu un bloc."
+   },
+   {
+    "id": "d",
+    "text": "Să adune întâi, într-o buclă, codurile alese în altă colecție, apoi `FORALL` pe ea",
+    "correct": true,
+    "explanation": "Corect. Deciziile se iau în motorul PL/SQL, fără SQL. La final, toate ștergerile pleacă printr-un singur `FORALL`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   },
+   {
+    "source": "C4",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0020",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | dep | sal |\n|---|---|---|\n| 1 | 10 | 100 |\n| 2 | 10 | 200 |\n| 3 | 20 | 300 |\n\nCe afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t IS TABLE OF NUMBER;\n  v_dep t := t(10, 20);\n  v_sal t;\nBEGIN\n  FORALL i IN 1..v_dep.COUNT\n    UPDATE ang SET sal = sal + 50 WHERE dep = v_dep(i)\n    RETURNING sal BULK COLLECT INTO v_sal;\n  DBMS_OUTPUT.PUT_LINE(v_dep.COUNT || ' ' || v_sal.COUNT || ' ' || v_sal(3));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 3 350`",
+    "correct": true,
+    "explanation": "Corect. `RETURNING … BULK COLLECT` adună valorile din toate iterațiile: două din departamentul 10 și una din 20. A treia este salariul nou, 300 + 50."
+   },
+   {
+    "id": "b",
+    "text": "Nimic, `v_sal(3)` nu există: se păstrează doar ultima iterație",
+    "correct": false,
+    "explanation": "La `FORALL`, valorile întoarse de toate iterațiile se adună în aceeași colecție, deci `v_sal(3)` există."
+   },
+   {
+    "id": "c",
+    "text": "`2 2 350`",
+    "correct": false,
+    "explanation": "Se întoarce o valoare pentru fiecare linie modificată, nu pentru fiecare iterație."
+   },
+   {
+    "id": "d",
+    "text": "`2 3 300`",
+    "correct": false,
+    "explanation": "La `UPDATE`, `RETURNING` dă valoarea de după modificare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   },
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0021",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Bucla următoare trebuie transformată într-o operație în bloc.\n\n```sql\nFOR i IN 1..v_cod.COUNT LOOP\n  UPDATE ang SET sal = v_sal(i) WHERE cod = v_cod(i);\nEND LOOP;\n```\n\nCare variantă este corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FORALL i IN 1..v_cod.COUNT UPDATE ang SET sal = v_sal WHERE cod = v_cod;`",
+    "correct": false,
+    "explanation": "În comandă trebuie folosite elementele curente, `v_sal(i)` și `v_cod(i)`, nu colecțiile întregi."
+   },
+   {
+    "id": "b",
+    "text": "`FORALL i IN v_cod UPDATE ang SET sal = v_sal(i) WHERE cod = i;`",
+    "correct": false,
+    "explanation": "După `IN` stau limitele sau `INDICES OF` / `VALUES OF`, iar `i` este un indice, nu un cod."
+   },
+   {
+    "id": "c",
+    "text": "`FORALL i IN 1..v_cod.COUNT UPDATE ang SET sal = v_sal(i) WHERE cod = v_cod(i);`",
+    "correct": true,
+    "explanation": "Corect. Antetul păstrează limitele, dispar `LOOP` și `END LOOP`, iar comanda folosește elementele cu indicele `i`."
+   },
+   {
+    "id": "d",
+    "text": "`FORALL UPDATE ang SET sal = v_sal(i) WHERE cod = v_cod(i);`",
+    "correct": false,
+    "explanation": "Lipsesc indicele și limitele: `i IN 1..v_cod.COUNT`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0022",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "forall",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce fel de instrucțiune poate urma imediat după antetul `FORALL i IN 1..v.COUNT`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un `SELECT … INTO` care folosește `v(i)`",
+    "correct": false,
+    "explanation": "`FORALL` este pentru modificări. Citirea în bloc se face cu `BULK COLLECT`."
+   },
+   {
+    "id": "b",
+    "text": "O atribuire, de exemplu `v(i) := v(i) + 1;`",
+    "correct": false,
+    "explanation": "Prelucrările procedurale se fac într-o buclă `FOR` obișnuită."
+   },
+   {
+    "id": "c",
+    "text": "Un `COMMIT`, executat pentru fiecare element",
+    "correct": false,
+    "explanation": "`COMMIT` nu este o comandă DML. Se scrie separat, după `FORALL`."
+   },
+   {
+    "id": "d",
+    "text": "Un `MERGE` care folosește `v(i)`",
+    "correct": true,
+    "explanation": "Corect. Sunt permise comenzile DML: `INSERT`, `UPDATE`, `DELETE` și `MERGE`, câte una singură pentru un `FORALL`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0023",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are liniile (cod, sal): (1, 500), (2, 600), (3, 700) și constrângerea `CHECK (sal > 0)`. Ce salarii sunt în tabel după bloc, în ordinea codurilor?\n```sql\nDECLARE\n  e_bulk EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bulk, -24381);\n  TYPE t IS TABLE OF NUMBER;\n  v_cod t := t(1, 2, 3);\n  v_sal t := t(510, -1, 710);\nBEGIN\n  FORALL i IN 1..3 SAVE EXCEPTIONS\n    UPDATE ang SET sal = v_sal(i) WHERE cod = v_cod(i);\nEXCEPTION\n  WHEN e_bulk THEN NULL;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`500`, `600`, `700`",
+    "correct": false,
+    "explanation": "Eroarea finală nu anulează iterațiile reușite. Fiind tratată, modificările lor rămân în tranzacție."
+   },
+   {
+    "id": "b",
+    "text": "`510`, `600`, `710`",
+    "correct": true,
+    "explanation": "Corect. Iterația 2 eșuează și linia ei rămâne neschimbată, dar `FORALL` continuă cu iterația 3. La final apare eroarea colectivă, tratată aici."
+   },
+   {
+    "id": "c",
+    "text": "`510`, `600`, `700`",
+    "correct": false,
+    "explanation": "Așa ar fi fără `SAVE EXCEPTIONS`, când execuția se oprește la prima eroare."
+   },
+   {
+    "id": "d",
+    "text": "`510`, NULL, `710`",
+    "correct": false,
+    "explanation": "O modificare respinsă de constrângere lasă valoarea veche, nu pune NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0024",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are liniile (cod, sal): (1, 500), (2, 600), (3, 700) și constrângerea `CHECK (sal > 0)`. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  e_bulk EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bulk, -24381);\n  TYPE t IS TABLE OF NUMBER;\n  v_sal t := t(100, -1, 200, -2);\nBEGIN\n  FORALL i IN 1..4 SAVE EXCEPTIONS\n    UPDATE ang SET sal = v_sal(i) WHERE cod = 1;\nEXCEPTION\n  WHEN e_bulk THEN\n    FOR j IN 1..SQL%BULK_EXCEPTIONS.COUNT LOOP\n      DBMS_OUTPUT.PUT(j || '-' || SQL%BULK_EXCEPTIONS(j).ERROR_INDEX || ' ');\n    END LOOP;\n    DBMS_OUTPUT.NEW_LINE;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1-1 2-2`",
+    "correct": false,
+    "explanation": "`ERROR_INDEX` nu este numărul de ordine al erorii, ci iterația din `FORALL`."
+   },
+   {
+    "id": "b",
+    "text": "`2-2 4-4`",
+    "correct": false,
+    "explanation": "`j` numără erorile, de la 1 la 2. Iterațiile greșite sunt date de `ERROR_INDEX`."
+   },
+   {
+    "id": "c",
+    "text": "`1-2 2-4`",
+    "correct": true,
+    "explanation": "Corect. Sunt două erori. Prima a apărut la iterația 2, a doua la iterația 4, când valorile sunt negative."
+   },
+   {
+    "id": "d",
+    "text": "`1-2`",
+    "correct": false,
+    "explanation": "Cu `SAVE EXCEPTIONS`, execuția nu se oprește la prima eroare, deci este înregistrată și a doua."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0025",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un `FORALL i IN 1..v_sal.COUNT SAVE EXCEPTIONS` folosește valorile `v_sal(i)`. În handler, într-o buclă `FOR j IN 1..SQL%BULK_EXCEPTIONS.COUNT`, vrei să afișezi valoarea care a produs eroarea `j`. Ce expresie folosești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_sal(j)`",
+    "correct": false,
+    "explanation": "`j` spune a câta eroare este, nu la ce iterație a apărut. Ar afișa primele valori din colecție."
+   },
+   {
+    "id": "b",
+    "text": "`SQL%BULK_EXCEPTIONS(j).ERROR_CODE`",
+    "correct": false,
+    "explanation": "Acesta este codul erorii, de exemplu 2290 pentru o constrângere `CHECK`, nu valoarea trimisă."
+   },
+   {
+    "id": "c",
+    "text": "`v_sal(SQL%BULK_ROWCOUNT(j))`",
+    "correct": false,
+    "explanation": "`SQL%BULK_ROWCOUNT` dă numărul de linii afectate de o iterație, nu poziția unei erori."
+   },
+   {
+    "id": "d",
+    "text": "`v_sal(SQL%BULK_EXCEPTIONS(j).ERROR_INDEX)`",
+    "correct": true,
+    "explanation": "Corect. `ERROR_INDEX` este iterația care a eșuat, adică tocmai indicele din colecție al valorii greșite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0026",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Într-un handler pentru erorile adunate de `SAVE EXCEPTIONS`, un coleg afișează `SQLERRM(SQL%BULK_EXCEPTIONS(1).ERROR_CODE)`, dar nu obține mesajul erorii care a apărut de fapt. Ce trebuie schimbat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Argumentul devine `-SQL%BULK_EXCEPTIONS(1).ERROR_CODE`",
+    "correct": true,
+    "explanation": "Corect. `ERROR_CODE` este păstrat ca număr pozitiv, iar codurile erorilor Oracle sunt negative, deci trebuie schimbat semnul."
+   },
+   {
+    "id": "b",
+    "text": "Argumentul devine `SQL%BULK_EXCEPTIONS(1).ERROR_INDEX`",
+    "correct": false,
+    "explanation": "`ERROR_INDEX` este numărul iterației, nu un cod de eroare."
+   },
+   {
+    "id": "c",
+    "text": "`SQLERRM` se apelează fără argument",
+    "correct": false,
+    "explanation": "Ar da mesajul excepției curente, adică eroarea colectivă ORA-24381, nu eroarea iterației."
+   },
+   {
+    "id": "d",
+    "text": "Indicele 1 devine 0, pentru că numerotarea începe de la 0",
+    "correct": false,
+    "explanation": "Erorile sunt numerotate de la 1 la `SQL%BULK_EXCEPTIONS.COUNT`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0027",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are liniile (cod, sal): (1, 500), (2, 600), (3, 700) și constrângerea `CHECK (sal > 0)`. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  e_bulk EXCEPTION;  PRAGMA EXCEPTION_INIT(e_bulk, -24381);\n  TYPE t IS TABLE OF NUMBER;\n  v_cod t := t(1, 99, 3);\n  v_sal t := t(-1, 800, 900);\nBEGIN\n  FORALL i IN 1..3 SAVE EXCEPTIONS\n    UPDATE ang SET sal = v_sal(i) WHERE cod = v_cod(i);\nEXCEPTION\n  WHEN e_bulk THEN\n    DBMS_OUTPUT.PUT_LINE('erori: ' || SQL%BULK_EXCEPTIONS.COUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`erori: 2`",
+    "correct": false,
+    "explanation": "Codul 99 nu există, dar un `UPDATE` care nu găsește linii nu este o eroare, deci nu este adunat."
+   },
+   {
+    "id": "b",
+    "text": "`erori: 1`",
+    "correct": true,
+    "explanation": "Corect. Doar iterația 1 încalcă constrângerea. Iterația 2 nu găsește linia 99 și modifică zero linii, fără eroare. Iterația 3 reușește."
+   },
+   {
+    "id": "c",
+    "text": "`erori: 3`",
+    "correct": false,
+    "explanation": "`SAVE EXCEPTIONS` nu consideră eșuate toate iterațiile de după prima eroare. Ele se execută normal."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, pentru că handler-ul nu se execută",
+    "correct": false,
+    "explanation": "O iterație a eșuat, deci la final apare eroarea colectivă ORA-24381, prinsă de `e_bulk`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   },
+   {
+    "source": "C2",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0028",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are câte o linie pentru fiecare cod de la 1 la 9. Ce afișează blocul? (SERVEROUTPUT este pornit.)\n```sql\nDECLARE\n  TYPE t   IS TABLE OF NUMBER;\n  TYPE t_p IS TABLE OF PLS_INTEGER;\n  v t   := t(5, 6, 7, 8, 9);\n  p t_p := t_p(1, 4);\nBEGIN\n  v.DELETE(2);\n  FORALL i IN INDICES OF v\n    UPDATE ang SET bif = 1 WHERE cod = v(i);\n  DBMS_OUTPUT.PUT(SQL%ROWCOUNT || ' ');\n  FORALL i IN VALUES OF p\n    UPDATE ang SET bif = 2 WHERE cod = v(i);\n  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`5 2`",
+    "correct": false,
+    "explanation": "Elementul 2 a fost șters, iar `INDICES OF` parcurge doar indicii existenți: patru, nu cinci."
+   },
+   {
+    "id": "b",
+    "text": "`4 4`",
+    "correct": false,
+    "explanation": "`VALUES OF p` face câte o iterație pentru fiecare element din `p`, adică două."
+   },
+   {
+    "id": "c",
+    "text": "`4 2`",
+    "correct": true,
+    "explanation": "Corect. `INDICES OF v` parcurge indicii 1, 3, 4, 5. `VALUES OF p` folosește valorile 1 și 4 ca indici în `v`. Fiecare iterație modifică o linie."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, elementul șters dă eroare la primul `FORALL`",
+    "correct": false,
+    "explanation": "Eroarea ar apărea cu `1..v.LAST`. `INDICES OF` este făcut tocmai pentru colecții cu goluri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   },
+   {
+    "source": "C4",
+    "page": 15
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0029",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are codurile 10, 20, 30 și 40. Ce coduri șterge blocul?\n```sql\nDECLARE\n  TYPE t   IS TABLE OF NUMBER;\n  TYPE t_p IS TABLE OF PLS_INTEGER;\n  v t   := t(40, 10, 30, 20);\n  p t_p := t_p(4, 2);\nBEGIN\n  FORALL i IN VALUES OF p\n    DELETE FROM ang WHERE cod = v(i);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "40 și 20",
+    "correct": false,
+    "explanation": "Ar însemna o numărare greșită a pozițiilor: `v(4)` este 20, dar `v(2)` este 10, nu 40."
+   },
+   {
+    "id": "b",
+    "text": "30 și 40",
+    "correct": false,
+    "explanation": "Ar fi rezultatul pentru pozițiile 3 și 1, adică exact cele care nu apar în `p`."
+   },
+   {
+    "id": "c",
+    "text": "Niciunul, pentru că nu există codurile 4 și 2",
+    "correct": false,
+    "explanation": "Valorile din `p` nu sunt coduri, ci indici în `v`. Codurile sunt `v(4)` și `v(2)`."
+   },
+   {
+    "id": "d",
+    "text": "10 și 20",
+    "correct": true,
+    "explanation": "Corect. `i` ia valorile din `p`, adică 4 și 2. Se șterg codurile `v(4)` = 20 și `v(2)` = 10."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0030",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "erori",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un `FORALL … SAVE EXCEPTIONS` are 100 de iterații, dintre care 3 eșuează. Când și cum află blocul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Imediat, câte o excepție la fiecare iterație eșuată",
+    "correct": false,
+    "explanation": "Erorile sunt doar reținute pe parcurs, ca să nu oprească restul iterațiilor."
+   },
+   {
+    "id": "b",
+    "text": "La final, printr-o singură excepție, ORA-24381",
+    "correct": true,
+    "explanation": "Corect. `FORALL` execută toate iterațiile, apoi lansează o singură excepție. Detaliile sunt în `SQL%BULK_EXCEPTIONS`."
+   },
+   {
+    "id": "c",
+    "text": "La final, prin trei excepții lansate una după alta",
+    "correct": false,
+    "explanation": "Un bloc nu poate avea mai multe excepții active deodată. Cele trei erori sunt păstrate într-o listă."
+   },
+   {
+    "id": "d",
+    "text": "Niciodată; erorile sunt ignorate dacă nu se citește `SQL%BULK_EXCEPTIONS`",
+    "correct": false,
+    "explanation": "Excepția finală apare oricum și, netratată, oprește blocul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0031",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "temporare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `tmp` nu există înainte. Ce rezultat dă ultima cerere, rulată în aceeași sesiune?\n\n```sql\nCREATE GLOBAL TEMPORARY TABLE tmp (id NUMBER);\nINSERT INTO tmp VALUES (1);\nINSERT INTO tmp VALUES (2);\nCOMMIT;\nINSERT INTO tmp VALUES (3);\nSELECT COUNT(*) FROM tmp;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu `ON COMMIT PRESERVE ROWS`. Fără nicio clauză, liniile dispar la `COMMIT`."
+   },
+   {
+    "id": "b",
+    "text": "`1`",
+    "correct": true,
+    "explanation": "Corect. Clauza implicită este `ON COMMIT DELETE ROWS`, deci `COMMIT` golește tabelul. Rămâne doar linia inserată după el."
+   },
+   {
+    "id": "c",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Inserarea de după `COMMIT` începe o tranzacție nouă, iar propria sesiune îi vede liniile."
+   },
+   {
+    "id": "d",
+    "text": "Eroare, tabelul a dispărut la `COMMIT`",
+    "correct": false,
+    "explanation": "La un tabel temporar global dispar doar datele. Structura este permanentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0032",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "temporare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`tmp` este un tabel temporar global gol, creat cu `ON COMMIT PRESERVE ROWS`. Toate comenzile rulează în aceeași sesiune. Ce rezultat dă cererea?\n\n```sql\nINSERT INTO tmp VALUES (1);\nCOMMIT;\nINSERT INTO tmp VALUES (2);\nROLLBACK;\nSELECT COUNT(*) FROM tmp;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "`PRESERVE ROWS` păstrează liniile la `COMMIT`, dar nu le protejează de `ROLLBACK`."
+   },
+   {
+    "id": "b",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Prima linie a fost confirmată, deci `ROLLBACK` nu o mai atinge, iar `PRESERVE ROWS` a păstrat-o."
+   },
+   {
+    "id": "c",
+    "text": "`1`",
+    "correct": true,
+    "explanation": "Corect. Prima linie rămâne după `COMMIT`. A doua este anulată de `ROLLBACK`, care funcționează și pe tabele temporare."
+   },
+   {
+    "id": "d",
+    "text": "Eroare, un tabel temporar nu participă la tranzacții",
+    "correct": false,
+    "explanation": "Modificările unui tabel temporar pot fi confirmate și anulate, ca la orice tabel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0033",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "temporare",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ieri ai creat un tabel temporar global cu `ON COMMIT PRESERVE ROWS`, ai inserat 500 de linii, ai dat `COMMIT` și te-ai deconectat. Azi te conectezi din nou. Ce găsești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabelul, cu cele 500 de linii",
+    "correct": false,
+    "explanation": "`PRESERVE ROWS` păstrează datele peste `COMMIT`, dar numai până la sfârșitul sesiunii."
+   },
+   {
+    "id": "b",
+    "text": "Tabelul, fără nicio linie",
+    "correct": true,
+    "explanation": "Corect. Structura unui tabel temporar global este permanentă, iar datele aparțin sesiunii și dispar odată cu ea."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, tabelul trebuie creat din nou",
+    "correct": false,
+    "explanation": "Structura dispare doar la tabelele temporare private. Cel global se creează o singură dată."
+   },
+   {
+    "id": "d",
+    "text": "Tabelul, cu liniile vizibile doar până la primul `COMMIT`",
+    "correct": false,
+    "explanation": "Datele nu au supraviețuit deconectării, deci nu mai este nimic de păstrat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 14
+   },
+   {
+    "source": "L4",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0034",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "temporare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tabelul temporar global `tmp` este creat cu `ON COMMIT PRESERVE ROWS`. După ce ai inserat linii și ai dat `COMMIT`, comanda `DROP TABLE tmp` eșuează cu ORA-14452. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tabel temporar global nu poate fi șters, pentru că structura lui este permanentă",
+    "correct": false,
+    "explanation": "Permanentă înseamnă că nu dispare singură. Poate fi ștearsă cu `DROP TABLE` când nu este folosită."
+   },
+   {
+    "id": "b",
+    "text": "Tabelul conține date ale sesiunii, deci este considerat în folosință",
+    "correct": true,
+    "explanation": "Corect. Cu `PRESERVE ROWS`, datele rămân și după `COMMIT`, iar tabelul nu poate fi șters cât timp o sesiune îl folosește."
+   },
+   {
+    "id": "c",
+    "text": "Tranzacția nu a fost încheiată, iar liniile sunt încă blocate",
+    "correct": false,
+    "explanation": "`COMMIT` a încheiat tranzacția. Datele rămân legate de sesiune, nu de tranzacție."
+   },
+   {
+    "id": "d",
+    "text": "`DROP` se poate da doar din sesiunea care a creat tabelul",
+    "correct": false,
+    "explanation": "Contează drepturile asupra tabelului și dacă este folosit, nu sesiunea în care a fost creat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0035",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "temporare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un script rulat zilnic începe cu `CREATE GLOBAL TEMPORARY TABLE calcule (…)`. A doua zi, comanda eșuează, deși ieri sesiunea a fost închisă. Care este corectura potrivită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabelul se creează o singură dată, în afara scriptului; scriptul doar îl folosește",
+    "correct": true,
+    "explanation": "Corect. Structura unui tabel temporar global este permanentă, deci a doua creare găsește numele ocupat. Doar datele sunt temporare."
+   },
+   {
+    "id": "b",
+    "text": "Se adaugă `ON COMMIT DELETE ROWS`, ca tabelul să dispară la `COMMIT`",
+    "correct": false,
+    "explanation": "Clauza se referă la linii. Structura rămâne, deci crearea ar eșua și cu ea."
+   },
+   {
+    "id": "c",
+    "text": "Se adaugă `COMMIT` la sfârșitul scriptului, ca să elibereze numele",
+    "correct": false,
+    "explanation": "`COMMIT` nu șterge tabelul. Numele rămâne ocupat în schemă."
+   },
+   {
+    "id": "d",
+    "text": "Se folosește alt nume de tabel în fiecare zi",
+    "correct": false,
+    "explanation": "Ar funcționa, dar ar lăsa în schemă câte un tabel permanent pe zi, fără niciun folos."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0036",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "temporare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile adevărate despre tabelele temporare globale și private.",
+  "options": [
+   {
+    "id": "a",
+    "text": "La cele private dispare și structura, la sfârșitul tranzacției sau al sesiunii",
+    "correct": true,
+    "explanation": "Corect. Cele private nu lasă nimic în urmă, spre deosebire de cele globale, a căror structură rămâne."
+   },
+   {
+    "id": "b",
+    "text": "La cele globale, liniile inserate și confirmate de o sesiune sunt văzute de celelalte",
+    "correct": false,
+    "explanation": "Datele sunt private fiecărei sesiuni, chiar după `COMMIT`. Celelalte sesiuni văd doar structura."
+   },
+   {
+    "id": "c",
+    "text": "Numele celor private începe cu `ora$ptt_`",
+    "correct": true,
+    "explanation": "Corect. Prefixul este obligatoriu la `CREATE PRIVATE TEMPORARY TABLE`."
+   },
+   {
+    "id": "d",
+    "text": "Cele globale există doar în memoria PGA, ca o colecție",
+    "correct": false,
+    "explanation": "Sunt tabele, interogabile cu SQL, cu structura în dicționarul datelor. În PGA stau colecțiile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c08-0037",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "alegere",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un tabel are 3 milioane de linii. Fiecare trebuie citită și trecută printr-un algoritm scris în PL/SQL, care nu poate fi exprimat în SQL. Cum citești liniile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cu `SELECT … BULK COLLECT INTO`, tot tabelul odată",
+    "correct": false,
+    "explanation": "Ar încărca 3 milioane de linii în memoria sesiunii."
+   },
+   {
+    "id": "b",
+    "text": "Cu câte un `SELECT … INTO` pentru fiecare cod",
+    "correct": false,
+    "explanation": "Ar însemna 3 milioane de comenzi separate și tot atâtea schimburi de context."
+   },
+   {
+    "id": "c",
+    "text": "Cu un cursor și `FETCH … BULK COLLECT INTO … LIMIT`",
+    "correct": true,
+    "explanation": "Corect. Loturile reduc schimburile de context, iar memoria folosită rămâne mică, oricât de mare ar fi tabelul."
+   },
+   {
+    "id": "d",
+    "text": "Cu `FORALL i IN 1..3000000`",
+    "correct": false,
+    "explanation": "`FORALL` trimite comenzi DML spre motorul SQL. Nu este un mecanism de citire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 15
+   },
+   {
+    "source": "C4",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0038",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Dintr-un fișier au fost încărcate în colecții 50000 de perechi (cod, preț nou). Unele prețuri pot încălca o constrângere; acestea trebuie raportate, iar restul aplicate. Ce alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O singură comandă `UPDATE` cu `CASE`, câte o ramură pentru fiecare cod",
+    "correct": false,
+    "explanation": "O comandă cu 50000 de ramuri nu este practică, iar o singură valoare greșită ar anula toată comanda."
+   },
+   {
+    "id": "b",
+    "text": "`FORALL` simplu, cu `ROLLBACK` în handler",
+    "correct": false,
+    "explanation": "S-ar opri la prima eroare, iar `ROLLBACK` ar anula și prețurile bune."
+   },
+   {
+    "id": "c",
+    "text": "`FORALL` cu `INDICES OF`",
+    "correct": false,
+    "explanation": "`INDICES OF` rezolvă golurile din colecție. Nu are legătură cu erorile produse de valori."
+   },
+   {
+    "id": "d",
+    "text": "`FORALL` cu `SAVE EXCEPTIONS`",
+    "correct": true,
+    "explanation": "Corect. Sunt multe comenzi cu valori diferite, trimise într-un singur apel, iar erorile sunt adunate fără să oprească restul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 15
+   },
+   {
+    "source": "C4",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0039",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "alegere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un raport calculează 100000 de totaluri intermediare, apoi le folosește în cinci cereri SQL diferite, cu `JOIN` la alte tabele. Datele nu interesează alte sesiuni. Unde păstrezi totalurile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Într-un tabel temporar global cu `ON COMMIT PRESERVE ROWS`",
+    "correct": true,
+    "explanation": "Corect. Totalurile pot fi interogate direct în SQL, sunt private sesiunii și dispar singure la sfârșitul ei."
+   },
+   {
+    "id": "b",
+    "text": "Într-un tablou indexat declarat în bloc",
+    "correct": false,
+    "explanation": "Un tip declarat local nu este cunoscut de motorul SQL, deci nu poate apărea în `JOIN`."
+   },
+   {
+    "id": "c",
+    "text": "Într-un tabel obișnuit, creat și șters la fiecare rulare",
+    "correct": false,
+    "explanation": "Datele ar fi vizibile tuturor, iar două rulări simultane s-ar încurca una pe alta."
+   },
+   {
+    "id": "d",
+    "text": "În câte o variabilă scalară pentru fiecare total",
+    "correct": false,
+    "explanation": "100000 de variabile nu pot fi gestionate și nici folosite într-un `JOIN`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 15
+   },
+   {
+    "source": "C4",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c08-0040",
+  "subject": "sabd",
+  "chapter": "08",
+  "topic": "alegere",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `arhiva` trebuie umplut cu toate comenzile mai vechi de un an din tabelul `comenzi`, fără alte prelucrări. Care soluție este cea mai potrivită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`BULK COLLECT` într-o colecție, apoi `FORALL` cu `INSERT`",
+    "correct": false,
+    "explanation": "Este mai bună decât o buclă, dar aduce datele în PL/SQL doar ca să le trimită înapoi."
+   },
+   {
+    "id": "b",
+    "text": "O singură comandă `INSERT INTO arhiva SELECT … FROM comenzi WHERE …`",
+    "correct": true,
+    "explanation": "Corect. Nu există logică procedurală între citire și scriere, deci o singură comandă pe mulțime este cea mai simplă și mai rapidă."
+   },
+   {
+    "id": "c",
+    "text": "O buclă cu cursor și câte un `INSERT` pentru fiecare linie",
+    "correct": false,
+    "explanation": "Face câte un schimb de context pentru fiecare comandă arhivată."
+   },
+   {
+    "id": "d",
+    "text": "Un tabel temporar global, din care se copiază apoi în `arhiva`",
+    "correct": false,
+    "explanation": "Pasul intermediar nu aduce nimic: datele sunt folosite o singură dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C4",
+    "page": 15
+   },
+   {
+    "source": "C4",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]

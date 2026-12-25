@@ -1,0 +1,2394 @@
+[
+ {
+  "id": "sabd-c11-0001",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Se rulează, unul după altul, două blocuri anonime. Al doilea nu compilează. De ce?\n\n```sql\nDECLARE\n  PROCEDURE saluta IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('salut');\n  END;\nBEGIN\n  saluta;\nEND;\n/\nBEGIN\n  saluta;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`saluta` este local primului bloc și nu există în afara lui",
+    "correct": true,
+    "explanation": "Corect. Un subprogram local trăiește doar cât blocul în care este declarat. Pentru refolosire se creează o procedură stocată."
+   },
+   {
+    "id": "b",
+    "text": "`saluta` este creat ca obiect invalid și trebuie recompilat",
+    "correct": false,
+    "explanation": "Un subprogram local nu devine obiect în schemă, deci nu are stare VALID sau INVALID."
+   },
+   {
+    "id": "c",
+    "text": "`saluta` trebuia apelat cu EXECUTE în al doilea bloc",
+    "correct": false,
+    "explanation": "EXECUTE este o comandă a clientului și ar căuta tot o procedură stocată."
+   },
+   {
+    "id": "d",
+    "text": "`saluta` trebuia confirmat cu COMMIT după primul bloc",
+    "correct": false,
+    "explanation": "COMMIT confirmă modificări de date, nu declarații PL/SQL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0002",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. Ce trebuie schimbat?\n\n```sql\nDECLARE\n  PROCEDURE arata IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('ok');\n  END;\n  v_total NUMBER := 0;\nBEGIN\n  arata;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`v_total` se declară înaintea procedurii `arata`",
+    "correct": true,
+    "explanation": "Corect. Subprogramele locale stau la sfârșitul secțiunii declarative; după ele nu mai pot urma variabile."
+   },
+   {
+    "id": "b",
+    "text": "Procedura `arata` se mută după BEGIN, lângă apel",
+    "correct": false,
+    "explanation": "Subprogramele se declară în secțiunea declarativă, nu în cea executabilă."
+   },
+   {
+    "id": "c",
+    "text": "Procedura `arata` primește propriul cuvânt DECLARE, după IS",
+    "correct": false,
+    "explanation": "La un subprogram, declarațiile se scriu direct după IS, fără DECLARE."
+   },
+   {
+    "id": "d",
+    "text": "Apelul se scrie `EXECUTE arata;`",
+    "correct": false,
+    "explanation": "EXECUTE este comandă de client; în bloc, apelul se scrie doar cu numele procedurii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0003",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "tipuri",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Același calcul de primă este folosit de un raport, de un trigger și de o aplicație externă. Unde îl definești?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Într-o funcție stocată în schemă",
+    "correct": true,
+    "explanation": "Corect. Este un obiect permanent, apelabil din orice unitate cu drepturile necesare, iar regula se schimbă într-un singur loc."
+   },
+   {
+    "id": "b",
+    "text": "Într-o funcție locală, în blocul raportului",
+    "correct": false,
+    "explanation": "Ar fi vizibilă doar în acel bloc; triggerul și aplicația nu ar putea să o apeleze."
+   },
+   {
+    "id": "c",
+    "text": "În câte o funcție locală, copiată în fiecare program",
+    "correct": false,
+    "explanation": "La orice schimbare a regulii trebuie modificate toate copiile."
+   },
+   {
+    "id": "d",
+    "text": "Într-un bloc anonim salvat ca fișier",
+    "correct": false,
+    "explanation": "Un bloc anonim nu are nume în baza de date și nu poate fi apelat din alt cod."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0004",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  v_n NUMBER := 1;  v_x NUMBER := 10;\n  PROCEDURE creste IS\n    v_x NUMBER;\n  BEGIN\n    v_x := 99;\n    v_n := v_n + 1;\n  END;\nBEGIN\n  creste;\n  creste;\n  DBMS_OUTPUT.PUT_LINE(v_n || ' ' || v_x);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 10`",
+    "correct": true,
+    "explanation": "Corect. Procedura locală vede variabilele blocului și îl modifică pe `v_n`; `v_x` din procedură este însă altă variabilă, care o ascunde pe cea din bloc."
+   },
+   {
+    "id": "b",
+    "text": "`1 10`",
+    "correct": false,
+    "explanation": "Procedura locală are acces la variabilele declarate înaintea ei, deci `v_n` crește la fiecare apel."
+   },
+   {
+    "id": "c",
+    "text": "`3 99`",
+    "correct": false,
+    "explanation": "`v_x := 99` schimbă variabila declarată în procedură, nu pe cea din bloc."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: `v_n` nu este parametru al procedurii",
+    "correct": false,
+    "explanation": "Un subprogram local poate folosi variabilele blocului care îl conține, fără să le primească prin parametri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0005",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "tipuri",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate afirmațiile adevărate despre o procedură stocată independentă, în comparație cu una locală.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rămâne în baza de date și după închiderea sesiunii",
+    "correct": true,
+    "explanation": "Corect. Este un obiect al schemei, cu textul și codul compilat păstrate în dicționar."
+   },
+   {
+    "id": "b",
+    "text": "Poate fi apelată din alte proceduri și funcții",
+    "correct": true,
+    "explanation": "Corect. Orice unitate cu drepturile necesare o poate apela."
+   },
+   {
+    "id": "c",
+    "text": "Poate fi supraîncărcată cu altă procedură stocată independentă",
+    "correct": false,
+    "explanation": "În schemă, numele este unic. Supraîncărcarea merge doar în același bloc sau pachet."
+   },
+   {
+    "id": "d",
+    "text": "Se scrie cu DECLARE după IS, pentru că nu face parte dintr-un bloc",
+    "correct": false,
+    "explanation": "Secțiunea declarativă începe direct după IS, și la cele stocate, și la cele locale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 3
+   },
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0006",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "proceduri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Mai mulți utilizatori au primit `GRANT EXECUTE` pe o procedură. O modifici ștergând-o cu DROP și creând-o din nou, cu același nume. Apoi ei nu o mai pot apela. Cum puteai evita problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cu `CREATE OR REPLACE PROCEDURE`, care păstrează privilegiile acordate",
+    "correct": true,
+    "explanation": "Corect. DROP șterge odată cu obiectul și privilegiile date pe el; înlocuirea le păstrează."
+   },
+   {
+    "id": "b",
+    "text": "Cu un COMMIT între DROP și CREATE, care salvează privilegiile",
+    "correct": false,
+    "explanation": "DROP confirmă oricum tranzacția, iar privilegiile dispar împreună cu obiectul."
+   },
+   {
+    "id": "c",
+    "text": "Cu un corp identic, pentru că privilegiile depind de textul procedurii",
+    "correct": false,
+    "explanation": "Privilegiile sunt legate de obiect, nu de text; după DROP trebuie acordate din nou."
+   },
+   {
+    "id": "d",
+    "text": "Cu recompilarea procedurii după CREATE, care reface privilegiile",
+    "correct": false,
+    "explanation": "Recompilarea schimbă starea obiectului; nu acordă drepturi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0007",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "proceduri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care procedură se creează fără erori de compilare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "```sql\nCREATE OR REPLACE PROCEDURE p (p_nume VARCHAR2) IS\n  v NUMBER;\nBEGIN\n  v := 1;\nEND;\n```",
+    "correct": true,
+    "explanation": "Corect. Tipul parametrului nu are dimensiune, iar declarațiile încep direct după IS."
+   },
+   {
+    "id": "b",
+    "text": "```sql\nCREATE OR REPLACE PROCEDURE p (p_nume VARCHAR2) IS\nDECLARE\n  v NUMBER;\nBEGIN\n  v := 1;\nEND;\n```",
+    "correct": false,
+    "explanation": "Cuvântul DECLARE apare doar la blocurile anonime; după IS urmează direct declarațiile."
+   },
+   {
+    "id": "c",
+    "text": "```sql\nCREATE OR REPLACE PROCEDURE p (p_nume VARCHAR2(20)) IS\n  v NUMBER;\nBEGIN\n  v := 1;\nEND;\n```",
+    "correct": false,
+    "explanation": "Tipul unui parametru se scrie fără dimensiune: `VARCHAR2`, nu `VARCHAR2(20)`."
+   },
+   {
+    "id": "d",
+    "text": "```sql\nCREATE OR REPLACE PROCEDURE p (p_nume VARCHAR2)\n  v NUMBER;\nBEGIN\n  v := 1;\nEND;\n```",
+    "correct": false,
+    "explanation": "Lipsește IS sau AS între antet și declarații."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0008",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "proceduri",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "La `CREATE OR REPLACE PROCEDURE p ...` primești mesajul că procedura a fost creată cu erori de compilare. Care este situația procedurii `p`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Există în schemă, dar este INVALID; erorile se văd cu `SHOW ERRORS`",
+    "correct": true,
+    "explanation": "Corect. Textul este salvat, dar codul nu poate rula până când erorile nu sunt corectate."
+   },
+   {
+    "id": "b",
+    "text": "Nu există în schemă; comanda CREATE a fost anulată",
+    "correct": false,
+    "explanation": "Obiectul este creat și apare în dicționar, cu starea INVALID."
+   },
+   {
+    "id": "c",
+    "text": "Rămâne activă versiunea anterioară, până la corectare",
+    "correct": false,
+    "explanation": "OR REPLACE a înlocuit deja textul vechi; versiunea anterioară s-a pierdut."
+   },
+   {
+    "id": "d",
+    "text": "Rulează normal până la prima linie greșită",
+    "correct": false,
+    "explanation": "Nu există execuție parțială: o unitate cu erori de compilare nu poate fi executată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0009",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "proceduri",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  PROCEDURE p IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('A');\n    RETURN;\n    DBMS_OUTPUT.PUT_LINE('B');\n  END;\nBEGIN\n  p;\n  DBMS_OUTPUT.PUT_LINE('C');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`A C`",
+    "correct": true,
+    "explanation": "Corect. `RETURN` fără expresie încheie doar procedura; blocul apelant continuă cu instrucțiunea următoare."
+   },
+   {
+    "id": "b",
+    "text": "`A`",
+    "correct": false,
+    "explanation": "RETURN nu oprește și blocul care a apelat procedura."
+   },
+   {
+    "id": "c",
+    "text": "`A B C`",
+    "correct": false,
+    "explanation": "Instrucțiunile de după RETURN, din procedură, nu se mai execută."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: RETURN este permis doar în funcții",
+    "correct": false,
+    "explanation": "Într-o procedură este permis, dar fără expresie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0010",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "proceduri",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are cheia primară `cod` și liniile cu codurile 1, 2 și 3. Se creează procedurile de mai jos. Ce se întâmplă la `EXECUTE upd(99, 'X')` și la `EXECUTE adauga(1, 'X')`?\n\n```sql\nCREATE OR REPLACE PROCEDURE upd (p_cod NUMBER, p_nume VARCHAR2) IS\nBEGIN\n  UPDATE ang SET nume = p_nume WHERE cod = p_cod;\nEND;\n/\nCREATE OR REPLACE PROCEDURE adauga (p_cod NUMBER, p_nume VARCHAR2) IS\nBEGIN\n  INSERT INTO ang (cod, nume) VALUES (p_cod, p_nume);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prima se încheie fără eroare; a doua eșuează",
+    "correct": true,
+    "explanation": "Corect. UPDATE fără linii nu este o eroare, deci lipsa codului trebuie verificată cu `SQL%NOTFOUND`. Duplicatul este respins de cheia primară."
+   },
+   {
+    "id": "b",
+    "text": "Ambele eșuează",
+    "correct": false,
+    "explanation": "UPDATE care nu găsește linii nu ridică nicio excepție; `NO_DATA_FOUND` este pentru SELECT INTO."
+   },
+   {
+    "id": "c",
+    "text": "Prima eșuează; a doua se încheie fără eroare",
+    "correct": false,
+    "explanation": "Este invers: constrângerea respinge duplicatul, iar UPDATE trece tăcut."
+   },
+   {
+    "id": "d",
+    "text": "Ambele se încheie fără eroare",
+    "correct": false,
+    "explanation": "A doua ar introduce un cod existent, ceea ce cheia primară nu permite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   },
+   {
+    "source": "C7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0011",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "proceduri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` are 3 linii, iar tranzacția este nouă. Procedura `scrie_jurnal` este una obișnuită, iar tabelul `jurnal` este gol. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nCREATE OR REPLACE PROCEDURE scrie_jurnal (p_text VARCHAR2) IS\nBEGIN\n  INSERT INTO jurnal VALUES (p_text);\n  COMMIT;\nEND;\n/\nDECLARE\n  n NUMBER;\nBEGIN\n  DELETE FROM ang;\n  scrie_jurnal('stergere');\n  ROLLBACK;\n  SELECT COUNT(*) INTO n FROM ang;\n  DBMS_OUTPUT.PUT_LINE(n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0`",
+    "correct": true,
+    "explanation": "Corect. COMMIT din procedură confirmă întreaga tranzacție, deci și DELETE-ul apelantului. ROLLBACK nu mai are ce anula."
+   },
+   {
+    "id": "b",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Procedura nu are o tranzacție separată; COMMIT nu se limitează la propriul INSERT."
+   },
+   {
+    "id": "c",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Se numără liniile din `ang`, nu cea adăugată în `jurnal`."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare: COMMIT nu este permis într-o procedură",
+    "correct": false,
+    "explanation": "Este permis într-o procedură apelată din PL/SQL; tocmai de aceea trebuie folosit cu grijă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 6
+   },
+   {
+    "source": "C7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0012",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "proceduri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "`p` este o procedură stocată fără parametri. Selectează toate apelurile corecte.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`p;` în interiorul unui bloc",
+    "correct": true,
+    "explanation": "Corect. O procedură se apelează ca o instrucțiune; fără argumente, parantezele pot lipsi."
+   },
+   {
+    "id": "b",
+    "text": "`EXECUTE p` într-un script",
+    "correct": true,
+    "explanation": "Corect. EXECUTE este forma scurtă din script pentru un bloc care apelează procedura."
+   },
+   {
+    "id": "c",
+    "text": "`v := p;` în interiorul unui bloc",
+    "correct": false,
+    "explanation": "O procedură nu are valoare de retur, deci nu poate sta într-o expresie."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT p FROM dual;`",
+    "correct": false,
+    "explanation": "În SQL se pot apela funcții, nu proceduri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 4
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0013",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  x NUMBER := 1;  y NUMBER := 2;  z NUMBER := 9;\n  PROCEDURE p (a IN NUMBER, b IN OUT NUMBER, c OUT NUMBER) IS\n  BEGIN\n    b := a + b;\n    c := b * 2;\n  END;\nBEGIN\n  p(x, y, z);\n  DBMS_OUTPUT.PUT_LINE(x || ' ' || y || ' ' || z);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 3 6`",
+    "correct": true,
+    "explanation": "Corect. `b` pornește de la 2 și devine 3; `c` primește dublul noii valori. `x` nu se poate schimba, fiind transmis ca IN."
+   },
+   {
+    "id": "b",
+    "text": "`1 2 9`",
+    "correct": false,
+    "explanation": "Valorile OUT și IN OUT se transferă în variabilele apelantului la încheierea normală."
+   },
+   {
+    "id": "c",
+    "text": "`1 3 9`",
+    "correct": false,
+    "explanation": "Și `z` este actualizat: parametrul OUT înlocuiește valoarea inițială 9."
+   },
+   {
+    "id": "d",
+    "text": "`1 3 4`",
+    "correct": false,
+    "explanation": "`c` se calculează după atribuirea lui `b`, deci din 3, nu din 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0014",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul ar trebui să afișeze `total: 30`, dar numărul lipsește. Ce se modifică?\n\n```sql\nDECLARE\n  v_total NUMBER := 0;\n  PROCEDURE adauga (p_total OUT NUMBER, p_val IN NUMBER) IS\n  BEGIN\n    p_total := p_total + p_val;\n  END;\nBEGIN\n  adauga(v_total, 10);\n  adauga(v_total, 20);\n  DBMS_OUTPUT.PUT_LINE('total: ' || v_total);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Modul lui `p_total` devine IN OUT",
+    "correct": true,
+    "explanation": "Corect. Un parametru OUT este NULL la intrare, iar NULL + 10 este NULL. IN OUT aduce și valoarea veche."
+   },
+   {
+    "id": "b",
+    "text": "Modul lui `p_total` devine IN",
+    "correct": false,
+    "explanation": "Un parametru IN nu poate primi valori în corp; procedura nu ar mai compila."
+   },
+   {
+    "id": "c",
+    "text": "`v_total` se inițializează cu 0 și în procedură, prin DEFAULT la `p_total`",
+    "correct": false,
+    "explanation": "Un parametru OUT nu poate avea valoare implicită."
+   },
+   {
+    "id": "d",
+    "text": "Se adaugă `RETURN p_total;` la sfârșitul procedurii",
+    "correct": false,
+    "explanation": "O procedură nu poate întoarce o expresie prin RETURN."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   },
+   {
+    "source": "L7",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0015",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  a NUMBER := 1;  b NUMBER := 0;\n  PROCEDURE p (p_out OUT NUMBER) IS\n  BEGIN\n    p_out := 20;\n    RAISE ZERO_DIVIDE;\n  END;\nBEGIN\n  p(a);\n  b := 5;\nEXCEPTION\n  WHEN ZERO_DIVIDE THEN\n    DBMS_OUTPUT.PUT_LINE(a || ' ' || b);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 0`",
+    "correct": true,
+    "explanation": "Corect. Valorile parametrilor OUT se copiază în variabile numai la încheierea normală; excepția a oprit transferul."
+   },
+   {
+    "id": "b",
+    "text": "`20 0`",
+    "correct": false,
+    "explanation": "Atribuirea s-a făcut în copia locală a parametrului, care se pierde la excepție."
+   },
+   {
+    "id": "c",
+    "text": "` 0`, adică primul număr lipsește",
+    "correct": false,
+    "explanation": "La intrare, parametrul din procedură este NULL, dar variabila apelantului nu este schimbată."
+   },
+   {
+    "id": "d",
+    "text": "`20 5`",
+    "correct": false,
+    "explanation": "Nici instrucțiunea de după apel nu se execută: controlul trece direct în handler."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0016",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "O procedură modifică o colecție foarte mare, primită ca `IN OUT NOCOPY` în loc de `IN OUT`. Ce se câștigă și ce se poate pierde?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se evită copierea; la excepție, colecția apelantului poate rămâne modificată parțial",
+    "correct": true,
+    "explanation": "Corect. Transmiterea prin referință lucrează direct pe variabila apelantului, deci nu mai există o valoare veche de păstrat."
+   },
+   {
+    "id": "b",
+    "text": "Se evită copierea; colecția nu mai poate fi modificată în procedură",
+    "correct": false,
+    "explanation": "Parametrul rămâne IN OUT, deci poate fi modificat; doar citirea caracterizează modul IN."
+   },
+   {
+    "id": "c",
+    "text": "Se garantează anularea modificărilor la excepție; crește memoria folosită",
+    "correct": false,
+    "explanation": "Este invers: fără NOCOPY există o copie, care protejează valoarea veche, dar consumă memorie."
+   },
+   {
+    "id": "d",
+    "text": "Se permite transmiterea unei constante; colecția pleacă goală din procedură",
+    "correct": false,
+    "explanation": "Și cu NOCOPY, parametrul actual trebuie să fie o variabilă, iar conținutul se păstrează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0017",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Procedura locală nu compilează. De ce?\n\n```sql\nPROCEDURE arata (p_pret NUMBER) IS\nBEGIN\n  p_pret := p_pret * 1.19;\n  DBMS_OUTPUT.PUT_LINE(p_pret);\nEND;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`p_pret` este IN, deci nu poate primi o valoare în corp",
+    "correct": true,
+    "explanation": "Corect. IN este modul implicit și este doar pentru citire. Se folosește o variabilă locală sau modul IN OUT."
+   },
+   {
+    "id": "b",
+    "text": "`p_pret` nu are mod, iar modul este obligatoriu",
+    "correct": false,
+    "explanation": "Când modul lipsește, se consideră IN."
+   },
+   {
+    "id": "c",
+    "text": "`p_pret` nu are precizie, ca `NUMBER(8,2)`",
+    "correct": false,
+    "explanation": "Tipurile parametrilor se scriu tocmai fără dimensiune."
+   },
+   {
+    "id": "d",
+    "text": "`p_pret` nu are valoare implicită, deci poate fi NULL",
+    "correct": false,
+    "explanation": "DEFAULT este opțional, iar un calcul cu NULL nu oprește compilarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0018",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Procedura are antetul de mai jos, iar `v` este o variabilă NUMBER. Care apel este corect?\n\n```sql\nPROCEDURE calc (p_in IN NUMBER, p_rez OUT NUMBER)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`calc(v + 1, v);`",
+    "correct": true,
+    "explanation": "Corect. Pentru IN se poate da orice expresie; pentru OUT este nevoie de o variabilă."
+   },
+   {
+    "id": "b",
+    "text": "`calc(v, v + 1);`",
+    "correct": false,
+    "explanation": "O expresie nu are unde să primească rezultatul; parametrul OUT cere o variabilă."
+   },
+   {
+    "id": "c",
+    "text": "`calc(v, 0);`",
+    "correct": false,
+    "explanation": "O constantă nu poate primi o valoare."
+   },
+   {
+    "id": "d",
+    "text": "`calc(v);`",
+    "correct": false,
+    "explanation": "`p_rez` nu are valoare implicită, deci trebuie dat; un parametru OUT nici nu poate avea DEFAULT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0019",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  s VARCHAR2(50);\n  PROCEDURE p (p_x NUMBER DEFAULT 10) IS\n  BEGIN\n    s := s || p_x || ' / ';\n  END;\nBEGIN\n  p;\n  p(NULL);\n  p(7);\n  DBMS_OUTPUT.PUT_LINE(RTRIM(s, ' /'));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`10 /  / 7`",
+    "correct": true,
+    "explanation": "Corect. Valoarea implicită se folosește doar când argumentul lipsește; NULL dat explicit rămâne NULL."
+   },
+   {
+    "id": "b",
+    "text": "`10 / 10 / 7`",
+    "correct": false,
+    "explanation": "NULL nu înseamnă „lipsește”: DEFAULT nu înlocuiește un argument transmis."
+   },
+   {
+    "id": "c",
+    "text": "`10 / 0 / 7`",
+    "correct": false,
+    "explanation": "NULL nu este convertit la zero."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: al doilea apel nu are valoare",
+    "correct": false,
+    "explanation": "Argumentul există, iar NULL este acceptat pentru un parametru IN."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0020",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O procedură primește un salariu, îl mărește după o regulă și îl întoarce în aceeași variabilă a apelantului. Ce mod are parametrul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "IN OUT",
+    "correct": true,
+    "explanation": "Corect. Valoarea inițială este citită, iar cea nouă se întoarce în aceeași variabilă."
+   },
+   {
+    "id": "b",
+    "text": "OUT",
+    "correct": false,
+    "explanation": "Procedura ar vedea NULL în loc de salariul primit."
+   },
+   {
+    "id": "c",
+    "text": "IN",
+    "correct": false,
+    "explanation": "Valoarea ar putea fi citită, dar nu modificată."
+   },
+   {
+    "id": "d",
+    "text": "NOCOPY",
+    "correct": false,
+    "explanation": "Nu este un mod, ci o sugestie adăugată la OUT sau IN OUT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   },
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0021",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Procedura stocată `medie(p_m OUT NUMBER)` este apelată dintr-un script SQL*Plus. Ce secvență afișează rezultatul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "```sql\nVARIABLE g NUMBER\nEXECUTE medie(:g)\nPRINT g\n```",
+    "correct": true,
+    "explanation": "Corect. Variabila de legătură aparține clientului, primește valoarea OUT și poate fi afișată după apel."
+   },
+   {
+    "id": "b",
+    "text": "```sql\nVARIABLE g NUMBER\nEXECUTE medie(g)\nPRINT g\n```",
+    "correct": false,
+    "explanation": "Fără două puncte, `g` este căutat ca identificator PL/SQL și nu este găsit."
+   },
+   {
+    "id": "c",
+    "text": "```sql\nVARIABLE g NUMBER\nEXECUTE :g := medie\nPRINT g\n```",
+    "correct": false,
+    "explanation": "Este apelul unei funcții; o procedură nu poate sta în dreapta atribuirii."
+   },
+   {
+    "id": "d",
+    "text": "```sql\nDEFINE g = 0\nEXECUTE medie(&g)\nPRINT g\n```",
+    "correct": false,
+    "explanation": "Variabila de substituție este înlocuită cu textul 0, iar o constantă nu poate primi o valoare OUT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 2
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0022",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care antet de procedură este corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`PROCEDURE p (a IN NUMBER := 5, b OUT NUMBER)`",
+    "correct": true,
+    "explanation": "Corect. Un parametru IN poate avea valoare implicită, scrisă cu DEFAULT sau `:=`."
+   },
+   {
+    "id": "b",
+    "text": "`PROCEDURE p (a IN NUMBER, b OUT NUMBER := 5)`",
+    "correct": false,
+    "explanation": "Valoarea implicită este permisă doar la parametrii IN."
+   },
+   {
+    "id": "c",
+    "text": "`PROCEDURE p (a IN NUMBER, b IN OUT NUMBER DEFAULT 5)`",
+    "correct": false,
+    "explanation": "La IN OUT apelantul trebuie să dea o variabilă, deci DEFAULT nu este permis."
+   },
+   {
+    "id": "d",
+    "text": "`PROCEDURE p (NUMBER a IN, NUMBER b OUT)`",
+    "correct": false,
+    "explanation": "Ordinea este nume, mod, tip."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0023",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "apel",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Procedura are antetul de mai jos. Care apel este corect?\n\n```sql\nPROCEDURE p (a NUMBER, b NUMBER DEFAULT 1, c NUMBER DEFAULT 2)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`p(5, c => 7);`",
+    "correct": true,
+    "explanation": "Corect. Apelul mixt începe cu argumentele prin poziție, iar `b` ia valoarea implicită."
+   },
+   {
+    "id": "b",
+    "text": "`p(c => 7, 5);`",
+    "correct": false,
+    "explanation": "După un argument prin nume nu mai poate urma unul prin poziție."
+   },
+   {
+    "id": "c",
+    "text": "`p(b => 5, c => 7);`",
+    "correct": false,
+    "explanation": "Lipsește `a`, care nu are valoare implicită."
+   },
+   {
+    "id": "d",
+    "text": "`p(5, a => 7);`",
+    "correct": false,
+    "explanation": "`a` ar primi două valori: 5 prin poziție și 7 prin nume."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0024",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "apel",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Programatorul voia să schimbe doar numărul de zile și să lase procentul implicit. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  PROCEDURE p (p_dep NUMBER, p_pct NUMBER DEFAULT 10,\n               p_zile NUMBER DEFAULT 7) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('dep ' || p_dep || ', procent ' || p_pct\n                         || ', zile ' || p_zile);\n  END;\nBEGIN\n  p(80, 30);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`dep 80, procent 30, zile 7`",
+    "correct": true,
+    "explanation": "Corect. Al doilea argument prin poziție ajunge la al doilea parametru. Pentru a sări peste `p_pct` se scrie `p_zile => 30`."
+   },
+   {
+    "id": "b",
+    "text": "`dep 80, procent 10, zile 30`",
+    "correct": false,
+    "explanation": "Compilatorul nu ghicește intenția; asocierea se face strict după poziție."
+   },
+   {
+    "id": "c",
+    "text": "`dep 80, procent 10, zile 7`",
+    "correct": false,
+    "explanation": "Argumentul 30 nu este ignorat; el înlocuiește o valoare implicită."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: lipsește al treilea argument",
+    "correct": false,
+    "explanation": "Al treilea parametru are DEFAULT, deci poate lipsi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0025",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "apel",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`mareste` este o procedură stocată cu un parametru NUMBER. Cum se apelează corect în interiorul unui bloc PL/SQL?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`mareste(80);`",
+    "correct": true,
+    "explanation": "Corect. În PL/SQL, apelul unei proceduri este o instrucțiune formată din nume și argumente."
+   },
+   {
+    "id": "b",
+    "text": "`EXECUTE mareste(80);`",
+    "correct": false,
+    "explanation": "EXECUTE este o comandă a clientului, folosită în script, în afara blocului."
+   },
+   {
+    "id": "c",
+    "text": "`CALL mareste(80);`",
+    "correct": false,
+    "explanation": "CALL este o comandă SQL și nu se scrie direct într-un bloc."
+   },
+   {
+    "id": "d",
+    "text": "`EXECUTE IMMEDIATE mareste(80);`",
+    "correct": false,
+    "explanation": "EXECUTE IMMEDIATE așteaptă un șir cu o comandă, nu un apel de procedură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0026",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "apel",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "`f` este o funcție stocată cu un parametru NUMBER, iar în script s-a declarat `VARIABLE x NUMBER`. Selectează toate comenzile care pun rezultatul în `:x`.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CALL f(80) INTO :x;`",
+    "correct": true,
+    "explanation": "Corect. CALL este comanda SQL pentru apel; la funcții, INTO primește rezultatul."
+   },
+   {
+    "id": "b",
+    "text": "`EXECUTE :x := f(80)`",
+    "correct": true,
+    "explanation": "Corect. EXECUTE rulează atribuirea ca pe un mic bloc PL/SQL."
+   },
+   {
+    "id": "c",
+    "text": "`EXECUTE f(80) INTO :x`",
+    "correct": false,
+    "explanation": "INTO aparține comenzii CALL; în PL/SQL rezultatul se ia prin atribuire."
+   },
+   {
+    "id": "d",
+    "text": "`EXECUTE f(80, :x)`",
+    "correct": false,
+    "explanation": "Funcția are un singur parametru; rezultatul nu se transmite ca argument în plus."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 6
+   },
+   {
+    "source": "L7",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0027",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "apel",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează. De ce?\n\n```sql\nDECLARE\n  FUNCTION dublu (p NUMBER) RETURN NUMBER IS\n  BEGIN\n    RETURN p * 2;\n  END;\nBEGIN\n  dublu(5);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rezultatul funcției nu este folosit: apelul trebuie să facă parte dintr-o expresie",
+    "correct": true,
+    "explanation": "Corect. O funcție se apelează într-o atribuire, o condiție sau ca argument, nu ca instrucțiune de sine stătătoare."
+   },
+   {
+    "id": "b",
+    "text": "Funcția locală trebuie declarată după BEGIN, înaintea apelului",
+    "correct": false,
+    "explanation": "Subprogramele locale se declară chiar în secțiunea DECLARE."
+   },
+   {
+    "id": "c",
+    "text": "Funcția are nevoie de un parametru OUT pentru rezultat",
+    "correct": false,
+    "explanation": "Rezultatul se întoarce prin RETURN; parametrii OUT la funcții nu sunt recomandați."
+   },
+   {
+    "id": "d",
+    "text": "Funcția nu poate fi apelată cu o constantă",
+    "correct": false,
+    "explanation": "Un parametru IN acceptă constante."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 6
+   },
+   {
+    "source": "C7",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0028",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "apel",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O procedură stocată este apelată în zeci de programe cu două argumente, prin poziție. Ai nevoie de un al treilea parametru, dar apelurile existente trebuie să meargă nemodificate. Ce faci?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Îl adaugi ultimul în listă, cu o valoare implicită",
+    "correct": true,
+    "explanation": "Corect. Apelurile vechi omit argumentul, iar pozițiile primelor două nu se schimbă."
+   },
+   {
+    "id": "b",
+    "text": "Îl adaugi ultimul în listă, fără valoare implicită",
+    "correct": false,
+    "explanation": "Apelurile cu două argumente nu ar mai compila, pentru că un parametru obligatoriu lipsește."
+   },
+   {
+    "id": "c",
+    "text": "Îl adaugi primul în listă, cu o valoare implicită",
+    "correct": false,
+    "explanation": "Primul argument vechi ar ajunge la parametrul nou, iar celelalte s-ar deplasa."
+   },
+   {
+    "id": "d",
+    "text": "Creezi încă o procedură stocată cu același nume și trei parametri",
+    "correct": false,
+    "explanation": "Două proceduri stocate independente nu pot avea același nume în schemă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 6
+   },
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0029",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` nu are linia cu `cod = 99`. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  FUNCTION nume_ang (p_cod NUMBER) RETURN VARCHAR2 IS\n    v ang.nume%TYPE;\n  BEGIN\n    SELECT nume INTO v FROM ang WHERE cod = p_cod;\n    RETURN v;\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('lipsa');\n  END;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(nume_ang(99));\nEXCEPTION\n  WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE('fara rezultat');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`lipsa`, apoi `fara rezultat`",
+    "correct": true,
+    "explanation": "Corect. Handler-ul tratează excepția, dar nu întoarce nimic, deci funcția se termină fără RETURN și apare eroarea la execuție, prinsă de apelant."
+   },
+   {
+    "id": "b",
+    "text": "`lipsa`, apoi o linie goală",
+    "correct": false,
+    "explanation": "O funcție fără RETURN pe drumul urmat nu întoarce NULL, ci produce o eroare."
+   },
+   {
+    "id": "c",
+    "text": "Doar `lipsa`",
+    "correct": false,
+    "explanation": "După handler, funcția nu are o valoare de dat, iar problema nu trece neobservată."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: funcția nu compilează, pentru că handler-ul nu are RETURN",
+    "correct": false,
+    "explanation": "Compilatorul cere RETURN în antet; drumurile din corp se verifică abia la execuție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0030",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang` nu are nicio linie cu `sal > 1000`. Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  FUNCTION sal_max (p_min NUMBER) RETURN NUMBER IS\n    v NUMBER;\n  BEGIN\n    SELECT MAX(sal) INTO v FROM ang WHERE sal > p_min;\n    RETURN v;\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN RETURN -1;\n  END;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE('[' || sal_max(1000) || ']');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[]`",
+    "correct": true,
+    "explanation": "Corect. MAX pe zero linii întoarce o linie cu NULL, deci `NO_DATA_FOUND` nu apare și funcția întoarce NULL."
+   },
+   {
+    "id": "b",
+    "text": "`[-1]`",
+    "correct": false,
+    "explanation": "Handler-ul nu se execută: o funcție de grup fără GROUP BY dă mereu o linie."
+   },
+   {
+    "id": "c",
+    "text": "`[0]`",
+    "correct": false,
+    "explanation": "MAX pe zero linii este NULL, nu 0; zero ar da doar COUNT."
+   },
+   {
+    "id": "d",
+    "text": "Se oprește cu o eroare: `v` este NULL la RETURN",
+    "correct": false,
+    "explanation": "O funcție poate întoarce NULL fără nicio problemă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 7
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0031",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Funcția de mai jos este creată fără erori, iar `ang` are linia cu codul 1. Ce se întâmplă la `v := sterge(1);` într-un bloc și la `SELECT sterge(1) FROM dual;`?\n\n```sql\nCREATE OR REPLACE FUNCTION sterge (p_cod NUMBER) RETURN NUMBER IS\nBEGIN\n  DELETE FROM ang WHERE cod = p_cod;\n  RETURN SQL%ROWCOUNT;\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Atribuirea reușește, iar SELECT eșuează",
+    "correct": true,
+    "explanation": "Corect. O funcție apelată dintr-o interogare nu poate executa LMD; din PL/SQL, restricția nu se aplică."
+   },
+   {
+    "id": "b",
+    "text": "Ambele reușesc și șterg linia",
+    "correct": false,
+    "explanation": "Din SELECT, comanda DELETE este refuzată cu o eroare la execuție."
+   },
+   {
+    "id": "c",
+    "text": "Ambele eșuează, pentru că o funcție nu poate conține LMD",
+    "correct": false,
+    "explanation": "Funcția compilează și poate fi apelată din PL/SQL; limitarea ține de contextul SQL."
+   },
+   {
+    "id": "d",
+    "text": "Atribuirea eșuează, iar SELECT reușește",
+    "correct": false,
+    "explanation": "Este invers: tocmai interogarea nu trebuie să modifice date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0032",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate caracteristicile care împiedică apelarea unei funcții stocate dintr-un SELECT. Funcțiile nu folosesc tranzacții autonome.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Are un parametru OUT",
+    "correct": true,
+    "explanation": "Corect. Din SQL se pot apela doar funcții cu parametri IN."
+   },
+   {
+    "id": "b",
+    "text": "Execută COMMIT",
+    "correct": true,
+    "explanation": "Corect. O interogare nu poate încheia tranzacția în care rulează."
+   },
+   {
+    "id": "c",
+    "text": "Are un parametru cu valoare implicită",
+    "correct": false,
+    "explanation": "Parametrul poate lipsi și într-un apel din SQL."
+   },
+   {
+    "id": "d",
+    "text": "Conține un SELECT INTO din alt tabel",
+    "correct": false,
+    "explanation": "Citirea este permisă; restricția privește modificările și controlul tranzacției."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0033",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Funcția fără parametri `sal_mediu` calculează media salariilor cu un SELECT. De ce a doua condiție este de obicei mai rapidă decât prima, pe un tabel mare?\n\n```sql\nWHERE sal > sal_mediu\n\nWHERE sal > (SELECT sal_mediu FROM dual)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Subcererea nu depinde de linie, deci rezultatul ei se calculează o dată și se refolosește",
+    "correct": true,
+    "explanation": "Corect. În prima formă funcția poate fi apelată pentru fiecare linie, iar la fiecare apel recitește tabelul."
+   },
+   {
+    "id": "b",
+    "text": "Subcererea mută calculul în PL/SQL, care este mai rapid decât SQL",
+    "correct": false,
+    "explanation": "Funcția rulează la fel în ambele forme; se schimbă numărul de apeluri."
+   },
+   {
+    "id": "c",
+    "text": "Subcererea din `dual` citește doar o parte din tabelul de salarii",
+    "correct": false,
+    "explanation": "Media se calculează pe aceleași linii; `dual` doar găzduiește apelul."
+   },
+   {
+    "id": "d",
+    "text": "Subcererea evită compararea fiecărui salariu cu media",
+    "correct": false,
+    "explanation": "Comparația se face pentru fiecare linie în ambele forme."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 3
+   },
+   {
+    "source": "C7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0034",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care antet de funcție stocată este corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CREATE FUNCTION f (p NUMBER) RETURN VARCHAR2 IS`",
+    "correct": true,
+    "explanation": "Corect. Antetul are RETURN și tipul rezultatului, fără dimensiune."
+   },
+   {
+    "id": "b",
+    "text": "`CREATE FUNCTION f (p NUMBER) RETURN VARCHAR2(20) IS`",
+    "correct": false,
+    "explanation": "Tipul rezultatului se scrie fără dimensiune, ca la parametri."
+   },
+   {
+    "id": "c",
+    "text": "`CREATE FUNCTION f (p NUMBER) IS`",
+    "correct": false,
+    "explanation": "Fără RETURN în antet, compilatorul nu știe ce tip are rezultatul."
+   },
+   {
+    "id": "d",
+    "text": "`CREATE FUNCTION f (p NUMBER, RETURN VARCHAR2) IS`",
+    "correct": false,
+    "explanation": "RETURN se scrie după lista de parametri, nu în ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0035",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ai nevoie de o mică funcție PL/SQL într-o singură interogare, dar nu ai dreptul să creezi obiecte în schemă. Ce posibilitate oferă Oracle?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Funcția se definește în cerere, cu `WITH FUNCTION`",
+    "correct": true,
+    "explanation": "Corect. Funcția există doar pe durata interogării și nu lasă un obiect stocat."
+   },
+   {
+    "id": "b",
+    "text": "Funcția se declară local, într-un bloc, apoi interogarea se rulează după bloc",
+    "correct": false,
+    "explanation": "O funcție locală dispare la sfârșitul blocului și nu este vizibilă în interogare."
+   },
+   {
+    "id": "c",
+    "text": "Funcția se creează cu `PRAGMA UDF`, ca să nu mai fie obiect",
+    "correct": false,
+    "explanation": "PRAGMA UDF reduce costul apelului din SQL, dar funcția este tot un obiect creat."
+   },
+   {
+    "id": "d",
+    "text": "Funcția se pune ca valoare DEFAULT a unei coloane din tabel",
+    "correct": false,
+    "explanation": "O funcție definită de utilizator nu poate fi valoare DEFAULT a unei coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0036",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `ang`:\n\n| cod | nume | sal |\n|---|---|---|\n| 1 | Ana | 100 |\n| 2 | Dan | 200 |\n| 3 | Ema | 300 |\n\nCe afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  n NUMBER := 0;  v VARCHAR2(20);\n  FUNCTION primul (p_min NUMBER) RETURN VARCHAR2 IS\n  BEGIN\n    FOR r IN (SELECT nume, sal FROM ang ORDER BY cod) LOOP\n      IF r.sal > p_min THEN RETURN r.nume; END IF;\n      n := n + 1;\n    END LOOP;\n    RETURN 'nimeni';\n  END;\nBEGIN\n  v := primul(150);\n  DBMS_OUTPUT.PUT_LINE(v || ' ' || n);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Dan 1`",
+    "correct": true,
+    "explanation": "Corect. Primul RETURN executat încheie funcția, deci și ciclul: se întoarce Dan, iar contorul a crescut o singură dată, pentru Ana."
+   },
+   {
+    "id": "b",
+    "text": "`Ema 2`",
+    "correct": false,
+    "explanation": "Funcția nu continuă ciclul după RETURN, deci nu ajunge la ultima linie potrivită."
+   },
+   {
+    "id": "c",
+    "text": "`nimeni 3`",
+    "correct": false,
+    "explanation": "Ultimul RETURN se execută numai dacă ciclul se termină fără să găsească o linie."
+   },
+   {
+    "id": "d",
+    "text": "`Dan 3`",
+    "correct": false,
+    "explanation": "Rezultatul este bun, dar ciclul nu mai parcurge restul liniilor după RETURN."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0037",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Într-o funcție de validare, `v_nr` conține un COUNT, deci nu este niciodată NULL. Ce instrucțiune înlocuiește tot fragmentul?\n\n```sql\nIF v_nr > 0 THEN\n  RETURN TRUE;\nELSE\n  RETURN FALSE;\nEND IF;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`RETURN v_nr > 0;`",
+    "correct": true,
+    "explanation": "Corect. Comparația are deja o valoare BOOLEAN, care se poate întoarce direct."
+   },
+   {
+    "id": "b",
+    "text": "`RETURN v_nr >= 0;`",
+    "correct": false,
+    "explanation": "Un COUNT este mereu cel puțin 0, deci funcția ar întoarce mereu TRUE."
+   },
+   {
+    "id": "c",
+    "text": "`RETURN v_nr = 1;`",
+    "correct": false,
+    "explanation": "Pentru două sau mai multe linii ar întoarce FALSE, deși există linii."
+   },
+   {
+    "id": "d",
+    "text": "`RETURN NOT (v_nr > 0);`",
+    "correct": false,
+    "explanation": "Întoarce exact opusul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 7
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0038",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un calcul de impozit pornește de la salariu și trebuie folosit atât în lista SELECT, cât și în WHERE. Cum îl scrii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ca funcție cu un parametru IN, care întoarce impozitul",
+    "correct": true,
+    "explanation": "Corect. Doar o funcție poate face parte dintr-o expresie SQL."
+   },
+   {
+    "id": "b",
+    "text": "Ca procedură cu un parametru OUT pentru impozit",
+    "correct": false,
+    "explanation": "O procedură se apelează ca instrucțiune și nu poate apărea într-un SELECT."
+   },
+   {
+    "id": "c",
+    "text": "Ca funcție cu impozitul într-un parametru OUT",
+    "correct": false,
+    "explanation": "Din SQL se pot apela doar funcții cu parametri IN."
+   },
+   {
+    "id": "d",
+    "text": "Ca procedură care afișează impozitul cu `DBMS_OUTPUT`",
+    "correct": false,
+    "explanation": "Textul afișat nu poate fi folosit într-o condiție WHERE."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 7
+   },
+   {
+    "source": "C7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0039",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un subprogram modifică salariul unui angajat și trebuie să comunice apelantului două valori: salariul vechi și cel nou. Ce formă este cea recomandată?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Procedură cu doi parametri OUT",
+    "correct": true,
+    "explanation": "Corect. Procedura face o acțiune și poate întoarce mai multe valori prin parametri."
+   },
+   {
+    "id": "b",
+    "text": "Funcție cu două instrucțiuni RETURN, una după alta",
+    "correct": false,
+    "explanation": "Primul RETURN încheie funcția; al doilea nu se mai execută."
+   },
+   {
+    "id": "c",
+    "text": "Funcție care întoarce salariul nou și are un parametru OUT pentru cel vechi",
+    "correct": false,
+    "explanation": "Este posibil, dar parametrii OUT la funcții nu sunt recomandați, iar subprogramul face o modificare, nu doar un calcul."
+   },
+   {
+    "id": "d",
+    "text": "Procedură cu doi parametri IN, modificați în corp",
+    "correct": false,
+    "explanation": "Parametrii IN sunt doar pentru citire; nu pot transporta valori spre apelant."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 7
+   },
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ },
+ {
+  "id": "sabd-c11-0040",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "functii",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "`dublu` este o funcție stocată care doar calculează. Selectează toate locurile în care poate fi folosită.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UPDATE ang SET sal = dublu(sal)`",
+    "correct": true,
+    "explanation": "Corect. O funcție poate apărea în clauza SET."
+   },
+   {
+    "id": "b",
+    "text": "`INSERT INTO ang (cod, sal) VALUES (4, dublu(50))`",
+    "correct": true,
+    "explanation": "Corect. O funcție poate apărea în lista VALUES."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT nume FROM ang ORDER BY dublu(sal)`",
+    "correct": true,
+    "explanation": "Corect. O funcție poate apărea în ORDER BY, ca orice expresie."
+   },
+   {
+    "id": "d",
+    "text": "`CREATE TABLE t (x NUMBER DEFAULT dublu(1))`",
+    "correct": false,
+    "explanation": "O funcție definită de utilizator nu poate fi valoare DEFAULT a unei coloane."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0041",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  PROCEDURE arata (p NUMBER) IS\n  BEGIN DBMS_OUTPUT.PUT_LINE('numar'); END;\n  PROCEDURE arata (p VARCHAR2) IS\n  BEGIN DBMS_OUTPUT.PUT_LINE('text'); END;\nBEGIN\n  arata(5);\n  arata('5');\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`numar`, apoi `text`",
+    "correct": true,
+    "explanation": "Corect. Varianta se alege după tipul argumentului: 5 este număr, iar `'5'` este șir de caractere."
+   },
+   {
+    "id": "b",
+    "text": "`numar`, apoi `numar`",
+    "correct": false,
+    "explanation": "Șirul `'5'` ar putea fi convertit, dar există o variantă care se potrivește exact."
+   },
+   {
+    "id": "c",
+    "text": "`text`, apoi `text`",
+    "correct": false,
+    "explanation": "Prima variantă nu este înlocuită de a doua; ambele rămân disponibile."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: `arata` este declarat de două ori",
+    "correct": false,
+    "explanation": "Două subprograme locale pot avea același nume dacă parametrii au tipuri diferite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0042",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Într-un bloc există deja `FUNCTION f (p NUMBER) RETURN NUMBER`. Ce altă funcție poate fi adăugată astfel încât apelul `f(v)`, cu `v` variabilă NUMBER, să rămână corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FUNCTION f (p NUMBER, q NUMBER) RETURN NUMBER`",
+    "correct": true,
+    "explanation": "Corect. Diferă numărul de parametri obligatorii, deci compilatorul alege fără ambiguitate."
+   },
+   {
+    "id": "b",
+    "text": "`FUNCTION f (p INTEGER) RETURN NUMBER`",
+    "correct": false,
+    "explanation": "INTEGER este un subtip al lui NUMBER; diferența nu ajunge pentru a alege o variantă."
+   },
+   {
+    "id": "c",
+    "text": "`FUNCTION f (p IN OUT NUMBER) RETURN NUMBER`",
+    "correct": false,
+    "explanation": "Modul parametrului nu deosebește variantele la apel."
+   },
+   {
+    "id": "d",
+    "text": "`FUNCTION f (p NUMBER) RETURN VARCHAR2`",
+    "correct": false,
+    "explanation": "Tipul întors nu este luat în calcul la alegerea variantei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0043",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Se rulează comenzile de mai jos, în ordine, într-o schemă în care `p` nu există. Ce se întâmplă la ultimul apel?\n\n```sql\nCREATE OR REPLACE PROCEDURE p (a NUMBER) IS\nBEGIN DBMS_OUTPUT.PUT_LINE('unu'); END;\n/\nCREATE OR REPLACE PROCEDURE p (a NUMBER, b NUMBER) IS\nBEGIN DBMS_OUTPUT.PUT_LINE('doi'); END;\n/\nEXECUTE p(1)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: a doua comandă a înlocuit procedura, deci `p` cere două argumente",
+    "correct": true,
+    "explanation": "Corect. Procedurile stocate independente nu se supraîncarcă; OR REPLACE păstrează doar ultima versiune."
+   },
+   {
+    "id": "b",
+    "text": "Se execută prima versiune, aleasă după numărul de argumente",
+    "correct": false,
+    "explanation": "Așa ar fi într-un pachet sau într-un bloc; în schemă există o singură procedură `p`."
+   },
+   {
+    "id": "c",
+    "text": "Se execută a doua versiune, cu `b` egal cu NULL",
+    "correct": false,
+    "explanation": "Un argument care lipsește nu devine NULL; parametrul ar trebui să aibă DEFAULT."
+   },
+   {
+    "id": "d",
+    "text": "Eroare încă de la a doua comandă: numele `p` este ocupat",
+    "correct": false,
+    "explanation": "Așa ar fi la un simplu CREATE; OR REPLACE înlocuiește procedura existentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   },
+   {
+    "source": "C7",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0044",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Blocul nu compilează, deși cele două proceduri au un număr diferit de parametri. De ce?\n\n```sql\nDECLARE\n  PROCEDURE p (a NUMBER) IS\n  BEGIN DBMS_OUTPUT.PUT_LINE('unu'); END;\n  PROCEDURE p (a NUMBER, b NUMBER DEFAULT 0) IS\n  BEGIN DBMS_OUTPUT.PUT_LINE('doi'); END;\nBEGIN\n  p(1);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apelul `p(1)` se potrivește cu ambele variante, pentru că `b` poate lipsi",
+    "correct": true,
+    "explanation": "Corect. Datorită valorii implicite, compilatorul nu poate alege. `p(1, 2)` ar fi clar."
+   },
+   {
+    "id": "b",
+    "text": "Două proceduri cu același nume nu pot fi declarate în același bloc",
+    "correct": false,
+    "explanation": "Tocmai într-un bloc sau într-un pachet supraîncărcarea este permisă."
+   },
+   {
+    "id": "c",
+    "text": "Un parametru cu DEFAULT nu este permis la o procedură locală",
+    "correct": false,
+    "explanation": "Valorile implicite sunt permise la orice subprogram."
+   },
+   {
+    "id": "d",
+    "text": "Se alege mereu varianta cu mai mulți parametri, iar argumentul `b` lipsește",
+    "correct": false,
+    "explanation": "Nu există o astfel de regulă, iar lipsa lui `b` nu ar fi o eroare, pentru că are DEFAULT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   },
+   {
+    "source": "C7",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0045",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Procedurile `a` și `b` se apelează reciproc, iar blocul nu compilează. Ce se scrie în locul comentariului?\n\n```sql\nDECLARE\n  -- linia care lipsește\n  PROCEDURE a (n NUMBER) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('a' || n);\n    IF n > 0 THEN b(n - 1); END IF;\n  END;\n  PROCEDURE b (n NUMBER) IS\n  BEGIN\n    DBMS_OUTPUT.PUT_LINE('b' || n);\n    IF n > 0 THEN a(n - 1); END IF;\n  END;\nBEGIN\n  a(2);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`PROCEDURE b (n NUMBER);`",
+    "correct": true,
+    "explanation": "Corect. Este o declarație forward: antetul terminat cu `;` îi spune compilatorului că `b` există, iar corpul vine mai jos."
+   },
+   {
+    "id": "b",
+    "text": "`PROCEDURE a (n NUMBER);`",
+    "correct": false,
+    "explanation": "`a` este deja cunoscută când o apelează `b`; problema este `b`, folosită înainte de declarare."
+   },
+   {
+    "id": "c",
+    "text": "`PROCEDURE b (n NUMBER) IS`",
+    "correct": false,
+    "explanation": "Cu IS începe un corp; o declarație forward se termină cu `;` imediat după antet."
+   },
+   {
+    "id": "d",
+    "text": "`PROCEDURE b;`",
+    "correct": false,
+    "explanation": "Antetul din declarația forward trebuie să fie același cu cel din corp, inclusiv parametrii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0046",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  FUNCTION f (n PLS_INTEGER) RETURN PLS_INTEGER IS\n  BEGIN\n    IF n = 0 THEN RETURN 0; END IF;\n    RETURN MOD(n, 10) + f(TRUNC(n / 10));\n  END;\nBEGIN\n  DBMS_OUTPUT.PUT_LINE(f(127));\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`10`",
+    "correct": true,
+    "explanation": "Corect. Se adună ultima cifră cu suma cifrelor rămase: 7 + 2 + 1 + 0."
+   },
+   {
+    "id": "b",
+    "text": "`127`",
+    "correct": false,
+    "explanation": "Împărțirea la 10 elimină cifra adunată, deci numărul nu se reconstruiește."
+   },
+   {
+    "id": "c",
+    "text": "`7`",
+    "correct": false,
+    "explanation": "Este doar primul termen; apelul recursiv adaugă și celelalte cifre."
+   },
+   {
+    "id": "d",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Condiția de oprire dă 0, dar rezultatele se adună la întoarcerea din apeluri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0047",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  nr NUMBER := 0;  v NUMBER;\n  FUNCTION comb (n NUMBER, k NUMBER) RETURN NUMBER IS\n  BEGIN\n    nr := nr + 1;\n    IF k = 0 OR k = n THEN RETURN 1; END IF;\n    RETURN comb(n - 1, k - 1) + comb(n - 1, k);\n  END;\nBEGIN\n  v := comb(3, 1);\n  DBMS_OUTPUT.PUT_LINE(v || ' ' || nr);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 5`",
+    "correct": true,
+    "explanation": "Corect. comb(3,1) = comb(2,0) + comb(2,1) = 1 + 2 = 3. Se apelează comb pentru (3,1), (2,0), (2,1), (1,0) și (1,1)."
+   },
+   {
+    "id": "b",
+    "text": "`3 3`",
+    "correct": false,
+    "explanation": "Numărul de apeluri le include și pe cele care nu se opresc direct: (3,1) și (2,1)."
+   },
+   {
+    "id": "c",
+    "text": "`6 5`",
+    "correct": false,
+    "explanation": "6 ar fi 3!, numărul de permutări; formula adună cele două ramuri și dă 3."
+   },
+   {
+    "id": "d",
+    "text": "`3 7`",
+    "correct": false,
+    "explanation": "Ramurile (2,0), (1,0) și (1,1) se opresc imediat, deci arborele nu este complet."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 3
+   },
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0048",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Funcția locală merge pentru 0, 1 sau 5. Ce se întâmplă la apelul `fact(-1)`?\n\n```sql\nFUNCTION fact (n NUMBER) RETURN NUMBER IS\nBEGIN\n  IF n = 0 THEN RETURN 1; END IF;\n  RETURN n * fact(n - 1);\nEND;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apelurile nu se mai opresc singure și consumă tot mai multă memorie",
+    "correct": true,
+    "explanation": "Corect. Argumentele devin -2, -3 și așa mai departe, fără să ajungă la 0. Argumentul se validează sau se oprește la `n <= 1`."
+   },
+   {
+    "id": "b",
+    "text": "Se întoarce -1, pentru că înmulțirea se oprește la primul apel",
+    "correct": false,
+    "explanation": "La `n = -1` condiția de oprire este falsă, deci urmează apelul `fact(-2)`."
+   },
+   {
+    "id": "c",
+    "text": "Se întoarce NULL, pentru că factorialul nu este definit",
+    "correct": false,
+    "explanation": "PL/SQL nu cunoaște definiția matematică; execută apelurile așa cum sunt scrise."
+   },
+   {
+    "id": "d",
+    "text": "Funcția nu compilează, pentru că oprirea nu acoperă toate valorile",
+    "correct": false,
+    "explanation": "Compilatorul nu verifică dacă recursivitatea se termină."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0049",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează blocul, pe linii succesive? `SERVEROUTPUT` este pornit.\n\n```sql\nDECLARE\n  PROCEDURE p (n NUMBER) IS\n  BEGIN\n    IF n = 0 THEN RETURN; END IF;\n    DBMS_OUTPUT.PUT_LINE(n);\n    p(n - 1);\n    DBMS_OUTPUT.PUT_LINE(n);\n  END;\nBEGIN\n  p(2);\nEND;\n/\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2 1 1 2`",
+    "correct": true,
+    "explanation": "Corect. Prima afișare are loc la coborâre (2, 1), iar a doua după întoarcerea din apelul recursiv, în ordine inversă (1, 2)."
+   },
+   {
+    "id": "b",
+    "text": "`2 2 1 1`",
+    "correct": false,
+    "explanation": "A doua afișare așteaptă terminarea apelului `p(1)`, deci nu urmează imediat după prima."
+   },
+   {
+    "id": "c",
+    "text": "`2 1 2 1`",
+    "correct": false,
+    "explanation": "Apelurile se încheie în ordine inversă: întâi cel cu 1, apoi cel cu 2."
+   },
+   {
+    "id": "d",
+    "text": "`2 1`",
+    "correct": false,
+    "explanation": "După întoarcerea din apelul recursiv se execută și instrucțiunile rămase."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": true
+  }
+ },
+ {
+  "id": "sabd-c11-0050",
+  "subject": "sabd",
+  "chapter": "11",
+  "topic": "supraincarcare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O procedură recursivă deschide un cursor cu subordonații unui angajat și, în ciclu, se apelează pentru fiecare dintre ei. Pe un lanț ierarhic foarte lung apare ORA-01000 (prea multe cursoare deschise). Ce modificare atacă direct cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Liniile se încarcă într-o colecție, cursorul se închide, apoi se fac apelurile recursive",
+    "correct": true,
+    "explanation": "Corect. Altfel, cursorul fiecărui nivel rămâne deschis până la întoarcerea din apelurile de sub el."
+   },
+   {
+    "id": "b",
+    "text": "Cursorul se scrie ca ciclu FOR, care îl închide automat",
+    "correct": false,
+    "explanation": "Închiderea automată vine la sfârșitul ciclului, deci tot după apelurile recursive."
+   },
+   {
+    "id": "c",
+    "text": "Procedura devine locală, ca să folosească alt set de cursoare",
+    "correct": false,
+    "explanation": "Limita este pe sesiune, nu depinde de locul în care este definită procedura."
+   },
+   {
+    "id": "d",
+    "text": "Se adaugă COMMIT înaintea fiecărui apel recursiv",
+    "correct": false,
+    "explanation": "COMMIT încheie tranzacția, dar nu închide cursoarele obișnuite deschise în apelurile anterioare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 9
+   },
+   {
+    "source": "C5",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": true,
+   "executed": false
+  }
+ }
+]
