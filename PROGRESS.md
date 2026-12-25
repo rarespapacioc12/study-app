@@ -13,7 +13,7 @@
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
-| SABD | 747 | lotul 1 gata, toate capitolele; un lot 2 (70–110 întrebări) rămâne opțional |
+| SABD | 747 | lotul 1 gata, toate capitolele; un lot 2 (80–115 întrebări) rămâne opțional |
 | DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -78,10 +78,10 @@
 - 1102 verificări rulate, pentru 608 întrebări, fără erori. Celelalte 139 (conceptuale, mai mulți utilizatori, două sesiuni) au fost judecate doar prin raționament.
 - Corectat în ghid: la `CAST(MULTISET(...))` constructorul de obiect nu este obligatoriu (07); codul departamentului luat din `d` este refuzat doar în 19c (03). `CARDINALITY` pe o colecție vidă dă 0 la rulare, deși documentația anunță NULL (07).
 - Browser: fiecare întrebare, desktop și telefon, fără erori.
-- Loc estimat de autori: încă 70–110 întrebări fără repetări.
+- Loc estimat de autori: încă 80–115 întrebări fără repetări.
 
 ## Urmează
-DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (70–110). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (80–115). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - Mediul de rulare pentru DAW (.NET 10) nu este pregătit.
