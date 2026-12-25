@@ -13,7 +13,7 @@
 | PF | 608 | lot final; materialul nu permite 1000 fără repetări (total acceptat de utilizator) |
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
-| SABD | 747 | lotul 1 gata, toate capitolele; un lot 2 (80–115 întrebări) rămâne opțional |
+| SABD | 747 | lotul 1 gata, total acceptat de utilizator; un lot 2 (80–115 întrebări) rămâne opțional |
 | DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -84,4 +84,4 @@
 DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (80–115). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
-- Mediul de rulare pentru DAW (.NET 10) nu este pregătit.
+- DAW, abia început: textul celor 11 cursuri și 9 laboratoare (2–10) a fost extras, dar nu a fost încă citit; nu există conținut scris. Proiectul din Laboratorul 5 cere `net10.0` și EF Core SqlServer 10.0.14. SDK-ul .NET 10 nu este instalat (există doar 6.0.100). Scriptul oficial de instalare este în `D:\Unelte\dotnet-install` (semnătură Microsoft validă); se instalează pe D:, pentru că pe C: sunt sub 6 GB liberi. De decis: baza de date pentru rulare.
