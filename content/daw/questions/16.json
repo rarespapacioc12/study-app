@@ -1,0 +1,1732 @@
+[
+ {
+  "id": "daw-c16-0001",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "identity",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care dintre situațiile de mai jos ține de **autentificare**, nu de autorizare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar organizatorii pot deschide formularul de adăugare",
+    "correct": false,
+    "explanation": "O regulă despre drepturile unui rol este autorizare, chiar dacă presupune o autentificare anterioară."
+   },
+   {
+    "id": "b",
+    "text": "Ana nu vede butonul de ștergere, fiindcă nu este administrator",
+    "correct": false,
+    "explanation": "Aici se decide ce are voie să facă o persoană deja identificată, deci este autorizare."
+   },
+   {
+    "id": "c",
+    "text": "Ana poate edita doar evenimentele publicate de ea",
+    "correct": false,
+    "explanation": "Identitatea este deja cunoscută; se verifică dreptul asupra unei resurse, adică autorizarea."
+   },
+   {
+    "id": "d",
+    "text": "Aplicația verifică parola introdusă de Ana",
+    "correct": true,
+    "explanation": "Corect. Autentificarea răspunde la întrebarea „cine ești?”: datele contului dovedesc identitatea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 2
+   },
+   {
+    "source": "C9",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c16-0002",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "identity",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un utilizator și-a uitat parola și îl roagă pe administratorul bazei de date să i-o citească din tabelul `AspNetUsers`. Ce găsește administratorul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Parola criptată, pe care o poate decripta cu cheia aplicației",
+    "correct": false,
+    "explanation": "Confuzie între criptare și hash. Criptarea este reversibilă, hash-ul nu."
+   },
+   {
+    "id": "b",
+    "text": "Un hash, din care parola nu se poate citi",
+    "correct": true,
+    "explanation": "Corect. Coloana `PasswordHash` păstrează doar hash-ul. El permite verificarea unei parole, nu și aflarea ei."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: parolele se păstrează doar în cookie-ul de autentificare",
+    "correct": false,
+    "explanation": "Cookie-ul identifică utilizatorul după autentificare și nu conține parola. Datele contului sunt în bază."
+   },
+   {
+    "id": "d",
+    "text": "Parola, în coloana `Password`",
+    "correct": false,
+    "explanation": "Nu există o asemenea coloană. Identity nu salvează niciodată parola în clar."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 3
+   },
+   {
+    "source": "C9",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0003",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Aplicația are rolurile Admin, Organizer și User și patru conturi:\n\n| Contul | Rolurile |\n|---|---|\n| ana | Admin, User |\n| bogdan | Organizer |\n| carmen | niciun rol |\n| dan | User, Organizer |\n\nCâte rânduri are tabelul `AspNetUserRoles`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. Fiecare rând este o pereche utilizator și rol: 2 pentru ana, 1 pentru bogdan, 0 pentru carmen și 2 pentru dan."
+   },
+   {
+    "id": "b",
+    "text": "12",
+    "correct": false,
+    "explanation": "4 × 3 ar fi toate combinațiile posibile. Se păstrează doar asocierile care există."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar însemna un rând pe utilizator. Ana și Dan au câte două perechi, iar Carmen niciuna."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": false,
+    "explanation": "Atâtea rânduri are `AspNetRoles`. Tabelul asociativ păstrează asocierile, nu rolurile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "C9",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0004",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În bază există rolul cu `Id = \"r1\"` și `Name = \"Admin\"`, utilizatorul cu `Id = \"u1\"` și `UserName = \"ana@test.com\"`, iar utilizatorul are acest rol. Ce afișează codul (`context` este contextul Identity al aplicației)?\n```csharp\nvar x = context.UserRoles.First(ur => ur.UserId == \"u1\");\nConsole.WriteLine(x.RoleId);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ana@test.com`",
+    "correct": false,
+    "explanation": "Acesta este `UserName`, din `AspNetUsers`. Codul afișează cheia rolului."
+   },
+   {
+    "id": "b",
+    "text": "`r1`",
+    "correct": true,
+    "explanation": "Corect. Un rând din `UserRoles` conține doar cele două chei. Pentru numele rolului trebuie căutat rândul din `Roles`."
+   },
+   {
+    "id": "c",
+    "text": "`Admin`",
+    "correct": false,
+    "explanation": "Numele este în `AspNetRoles`, nu în tabelul asociativ. `RoleId` este cheia externă către el."
+   },
+   {
+    "id": "d",
+    "text": "`u1`",
+    "correct": false,
+    "explanation": "Aceasta este valoarea lui `UserId`, folosită doar la filtrare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0005",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "identity",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un proiect MVC a fost creat cu Individual Accounts, iar migrația inițială este aplicată. Ce funcționalitate trebuie totuși scrisă de tine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Calculul hash-ului pentru parola unui cont nou",
+    "correct": false,
+    "explanation": "Identity îl calculează singur atunci când contul este creat."
+   },
+   {
+    "id": "b",
+    "text": "Reținerea contului care a publicat un eveniment",
+    "correct": true,
+    "explanation": "Corect. Entitatea `Event` aparține aplicației tale. Tu adaugi `UserId` și îl completezi în Controller."
+   },
+   {
+    "id": "c",
+    "text": "Pagina de înregistrare a unui cont nou",
+    "correct": false,
+    "explanation": "Este gata făcută, în Identity UI, împreună cu pagina de autentificare."
+   },
+   {
+    "id": "d",
+    "text": "Tabelul în care se păstrează adresele de email",
+    "correct": false,
+    "explanation": "`AspNetUsers` are coloana `Email` și este creat de migrația inițială."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 3
+   },
+   {
+    "source": "C9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c16-0006",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "utilizator",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează codul?\n```csharp\npublic class ApplicationUser : IdentityUser\n{\n}\n\n// în Main:\nvar u = new ApplicationUser { UserName = \"ana\", Email = \"ana@test.com\" };\nConsole.WriteLine(u.Email);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ana@test.com`",
+    "correct": true,
+    "explanation": "Corect. `Email` este definit în `IdentityUser`, iar `ApplicationUser` îl moștenește, deși corpul clasei este gol."
+   },
+   {
+    "id": "b",
+    "text": "Eroare de compilare: clasa este goală, deci nu are `Email`",
+    "correct": false,
+    "explanation": "Proprietățile publice ale clasei de bază sunt disponibile în clasa derivată."
+   },
+   {
+    "id": "c",
+    "text": "`ana`",
+    "correct": false,
+    "explanation": "Acesta este `UserName`. Cele două proprietăți sunt separate și păstrează fiecare valoarea ei."
+   },
+   {
+    "id": "d",
+    "text": "O linie goală, până când utilizatorul este salvat în bază",
+    "correct": false,
+    "explanation": "Este un obiect C# obișnuit: valoarea atribuită se poate citi imediat, fără bază de date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0007",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "utilizator",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Baza de date este la zi. În clasa utilizatorului se adaugă o proprietate:\n```csharp\npublic class ApplicationUser : IdentityUser\n{\n    public DateTime? BirthDate { get; set; }\n}\n```\nContextul este `IdentityDbContext<ApplicationUser>`. Ce va face următoarea migrație?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Creează tabelul `ApplicationUsers`, cu o cheie externă către `AspNetUsers`",
+    "correct": false,
+    "explanation": "Moștenirea nu produce aici un al doilea tabel. Contextul folosește direct `ApplicationUser` ca tip al utilizatorului."
+   },
+   {
+    "id": "b",
+    "text": "Adaugă coloana `BirthDate` în `AspNetUsers`",
+    "correct": true,
+    "explanation": "Corect. `ApplicationUser` este entitatea păstrată în `AspNetUsers`, deci o proprietate nouă devine o coloană a acestui tabel."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: tabelele Identity au o structură fixă",
+    "correct": false,
+    "explanation": "Tocmai pentru a adăuga atribute proprii se creează o clasă derivată din `IdentityUser`."
+   },
+   {
+    "id": "d",
+    "text": "Adaugă un rând `BirthDate` în `AspNetUserClaims`",
+    "correct": false,
+    "explanation": "O migrație modifică structura bazei. Proprietățile clasei se transformă în coloane, nu în rânduri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 7
+   },
+   {
+    "source": "C9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0008",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "utilizator",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`ApplicationUser` moștenește `IdentityUser`, fără alte modificări. Baza conține deja tabelele Identity și `Events`. În clasa `Event` adaugi:\n```csharp\npublic int? UserId { get; set; }\npublic virtual ApplicationUser? User { get; set; }\n```\nMigrația adaugă în `Events` două coloane, iar cheia externă este pe a doua:\n```text\nUserId   int            NULL\nUserId1  nvarchar(450)  NULL\n```\nDe ce a apărut `UserId1`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește colecția `Events` din clasa `ApplicationUser`",
+    "correct": false,
+    "explanation": "Relația se recunoaște și cu navigare la un singur capăt. Colecția nu schimbă tipul cheii."
+   },
+   {
+    "id": "b",
+    "text": "Fiecare proprietate de navigare primește mereu coloana ei separată",
+    "correct": false,
+    "explanation": "Dacă `UserId` are tipul potrivit, este recunoscută drept cheia externă a lui `User` și apare o singură coloană."
+   },
+   {
+    "id": "c",
+    "text": "`UserId` acceptă `null`, iar o cheie externă trebuie să fie obligatorie",
+    "correct": false,
+    "explanation": "O cheie externă poate accepta `null`: și `UserId1` din migrație o face."
+   },
+   {
+    "id": "d",
+    "text": "`UserId` este `int?`, dar id-ul utilizatorului este `string`",
+    "correct": true,
+    "explanation": "Corect. Tipurile nu se potrivesc, deci `UserId` nu poate fi cheia externă. Entity Framework Core creează alta, pentru navigarea `User`. Corect este `string? UserId`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 6
+   },
+   {
+    "source": "C9",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0009",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "utilizator",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Proiectul are `Nullable` activat. Formularul trimite doar `Title=Concert`, fără `UserId`, iar cererea trece de autorizare și de verificarea antiforgery.\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public string Title { get; set; } = \"\";\n    public string UserId { get; set; } = null!;\n}\n\n[HttpPost]\npublic IActionResult New(Event ev)\n{\n    ev.UserId = \"u1\";                  // id-ul contului curent\n    if (ModelState.IsValid) return Content(\"salvat\");\n    return Content(\"invalid\");\n}\n```\nCe răspuns primește clientul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`salvat`, fiindcă `UserId` nu are atributul `[Required]`",
+    "correct": false,
+    "explanation": "Cu `Nullable` activat, o proprietate `string` fără `?` este tratată ca obligatorie și fără atribut."
+   },
+   {
+    "id": "b",
+    "text": "`invalid`, fiindcă validarea s-a făcut înainte de atribuire",
+    "correct": true,
+    "explanation": "Corect. `string` fără `?` este obligatoriu, iar la binding `UserId` era `null`. Atribuirea ulterioară nu șterge eroarea din `ModelState`. De aceea se declară `string?`."
+   },
+   {
+    "id": "c",
+    "text": "O eroare de server, fiindcă `null!` aruncă o excepție",
+    "correct": false,
+    "explanation": "`null!` doar oprește avertismentul compilatorului. La rulare, proprietatea este pur și simplu `null`."
+   },
+   {
+    "id": "d",
+    "text": "`salvat`, fiindcă `UserId` primește valoare înainte de `IsValid`",
+    "correct": false,
+    "explanation": "`ModelState.IsValid` citește rezultatul validării deja făcute la binding. Nu revalidează obiectul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0010",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "utilizator",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ana (rolul User) deschide pagina unui eveniment publicat de Bogdan. În acțiunea `Show` din `EventsController`, `ev` este încărcat cu `.Include(e => e.User)`. Ce conțin cele două expresii?\n```csharp\nvar a = User.Identity?.Name;\nvar b = ev.User?.UserName;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele sunt numele Anei",
+    "correct": false,
+    "explanation": "Proprietățile se numesc la fel, `User`, dar sunt obiecte diferite. `ev.User` se completează după `UserId`-ul evenimentului, nu după cerere."
+   },
+   {
+    "id": "b",
+    "text": "`a` este numele lui Bogdan, `b` este numele Anei",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: Controller-ul cunoaște contul curent, iar evenimentul își cunoaște organizatorul."
+   },
+   {
+    "id": "c",
+    "text": "`a` este numele Anei, `b` este numele lui Bogdan",
+    "correct": true,
+    "explanation": "Corect. `User` din Controller descrie contul care a făcut cererea. `ev.User` este utilizatorul legat de eveniment, citit din bază."
+   },
+   {
+    "id": "d",
+    "text": "Ambele sunt numele lui Bogdan",
+    "correct": false,
+    "explanation": "`Include` completează proprietatea de navigare a evenimentului. Nu modifică `User` din Controller."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 16
+   },
+   {
+    "source": "C9",
+    "page": 17
+   },
+   {
+    "source": "L9",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0011",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "utilizator",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`Event` are deja proprietățile de mai jos, iar baza este la zi:\n```csharp\npublic string? UserId { get; set; }\npublic virtual ApplicationUser? User { get; set; }\n```\nApoi completezi doar clasa utilizatorului:\n```csharp\npublic virtual ICollection<Event> Events { get; set; } = new List<Event>();\n```\nCe conține migrația creată după această modificare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tabel asociativ între utilizatori și evenimente",
+    "correct": false,
+    "explanation": "Tabelul asociativ este pentru many-to-many. Un eveniment are un singur organizator."
+   },
+   {
+    "id": "b",
+    "text": "A doua cheie externă către `AspNetUsers`, în `Events`",
+    "correct": false,
+    "explanation": "Cele două proprietăți de navigare sunt recunoscute ca pereche. Descriu o relație, nu două."
+   },
+   {
+    "id": "c",
+    "text": "Coloana `EventId` în `AspNetUsers`",
+    "correct": false,
+    "explanation": "Un utilizator are mai multe evenimente, deci o singură coloană nu ajunge. Cheia externă stă în `Events`."
+   },
+   {
+    "id": "d",
+    "text": "Nicio operație: relația există deja în bază",
+    "correct": true,
+    "explanation": "Corect. Relația one-to-many este păstrată prin coloana `Events.UserId`. Colecția este doar celălalt capăt al aceleiași relații, folosit din C#."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 9
+   },
+   {
+    "source": "C9",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0012",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "servicii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În `Program.cs` lipsește `.AddRoles<IdentityRole>()`. Contul admin@test.com este confirmat și are în bază rolul Admin. După autentificare, el deschide pagina:\n```csharp\n[Authorize]\npublic string Test()\n{\n    return \"Admin: \" + User.IsInRole(\"Admin\");\n}\n```\nCe primește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina de autentificare, fiindcă Login nu funcționează fără roluri",
+    "correct": false,
+    "explanation": "Autentificarea nu depinde de roluri: `AddDefaultIdentity` este suficient pentru ea."
+   },
+   {
+    "id": "b",
+    "text": "`Admin: False`",
+    "correct": true,
+    "explanation": "Corect. Autentificarea funcționează, deci `[Authorize]` fără roluri îl lasă să intre. Rolurile însă nu au fost încărcate pentru contul autentificat."
+   },
+   {
+    "id": "c",
+    "text": "Pagina Access denied",
+    "correct": false,
+    "explanation": "Ar fi răspunsul la `[Authorize(Roles = \"Admin\")]`. Aici se cere doar un cont autentificat."
+   },
+   {
+    "id": "d",
+    "text": "`Admin: True`",
+    "correct": false,
+    "explanation": "Asocierea există în bază, dar fără `AddRoles` ea nu ajunge la utilizatorul autentificat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0013",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "servicii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Contextul declară un singur `DbSet`:\n```csharp\npublic class ApplicationDbContext : IdentityDbContext<ApplicationUser>\n{\n    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)\n        : base(options) { }\n\n    public DbSet<Event> Events { get; set; }\n}\n```\nMigrațiile sunt aplicate, iar tabelele Identity sunt goale. Ce afișează `Console.WriteLine(context.Roles.Any());`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O excepție: tabelul rolurilor apare doar după ce declari `DbSet<IdentityRole>`",
+    "correct": false,
+    "explanation": "Tabelele Identity fac parte din modelul moștenit și sunt create de migrația inițială."
+   },
+   {
+    "id": "b",
+    "text": "`True`, fiindcă Identity creează automat un rol implicit",
+    "correct": false,
+    "explanation": "Identity nu inserează niciun rol. Tu le adaugi, de exemplu în `SeedData`."
+   },
+   {
+    "id": "c",
+    "text": "`False`",
+    "correct": true,
+    "explanation": "Corect. `Roles`, la fel ca `Users` și `UserRoles`, este moștenit din `IdentityDbContext`. Tabelul există și este gol."
+   },
+   {
+    "id": "d",
+    "text": "Eroare de compilare: contextul nu are proprietatea `Roles`",
+    "correct": false,
+    "explanation": "Proprietatea este definită în clasa de bază, deci nu trebuie declarată din nou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 10
+   },
+   {
+    "source": "C9",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0014",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "servicii",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ai înlocuit `IdentityUser` cu `ApplicationUser` în `Program.cs` și în context. În `_LoginPartial.cshtml`, inclus de Layout, a rămas:\n```cshtml\n@inject SignInManager<IdentityUser> SignInManager\n```\nAplicația pornește. Ce observi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar pagina Login dă eroare, celelalte se afișează",
+    "correct": false,
+    "explanation": "Parțialul este în Layout, deci se execută la fiecare pagină, nu doar la autentificare."
+   },
+   {
+    "id": "b",
+    "text": "Paginile merg, fiindcă `ApplicationUser` moștenește `IdentityUser`",
+    "correct": false,
+    "explanation": "Moștenirea claselor nu face ca `SignInManager<IdentityUser>` și `SignInManager<ApplicationUser>` să fie același serviciu."
+   },
+   {
+    "id": "c",
+    "text": "Paginile merg, dar meniul arată mereu Register și Login",
+    "correct": false,
+    "explanation": "Un serviciu lipsă nu este înlocuit cu `null`. Injectarea aruncă o excepție."
+   },
+   {
+    "id": "d",
+    "text": "Orice pagină care folosește Layout-ul dă eroare",
+    "correct": true,
+    "explanation": "Corect. Serviciul `SignInManager<IdentityUser>` nu mai este înregistrat, iar injectarea lui eșuează la fiecare randare a parțialului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0015",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "servicii",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Un proiect generat cu Individual Accounts folosește `IdentityUser`. Creezi clasa `ApplicationUser` și vrei ca toată aplicația să o folosească. **Selectează toate** locurile care trebuie modificate.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Directivele `@inject` din `_LoginPartial.cshtml`",
+    "correct": true,
+    "explanation": "Corect. Managerii injectați trebuie să aibă același tip ca serviciile înregistrate."
+   },
+   {
+    "id": "b",
+    "text": "`AddDefaultIdentity<…>` din `Program.cs`",
+    "correct": true,
+    "explanation": "Corect. Aici alegi clasa pentru care se înregistrează serviciile Identity."
+   },
+   {
+    "id": "c",
+    "text": "Stringul de conexiune din `appsettings.json`",
+    "correct": false,
+    "explanation": "El descrie serverul și baza de date. Nu depinde de clasele C# ale aplicației."
+   },
+   {
+    "id": "d",
+    "text": "Clasa de bază a contextului",
+    "correct": true,
+    "explanation": "Corect. Se scrie `IdentityDbContext<ApplicationUser>`, ca tabelul utilizatorilor să corespundă noii clase."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 8
+   },
+   {
+    "source": "C9",
+    "page": 10
+   },
+   {
+    "source": "C9",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c16-0016",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "servicii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce face linia de mai jos, scrisă la începutul unui View?\n```cshtml\n@inject UserManager<ApplicationUser> UserManager\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Declară tipul modelului primit de la Controller, la fel ca directiva `@model`",
+    "correct": false,
+    "explanation": "`@model` descrie datele trimise de acțiune. `@inject` aduce un serviciu, independent de ele."
+   },
+   {
+    "id": "b",
+    "text": "Cere serviciul din containerul de Dependency Injection și îl face disponibil în View",
+    "correct": true,
+    "explanation": "Corect. Este echivalentul, într-un View, al injectării prin constructor dintr-un Controller."
+   },
+   {
+    "id": "c",
+    "text": "Înregistrează serviciul în aplicație, deci nu mai trebuie configurat în `Program.cs`",
+    "correct": false,
+    "explanation": "`@inject` doar consumă un serviciu. Dacă nu este înregistrat, pagina dă eroare."
+   },
+   {
+    "id": "d",
+    "text": "Creează un obiect nou, ca `new UserManager<ApplicationUser>()`",
+    "correct": false,
+    "explanation": "Obiectul este furnizat de container, pe baza înregistrărilor din `Program.cs`. View-ul nu îl construiește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c16-0017",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`SeedData.Initialize` este apelată la fiecare pornire și începe astfel:\n```csharp\nif (context.Roles.Any())\n{\n    return;\n}\n```\nAplicația a rulat deja o dată. Schimbi în `SeedData` parola contului admin@test.com din `Admin1!` în `Admin2!` și repornești, fără să atingi baza. Cu ce parolă intră administratorul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Admin1!`",
+    "correct": true,
+    "explanation": "Corect. Baza conține roluri, deci metoda iese imediat. Contul păstrează hash-ul salvat la prima pornire."
+   },
+   {
+    "id": "b",
+    "text": "`Admin2!`",
+    "correct": false,
+    "explanation": "`SeedData` inserează doar într-o bază fără roluri. Nu actualizează conturile existente."
+   },
+   {
+    "id": "c",
+    "text": "Cu oricare dintre ele",
+    "correct": false,
+    "explanation": "Contul are un singur `PasswordHash`, calculat pentru o singură parolă."
+   },
+   {
+    "id": "d",
+    "text": "Cu niciuna, fiindcă hash-ul din cod nu mai corespunde celui din bază",
+    "correct": false,
+    "explanation": "Hash-ul din cod nici nu se mai calculează. La autentificare contează doar cel din bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0018",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Metoda este apelată la fiecare pornire, pe o bază cu migrațiile aplicate și fără date (`options` este configurația contextului):\n```csharp\nusing (var context = new ApplicationDbContext(options))\n{\n    if (context.Roles.Any()) return;\n    context.Roles.AddRange(\n        new IdentityRole { Name = \"Admin\", NormalizedName = \"ADMIN\" },\n        new IdentityRole { Name = \"User\", NormalizedName = \"USER\" });\n}\n```\nCâte rânduri are `AspNetRoles` după trei porniri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": false,
+    "explanation": "Așa ar fi cu `context.SaveChanges()` la final: prima pornire inserează, următoarele două ies imediat."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": true,
+    "explanation": "Corect. `AddRange` doar marchează obiectele pentru inserare. Fără `SaveChanges`, nimic nu ajunge în bază, oricâte porniri au loc."
+   },
+   {
+    "id": "c",
+    "text": "6",
+    "correct": false,
+    "explanation": "Ar cere ca datele să fie salvate la fiecare pornire. Aici nu se salvează deloc, iar altfel verificarea ar opri repetarea."
+   },
+   {
+    "id": "d",
+    "text": "2, fiindcă `using` salvează modificările la ieșirea din bloc",
+    "correct": false,
+    "explanation": "`using` eliberează contextul și conexiunea. Modificările nesalvate se pierd."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0019",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`SeedData` inserează, prescurtat:\n```text\nRoles:     (Id = r0, Name = Admin)   (Id = r1, Name = Organizer)   (Id = r2, Name = User)\nUsers:     (Id = u0, UserName = ana) (Id = u1, UserName = bogdan)\nUserRoles: (RoleId = r2, UserId = u0) (RoleId = r0, UserId = u1)\n```\nCine este administrator?",
+  "options": [
+   {
+    "id": "a",
+    "text": "ana",
+    "correct": false,
+    "explanation": "Ea este prima în listă, dar perechea ei conține `r2`, rolul User. Contează id-urile, nu ordinea inserării."
+   },
+   {
+    "id": "b",
+    "text": "bogdan",
+    "correct": true,
+    "explanation": "Corect. Rolul Admin are id-ul `r0`, iar perechea cu `r0` conține `u1`, adică bogdan."
+   },
+   {
+    "id": "c",
+    "text": "Nimeni: rolul trebuie scris în tabelul `Users`",
+    "correct": false,
+    "explanation": "Rolurile utilizatorilor se păstrează în `UserRoles`, ca perechi de id-uri."
+   },
+   {
+    "id": "d",
+    "text": "Ambii",
+    "correct": false,
+    "explanation": "Fiecare utilizator apare într-o singură pereche, cu un rol diferit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   },
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0020",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În `SeedData`, rolul cu `Id = \"r0\"` este adăugat corect. Un coleg șterge însă `Id`-ul din crearea utilizatorului, „fiindcă se generează singur”:\n```csharp\ncontext.Users.Add(new ApplicationUser { UserName = \"admin@test.com\" });\ncontext.UserRoles.Add(new IdentityUserRole<string>\n{\n    RoleId = \"r0\",\n    UserId = \"8e445865-a24d-4543-a6c6-9443d048cdb0\"\n});\ncontext.SaveChanges();\n```\nBaza este la zi și goală. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SaveChanges` aruncă o excepție: utilizatorul nu are cheie primară",
+    "correct": false,
+    "explanation": "`IdentityUser` își generează singur un `Id` la creare. Problema este că nu este cel din pereche."
+   },
+   {
+    "id": "b",
+    "text": "Totul se salvează, iar contul primește rolul",
+    "correct": false,
+    "explanation": "Ar fi adevărat doar dacă id-ul generat ar coincide cu cel scris manual, ceea ce nu se întâmplă."
+   },
+   {
+    "id": "c",
+    "text": "`SaveChanges` aruncă o excepție: `UserId` nu corespunde niciunui utilizator",
+    "correct": true,
+    "explanation": "Corect. Utilizatorul primește alt id, generat. Perechea din `UserRoles` indică un rând inexistent, deci cheia externă o respinge."
+   },
+   {
+    "id": "d",
+    "text": "Contul se salvează, iar perechea greșită este ignorată",
+    "correct": false,
+    "explanation": "`SaveChanges` salvează totul sau nimic. O încălcare a cheii externe produce o excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 12
+   },
+   {
+    "source": "C9",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0021",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Aplicația are `options.SignIn.RequireConfirmedAccount = true`. În `SeedData` creezi un cont complet, cu hash-ul corect al parolei și cu rol, dar omiți linia `EmailConfirmed = true`. Ce se întâmplă la autentificarea cu parola corectă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este refuzată, deși contul există în bază",
+    "correct": true,
+    "explanation": "Corect. `EmailConfirmed` rămâne `false`, iar aplicația cere conturi confirmate."
+   },
+   {
+    "id": "b",
+    "text": "Este refuzată, fiindcă `SeedData` nu a putut salva contul",
+    "correct": false,
+    "explanation": "Proprietatea este de tip `bool` și are valoarea implicită `false`, care se salvează fără eroare."
+   },
+   {
+    "id": "c",
+    "text": "Reușește, dar `User.IsInRole` întoarce mereu `false`",
+    "correct": false,
+    "explanation": "Rolurile nu depind de confirmare. Contul nu ajunge deloc să fie autentificat."
+   },
+   {
+    "id": "d",
+    "text": "Reușește: confirmarea se cere doar conturilor create din Register",
+    "correct": false,
+    "explanation": "Opțiunea se verifică la autentificare, pentru orice cont, indiferent cum a fost creat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 8
+   },
+   {
+    "source": "C9",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0022",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Clonezi un proiect cu Identity, în care `SeedData.Initialize` este apelată în `Program.cs`, înainte de `app.Run()`. Pornești aplicația fără să fi rulat `Update-Database`, deci baza nu are niciun tabel. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Aplicația pornește: `Any()` întoarce `false`, fiindcă nu există roluri",
+    "correct": false,
+    "explanation": "`false` se obține pentru un tabel gol. Pentru un tabel care lipsește, interogarea eșuează."
+   },
+   {
+    "id": "b",
+    "text": "Aplicația pornește, iar eroarea apare abia la prima autentificare",
+    "correct": false,
+    "explanation": "Așa ar fi fără `SeedData`. Aici baza este citită deja la pornire."
+   },
+   {
+    "id": "c",
+    "text": "Aplicația se oprește la pornire, cu o excepție",
+    "correct": true,
+    "explanation": "Corect. `context.Roles.Any()` interoghează un tabel inexistent. Excepția apare înainte de `app.Run()`, deci serverul nu mai ajunge să răspundă."
+   },
+   {
+    "id": "d",
+    "text": "Aplicația pornește, iar `SeedData` creează tabelele și rolurile",
+    "correct": false,
+    "explanation": "`SeedData` inserează rânduri. Tabelele sunt create de migrații, prin `Update-Database`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0023",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Contextul este înregistrat cu `AddDbContext`, deci are durata de viață *scoped*. Ce afișează codul?\n```csharp\nusing var s1 = app.Services.CreateScope();\nusing var s2 = app.Services.CreateScope();\nvar a = s1.ServiceProvider.GetRequiredService<ApplicationDbContext>();\nvar b = s1.ServiceProvider.GetRequiredService<ApplicationDbContext>();\nvar c = s2.ServiceProvider.GetRequiredService<ApplicationDbContext>();\nConsole.WriteLine($\"{a == b} {a == c}\");\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False False`",
+    "correct": false,
+    "explanation": "Ar fi comportamentul unui serviciu transient: o instanță nouă la fiecare solicitare."
+   },
+   {
+    "id": "b",
+    "text": "`True True`",
+    "correct": false,
+    "explanation": "Ar fi comportamentul unui serviciu singleton: o instanță pentru toată aplicația."
+   },
+   {
+    "id": "c",
+    "text": "`False True`",
+    "correct": false,
+    "explanation": "În același scop se întoarce aceeași instanță, iar scopurile diferite nu o împart. Aici rezultatul este inversat."
+   },
+   {
+    "id": "d",
+    "text": "`True False`",
+    "correct": true,
+    "explanation": "Corect. Un serviciu scoped are o singură instanță în fiecare scop. La cereri HTTP, scopul este cererea; aici sunt două scopuri create manual."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 15
+   },
+   {
+    "source": "C9",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0024",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "seed",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În `SeedData.Initialize(IServiceProvider serviceProvider)`, contextul se creează astfel:\n```csharp\nnew ApplicationDbContext(\n    serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>())\n```\nCe aduce `GetRequiredService` în acest caz?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Migrațiile care nu au fost încă aplicate",
+    "correct": false,
+    "explanation": "Migrațiile se aplică separat, cu `Update-Database`. Apelul nu modifică structura bazei."
+   },
+   {
+    "id": "b",
+    "text": "Configurația contextului: providerul și stringul de conexiune",
+    "correct": true,
+    "explanation": "Corect. Sunt opțiunile stabilite în `Program.cs`, la înregistrarea contextului. Constructorul are nevoie de ele ca să știe la ce bază se conectează."
+   },
+   {
+    "id": "c",
+    "text": "Un context deja creat, pe care constructorul îl copiază",
+    "correct": false,
+    "explanation": "Contextul se creează abia prin `new`. Din container vin doar opțiunile lui."
+   },
+   {
+    "id": "d",
+    "text": "Lista rolurilor și a conturilor care trebuie inserate",
+    "correct": false,
+    "explanation": "Acestea sunt scrise chiar în `SeedData`. Containerul oferă servicii și configurații, nu datele inițiale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c16-0025",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "inregistrare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fiecare cont nou trebuie să primească rolul User. Unde pui linia `await _userManager.AddToRoleAsync(user, \"User\");` în `OnPostAsync` din `Register.cshtml.cs`?\n```csharp\n// (1)\nvar result = await _userManager.CreateAsync(user, Input.Password);\n// (2)\nif (result.Succeeded)\n{\n    // (3)\n}\nelse\n{\n    // (4)\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "În locul (3)",
+    "correct": true,
+    "explanation": "Corect. Asocierea are sens numai după ce contul a fost creat cu succes și există în `AspNetUsers`."
+   },
+   {
+    "id": "b",
+    "text": "În locul (4)",
+    "correct": false,
+    "explanation": "Această ramură se execută tocmai când contul nu a fost creat."
+   },
+   {
+    "id": "c",
+    "text": "În locul (1)",
+    "correct": false,
+    "explanation": "Contul nu este încă în bază, deci perechea din `AspNetUserRoles` nu ar avea la ce utilizator să se lege."
+   },
+   {
+    "id": "d",
+    "text": "În locul (2)",
+    "correct": false,
+    "explanation": "Linia s-ar executa și când crearea eșuează, de exemplu pentru o parolă respinsă, când nu există cont."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0026",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "inregistrare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Rolurile Admin, Organizer și User există în bază, iar `Program.cs` conține `AddRoles`. Pagina Register nu a fost modificată. Ana își creează cont, îl confirmă și se autentifică. Ce afișează pentru ea acțiunea?\n```csharp\n[Authorize]\npublic string Test()\n{\n    return User.IsInRole(\"User\").ToString();\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False`",
+    "correct": true,
+    "explanation": "Corect. Contul nou nu primește niciun rol dacă nu apelezi tu `AddToRoleAsync`. Numele „User” nu îl face implicit."
+   },
+   {
+    "id": "b",
+    "text": "Nimic: fără rol, Ana este refuzată",
+    "correct": false,
+    "explanation": "`[Authorize]` fără `Roles` cere numai autentificarea, iar Ana este autentificată."
+   },
+   {
+    "id": "c",
+    "text": "`True`, fiindcă orice cont este un User",
+    "correct": false,
+    "explanation": "„User” este un rol obișnuit, definit de tine. Identity nu îl acordă automat."
+   },
+   {
+    "id": "d",
+    "text": "`True`, fiindcă `SeedData` asociază rolul conturilor noi",
+    "correct": false,
+    "explanation": "`SeedData` creează doar conturile inițiale, la pornire. Conturile înregistrate mai târziu nu trec prin ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "C9",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0027",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "inregistrare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ana are rolul User. Administratorul îi retrage acest rol și îi dă rolul Organizer. În ce tabel se schimbă rândurile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Events`",
+    "correct": false,
+    "explanation": "Evenimentele rețin cine le-a publicat, prin `UserId`. Nu păstrează rolul organizatorului."
+   },
+   {
+    "id": "b",
+    "text": "`AspNetUserRoles`",
+    "correct": true,
+    "explanation": "Corect. Rolurile unui utilizator sunt perechi `UserId`, `RoleId`. Perechea veche dispare și apare una nouă."
+   },
+   {
+    "id": "c",
+    "text": "`AspNetUsers`",
+    "correct": false,
+    "explanation": "Tabelul descrie contul: email, hash-ul parolei, telefon. Nu are o coloană pentru rol."
+   },
+   {
+    "id": "d",
+    "text": "`AspNetRoles`",
+    "correct": false,
+    "explanation": "Conține lista rolurilor existente. Rolurile User și Organizer rămân definite la fel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "C9",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0028",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "inregistrare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În `SeedData` ai creat rolurile Admin, Organizer și User. În pagina Register scrii, după crearea contului:\n```csharp\nawait _userManager.AddToRoleAsync(user, \"Participant\");\n```\nCe se întâmplă la înregistrare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rolul este creat automat și atribuit contului",
+    "correct": false,
+    "explanation": "Metoda doar asociază. Crearea rolurilor este o operație separată."
+   },
+   {
+    "id": "b",
+    "text": "Rolul este scris ca text în rândul utilizatorului",
+    "correct": false,
+    "explanation": "`AspNetUsers` nu are o coloană pentru rol. Asocierea cere `Id`-ul unui rol din `AspNetRoles`."
+   },
+   {
+    "id": "c",
+    "text": "Apare o eroare: rolul nu există",
+    "correct": true,
+    "explanation": "Corect. `AddToRoleAsync` leagă un utilizator de un rol existent. Rolul Participant trebuie adăugat mai întâi, de exemplu în `SeedData`."
+   },
+   {
+    "id": "d",
+    "text": "Contul primește rolul User, ca valoare de rezervă",
+    "correct": false,
+    "explanation": "Nu există un rol implicit. Codul trebuie să numească exact rolul dorit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "C9",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0029",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "manageri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Acțiunea nu are `[Authorize]`, iar Controller-ul primește prin constructor `UserManager<ApplicationUser>`:\n```csharp\npublic string Cine()\n{\n    string? id = _userManager.GetUserId(User);\n    return id ?? \"nimeni\";\n}\n```\nCe primește un vizitator neautentificat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O eroare, fiindcă `User` este `null` pentru un vizitator",
+    "correct": false,
+    "explanation": "`User` există la orice cerere. Pentru un vizitator, el reprezintă o identitate neautentificată."
+   },
+   {
+    "id": "b",
+    "text": "Pagina de autentificare",
+    "correct": false,
+    "explanation": "Redirecționarea vine din `[Authorize]`. Apelul lui `GetUserId` nu cere autentificarea."
+   },
+   {
+    "id": "c",
+    "text": "`nimeni`",
+    "correct": true,
+    "explanation": "Corect. Fără autentificare nu există un id al contului curent, deci `GetUserId` întoarce `null`, iar `??` dă textul de rezervă."
+   },
+   {
+    "id": "d",
+    "text": "Un șir gol, fiindcă id-ul lipsește",
+    "correct": false,
+    "explanation": "Valoarea lipsă este `null`, nu `\"\"`. Cu un șir gol, `??` nu ar mai afișa textul de rezervă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 23
+   },
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0030",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "manageri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`Event.UserId` este cheie externă către `AspNetUsers`. În acțiunea de adăugare, un coleg scrie:\n```csharp\nev.UserId = User.Identity?.Name;\ndb.Events.Add(ev);\nawait db.SaveChangesAsync();\n```\nContul curent are `Id = \"u1\"` și `UserName = \"org@test.com\"`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Salvarea eșuează: `org@test.com` nu este id-ul unui utilizator",
+    "correct": true,
+    "explanation": "Corect. Cheia externă trebuie să conțină `Id`-ul, adică `u1`. El se obține cu `_userManager.GetUserId(User)`."
+   },
+   {
+    "id": "b",
+    "text": "Evenimentul se salvează corect, pe numele contului curent",
+    "correct": false,
+    "explanation": "`Name` conține `UserName`, nu id-ul. Cheia externă face referire la coloana `Id`."
+   },
+   {
+    "id": "c",
+    "text": "Codul nu compilează: `UserId` nu este `string`",
+    "correct": false,
+    "explanation": "Id-ul din `IdentityUser` este `string`, deci tipurile se potrivesc. Greșeala apare abia la salvare."
+   },
+   {
+    "id": "d",
+    "text": "Evenimentul se salvează cu `UserId = NULL`, fiindcă valoarea nu este validă",
+    "correct": false,
+    "explanation": "Baza nu înlocuiește o valoare greșită cu `NULL`. O respinge."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 16
+   },
+   {
+    "source": "C9",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0031",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "manageri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Parola „ana” nu respectă regulile de complexitate configurate. Contul ana@test.com nu există încă. Ce afișează codul?\n```csharp\nvar user = new ApplicationUser { UserName = \"ana@test.com\" };\nvar result = await _userManager.CreateAsync(user, \"ana\");\nvar gasit = await _userManager.FindByNameAsync(\"ana@test.com\");\nConsole.WriteLine($\"{result.Succeeded} {gasit == null}\");\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False True`",
+    "correct": true,
+    "explanation": "Corect. Metoda raportează eșecul prin rezultat, iar contul nu se creează. De aceea codul verifică `result.Succeeded` înainte să continue."
+   },
+   {
+    "id": "b",
+    "text": "Nimic: `CreateAsync` aruncă o excepție",
+    "correct": false,
+    "explanation": "O parolă respinsă este un rezultat așteptat, nu o excepție. Motivele sunt în `result.Errors`."
+   },
+   {
+    "id": "c",
+    "text": "`False False`",
+    "correct": false,
+    "explanation": "Dacă verificarea parolei eșuează, contul nu se salvează deloc, deci căutarea nu găsește nimic."
+   },
+   {
+    "id": "d",
+    "text": "`True False`",
+    "correct": false,
+    "explanation": "Regulile parolei sunt verificate și din cod, nu doar în pagina Register."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 3
+   },
+   {
+    "source": "C9",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0032",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "manageri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pagina prin care administratorul alege rolul unui utilizator trebuie să afișeze într-un dropdown **toate rolurile definite** în aplicație. Ce serviciu injectezi în Controller pentru această listă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IWebHostEnvironment`",
+    "correct": false,
+    "explanation": "Oferă informații despre mediul aplicației, cum este calea folderului `wwwroot`."
+   },
+   {
+    "id": "b",
+    "text": "`SignInManager<ApplicationUser>`",
+    "correct": false,
+    "explanation": "El se ocupă de autentificare și deconectare, nu de lista rolurilor."
+   },
+   {
+    "id": "c",
+    "text": "`UserManager<ApplicationUser>`",
+    "correct": false,
+    "explanation": "El spune ce roluri are un anumit utilizator. Un rol pe care nu îl are nimeni nu ar apărea."
+   },
+   {
+    "id": "d",
+    "text": "`RoleManager<IdentityRole>`",
+    "correct": true,
+    "explanation": "Corect. El lucrează cu rolurile ca entități, iar proprietatea `Roles` le oferă pe toate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 3
+   },
+   {
+    "source": "C9",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c16-0033",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "manageri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Contul `user` are doar rolul User. Rolurile Admin, Organizer și User există. Ce afișează codul?\n```csharp\nawait _userManager.AddToRoleAsync(user, \"Organizer\");\nvar roluri = await _userManager.GetRolesAsync(user);\nConsole.WriteLine(roluri.Count);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`, fiindcă se numără rolurile din aplicație",
+    "correct": false,
+    "explanation": "`GetRolesAsync(user)` întoarce doar rolurile utilizatorului primit ca argument."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": true,
+    "explanation": "Corect. Relația dintre utilizatori și roluri este many-to-many. `AddToRoleAsync` adaugă o pereche și le păstrează pe cele existente."
+   },
+   {
+    "id": "c",
+    "text": "`1`, fiindcă rolul nou îl înlocuiește pe cel vechi",
+    "correct": false,
+    "explanation": "Metoda adaugă, nu înlocuiește. Rolul vechi trebuie retras explicit."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: un cont nu poate avea două roluri, deci apare o excepție",
+    "correct": false,
+    "explanation": "Tabelul asociativ permite mai multe perechi pentru același utilizator."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   },
+   {
+    "source": "C9",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c16-0034",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "manageri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În `Program.cs` există:\n```csharp\nbuilder.Services.AddDefaultIdentity<ApplicationUser>()\n    .AddRoles<IdentityRole>()\n    .AddEntityFrameworkStores<ApplicationDbContext>();\n```\nCe tipuri scrii în constructorul unui Controller care are nevoie de ambii manageri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`UserManager<IdentityUser>` și `RoleManager<IdentityRole>`",
+    "correct": false,
+    "explanation": "Serviciul a fost înregistrat pentru `ApplicationUser`. Pentru `IdentityUser` containerul nu are nimic de oferit."
+   },
+   {
+    "id": "b",
+    "text": "`UserManager<ApplicationUser>` și `RoleManager<ApplicationUser>`",
+    "correct": false,
+    "explanation": "Al doilea manager lucrează cu roluri, deci primește clasa rolului, nu a utilizatorului."
+   },
+   {
+    "id": "c",
+    "text": "`UserManager<ApplicationUser>` și `RoleManager<IdentityRole>`",
+    "correct": true,
+    "explanation": "Corect. Tipurile generice trebuie să fie exact cele cu care au fost înregistrate serviciile."
+   },
+   {
+    "id": "d",
+    "text": "`ApplicationUser` și `IdentityRole`",
+    "correct": false,
+    "explanation": "Acestea sunt entități, adică rânduri din tabele. Operațiile sunt oferite de manageri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 8
+   },
+   {
+    "source": "C9",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c16-0035",
+  "subject": "daw",
+  "chapter": "16",
+  "topic": "manageri",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Contul admin@test.com se autentifică, dar primește Access denied la `[Authorize(Roles = \"Admin\")]`. Ai verificat următoarele:\n\n- `Program.cs` conține `AddRoles<IdentityRole>()`;\n- `_roleManager.Roles` conține Admin, Organizer și User;\n- cu organizer@test.com, paginile rolului Organizer se deschid.\n\nCare este cauza cea mai probabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește rolul Admin din `AspNetRoles`",
+    "correct": false,
+    "explanation": "Lista citită prin `RoleManager` îl conține, deci rândul există."
+   },
+   {
+    "id": "b",
+    "text": "Contul are `EmailConfirmed = false`",
+    "correct": false,
+    "explanation": "Atunci autentificarea însăși ar fi fost refuzată. Contul nu ar fi ajuns la Access denied."
+   },
+   {
+    "id": "c",
+    "text": "Hash-ul parolei din `AspNetUsers` este greșit",
+    "correct": false,
+    "explanation": "O parolă care nu se verifică duce la eșecul autentificării, nu la lipsa unui drept."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește perechea contului din `AspNetUserRoles`",
+    "correct": true,
+    "explanation": "Corect. Rolurile funcționează în general și rolul Admin există. Rămâne că acest cont nu a fost asociat cu el."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 9
+   },
+   {
+    "source": "C9",
+    "page": 11
+   },
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

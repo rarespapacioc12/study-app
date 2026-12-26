@@ -1,0 +1,2196 @@
+[
+ {
+  "id": "daw-c17-0001",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce primește la adresa `/Events/Details` un vizitator neautentificat? Ruta este cea implicită.\n```csharp\n[Authorize]\npublic class EventsController : Controller\n{\n    public string Details()\n    {\n        return \"detalii\";\n    }\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina Access denied",
+    "correct": false,
+    "explanation": "Acolo ajunge cineva autentificat, dar fără rolul cerut. Vizitatorul are întâi ocazia să se autentifice."
+   },
+   {
+    "id": "b",
+    "text": "Textul „detalii”, fiindcă acțiunea nu are atribut",
+    "correct": false,
+    "explanation": "O acțiune fără atribut propriu rămâne protejată de cel al Controller-ului."
+   },
+   {
+    "id": "c",
+    "text": "Textul „detalii”, fiindcă `[Authorize]` fără roluri nu restricționează nimic",
+    "correct": false,
+    "explanation": "Fără roluri, atributul cere totuși un cont autentificat."
+   },
+   {
+    "id": "d",
+    "text": "O redirecționare către pagina de autentificare",
+    "correct": true,
+    "explanation": "Corect. Atributul de pe Controller se aplică tuturor acțiunilor lui, inclusiv celor fără atribut propriu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   },
+   {
+    "source": "L9",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0002",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Fiecare cont de mai jos are un singur rol. Cine poate executa acțiunea `Raport`?\n```csharp\n[Authorize(Roles = \"Organizer,Admin\")]\npublic class EventsController : Controller\n{\n    [Authorize(Roles = \"User,Organizer\")]\n    public string Raport() { return \"raport\"; }\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar Organizer",
+    "correct": true,
+    "explanation": "Corect. Trebuie îndeplinite ambele atribute. Organizer este singurul rol prezent în amândouă listele."
+   },
+   {
+    "id": "b",
+    "text": "User și Organizer",
+    "correct": false,
+    "explanation": "Ar însemna că atributul acțiunii îl înlocuiește pe cel al Controller-ului. De fapt, condițiile se adună."
+   },
+   {
+    "id": "c",
+    "text": "User, Organizer și Admin",
+    "correct": false,
+    "explanation": "Ar însemna SAU între cele două atribute. SAU se aplică doar între rolurile din același atribut."
+   },
+   {
+    "id": "d",
+    "text": "Organizer și Admin",
+    "correct": false,
+    "explanation": "Admin trece de atributul Controller-ului, dar nu apare în lista acțiunii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0003",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un utilizator autentificat, cu rolul User, scrie în bara de adrese `/Events/New`. Acțiunea are `[Authorize(Roles = \"Organizer,Admin\")]`, iar aplicația folosește Identity. Ce răspuns primește browserul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Redirecționare către `/Identity/Account/AccessDenied`",
+    "correct": true,
+    "explanation": "Corect. Utilizatorul este cunoscut, dar nu are niciunul dintre rolurile cerute."
+   },
+   {
+    "id": "b",
+    "text": "Codul 400 Bad Request",
+    "correct": false,
+    "explanation": "400 apare, de exemplu, la un POST fără token antiforgery valid. Aici cererea este GET și lipsește un drept."
+   },
+   {
+    "id": "c",
+    "text": "Redirecționare către `/Identity/Account/Login`",
+    "correct": false,
+    "explanation": "Acolo ajung cei neautentificați. Acest utilizator are deja un cont activ."
+   },
+   {
+    "id": "d",
+    "text": "Codul 200, cu formularul de adăugare gol",
+    "correct": false,
+    "explanation": "Atributul oprește cererea înainte ca acțiunea să construiască pagina."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0004",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pentru recenzii, cerința este: „toți utilizatorii autentificați pot adăuga recenzii, indiferent de rol”. Conturile au câte un singur rol: User, Organizer sau Admin. Un coleg scrie:\n```csharp\n[HttpPost]\n[Authorize(Roles = \"User\")]\npublic IActionResult AddReview(int id) { return Content(\"adăugat\"); }\n```\nCine este refuzat pe nedrept?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimeni: orice cont autentificat este un User",
+    "correct": false,
+    "explanation": "User este un rol explicit, păstrat în bază, nu o denumire pentru orice cont."
+   },
+   {
+    "id": "b",
+    "text": "Doar Organizer, fiindcă Admin are acces peste tot",
+    "correct": false,
+    "explanation": "Drepturile depline ale administratorului există doar dacă le scrii în cod. Pentru atribut, Admin este un rol ca oricare altul."
+   },
+   {
+    "id": "c",
+    "text": "Organizer și Admin",
+    "correct": true,
+    "explanation": "Corect. Rolurile sunt nume independente. Admin nu include automat drepturile lui User, deci trebuie enumerate toate cele trei."
+   },
+   {
+    "id": "d",
+    "text": "Doar vizitatorii",
+    "correct": false,
+    "explanation": "Vizitatorii sunt refuzați corect. Întrebarea este cine are cont și totuși nu trece."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   },
+   {
+    "source": "L9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0005",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Aplicația nu are filtru antiforgery, iar Controller-ul nu are atribute.\n```csharp\n[Authorize(Roles = \"Admin\")]\npublic IActionResult New() { return Content(\"formular\"); }\n\n[HttpPost]\npublic IActionResult New(string categoryName) { return Content(\"salvat \" + categoryName); }\n```\nUn vizitator neautentificat trimite direct un POST la `/Categories/New`, cu `categoryName=Sport`. Ce primește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O redirecționare către Login",
+    "correct": false,
+    "explanation": "Atributul se află doar pe metoda GET. Cele două metode au același nume, dar sunt acțiuni diferite."
+   },
+   {
+    "id": "b",
+    "text": "O redirecționare către Access denied",
+    "correct": false,
+    "explanation": "Nicio regulă de autorizare nu se aplică metodei POST, deci cererea nu este refuzată."
+   },
+   {
+    "id": "c",
+    "text": "`salvat Sport`",
+    "correct": true,
+    "explanation": "Corect. `[Authorize]` se aplică metodei pe care este scris. Varianta POST nu este protejată, deci se execută."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: fără formular nu se poate trimite un POST",
+    "correct": false,
+    "explanation": "Formularul este doar un mod comod de a trimite cererea. Orice client HTTP poate trimite un POST."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 4
+   },
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0006",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Câmpul static numără intrările în acțiune:\n```csharp\npublic static int Vizite = 0;\n\n[Authorize(Roles = \"Admin\")]\npublic string Panou()\n{\n    Vizite++;\n    return \"panou\";\n}\n```\nAdresa este cerută de trei ori: de un vizitator, de un cont cu rolul User și de un cont cu rolul Admin. Ce valoare are `Vizite` la final?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1`",
+    "correct": true,
+    "explanation": "Corect. Autorizarea se verifică înainte de acțiune. La un refuz, corpul metodei nu se execută deloc."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Contul User este autentificat, dar nu are rolul cerut, deci este oprit la fel ca vizitatorul."
+   },
+   {
+    "id": "c",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Contul cu rolul Admin îndeplinește condiția, deci pentru el metoda se execută."
+   },
+   {
+    "id": "d",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Ar însemna că refuzul se aplică abia răspunsului, după execuție. Cererile refuzate nu ajung în metodă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0007",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`CategoriesController` are opt acțiuni, iar toate trebuie să fie accesibile doar administratorului. Care este soluția potrivită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Authorize(Roles = \"Admin\")]` o singură dată, pe Controller",
+    "correct": true,
+    "explanation": "Corect. Se aplică tuturor acțiunilor, inclusiv celor adăugate mai târziu, deci nu poate fi uitat pe una dintre ele."
+   },
+   {
+    "id": "b",
+    "text": "`[Authorize(Roles = \"Admin\")]` pe acțiunile GET, fiindcă ele afișează formularele",
+    "correct": false,
+    "explanation": "Acțiunile POST sunt cele care modifică datele și ar rămâne deschise."
+   },
+   {
+    "id": "c",
+    "text": "`[Authorize]` pe Controller, iar linkul din meniu doar pentru Admin",
+    "correct": false,
+    "explanation": "Orice cont autentificat ar putea scrie adresa direct. Meniul nu restricționează accesul."
+   },
+   {
+    "id": "d",
+    "text": "`@if (User.IsInRole(\"Admin\"))` în fiecare View al Controller-ului",
+    "correct": false,
+    "explanation": "View-ul se execută după acțiune: o ștergere ar fi deja făcută în momentul verificării."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   },
+   {
+    "source": "L9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0008",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care regulă **nu** se poate exprima doar prin `[Authorize(Roles = \"…\")]` și cere o verificare în corpul acțiunii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vizitatorii neautentificați nu pot vedea lista evenimentelor",
+    "correct": false,
+    "explanation": "Aici ajunge chiar și `[Authorize]` fără roluri."
+   },
+   {
+    "id": "b",
+    "text": "Un organizator editează numai evenimentele publicate de el",
+    "correct": true,
+    "explanation": "Corect. Atributul cunoaște rolurile contului, nu și proprietarul rândului cerut. Acesta se află abia după citirea evenimentului din bază."
+   },
+   {
+    "id": "c",
+    "text": "Numai administratorul poate adăuga, edita și șterge categorii",
+    "correct": false,
+    "explanation": "Regula depinde doar de rol, deci ajunge `Roles = \"Admin\"`."
+   },
+   {
+    "id": "d",
+    "text": "Organizatorii și administratorii pot publica evenimente noi",
+    "correct": false,
+    "explanation": "Ambele roluri se scriu în același atribut, separate prin virgulă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   },
+   {
+    "source": "C9",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c17-0009",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Lista evenimentelor (`Index`) trebuie să fie vizibilă și vizitatorilor, dar `Show` și `New` cer un cont. Ce scrii?\n```csharp\n// (1)\npublic class EventsController : Controller\n{\n    // (2)\n    public IActionResult Index() { … }\n    // (3)\n    public IActionResult Show(int id) { … }\n    // (4)\n    public IActionResult New() { … }\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Authorize]` în locul (2)",
+    "correct": false,
+    "explanation": "Este invers: ar fi protejată tocmai lista, iar `Show` și `New` ar rămâne deschise."
+   },
+   {
+    "id": "b",
+    "text": "`[Authorize]` doar în locul (1)",
+    "correct": false,
+    "explanation": "Atributul de pe Controller protejează și `Index`, deci vizitatorii ar fi trimiși la autentificare."
+   },
+   {
+    "id": "c",
+    "text": "`[Authorize]` în locurile (3) și (4)",
+    "correct": true,
+    "explanation": "Corect. Sunt protejate exact cele două acțiuni. `Index` nu are nicio restricție, nici proprie, nici moștenită de la Controller."
+   },
+   {
+    "id": "d",
+    "text": "`[Authorize]` în locurile (1), (3) și (4)",
+    "correct": false,
+    "explanation": "Repetarea pe acțiuni nu scoate `Index` de sub atributul Controller-ului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0010",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "authorize",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`/Events/New` are `[Authorize(Roles = \"Organizer,Admin\")]`. Un vizitator deschide adresa, este trimis la `/Identity/Account/Login?ReturnUrl=%2FEvents%2FNew` și se autentifică aici cu un cont care are doar rolul User. Unde ajunge?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La formularul de adăugare",
+    "correct": false,
+    "explanation": "`ReturnUrl` reține doar adresa dorită. Nu acordă niciun drept, iar regula se verifică la fiecare cerere."
+   },
+   {
+    "id": "b",
+    "text": "La pagina principală, fiindcă nu are rolul cerut",
+    "correct": false,
+    "explanation": "Pagina de autentificare folosește `ReturnUrl` și nu verifică rolurile paginii cerute."
+   },
+   {
+    "id": "c",
+    "text": "Din nou la pagina de autentificare",
+    "correct": false,
+    "explanation": "Contul este deja autentificat. Lipsa unui rol duce la Access denied, nu la Login."
+   },
+   {
+    "id": "d",
+    "text": "La pagina Access denied",
+    "correct": true,
+    "explanation": "Corect. `ReturnUrl` îl duce înapoi la `/Events/New`. Acum este autentificat, dar nu are rolul cerut, deci este refuzat din nou, în alt fel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0011",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Contul curent are id-ul `org`. Formularul conține și un câmp ascuns, modificat de utilizator în Developer Tools: `UserId=admin`. Titlul este valid.\n```csharp\n[HttpPost]\npublic IActionResult New(Event ev)\n{\n    ev.UserId = _userManager.GetUserId(User);\n    return Content(ev.UserId);\n}\n```\n`UserId` este o proprietate `string?`. Ce afișează răspunsul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un răspuns gol, fiindcă valorile nu coincid",
+    "correct": false,
+    "explanation": "Nu se face nicio comparație. Atribuirea înlocuiește valoarea veche, oricare ar fi ea."
+   },
+   {
+    "id": "b",
+    "text": "`org`",
+    "correct": true,
+    "explanation": "Corect. Atribuirea se face după model binding, deci suprascrie valoarea trimisă în cerere."
+   },
+   {
+    "id": "c",
+    "text": "`admin`",
+    "correct": false,
+    "explanation": "Valoarea trimisă ajunge într-adevăr în `ev`, dar este înlocuită de prima linie a acțiunii."
+   },
+   {
+    "id": "d",
+    "text": "O eroare, fiindcă un câmp ascuns nu poate fi modificat",
+    "correct": false,
+    "explanation": "Câmpul ascuns este doar invizibil în pagină. Utilizatorul îi poate schimba valoarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 23
+   },
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0012",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Doar administratorul are voie să creeze categorii. Baza conține o singură categorie, cu `Id = 1`. Un organizator, care are acces la acțiune, trimite direct:\n```text\nTitle=Concert&CategoryId=1&Category.CategoryName=Furat\n```\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public string Title { get; set; } = \"\";\n    public int? CategoryId { get; set; }\n    public virtual Category? Category { get; set; }\n}\n\n[HttpPost]\npublic IActionResult New(Event ev)\n{\n    db.Events.Add(ev);\n    db.SaveChanges();\n    return Content(db.Categories.Count().ToString());\n}\n```\nCe afișează răspunsul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`2`",
+    "correct": true,
+    "explanation": "Corect. Model binding completează și proprietatea de navigare `Category`, iar `Add` inserează tot graful de obiecte. Organizatorul a creat o categorie, deși nu are acest drept."
+   },
+   {
+    "id": "b",
+    "text": "`1`, fiindcă `CategoryId` indică deja o categorie",
+    "correct": false,
+    "explanation": "Obiectul nou din `Category` are prioritate: este inserat, iar cheia externă ia id-ul lui."
+   },
+   {
+    "id": "c",
+    "text": "O eroare, fiindcă formularul nu are un câmp pentru numele categoriei",
+    "correct": false,
+    "explanation": "Serverul nu știe ce câmpuri avea formularul. Leagă orice nume care se potrivește cu modelul."
+   },
+   {
+    "id": "d",
+    "text": "`1`, fiindcă din cerere se leagă doar proprietățile simple",
+    "correct": false,
+    "explanation": "Numele cu punct, `Category.CategoryName`, completează și obiecte imbricate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0013",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Acțiunea primește un ViewModel în locul entității:\n```csharp\npublic class EventForm\n{\n    public string Title { get; set; } = \"\";\n    public string Location { get; set; } = \"\";\n}\n\n[HttpPost]\npublic IActionResult New(EventForm f)\n{\n    var ev = new Event { Title = f.Title, Location = f.Location };\n    return Content(ev.UserId ?? \"fără proprietar\");\n}\n```\n`Event.UserId` este `string?`. Cererea conține `Title=T&Location=Parc&UserId=admin`. Ce afișează răspunsul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un șir gol",
+    "correct": false,
+    "explanation": "`UserId` nu a fost atribuit, deci este `null`, iar `??` alege textul de rezervă."
+   },
+   {
+    "id": "b",
+    "text": "`fără proprietar`",
+    "correct": true,
+    "explanation": "Corect. `EventForm` nu are `UserId`, deci valoarea trimisă nu are unde să ajungă. Controller-ul rămâne singurul care îl poate stabili."
+   },
+   {
+    "id": "c",
+    "text": "O eroare 400, fiindcă cererea are un câmp în plus",
+    "correct": false,
+    "explanation": "Câmpurile care nu se potrivesc cu modelul sunt ignorate, nu respinse."
+   },
+   {
+    "id": "d",
+    "text": "`admin`",
+    "correct": false,
+    "explanation": "Numele din cerere se leagă de proprietățile parametrului `f`. Entitatea este creată separat și primește doar două câmpuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0014",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Regula dorită: editează proprietarul sau administratorul. Un coleg scrie condiția de refuz astfel:\n```csharp\nif (ev.UserId != _userManager.GetUserId(User) || !User.IsInRole(\"Admin\"))\n{\n    return Content(\"refuz\");\n}\nreturn Content(\"permis\");\n```\nCine primește `permis`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar un administrator, la evenimentele publicate chiar de el",
+    "correct": true,
+    "explanation": "Corect. Cu `||`, refuzul apare dacă lipsește oricare dintre condiții, deci trebuie îndeplinite amândouă. Negarea corectă folosește `&&`."
+   },
+   {
+    "id": "b",
+    "text": "Orice administrator, la toate evenimentele, dar niciun organizator",
+    "correct": false,
+    "explanation": "La evenimentul altcuiva, prima condiție este adevărată și administratorul este refuzat."
+   },
+   {
+    "id": "c",
+    "text": "Orice organizator, la evenimentele publicate chiar de el",
+    "correct": false,
+    "explanation": "Organizatorul nu are rolul Admin, deci a doua condiție este adevărată și este refuzat."
+   },
+   {
+    "id": "d",
+    "text": "Proprietarul, la evenimentele lui, și administratorul, la toate",
+    "correct": false,
+    "explanation": "Aceasta este regula dorită. Ea se obține cu `&&`, fiindcă `!(A || B)` înseamnă `!A && !B`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0015",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Evenimentul 1 aparține administratorului. Ana (id-ul `ana`, rolul Organizer) trimite un POST la `/Events/Edit/1`, cu `Title=Furat&UserId=ana`. Cererea trece de `[Authorize]` și de antiforgery.\n```csharp\n[HttpPost]\npublic IActionResult Edit(int id, Event requestEvent)\n{\n    if (requestEvent.UserId != _userManager.GetUserId(User)\n        && !User.IsInRole(\"Admin\"))\n        return Content(\"refuz\");\n\n    var ev = db.Events.Find(id);\n    ev!.Title = requestEvent.Title;\n    db.SaveChanges();\n    return Content(\"salvat\");\n}\n```\nCe primește Ana?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`salvat`: se verifică valoarea trimisă chiar de ea",
+    "correct": true,
+    "explanation": "Corect. `requestEvent.UserId` vine din cerere, deci poate fi falsificat. Verificarea trebuie făcută pe `ev.UserId`, după citirea din bază."
+   },
+   {
+    "id": "b",
+    "text": "`refuz`: Ana nu are rolul Admin",
+    "correct": false,
+    "explanation": "Cele două condiții sunt legate prin `&&`. Prima este falsă, deci refuzul nu se produce."
+   },
+   {
+    "id": "c",
+    "text": "`salvat`, dar titlul rămâne neschimbat",
+    "correct": false,
+    "explanation": "`ev` este urmărit de context, iar `SaveChanges` scrie titlul nou în bază."
+   },
+   {
+    "id": "d",
+    "text": "`refuz`: evenimentul aparține administratorului",
+    "correct": false,
+    "explanation": "Ar fi corect dacă s-ar compara `ev.UserId` din bază. Codul nu citește proprietarul real."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0016",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În `Edit` cu `[HttpPost]`, după verificarea corectă a drepturilor (proprietar sau Admin), un coleg copiază câmpurile și adaugă o linie luată din `New`:\n```csharp\nev.Title = requestEvent.Title;\nev.UserId = _userManager.GetUserId(User);\nawait db.SaveChangesAsync();\n```\nCând se vede greșeala?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La prima salvare: cheia externă nu poate fi modificată",
+    "correct": false,
+    "explanation": "`UserId` este o coloană obișnuită din acest punct de vedere. Orice id existent este acceptat."
+   },
+   {
+    "id": "b",
+    "text": "După ce un organizator își editează propriul eveniment",
+    "correct": false,
+    "explanation": "Atunci valoarea scrisă coincide cu cea existentă, deci nu se schimbă nimic."
+   },
+   {
+    "id": "c",
+    "text": "După ce administratorul editează evenimentul unui organizator",
+    "correct": true,
+    "explanation": "Corect. Evenimentul trece pe numele administratorului, iar organizatorul nu îl mai poate modifica. La editare, proprietarul nu se schimbă."
+   },
+   {
+    "id": "d",
+    "text": "Niciodată: linia este necesară, altfel `UserId` devine `null`",
+    "correct": false,
+    "explanation": "`ev` vine din bază și își păstrează `UserId`. Doar câmpurile atribuite se schimbă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 23
+   },
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "L9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0017",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ana (id-ul `ana`, rolul Organizer) cere `/Events/Edit/1`. Evenimentul 1 aparține altui organizator.\n```csharp\n[Authorize(Roles = \"Organizer,Admin\")]\npublic IActionResult Edit(int id)\n{\n    var ev = db.Events.Find(id);\n    if (ev!.UserId == _userManager.GetUserId(User) || User.IsInRole(\"Admin\"))\n        return View(ev);\n\n    TempData[\"message\"] = \"Nu aveți dreptul\";\n    return RedirectToAction(\"Index\");\n}\n```\nRuta este cea implicită, iar acțiunea este în `EventsController`. Ce răspuns primește browserul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "302 către `/Identity/Account/AccessDenied`",
+    "correct": false,
+    "explanation": "Acolo trimite atributul, când lipsește rolul. Verificarea proprietarului este cod obișnuit și hotărăște singură răspunsul."
+   },
+   {
+    "id": "b",
+    "text": "200, cu formularul de editare",
+    "correct": false,
+    "explanation": "`View(ev)` se întoarce doar proprietarului sau administratorului, iar Ana nu este niciunul dintre ei."
+   },
+   {
+    "id": "c",
+    "text": "302 către `/Events`",
+    "correct": true,
+    "explanation": "Corect. Rolul Organizer trece de atribut. Refuzul vine din corpul acțiunii, care trimite la lista evenimentelor."
+   },
+   {
+    "id": "d",
+    "text": "302 către `/Identity/Account/Login`",
+    "correct": false,
+    "explanation": "Ana este autentificată. Pagina de autentificare este pentru vizitatori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "L9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0018",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Evenimentul 5 a fost adăugat înainte de introducerea conturilor, deci are `UserId = null`. Nici Controller-ul, nici acțiunea nu au `[Authorize]`.\n```csharp\npublic IActionResult Edit(int id)\n{\n    var ev = db.Events.Find(id);\n    if (ev!.UserId == _userManager.GetUserId(User) || User.IsInRole(\"Admin\"))\n        return Content(\"formular\");\n    return Content(\"refuz\");\n}\n```\nCe primește un vizitator neautentificat la `/Events/Edit/5`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O redirecționare către pagina de autentificare",
+    "correct": false,
+    "explanation": "Redirecționarea este produsă de `[Authorize]`, care lipsește."
+   },
+   {
+    "id": "b",
+    "text": "O excepție, la compararea cu `null`",
+    "correct": false,
+    "explanation": "Operatorul `==` între două șiruri acceptă `null` în ambele părți și întoarce un rezultat."
+   },
+   {
+    "id": "c",
+    "text": "`refuz`, fiindcă un vizitator nu poate fi proprietar",
+    "correct": false,
+    "explanation": "Codul nu verifică autentificarea. Compară două valori, iar aici ambele sunt `null`."
+   },
+   {
+    "id": "d",
+    "text": "`formular`",
+    "correct": true,
+    "explanation": "Corect. Pentru un vizitator, `GetUserId(User)` este `null`, iar `null == null` este adevărat. `[Authorize]` ar fi oprit cererea înainte de comparație."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 22
+   },
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "C9",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0019",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Regula aplicației: „fiecare utilizator poate edita și șterge doar recenziile proprii, iar administratorul poate edita și șterge orice recenzie”. Bogdan este organizator și a publicat evenimentul 1. Ana a scris acolo o recenzie negativă. Cine o poate șterge?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Bogdan și administratorul",
+    "correct": false,
+    "explanation": "Autoarea are dreptul să își șteargă recenzia, iar Bogdan nu are acest drept."
+   },
+   {
+    "id": "b",
+    "text": "Ana și administratorul",
+    "correct": true,
+    "explanation": "Corect. Dreptul se verifică pe autorul recenziei, nu pe organizatorul evenimentului."
+   },
+   {
+    "id": "c",
+    "text": "Ana, Bogdan și administratorul",
+    "correct": false,
+    "explanation": "Bogdan deține evenimentul, dar nu și recenzia. Regula nu îi dă drepturi asupra textelor altora."
+   },
+   {
+    "id": "d",
+    "text": "Doar administratorul",
+    "correct": false,
+    "explanation": "Regula permite și autorului să își gestioneze propriile recenzii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 8
+   },
+   {
+    "source": "L9",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c17-0020",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Evenimentul 1, cu titlul „Concert”, aparține administratorului. Un organizator trimite un POST valid la `/Events/Edit/1`, cu `Title=Furat`.\n```csharp\nvar ev = await db.Events.FindAsync(id);\nev!.Title = requestEvent.Title;\nawait db.SaveChangesAsync();\nif (ev.UserId != _userManager.GetUserId(User) && !User.IsInRole(\"Admin\"))\n{\n    TempData[\"message\"] = \"Nu aveți dreptul\";\n}\nreturn RedirectToAction(\"Index\");\n```\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Titlul rămâne „Concert”, fiindcă `ev` nu mai este urmărit",
+    "correct": false,
+    "explanation": "Obiectul întors de `FindAsync` este urmărit de context, deci schimbarea se salvează."
+   },
+   {
+    "id": "b",
+    "text": "Titlul devine „Furat”, deși apare mesajul de refuz",
+    "correct": true,
+    "explanation": "Corect. Verificarea se face după `SaveChangesAsync`, când modificarea este deja în bază. Ea trebuie pusă înainte și urmată de `return`."
+   },
+   {
+    "id": "c",
+    "text": "Titlul rămâne „Concert” și apare mesajul de refuz",
+    "correct": false,
+    "explanation": "Mesajul nu anulează salvarea. `SaveChangesAsync` s-a executat fără nicio condiție."
+   },
+   {
+    "id": "d",
+    "text": "Titlul devine „Furat” și nu apare niciun mesaj",
+    "correct": false,
+    "explanation": "Condiția este adevărată pentru acest organizator, deci mesajul se scrie în `TempData`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0021",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "proprietar",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "La editarea unui eveniment, verificarea „proprietar sau Admin” este scrisă corect în metoda POST, dar a fost uitată în metoda GET, care doar citește evenimentul și afișează formularul. Ambele au `[Authorize(Roles = \"Organizer,Admin\")]`. Ce poate face un organizator cu evenimentul altuia?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vede formularul și poate salva modificările",
+    "correct": false,
+    "explanation": "Aceasta este situația inversă, cu verificarea doar în GET. Aici protecția este chiar pe metoda care scrie în bază."
+   },
+   {
+    "id": "b",
+    "text": "Nu vede formularul, dar poate salva printr-un POST direct",
+    "correct": false,
+    "explanation": "Și POST-ul direct ajunge în metoda care conține verificarea."
+   },
+   {
+    "id": "c",
+    "text": "Nu vede formularul și nu poate salva",
+    "correct": false,
+    "explanation": "Atributul îi permite accesul la GET, fiindcă are rolul Organizer, iar altă verificare nu există acolo."
+   },
+   {
+    "id": "d",
+    "text": "Vede formularul completat, dar nu poate salva",
+    "correct": true,
+    "explanation": "Corect. GET doar afișează datele. Salvarea trece prin POST, unde verificarea îl oprește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 24
+   },
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0022",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "interfata",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Layout-ul conține:\n```cshtml\n@if (User.IsInRole(\"Admin\"))\n{\n    <a href=\"/Categories\">Categorii</a>\n}\n```\nCe apare în meniu pentru un vizitator neautentificat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O eroare, fiindcă `User` este `null` fără autentificare",
+    "correct": false,
+    "explanation": "`User` nu este `null`: reprezintă o identitate neautentificată, fără roluri."
+   },
+   {
+    "id": "b",
+    "text": "Linkul, ascuns prin CSS",
+    "correct": false,
+    "explanation": "Condiția se evaluează pe server. HTML-ul primit de browser nu conține deloc linkul."
+   },
+   {
+    "id": "c",
+    "text": "Pagina de autentificare, în locul meniului",
+    "correct": false,
+    "explanation": "`IsInRole` doar răspunde la o întrebare. Redirecționarea este efectul atributului `[Authorize]`."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, iar pagina se afișează normal",
+    "correct": true,
+    "explanation": "Corect. `User` există și pentru vizitatori. `IsInRole` întoarce `false`, deci linkul nu este scris în HTML."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 7
+   },
+   {
+    "source": "C9",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0023",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "interfata",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Meniul este scris cu câte un bloc pentru fiecare rol:\n```cshtml\n@if (User.IsInRole(\"Admin\"))\n{\n    <a>Evenimente</a> <a>Adăugare</a> <a>Categorii</a>\n}\n@if (User.IsInRole(\"Organizer\"))\n{\n    <a>Evenimente</a> <a>Adăugare</a>\n}\n```\nUn cont are ambele roluri. Câte linkuri vede?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu `else if` sau cu o condiție pe fiecare link. Aici al doilea `@if` se evaluează separat."
+   },
+   {
+    "id": "b",
+    "text": "0",
+    "correct": false,
+    "explanation": "Condițiile nu se exclud: un cont poate avea mai multe roluri, iar fiecare verificare reușește."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": false,
+    "explanation": "`IsInRole(\"Organizer\")` este adevărat, dar nu anulează blocul pentru Admin."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. Cele două blocuri `@if` sunt independente, deci se execută amândouă, iar primele linkuri apar de două ori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0024",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "interfata",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Linkul „Categorii” apare în meniu doar pentru Admin. `CategoriesController` și acțiunile lui nu au niciun atribut de autorizare. Un organizator autentificat scrie în bara de adrese `/Categories/Index`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Vede pagina fără date",
+    "correct": false,
+    "explanation": "Acțiunea se execută complet, cu interogarea bazei și cu toate datele."
+   },
+   {
+    "id": "b",
+    "text": "Ajunge la pagina Access denied",
+    "correct": false,
+    "explanation": "Acest răspuns apare numai dacă există o regulă de autorizare, iar aici nu există."
+   },
+   {
+    "id": "c",
+    "text": "Vede lista categoriilor",
+    "correct": true,
+    "explanation": "Corect. Meniul doar ascunde linkul. Accesul la acțiune se restricționează cu `[Authorize(Roles = \"Admin\")]` pe Controller."
+   },
+   {
+    "id": "d",
+    "text": "Primește 404, fiindcă linkul nu există în pagina lui",
+    "correct": false,
+    "explanation": "Ruta există independent de linkurile afișate. Serverul nu știe ce conținea meniul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 7
+   },
+   {
+    "source": "L9",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0025",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "interfata",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Aplicația are:\n```csharp\npublic IActionResult Show(int id)\n{\n    ViewBag.EsteAdmin = User.IsInRole(\"Admin\");\n    return View();\n}\n\n[HttpPost]\npublic IActionResult Show(int id, string? content)\n{\n    if (string.IsNullOrEmpty(content)) return View();   // recenzie goală\n    return RedirectToAction(\"Show\", new { id });\n}\n```\n```cshtml\n@if (ViewBag.EsteAdmin == true) { <button>Șterge</button> }\n<p>Eveniment</p>\n```\nAdministratorul trimite o recenzie goală. Ce vede?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina evenimentului, fără butonul de ștergere",
+    "correct": true,
+    "explanation": "Corect. `ViewBag` trăiește doar în cererea curentă, iar metoda POST nu îl completează. `null == true` este fals, deci butonul dispare fără nicio eroare."
+   },
+   {
+    "id": "b",
+    "text": "Pagina evenimentului, cu butonul de ștergere",
+    "correct": false,
+    "explanation": "Valoarea pusă la GET aparținea altei cereri. Metoda ajutătoare care o calculează trebuie apelată și în POST."
+   },
+   {
+    "id": "c",
+    "text": "O eroare, fiindcă `ViewBag.EsteAdmin` nu există",
+    "correct": false,
+    "explanation": "Citirea unei chei lipsă din `ViewBag` dă `null`, iar comparația cu `true` este permisă."
+   },
+   {
+    "id": "d",
+    "text": "Pagina Access denied",
+    "correct": false,
+    "explanation": "Nicio regulă de autorizare nu este încălcată. S-a pierdut doar o valoare folosită la afișare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0026",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "interfata",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Regula: administratorul vede butonul Editează la orice eveniment, iar organizatorul doar la ale lui. În View, un coleg scrie:\n```cshtml\n@if (User.IsInRole(\"Organizer\") || User.IsInRole(\"Admin\"))\n{\n    <a href=\"/Events/Edit/@Model.Id\">Editează</a>\n}\n```\nAcțiunea `Edit` verifică corect proprietarul, și la GET, și la POST. Ce problemă rămâne?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Organizatorul vede butonul și la evenimentele altora, dar este refuzat",
+    "correct": true,
+    "explanation": "Corect. Condiția ține cont doar de rol. Trebuie comparat și `Model.UserId` cu id-ul contului curent. Datele rămân protejate de server."
+   },
+   {
+    "id": "b",
+    "text": "Organizatorul poate modifica evenimentele altora prin acest buton",
+    "correct": false,
+    "explanation": "Butonul doar deschide `/Events/Edit/…`. Verificarea din acțiune oprește cererea."
+   },
+   {
+    "id": "c",
+    "text": "Administratorul nu vede butonul la evenimentele organizatorilor",
+    "correct": false,
+    "explanation": "Rolul Admin este suficient în condiția scrisă, indiferent de proprietar."
+   },
+   {
+    "id": "d",
+    "text": "Utilizatorii cu rolul User văd butonul la toate evenimentele",
+    "correct": false,
+    "explanation": "User nu apare în condiție, deci pentru ei linkul nu este generat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L9",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0027",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "interfata",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un eveniment vechi are `UserId = null`, iar celelalte au organizator. Acțiunea încarcă evenimentele cu `.Include(e => e.User)`, iar View-ul afișează, pentru fiecare:\n```cshtml\n<p>@(ev.User?.UserName ?? \"organizator necunoscut\")</p>\n```\nCe se întâmplă la evenimentul vechi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apare o excepție `NullReferenceException`",
+    "correct": false,
+    "explanation": "Ar apărea la `ev.User.UserName`. Operatorul `?.` evită tocmai această situație."
+   },
+   {
+    "id": "b",
+    "text": "Evenimentul lipsește din listă",
+    "correct": false,
+    "explanation": "`Include` pe o relație opțională păstrează și evenimentele fără utilizator."
+   },
+   {
+    "id": "c",
+    "text": "Apare un paragraf gol",
+    "correct": false,
+    "explanation": "Ar fi rezultatul fără partea cu `??`. Aici valoarea `null` este înlocuită cu un text."
+   },
+   {
+    "id": "d",
+    "text": "Apare textul „organizator necunoscut”",
+    "correct": true,
+    "explanation": "Corect. `User` este `null`, `?.` oprește accesul fără excepție, iar `??` furnizează textul de rezervă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 33
+   },
+   {
+    "source": "L9",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0028",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Utilizatorul alege fișierul `poza.png` și trimite formularul:\n```html\n<form method=\"post\" action=\"/Events/New\">\n    <input type=\"file\" name=\"Image\" />\n    <button type=\"submit\">Trimite</button>\n</form>\n```\n```csharp\n[HttpPost]\npublic string New(IFormFile? Image)\n{\n    return Image == null ? \"fără fișier\" : Image.FileName;\n}\n```\nFiltrul antiforgery nu este activ. Ce răspunde serverul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O eroare, fiindcă un formular cu fișier nu poate folosi POST",
+    "correct": false,
+    "explanation": "POST este chiar metoda necesară. Lipsește doar tipul de codificare."
+   },
+   {
+    "id": "b",
+    "text": "`poza.png`",
+    "correct": false,
+    "explanation": "Numele ajunge într-adevăr la server, dar ca text simplu. Un parametru `IFormFile` se completează doar dintr-o cerere multipart."
+   },
+   {
+    "id": "c",
+    "text": "`fără fișier`",
+    "correct": true,
+    "explanation": "Corect. Formularului îi lipsește `enctype=\"multipart/form-data\"`. Fără el, browserul trimite doar numele fișierului, ca text, deci nu există un `IFormFile`."
+   },
+   {
+    "id": "d",
+    "text": "Un text gol, fiindcă fișierul are dimensiunea 0",
+    "correct": false,
+    "explanation": "Nu se primește un fișier gol. Parametrul este `null`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 26
+   },
+   {
+    "source": "C9",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0029",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Aplicația salvează imaginile încărcate în folderul `wwwroot/images`. Ce se păstrează în coloana `Image` din tabelul `Events`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Conținutul fișierului, ca șir de octeți",
+    "correct": false,
+    "explanation": "Coloana este `nvarchar(max)`, adică text. Octeții sunt scriși pe disc cu `CopyToAsync`."
+   },
+   {
+    "id": "b",
+    "text": "Extensia și dimensiunea fișierului",
+    "correct": false,
+    "explanation": "Ele se verifică înainte de salvare, dar nu ajung pentru a găsi fișierul."
+   },
+   {
+    "id": "c",
+    "text": "Obiectul `IFormFile` primit de acțiune",
+    "correct": false,
+    "explanation": "`IFormFile` există doar pe durata cererii. Nu este un tip care se poate păstra într-o coloană."
+   },
+   {
+    "id": "d",
+    "text": "Un text de forma `/images/<nume>.png`",
+    "correct": true,
+    "explanation": "Corect. Fișierul stă pe disc. Baza reține doar calea, folosită direct în atributul `src`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c17-0030",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Formularul are `enctype=\"multipart/form-data\"`, `method=\"post\"` și câmpul:\n```html\n<input type=\"file\" name=\"Image\" />\n```\n```csharp\n[HttpPost]\npublic string New(IFormFile? file)\n{\n    return file == null ? \"null\" : \"primit\";\n}\n```\nUtilizatorul alege o imagine. De ce răspunsul este `null`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fișierul trebuie citit întâi cu `CopyToAsync`",
+    "correct": false,
+    "explanation": "`CopyToAsync` copiază un fișier deja primit. Nu are efect asupra legării parametrului."
+   },
+   {
+    "id": "b",
+    "text": "Numele parametrului nu coincide cu numele câmpului",
+    "correct": true,
+    "explanation": "Corect. Fișierele se leagă după nume, ca orice câmp. Parametrul trebuie să se numească `Image`."
+   },
+   {
+    "id": "c",
+    "text": "Parametrul trebuie declarat fără `?`",
+    "correct": false,
+    "explanation": "Semnul doar permite valoarea `null`, când nu s-a ales niciun fișier. Nu împiedică legarea."
+   },
+   {
+    "id": "d",
+    "text": "`IFormFile` poate fi doar proprietate a modelului",
+    "correct": false,
+    "explanation": "Poate fi și parametru separat al acțiunii, cum se face când proprietatea `Image` este un `string`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 27
+   },
+   {
+    "source": "C9",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0031",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Câte dintre fișierele de mai jos trec de verificare?\n```csharp\nstring[] nume = { \"Poza.JPG\", \"film.mp4\", \"a.png.exe\", \"poza\", \"b.jpeg\" };\nvar permise = new[] { \".jpg\", \".png\", \".mp4\" };\nint n = 0;\nforeach (var f in nume)\n{\n    var ext = Path.GetExtension(f).ToLowerInvariant();\n    if (permise.Contains(ext)) n++;\n}\nConsole.WriteLine(n);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Probabil ai acceptat `a.png.exe`. `GetExtension` întoarce `.exe`, nu `.png`."
+   },
+   {
+    "id": "b",
+    "text": "`4`",
+    "correct": false,
+    "explanation": "`.jpeg` și `.jpg` sunt texte diferite: ambele trebuie trecute în listă. În plus, extensia lui `a.png.exe` este `.exe`."
+   },
+   {
+    "id": "c",
+    "text": "`2`",
+    "correct": true,
+    "explanation": "Corect. Trec `Poza.JPG`, după trecerea la litere mici, și `film.mp4`. Extensia este doar partea de după ultimul punct, iar `.jpeg` nu este în listă."
+   },
+   {
+    "id": "d",
+    "text": "`1`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul fără `ToLowerInvariant()`: `.JPG` nu ar fi egal cu `.jpg`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0032",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Verificarea de mai jos refuză orice fișier, inclusiv `poza.png`. De ce?\n```csharp\nvar permise = new[] { \"jpg\", \"jpeg\", \"png\" };\nvar ext = Path.GetExtension(Image.FileName).ToLowerInvariant();\nif (!permise.Contains(ext)) { /* refuz */ }\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Contains` compară referințe, nu textul șirurilor",
+    "correct": false,
+    "explanation": "Pentru `string`, egalitatea compară conținutul."
+   },
+   {
+    "id": "b",
+    "text": "`ToLowerInvariant` transformă extensia în `PNG`",
+    "correct": false,
+    "explanation": "Metoda trece textul la litere mici, nu la litere mari."
+   },
+   {
+    "id": "c",
+    "text": "`Image.FileName` conține doar numele, fără extensie",
+    "correct": false,
+    "explanation": "`FileName` este numele complet al fișierului, de exemplu `poza.png`."
+   },
+   {
+    "id": "d",
+    "text": "`GetExtension` întoarce extensia cu punct: `.png`",
+    "correct": true,
+    "explanation": "Corect. Textul `.png` nu este egal cu `png`. Elementele listei trebuie scrise cu punct."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0033",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Limita dorită este de 10 MB, iar codul este:\n```csharp\nif (Image.Length > 10)\n{\n    return \"prea mare\";\n}\nreturn \"acceptat\";\n```\nCe se întâmplă cu o fotografie obișnuită, de 2 MB?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul nu compilează: `Length` trebuie convertit la `int`",
+    "correct": false,
+    "explanation": "`Length` este `long` și se poate compara direct cu un `int`."
+   },
+   {
+    "id": "b",
+    "text": "Este acceptată: `Length` numără caracterele din nume",
+    "correct": false,
+    "explanation": "`Image` este fișierul, nu un șir. Lungimea numelui ar fi `Image.FileName.Length`."
+   },
+   {
+    "id": "c",
+    "text": "Este refuzată: `Length` este exprimat în octeți",
+    "correct": true,
+    "explanation": "Corect. 2 MB înseamnă aproximativ două milioane de octeți, mult peste 10. Limita corectă este `10 * 1024 * 1024`."
+   },
+   {
+    "id": "d",
+    "text": "Este acceptată: 2 este mai mic decât 10",
+    "correct": false,
+    "explanation": "`Length` nu este exprimat în megaocteți, deci valoarea comparată nu este 2."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0034",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Fișierul este salvat corect, iar aplicația servește fișierele din `wwwroot`:\n```csharp\nvar storagePath = Path.Combine(_env.WebRootPath, \"images\", fileName);\n// ... copierea fișierului la storagePath\nev.Image = storagePath;\n```\nView-ul afișează `<img src=\"@Model.Image\" />`, dar imaginea nu apare. Care este corectura?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ev.Image = fileName;`",
+    "correct": false,
+    "explanation": "Fără `/images/`, browserul ar căuta fișierul relativ la adresa paginii curente, nu în folderul cu imagini."
+   },
+   {
+    "id": "b",
+    "text": "`ev.Image = \"/images/\" + fileName;`",
+    "correct": true,
+    "explanation": "Corect. Browserul are nevoie de o adresă din site. `storagePath` este o cale de pe discul serverului, la care el nu are acces."
+   },
+   {
+    "id": "c",
+    "text": "`ev.Image = _env.WebRootPath + fileName;`",
+    "correct": false,
+    "explanation": "Rămâne o cale de pe discul serverului, în plus fără separator și fără folderul `images`."
+   },
+   {
+    "id": "d",
+    "text": "`ev.Image = \"/wwwroot/images/\" + fileName;`",
+    "correct": false,
+    "explanation": "`wwwroot` este rădăcina fișierelor publice și nu apare în adresă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 28
+   },
+   {
+    "source": "C9",
+    "page": 29
+   },
+   {
+    "source": "C9",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c17-0035",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Codul care salvează imaginea este:\n```csharp\nusing (var stream = new FileStream(storagePath, FileMode.Create))\n{\n}\nev.Image = \"/images/\" + fileName;\n```\nFolderul există, iar `Image` este fișierul primit. Ce rezultă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciun fișier, fiindcă nu s-a scris nimic în flux",
+    "correct": false,
+    "explanation": "`FileMode.Create` creează fișierul imediat, chiar dacă rămâne de 0 octeți."
+   },
+   {
+    "id": "b",
+    "text": "O excepție la ieșirea din bloc, fiindcă fluxul este gol",
+    "correct": false,
+    "explanation": "Un fișier fără conținut este permis și se închide normal."
+   },
+   {
+    "id": "c",
+    "text": "Un fișier gol pe disc, cu o cale corectă în `ev.Image`",
+    "correct": true,
+    "explanation": "Corect. `FileMode.Create` creează fișierul, dar octeții se copiază abia cu `await Image.CopyToAsync(stream)`, care lipsește."
+   },
+   {
+    "id": "d",
+    "text": "Fișierul complet, fiindcă `using` scrie conținutul la ieșirea din bloc",
+    "correct": false,
+    "explanation": "`using` închide fluxul. El nu știe nimic despre `Image`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   },
+   {
+    "source": "C9",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0036",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ce reprezintă calea construită?\n```csharp\nPath.Combine(_env.WebRootPath, \"images\", fileName)\n```\n`_env` este `IWebHostEnvironment`, iar aplicația are structura obișnuită a unui proiect MVC.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un fișier din folderul `Views/images` al proiectului",
+    "correct": false,
+    "explanation": "`Views` conține șabloanele Razor. Fișierele publice stau în `wwwroot`."
+   },
+   {
+    "id": "b",
+    "text": "O adresă completă, de forma `https://site/images/…`",
+    "correct": false,
+    "explanation": "`WebRootPath` este o cale din sistemul de fișiere, nu adresa site-ului."
+   },
+   {
+    "id": "c",
+    "text": "Un fișier din `wwwroot/images`, pe discul serverului",
+    "correct": true,
+    "explanation": "Corect. `WebRootPath` este calea folderului `wwwroot`, la care `Path.Combine` adaugă folderul și numele fișierului."
+   },
+   {
+    "id": "d",
+    "text": "Un fișier de pe calculatorul utilizatorului care îl încarcă",
+    "correct": false,
+    "explanation": "Serverul nu are acces la discul utilizatorului. Primește doar conținutul trimis în cerere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 28
+   },
+   {
+    "source": "C9",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c17-0037",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un coleg clonează proiectul. Folderul `wwwroot/images` nu există, iar codul nu îl creează. Ce se întâmplă la prima încărcare a unei imagini valide?\n```csharp\nvar storagePath = Path.Combine(_env.WebRootPath, \"images\", fileName);\nusing (var stream = new FileStream(storagePath, FileMode.Create))\n{\n    await Image.CopyToAsync(stream);\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Folderul este creat automat, împreună cu fișierul",
+    "correct": false,
+    "explanation": "`FileStream` lucrează cu fișiere. Nu creează folderele care lipsesc din cale."
+   },
+   {
+    "id": "b",
+    "text": "Fișierul se salvează direct în `wwwroot`",
+    "correct": false,
+    "explanation": "Calea nu este ajustată: deschiderea fișierului eșuează."
+   },
+   {
+    "id": "c",
+    "text": "O excepție: folderul din cale nu există",
+    "correct": true,
+    "explanation": "Corect. `FileMode.Create` creează fișierul, nu și folderele. Folderul se creează manual sau cu `Directory.CreateDirectory`."
+   },
+   {
+    "id": "d",
+    "text": "Nu se salvează nimic, dar cererea continuă fără eroare",
+    "correct": false,
+    "explanation": "Deschiderea fluxului aruncă o excepție, deci liniile următoare nu se mai execută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0038",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "fisiere",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event.Image` este `[Required] public string Image { get; set; } = \"\";`. Utilizatorul trimite corect un titlu și un fișier în câmpul `Image`, iar acțiunea este `New(Event ev, IFormFile? Image)`:\n```csharp\nev.Image = \"/images/a.png\";\nbool r = TryValidateModel(ev);\nreturn Content(r.ToString());\n```\nCe afișează răspunsul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False`",
+    "correct": true,
+    "explanation": "Corect. La binding, proprietatea era goală, deci `ModelState` conține deja o eroare pentru `Image`. Ea trebuie ștearsă cu `ModelState.Remove(\"Image\")` înainte de revalidare."
+   },
+   {
+    "id": "b",
+    "text": "O excepție, fiindcă două câmpuri au același nume",
+    "correct": false,
+    "explanation": "Parametrul `IFormFile` și proprietatea pot avea același nume. Fișierul se leagă de parametru."
+   },
+   {
+    "id": "c",
+    "text": "`True`, fiindcă `ev.Image` are acum o valoare",
+    "correct": false,
+    "explanation": "Valoarea nouă este corectă, dar eroarea veche rămâne în `ModelState` și menține rezultatul fals."
+   },
+   {
+    "id": "d",
+    "text": "`True`, fiindcă `TryValidateModel` șterge erorile vechi",
+    "correct": false,
+    "explanation": "Metoda validează din nou obiectul, dar pornește de la starea existentă, cu tot cu erori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 31
+   },
+   {
+    "source": "C9",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0039",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "fisiere",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`Event.Image` este `[Required] public string Image { get; set; } = \"\";`. Cererea are titlul valid și un fișier, legat de parametrul `IFormFile? Image`. În acțiune, colegul uită să atribuie calea lui `ev.Image`:\n```csharp\nModelState.Remove(\"Image\");\nvar a = ModelState.IsValid;\nvar b = TryValidateModel(ev);\nreturn Content($\"{a} {b}\");\n```\nCe afișează răspunsul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`True True`",
+    "correct": false,
+    "explanation": "`Remove` nu dezactivează `[Required]`. La revalidare, regula se aplică din nou."
+   },
+   {
+    "id": "b",
+    "text": "`True False`",
+    "correct": true,
+    "explanation": "Corect. `Remove` șterge doar eroarea veche, iar `IsValid` citește starea rămasă. `TryValidateModel` aplică din nou regulile și găsește `Image` tot gol."
+   },
+   {
+    "id": "c",
+    "text": "`False True`",
+    "correct": false,
+    "explanation": "Rezultatul este inversat: prima valoare vine din starea curățată, a doua din validarea refăcută."
+   },
+   {
+    "id": "d",
+    "text": "`False False`",
+    "correct": false,
+    "explanation": "După `Remove` nu mai există nicio eroare, iar `IsValid` nu verifică singur obiectul din nou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 31
+   },
+   {
+    "source": "C9",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0040",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "fisiere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "După ce adaugi `[Required] public string Image { get; set; } = \"\";` în `Event`, adăugarea funcționează, dar editarea nu mai salvează nimic, deși titlul și celelalte câmpuri sunt corecte. Formularul Edit nu are niciun câmp pentru imagine, iar acțiunea verifică `ModelState.IsValid` pe `Event requestEvent`. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Valoarea din bază a coloanei `Image` nu respectă atributul `[Required]`",
+    "correct": false,
+    "explanation": "`ModelState` descrie datele primite în cerere, nu rândul existent în bază."
+   },
+   {
+    "id": "b",
+    "text": "Formularul Edit nu are `enctype=\"multipart/form-data\"`",
+    "correct": false,
+    "explanation": "Acest atribut este necesar când se trimite un fișier, iar formularul Edit nu trimite niciunul."
+   },
+   {
+    "id": "c",
+    "text": "Imaginea veche este blocată pe disc cât timp aplicația rulează",
+    "correct": false,
+    "explanation": "Editarea titlului nu atinge fișierul. Problema apare înainte de salvarea în bază."
+   },
+   {
+    "id": "d",
+    "text": "`requestEvent.Image` este gol, deci validarea eșuează",
+    "correct": true,
+    "explanation": "Corect. Obiectul primit este creat din cerere, nu din bază. Lipsind imaginea, `[Required]` o respinge și formularul revine."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 25
+   },
+   {
+    "source": "C9",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0041",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "fisiere",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Aplicația publicată folosește `MapStaticAssets()`, dar nu și `UseStaticFiles()`. Care fișier din `wwwroot` nu poate fi descărcat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O siglă adăugată în `wwwroot` înainte de compilare",
+    "correct": false,
+    "explanation": "Orice fișier prezent la compilare intră în listă, indiferent de tip."
+   },
+   {
+    "id": "b",
+    "text": "O imagine încărcată de un utilizator, după pornire",
+    "correct": true,
+    "explanation": "Corect. Ea a apărut după compilare, deci nu este în lista folosită de `MapStaticAssets`. `UseStaticFiles` citește direct din folder."
+   },
+   {
+    "id": "c",
+    "text": "Biblioteca Bootstrap din folderul `lib`",
+    "correct": false,
+    "explanation": "Face parte din fișierele proiectului și este cunoscută la compilare."
+   },
+   {
+    "id": "d",
+    "text": "Foaia de stiluri `css/site.css` a proiectului",
+    "correct": false,
+    "explanation": "Exista la compilare, deci este în listă și se servește normal."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c17-0042",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "fisiere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`EventsController` are `[Authorize]`, iar imaginile sunt salvate în `wwwroot/images`. Aplicația folosește `UseStaticFiles()`, pus înainte de `UseRouting()`, ca în exemplul obișnuit. Un vizitator neautentificat primește de la un prieten adresa `/images/abc.png` a unei imagini existente. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este trimis la pagina de autentificare",
+    "correct": false,
+    "explanation": "Atributul protejează doar acțiunile acelui Controller. Cererea pentru fișier nu ajunge la ele."
+   },
+   {
+    "id": "b",
+    "text": "Primește pagina Access denied",
+    "correct": false,
+    "explanation": "Pentru fișierele statice nu există aici nicio regulă de autorizare care să refuze cererea."
+   },
+   {
+    "id": "c",
+    "text": "Vede imaginea",
+    "correct": true,
+    "explanation": "Corect. Fișierele din `wwwroot` sunt publice și nu trec prin Controller. Pentru acces controlat, ele se păstrează în afara lui și se trimit printr-o acțiune."
+   },
+   {
+    "id": "d",
+    "text": "Primește 404, fiindcă imaginea aparține unui eveniment protejat",
+    "correct": false,
+    "explanation": "Serverul nu face legătura dintre fișier și eveniment. Fișierul există, deci este trimis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 30
+   },
+   {
+    "source": "C9",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c17-0043",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "fisiere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Evenimentul a fost creat înainte de adăugarea coloanei `Image`, deci are `Image = \"\"`. Ce HTML produce fragmentul?\n```cshtml\n@if (Model.Image.EndsWith(\".mp4\"))\n{\n    <video src=\"@Model.Image\"></video>\n}\nelse if (Model.Image != \"\")\n{\n    <img src=\"@Model.Image\" />\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic",
+    "correct": true,
+    "explanation": "Corect. Șirul gol nu se termină în `.mp4`, iar a doua condiție îl exclude explicit. Nu se generează nicio etichetă."
+   },
+   {
+    "id": "b",
+    "text": "`<img src=\"\" />`",
+    "correct": false,
+    "explanation": "Ar apărea cu un simplu `else`. Condiția `Model.Image != \"\"` evită tocmai o imagine fără sursă."
+   },
+   {
+    "id": "c",
+    "text": "`<video src=\"\"></video>`",
+    "correct": false,
+    "explanation": "`\"\".EndsWith(\".mp4\")` este `false`, deci prima ramură nu se execută."
+   },
+   {
+    "id": "d",
+    "text": "O eroare, fiindcă `Image` nu are valoare",
+    "correct": false,
+    "explanation": "Valoarea este un șir gol, nu `null`, deci metoda `EndsWith` se poate apela."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 26
+   },
+   {
+    "source": "C9",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0044",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "fisiere",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Utilizatorul trimite o imagine validă, dar lasă titlul gol. `Title` și `Image` au `[Required]`, iar acțiunea execută, în ordine:\n```csharp\n// 1. copiază fișierul în wwwroot/images, cu un nume generat\n// 2. pregătește validarea și setează calea:\nModelState.Remove(\"Image\");\nev.Image = \"/images/\" + fileName;\n// 3. salvează numai dacă modelul este valid:\nif (TryValidateModel(ev)) { db.Events.Add(ev); await db.SaveChangesAsync(); }\n```\nCe rămâne pe server după această cerere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fișierul pe disc și evenimentul, cu titlul gol",
+    "correct": false,
+    "explanation": "`TryValidateModel` verifică toate proprietățile, deci titlul lipsă oprește inserarea."
+   },
+   {
+    "id": "b",
+    "text": "Nici fișierul, nici evenimentul",
+    "correct": false,
+    "explanation": "Validarea eșuată nu anulează ce s-a scris deja pe disc. Nu există o tranzacție comună pentru fișiere și bază."
+   },
+   {
+    "id": "c",
+    "text": "Fișierul pe disc, dar niciun eveniment în bază",
+    "correct": true,
+    "explanation": "Corect. Copierea s-a făcut înainte de validare. Titlul gol oprește apoi salvarea, iar codul nu șterge fișierul."
+   },
+   {
+    "id": "d",
+    "text": "Doar evenimentul, fără fișier",
+    "correct": false,
+    "explanation": "Este invers: fișierul se scrie primul, fără nicio condiție legată de titlu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   },
+   {
+    "source": "C9",
+    "page": 30
+   },
+   {
+    "source": "C9",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c17-0045",
+  "subject": "daw",
+  "chapter": "17",
+  "topic": "upload",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Doi organizatori încarcă, pe rând, imagini diferite, ambele numite `poza.png`. Codul salvează fiecare fișier astfel:\n```csharp\nvar cale = Path.Combine(_env.WebRootPath, \"images\", Image.FileName);\nusing (var stream = new FileStream(cale, FileMode.Create))\n{\n    await Image.CopyToAsync(stream);\n}\nev.Image = \"/images/\" + Image.FileName;\n```\nAmbele evenimente se salvează. Ce imagini apar în listă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fiecare eveniment cu imaginea lui",
+    "correct": false,
+    "explanation": "Ar cere nume diferite pe disc. Aici calea depinde doar de numele trimis de browser, care este același."
+   },
+   {
+    "id": "b",
+    "text": "Prima imagine la primul eveniment și niciuna la al doilea",
+    "correct": false,
+    "explanation": "A doua salvare nu eșuează din cauza fișierului existent: `FileMode.Create` îl suprascrie."
+   },
+   {
+    "id": "c",
+    "text": "Prima imagine, la ambele evenimente",
+    "correct": false,
+    "explanation": "`FileMode.Create` nu păstrează fișierul existent, ci îi înlocuiește conținutul."
+   },
+   {
+    "id": "d",
+    "text": "A doua imagine, la ambele evenimente",
+    "correct": true,
+    "explanation": "Corect. Al doilea fișier îl suprascrie pe primul, iar ambele rânduri indică aceeași cale. Un nume generat cu `Guid.NewGuid()` evită coliziunea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C9",
+    "page": 29
+   },
+   {
+    "source": "C9",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]
