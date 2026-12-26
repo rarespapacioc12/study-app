@@ -14,7 +14,7 @@
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
 | SABD | 747 | lotul 1 gata, total acceptat de utilizator; un lot 2 (80–115 întrebări) rămâne opțional |
-| DAW | 0 | în lucru: ghidul și exercițiile sunt gata, se scriu întrebările |
+| DAW | 795 | lotul 1 gata, așteaptă acceptul utilizatorului; un lot 2 (80–120 întrebări) rămâne opțional |
 | PS | 0 | 1000 sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -90,8 +90,17 @@
 - Browser: 30 de pagini de bază pe desktop și telefon, toate exercițiile pe desktop și fiecare al patrulea pe telefon. Reparat: trei exerciții nu se deschideau, fiindcă fișierele `.sql` din subfoldere nu erau încărcate; `validate` verifică acum extensia.
 - Neverificat: ferestrele din Visual Studio, LocalDB, `dotnet aspnet-codegenerator` pentru Register, aspectul în browser al editorului Summernote, al fonturilor și al footerului, un API AI real (doar răspunsuri false).
 
+## DAW, întrebări: ce s-a verificat
+- 795 de întrebări: 237 ușoare, 416 medii, 142 grele. Pe capitole, 01–20: 24, 55, 55, 25, 50, 44, 43, 41, 29, 49, 41, 36, 45, 50, 38, 35, 45, 40, 20, 30.
+- Toate au fost citite și rezolvate a doua oară fără cheie: 795 din 795 coincid. După aceea au fost precizate 21 de enunțuri sau explicații; la una (04, `/Views/Products/Index.cshtml`) motivul din răspuns era greșit.
+- 732 de verificări rulate, pentru 600 de întrebări, fără erori. Celelalte 195 (conceptuale, design, CSS și JavaScript în browser, scenarii CSRF) au fost judecate doar prin raționament.
+- Autentificarea din verificările capitolului 17 folosește un cookie de test, nu paginile Identity. Nicio cerere nu a ajuns la un API AI real.
+- Completat în ghid (20): fără `HttpClient` înregistrat, aplicația nu pornește în Development; confirmat prin rulare.
+- Browser: fiecare întrebare, desktop și telefon (1590 de afișări), fără erori.
+- Loc estimat de autori: încă 80–120 de întrebări fără repetări.
+
 ## Urmează
-Întrebările DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (80–115). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+PS, după acceptul pentru DAW. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări), la SO (70–108), la SABD (80–115) și la DAW (80–120). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - DAW: SDK-ul .NET 10 este în `D:\Unelte\dotnet10`, pachetele în `D:\Unelte\nuget`; baza de date este SQL Server 2022, în containerul `study-mssql`.
