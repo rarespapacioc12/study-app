@@ -1,0 +1,2200 @@
+[
+ {
+  "id": "daw-c13-0001",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pentru câmpul titlului, un View folosește `@Html.TextBoxFor(m => m.Title)`, iar altul `<input asp-for=\"Title\" />`. Care este diferența principală dintre cele două moduri de lucru?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Locul execuției: primul rulează pe server, al doilea în browser",
+    "correct": false,
+    "explanation": "Ambele rulează pe server. Browserul nu cunoaște atributele `asp-`."
+   },
+   {
+    "id": "b",
+    "text": "Sintaxa: apel de metodă C# față de atribut pe un element HTML",
+    "correct": true,
+    "explanation": "Corect. Ambele leagă un câmp de o proprietate a Modelului și generează HTML pe server."
+   },
+   {
+    "id": "c",
+    "text": "Rezultatul: primul produce text simplu, al doilea un câmp de formular",
+    "correct": false,
+    "explanation": "Ambele produc un element `input` cu `id`, `name`, `type` și `value`."
+   },
+   {
+    "id": "d",
+    "text": "Legătura cu Modelul: doar al doilea citește valoarea proprietății",
+    "correct": false,
+    "explanation": "Și metodele `Html` preiau valorile din Model. Confuzia vine din numele `asp-for`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 18
+   },
+   {
+    "source": "C7",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0002",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Când se execută codul unui Tag Helper, cel care transformă `asp-for=\"Title\"` în `id`, `name` și `value`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O singură dată, la compilarea View-ului",
+    "correct": false,
+    "explanation": "La compilare se stabilesc doar elementele prelucrate. Modelul nu există încă, deci `value` nu poate fi calculat."
+   },
+   {
+    "id": "b",
+    "text": "La fiecare generare a paginii, pe server",
+    "correct": true,
+    "explanation": "Corect. La compilare Razor stabilește doar ce elemente sunt prelucrate. Valoarea depinde de Model, deci codul rulează la cerere."
+   },
+   {
+    "id": "c",
+    "text": "La încărcarea paginii, în browser, prin JavaScript",
+    "correct": false,
+    "explanation": "Browserul primește deja `id`, `name` și `value`. Nu mai este nimic de transformat."
+   },
+   {
+    "id": "d",
+    "text": "La trimiterea formularului, înainte de model binding",
+    "correct": false,
+    "explanation": "La trimitere lucrează model binding, care citește valorile. HTML-ul era generat dinainte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c13-0003",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un proiect nou are un View cu:\n\n```cshtml\n<a asp-controller=\"Events\" asp-action=\"Index\">Listă</a>\n```\n\nÎn sursa paginii, din browser, linkul apare exact așa, cu atributele `asp-` neschimbate, iar click-ul nu face nimic. Compilarea nu a dat erori. Care este cauza probabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `@model` de pe prima linie a View-ului",
+    "correct": false,
+    "explanation": "`@model` este cerut de `asp-for`. Un link construit din Controller și acțiune nu are nevoie de Model."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `@addTagHelper` din `Views/_ViewImports.cshtml`",
+    "correct": true,
+    "explanation": "Corect. Linia activează Tag Helpers în View-uri. Fără ea, `asp-controller` este un atribut HTML necunoscut și trece mai departe neschimbat."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește acțiunea `Index` din `EventsController`",
+    "correct": false,
+    "explanation": "Chiar dacă acțiunea nu ar exista, atributele `asp-` ar dispărea din pagină și ar apărea un `href`."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește biblioteca jQuery din `_Layout.cshtml`",
+    "correct": false,
+    "explanation": "Tag Helpers rulează pe server și nu depind de nicio bibliotecă JavaScript."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0004",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Aplicația are ruta implicită `{controller=Home}/{action=Index}/{id?}`. Ce ajunge în pagină?\n\n```cshtml\n@Html.ActionLink(\"Detalii\", \"Show\", \"Events\", new { id = 3 })\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<a href=\"/Events/Show/3\">Detalii</a>`",
+    "correct": true,
+    "explanation": "Corect. Helperul generează elementul `a` complet: primul argument este textul, apoi acțiunea, Controller-ul și valorile de rută."
+   },
+   {
+    "id": "b",
+    "text": "`<a href=\"/Show/Events/3\">Detalii</a>`",
+    "correct": false,
+    "explanation": "Argumentele sunt acțiunea, apoi Controller-ul, dar adresa urmează ordinea din rută: Controller-ul, apoi acțiunea."
+   },
+   {
+    "id": "c",
+    "text": "`/Events/Show/3`",
+    "correct": false,
+    "explanation": "Aceasta este doar adresa. `ActionLink` generează elementul întreg, cu text."
+   },
+   {
+    "id": "d",
+    "text": "`<a href=\"/Detalii/Show/3\">Events</a>`",
+    "correct": false,
+    "explanation": "Primul argument este textul afișat, nu Controller-ul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0005",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un View are `@model Event`. Vrei să afișezi titlul evenimentului ca text simplu, nu ca un câmp de completat. Pentru `Html.Display` nu există un Tag Helper. Cum procedezi, fără HTML Helpers?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<span asp-for=\"Title\"></span>`",
+    "correct": false,
+    "explanation": "Nu există un Tag Helper `asp-for` pentru `span`: atributul ajunge în pagină neschimbat, iar titlul nu apare."
+   },
+   {
+    "id": "b",
+    "text": "`<label asp-for=\"Title\"></label>`",
+    "correct": false,
+    "explanation": "Eticheta afișează numele proprietății, nu valoarea ei."
+   },
+   {
+    "id": "c",
+    "text": "`<span>@Model.Title</span>`",
+    "correct": true,
+    "explanation": "Corect. Valoarea se scrie direct în pagină, cu Razor."
+   },
+   {
+    "id": "d",
+    "text": "`<input asp-for=\"Title\" />`",
+    "correct": false,
+    "explanation": "Generează un câmp de text editabil, exact ce nu se dorea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0006",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```cshtml\n@Html.TextBox(\"Title\", null, new { class = \"form-control\" })\n```\n\nView-ul nu compilează. Care este corectura?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`new { css = \"form-control\" }`",
+    "correct": false,
+    "explanation": "Ar compila, dar numele proprietății devine numele atributului. În pagină ar apărea `css=\"form-control\"`, fără efect."
+   },
+   {
+    "id": "b",
+    "text": "`class=\"form-control\"`, ca argument al metodei",
+    "correct": false,
+    "explanation": "Sintaxa de atribut HTML este pentru Tag Helpers. Aici argumentele sunt expresii C#."
+   },
+   {
+    "id": "c",
+    "text": "`new { @class = \"form-control\" }`",
+    "correct": true,
+    "explanation": "Corect. `class` este cuvânt rezervat în C#. Semnul `@` permite folosirea lui ca nume de proprietate."
+   },
+   {
+    "id": "d",
+    "text": "`new { \"class\" = \"form-control\" }`",
+    "correct": false,
+    "explanation": "Numele unei proprietăți dintr-un obiect anonim nu se scrie între ghilimele. Nici aceasta nu compilează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 22
+   },
+   {
+    "source": "C7",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0007",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "View-ul nu are Model. Ce valoare și ce nume are câmpul generat?\n\n```cshtml\n@Html.TextBox(\"Location\", \"Online\", new { @class = \"mare\" })\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`name=\"Location\"`, `value=\"\"`",
+    "correct": false,
+    "explanation": "Câmpul ar porni gol dacă al doilea argument ar fi `null`. Aici este `\"Online\"`."
+   },
+   {
+    "id": "b",
+    "text": "`name=\"Online\"`, `value=\"Location\"`",
+    "correct": false,
+    "explanation": "Ordinea este inversă: întâi numele proprietății, apoi valoarea."
+   },
+   {
+    "id": "c",
+    "text": "`name=\"Location\"`, `value=\"Online\"`",
+    "correct": true,
+    "explanation": "Corect. Primul argument devine `id` și `name`, al doilea este valoarea inițială, iar obiectul anonim conține atributele HTML."
+   },
+   {
+    "id": "d",
+    "text": "`name=\"mare\"`, `value=\"Online\"`",
+    "correct": false,
+    "explanation": "Al treilea argument adaugă atribute, aici `class`. Nu schimbă numele câmpului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0008",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "multiple",
+  "prompt": "View-ul are `@model Event`, iar `Event` are proprietatea `Title`. Numele ei este scris greșit, `Titel`, în patru moduri. Selectează toate liniile la care greșeala este semnalată la compilarea View-ului.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<input asp-for=\"Titel\" />`",
+    "correct": true,
+    "explanation": "Corect. Numele din `asp-for` este verificat față de tipul Modelului."
+   },
+   {
+    "id": "b",
+    "text": "`<input type=\"text\" name=\"Titel\" />`",
+    "correct": false,
+    "explanation": "Este HTML simplu. Compilatorul nu știe că numele trebuie să corespundă unei proprietăți."
+   },
+   {
+    "id": "c",
+    "text": "`@Html.TextBoxFor(m => m.Titel)`",
+    "correct": true,
+    "explanation": "Corect. Expresia lambda folosește tipul Modelului, care nu are proprietatea `Titel`."
+   },
+   {
+    "id": "d",
+    "text": "`@Html.TextBox(\"Titel\")`",
+    "correct": false,
+    "explanation": "Numele este un șir de caractere, pe care compilatorul nu îl verifică. Se generează un câmp care nu ajunge în `Title`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 25
+   },
+   {
+    "source": "C7",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0009",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "greu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "`Seats` este o proprietate `int` a clasei `Event`, iar Modelul are `Seats = 30`. Ce atribut `type` au cele două câmpuri?\n\n```cshtml\n@model Event\n@Html.TextBox(\"Seats\")\n@Html.Editor(\"Seats\")\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Primul `text`, al doilea `number`",
+    "correct": true,
+    "explanation": "Corect. `TextBox` generează mereu un câmp de text. `Editor` alege elementul după tipul proprietății."
+   },
+   {
+    "id": "b",
+    "text": "Ambele `text`",
+    "correct": false,
+    "explanation": "Ar fi adevărat pentru o proprietate `string`. Pentru `int`, `Editor` alege un câmp numeric."
+   },
+   {
+    "id": "c",
+    "text": "Primul `number`, al doilea `text`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: `Editor` este cel care se adaptează."
+   },
+   {
+    "id": "d",
+    "text": "Ambele `number`",
+    "correct": false,
+    "explanation": "Doar `Editor` ține cont de tipul proprietății. `TextBox` spune explicit ce element vrei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 19
+   },
+   {
+    "source": "C7",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0010",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Proprietatea `Title` nu are niciun atribut, iar Modelul are `Title = \"Hackathon\"`. Ce text vede utilizatorul?\n\n```cshtml\n@model Event\n<label asp-for=\"Title\"></label>\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Hackathon`",
+    "correct": false,
+    "explanation": "Eticheta descrie câmpul, nu îi afișează valoarea. Valoarea apare în `input`."
+   },
+   {
+    "id": "b",
+    "text": "`Titlul evenimentului`",
+    "correct": false,
+    "explanation": "Framework-ul nu traduce și nu inventează un text. Acesta ar trebui scris între tag-uri."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, fiindcă între tag-uri nu este text",
+    "correct": false,
+    "explanation": "Un `label` gol este completat automat cu numele proprietății."
+   },
+   {
+    "id": "d",
+    "text": "`Title`",
+    "correct": true,
+    "explanation": "Corect. Când elementul `label` este gol, Tag Helper-ul scrie numele proprietății. Pentru alt text, îl scrii între tag-uri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 30
+   },
+   {
+    "source": "C7",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0011",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "La adăugarea unui eveniment, utilizatorul trebuie să poată alege dintr-o listă **mai mulți** organizatori deodată. Ce element se potrivește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<select>` cu `multiple`, echivalentul lui `Html.ListBox`",
+    "correct": true,
+    "explanation": "Corect. Este lista de selecție care permite mai multe alegeri."
+   },
+   {
+    "id": "b",
+    "text": "`<textarea>`, echivalentul lui `Html.TextArea`",
+    "correct": false,
+    "explanation": "Utilizatorul ar scrie text liber, nu ar alege din listă."
+   },
+   {
+    "id": "c",
+    "text": "`<select>` simplu, echivalentul lui `Html.DropDownList`",
+    "correct": false,
+    "explanation": "Permite o singură alegere, cum este categoria unui eveniment."
+   },
+   {
+    "id": "d",
+    "text": "Butoane radio, echivalentul lui `Html.RadioButton`",
+    "correct": false,
+    "explanation": "Butoanele radio ale aceleiași proprietăți se exclud: doar unul poate fi ales."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c13-0012",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce vede utilizatorul în pagină pentru fiecare dintre cele două câmpuri?\n\n```cshtml\n<input asp-for=\"Id\" type=\"hidden\" />\n<input asp-for=\"Password\" type=\"password\" />\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Primul apare, dar nu se poate modifica, iar al doilea apare gol",
+    "correct": false,
+    "explanation": "Un câmp vizibil și blocat ar fi `readonly`, nu `hidden`."
+   },
+   {
+    "id": "b",
+    "text": "Niciunul nu apare, dar ambele se trimit la server",
+    "correct": false,
+    "explanation": "Doar câmpul `hidden` este invizibil. Parola trebuie completată, deci câmpul ei apare."
+   },
+   {
+    "id": "c",
+    "text": "Primul nu apare deloc, al doilea apare, dar ascunde caracterele scrise",
+    "correct": true,
+    "explanation": "Corect. `hidden` trimite o valoare fără să afișeze câmpul. `password` afișează câmpul și maschează textul introdus."
+   },
+   {
+    "id": "d",
+    "text": "Ambele apar și maschează caracterele, fiindcă au același rol",
+    "correct": false,
+    "explanation": "Rolurile sunt diferite: unul ascunde câmpul, celălalt ascunde textul scris în câmp."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c13-0013",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Proprietatea `Tip` este `string`, iar Modelul are `Tip = \"sala\"`. Care buton este marcat la deschiderea paginii?\n\n```cshtml\n@model Event\n<input asp-for=\"Tip\" type=\"radio\" value=\"online\" /> Online\n<input asp-for=\"Tip\" type=\"radio\" value=\"sala\" /> În sală\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Al doilea, fiindcă `value` este egal cu valoarea proprietății",
+    "correct": true,
+    "explanation": "Corect. Tag Helper-ul compară `value` cu valoarea din Model și adaugă `checked` la butonul potrivit."
+   },
+   {
+    "id": "b",
+    "text": "Niciunul, fiindcă lipsește atributul `checked` din View",
+    "correct": false,
+    "explanation": "`checked` este adăugat la generare, pe baza Modelului."
+   },
+   {
+    "id": "c",
+    "text": "Ambele, fiindcă sunt legate de aceeași proprietate",
+    "correct": false,
+    "explanation": "Butoanele cu același `name` formează un grup, în care doar unul este ales."
+   },
+   {
+    "id": "d",
+    "text": "Primul, fiindcă butoanele radio pornesc cu prima opțiune",
+    "correct": false,
+    "explanation": "Browserul nu marchează singur nicio opțiune. Decide atributul `checked`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 19
+   },
+   {
+    "source": "C7",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0014",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "helpere",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Clasa `Event` are proprietățile `string Title`, `int Seats`, `bool IsPublic` și `DateTime Date`. În View, fiecare are câte un `<input asp-for=\"…\" />`, fără `type`. Ce tipuri de câmpuri rezultă, în această ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`string`, `int`, `bool`, `DateTime`",
+    "correct": false,
+    "explanation": "Acestea sunt tipuri C#. Atributul `type` folosește tipurile din HTML."
+   },
+   {
+    "id": "b",
+    "text": "`text`, `number`, `radio`, `date`",
+    "correct": false,
+    "explanation": "O valoare `bool` are două stări, deci o bifă. `DateTime` conține și ora, deci `datetime-local`."
+   },
+   {
+    "id": "c",
+    "text": "`text`, `number`, `checkbox`, `datetime-local`",
+    "correct": true,
+    "explanation": "Corect. `asp-for` alege tipul câmpului după tipul C# al proprietății."
+   },
+   {
+    "id": "d",
+    "text": "`text`, `text`, `text`, `text`",
+    "correct": false,
+    "explanation": "Așa ar arăta câmpuri scrise manual fără `type`. `asp-for` completează atributul după tipul proprietății."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 20
+   },
+   {
+    "source": "C7",
+    "page": 19
+   },
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0015",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "```html\n<label for=\"Title\">Titlul evenimentului</label>\n<input id=\"Title\" name=\"Title\" type=\"text\" value=\"\" />\n```\n\nLa ce folosește atributul `for`, generat de helperul etichetei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Stabilește textul afișat dacă utilizatorul nu completează câmpul",
+    "correct": false,
+    "explanation": "Un text ajutător în câmp se obține cu `placeholder`. Eticheta se afișează mereu."
+   },
+   {
+    "id": "b",
+    "text": "Stabilește numele sub care valoarea este trimisă la server",
+    "correct": false,
+    "explanation": "Numele trimis este dat de `name`, de pe `input`."
+   },
+   {
+    "id": "c",
+    "text": "Leagă eticheta de proprietatea `Title`, pentru model binding",
+    "correct": false,
+    "explanation": "Model binding lucrează cu valorile trimise. O etichetă nu trimite nimic."
+   },
+   {
+    "id": "d",
+    "text": "Leagă eticheta de câmpul cu `id=\"Title\"`, deci un click pe text activează câmpul",
+    "correct": true,
+    "explanation": "Corect. `for` se potrivește cu `id`, nu cu `name`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c13-0016",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Aplicația are ruta implicită `{controller=Home}/{action=Index}/{id?}`. Ce adresă primește atributul `action` al formularului, în HTML-ul generat?\n\n```cshtml\n<form method=\"post\" asp-action=\"New\" asp-controller=\"Events\">\n</form>\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Events/New`",
+    "correct": true,
+    "explanation": "Corect. Adresa se construiește din rută: Controller-ul, apoi acțiunea."
+   },
+   {
+    "id": "b",
+    "text": "`/EventsController/New`",
+    "correct": false,
+    "explanation": "Sufixul `Controller` aparține clasei C# și nu apare în adresă."
+   },
+   {
+    "id": "c",
+    "text": "`/Views/Events/New.cshtml`",
+    "correct": false,
+    "explanation": "Formularul se trimite către o acțiune, nu către fișierul View-ului."
+   },
+   {
+    "id": "d",
+    "text": "`/New/Events`",
+    "correct": false,
+    "explanation": "Ordinea atributelor în tag nu contează. Contează șablonul rutei, în care Controller-ul este primul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 25
+   },
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0017",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Acțiunea `New` (GET) trimite către View un `Event` nou, fără valori. `Date` este de tip `DateTime`, fără `?`. În formular există:\n\n```cshtml\n<input asp-for=\"Date\" class=\"form-control\" />\n```\n\nView-ul folosește și `Model.Categ`, pentru lista categoriilor. La deschiderea paginii, câmpul arată 01.01.0001. Cum faci să pornească gol, fără să schimbi Modelul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ștergi `asp-for` și lași doar `type=\"datetime-local\"`",
+    "correct": false,
+    "explanation": "Câmpul ar fi gol, dar nu ar mai avea `name`, deci data nu ar ajunge la server."
+   },
+   {
+    "id": "b",
+    "text": "Scrii `ev.Date = null;` în acțiune",
+    "correct": false,
+    "explanation": "`DateTime` este un tip valoare și nu acceptă null. Codul nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "Adaugi `value=\"\"` pe `input`",
+    "correct": true,
+    "explanation": "Corect. Atributul scris explicit înlocuiește valoarea preluată din Model."
+   },
+   {
+    "id": "d",
+    "text": "Întorci `View()` în loc de `View(ev)`",
+    "correct": false,
+    "explanation": "Data ar porni goală, dar `Model` ar fi null, iar `Model.Categ` ar arunca o excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0018",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Acțiunea afișează formularul de adăugare:\n\n```csharp\npublic IActionResult New()\n{\n    return View();\n}\n```\n\nView-ul conține:\n\n```cshtml\n@model Event\n<input asp-for=\"Title\" />\n<select asp-for=\"CategoryId\" asp-items=\"Model.Categ\"></select>\n```\n\n`Categ` este inițializată în clasa `Event` cu o listă goală. Ce se întâmplă la deschiderea paginii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare de compilare, fiindcă acțiunea nu trimite Modelul",
+    "correct": false,
+    "explanation": "Compilatorul nu leagă acțiunea de View. `@model` declară doar tipul așteptat."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează formularul, cu un dropdown fără opțiuni",
+    "correct": false,
+    "explanation": "Așa ar fi cu `View(new Event())`: lista goală există doar într-un obiect creat."
+   },
+   {
+    "id": "c",
+    "text": "Excepție la rulare, dar deja la `asp-for=\"Title\"`",
+    "correct": false,
+    "explanation": "`asp-for` tratează un Model null și generează un câmp gol. Accesul direct `Model.Categ` este cel care eșuează."
+   },
+   {
+    "id": "d",
+    "text": "Excepție la rulare, la `Model.Categ`",
+    "correct": true,
+    "explanation": "Corect. Nu a fost trimis niciun obiect, deci `Model` este null. Inițializarea din clasă contează doar dacă există un obiect `Event`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 8
+   },
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0019",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Rescrii cu Tag Helpers linia de mai jos. Care variantă este echivalentă?\n\n```cshtml\n@Html.TextBoxFor(m => m.Location, null, new { @class = \"form-control\" })\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<input asp-for=\"Location\" @class=\"form-control\" />`",
+    "correct": false,
+    "explanation": "`@class` este necesar numai în C#. Într-un tag scrii `class`."
+   },
+   {
+    "id": "b",
+    "text": "`<input asp-for=\"m.Location\" class=\"form-control\" />`",
+    "correct": false,
+    "explanation": "`m` este parametrul expresiei lambda și nu există în `asp-for`. View-ul nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "`<input asp-for=\"Location\" class=\"form-control\" />`",
+    "correct": true,
+    "explanation": "Corect. `asp-for` primește direct numele proprietății, iar `class` se scrie ca în HTML."
+   },
+   {
+    "id": "d",
+    "text": "`<textbox asp-for=\"Location\" class=\"form-control\" />`",
+    "correct": false,
+    "explanation": "Nu există un element HTML `textbox`. Câmpul de text este `input`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0020",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Modelul are `Description = \"Concurs\"`. Unde apare textul în HTML-ul generat?\n\n```cshtml\n@model Event\n<textarea asp-for=\"Description\"></textarea>\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nicăieri: textul trebuie scris manual cu `@Model.Description`",
+    "correct": false,
+    "explanation": "`asp-for` preia valoarea din Model și la `textarea`, nu numai la `input`."
+   },
+   {
+    "id": "b",
+    "text": "Într-un `<label>` generat înaintea câmpului",
+    "correct": false,
+    "explanation": "Eticheta nu se generează singură. Se scrie separat, cu propriul `asp-for`."
+   },
+   {
+    "id": "c",
+    "text": "Între `<textarea …>` și `</textarea>`",
+    "correct": true,
+    "explanation": "Corect. Elementul `textarea` își ține valoarea în conținut. Tag Helper-ul o scrie acolo."
+   },
+   {
+    "id": "d",
+    "text": "În atributul `value` al elementului",
+    "correct": false,
+    "explanation": "`value` este folosit de `input`. Elementul `textarea` nu are acest atribut."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 19
+   },
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0021",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pagina unui eveniment are `@model Event`. În ea, un formular trimite o recenzie către o acțiune cu parametrul `Review rev`. Clasa `Review` are `Id`, `Content` și cheia externă `EventId`. Ce câmp ascuns leagă recenzia de evenimentul afișat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<input type=\"hidden\" name=\"Id\" value=\"@Model.EventId\" />`",
+    "correct": false,
+    "explanation": "Sunt inversate: `EventId` aparține recenziei, iar Modelul paginii este evenimentul."
+   },
+   {
+    "id": "b",
+    "text": "`<input type=\"hidden\" name=\"Id\" value=\"@Model.Id\" />`",
+    "correct": false,
+    "explanation": "Id-ul evenimentului ar ajunge în `Review.Id`, cheia primară a recenziei, iar `EventId` ar rămâne 0."
+   },
+   {
+    "id": "c",
+    "text": "`<input type=\"hidden\" name=\"EventId\" value=\"@Model.Id\" />`",
+    "correct": true,
+    "explanation": "Corect. `name` este proprietatea din `Review`, iar valoarea este id-ul evenimentului din pagină."
+   },
+   {
+    "id": "d",
+    "text": "`<input type=\"hidden\" asp-for=\"EventId\" />`",
+    "correct": false,
+    "explanation": "`asp-for` caută proprietatea în Modelul paginii. `Event` nu are `EventId`, deci View-ul nu compilează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0022",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Browserul a primit formularul generat din:\n\n```cshtml\n@model Event\n<form method=\"post\" asp-action=\"New\" asp-controller=\"Events\">\n    <input asp-for=\"Title\" />\n    <input asp-for=\"Location\" />\n    <button type=\"submit\">Adaugă</button>\n</form>\n```\n\nAcțiunea `New(Event ev)` întoarce `Content(ev.Title + \"|\" + ev.Location + \"|\" + ev.CategoryId)`. `CategoryId` este `int`. Utilizatorul scrie `Git` și `FMI`. Ce răspuns primește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare, fiindcă lipsește un câmp pentru `CategoryId`",
+    "correct": false,
+    "explanation": "Model binding nu cere ca toate proprietățile să fie în formular."
+   },
+   {
+    "id": "b",
+    "text": "`Git|FMI|0`",
+    "correct": true,
+    "explanation": "Corect. Fiecare `name` generat ajunge în proprietatea cu același nume. Pentru `CategoryId` nu s-a trimis nimic, deci rămâne valoarea implicită a lui `int`."
+   },
+   {
+    "id": "c",
+    "text": "`Git|FMI|`",
+    "correct": false,
+    "explanation": "`int` nu poate fi gol. O proprietate care nu primește nimic păstrează valoarea 0."
+   },
+   {
+    "id": "d",
+    "text": "`||0`, fiindcă acțiunea nu citește `Request.Form`",
+    "correct": false,
+    "explanation": "Model binding citește formularul în locul tău și construiește obiectul `ev`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 25
+   },
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0023",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "formulare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un coleg pune formularul de adăugare în `Views/Events/New.cshtml`:\n\n```cshtml\n@model Event\n<form method=\"get\" asp-action=\"New\" asp-controller=\"Events\">\n    <input asp-for=\"Title\" />\n    <button type=\"submit\">Adaugă</button>\n</form>\n```\n\nExistă `New()` pentru GET, care afișează formularul gol, și `New(Event ev)` cu `[HttpPost]`, care salvează. Ce se întâmplă la apăsarea butonului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Evenimentul se salvează, dar titlul rămâne vizibil în adresă",
+    "correct": false,
+    "explanation": "Titlul apare în adresă, dar acțiunea care salvează răspunde doar la POST."
+   },
+   {
+    "id": "b",
+    "text": "Evenimentul se salvează, fiindcă `asp-for` leagă titlul de Model",
+    "correct": false,
+    "explanation": "`asp-for` dă numele câmpului. Verbul cererii este cel din `method` și decide ce acțiune rulează."
+   },
+   {
+    "id": "c",
+    "text": "View-ul nu compilează: Tag Helper-ul cere `method=\"post\"`",
+    "correct": false,
+    "explanation": "Un formular poate folosi și GET, de exemplu la căutare."
+   },
+   {
+    "id": "d",
+    "text": "Formularul se afișează din nou, iar evenimentul nu se salvează",
+    "correct": true,
+    "explanation": "Corect. Cererea este GET, deci rulează acțiunea care afișează formularul. Titlul ajunge doar în adresă, ca `?Title=…`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 24
+   },
+   {
+    "source": "L7",
+    "page": 9
+   },
+   {
+    "source": "L7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0024",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```csharp\nselectList.Add(new SelectListItem\n{\n    Value = category.CategoryName,\n    Text = category.Id.ToString()\n});\n```\n\nLista este folosită la `<select asp-for=\"CategoryId\" asp-items=\"Model.Categ\">`. Categoria „Concert” are id-ul 1. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul nu compilează, fiindcă `Value` trebuie să fie `int`",
+    "correct": false,
+    "explanation": "`Value` și `Text` sunt ambele `string`. De aceea se scrie `Id.ToString()`."
+   },
+   {
+    "id": "b",
+    "text": "Utilizatorul vede `1`, iar formularul trimite `CategoryId=1`",
+    "correct": false,
+    "explanation": "Se trimite `Value`, nu textul afișat."
+   },
+   {
+    "id": "c",
+    "text": "Utilizatorul vede `1`, iar formularul trimite `CategoryId=Concert`",
+    "correct": true,
+    "explanation": "Corect. `Text` se afișează, `Value` se trimite. Textul „Concert” nu poate fi convertit în `int`."
+   },
+   {
+    "id": "d",
+    "text": "Utilizatorul vede `Concert`, iar formularul trimite `CategoryId=1`",
+    "correct": false,
+    "explanation": "Așa ar fi dacă valorile nu ar fi inversate: id-ul în `Value`, numele în `Text`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0025",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Model.Categ` conține două elemente: `Value = \"2\", Text = \"Atelier\"` și `Value = \"1\", Text = \"Concert\"`.\n\n```cshtml\n<select asp-for=\"CategoryId\" asp-items=\"Model.Categ\">\n    <option value=\"\">Selectați categoria</option>\n</select>\n```\n\nUtilizatorul alege „Concert” și trimite formularul. Ce pereche nume–valoare pleacă spre server?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Categ=1`",
+    "correct": false,
+    "explanation": "`Categ` este lista opțiunilor. Numele câmpului este dat de `asp-for`."
+   },
+   {
+    "id": "b",
+    "text": "`CategoryId=Concert`",
+    "correct": false,
+    "explanation": "`Text` este doar pentru afișare și nu se trimite."
+   },
+   {
+    "id": "c",
+    "text": "`CategoryId=1`",
+    "correct": true,
+    "explanation": "Corect. Numele vine din `asp-for`, iar valoarea din `Value` al opțiunii alese."
+   },
+   {
+    "id": "d",
+    "text": "`CategoryId=2`",
+    "correct": false,
+    "explanation": "Se trimite `Value`, nu poziția. „Concert” este a doua categorie din listă, dar are `Value = \"1\"`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 7
+   },
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0026",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "View-ul are `@model Event`, iar `Categ` este o proprietate a clasei `Event`:\n\n```cshtml\n<select asp-for=\"CategoryId\" asp-items=\"Categ\"></select>\n```\n\nView-ul nu compilează. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Categ` trebuie trimisă prin `ViewBag`, nu prin Model",
+    "correct": false,
+    "explanation": "Lista poate sta în Model. Este tocmai soluția care evită `ViewBag.Categories`."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește opțiunea `<option value=\"\">` din interior",
+    "correct": false,
+    "explanation": "Opțiunea inițială este facultativă. Un `select` fără ea compilează."
+   },
+   {
+    "id": "c",
+    "text": "`asp-items` primește o expresie C# completă: `Model.Categ`",
+    "correct": true,
+    "explanation": "Corect. Doar la `asp-for` se scrie numai proprietatea. Numele `Categ`, singur, nu există în View."
+   },
+   {
+    "id": "d",
+    "text": "Și `asp-for` trebuie scris complet: `Model.CategoryId`",
+    "correct": false,
+    "explanation": "`asp-for=\"CategoryId\"` este forma corectă. Numele este căutat direct în tipul Modelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 9
+   },
+   {
+    "source": "C7",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0027",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În entitatea `Event`, lista opțiunilor pentru dropdown este declarată astfel:\n\n```csharp\n[NotMapped]\npublic IEnumerable<SelectListItem> Categ { get; set; }\n    = Enumerable.Empty<SelectListItem>();\n```\n\nCe rol are `[NotMapped]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Spune că proprietatea nu devine coloană în baza de date",
+    "correct": true,
+    "explanation": "Corect. Lista este necesară doar pentru afișarea formularului."
+   },
+   {
+    "id": "b",
+    "text": "Spune că proprietatea poate fi null",
+    "correct": false,
+    "explanation": "Pentru aceasta s-ar scrie `?` după tip. Aici lista este inițializată tocmai ca să nu fie null."
+   },
+   {
+    "id": "c",
+    "text": "Spune că lista se încarcă automat din tabelul `Categories`",
+    "correct": false,
+    "explanation": "Lista o completează Controller-ul, cu `GetAllCategories()`."
+   },
+   {
+    "id": "d",
+    "text": "Spune că proprietatea nu se afișează în View",
+    "correct": false,
+    "explanation": "View-ul poate folosi `Model.Categ` ca pe orice proprietate. Atributul privește baza de date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c13-0028",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Categ` este inițializată în clasa `Event` cu `Enumerable.Empty<SelectListItem>()`. Formularul conține un `select` cu `asp-for=\"CategoryId\"` și `asp-items=\"Model.Categ\"`, cu 5 categorii. Utilizatorul o alege pe cea cu id-ul 3 și trimite.\n\n```csharp\n[HttpPost]\npublic IActionResult New(Event ev)\n{\n    return Content(ev.CategoryId + \" \" + ev.Categ.Count());\n}\n```\n\nCe răspuns primește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 1`",
+    "correct": false,
+    "explanation": "Alegerea ajunge în `CategoryId`, nu ca element al listei `Categ`."
+   },
+   {
+    "id": "b",
+    "text": "`3 5`",
+    "correct": false,
+    "explanation": "Opțiunile afișate nu se trimit înapoi. Lista a existat doar în obiectul folosit la GET."
+   },
+   {
+    "id": "c",
+    "text": "`3 0`",
+    "correct": true,
+    "explanation": "Corect. Browserul trimite doar valoarea aleasă. Obiectul `ev` este nou, iar lista lui rămâne cea goală, din inițializare."
+   },
+   {
+    "id": "d",
+    "text": "O excepție, fiindcă `ev.Categ` este null",
+    "correct": false,
+    "explanation": "Ar fi null fără inițializarea din clasă. Aici pornește ca listă goală."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 8
+   },
+   {
+    "source": "L7",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0029",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "```cshtml\n@Html.DropDownListFor(m => m.CategoryId,\n    new SelectList(Model.Categ, \"Value\", \"Text\"),\n    \"Selectați categoria\", new { @class = \"form-select\" })\n```\n\nCe devine al treilea argument, `\"Selectați categoria\"`, în HTML?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Textul unui `<label>` legat de listă",
+    "correct": false,
+    "explanation": "Eticheta se generează separat, cu `Html.LabelFor`."
+   },
+   {
+    "id": "b",
+    "text": "Prima opțiune din listă, cu `value` gol",
+    "correct": true,
+    "explanation": "Corect. Este îndemnul afișat până când utilizatorul alege o categorie."
+   },
+   {
+    "id": "c",
+    "text": "Valoarea atributului `name` al listei",
+    "correct": false,
+    "explanation": "`name` vine din expresia `m => m.CategoryId`."
+   },
+   {
+    "id": "d",
+    "text": "Opțiunea trimisă la server dacă nu se alege nimic, cu acest text ca valoare",
+    "correct": false,
+    "explanation": "Opțiunea are `value=\"\"`. Textul se vede, dar nu se trimite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0030",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Două dropdown-uri diferă doar prin prima opțiune:\n\n```html\n<!-- A -->\n<option value=\"\">Selectați categoria</option>\n<!-- B -->\n<option disabled selected value=\"\">Selectați categoria</option>\n```\n\nUtilizatorul a ales deja „Concert”, apoi redeschide lista. Ce poate face?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În niciuna nu mai poate schimba alegerea făcută",
+    "correct": false,
+    "explanation": "`disabled` este pus pe o singură opțiune, nu pe întregul `select`. Celelalte categorii rămân disponibile."
+   },
+   {
+    "id": "b",
+    "text": "În B poate reveni la „Selectați categoria”, în A nu",
+    "correct": false,
+    "explanation": "Este invers. O opțiune obișnuită se poate alege oricând, chiar dacă are `value` gol."
+   },
+   {
+    "id": "c",
+    "text": "În A poate reveni la „Selectați categoria”, în B nu",
+    "correct": true,
+    "explanation": "Corect. `disabled` face ca opțiunea să nu mai poată fi aleasă. `selected` o arată doar la început."
+   },
+   {
+    "id": "d",
+    "text": "În ambele poate reveni la „Selectați categoria”",
+    "correct": false,
+    "explanation": "În B opțiunea apare în listă, dar este dezactivată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 29
+   },
+   {
+    "source": "L7",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c13-0031",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```cshtml\n@model Event\n<form method=\"post\" asp-action=\"New\" asp-controller=\"Events\">\n    <input asp-for=\"Title\" />\n    <select name=\"Categ\" asp-items=\"Model.Categ\"></select>\n    <button type=\"submit\">Adaugă</button>\n</form>\n```\n\nLista se afișează corect. `CategoryId` este `int`. Utilizatorul alege categoria cu id-ul 2, dar acțiunea `New(Event ev)` primește `ev.CategoryId` egal cu 0. Care este corectura?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`int? CategoryId` în loc de `int CategoryId`",
+    "correct": false,
+    "explanation": "Proprietatea ar fi null în loc de 0. Valoarea aleasă tot nu ajunge în ea."
+   },
+   {
+    "id": "b",
+    "text": "`ev.Categ = await GetAllCategories();` la începutul acțiunii POST",
+    "correct": false,
+    "explanation": "Lista completată din nou nu spune ce a ales utilizatorul."
+   },
+   {
+    "id": "c",
+    "text": "`asp-items=\"Model.CategoryId\"` în loc de `Model.Categ`",
+    "correct": false,
+    "explanation": "`asp-items` cere o colecție de opțiuni. `CategoryId` este un număr, deci View-ul nu ar compila."
+   },
+   {
+    "id": "d",
+    "text": "`asp-for=\"CategoryId\"` în loc de `name=\"Categ\"`",
+    "correct": true,
+    "explanation": "Corect. Opțiunile vin din `asp-items`, dar numele trimis trebuie să fie proprietatea care primește alegerea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 9
+   },
+   {
+    "source": "C7",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0032",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "select",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În `Edit` (GET) lipsește linia `ev.Categ = await GetAllCategories();`. `Categ` pornește ca listă goală. View-ul conține:\n\n```cshtml\n<select asp-for=\"CategoryId\" asp-items=\"Model.Categ\">\n    <option value=\"\">Selectați categoria</option>\n</select>\n```\n\nEvenimentul are `CategoryId` 2, iar proprietatea este `int`. Utilizatorul schimbă doar titlul și salvează. `Edit` (POST) copiază toate câmpurile, inclusiv `CategoryId`, apoi apelează `SaveChangesAsync`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina de editare nu se deschide, fiindcă valoarea 2 nu este în listă",
+    "correct": false,
+    "explanation": "`asp-for` caută opțiunea potrivită. Dacă nu o găsește, nu selectează nimic, fără eroare."
+   },
+   {
+    "id": "b",
+    "text": "Salvarea eșuează: categoria trimisă este goală, deci `CategoryId` devine 0",
+    "correct": true,
+    "explanation": "Corect. Singura opțiune existentă are `value=\"\"`. Pe server rezultă 0, iar cheia externă nu acceptă o categorie inexistentă."
+   },
+   {
+    "id": "c",
+    "text": "Titlul se salvează, iar categoria rămâne 2, fiindcă nu a fost schimbată",
+    "correct": false,
+    "explanation": "Serverul nu știe ce a schimbat utilizatorul. Acțiunea copiază ce a sosit din formular."
+   },
+   {
+    "id": "d",
+    "text": "Titlul se salvează, iar evenimentul rămâne fără categorie",
+    "correct": false,
+    "explanation": "`CategoryId` este `int`, deci coloana nu acceptă NULL. Valoarea 0 este refuzată de cheia externă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 11
+   },
+   {
+    "source": "L7",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0033",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "linkuri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În `Program.cs`, ruta implicită este înlocuită cu:\n\n```csharp\napp.MapControllerRoute(\"default\",\n    \"app/{controller=Home}/{action=Index}/{id?}\");\n```\n\nView-ul conține două linkuri spre același eveniment:\n\n```cshtml\n<a href=\"/Events/Show/2\">A</a>\n<a asp-controller=\"Events\" asp-action=\"Show\" asp-route-id=\"2\">B</a>\n```\n\nCe se întâmplă cu ele, dacă alte rute nu există?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele dau 404 până când View-ul este rescris",
+    "correct": false,
+    "explanation": "Adresa lui B se calculează la fiecare afișare, deci urmează noua rută."
+   },
+   {
+    "id": "b",
+    "text": "A dă 404, iar B duce la `/app/Events/Show/2` și funcționează",
+    "correct": true,
+    "explanation": "Corect. Tag Helper-ul construiește adresa din ruta definită. Adresa scrisă manual rămâne neschimbată."
+   },
+   {
+    "id": "c",
+    "text": "Ambele funcționează, fiindcă duc la aceeași acțiune",
+    "correct": false,
+    "explanation": "`href` este un text fix. `/Events/Show/2` nu se mai potrivește cu nicio rută."
+   },
+   {
+    "id": "d",
+    "text": "A funcționează, iar B dă 404, fiindcă `asp-` presupune ruta implicită",
+    "correct": false,
+    "explanation": "Tag Helpers nu presupun o anumită formă a rutei. Folosesc rutele aplicației."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 3
+   },
+   {
+    "source": "C7",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0034",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "linkuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În lista evenimentelor, afișată la `/Events`, fiecare rând are:\n\n```cshtml\n<a asp-controller=\"Events\" asp-action=\"Edit\">Editează</a>\n```\n\n`Edit(int id)` caută evenimentul cu `FindAsync(id)` și întoarce `NotFound()` dacă nu există. Orice link apasă utilizatorul, primește 404. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`method=\"post\"` pe link",
+    "correct": false,
+    "explanation": "Un link trimite mereu o cerere GET, iar pagina de editare se deschide chiar cu GET."
+   },
+   {
+    "id": "b",
+    "text": "`asp-for=\"Id\"` pe link",
+    "correct": false,
+    "explanation": "`asp-for` există la câmpuri de formular și etichete. Un link primește parametri prin `asp-route-…`."
+   },
+   {
+    "id": "c",
+    "text": "`[HttpGet]` pe acțiunea `Edit`",
+    "correct": false,
+    "explanation": "Acțiunea este găsită și se execută deja. 404 vine din `NotFound()`, fiindcă `id` este 0."
+   },
+   {
+    "id": "d",
+    "text": "`asp-route-id=\"@ev.Id\"` pe link",
+    "correct": true,
+    "explanation": "Corect. Fără el, toate linkurile duc la `/Events/Edit`, iar `id` primește valoarea 0. Niciun eveniment nu are id-ul 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 30
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0035",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "linkuri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În bucla `@foreach (Event ev in Model)`, evenimentul curent are `Id` 4. Ce adresă are linkul?\n\n```cshtml\n<a asp-controller=\"Events\" asp-action=\"Show\" asp-route-id=\"ev.Id\">Detalii</a>\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Events/Show/4`",
+    "correct": false,
+    "explanation": "Aceasta ar fi adresa cu `asp-route-id=\"@ev.Id\"`. La `asp-for` nu se scrie `@`, de aici confuzia."
+   },
+   {
+    "id": "b",
+    "text": "`/Events/Show/ev.Id`",
+    "correct": true,
+    "explanation": "Corect. Valoarea lui `asp-route-id` este text. Fără `@`, expresia nu este evaluată."
+   },
+   {
+    "id": "c",
+    "text": "Niciuna: View-ul nu compilează fără `@`",
+    "correct": false,
+    "explanation": "Orice text este permis ca valoare de rută, deci greșeala trece de compilare."
+   },
+   {
+    "id": "d",
+    "text": "`/Events/Show`",
+    "correct": false,
+    "explanation": "Atributul are o valoare, deci segmentul `id` este completat, chiar dacă greșit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 30
+   },
+   {
+    "source": "L7",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0036",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "linkuri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pagina de editare a unei recenzii are `@model Review`. Recenzia are `Id` 12, iar evenimentul căruia îi aparține are id-ul 3, păstrat în `EventId`. Butonul „Înapoi la eveniment” trebuie să ducă la `/Events/Show/3`. Cum se scrie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<a asp-controller=\"Events\" asp-action=\"Show\" asp-route-id=\"@Model.Id\">`",
+    "correct": false,
+    "explanation": "`Model.Id` este id-ul recenziei. Linkul ar duce la evenimentul 12."
+   },
+   {
+    "id": "b",
+    "text": "`<a asp-controller=\"Events\" asp-action=\"Show\" asp-for=\"EventId\">`",
+    "correct": false,
+    "explanation": "`a` nu are `asp-for`. Id-ul se transmite cu `asp-route-id`."
+   },
+   {
+    "id": "c",
+    "text": "`<a asp-controller=\"Reviews\" asp-action=\"Show\" asp-route-id=\"@Model.EventId\">`",
+    "correct": false,
+    "explanation": "Controller-ul trebuie să fie cel al paginii de destinație, `Events`, nu cel al paginii curente."
+   },
+   {
+    "id": "d",
+    "text": "`<a asp-controller=\"Events\" asp-action=\"Show\" asp-route-id=\"@Model.EventId\">`",
+    "correct": true,
+    "explanation": "Corect. Parametrul rutei se numește `id`, iar valoarea lui este cheia externă a recenziei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   },
+   {
+    "source": "C7",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0037",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "linkuri",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "Selectează toate elementele pe care atributul `asp-for` are efect.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<label>`",
+    "correct": true,
+    "explanation": "Corect. Generează `for` și, dacă elementul este gol, textul."
+   },
+   {
+    "id": "b",
+    "text": "`<a>`",
+    "correct": false,
+    "explanation": "Un link nu este legat de o proprietate. Adresa lui se construiește cu `asp-controller`, `asp-action` și `asp-route-…`."
+   },
+   {
+    "id": "c",
+    "text": "`<select>`",
+    "correct": true,
+    "explanation": "Corect. Generează `id`, `name` și marchează opțiunea curentă."
+   },
+   {
+    "id": "d",
+    "text": "`<textarea>`",
+    "correct": true,
+    "explanation": "Corect. Generează `id`, `name` și conținutul preluat din Model."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 19
+   },
+   {
+    "source": "C7",
+    "page": 20
+   },
+   {
+    "source": "C7",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0038",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "linkuri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Formularul de editare este scris astfel:\n\n```cshtml\n<form method=\"post\" action=\"/Events/Edit/@Model.Id\">\n```\n\nCare variantă cu Tag Helpers generează aceeași adresă, din ruta implicită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<form method=\"post\" asp-action=\"/Events/Edit\" asp-items=\"@Model.Id\">`",
+    "correct": false,
+    "explanation": "`asp-items` dă opțiunile unui `select`. Nu are legătură cu adresa formularului."
+   },
+   {
+    "id": "b",
+    "text": "`<form method=\"post\" asp-controller=\"Events\" asp-action=\"Edit\" asp-route-id=\"@Model.Id\">`",
+    "correct": true,
+    "explanation": "Corect. Fiecare segment al adresei are atributul lui: Controller-ul, acțiunea și parametrul `id`."
+   },
+   {
+    "id": "c",
+    "text": "`<form method=\"post\" asp-for=\"Events\" asp-action=\"Edit\" asp-route-id=\"@Model.Id\">`",
+    "correct": false,
+    "explanation": "Controller-ul se dă cu `asp-controller`. `asp-for` leagă un câmp de o proprietate."
+   },
+   {
+    "id": "d",
+    "text": "`<form method=\"post\" asp-controller=\"Events\" asp-action=\"Edit/@Model.Id\">`",
+    "correct": false,
+    "explanation": "`asp-action` primește doar numele acțiunii. Id-ul este un parametru de rută, dat cu `asp-route-id`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 11
+   },
+   {
+    "source": "C7",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0039",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Modelul are `CategoryId = 1`. `Categ` conține, în ordine: `Value = \"2\", Text = \"Atelier\"`, apoi `Value = \"1\", Text = \"Concert\"`.\n\n```cshtml\n<select asp-for=\"CategoryId\" asp-items=\"Model.Categ\">\n    <option value=\"\">Selectați categoria</option>\n</select>\n```\n\nCe opțiune este selectată la deschiderea paginii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna, până când se scrie un `if` cu `selected`",
+    "correct": false,
+    "explanation": "Compararea manuală era necesară la un `select` scris fără Tag Helper."
+   },
+   {
+    "id": "b",
+    "text": "„Atelier”",
+    "correct": false,
+    "explanation": "Este prima categorie din listă, dar se compară valoarea, nu poziția."
+   },
+   {
+    "id": "c",
+    "text": "„Concert”",
+    "correct": true,
+    "explanation": "Corect. `asp-for` compară `CategoryId` cu `Value` al fiecărei opțiuni și adaugă `selected` la cea egală cu 1."
+   },
+   {
+    "id": "d",
+    "text": "„Selectați categoria”",
+    "correct": false,
+    "explanation": "Ar fi afișată dacă nicio opțiune nu s-ar potrivi, ca la un eveniment nou."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0040",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Formularul de editare folosește `asp-for` la toate câmpurile, cu excepția titlului, scris:\n\n```cshtml\n<input type=\"text\" name=\"Title\" />\n```\n\nAcțiunea POST copiază toate câmpurile din formular în evenimentul găsit. Utilizatorul deschide pagina, schimbă doar locația și salvează, fără să observe altceva. Titlul nu este validat. Ce s-a întâmplat cu titlul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A rămas neschimbat: `name=\"Title\"` preia valoarea din Model",
+    "correct": false,
+    "explanation": "`name` este doar cheia trimisă. Un `input` fără Tag Helper și fără `value` pornește gol."
+   },
+   {
+    "id": "b",
+    "text": "A rămas neschimbat: se trimit doar câmpurile modificate",
+    "correct": false,
+    "explanation": "Browserul trimite toate câmpurile cu `name`, indiferent dacă au fost modificate."
+   },
+   {
+    "id": "c",
+    "text": "A rămas neschimbat: un câmp fără `asp-for` este ignorat pe server",
+    "correct": false,
+    "explanation": "Model binding se uită la `name`. Nu știe cum a fost scris câmpul în View."
+   },
+   {
+    "id": "d",
+    "text": "S-a pierdut: câmpul a pornit gol și a fost trimis gol",
+    "correct": true,
+    "explanation": "Corect. `name` este corect, dar lipsește valoarea curentă. `asp-for` ar fi completat `value` din Model."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 26
+   },
+   {
+    "source": "C7",
+    "page": 28
+   },
+   {
+    "source": "L7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0041",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pentru data unui eveniment, `DateTime Date`, compari două câmpuri din pagina de editare:\n\n```cshtml\n<input type=\"datetime-local\" name=\"Date\" value=\"@Model.Date\" />\n<input asp-for=\"Date\" />\n```\n\nÎn HTML, primul are `value=\"14.11.2030 10:00:00\"`. El apare gol în browser, iar al doilea arată data corectă. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Al doilea citește data direct din baza de date",
+    "correct": false,
+    "explanation": "View-ul folosește doar Modelul primit. Ambele câmpuri pornesc de la aceeași valoare."
+   },
+   {
+    "id": "b",
+    "text": "Al doilea scrie data în formatul cerut de `datetime-local`",
+    "correct": true,
+    "explanation": "Corect. Câmpul acceptă doar forma `2030-11-14T10:00`. `@Model.Date` scrie data în formatul culturii curente, pe care browserul îl ignoră."
+   },
+   {
+    "id": "c",
+    "text": "Primul are nevoie de `@model`, iar al doilea nu",
+    "correct": false,
+    "explanation": "Este invers: `asp-for` nu compilează fără `@model`. Aici ambele câmpuri îl au."
+   },
+   {
+    "id": "d",
+    "text": "Primul nu are `id`, deci browserul nu îi afișează valoarea",
+    "correct": false,
+    "explanation": "`id` leagă eticheta și scripturile de câmp. Afișarea valorii nu depinde de el."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0042",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Formularul de adăugare are linia `<input asp-for=\"Date\" value=\"\" />`, ca data să pornească goală. Un coleg o copiază fără modificări în formularul de editare. Evenimentul editat are data 14.11.2030. Ce vede utilizatorul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O eroare la afișare: `value` nu poate sta lângă `asp-for`",
+    "correct": false,
+    "explanation": "Cele două atribute pot fi combinate. Formularul de adăugare face exact acest lucru."
+   },
+   {
+    "id": "b",
+    "text": "Un câmp gol: `value` scris în View are prioritate față de Model",
+    "correct": true,
+    "explanation": "Corect. La adăugare acesta este efectul dorit. La editare, atributul trebuie șters, ca `asp-for` să preia data existentă."
+   },
+   {
+    "id": "c",
+    "text": "Data 01.01.0001: un `value` gol devine valoarea implicită a tipului",
+    "correct": false,
+    "explanation": "Această valoare apare când Modelul are o dată necompletată și `value` lipsește."
+   },
+   {
+    "id": "d",
+    "text": "Data 14.11.2030: `asp-for` completează `value` când acesta este gol",
+    "correct": false,
+    "explanation": "`asp-for` adaugă `value` doar dacă atributul lipsește. Aici el există, chiar dacă este gol."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 9
+   },
+   {
+    "source": "L7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0043",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Formularul din pagina `/Events/Edit/2` are `asp-route-id=\"@Model.Id\"` și câmpuri cu `asp-for` pentru titlu, dată și locație. Acțiunea este:\n\n```csharp\n[HttpPost]\npublic async Task<IActionResult> Edit(int id, Event requestEvent)\n```\n\nDe unde vin valorile celor doi parametri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambii din baza de date, după cheia primară",
+    "correct": false,
+    "explanation": "Acțiunea abia urmează să caute evenimentul, cu `FindAsync(id)`."
+   },
+   {
+    "id": "b",
+    "text": "`id` din adresă, `requestEvent.Title` din câmpurile formularului",
+    "correct": true,
+    "explanation": "Corect. Adresa generată este `/Events/Edit/2`, iar restul datelor sunt în corpul cererii POST."
+   },
+   {
+    "id": "c",
+    "text": "Ambii din obiectul trimis View-ului de acțiunea GET",
+    "correct": false,
+    "explanation": "Cererea POST este nouă. Obiectul de la GET nu mai există pe server."
+   },
+   {
+    "id": "d",
+    "text": "`id` din `TempData`, `requestEvent` din `ViewBag`",
+    "correct": false,
+    "explanation": "Acestea transportă date spre View sau spre altă cerere. Nu completează parametrii unei acțiuni."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0044",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un eveniment are titlul „Git” și descrierea „Atelier practic”. Formularul de editare conține doar câmpuri pentru `Title` și `CategoryId`. Acțiunea POST:\n\n```csharp\nEvent? ev = await db.Events.FindAsync(id);\n// ... verificarea pentru null\nev.Title = requestEvent.Title;\nev.Description = requestEvent.Description;\nev.CategoryId = requestEvent.CategoryId;\nawait db.SaveChangesAsync();\n```\n\n`Description` este `string`, inițializată cu `string.Empty`, iar datele nu sunt validate. Ce descriere are evenimentul după salvarea titlului „Git avansat”?",
+  "options": [
+   {
+    "id": "a",
+    "text": "„Atelier practic”, fiindcă nu a fost trimisă altă valoare",
+    "correct": false,
+    "explanation": "Ar fi adevărat dacă acțiunea nu ar copia `Description`. Instrucțiunea se execută oricum."
+   },
+   {
+    "id": "b",
+    "text": "Una goală",
+    "correct": true,
+    "explanation": "Corect. `requestEvent` este un obiect nou, în care `Description` nu a primit nimic. Valoarea inițială goală suprascrie descrierea din bază."
+   },
+   {
+    "id": "c",
+    "text": "Cea veche, fiindcă salvarea eșuează pentru câmpul lipsă",
+    "correct": false,
+    "explanation": "Un text gol este o valoare validă pentru coloană, deci salvarea reușește și pierderea trece neobservată."
+   },
+   {
+    "id": "d",
+    "text": "„Atelier practic”, fiindcă `FindAsync` completează `requestEvent`",
+    "correct": false,
+    "explanation": "`FindAsync` întoarce alt obiect, `ev`. `requestEvent` conține doar ce a venit din cerere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 12
+   },
+   {
+    "source": "L7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c13-0045",
+  "subject": "daw",
+  "chapter": "13",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "După ce un utilizator editează evenimentul 2, lista conține și evenimentul vechi, neschimbat, și unul nou, cu datele modificate. Pagina de editare se deschide corect, la `/Events/Edit/2`, cu câmpurile completate. Care este cauza probabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Acțiunea `Edit` (POST) nu apelează `SaveChangesAsync`",
+    "correct": false,
+    "explanation": "Atunci nu s-ar salva nimic: nici modificarea, nici un rând nou."
+   },
+   {
+    "id": "b",
+    "text": "Formularul din View-ul `Edit` are `asp-action=\"New\"`",
+    "correct": true,
+    "explanation": "Corect. Probabil a fost copiat din `New.cshtml`. Datele ajung la acțiunea care adaugă un rând, nu la cea care modifică."
+   },
+   {
+    "id": "c",
+    "text": "Acțiunea `Edit` (GET) nu completează lista `Categ`",
+    "correct": false,
+    "explanation": "Dropdown-ul ar rămâne fără categorii. Nu s-ar crea un al doilea eveniment."
+   },
+   {
+    "id": "d",
+    "text": "Formularul din View-ul `Edit` nu are `asp-for` la câmpuri",
+    "correct": false,
+    "explanation": "Fără `asp-for`, câmpurile nu ar fi completate cu valorile curente. Aici sunt."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C7",
+    "page": 25
+   },
+   {
+    "source": "L7",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

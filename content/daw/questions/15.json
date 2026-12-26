@@ -1,0 +1,1818 @@
+[
+ {
+  "id": "daw-c15-0001",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Care situație descrie un atac CSRF?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un program încearcă pe rând mii de parole pentru același cont",
+    "correct": false,
+    "explanation": "Este ghicirea parolei. La CSRF, atacatorul nu are nevoie de parolă."
+   },
+   {
+    "id": "b",
+    "text": "O pagină străină trimite un POST din browserul utilizatorului autentificat",
+    "correct": true,
+    "explanation": "Corect. Cererea pornește din browserul victimei, deci poartă cookie-ul ei, fără ca ea să știe."
+   },
+   {
+    "id": "c",
+    "text": "Un utilizator scrie comenzi SQL într-un câmp al formularului de căutare",
+    "correct": false,
+    "explanation": "Acesta este SQL injection: ținta este interogarea, nu identitatea utilizatorului."
+   },
+   {
+    "id": "d",
+    "text": "Un utilizator schimbă id-ul din adresă ca să vadă datele unui alt utilizator",
+    "correct": false,
+    "explanation": "Este o verificare de drepturi lipsă. Cererea este făcută intenționat de cel autentificat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0002",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Atacatorul poate copia în pagina lui formularul nostru de ștergere, cu aceleași câmpuri. De ce nu poate pune în el și un token antiforgery valid pentru victimă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tokenul apare în pagina victimei, pe care site-ul străin nu o poate citi",
+    "correct": true,
+    "explanation": "Corect. Valoarea este imprevizibilă și apare doar în pagina trimisă victimei. Atacatorul poate trimite cereri, dar nu le poate citi răspunsul."
+   },
+   {
+    "id": "b",
+    "text": "Browserul șterge câmpurile ascunse din formularele altor site-uri",
+    "correct": false,
+    "explanation": "Browserul trimite orice câmp al formularului. Protecția este verificarea făcută de server."
+   },
+   {
+    "id": "c",
+    "text": "Numele câmpului ascuns este schimbat de server la fiecare afișare a paginii",
+    "correct": false,
+    "explanation": "Numele este mereu `__RequestVerificationToken`. Secretă este valoarea."
+   },
+   {
+    "id": "d",
+    "text": "Tokenul conține parola victimei, pe care atacatorul nu o cunoaște",
+    "correct": false,
+    "explanation": "Tokenul este o valoare generată de server. Nu conține parola."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0003",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Aplicația are filtrul global `AutoValidateAntiforgeryTokenAttribute`. O cerere POST spre `/Events/Delete/3` sosește cu toate cookie-urile corecte, inclusiv cel antiforgery, dar fără câmpul `__RequestVerificationToken`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Evenimentul este șters, fiindcă este prezent cookie-ul antiforgery",
+    "correct": false,
+    "explanation": "Dacă ar ajunge cookie-ul, protecția nu ar mai avea efect: browserul îl poate atașa singur."
+   },
+   {
+    "id": "b",
+    "text": "Utilizatorul este trimis la pagina de autentificare",
+    "correct": false,
+    "explanation": "Problema nu este identitatea utilizatorului, ci originea cererii."
+   },
+   {
+    "id": "c",
+    "text": "Primește 400, iar evenimentul nu este șters",
+    "correct": true,
+    "explanation": "Corect. Filtrul compară valoarea din formular cu cea din cookie. Cookie-ul singur este trimis automat, deci nu dovedește nimic."
+   },
+   {
+    "id": "d",
+    "text": "Evenimentul este șters, dar un avertisment ajunge în `ModelState`",
+    "correct": false,
+    "explanation": "Filtrul respinge cererea înainte ca acțiunea să ruleze. Nu este o eroare de validare a Modelului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 18
+   },
+   {
+    "source": "C8",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0004",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Selectează toate formularele în care Tag Helper-ul `<form>` adaugă **automat** tokenul antiforgery.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<form method=\"post\">`",
+    "correct": true,
+    "explanation": "Corect. Formular POST fără `action`: se trimite la adresa curentă, iar tokenul este adăugat."
+   },
+   {
+    "id": "b",
+    "text": "`<form method=\"get\" asp-action=\"Index\" asp-controller=\"Events\">`",
+    "correct": false,
+    "explanation": "La GET tokenul nu este necesar: cererea nu ar trebui să modifice date."
+   },
+   {
+    "id": "c",
+    "text": "`<form method=\"post\" asp-action=\"New\" asp-controller=\"Events\">`",
+    "correct": true,
+    "explanation": "Corect. Formular POST, cu adresa generată de Tag Helper."
+   },
+   {
+    "id": "d",
+    "text": "`<form method=\"post\" action=\"/Events/New\">`",
+    "correct": false,
+    "explanation": "Când `action` este scris manual, tokenul nu se adaugă. Este nevoie de `@Html.AntiForgeryToken()`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 18
+   },
+   {
+    "source": "C8",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0005",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`Program.cs` conține doar `builder.Services.AddControllersWithViews();`. Acțiunea este:\n\n```csharp\n[HttpPost]\npublic IActionResult Delete(int id)\n{\n    return Content(\"sters \" + id);\n}\n```\n\nFormularul din pagină conține tokenul antiforgery, adăugat de Tag Helper. Cineva trimite totuși un POST la `/Events/Delete/3` **fără** token. Ce răspuns primește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`sters 3`",
+    "correct": true,
+    "explanation": "Corect. Tokenul este doar generat. Fără un filtru care să îl verifice, lipsa lui nu are nicio urmare."
+   },
+   {
+    "id": "b",
+    "text": "400, fiindcă orice `[HttpPost]` verifică tokenul",
+    "correct": false,
+    "explanation": "`[HttpPost]` stabilește numai verbul la care răspunde acțiunea."
+   },
+   {
+    "id": "c",
+    "text": "`sters 0`, fiindcă datele fără token sunt ignorate",
+    "correct": false,
+    "explanation": "Model binding nu depinde de token. Id-ul vine din adresă."
+   },
+   {
+    "id": "d",
+    "text": "400, fiindcă tokenul lipsește",
+    "correct": false,
+    "explanation": "Răspunsul ar fi 400 cu `[ValidateAntiForgeryToken]` sau cu filtrul global."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0006",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class EventsController : Controller\n{\n    [HttpPost]\n    public IActionResult New(string title) { return Content(\"adaugat\"); }\n\n    [HttpPost]\n    [ValidateAntiForgeryToken]\n    public IActionResult Delete(int id) { return Content(\"sters\"); }\n}\n```\n\nNu există niciun filtru global. Se trimit două cereri POST fără token: la `/Events/New` și la `/Events/Delete/3`. Ce răspunsuri vin?",
+  "options": [
+   {
+    "id": "a",
+    "text": "400, apoi `sters`",
+    "correct": false,
+    "explanation": "Este invers: verificarea se face unde este atributul, nu unde lipsește."
+   },
+   {
+    "id": "b",
+    "text": "400, apoi 400",
+    "correct": false,
+    "explanation": "Așa ar fi cu atributul pe Controller sau cu filtrul global."
+   },
+   {
+    "id": "c",
+    "text": "`adaugat`, apoi 400",
+    "correct": true,
+    "explanation": "Corect. Atributul protejează numai acțiunea pe care este pus. Acțiunea `New` a rămas neprotejată."
+   },
+   {
+    "id": "d",
+    "text": "`adaugat`, apoi `sters`",
+    "correct": false,
+    "explanation": "Atributul de pe `Delete` cere tokenul, iar cererea nu îl are."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0007",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Filtrul global `AutoValidateAntiforgeryTokenAttribute` este activ. Acțiunea de ștergere nu are niciun atribut:\n\n```csharp\npublic async Task<IActionResult> Delete(int id)\n{\n    // caută, șterge, salvează\n    return RedirectToAction(\"Index\");\n}\n```\n\nÎn pagină există linkul `<a href=\"/Events/Delete/3\">Șterge</a>`. Este ștergerea protejată împotriva CSRF?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: acțiunea răspunde și la GET, iar filtrul nu verifică aceste cereri",
+    "correct": true,
+    "explanation": "Corect. Orice link sau adresă deschisă din alt site poate porni ștergerea. Este nevoie de `[HttpPost]` și de un formular."
+   },
+   {
+    "id": "b",
+    "text": "Da: filtrul global acoperă toate acțiunile, indiferent de verb",
+    "correct": false,
+    "explanation": "Acoperă toate Controller-ele, dar cererile GET trec fără verificare."
+   },
+   {
+    "id": "c",
+    "text": "Da: linkul este generat de aplicația noastră, deci conține tokenul",
+    "correct": false,
+    "explanation": "Tokenul este adăugat în formulare POST, nu în linkuri."
+   },
+   {
+    "id": "d",
+    "text": "Nu: filtrul global funcționează numai împreună cu `[Authorize]`",
+    "correct": false,
+    "explanation": "Verificarea tokenului nu depinde de `[Authorize]`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 19
+   },
+   {
+    "source": "L7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0008",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Filtrul antiforgery global este activ. View-ul conține:\n\n```cshtml\n@Html.AntiForgeryToken()\n<form method=\"post\" action=\"/Events/New\">\n    <input name=\"Title\" />\n    <button type=\"submit\">Adaugă</button>\n</form>\n```\n\nLa trimitere, răspunsul este 400. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`@Html.AntiForgeryToken()` funcționează numai cu `asp-action`",
+    "correct": false,
+    "explanation": "Este făcut tocmai pentru formularele cu `action` scris manual."
+   },
+   {
+    "id": "b",
+    "text": "Titlul nu are `asp-for`, deci cererea este considerată nesigură",
+    "correct": false,
+    "explanation": "`asp-for` nu are legătură cu tokenul. Un `input` simplu se trimite normal."
+   },
+   {
+    "id": "c",
+    "text": "Tokenul este în afara formularului, deci nu se trimite",
+    "correct": true,
+    "explanation": "Corect. Browserul trimite doar câmpurile aflate în interiorul formularului. Linia trebuie mutată între `<form>` și `</form>`."
+   },
+   {
+    "id": "d",
+    "text": "Filtrul global acceptă doar tokenul adăugat automat de Tag Helper",
+    "correct": false,
+    "explanation": "Ambele metode generează același câmp ascuns, verificat la fel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 19
+   },
+   {
+    "source": "C8",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0009",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un API primește datele de autentificare într-un antet, pe care codul clientului îl adaugă explicit la fiecare cerere. Aplicația MVC folosește un cookie de autentificare. De ce doar aplicația MVC are nevoie de protecție antiforgery?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cookie-ul conține parola, iar antetul conține doar numele",
+    "correct": false,
+    "explanation": "Niciunul nu ar trebui să conțină parola. CSRF nu constă în citirea ei."
+   },
+   {
+    "id": "b",
+    "text": "Un API nu poate modifica date, deci nu are ce proteja",
+    "correct": false,
+    "explanation": "Un API poate adăuga și șterge date. Diferența este modul de autentificare."
+   },
+   {
+    "id": "c",
+    "text": "Antetele sunt criptate, iar cookie-urile se trimit ca text simplu",
+    "correct": false,
+    "explanation": "Prin HTTPS sunt criptate ambele. Diferența este cine le adaugă la cerere."
+   },
+   {
+    "id": "d",
+    "text": "Browserul atașează singur cookie-ul, dar nu adaugă singur acel antet",
+    "correct": true,
+    "explanation": "Corect. O cerere pornită de pe alt site ajunge la API fără datele de autentificare, deci este refuzată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0010",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Cookie-ul de autentificare din ASP.NET Core are implicit `SameSite=Lax`. Ce efect are asupra atacului în care o pagină străină trimite automat un formular POST?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Browserul refuză să deschidă pagina străină cât timp utilizatorul este autentificat",
+    "correct": false,
+    "explanation": "`SameSite` controlează trimiterea cookie-ului, nu paginile care pot fi deschise."
+   },
+   {
+    "id": "b",
+    "text": "Serverul respinge cererea cu 400, fiindcă vine de pe alt domeniu",
+    "correct": false,
+    "explanation": "Serverul nu verifică nimic aici. Browserul este cel care reține cookie-ul."
+   },
+   {
+    "id": "c",
+    "text": "Browserul nu atașează cookie-ul la acea cerere, dar protecția depinde de browser",
+    "correct": true,
+    "explanation": "Corect. De aceea tokenul antiforgery rămâne recomandat: verificarea lui se face pe server."
+   },
+   {
+    "id": "d",
+    "text": "Niciunul: setarea se referă doar la cererile din aceeași aplicație",
+    "correct": false,
+    "explanation": "Dimpotrivă, setarea se referă la cererile pornite de pe alte site-uri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0011",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ștergerea unui eveniment este permisă numai utilizatorilor autentificați. Un utilizator se deconectează din aplicație, apoi deschide în același browser o pagină străină care trimite automat un POST spre `/Events/Delete/3`. Reușește atacul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: nu mai există un cookie de autentificare care să fie trimis",
+    "correct": true,
+    "explanation": "Corect. CSRF folosește autentificarea activă a victimei. Fără ea, cererea este a unui vizitator anonim."
+   },
+   {
+    "id": "b",
+    "text": "Nu: un formular nu poate fi trimis spre un alt domeniu decât cel al paginii",
+    "correct": false,
+    "explanation": "Formularele pot trimite date spre orice domeniu. Tocmai de aceea există CSRF."
+   },
+   {
+    "id": "c",
+    "text": "Da: pagina străină păstrează o copie a cookie-ului de la autentificare",
+    "correct": false,
+    "explanation": "Pagina străină nu poate citi cookie-urile aplicației noastre, deci nu are ce păstra."
+   },
+   {
+    "id": "d",
+    "text": "Da: serverul recunoaște browserul după adresa IP, chiar fără cookie",
+    "correct": false,
+    "explanation": "Autentificarea este dovedită prin cookie, nu prin adresa IP."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0012",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Filtrul antiforgery global este activ. Atacatorul are și el cont în aplicație. Deschide un formular în browserul lui, copiază valoarea câmpului `__RequestVerificationToken` și o pune în pagina capcană. Victima, autentificată, deschide pagina, iar cererea POST pleacă din browserul ei, cu cookie-urile ei. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cererea este respinsă: tokenul copiat nu corespunde cookie-ului victimei",
+    "correct": true,
+    "explanation": "Corect. Valoarea din formular trebuie să se potrivească cu cookie-ul antiforgery și cu utilizatorul autentificat. Aici provin de la persoane diferite."
+   },
+   {
+    "id": "b",
+    "text": "Cererea este respinsă: un token poate fi folosit o singură dată",
+    "correct": false,
+    "explanation": "Refuzul nu vine de la refolosire. Același token rămâne valid pentru utilizatorul și cookie-ul lui."
+   },
+   {
+    "id": "c",
+    "text": "Cererea este acceptată: tokenul a fost generat chiar de server",
+    "correct": false,
+    "explanation": "Nu ajunge ca tokenul să fie autentic. El trebuie să fie perechea cookie-ului din aceeași cerere."
+   },
+   {
+    "id": "d",
+    "text": "Cererea este acceptată, dar se execută în numele atacatorului",
+    "correct": false,
+    "explanation": "Identitatea vine din cookie-ul de autentificare al browserului, nu din token."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0013",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "csrf",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Aplicația are 15 acțiuni POST, în mai multe Controller-e, și se adaugă mereu altele. Vrei ca toate să verifice tokenul antiforgery, fără riscul de a uita vreuna. Ce alegi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`@Html.AntiForgeryToken()` în fiecare formular",
+    "correct": false,
+    "explanation": "Generează tokenul în pagină, dar nu îl verifică pe server."
+   },
+   {
+    "id": "b",
+    "text": "`[ValidateAntiForgeryToken]` pe fiecare acțiune POST",
+    "correct": false,
+    "explanation": "Funcționează, dar o acțiune nouă rămâne neprotejată dacă uiți atributul."
+   },
+   {
+    "id": "c",
+    "text": "`[HttpPost]` pe fiecare acțiune care modifică date",
+    "correct": false,
+    "explanation": "Este necesar, dar numai restrânge verbul. Un POST venit de pe alt site ar trece."
+   },
+   {
+    "id": "d",
+    "text": "Filtrul global `AutoValidateAntiforgeryTokenAttribute`",
+    "correct": true,
+    "explanation": "Corect. Se scrie o singură dată și acoperă și acțiunile adăugate mai târziu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0014",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "formulare",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Formularul de editare trimite id-ul printr-un câmp ascuns:\n\n```cshtml\n<input type=\"hidden\" asp-for=\"Id\" />\n```\n\nUn coleg spune: „Id-ul nu mai apare în adresă, deci utilizatorul nu îl poate schimba”. Ce răspunzi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu îl poate schimba, fiindcă tokenul antiforgery semnează toate câmpurile",
+    "correct": false,
+    "explanation": "Tokenul arată că formularul vine din aplicație. Nu protejează valorile celorlalte câmpuri."
+   },
+   {
+    "id": "b",
+    "text": "Nu îl poate schimba, fiindcă browserul blochează editarea câmpurilor ascunse",
+    "correct": false,
+    "explanation": "Câmpul ascuns doar nu este afișat. Poate fi modificat din instrumentele browserului."
+   },
+   {
+    "id": "c",
+    "text": "Îl poate schimba din sursa paginii, deci verificările rămân necesare pe server",
+    "correct": true,
+    "explanation": "Corect. În Controller se verifică întotdeauna dacă elementul există și dacă utilizatorul are dreptul să îl modifice."
+   },
+   {
+    "id": "d",
+    "text": "Îl poate schimba, dar serverul folosește oricum id-ul inițial al paginii",
+    "correct": false,
+    "explanation": "Serverul nu ține minte ce pagină a trimis. Folosește valoarea primită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0015",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "formulare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Aplicația are ruta implicită `{controller=Home}/{action=Index}/{id?}`. Pagina a fost deschisă la `/Events/Edit/10`, iar View-ul ei conține:\n\n```cshtml\n<form asp-action=\"Edit\" asp-controller=\"Events\" method=\"post\">\n    <input type=\"hidden\" asp-for=\"Id\" />\n</form>\n```\n\nCe valoare are atributul `action` în HTML-ul generat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Events/Edit/Id`",
+    "correct": false,
+    "explanation": "Numele proprietății nu ajunge în adresă."
+   },
+   {
+    "id": "b",
+    "text": "`/Events/Edit/10`",
+    "correct": true,
+    "explanation": "Corect. Controller-ul și acțiunea sunt cele ale paginii curente, deci valoarea `id` din ruta curentă este păstrată."
+   },
+   {
+    "id": "c",
+    "text": "`/Events/Edit`",
+    "correct": false,
+    "explanation": "Așa s-ar aștepta fără `asp-route-id`. Pentru acest rezultat trebuie scris explicit `asp-route-id=\"\"`."
+   },
+   {
+    "id": "d",
+    "text": "`/Events/Edit?Id=10`",
+    "correct": false,
+    "explanation": "Câmpul ascuns călătorește în corpul cererii POST, nu în query string."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0016",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "formulare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\n[HttpPost]\npublic IActionResult Edit(int id, Event requestEvent)\n{\n    return Content(id + \" \" + requestEvent.Id);\n}\n```\n\n`Event` are proprietatea `int Id`. Formularul se trimite la adresa `/Events/Edit`, iar corpul cererii este `Id=10&Title=Git`. Ce răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "404, fiindcă adresa nu conține un id",
+    "correct": false,
+    "explanation": "În ruta implicită, `id` este opțional."
+   },
+   {
+    "id": "b",
+    "text": "`0 0`",
+    "correct": false,
+    "explanation": "Câmpul ascuns este trimis în corp ca oricare altul și este citit de model binding."
+   },
+   {
+    "id": "c",
+    "text": "`10 10`",
+    "correct": true,
+    "explanation": "Corect. Valoarea din formular completează atât parametrul `id`, cât și proprietatea `Id`. Literele mari și mici nu contează."
+   },
+   {
+    "id": "d",
+    "text": "`0 10`",
+    "correct": false,
+    "explanation": "Parametrul `id` nu este legat numai de adresă. Implicit se caută și în formular."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0017",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "formulare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pagina `Show` afișează un eveniment și un formular pentru o recenzie nouă. Clasa `Review` are `Content`, clasa `Event` nu are.\n\n```cshtml\n@model Event\n<form method=\"post\" asp-controller=\"Events\" asp-action=\"Show\">\n    <textarea asp-for=\"Content\"></textarea>\n</form>\n```\n\nView-ul nu compilează. Care este corectura care păstrează pagina și formularul în același View?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<textarea id=\"Content\"></textarea>`",
+    "correct": false,
+    "explanation": "Compilează, dar fără `name` textul nu este trimis la server."
+   },
+   {
+    "id": "b",
+    "text": "`<textarea asp-for=\"Review.Content\"></textarea>`",
+    "correct": false,
+    "explanation": "Numele se caută tot în `Event`, care nu are o proprietate `Review`. View-ul tot nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "A doua linie `@model Review`, imediat înaintea formularului",
+    "correct": false,
+    "explanation": "Un View poate avea o singură directivă `@model`."
+   },
+   {
+    "id": "d",
+    "text": "`<textarea name=\"Content\"></textarea>`",
+    "correct": true,
+    "explanation": "Corect. Un View are un singur Model, aici `Event`. Un element HTML simplu trimite valoarea după `name`, fără să caute proprietatea în Model."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0018",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "formulare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "View-ul `Show.cshtml` începe cu `@model Event`. Acțiunea care primește o recenzie din această pagină este:\n\n```csharp\n[HttpPost]\npublic IActionResult Show([FromForm] Review rev)\n{\n    if (!ModelState.IsValid)\n    {\n        return View(rev);\n    }\n    // salvează recenzia\n    return Redirect(\"/Events/Show/\" + rev.EventId);\n}\n```\n\nUtilizatorul trimite o recenzie goală, iar conținutul este obligatoriu. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Excepție: View-ul așteaptă un `Event`, dar primește un `Review`",
+    "correct": true,
+    "explanation": "Corect. `View(rev)` caută `Show.cshtml`, după numele acțiunii. Pe această ramură trebuie încărcat și trimis evenimentul."
+   },
+   {
+    "id": "b",
+    "text": "Eroare de compilare la `return View(rev);`",
+    "correct": false,
+    "explanation": "`View` acceptă orice obiect. Potrivirea cu `@model` este verificată abia la rulare."
+   },
+   {
+    "id": "c",
+    "text": "Pagina se afișează, dar cu datele evenimentului goale",
+    "correct": false,
+    "explanation": "Un `Review` nu este convertit într-un `Event` gol. Tipul greșit produce o excepție."
+   },
+   {
+    "id": "d",
+    "text": "Pagina evenimentului se afișează, cu mesajul de validare",
+    "correct": false,
+    "explanation": "Așa ar fi cu `return View(ev);`, unde `ev` este evenimentul citit din nou din bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 6
+   },
+   {
+    "source": "L8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0019",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "layout",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Layout-ul folosit de pagină are în `<body>`:\n\n```cshtml\n<h2>Meniu</h2>\n@RenderBody()\n<h2>Contact</h2>\n```\n\nView-ul acțiunii `Index` conține doar `<p>Lista</p>`. În ce ordine apar textele în pagină?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Meniu, Contact, fără Lista",
+    "correct": false,
+    "explanation": "`@RenderBody()` este tocmai apelul care include conținutul View-ului."
+   },
+   {
+    "id": "b",
+    "text": "Meniu, Lista, Contact",
+    "correct": true,
+    "explanation": "Corect. Conținutul View-ului este pus exact în locul lui `@RenderBody()`."
+   },
+   {
+    "id": "c",
+    "text": "Lista, Meniu, Contact",
+    "correct": false,
+    "explanation": "View-ul se execută înaintea Layout-ului, dar rezultatul lui este așezat unde cere Layout-ul."
+   },
+   {
+    "id": "d",
+    "text": "Meniu, Contact, Lista",
+    "correct": false,
+    "explanation": "View-ul nu este adăugat la finalul paginii, ci în locul rezervat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 31
+   },
+   {
+    "source": "C8",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0020",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "layout",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Layout-ul conține `<title>@ViewBag.Title</title>` și `@RenderBody()`. View-ul care îl folosește este:\n\n```cshtml\n@{\n    ViewData[\"Title\"] = \"Evenimente\";\n}\n<h1>Lista</h1>\n```\n\nCe conține elementul `<title>` al paginii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic, fiindcă Layout-ul citește din `ViewBag`, nu din `ViewData`",
+    "correct": false,
+    "explanation": "Sunt două moduri de acces la același dicționar."
+   },
+   {
+    "id": "b",
+    "text": "`Lista`, preluat din primul titlu al paginii",
+    "correct": false,
+    "explanation": "Titlul nu este dedus din conținut. Trebuie transmis explicit."
+   },
+   {
+    "id": "c",
+    "text": "Nimic, fiindcă `<title>` este scris înaintea conținutului paginii",
+    "correct": false,
+    "explanation": "Ordinea din HTML nu este ordinea de execuție: View-ul se execută înaintea Layout-ului."
+   },
+   {
+    "id": "d",
+    "text": "`Evenimente`",
+    "correct": true,
+    "explanation": "Corect. `ViewBag` și `ViewData` accesează aceleași valori, iar cele stabilite în View sunt disponibile în Layout."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 34
+   },
+   {
+    "source": "C8",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0021",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "layout",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ai creat `Views/Shared/_LayoutNou.cshtml` și vrei ca o singură pagină, `IndexNou.cshtml`, să îl folosească. Ce scrii la începutul ei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`@model _LayoutNou`",
+    "correct": false,
+    "explanation": "`@model` declară tipul datelor primite, nu un fișier `.cshtml`."
+   },
+   {
+    "id": "b",
+    "text": "`<partial name=\"~/Views/Shared/_LayoutNou.cshtml\" />`",
+    "correct": false,
+    "explanation": "Un parțial este inclus în interiorul paginii. Layout-ul trebuie să o învelească."
+   },
+   {
+    "id": "c",
+    "text": "`@{ Layout = \"~/Views/Shared/_LayoutNou.cshtml\"; }`",
+    "correct": true,
+    "explanation": "Corect. Proprietatea `Layout`, stabilită în View, alege layout-ul doar pentru pagina respectivă."
+   },
+   {
+    "id": "d",
+    "text": "`@RenderBody(\"_LayoutNou\")`",
+    "correct": false,
+    "explanation": "`RenderBody` se scrie în Layout, fără argumente, și marchează locul conținutului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0022",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "layout",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`_Layout.cshtml` include Bootstrap și este folosit de toate paginile. Creezi `_LayoutNou.cshtml`, care conține numai un header, `@RenderBody()` și un footer. View-ul `IndexNou` îl folosește și are un buton cu clasele `btn btn-success`. Pagina se deschide, dar butonul este nestilizat. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`_LayoutNou` se adaugă peste `_Layout` și îi anulează stilurile",
+    "correct": false,
+    "explanation": "Layout-ul nou îl înlocuiește pe cel implicit. Nu se combină."
+   },
+   {
+    "id": "b",
+    "text": "Butonul trebuie generat cu un Tag Helper ca să primească stilul",
+    "correct": false,
+    "explanation": "Clasele CSS se aplică la fel elementelor HTML simple."
+   },
+   {
+    "id": "c",
+    "text": "`_LayoutNou` nu include Bootstrap",
+    "correct": true,
+    "explanation": "Corect. O pagină folosește un singur Layout. Ce era inclus în `_Layout` nu se transmite celuilalt."
+   },
+   {
+    "id": "d",
+    "text": "Clasele Bootstrap funcționează doar pe elemente din Layout",
+    "correct": false,
+    "explanation": "Clasele se aplică oriunde în pagină, dacă fișierul CSS este încărcat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 31
+   },
+   {
+    "source": "C8",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0023",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "layout",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ai creat fișierul `Views/Events/IndexNou.cshtml`, cu un Layout valid. Aplicația are ruta implicită `{controller=Home}/{action=Index}/{id?}`, iar `EventsController` nu a fost modificat. La `/Events/IndexNou` primești 404. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Mutarea fișierului în `Views/Shared`",
+    "correct": false,
+    "explanation": "Locul fișierului este corect. Mutarea nu ar crea o acțiune pentru adresă."
+   },
+   {
+    "id": "b",
+    "text": "Extensia fișierului în adresă: `/Events/IndexNou.cshtml`",
+    "correct": false,
+    "explanation": "Fișierele `.cshtml` nu sunt accesibile direct din browser."
+   },
+   {
+    "id": "c",
+    "text": "O acțiune `IndexNou` în `EventsController`, care întoarce `View()`",
+    "correct": true,
+    "explanation": "Corect. Adresa duce la o acțiune, nu la un fișier. View-ul este căutat abia după ce acțiunea îl cere."
+   },
+   {
+    "id": "d",
+    "text": "Apelul `@RenderBody()` în `IndexNou.cshtml`",
+    "correct": false,
+    "explanation": "`@RenderBody()` aparține Layout-ului. Lipsa lui dintr-un Layout ar da o excepție, nu 404."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 35
+   },
+   {
+    "source": "L8",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0024",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "layout",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Meniul aplicației este scris în `_Layout.cshtml`, folosit de toate cele 20 de pagini. Trebuie adăugat un link în meniu. Ce modifici?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cele 20 de View-uri, câte un link în fiecare",
+    "correct": false,
+    "explanation": "Ar fi necesar dacă meniul ar fi copiat în fiecare pagină. Layout-ul evită exact această repetiție."
+   },
+   {
+    "id": "b",
+    "text": "Fiecare Controller, ca să trimită linkul prin `ViewBag`",
+    "correct": false,
+    "explanation": "Un link fix nu depinde de date, deci nu trebuie trimis din Controller."
+   },
+   {
+    "id": "c",
+    "text": "`_Layout.cshtml`, apoi `@RenderBody()` în fiecare View",
+    "correct": false,
+    "explanation": "`@RenderBody()` se află în Layout. View-urile nu îl conțin."
+   },
+   {
+    "id": "d",
+    "text": "Doar `_Layout.cshtml`",
+    "correct": true,
+    "explanation": "Corect. Codul comun este scris o singură dată, iar fiecare pagină îl primește la afișare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0025",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "partial",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Fișierul `Views/Shared/_EventInfo.cshtml` afișează un eveniment și are `@model Event`. Într-o buclă, evenimentul curent este în variabila `ev`. Cum incluzi parțialul pentru el?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<partial asp-action=\"_EventInfo\" asp-route-id=\"@ev.Id\" />`",
+    "correct": false,
+    "explanation": "Un parțial nu este o acțiune și nu are adresă. Primește direct obiectul."
+   },
+   {
+    "id": "b",
+    "text": "`<_EventInfo model=\"ev\" />`",
+    "correct": false,
+    "explanation": "Numele fișierului nu devine un tag. Tag Helper-ul se numește `partial`."
+   },
+   {
+    "id": "c",
+    "text": "`<partial name=\"_EventInfo\" model=\"ev\" />`",
+    "correct": true,
+    "explanation": "Corect. `name` este numele fișierului fără extensie, iar `model` este obiectul care devine `Model` în parțial."
+   },
+   {
+    "id": "d",
+    "text": "`<partial name=\"ev\" model=\"_EventInfo\" />`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: `name` indică fișierul, `model` datele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 37
+   },
+   {
+    "source": "C8",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0026",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "partial",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Parțialul `_EventInfo` începe cu `@model Event`. View-ul `Index` este:\n\n```cshtml\n@model List<Event>\n@foreach (Event ev in Model)\n{\n    <partial name=\"_EventInfo\" model=\"Model\" />\n}\n```\n\nLista conține două evenimente. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează corect ambele evenimente",
+    "correct": false,
+    "explanation": "`model=\"Model\"` este potrivit în `Show`, unde Modelul paginii este chiar evenimentul."
+   },
+   {
+    "id": "b",
+    "text": "Excepție: parțialul primește lista, nu un eveniment",
+    "correct": true,
+    "explanation": "Corect. În `Index`, `Model` este toată lista. Pentru fiecare eveniment trebuie scris `model=\"ev\"`."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează de două ori întreaga listă",
+    "correct": false,
+    "explanation": "Parțialul declară `@model Event`, deci nu poate lucra cu o listă."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează de două ori primul eveniment din listă",
+    "correct": false,
+    "explanation": "Parțialul nu alege singur un element. Primește exact obiectul indicat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0027",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "partial",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Codul care afișează un eveniment este mutat din `Index.cshtml` și `Show.cshtml` în parțialul `_EventInfo`. Odată cu el, colegul mută și butonul „Afișare eveniment”, care duce la pagina `Show` și exista doar în `Index`. Ce efect are?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Butonul dispare din ambele pagini, fiindcă parțialele nu pot conține linkuri",
+    "correct": false,
+    "explanation": "Un parțial poate conține orice HTML și orice Tag Helper."
+   },
+   {
+    "id": "b",
+    "text": "Butonul apare numai în `Index`, fiindcă acolo a fost scris inițial",
+    "correct": false,
+    "explanation": "Parțialul nu ține minte de unde a fost mutat codul."
+   },
+   {
+    "id": "c",
+    "text": "Butonul apare și în pagina `Show`, unde duce la aceeași pagină",
+    "correct": true,
+    "explanation": "Corect. Tot conținutul parțialului apare în fiecare View care îl include. În el rămâne doar codul cu adevărat comun."
+   },
+   {
+    "id": "d",
+    "text": "Butonul apare în ambele pagini, dar în `Index` nu mai primește id-ul",
+    "correct": false,
+    "explanation": "Parțialul primește evenimentul ca Model, deci poate folosi `@Model.Id` în ambele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0028",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "partial",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În `Index`, bucla `@foreach (Event ev in Model)` conține `<partial name=\"_EventInfo\" model=\"ev\" />`. Parțialul este:\n\n```cshtml\n@model Event\n<h3>@ev.Title</h3>\n```\n\nLa deschiderea paginii apare o eroare de compilare. Care este corectura?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`@foreach (var ev in Model)` în `Index`",
+    "correct": false,
+    "explanation": "Declararea cu `var` nu face variabila vizibilă în alt fișier."
+   },
+   {
+    "id": "b",
+    "text": "`<h3>@Model.Title</h3>` în parțial",
+    "correct": true,
+    "explanation": "Corect. Obiectul trimis prin atributul `model` este disponibil în parțial ca `Model`. Variabila `ev` există doar în `Index`."
+   },
+   {
+    "id": "c",
+    "text": "`@model ev` pe prima linie a parțialului",
+    "correct": false,
+    "explanation": "`@model` primește un tip, nu o variabilă."
+   },
+   {
+    "id": "d",
+    "text": "`<partial name=\"_EventInfo\" ev=\"ev\" />` în `Index`",
+    "correct": false,
+    "explanation": "Variabilele nu se transmit prin atribute cu numele lor. Obiectul se trimite prin `model`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 36
+   },
+   {
+    "source": "C8",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0029",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "partial",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Parțialul `_EventInfo.cshtml` este inclus în `Index` și în `Show`. Ce acțiune trebuie adăugată în `EventsController` pentru el?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna: este afișat ca parte a paginilor care îl includ",
+    "correct": true,
+    "explanation": "Corect. Un parțial nu are adresă proprie. Primește datele de la View-ul care îl include."
+   },
+   {
+    "id": "b",
+    "text": "`EventInfo(int id)`, care caută evenimentul în bază",
+    "correct": false,
+    "explanation": "Evenimentul a fost deja încărcat de `Index` sau `Show` și este transmis prin `model`."
+   },
+   {
+    "id": "c",
+    "text": "`_EventInfo()`, care întoarce `View()`",
+    "correct": false,
+    "explanation": "Un View obișnuit este cerut de o acțiune. Un parțial este cerut de alt View."
+   },
+   {
+    "id": "d",
+    "text": "Câte una pentru fiecare pagină care îl include",
+    "correct": false,
+    "explanation": "Acțiunile `Index` și `Show` există deja și nu se modifică pentru parțial."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 35
+   },
+   {
+    "source": "C8",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c15-0030",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "partial",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Parțialul `_EventInfo.cshtml` este în folderul `Views/Events` și funcționează în paginile `Index` și `Show` ale lui `EventsController`. Îl incluzi, cu `<partial name=\"_EventInfo\" model=\"ev\" />`, și în `Views/Categories/Show.cshtml`. Apare o excepție care spune că parțialul nu a fost găsit. Ce faci?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Îl incluzi în `_Layout.cshtml`",
+    "correct": false,
+    "explanation": "Ar apărea în toate paginile și nu ar avea un eveniment ca Model."
+   },
+   {
+    "id": "b",
+    "text": "Îl muți în `Views/Shared`",
+    "correct": true,
+    "explanation": "Corect. Folderul `Shared` este căutat pentru View-urile oricărui Controller. `Views/Events` este căutat doar pentru `EventsController`."
+   },
+   {
+    "id": "c",
+    "text": "Îl muți în `Views/Categories`",
+    "correct": false,
+    "explanation": "Ar funcționa pentru categorii, dar nu ar mai fi găsit de paginile lui `EventsController`."
+   },
+   {
+    "id": "d",
+    "text": "Adaugi `@model Event` în `Views/Categories/Show.cshtml`",
+    "correct": false,
+    "explanation": "Modelul paginii nu influențează locul în care este căutat fișierul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 36
+   },
+   {
+    "source": "C8",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0031",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "partial",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Parțialul `_Rand` conține `@model Event`, apoi `<li>@Model.Title</li>`. View-ul paginii este:\n\n```cshtml\n@model List<Event>\n<ul>\n@foreach (Event ev in Model)\n{\n    <partial name=\"_Rand\" model=\"ev\" />\n}\n</ul>\n<p>Total: @Model.Count</p>\n```\n\nLista conține „Git” și „MVC”. Ce rezultă, ignorând spațiile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<ul><li>Git</li><li>MVC</li></ul><p>Total: 2</p>`",
+    "correct": true,
+    "explanation": "Corect. Parțialul este generat câte o dată pentru fiecare `ev`. După buclă, `Model` este tot lista paginii."
+   },
+   {
+    "id": "b",
+    "text": "`<ul><li>Git</li><li>MVC</li></ul><p>Total: 1</p>`",
+    "correct": false,
+    "explanation": "`Model` din parțial este separat. Trimiterea unui eveniment nu schimbă Modelul paginii."
+   },
+   {
+    "id": "c",
+    "text": "`<ul><li>Git MVC</li></ul><p>Total: 2</p>`",
+    "correct": false,
+    "explanation": "Elementul `<li>` face parte din parțial, deci se repetă și el."
+   },
+   {
+    "id": "d",
+    "text": "`<ul><li>MVC</li></ul><p>Total: 2</p>`",
+    "correct": false,
+    "explanation": "Fiecare includere adaugă HTML nou. Nu o înlocuiește pe cea precedentă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 37
+   },
+   {
+    "source": "C8",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0032",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "surse",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un script din pagină trimite printr-un POST obiectul de mai jos, ca JSON, în corpul cererii:\n\n```json\n{ \"content\": \"Foarte util\", \"eventId\": 5 }\n```\n\nCum declari parametrul acțiunii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[FromRoute] Review rev`",
+    "correct": false,
+    "explanation": "Citește segmentele adresei definite în rută, cum este `id`."
+   },
+   {
+    "id": "b",
+    "text": "`[FromForm] Review rev`",
+    "correct": false,
+    "explanation": "Citește câmpurile unui formular HTML, trimise ca perechi nume–valoare, nu ca JSON."
+   },
+   {
+    "id": "c",
+    "text": "`[FromQuery] Review rev`",
+    "correct": false,
+    "explanation": "Citește perechile de după `?` din adresă. Aici datele sunt în corp."
+   },
+   {
+    "id": "d",
+    "text": "`[FromBody] Review rev`",
+    "correct": true,
+    "explanation": "Corect. Indică citirea obiectului din corpul cererii, unde este conținutul JSON."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0033",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "surse",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Aplicația are ruta implicită `{controller=Home}/{action=Index}/{id?}`.\n\n```csharp\npublic IActionResult Show([FromQuery] int id)\n{\n    return Content(\"id \" + id);\n}\n```\n\nCe răspunde la `GET /Events/Show/5`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`id 0`",
+    "correct": true,
+    "explanation": "Corect. 5 se află în rută, dar atributul cere valoarea din query string, unde nu există. Rămâne valoarea implicită."
+   },
+   {
+    "id": "b",
+    "text": "O excepție, fiindcă valoarea lipsește",
+    "correct": false,
+    "explanation": "O valoare simplă lipsă nu produce excepție. Parametrul primește 0."
+   },
+   {
+    "id": "c",
+    "text": "404, fiindcă ruta nu mai corespunde",
+    "correct": false,
+    "explanation": "Atributul nu schimbă ruta. Acțiunea este găsită și executată."
+   },
+   {
+    "id": "d",
+    "text": "`id 5`",
+    "correct": false,
+    "explanation": "Așa ar fi fără atribut sau cu `[FromRoute]`. `[FromQuery]` restrânge căutarea la partea de după `?`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0034",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "surse",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta implicită este `{controller=Home}/{action=Index}/{id?}`.\n\n```csharp\n[HttpPost]\npublic IActionResult Edit([FromRoute] int id, [FromForm] string title)\n{\n    return Content(id + \" \" + title);\n}\n```\n\nO cerere POST la `/Events/Edit/10?title=Vechi` are corpul `id=7&title=Nou`. Ce răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`7 Nou`",
+    "correct": false,
+    "explanation": "Valoarea 7 este în formular. `[FromRoute]` o ignoră."
+   },
+   {
+    "id": "b",
+    "text": "`10 Vechi`",
+    "correct": false,
+    "explanation": "`Vechi` este în query string, iar titlul este cerut din formular."
+   },
+   {
+    "id": "c",
+    "text": "`7 Vechi`",
+    "correct": false,
+    "explanation": "Ambele surse sunt inversate față de atributele declarate."
+   },
+   {
+    "id": "d",
+    "text": "`10 Nou`",
+    "correct": true,
+    "explanation": "Corect. Fiecare parametru este citit numai din sursa indicată: id-ul din adresă, titlul din formular."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 7
+   },
+   {
+    "source": "L8",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0035",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "surse",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O singură acțiune are nevoie de serviciul `IMesaje`, înregistrat în `Program.cs`. Nu vrei să îl adaugi în constructorul Controller-ului. Cum îl primește acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`public IActionResult Index([FromServices] IMesaje mesaje)`",
+    "correct": true,
+    "explanation": "Corect. Valoarea este luată din containerul de dependențe, nu din datele cererii."
+   },
+   {
+    "id": "b",
+    "text": "`public IActionResult Index([FromBody] IMesaje mesaje)`",
+    "correct": false,
+    "explanation": "Ar încerca să construiască serviciul din conținutul trimis de client."
+   },
+   {
+    "id": "c",
+    "text": "`public IActionResult Index([FromHeader] IMesaje mesaje)`",
+    "correct": false,
+    "explanation": "Antetele conțin texte trimise de client, nu obiecte ale serverului."
+   },
+   {
+    "id": "d",
+    "text": "`public IActionResult Index([FromQuery] IMesaje mesaje)`",
+    "correct": false,
+    "explanation": "Adresa conține valori simple. Un serviciu nu poate fi trimis de client."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0036",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "surse",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pentru adresa `/Events/Show/5?sort=data` și ruta `{controller}/{action}/{id?}`, din ce sursă vin valorile `5` și `data`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele din rută, fiindcă ambele sunt în adresă",
+    "correct": false,
+    "explanation": "Ruta descrie doar segmentele dintre `/`. Parametrul `sort` nu apare în ea."
+   },
+   {
+    "id": "b",
+    "text": "`5` din query string, `data` din rută",
+    "correct": false,
+    "explanation": "Sunt inversate. Query string începe abia după semnul `?`."
+   },
+   {
+    "id": "c",
+    "text": "`5` din rută, `data` din query string",
+    "correct": true,
+    "explanation": "Corect. `5` ocupă segmentul `{id?}`. Ce urmează după `?` este query string."
+   },
+   {
+    "id": "d",
+    "text": "Ambele din formular, fiindcă sunt trimise de client",
+    "correct": false,
+    "explanation": "Un formular POST își trimite câmpurile în corpul cererii, nu în adresă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 7
+   },
+   {
+    "source": "L8",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0037",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "surse",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Review\n{\n    public int Id { get; set; }\n    public string Content { get; set; } = \"\";\n    public int EventId { get; set; }\n}\n\n[HttpPost]\npublic IActionResult Show([FromForm] Review rev)\n{\n    return Content(rev.Id + \" \" + rev.EventId);\n}\n```\n\nRuta implicită este `{controller=Home}/{action=Index}/{id?}`. Formularul este trimis la `/Events/Show/5`, dar câmpul ascuns `EventId` a fost uitat: corpul cererii este `Content=Bun`. Ce răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0 5`",
+    "correct": false,
+    "explanation": "Ar fi rezultatul dorit, dar segmentul din adresă se numește `id`, nu `EventId`, iar `[FromForm]` ignoră ruta."
+   },
+   {
+    "id": "b",
+    "text": "`5 5`",
+    "correct": false,
+    "explanation": "O singură valoare din rută nu completează două proprietăți cu nume diferite."
+   },
+   {
+    "id": "c",
+    "text": "`0 0`",
+    "correct": true,
+    "explanation": "Corect. Se citește numai formularul, care nu conține nici `Id`, nici `EventId`. Legătura cu evenimentul 5 se pierde."
+   },
+   {
+    "id": "d",
+    "text": "`5 0`",
+    "correct": false,
+    "explanation": "Așa ar fi fără `[FromForm]`: valoarea 5 din rută ar ajunge în `Id`-ul recenziei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 5
+   },
+   {
+    "source": "L8",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c15-0038",
+  "subject": "daw",
+  "chapter": "15",
+  "topic": "surse",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un client trimite cheia de acces într-un antet al cererii HTTP. Ce atribut pune pe parametru acțiunea care vrea să o citească?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[FromServices]`",
+    "correct": false,
+    "explanation": "Oferă servicii înregistrate pe server, nu valori trimise de client."
+   },
+   {
+    "id": "b",
+    "text": "`[FromHeader]`",
+    "correct": true,
+    "explanation": "Corect. Citește valoarea din antetele cererii, unde se trimit de obicei tokenurile și setările."
+   },
+   {
+    "id": "c",
+    "text": "`[FromRoute]`",
+    "correct": false,
+    "explanation": "Citește segmente ale adresei, cum este id-ul."
+   },
+   {
+    "id": "d",
+    "text": "`[FromBody]`",
+    "correct": false,
+    "explanation": "Corpul cererii este separat de antete și conține datele propriu-zise, de exemplu JSON."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L8",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

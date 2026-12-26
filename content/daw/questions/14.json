@@ -1,0 +1,2422 @@
+[
+ {
+  "id": "daw-c14-0001",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "```csharp\n[Required(ErrorMessage = \"Locația este obligatorie\")]\npublic string Location { get; set; } = string.Empty;\n```\n\nUtilizatorul scrie în câmp doar trei spații. Ce rezultat are validarea pe server?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: spațiile singure înseamnă necompletat",
+    "correct": true,
+    "explanation": "Corect. `[Required]` respinge null, textul gol și textul format numai din spații."
+   },
+   {
+    "id": "b",
+    "text": "Eroare: `Location` a fost inițializată cu `string.Empty`",
+    "correct": false,
+    "explanation": "Inițializarea evită un avertisment al compilatorului. Nu influențează regula."
+   },
+   {
+    "id": "c",
+    "text": "Valid: proprietatea nu este null",
+    "correct": false,
+    "explanation": "`[Required]` nu se limitează la null când valoarea este un text."
+   },
+   {
+    "id": "d",
+    "text": "Valid: textul are lungimea 3",
+    "correct": false,
+    "explanation": "Lungimea este verificată de alte atribute, cum este `MinLength`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0002",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\n[Range(1, 10)]\npublic int Nota { get; set; }\n```\n\nCare dintre valorile 0, 1, 10 și 11 sunt acceptate?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna",
+    "correct": false,
+    "explanation": "Ar însemna că ambele limite sunt excluse. `Range(1, 10)` acceptă și capetele."
+   },
+   {
+    "id": "b",
+    "text": "1 și 10",
+    "correct": true,
+    "explanation": "Corect. Intervalul include ambele capete."
+   },
+   {
+    "id": "c",
+    "text": "Numai 1",
+    "correct": false,
+    "explanation": "Ar însemna că limita de sus este exclusă, ca la un `for` cu `i < 10`. `Range` include ambele capete."
+   },
+   {
+    "id": "d",
+    "text": "0, 1 și 10",
+    "correct": false,
+    "explanation": "Primul argument este valoarea minimă permisă, deci 0 este sub limită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0003",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Codul unui bilet este obligatoriu și trebuie să aibă **exact** 8 caractere. Ce adaugi lângă `[Required]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Range(8, 8, ErrorMessage = \"8 caractere\")]`",
+    "correct": false,
+    "explanation": "`Range` compară valori, nu lungimi. Ar cere ca valoarea să fie numărul 8."
+   },
+   {
+    "id": "b",
+    "text": "`[StringLength(8, MinimumLength = 8)]`",
+    "correct": true,
+    "explanation": "Corect. Primul argument este maximul, iar `MinimumLength` este minimul. Fiind egale, rămâne o singură lungime."
+   },
+   {
+    "id": "c",
+    "text": "`[MinLength(8)]`",
+    "correct": false,
+    "explanation": "Stabilește doar minimul. Un cod de 20 de caractere ar fi acceptat."
+   },
+   {
+    "id": "d",
+    "text": "`[StringLength(8)]`",
+    "correct": false,
+    "explanation": "Stabilește doar maximul. Un cod de 3 caractere ar fi acceptat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 3
+   },
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0004",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Student\n{\n    [Required(ErrorMessage = \"Numele lipsește\")]\n    public string Name { get; set; } = string.Empty;\n\n    [Required(ErrorMessage = \"E-mailul lipsește\")]\n    [EmailAddress(ErrorMessage = \"E-mail greșit\")]\n    public string Email { get; set; } = string.Empty;\n\n    [MinLength(13, ErrorMessage = \"CNP prea scurt\")]\n    [MaxLength(13, ErrorMessage = \"CNP prea lung\")]\n    public string CNP { get; set; } = string.Empty;\n}\n```\n\nCe mesaje rezultă pentru numele `Ana`, e-mailul `ana` și CNP-ul `123`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar „E-mail greșit”, fiindcă validarea se oprește la prima eroare",
+    "correct": false,
+    "explanation": "Regulile tuturor proprietăților sunt verificate, deci utilizatorul vede toate problemele odată."
+   },
+   {
+    "id": "b",
+    "text": "„E-mailul lipsește”, „E-mail greșit” și „CNP prea scurt”",
+    "correct": false,
+    "explanation": "E-mailul este completat, chiar dacă greșit. `[Required]` este îndeplinit."
+   },
+   {
+    "id": "c",
+    "text": "„E-mail greșit” și „CNP prea scurt”",
+    "correct": true,
+    "explanation": "Corect. Numele este completat, e-mailul nu are forma unei adrese, iar CNP-ul nu ajunge la minimul de 13."
+   },
+   {
+    "id": "d",
+    "text": "„E-mail greșit”, „CNP prea scurt” și „CNP prea lung”",
+    "correct": false,
+    "explanation": "Un text de 3 caractere respectă maximul de 13. Fiecare atribut se verifică separat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0005",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```csharp\n[Required(ErrorMessage = \"Adresa este obligatorie\")]\n[DataType(DataType.EmailAddress)]\npublic string Email { get; set; } = string.Empty;\n```\n\nO cerere trimisă direct serverului are `Email=ana`. `ModelState.IsValid` este true. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Required]` oprește verificarea celorlalte atribute",
+    "correct": false,
+    "explanation": "Atributele unei proprietăți se verifică fiecare. Aici al doilea nu are ce verifica."
+   },
+   {
+    "id": "b",
+    "text": "`DataType` validează formatul doar dacă are `ErrorMessage`",
+    "correct": false,
+    "explanation": "Mesajul nu activează o regulă. `DataType` nu verifică formatul nici cu mesaj."
+   },
+   {
+    "id": "c",
+    "text": "`DataType` descrie tipul pentru afișare, dar nu validează formatul",
+    "correct": true,
+    "explanation": "Corect. Regula de format vine din `[EmailAddress]`. `DataType` influențează doar câmpul generat."
+   },
+   {
+    "id": "d",
+    "text": "`ana` este o adresă de e-mail acceptată, fiindcă domeniul este opțional",
+    "correct": false,
+    "explanation": "`[EmailAddress]` ar respinge `ana`, fiindcă lipsește `@`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0006",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\n[Required]\n[Display(Name = \"Titlul evenimentului\")]\npublic string Title { get; set; } = string.Empty;\n```\n\nÎn View există `<label asp-for=\"Title\"></label>`. Ce text are eticheta și ce mesaj apare la un titlu gol?",
+  "options": [
+   {
+    "id": "a",
+    "text": "„Titlul evenimentului” și „The Titlul evenimentului field is required.”",
+    "correct": true,
+    "explanation": "Corect. `Display` stabilește numele afișat, folosit și de etichetă, și de mesajul implicit."
+   },
+   {
+    "id": "b",
+    "text": "„Titlul evenimentului” și „Câmpul Titlul evenimentului este obligatoriu.”",
+    "correct": false,
+    "explanation": "Doar numele se schimbă. Restul mesajului implicit rămâne în engleză."
+   },
+   {
+    "id": "c",
+    "text": "„Titlul evenimentului” și „The Title field is required.”",
+    "correct": false,
+    "explanation": "Mesajul implicit folosește tot numele afișat, nu pe cel al proprietății."
+   },
+   {
+    "id": "d",
+    "text": "„Title” și „Titlul evenimentului”",
+    "correct": false,
+    "explanation": "`Display` nu este un mesaj de eroare. Acesta s-ar scrie în `ErrorMessage`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0007",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un eveniment poate avea **cel mult 5** etichete:\n\n```csharp\npublic List<string> Tags { get; set; } = new();\n```\n\nCe atribut exprimă regula?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[MinLength(5)]`",
+    "correct": false,
+    "explanation": "Ar cere cel puțin 5 etichete, nu cel mult 5."
+   },
+   {
+    "id": "b",
+    "text": "`[Range(0, 5)]`",
+    "correct": false,
+    "explanation": "`Range` verifică o valoare, de exemplu un număr, nu câte elemente are o colecție."
+   },
+   {
+    "id": "c",
+    "text": "`[StringLength(5)]`",
+    "correct": false,
+    "explanation": "Se aplică doar pe `string`. Pe o listă, verificarea eșuează cu o excepție."
+   },
+   {
+    "id": "d",
+    "text": "`[MaxLength(5)]`",
+    "correct": true,
+    "explanation": "Corect. Se aplică pe texte, array-uri și colecții. La o colecție numără elementele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 3
+   },
+   {
+    "source": "C8",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0008",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "multiple",
+  "prompt": "O proprietate `string` are deja `[Required]` și este în baza de date ca `nvarchar(max) NOT NULL`. Selectează toate modificările care schimbă schema, deci cer o migrație.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adăugarea lui `[MaxLength(50)]`",
+    "correct": true,
+    "explanation": "Corect. Lungimea maximă devine dimensiunea coloanei: `nvarchar(50)`."
+   },
+   {
+    "id": "b",
+    "text": "Adăugarea lui `[StringLength(50)]`",
+    "correct": true,
+    "explanation": "Corect. Și acest atribut dă lungimea maximă a coloanei: `nvarchar(50)`."
+   },
+   {
+    "id": "c",
+    "text": "Adăugarea unui `ErrorMessage` la `[Required]`",
+    "correct": false,
+    "explanation": "Mesajul este folosit doar la afișare. Coloana era deja NOT NULL."
+   },
+   {
+    "id": "d",
+    "text": "Adăugarea lui `[EmailAddress]`",
+    "correct": false,
+    "explanation": "Formatul se verifică la validare. Coloana rămâne un text obișnuit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 4
+   },
+   {
+    "source": "C8",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0009",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Recenzie\n{\n    [Range(1, 5, ErrorMessage = \"Nota este între 1 și 5\")]\n    public int Nota { get; set; }\n}\n\n[HttpPost]\npublic IActionResult New(Recenzie r)\n{\n    return Content(r.Nota + \" \" + ModelState.IsValid);\n}\n```\n\nFormularul nu conține deloc un câmp `Nota`. Ce răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciun text: cererea este respinsă înainte de acțiune",
+    "correct": false,
+    "explanation": "Într-un Controller MVC, erorile ajung în `ModelState`, iar acțiunea se execută."
+   },
+   {
+    "id": "b",
+    "text": "`0 False`",
+    "correct": true,
+    "explanation": "Corect. Proprietatea păstrează valoarea implicită 0. Aceasta este validată ca oricare alta și nu este între 1 și 5."
+   },
+   {
+    "id": "c",
+    "text": "`0 True`",
+    "correct": false,
+    "explanation": "Validarea privește obiectul întreg, nu doar câmpurile trimise."
+   },
+   {
+    "id": "d",
+    "text": "`1 True`",
+    "correct": false,
+    "explanation": "`Range` verifică valoarea. Nu o înlocuiește cu minimul permis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 2
+   },
+   {
+    "source": "C8",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0010",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un formular de înscriere cere o adresă de e-mail, un număr de telefon și un cod format din două litere mari urmate de patru cifre, de exemplu `AB1234`. Ce atribute verifică formatul lor, în această ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Required`, `Required`, `Required`",
+    "correct": false,
+    "explanation": "`Required` verifică doar că există o valoare, nu și forma ei."
+   },
+   {
+    "id": "b",
+    "text": "`Display`, `Phone`, `DataType`",
+    "correct": false,
+    "explanation": "`Display` și `DataType` privesc afișarea. Nu verifică nimic."
+   },
+   {
+    "id": "c",
+    "text": "`EmailAddress`, `Range`, `StringLength`",
+    "correct": false,
+    "explanation": "`Range` verifică un interval de valori, iar `StringLength` doar lungimea. `123456` ar trece drept cod."
+   },
+   {
+    "id": "d",
+    "text": "`EmailAddress`, `Phone`, `RegularExpression`",
+    "correct": true,
+    "explanation": "Corect. Primele două au atribute predefinite. Un format propriu se descrie printr-o expresie regulată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 2
+   },
+   {
+    "source": "C8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0011",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În Model, `Title` are `[Required(ErrorMessage = \"Titlul este obligatoriu\")]`. În View există câmpul `<input asp-for=\"Title\" />`. Ce adaugi ca mesajul să apară sub câmp, după o trimitere respinsă de server?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<label asp-for=\"Title\"></label>`",
+    "correct": false,
+    "explanation": "Eticheta afișează numele câmpului, nu starea validării."
+   },
+   {
+    "id": "b",
+    "text": "`<span asp-validation-for=\"Title\"></span>`",
+    "correct": true,
+    "explanation": "Corect. Este locul în care se scrie mesajul de eroare al proprietății `Title`."
+   },
+   {
+    "id": "c",
+    "text": "`<span asp-for=\"Title\"></span>`",
+    "correct": false,
+    "explanation": "`asp-for` leagă un câmp de proprietate. Pe `span` nu are efect și nu afișează erori."
+   },
+   {
+    "id": "d",
+    "text": "`<span>@Model.Title.ErrorMessage</span>`",
+    "correct": false,
+    "explanation": "`Title` este un `string`. Mesajul aparține atributului, iar erorile sunt în `ModelState`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 8
+   },
+   {
+    "source": "C8",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0012",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "View-ul conține `<input asp-for=\"Title\" />` și `<span asp-validation-for=\"Title\"></span>`. Ștergi numai elementul `span`. `Title` are `[Required]`, iar acțiunea verifică `ModelState.IsValid`. Ce se pierde?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Validarea lui `Title` pe server, deci titlul gol se salvează",
+    "correct": false,
+    "explanation": "Serverul citește atributele din Model. Nu știe ce elemente conține View-ul."
+   },
+   {
+    "id": "b",
+    "text": "Doar locul în care apare mesajul. Regula este verificată în continuare",
+    "correct": true,
+    "explanation": "Corect. `asp-for` generează atributele `data-val` de pe câmp, iar serverul validează Modelul independent de View."
+   },
+   {
+    "id": "c",
+    "text": "Atributele `data-val` de pe `input`, deci și validarea din browser",
+    "correct": false,
+    "explanation": "Ele sunt generate de `asp-for`, chiar dacă nu există niciun `asp-validation-for` în pagină."
+   },
+   {
+    "id": "d",
+    "text": "Trimiterea titlului la server, fiindcă nu mai este legat de Model",
+    "correct": false,
+    "explanation": "Valoarea este trimisă de `input`, prin `name`. Elementul `span` nu trimite nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 15
+   },
+   {
+    "source": "C8",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0013",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Title` are `[Required(ErrorMessage = \"Titlul este obligatoriu\")]`. Acțiunea POST conține:\n\n```csharp\nif (string.IsNullOrEmpty(ev.Title))\n{\n    ModelState.AddModelError(string.Empty, \"Verificați formularul\");\n}\n```\n\napoi afișează din nou View-ul, în care sumarul este:\n\n```cshtml\n<div asp-validation-summary=\"ModelOnly\"></div>\n```\n\nTitlul a fost trimis gol. Ce afișează sumarul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar „Verificați formularul”",
+    "correct": true,
+    "explanation": "Corect. `ModelOnly` afișează erorile generale, adăugate cu cheia goală."
+   },
+   {
+    "id": "b",
+    "text": "Ambele mesaje",
+    "correct": false,
+    "explanation": "Așa ar fi cu `asp-validation-summary=\"All\"`."
+   },
+   {
+    "id": "c",
+    "text": "Doar „Titlul este obligatoriu”",
+    "correct": false,
+    "explanation": "Numele `ModelOnly` pare să indice atributele din Model. Mesajul lui `Title` este însă legat de un câmp, deci este exclus."
+   },
+   {
+    "id": "d",
+    "text": "Niciun mesaj",
+    "correct": false,
+    "explanation": "Ar fi adevărat pentru valoarea `None` sau dacă nu ar exista erori generale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 21
+   },
+   {
+    "source": "C8",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0014",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`Title` și `Location` au `[Required]`. View-ul conține, pentru mesaje, numai:\n\n```cshtml\n<div asp-validation-summary=\"ModelOnly\"></div>\n<span asp-validation-for=\"Title\"></span>\n```\n\nScripturile de validare din browser nu sunt incluse. Acțiunea întoarce `View(ev)` când `ModelState.IsValid` este false și nu adaugă alte erori. Utilizatorul completează titlul și uită locația. Ce vede după trimitere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Formularul reafișat, cu eroarea locației în sumar",
+    "correct": false,
+    "explanation": "Ar apărea cu `All`. `ModelOnly` afișează doar erorile generale."
+   },
+   {
+    "id": "b",
+    "text": "Formularul reafișat, cu eroarea locației lângă titlu",
+    "correct": false,
+    "explanation": "`asp-validation-for=\"Title\"` afișează doar erorile proprietății `Title`."
+   },
+   {
+    "id": "c",
+    "text": "Lista evenimentelor, fiindcă evenimentul a fost salvat",
+    "correct": false,
+    "explanation": "`ModelState.IsValid` este false și fără mesaj în pagină. Afișarea nu influențează validarea."
+   },
+   {
+    "id": "d",
+    "text": "Formularul reafișat, fără niciun mesaj",
+    "correct": true,
+    "explanation": "Corect. Eroarea aparține câmpului `Location`: `ModelOnly` o exclude, iar un `asp-validation-for=\"Location\"` lipsește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 21
+   },
+   {
+    "source": "C8",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0015",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Titlul este singura proprietate validată și are mesajul „Titlul este obligatoriu”. View-ul conține:\n\n```cshtml\n<div asp-validation-summary=\"All\"></div>\n<input asp-for=\"Title\" />\n<span asp-validation-for=\"Title\"></span>\n```\n\nDupă un POST cu titlul gol, serverul reafișează View-ul. De câte ori vede utilizatorul mesajul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "De trei ori, fiindcă apare și în `data-val-required`",
+    "correct": false,
+    "explanation": "Mesajul este și în acel atribut, dar atributele HTML nu se afișează în pagină."
+   },
+   {
+    "id": "b",
+    "text": "O dată, lângă câmp",
+    "correct": false,
+    "explanation": "Ar fi așa cu `ModelOnly`, care lasă erorile câmpurilor în afara sumarului."
+   },
+   {
+    "id": "c",
+    "text": "De două ori",
+    "correct": true,
+    "explanation": "Corect. `All` include și erorile câmpurilor, iar `asp-validation-for` afișează aceeași eroare lângă câmp."
+   },
+   {
+    "id": "d",
+    "text": "O dată, în sumar",
+    "correct": false,
+    "explanation": "`asp-validation-for` funcționează independent de sumar. Framework-ul nu elimină repetițiile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 21
+   },
+   {
+    "source": "C8",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0016",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Acțiunea verifică dacă există deja un eveniment cu același titlu. În View sunt `<div asp-validation-summary=\"ModelOnly\">` și `<span asp-validation-for=\"Title\">`. Vrei ca mesajul „Titlul există deja” să apară **lângă câmpul titlului**. Ce scrii în acțiune?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ModelState.AddModelError(\"Titlul există deja\", \"Title\");`",
+    "correct": false,
+    "explanation": "Argumentele sunt inversate: întâi cheia, apoi mesajul."
+   },
+   {
+    "id": "b",
+    "text": "`ModelState.AddModelError(string.Empty, \"Titlul există deja\");`",
+    "correct": false,
+    "explanation": "Cheia goală înseamnă o eroare generală, afișată în sumar."
+   },
+   {
+    "id": "c",
+    "text": "`TempData[\"Title\"] = \"Titlul există deja\";`",
+    "correct": false,
+    "explanation": "`TempData` nu este legat de validare. `asp-validation-for` citește din `ModelState`."
+   },
+   {
+    "id": "d",
+    "text": "`ModelState.AddModelError(\"Title\", \"Titlul există deja\");`",
+    "correct": true,
+    "explanation": "Corect. Primul argument este cheia. Când este numele proprietății, mesajul este afișat de `asp-validation-for` al ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0017",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care linie este echivalentul cu HTML Helpers pentru `<span asp-validation-for=\"Title\" class=\"text-danger\"></span>`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`@Html.LabelFor(m => m.Title, \"\", new { @class = \"text-danger\" })`",
+    "correct": false,
+    "explanation": "Generează o etichetă pentru câmp, nu un mesaj de eroare."
+   },
+   {
+    "id": "b",
+    "text": "`@Html.ValidationSummary(true, \"\", new { @class = \"text-danger\" })`",
+    "correct": false,
+    "explanation": "Acesta este sumarul erorilor generale, echivalent cu `asp-validation-summary=\"ModelOnly\"`."
+   },
+   {
+    "id": "c",
+    "text": "`@Html.ValidationMessageFor(m => m.Title, \"\", new { @class = \"text-danger\" })`",
+    "correct": true,
+    "explanation": "Corect. Expresia lambda indică proprietatea ale cărei erori se afișează."
+   },
+   {
+    "id": "d",
+    "text": "`@Html.TextBoxFor(m => m.Title, \"\", new { @class = \"text-danger\" })`",
+    "correct": false,
+    "explanation": "Generează câmpul de text, nu locul mesajului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 8
+   },
+   {
+    "source": "C8",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0018",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "afisare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Title` are `[MinLength(5, ErrorMessage = \"Titlu prea scurt\")]`. Utilizatorul trimite titlul `Hack`, iar acțiunea ajunge la `return View(ev);`. Scripturile din browser lipsesc. Ce conține formularul reafișat, pentru `<input asp-for=\"Title\" />` și `<span asp-validation-for=\"Title\">`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Câmpul cu `Hack` și niciun mesaj",
+    "correct": false,
+    "explanation": "`View(ev)` se execută în aceeași cerere, deci erorile din `ModelState` sunt disponibile."
+   },
+   {
+    "id": "b",
+    "text": "Câmpul cu `Hack` și mesajul „Titlu prea scurt”",
+    "correct": true,
+    "explanation": "Corect. Valoarea greșită este păstrată, ca utilizatorul să o corecteze, iar mesajul explică problema."
+   },
+   {
+    "id": "c",
+    "text": "Câmpul gol și mesajul „Titlu prea scurt”",
+    "correct": false,
+    "explanation": "Valorile respinse nu sunt șterse. Utilizatorul ar trebui să scrie totul din nou."
+   },
+   {
+    "id": "d",
+    "text": "Câmpul gol și niciun mesaj",
+    "correct": false,
+    "explanation": "Așa ar arăta formularul după o redirecționare, care este o cerere nouă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 14
+   },
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0019",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "client",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În `_Layout.cshtml`, scripturile sunt în această ordine:\n\n```html\n<script src=\"~/lib/jquery-validation/dist/jquery.validate.min.js\"></script>\n<script src=\"~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js\"></script>\n<script src=\"~/lib/jquery/dist/jquery.min.js\"></script>\n```\n\nMesajele de validare nu apar în browser înainte de trimitere. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scripturile din Layout nu au efect asupra formularelor din alte View-uri",
+    "correct": false,
+    "explanation": "Layout-ul face parte din fiecare pagină finală, deci scripturile lui sunt active în toate."
+   },
+   {
+    "id": "b",
+    "text": "jQuery trebuie inclus primul, fiindcă celelalte două depind de el",
+    "correct": true,
+    "explanation": "Corect. Scripturile se execută în ordine. La încărcarea celor de validare, jQuery nu există încă."
+   },
+   {
+    "id": "c",
+    "text": "Al doilea script îl anulează pe primul, deci trebuie păstrat doar unul",
+    "correct": false,
+    "explanation": "Ele lucrează împreună: unul aplică regulile, celălalt le citește din atributele `data-val`."
+   },
+   {
+    "id": "d",
+    "text": "Scripturile trebuie scrise în Model, lângă atributele de validare",
+    "correct": false,
+    "explanation": "Modelul conține C#. Scripturile se includ în paginile trimise browserului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c14-0020",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "client",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Scripturile de validare sunt incluse corect, iar `Title` are `[Required]`. Utilizatorul lasă titlul gol și apasă butonul de trimitere. Ce cerere ajunge la server?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un POST fără câmpul `Title`, fiindcă este gol",
+    "correct": false,
+    "explanation": "Un câmp gol s-ar trimite ca `Title=`. Aici formularul este însă oprit."
+   },
+   {
+    "id": "b",
+    "text": "Un POST, la care serverul răspunde cu formularul și mesajul",
+    "correct": false,
+    "explanation": "Așa se întâmplă fără scripturile de validare."
+   },
+   {
+    "id": "c",
+    "text": "Un GET, prin care browserul cere textul mesajului",
+    "correct": false,
+    "explanation": "Mesajul este deja în pagină, în `data-val-required`."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna: mesajul apare, iar formularul nu este trimis",
+    "correct": true,
+    "explanation": "Corect. Regulile din atributele `data-val` sunt verificate în browser, înainte de trimitere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c14-0021",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "client",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Atributele de validare sunt în Model, iar scripturile de validare sunt incluse. Acțiunea `New` (POST) salvează direct, **fără** să verifice `ModelState.IsValid`. Din browser, un titlu prea scurt nu poate fi trimis. Este suficient?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nu: o cerere trimisă fără browser ocolește scripturile, iar datele greșite se salvează",
+    "correct": true,
+    "explanation": "Corect. Validarea din browser este pentru confort. Regula sigură este cea verificată pe server."
+   },
+   {
+    "id": "b",
+    "text": "Da: serverul oprește singur acțiunea când `ModelState` conține erori",
+    "correct": false,
+    "explanation": "Într-un Controller MVC, acțiunea rulează oricum. Tu decizi cu `if (ModelState.IsValid)`."
+   },
+   {
+    "id": "c",
+    "text": "Nu: fără `ModelState.IsValid` în acțiune, nici scripturile din browser nu pornesc",
+    "correct": false,
+    "explanation": "Scripturile folosesc doar HTML-ul paginii. Nu știu ce conține acțiunea."
+   },
+   {
+    "id": "d",
+    "text": "Da: atributele `data-val` sunt verificate și de server la fiecare cerere",
+    "correct": false,
+    "explanation": "Serverul nu primește atributele HTML. El verifică Modelul, dar rezultatul trebuie citit în acțiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 15
+   },
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0022",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "client",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pentru o proprietate `string`, helperul a generat:\n\n```html\n<input data-val=\"true\"\n       data-val-length=\"Numele are între 3 și 20 de caractere\"\n       data-val-length-max=\"20\" data-val-length-min=\"3\"\n       data-val-required=\"Numele este obligatoriu\"\n       id=\"Nume\" maxlength=\"20\" name=\"Nume\" type=\"text\" value=\"\" />\n```\n\nCe atribute are proprietatea în Model, pe lângă mesajele de eroare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Required]`, `[MinLength(3)]` și `[MaxLength(20)]`",
+    "correct": false,
+    "explanation": "Două atribute separate ar genera două reguli: `data-val-minlength` și `data-val-maxlength`, fiecare cu mesajul ei."
+   },
+   {
+    "id": "b",
+    "text": "`[Required]` și `[Range(3, 20)]`",
+    "correct": false,
+    "explanation": "Un interval de valori ar genera `data-val-range`, nu `data-val-length`."
+   },
+   {
+    "id": "c",
+    "text": "Doar `[StringLength(20, MinimumLength = 3)]`",
+    "correct": false,
+    "explanation": "`data-val-required` și mesajul „Numele este obligatoriu” arată că există și `[Required]`."
+   },
+   {
+    "id": "d",
+    "text": "`[Required]` și `[StringLength(20, MinimumLength = 3)]`",
+    "correct": true,
+    "explanation": "Corect. Minimul și maximul apar sub aceeași regulă, `data-val-length`, deci vin dintr-un singur atribut."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 15
+   },
+   {
+    "source": "C8",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0023",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "client",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Același formular invalid este trimis din două versiuni ale aplicației: una cu scripturile de validare incluse, alta fără ele. În ambele, View-ul are `asp-validation-for`, iar acțiunea verifică `ModelState.IsValid` și întoarce `View(ev)`. Ce diferență observă utilizatorul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fără scripturi mesajele nu apar deloc, dar datele nu se salvează",
+    "correct": false,
+    "explanation": "Serverul reafișează pagina cu mesajele completate în elementele `asp-validation-for`."
+   },
+   {
+    "id": "b",
+    "text": "Fără scripturi mesajele apar în engleză, nu cu textul scris în `ErrorMessage`",
+    "correct": false,
+    "explanation": "Serverul folosește același `ErrorMessage` din Model."
+   },
+   {
+    "id": "c",
+    "text": "Fără scripturi datele greșite se salvează, fără niciun mesaj",
+    "correct": false,
+    "explanation": "`ModelState.IsValid` este false pe server și fără scripturi."
+   },
+   {
+    "id": "d",
+    "text": "Cu scripturi mesajele apar imediat, fără ele abia după răspunsul serverului",
+    "correct": true,
+    "explanation": "Corect. În ambele cazuri datele greșite sunt respinse. Diferă momentul și locul verificării."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 15
+   },
+   {
+    "source": "L8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c14-0024",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "nullable",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Bilet\n{\n    [Required(ErrorMessage = \"Lipsește rândul\")]\n    public int Rand { get; set; }\n\n    [Required(ErrorMessage = \"Lipsește locul\")]\n    public int? Loc { get; set; }\n}\n```\n\nScripturile din browser lipsesc. Formularul este trimis cu ambele câmpuri goale: `Rand=&Loc=`. Ce mesaje rezultă pe server?",
+  "options": [
+   {
+    "id": "a",
+    "text": "„Lipsește rândul” pentru `Rand` și niciun mesaj pentru `Loc`",
+    "correct": false,
+    "explanation": "`int?` permite null ca tip, dar `[Required]` cere totuși o valoare."
+   },
+   {
+    "id": "b",
+    "text": "Doar „Lipsește locul”, fiindcă `Rand` devine 0",
+    "correct": false,
+    "explanation": "0 rămâne în obiect, dar conversia eșuată a textului gol este înregistrată ca eroare."
+   },
+   {
+    "id": "c",
+    "text": "„Lipsește rândul” și „Lipsește locul”",
+    "correct": false,
+    "explanation": "Așa ar fi dacă ambele proprietăți ar fi nullable."
+   },
+   {
+    "id": "d",
+    "text": "Unul implicit, în engleză, pentru `Rand` și „Lipsește locul” pentru `Loc`",
+    "correct": true,
+    "explanation": "Corect. Textul gol nu poate deveni `int`, iar eroarea de conversie apare înainte de `[Required]`. Pentru `int?` devine null, iar `[Required]` își afișează mesajul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 11
+   },
+   {
+    "source": "C8",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0025",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "nullable",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Event\n{\n    [Required(ErrorMessage = \"Categoria este obligatorie\")]\n    public int CategoryId { get; set; }\n}\n\n[HttpPost]\npublic IActionResult New(Event ev)\n{\n    return Content(ModelState.IsValid + \" \" + ev.CategoryId);\n}\n```\n\nO cerere este trimisă dintr-un alt program, **fără** câmpul `CategoryId` (nu gol, ci absent). Ce răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False 0`, cu mesajul implicit despre valoarea goală",
+    "correct": false,
+    "explanation": "Acel mesaj apare când câmpul există, dar este gol. Aici nu a fost nimic de convertit."
+   },
+   {
+    "id": "b",
+    "text": "`True 0`",
+    "correct": true,
+    "explanation": "Corect. `[Required]` verifică să nu fie null, iar un `int` nu este niciodată null. Fără o valoare trimisă, nu există nici eroare de conversie."
+   },
+   {
+    "id": "c",
+    "text": "`False 0`, cu mesajul din `[Required]`",
+    "correct": false,
+    "explanation": "Mesajul ar apărea cu `int?`: proprietatea ar rămâne null, iar regula ar fi încălcată."
+   },
+   {
+    "id": "d",
+    "text": "O excepție, fiindcă un câmp obligatoriu lipsește",
+    "correct": false,
+    "explanation": "Model binding nu aruncă excepții pentru valori lipsă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 2
+   },
+   {
+    "source": "C8",
+    "page": 11
+   },
+   {
+    "source": "C8",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0026",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "nullable",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tipurile de referință nullable sunt activate. Pentru două proprietăți se generează tabelul:\n\n```csharp\n[Required]\npublic int? CategoryId { get; set; }\n\npublic int? MaxSeats { get; set; }\n```\n\nCum sunt coloanele în baza de date?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele acceptă NULL, fiindcă ambele sunt `int?`",
+    "correct": false,
+    "explanation": "Tipul singur ar însemna NULL permis, dar `[Required]` este folosit și la crearea schemei."
+   },
+   {
+    "id": "b",
+    "text": "`CategoryId` este NOT NULL, `MaxSeats` acceptă NULL",
+    "correct": true,
+    "explanation": "Corect. `[Required]` face coloana obligatorie, chiar dacă tipul C# are `?`."
+   },
+   {
+    "id": "c",
+    "text": "Ambele sunt NOT NULL, fiindcă tipul de bază este `int`",
+    "correct": false,
+    "explanation": "Semnul `?` contează: fără `[Required]`, `int?` devine o coloană care acceptă NULL."
+   },
+   {
+    "id": "d",
+    "text": "`CategoryId` acceptă NULL, `MaxSeats` este NOT NULL",
+    "correct": false,
+    "explanation": "Este invers. `[Required]` cere o valoare, nu o face opțională."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0027",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "nullable",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Clasa `Event` are `public virtual Category? Category { get; set; }`. Pagina primește un eveniment a cărui categorie nu a fost încărcată, deci `Category` este null.\n\n```cshtml\n@model Event\n<p>@Model.Category?.CategoryName</p>\n<p>@Model.Category.CategoryName</p>\n```\n\nCe se întâmplă la fiecare linie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prima produce o eroare de compilare, a doua produce o excepție",
+    "correct": false,
+    "explanation": "`?.` este permis în expresiile Razor, ca în orice cod C#."
+   },
+   {
+    "id": "b",
+    "text": "Ambele afișează un paragraf gol",
+    "correct": false,
+    "explanation": "Semnul `?` din declarația proprietății nu protejează accesul. Trebuie scris și la folosire."
+   },
+   {
+    "id": "c",
+    "text": "Prima afișează un paragraf gol, a doua produce o excepție",
+    "correct": true,
+    "explanation": "Corect. `?.` se oprește la null și întoarce null, care se afișează ca nimic. Accesul direct prin `.` la un membru al lui null eșuează."
+   },
+   {
+    "id": "d",
+    "text": "Ambele produc o excepție",
+    "correct": false,
+    "explanation": "`?.` este făcut tocmai pentru acest caz și nu aruncă excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0028",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "nullable",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Tipurile de referință nullable sunt activate. Un câmp facultativ pentru observații este declarat fără niciun atribut:\n\n```csharp\npublic string Observatii { get; set; } = string.Empty;\n```\n\nCând utilizatorul îl lasă gol, `ModelState.IsValid` este false. Care este corectura?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Required(ErrorMessage = \"\")] string Observatii`",
+    "correct": false,
+    "explanation": "Ar face regula explicită, nu ar elimina-o. Câmpul ar rămâne obligatoriu."
+   },
+   {
+    "id": "b",
+    "text": "`[MinLength(0)] string Observatii`",
+    "correct": false,
+    "explanation": "Nu schimbă faptul că un `string` fără `?` este obligatoriu."
+   },
+   {
+    "id": "c",
+    "text": "`[NotMapped] string Observatii`",
+    "correct": false,
+    "explanation": "Ar elimina coloana din baza de date, iar validarea ar rămâne la fel."
+   },
+   {
+    "id": "d",
+    "text": "`string? Observatii`",
+    "correct": true,
+    "explanation": "Corect. Un tip referință fără `?` este considerat obligatoriu la validare. Semnul `?` îl face facultativ."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 12
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0029",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Vrei un atribut propriu, `[ParValidation]`, care acceptă numai numere pare. Cum definești clasa lui?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Moștenește `Controller` și definește acțiunea `IsValid`",
+    "correct": false,
+    "explanation": "Regula nu este o acțiune apelată din browser. Ea aparține Modelului."
+   },
+   {
+    "id": "b",
+    "text": "Implementează `IValidatableObject` și metoda `Validate`",
+    "correct": false,
+    "explanation": "Această interfață o implementează Modelul, pentru reguli cu mai multe proprietăți. Nu creează un atribut."
+   },
+   {
+    "id": "c",
+    "text": "Moștenește `ValidationAttribute` și suprascrie `IsValid`",
+    "correct": true,
+    "explanation": "Corect. Framework-ul apelează `IsValid` cu valoarea proprietății, la fel ca la atributele predefinite."
+   },
+   {
+    "id": "d",
+    "text": "Moștenește `ModelState` și suprascrie `IsValid`",
+    "correct": false,
+    "explanation": "`ModelState` păstrează rezultatele validării. Regulile sunt definite în altă parte."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 24
+   },
+   {
+    "source": "C8",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c14-0030",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`Date` are `[Required]` și `[FutureDateValidation]`, atributul care respinge orice dată care nu este în viitor. Un eveniment a avut loc anul trecut. Utilizatorul îl deschide la editare, corectează o greșeală din titlu și salvează. Acțiunea `Edit` verifică `ModelState.IsValid`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Salvarea este respinsă din cauza datei, chiar dacă nu a fost schimbată",
+    "correct": true,
+    "explanation": "Corect. Formularul trimite toate câmpurile, iar regula se aplică la fiecare validare a Modelului."
+   },
+   {
+    "id": "b",
+    "text": "Titlul se salvează, iar data este mutată automat în viitor",
+    "correct": false,
+    "explanation": "Un atribut de validare acceptă sau respinge valoarea. Nu o modifică."
+   },
+   {
+    "id": "c",
+    "text": "Titlul se salvează, fiindcă data nu a fost modificată",
+    "correct": false,
+    "explanation": "Validarea nu compară cu valoarea din bază. Verifică data primită."
+   },
+   {
+    "id": "d",
+    "text": "Titlul se salvează, fiindcă regula se aplică doar la adăugare",
+    "correct": false,
+    "explanation": "Atributul este pe proprietate, deci acționează la orice acțiune care primește Modelul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0031",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pentru o rezervare, `DataSfarsit` trebuie să fie după `DataInceput`. Ce mecanism se potrivește cel mai direct?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Display]` pe ambele proprietăți",
+    "correct": false,
+    "explanation": "Schimbă numele afișat și nu validează nimic."
+   },
+   {
+    "id": "b",
+    "text": "`[Range]` pe `DataSfarsit`, cu `DataInceput` ca minim",
+    "correct": false,
+    "explanation": "Argumentele unui atribut sunt constante. Nu pot fi valoarea altei proprietăți."
+   },
+   {
+    "id": "c",
+    "text": "`[Required]` pe ambele proprietăți",
+    "correct": false,
+    "explanation": "Verifică doar că ambele date sunt completate, nu și ordinea lor."
+   },
+   {
+    "id": "d",
+    "text": "`IValidatableObject`, implementat de clasa rezervării",
+    "correct": true,
+    "explanation": "Corect. Metoda `Validate` are acces la toate proprietățile obiectului, deci le poate compara."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c14-0032",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Rezervare : IValidatableObject\n{\n    [Required(ErrorMessage = \"Numele lipsește\")]\n    public string? Nume { get; set; }\n    public int Adulti { get; set; }\n    public int Copii { get; set; }\n\n    public IEnumerable<ValidationResult> Validate(ValidationContext c)\n    {\n        if (Adulti + Copii > 6)\n        {\n            yield return new ValidationResult(\"Prea multe persoane\");\n        }\n    }\n}\n```\n\nFormularul trimite `Nume=&Adulti=5&Copii=4`. Ce erori conține `ModelState`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna, fiindcă `Validate` trebuie apelată din Controller",
+    "correct": false,
+    "explanation": "Framework-ul o apelează singur, la validarea Modelului."
+   },
+   {
+    "id": "b",
+    "text": "Doar „Numele lipsește”",
+    "correct": true,
+    "explanation": "Corect. `Validate` se apelează numai după ce validările de pe proprietăți au trecut. A doua eroare apare abia după completarea numelui."
+   },
+   {
+    "id": "c",
+    "text": "Doar „Prea multe persoane”",
+    "correct": false,
+    "explanation": "Atributele au prioritate: sunt verificate primele, iar o eroare la ele oprește apelul lui `Validate`."
+   },
+   {
+    "id": "d",
+    "text": "„Numele lipsește” și „Prea multe persoane”",
+    "correct": false,
+    "explanation": "Ambele reguli sunt încălcate, dar metoda `Validate` nu mai ajunge să ruleze."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0033",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În metoda `Validate` a Modelului, o regulă se încheie cu:\n\n```csharp\nyield return new ValidationResult(\"Descrierea trebuie să conțină linkul\");\n```\n\nView-ul are `<span asp-validation-for=\"Description\"></span>` și niciun sumar. Regula este încălcată, formularul se reafișează, dar mesajul nu apare. Ce schimbi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adaugi al doilea argument: `new[] { nameof(Description) }`",
+    "correct": true,
+    "explanation": "Corect. El leagă eroarea de proprietate. Fără el, eroarea este generală și poate apărea numai într-un sumar."
+   },
+   {
+    "id": "b",
+    "text": "Înlocuiești `yield return` cu `return`",
+    "correct": false,
+    "explanation": "Metoda întoarce o colecție de erori. Un singur `ValidationResult` nu are tipul cerut, deci codul nu compilează."
+   },
+   {
+    "id": "c",
+    "text": "Înlocuiești `asp-validation-for` cu `asp-for`",
+    "correct": false,
+    "explanation": "`asp-for` nu afișează erori, iar pe `span` nu are niciun efect."
+   },
+   {
+    "id": "d",
+    "text": "Adaugi `[Required]` pe `Description`",
+    "correct": false,
+    "explanation": "Regula se referă la conținut. Mesajul ei ar rămâne tot general."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0034",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic IEnumerable<ValidationResult> Validate(ValidationContext c)\n{\n    if (Pret < 0)\n    {\n        yield return new ValidationResult(\"Preț negativ\");\n    }\n    if (Reducere > Pret)\n    {\n        yield return new ValidationResult(\"Reducere prea mare\");\n    }\n}\n```\n\nRestul validărilor au trecut. Câte erori produce un obiect cu `Pret = -5` și `Reducere = 10`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Una, „Preț negativ”",
+    "correct": false,
+    "explanation": "Așa ar fi cu un `return` obișnuit, care încheie metoda. `yield return` nu o încheie."
+   },
+   {
+    "id": "b",
+    "text": "Două",
+    "correct": true,
+    "explanation": "Corect. `yield return` adaugă o eroare în secvență, iar execuția continuă cu instrucțiunile următoare."
+   },
+   {
+    "id": "c",
+    "text": "Niciuna, fiindcă nu se creează o listă",
+    "correct": false,
+    "explanation": "Cu `yield return` nu este nevoie de o listă creată explicit."
+   },
+   {
+    "id": "d",
+    "text": "Una, „Reducere prea mare”",
+    "correct": false,
+    "explanation": "A doua eroare nu o înlocuiește pe prima. Ambele fac parte din colecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 26
+   },
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0035",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\nstatic IEnumerable<int> Numere()\n{\n    for (int i = 1; i <= 3; i++)\n    {\n        Console.Write(\"p\" + i + \" \");\n        yield return i;\n    }\n}\n\nforeach (var n in Numere())\n{\n    Console.Write(\"c\" + n + \" \");\n}\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`p1 c1 p2 c2 p3 c3`",
+    "correct": true,
+    "explanation": "Corect. Fiecare element este produs numai când bucla îl cere, deci producerea și consumul alternează."
+   },
+   {
+    "id": "b",
+    "text": "`c1 c2 c3`",
+    "correct": false,
+    "explanation": "Codul metodei se execută, inclusiv afișarea, chiar dacă pe bucăți."
+   },
+   {
+    "id": "c",
+    "text": "`p1 p2 p3 c1 c2 c3`",
+    "correct": false,
+    "explanation": "Așa ar fi dacă metoda ar construi întâi o listă completă și ar întoarce-o la final."
+   },
+   {
+    "id": "d",
+    "text": "`p1 c1`",
+    "correct": false,
+    "explanation": "`yield return` nu încheie metoda. La următorul element cerut, execuția continuă din același loc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 26
+   },
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0036",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "custom",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class ParValidation : ValidationAttribute\n{\n    protected override ValidationResult? IsValid(\n        object? value, ValidationContext context)\n    {\n        if (value is int n && n % 2 == 0)\n        {\n            return ValidationResult.Success;\n        }\n        return new ValidationResult(\"Numărul trebuie să fie par\");\n    }\n}\n\n[ParValidation]\npublic int? Locuri { get; set; }\n```\n\n`Locuri` este facultativ. Când utilizatorul lasă câmpul gol, primește mesajul „Numărul trebuie să fie par”. Ce lipsește din atribut?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La început: dacă `value` este null, întoarce `ValidationResult.Success`",
+    "correct": true,
+    "explanation": "Corect. Pentru un câmp gol, `value is int n` este fals. Lipsa valorii trebuie acceptată aici și verificată, la nevoie, de `[Required]`."
+   },
+   {
+    "id": "b",
+    "text": "Un parametru `ErrorMessage = null` la folosirea atributului",
+    "correct": false,
+    "explanation": "Mesajul nu decide dacă regula este îndeplinită."
+   },
+   {
+    "id": "c",
+    "text": "`value == 0` în loc de `value is int n`",
+    "correct": false,
+    "explanation": "`value` este `object?` și nu se compară cu un număr prin `==`. Câmpul gol este oricum null, nu 0."
+   },
+   {
+    "id": "d",
+    "text": "La început: dacă `value` este null, întoarce `new ValidationResult(\"\")`",
+    "correct": false,
+    "explanation": "Orice `ValidationResult` nou înseamnă eroare, chiar cu text gol."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 24
+   },
+   {
+    "source": "C8",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0037",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "modelstate",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`Title` are `[Required]` și `[MinLength(5)]`. Acțiunea este:\n\n```csharp\n[HttpPost]\npublic async Task<IActionResult> New(Event ev)\n{\n    db.Events.Add(ev);\n    await db.SaveChangesAsync();\n    return RedirectToAction(\"Index\");\n}\n```\n\nUn eveniment cu titlul `Test` ajunge în baza de date. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O migrație care adaugă lungimea minimă în coloană",
+    "correct": false,
+    "explanation": "Lungimea minimă nu face parte din schema creată de Entity Framework Core."
+   },
+   {
+    "id": "b",
+    "text": "Apelul `ev.Validate()` înainte de salvare",
+    "correct": false,
+    "explanation": "Validarea atributelor este automată, la model binding. Clasa nu are o astfel de metodă."
+   },
+   {
+    "id": "c",
+    "text": "Elementul `asp-validation-for=\"Title\"` din View",
+    "correct": false,
+    "explanation": "El ar afișa mesajul, dar nu ar opri salvarea."
+   },
+   {
+    "id": "d",
+    "text": "Condiția `if (ModelState.IsValid)`",
+    "correct": true,
+    "explanation": "Corect. Validarea s-a făcut și a găsit eroarea, dar acțiunea nu a citit rezultatul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 27
+   },
+   {
+    "source": "L8",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0038",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "modelstate",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pe ramura de eroare, acțiunea `New` (POST) conține:\n\n```csharp\nelse\n{\n    return RedirectToAction(\"New\");\n}\n```\n\nCe vede utilizatorul care a greșit un singur câmp?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Formularul completat, dar fără mesaje",
+    "correct": false,
+    "explanation": "Valorile nu sunt păstrate de browser la redirecționare. `New` (GET) creează un obiect nou."
+   },
+   {
+    "id": "b",
+    "text": "Formularul gol, fără mesaje de eroare",
+    "correct": true,
+    "explanation": "Corect. Redirecționarea este o cerere nouă. `ModelState` și valorile completate au existat doar în cererea POST."
+   },
+   {
+    "id": "c",
+    "text": "Formularul gol, cu mesajul lângă câmp",
+    "correct": false,
+    "explanation": "Erorile sunt în `ModelState`, care nu se transmite cererii următoare."
+   },
+   {
+    "id": "d",
+    "text": "Formularul completat, cu mesajul lângă câmp",
+    "correct": false,
+    "explanation": "Așa ar fi cu `return View(ev);`, în aceeași cerere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0039",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "modelstate",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Toate atributele de validare sunt respectate de datele trimise, iar titlul este `Test`.\n\n```csharp\n[HttpPost]\npublic IActionResult New(Event ev)\n{\n    bool inainte = ModelState.IsValid;\n    if (ev.Title == \"Test\")\n    {\n        ModelState.AddModelError(\"Title\", \"Titlu nepermis\");\n    }\n    return Content(inainte + \" \" + ModelState.IsValid);\n}\n```\n\nCe răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`True`, urmat de o excepție",
+    "correct": false,
+    "explanation": "`AddModelError` doar înregistrează eroarea. Nu întrerupe acțiunea."
+   },
+   {
+    "id": "b",
+    "text": "`False False`",
+    "correct": false,
+    "explanation": "La început nu există erori, fiindcă atributele sunt respectate."
+   },
+   {
+    "id": "c",
+    "text": "`True False`",
+    "correct": true,
+    "explanation": "Corect. `AddModelError` adaugă o eroare, iar `IsValid` se calculează din erorile existente în acel moment."
+   },
+   {
+    "id": "d",
+    "text": "`True True`",
+    "correct": false,
+    "explanation": "Ar însemna că rezultatul rămâne cel de la model binding. Erorile adăugate manual contează la fel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 22
+   },
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0040",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "modelstate",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Title` are `[Required]`. Formularul este trimis cu titlul gol.\n\n```csharp\n[HttpPost]\npublic IActionResult New(Event ev)\n{\n    ev.Title = \"Fără titlu\";\n    if (ModelState.IsValid)\n    {\n        return Content(\"salvat\");\n    }\n    return Content(\"respins\");\n}\n```\n\nCe răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O excepție, fiindcă obiectul nu poate fi modificat după validare",
+    "correct": false,
+    "explanation": "`ev` este un obiect obișnuit și poate fi modificat oricând."
+   },
+   {
+    "id": "b",
+    "text": "`salvat`, fiindcă `IsValid` validează obiectul când este citită",
+    "correct": false,
+    "explanation": "`IsValid` doar arată dacă există erori înregistrate. Nu rulează din nou regulile."
+   },
+   {
+    "id": "c",
+    "text": "`respins`",
+    "correct": true,
+    "explanation": "Corect. Validarea s-a făcut la model binding, înainte de prima linie a acțiunii. Modificarea obiectului nu o repetă."
+   },
+   {
+    "id": "d",
+    "text": "`salvat`, fiindcă titlul nu mai este gol",
+    "correct": false,
+    "explanation": "Proprietatea are acum o valoare, dar `ModelState` păstrează eroarea găsită mai devreme."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 5
+   },
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0041",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "modelstate",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "```csharp\n[HttpPost]\npublic async Task<IActionResult> Edit(int id, Event requestEvent)\n{\n    Event? ev = await db.Events.FindAsync(id);\n    if (ev is null)\n    {\n        return NotFound();\n    }\n    if (ModelState.IsValid)\n    {\n        // copiază, salvează\n        return RedirectToAction(\"Index\");\n    }\n    return View(requestEvent);\n}\n```\n\nEvenimentul 99 nu există. O cerere POST la `/Events/Edit/99` trimite un titlu gol, deși titlul este obligatoriu. Ce primește clientul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O redirecționare spre listă",
+    "correct": false,
+    "explanation": "S-ar ajunge aici numai cu un eveniment existent și cu date valide."
+   },
+   {
+    "id": "b",
+    "text": "Formularul reafișat, cu mesajul pentru titlu",
+    "correct": false,
+    "explanation": "Validarea s-a făcut deja, dar rezultatul ei este citit abia după verificarea pentru null."
+   },
+   {
+    "id": "c",
+    "text": "400, fiindcă datele sunt invalide",
+    "correct": false,
+    "explanation": "Într-un Controller MVC, datele invalide nu produc singure un răspuns 400."
+   },
+   {
+    "id": "d",
+    "text": "404",
+    "correct": true,
+    "explanation": "Corect. `ModelState` conține eroarea, dar acțiunea verifică întâi existența evenimentului și se încheie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0042",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "modelstate",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`CategoryId` este `int?` cu `[Required]`, iar în baza de date este cheie externă obligatorie către `Categories`, care conține doar id-urile 1 și 2. O cerere modificată manual trimite `CategoryId=99`, cu toate celelalte câmpuri corecte. Acțiunea `New` salvează dacă `ModelState.IsValid` și nu are `try/catch`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IsValid` este false, iar mesajul apare lângă lista de categorii",
+    "correct": false,
+    "explanation": "`[Required]` nu caută în baza de date. 99 este o valoare completată."
+   },
+   {
+    "id": "b",
+    "text": "`IsValid` este true, iar evenimentul se salvează cu categoria null",
+    "correct": false,
+    "explanation": "Baza refuză o cheie externă inexistentă. Nu o înlocuiește cu NULL."
+   },
+   {
+    "id": "c",
+    "text": "`IsValid` este true, iar categoria 99 se creează automat",
+    "correct": false,
+    "explanation": "Se trimite doar id-ul. Entity Framework Core nu creează un rând în `Categories`."
+   },
+   {
+    "id": "d",
+    "text": "`IsValid` este true, iar `SaveChangesAsync` aruncă o excepție",
+    "correct": true,
+    "explanation": "Corect. Atributele verifică doar că există un număr. Existența categoriei este verificată abia de cheia externă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 12
+   },
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0043",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "modelstate",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Acțiunea `New` (POST) salvează și întoarce `RedirectToAction(\"Index\")` pentru date valide, respectiv `View(ev)` pentru date invalide. Ce coduri de stare primește browserul la POST în cele două cazuri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "200 în ambele cazuri",
+    "correct": false,
+    "explanation": "Pagina listei vine cu 200, dar la a doua cerere, GET, făcută după redirecționare."
+   },
+   {
+    "id": "b",
+    "text": "200 pentru date valide, 400 pentru date invalide",
+    "correct": false,
+    "explanation": "`View(ev)` nu semnalează o eroare HTTP. Mesajele sunt în pagină, nu în codul de stare."
+   },
+   {
+    "id": "c",
+    "text": "302 în ambele cazuri",
+    "correct": false,
+    "explanation": "`View(ev)` trimite pagina direct, fără să ceară browserului altă adresă."
+   },
+   {
+    "id": "d",
+    "text": "302 pentru date valide, 200 pentru date invalide",
+    "correct": true,
+    "explanation": "Corect. Redirecționarea cere o nouă cerere. Reafișarea formularului este un răspuns obișnuit cu HTML."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0044",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "viewmodel",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Creezi clasa `EventFormViewModel` pentru formularul de adăugare, cu câmpurile formularului și lista categoriilor. Ce faci în legătură cu baza de date?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adaugi un `DbSet<EventFormViewModel>` și o migrație",
+    "correct": false,
+    "explanation": "Ar apărea un tabel inutil. Entitatea salvată este `Event`."
+   },
+   {
+    "id": "b",
+    "text": "Muți în ea cheia primară a clasei `Event`",
+    "correct": false,
+    "explanation": "Formularul de adăugare nu are nevoie de cheie. Id-ul este generat de baza de date."
+   },
+   {
+    "id": "c",
+    "text": "Pui `[NotMapped]` pe fiecare proprietate a clasei",
+    "correct": false,
+    "explanation": "`[NotMapped]` se folosește în entități. O clasă necunoscută contextului nu este mapată oricum."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: clasa nu este entitate și nu are tabel",
+    "correct": true,
+    "explanation": "Corect. Ea transportă datele între pagină și Controller. În bază se salvează un `Event`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 28
+   },
+   {
+    "source": "C8",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c14-0045",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "viewmodel",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Utilizator\n{\n    public string Nume { get; set; } = \"\";\n    public bool EsteAdmin { get; set; }\n}\n\n[HttpPost]\npublic IActionResult New(Utilizator u)\n{\n    return Content(u.Nume + \" \" + u.EsteAdmin);\n}\n```\n\nFormularul din pagină are doar câmpul `Nume`. Cineva trimite, din alt program, `Nume=Ana&EsteAdmin=true`. Ce răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana False`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă valorile din afara formularului ar fi ignorate, dar serverul vede doar perechile primite."
+   },
+   {
+    "id": "b",
+    "text": "`Ana True`",
+    "correct": true,
+    "explanation": "Corect. Model binding completează orice proprietate pentru care primește o valoare. Nu știe ce câmpuri avea formularul."
+   },
+   {
+    "id": "c",
+    "text": "`Ana`, fiindcă `EsteAdmin` lipsește din formular",
+    "correct": false,
+    "explanation": "Proprietatea există în clasă, deci are mereu o valoare și este afișată."
+   },
+   {
+    "id": "d",
+    "text": "O eroare de validare pentru câmpul necunoscut",
+    "correct": false,
+    "explanation": "Câmpul nu este necunoscut: corespunde unei proprietăți. Nici un câmp fără corespondent nu ar produce o eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0046",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "viewmodel",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Entitatea `Event` are proprietatea `bool Aprobat`, pe care doar un administrator o poate schimba. Formularul public de adăugare nu are acest câmp, dar acțiunea primește direct un `Event`. Cum împiedici trimiterea lui `Aprobat=true` în cerere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adaugi în formular un câmp ascuns `Aprobat` cu valoarea `false`",
+    "correct": false,
+    "explanation": "Un câmp ascuns poate fi modificat înainte de trimitere, iar cererea poate fi făcută și fără formular."
+   },
+   {
+    "id": "b",
+    "text": "Incluzi scripturile de validare și în pagina publică",
+    "correct": false,
+    "explanation": "Scripturile verifică doar câmpurile din pagină și pot fi ocolite."
+   },
+   {
+    "id": "c",
+    "text": "Pui `[Required]` pe proprietatea `Aprobat`",
+    "correct": false,
+    "explanation": "Regula cere să existe o valoare. `true` este o valoare la fel de acceptată."
+   },
+   {
+    "id": "d",
+    "text": "Acțiunea primește un ViewModel fără `Aprobat`, din care construiești entitatea",
+    "correct": true,
+    "explanation": "Corect. Valoarea în plus nu mai are unde să ajungă. Entitatea pornește cu `Aprobat` false."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 29
+   },
+   {
+    "source": "C8",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0047",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "viewmodel",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`db.Events` este `DbSet<Event>`, iar `EventFormViewModel` este o clasă separată, cu aceleași câmpuri ca formularul.\n\n```csharp\n[HttpPost]\npublic async Task<IActionResult> New(EventFormViewModel model)\n{\n    if (!ModelState.IsValid) { return View(model); }\n    db.Events.Add(model);\n    await db.SaveChangesAsync();\n    return RedirectToAction(\"Index\");\n}\n```\n\nCe problemă are codul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Compilează și salvează corect, fiindcă proprietățile au aceleași nume",
+    "correct": false,
+    "explanation": "C# nu convertește obiecte după numele proprietăților."
+   },
+   {
+    "id": "b",
+    "text": "Nu compilează: `ModelState` este disponibil doar pentru entități",
+    "correct": false,
+    "explanation": "`ModelState` conține rezultatul validării oricărui parametru, inclusiv al unui ViewModel."
+   },
+   {
+    "id": "c",
+    "text": "Compilează, dar salvează un rând gol, fiindcă tipurile diferă",
+    "correct": false,
+    "explanation": "Diferența de tip este găsită de compilator, deci codul nu ajunge să ruleze."
+   },
+   {
+    "id": "d",
+    "text": "Nu compilează: `Add` cere un `Event`, construit din câmpurile lui `model`",
+    "correct": true,
+    "explanation": "Corect. Între cele două clase nu există conversie, chiar dacă proprietățile au aceleași nume."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0048",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "viewmodel",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Entitatea `Event` are `Title` și `bool Aprobat`. În bază, evenimentul 1 are `Aprobat` false.\n\n```csharp\n[HttpPost]\npublic async Task<IActionResult> Edit(int id, Event requestEvent)\n{\n    Event? ev = await db.Events.FindAsync(id);\n    if (ev is null) { return NotFound(); }\n    ev.Title = requestEvent.Title;\n    await db.SaveChangesAsync();\n    return Content(requestEvent.Aprobat + \" \" + ev.Aprobat);\n}\n```\n\nO cerere POST la `/Events/Edit/1` trimite `Title=Git&Aprobat=true`. Ce răspunde acțiunea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`False False`",
+    "correct": false,
+    "explanation": "`requestEvent` este o entitate completă, deci primește orice valoare trimisă, inclusiv `Aprobat`."
+   },
+   {
+    "id": "b",
+    "text": "`True False`",
+    "correct": true,
+    "explanation": "Corect. Model binding a completat `requestEvent`, dar în obiectul urmărit s-a copiat doar titlul. Valoarea trimisă în plus nu ajunge în bază."
+   },
+   {
+    "id": "c",
+    "text": "`False True`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate: `requestEvent` vine din cerere, iar `ev` din baza de date."
+   },
+   {
+    "id": "d",
+    "text": "`True True`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă acțiunea ar copia și `Aprobat` sau ar salva direct `requestEvent`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 28
+   },
+   {
+    "source": "C8",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0049",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "viewmodel",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    [MinLength(5)]\n    public string Title { get; set; } = \"\";\n}\npublic class EventForm\n{\n    public string Title { get; set; } = \"\";\n}\n```\n\nAcțiunea `New(EventForm model)` verifică `ModelState.IsValid`, apoi construiește un `Event` cu titlul primit și îl salvează cu `SaveChangesAsync`. Cererea trimite `Title=Git`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`IsValid` este false, fiindcă regula din `Event` se aplică și lui `EventForm`",
+    "correct": false,
+    "explanation": "Cele două clase nu au nicio legătură. Numele egal al proprietăților nu transferă atributele."
+   },
+   {
+    "id": "b",
+    "text": "Se salvează: se validează doar tipul parametrului, iar `EventForm` nu are regula",
+    "correct": true,
+    "explanation": "Corect. Atributele trebuie puse și pe ViewModel. Entitatea construită în acțiune nu trece prin model binding."
+   },
+   {
+    "id": "c",
+    "text": "`IsValid` devine false după ce este creat obiectul `Event`",
+    "correct": false,
+    "explanation": "Crearea unui obiect cu `new` nu pornește validarea și nu modifică `ModelState`."
+   },
+   {
+    "id": "d",
+    "text": "`SaveChangesAsync` aruncă o excepție, fiindcă `[MinLength]` este încălcat",
+    "correct": false,
+    "explanation": "Entity Framework Core nu verifică atributele de validare la salvare, iar minimul nu există în bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 29
+   },
+   {
+    "source": "C8",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c14-0050",
+  "subject": "daw",
+  "chapter": "14",
+  "topic": "viewmodel",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "La crearea unui cont, parola este obligatorie. La editarea contului, parola nu se cere, iar celelalte câmpuri rămân obligatorii. Ambele formulare lucrează acum direct cu entitatea `Cont`, care are `[Required]` pe parolă. Editarea este mereu respinsă. Ce soluție păstrează ambele reguli?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eliminarea lui `[Required]` de pe parolă",
+    "correct": false,
+    "explanation": "Editarea ar funcționa, dar s-ar putea crea conturi fără parolă."
+   },
+   {
+    "id": "b",
+    "text": "Câte un ViewModel pentru fiecare formular, cu validările lui",
+    "correct": true,
+    "explanation": "Corect. Fiecare clasă descrie exact câmpurile și regulile paginii ei."
+   },
+   {
+    "id": "c",
+    "text": "Afișarea parolei actuale într-un câmp ascuns, la editare",
+    "correct": false,
+    "explanation": "Un câmp ascuns se vede în sursa paginii, deci parola ar fi expusă."
+   },
+   {
+    "id": "d",
+    "text": "Eliminarea verificării `ModelState.IsValid` din `Edit`",
+    "correct": false,
+    "explanation": "S-ar pierde și validarea celorlalte câmpuri, care sunt obligatorii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C8",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ }
+]
