@@ -63,6 +63,8 @@ export function checkSubject(id: string) {
     if (e.status === 'neverificat' && !e.reason) errors.push(`${e.id}: lipsește motivul pentru „neverificat”`)
     if (e.status === 'verificat' && !e.code) errors.push(`${e.id}: verificat, dar fără cod`)
     for (const c of codeRefs(e.code)) {
+      // aceleași extensii ca în import.meta.glob din src/lib/content.ts
+      if (c.file.includes('/') && !/\.(cs|cshtml|css|js|json|sql)$/.test(c.file)) errors.push(`${e.id}: aplicația nu încarcă ${c.file}`)
       const f = path.join(dir, 'code', c.file)
       if (!existsSync(f) || !readFileSync(f, 'utf8').split(/\r?\n/).some(l => regionName(l) === c.region)) errors.push(`${e.id}: lipsește ${c.file}#${c.region}`)
     }

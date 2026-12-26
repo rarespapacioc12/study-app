@@ -14,7 +14,8 @@
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
 | SABD | 747 | lotul 1 gata, total acceptat de utilizator; un lot 2 (80–115 întrebări) rămâne opțional |
-| DAW, PS | 0 | 1000 fiecare sau cât permite materialul |
+| DAW | 0 | în lucru: ghidul și exercițiile sunt gata, se scriu întrebările |
+| PS | 0 | 1000 sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
 - 14 capitole de ghid, 135 de exerciții, 100 de întrebări (30 ușoare, 50 medii, 20 grele).
@@ -80,8 +81,17 @@
 - Browser: fiecare întrebare, desktop și telefon, fără erori.
 - Loc estimat de autori: încă 80–115 întrebări fără repetări.
 
+## DAW, ghid și exerciții: ce s-a verificat
+- 20 de capitole de ghid, 214 exerciții, 250 de termeni în glosar, 24 de greșeli semnalate în materiale.
+- Cod: 48 de programe .NET 10 (cu SQL Server 2022 unde este nevoie), 604 teste. Exemple din ghid: 464 de verificări rulate.
+- Toate ghidurile și exercițiile au fost recitite integral.
+- 13 exerciții apar ca „neverificat”: teorie, pași din Visual Studio, întrebări deschise de design.
+- Reparat în etapele EventHub: câmpuri care se puteau completa direct din cerere (over-posting) și linkul „Înapoi la eveniment” după o editare nevalidă; există teste.
+- Browser: 30 de pagini de bază pe desktop și telefon, toate exercițiile pe desktop și fiecare al patrulea pe telefon. Reparat: trei exerciții nu se deschideau, fiindcă fișierele `.sql` din subfoldere nu erau încărcate; `validate` verifică acum extensia.
+- Neverificat: ferestrele din Visual Studio, LocalDB, `dotnet aspnet-codegenerator` pentru Register, aspectul în browser al editorului Summernote, al fonturilor și al footerului, un API AI real (doar răspunsuri false).
+
 ## Urmează
-DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (80–115). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+Întrebările DAW, apoi PS. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări) la SO (70–108) și la SABD (80–115). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
-- DAW: toate cursurile și laboratoarele au fost citite. SDK-ul .NET 10 este în `D:\Unelte\dotnet10`, pachetele în `D:\Unelte\nuget`; baza de date este SQL Server 2022, în containerul `study-mssql`. LocalDB și Visual Studio nu se folosesc la verificare. Etapele EventHub (Lab 6–10 și Cursul 11) sunt scrise și trec 154 de teste (23, 23, 25, 33, 43, 7). Serviciul AI a fost verificat fără cheie și cu răspunsuri false, niciodată cu un API real. Urmează ghidul și exercițiile.
+- DAW: SDK-ul .NET 10 este în `D:\Unelte\dotnet10`, pachetele în `D:\Unelte\nuget`; baza de date este SQL Server 2022, în containerul `study-mssql`.

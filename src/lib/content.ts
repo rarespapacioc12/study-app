@@ -6,7 +6,7 @@ const subjectFiles = import.meta.glob<Subject>('../../content/*/subject.json', {
 const guides = import.meta.glob<string>('../../content/*/guide/*.md', { query: '?raw', import: 'default' })
 const questions = import.meta.glob<Question[]>('../../content/*/questions/*.json', { import: 'default' })
 const exercises = import.meta.glob<Exercise[]>('../../content/*/exercises/*.json', { import: 'default' })
-const code = import.meta.glob<string>(['../../content/*/code/*', '../../content/*/code/**/*.{cs,cshtml,css,js,json}', '!../../content/*/code/tests/**'], { query: '?raw', import: 'default' })
+const code = import.meta.glob<string>(['../../content/*/code/*', '../../content/*/code/**/*.{cs,cshtml,css,js,json,sql}', '!../../content/*/code/tests/**'], { query: '?raw', import: 'default' })
 const extra = import.meta.glob<unknown>('../../content/*/{map,glossary,issues}.json', { import: 'default' })
 
 export const subjects = Object.values(subjectFiles).sort((a, b) => a.order - b.order)
@@ -51,5 +51,5 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data?: T;
   return state.key === key ? state : {}
 }
 
-const languages: Record<string, string> = { cs: 'csharp', cshtml: 'xml', css: 'css', js: 'javascript', json: 'json' }
+const languages: Record<string, string> = { cs: 'csharp', cshtml: 'xml', css: 'css', js: 'javascript', json: 'json', sql: 'sql' }
 export const languageOf = (file: string, subject: Subject) => languages[file.split('.').pop()!] ?? subject.language
