@@ -1,0 +1,290 @@
+[
+ {
+  "id": "ps-p8-momente",
+  "group": "p8",
+  "chapter": "12",
+  "title": "P8.8 Media și varianța exponențialei",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Pentru $X\\sim\\mathrm{Exp}(\\lambda)$ calculați $\\mathbb{E}[X^2]$ prin integrare prin părți și deduceți $\\mathrm{Var}[X]$ pentru $X\\sim\\mathrm{Exp}(\\lambda)$.",
+  "concepts": [
+   "12",
+   "11"
+  ],
+  "hints": [
+   "O primitivă a lui $\\lambda e^{-\\lambda x}$ este $-e^{-\\lambda x}$.",
+   "După prima integrare prin părți recunoști integrala mediei, înmulțită cu $\\frac2\\lambda$."
+  ],
+  "approach": "Integrăm prin părți cu $v=-e^{-\\lambda x}$, întâi pentru $\\mathbb{E}[X]$, apoi pentru $\\mathbb{E}[X^2]$.",
+  "steps": [
+   {
+    "text": "$\\mathbb{E}[X]=\\int_0^\\infty x\\,\\lambda e^{-\\lambda x}\\,dx=\\left[-x\\,e^{-\\lambda x}\\right]_0^\\infty+\\int_0^\\infty e^{-\\lambda x}\\,dx$.",
+    "why": "Integrare prin părți: $u=x$, $dv=\\lambda e^{-\\lambda x}dx$, deci $du=dx$, $v=-e^{-\\lambda x}$."
+   },
+   {
+    "text": "$=0+\\left[-\\frac1\\lambda e^{-\\lambda x}\\right]_0^\\infty=\\frac1\\lambda$.",
+    "why": "$x\\,e^{-\\lambda x}\\to0$ când $x\\to\\infty$: exponențiala învinge orice putere, fiindcă $\\lambda>0$. În 0, termenul este 0."
+   },
+   {
+    "text": "$\\mathbb{E}[X^2]=\\int_0^\\infty x^2\\lambda e^{-\\lambda x}\\,dx=\\left[-x^2e^{-\\lambda x}\\right]_0^\\infty+\\int_0^\\infty2x\\,e^{-\\lambda x}\\,dx$.",
+    "why": "Formula de transport cu $f(x)=x^2$, apoi integrare prin părți cu $u=x^2$, $du=2x\\,dx$. Termenul de margine este din nou 0."
+   },
+   {
+    "text": "$=\\frac2\\lambda\\int_0^\\infty x\\,\\lambda e^{-\\lambda x}\\,dx=\\frac2\\lambda\\,\\mathbb{E}[X]=\\frac2{\\lambda^2}$.",
+    "why": "Înmulțim și împărțim cu $\\lambda$, ca să apară media calculată mai sus."
+   },
+   {
+    "text": "$\\mathrm{Var}[X]=\\mathbb{E}[X^2]-\\mathbb{E}[X]^2=\\frac2{\\lambda^2}-\\frac1{\\lambda^2}=\\frac1{\\lambda^2}$.",
+    "why": "Formula varianței; $\\mathbb{E}[X^2]<\\infty$, deci se poate aplica."
+   }
+  ],
+  "code": {
+   "file": "p8-momente.py",
+   "region": "solutie"
+  },
+  "result": "$\\mathbb{E}[X^2]=\\frac2{\\lambda^2}$ și $\\mathrm{Var}[X]=\\frac1{\\lambda^2}$ (cu $\\mathbb{E}[X]=\\frac1\\lambda$).",
+  "check": "Unitățile se potrivesc: dacă $X$ este în ani, $\\lambda$ este în $1/\\text{an}$, iar varianța în ani la pătrat. Media și abaterea standard sunt egale, ambele $\\frac1\\lambda$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-harddisk",
+  "group": "p8",
+  "chapter": "12",
+  "title": "P8.9 Durata de viață a unui hard disk",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Durata de funcționare (în ani) a unui hard disk are repartiția $\\mathrm{Exp}(\\lambda)$, iar durata medie este de 2 ani.\n\n(a) Determinați $\\lambda$ și calculați $\\mathbb{P}(X>2)$.\n\n(b) Determinați mediana $m$, adică $\\mathbb{P}(X\\le m)=1/2$.\n\n(c) Știind că discul a funcționat deja 3 ani, care este probabilitatea să mai funcționeze încă 2 ani?",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "$\\mathbb{E}[X]=\\frac1\\lambda$.",
+   "Funcția coadă este $\\mathbb{P}(X>t)=e^{-\\lambda t}$.",
+   "La (c) nu contează cei 3 ani. De ce?"
+  ],
+  "approach": "Aflăm $\\lambda$ din medie, apoi folosim funcția coadă $\\mathbb{P}(X>t)=e^{-\\lambda t}$, $t\\ge0$.",
+  "steps": [
+   {
+    "text": "(a) $\\frac1\\lambda=2\\Rightarrow\\lambda=\\frac12$. $\\mathbb{P}(X>2)=e^{-\\frac12\\cdot2}=e^{-1}\\approx0{,}3679$.",
+    "why": "Media exponențialei este $\\frac1\\lambda$ [C8:7]; funcția coadă este din [C9:1]."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(X\\le m)=\\frac12\\iff e^{-m/2}=\\frac12\\iff m=2\\ln2\\approx1{,}3863$ ani.",
+    "why": "Trecem la complementară și logaritmăm. În general, mediana este $\\frac{\\ln2}\\lambda$."
+   },
+   {
+    "text": "(c) $\\mathbb{P}(X>5\\mid X>3)=\\dfrac{\\mathbb{P}(X>5)}{\\mathbb{P}(X>3)}=\\dfrac{e^{-5/2}}{e^{-3/2}}=e^{-1}\\approx0{,}3679$.",
+    "why": "Definiția probabilității condiționate, cu $\\{X>5\\}\\subset\\{X>3\\}$. Este aceeași valoare ca la (a): exponențiala nu are memorie."
+   }
+  ],
+  "code": {
+   "file": "p8-harddisk.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\lambda=\\frac12$, $\\mathbb{P}(X>2)=e^{-1}\\approx0{,}3679$; (b) $m=2\\ln2\\approx1{,}3863$ ani; (c) $e^{-1}\\approx0{,}3679$.",
+  "check": "Mediana este sub medie ($1{,}39<2$), fiindcă puținele discuri foarte rezistente trag media în sus. La (c), modelul spune că un disc vechi este la fel de bun ca unul nou; pentru discuri reale, care se uzează, asta este o simplificare.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-transformari",
+  "group": "p8",
+  "chapter": "12",
+  "title": "P8.10 Din uniformă în Unif([a, b]) și Exp(λ)",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Fie $U\\sim\\mathrm{Unif}([0,1])$.\n\n(a) Arătați că $Y=a+(b-a)U\\sim\\mathrm{Unif}([a,b])$, calculând funcția de repartiție a lui $Y$.\n\n(b) Fie $\\lambda>0$. Arătați că $X=-\\frac1\\lambda\\ln(1-U)\\sim\\mathrm{Exp}(\\lambda)$.",
+  "concepts": [
+   "12",
+   "11"
+  ],
+  "hints": [
+   "Scrie $\\{Y\\le y\\}$ ca o condiție asupra lui $U$.",
+   "$\\mathbb{P}(U\\le u)=u$ doar pentru $u\\in[0,1]$. Tratează separat celelalte cazuri.",
+   "La (b), atenție la semn: înmulțirea cu $-\\lambda$ întoarce inegalitatea."
+  ],
+  "approach": "Calculăm funcția de repartiție a variabilei noi. Funcția de repartiție determină distribuția, deci ajunge să coincidă cu cea cunoscută. Presupunem $a<b$.",
+  "steps": [
+   {
+    "text": "(a) Fie $y\\in\\mathbb{R}$. $\\{Y\\le y\\}=\\{a+(b-a)U\\le y\\}=\\left\\{U\\le\\frac{y-a}{b-a}\\right\\}$.",
+    "why": "Scădem $a$ și împărțim la $b-a>0$, deci sensul se păstrează."
+   },
+   {
+    "text": "$F_Y(y)=0$ pentru $y<a$; $F_Y(y)=\\frac{y-a}{b-a}$ pentru $y\\in[a,b]$; $F_Y(y)=1$ pentru $y>b$.",
+    "why": "$F_U(u)=0$ pentru $u<0$, $u$ pe $[0,1]$ și 1 pentru $u>1$. Raportul $\\frac{y-a}{b-a}$ este în $[0,1]$ exact când $y\\in[a,b]$."
+   },
+   {
+    "text": "Este funcția de repartiție a uniformei pe $[a,b]$ [C8:6], deci $Y\\sim\\mathrm{Unif}([a,b])$. $\\square$",
+    "why": "Două variabile cu aceeași funcție de repartiție au aceeași distribuție."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(U=1)=0$, deci $X$ este bine definită cu probabilitatea 1. Cum $1-U\\in(0,1]$, avem $\\ln(1-U)\\le0$ și $X\\ge0$. Deci $F_X(x)=0$ pentru $x<0$.",
+    "why": "Logaritmul cere un număr strict pozitiv."
+   },
+   {
+    "text": "Fie $x\\ge0$. $X\\le x\\iff\\ln(1-U)\\ge-\\lambda x\\iff1-U\\ge e^{-\\lambda x}\\iff U\\le1-e^{-\\lambda x}$.",
+    "why": "Înmulțim cu $-\\lambda<0$, deci se întoarce sensul. Apoi exponențiala este strict crescătoare și păstrează inegalitatea."
+   },
+   {
+    "text": "$F_X(x)=\\mathbb{P}(U\\le1-e^{-\\lambda x})=1-e^{-\\lambda x}$, deci $X\\sim\\mathrm{Exp}(\\lambda)$. $\\square$",
+    "why": "$1-e^{-\\lambda x}\\in[0,1)$, deci putem aplica $\\mathbb{P}(U\\le u)=u$. Este funcția de repartiție a exponențialei [C9:1]."
+   }
+  ],
+  "code": {
+   "file": "p8-transformari.py",
+   "region": "solutie"
+  },
+  "result": "(a) $F_Y(y)=\\frac{y-a}{b-a}$ pe $[a,b]$, deci $Y\\sim\\mathrm{Unif}([a,b])$; (b) $F_X(x)=1-e^{-\\lambda x}$ pentru $x\\ge0$, deci $X\\sim\\mathrm{Exp}(\\lambda)$.",
+  "check": "La (a), $U=0$ dă $a$ și $U=1$ dă $b$. La (b), $U$ aproape de 1 dă valori mari. Aceasta este metoda transformării inverse: $X=F^{-1}(U)$. Programul compară funcțiile de repartiție simulate cu cele teoretice.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p9-convorbire",
+  "group": "p9",
+  "chapter": "12",
+  "title": "P9.1 Durata unei convorbiri fără memorie",
+  "source": {
+   "source": "P9",
+   "page": 1
+  },
+  "statement": "Durata $X>0$ a unei convorbiri telefonice este o variabilă aleatoare continuă cu proprietatea lipsei de memorie: $\\mathbb{P}(X>s+t\\mid X>s)=\\mathbb{P}(X>t)$ pentru orice $s,t\\ge0$. Jumătate dintre convorbiri durează mai mult de un minut.\n\n(a) Folosind doar lipsa de memorie, calculați $\\mathbb{P}(X>2)$, $\\mathbb{P}(X>3)$ și $\\mathbb{P}(X>1/2)$.\n\n(b) Determinați distribuția lui $X$ și calculați $\\mathbb{E}[X]$.",
+  "concepts": [
+   "12"
+  ],
+  "hints": [
+   "Rescrie lipsa de memorie ca produs: $g(s+t)=g(s)\\,g(t)$, cu $g(t)=\\mathbb{P}(X>t)$.",
+   "$1=\\frac12+\\frac12$.",
+   "La (b), folosește teorema din curs și $\\mathbb{P}(X>1)=\\frac12$."
+  ],
+  "approach": "Notăm $g(t)=\\mathbb{P}(X>t)$. Lipsa de memorie devine $g(s+t)=g(s)\\,g(t)$, iar datele problemei spun $g(1)=\\frac12$.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(X>s+t\\mid X>s)=\\dfrac{\\mathbb{P}(X>s+t)}{\\mathbb{P}(X>s)}$, deci $g(s+t)=g(s)\\,g(t)$ pentru $s,t\\ge0$.",
+    "why": "$\\{X>s+t\\}\\subset\\{X>s\\}$, deci intersecția este prima mulțime."
+   },
+   {
+    "text": "(a) $g(2)=g(1)\\,g(1)=\\frac14$ și $g(3)=g(2)\\,g(1)=\\frac18$.",
+    "why": "Relația de mai sus cu $s=t=1$, apoi cu $s=2,\\ t=1$."
+   },
+   {
+    "text": "$g(1)=g\\left(\\frac12\\right)^2$, deci $g\\left(\\frac12\\right)=\\sqrt{\\frac12}=\\frac{\\sqrt2}2\\approx0{,}7071$.",
+    "why": "Cu $s=t=\\frac12$. Alegem rădăcina pozitivă, fiindcă $g$ este o probabilitate."
+   },
+   {
+    "text": "(b) $X\\sim\\mathrm{Exp}(\\lambda)$, cu $e^{-\\lambda}=\\mathbb{P}(X>1)=\\frac12$, deci $\\lambda=\\ln2\\approx0{,}6931$.",
+    "why": "O variabilă continuă și pozitivă fără memorie este exponențială, cu $\\lambda=-\\ln\\mathbb{P}(X>1)$ [C9:2]."
+   },
+   {
+    "text": "$\\mathbb{E}[X]=\\frac1\\lambda=\\frac1{\\ln2}\\approx1{,}4427$ minute.",
+    "why": "Media exponențialei [C8:7]."
+   }
+  ],
+  "code": {
+   "file": "p9-convorbire.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\frac14$, $\\frac18$, $\\frac{\\sqrt2}2\\approx0{,}7071$; (b) $X\\sim\\mathrm{Exp}(\\ln2)$, $\\mathbb{E}[X]=\\frac1{\\ln2}\\approx1{,}4427$ minute.",
+  "check": "Pe scurt, $\\mathbb{P}(X>t)=2^{-t}$, ca la înjumătățirea radioactivă, iar formula dă toate valorile de la (a). Mediana este 1 minut, sub medie, ca la orice exponențială.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l9-exponentiala",
+  "group": "l9",
+  "chapter": "12",
+  "title": "L9.1 Simularea exponențialei prin transformare inversă",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Simulați în Python, folosind funcția `np.random.random()` și metoda transformării inverse, variabila aleatoare continuă exponențială cu parametrul $\\lambda>0$.\n\nConstruiți histograma datelor obținute și verificați că aproximarea funcției de densitate a variabilei aleatoare simulate corespunde distribuției exponențiale cu parametrul $\\lambda$ specificat.",
+  "concepts": [
+   "12",
+   "11"
+  ],
+  "hints": [
+   "Rezolvă ecuația $1-e^{-\\lambda x}=u$ în $x$.",
+   "O histogramă aproximează densitatea doar dacă aria totală a barelor este 1. Cu ce împarți frecvența unei bare?"
+  ],
+  "approach": "Inversăm $F(x)=1-e^{-\\lambda x}$ și punem $X=F^{-1}(U)$. Comparăm înălțimile histogramei cu $\\lambda e^{-\\lambda x}$.",
+  "steps": [
+   {
+    "text": "Pentru $u\\in[0,1)$: $1-e^{-\\lambda x}=u\\iff e^{-\\lambda x}=1-u\\iff x=-\\frac1\\lambda\\ln(1-u)$.",
+    "why": "$F$ este continuă și strict crescătoare pe $[0,\\infty)$, deci are inversă pe $[0,1)$."
+   },
+   {
+    "text": "$X=-\\frac1\\lambda\\ln(1-U)$ are repartiția $\\mathrm{Exp}(\\lambda)$.",
+    "why": "$\\mathbb{P}(X\\le x)=\\mathbb{P}(U\\le F(x))=F(x)$. Demonstrația detaliată este la P8.10 (b)."
+   },
+   {
+    "text": "Înălțimea unei bare: $\\dfrac{\\#\\{i:\\,X_i\\in\\text{bară}\\}}{N\\cdot\\text{lățimea barei}}$.",
+    "why": "Frecvența aproximează $\\int_{\\text{bară}}p\\approx p(x)\\cdot\\text{lățimea}$. De aceea împărțim și la lățime."
+   },
+   {
+    "text": "Cu $\\lambda=1{,}5$ și $N=10^6$: media simulată 0,6663 (teoretic $\\frac1\\lambda\\approx0{,}6667$), varianța 0,4434 (teoretic $\\frac1{\\lambda^2}\\approx0{,}4444$). Barele urmează curba, cu abateri de cel mult 0,006.",
+    "why": "Pentru $N$ mare, frecvențele se apropie de probabilități."
+   }
+  ],
+  "code": {
+   "file": "l9-exponentiala.py",
+   "region": "solutie"
+  },
+  "result": "$X=-\\frac1\\lambda\\ln(1-U)$. Histograma normalizată se suprapune peste $\\lambda e^{-\\lambda x}$, iar media și varianța simulate sunt aproape de $\\frac1\\lambda$ și $\\frac1{\\lambda^2}$.",
+  "check": "Folosește $1-U$, nu $U$: `np.random.random()` poate întoarce 0, dar nu 1, deci $\\ln(1-U)$ este mereu definit. Teoretic, $U$ și $1-U$ au aceeași distribuție.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l9-cauchy",
+  "group": "l9",
+  "chapter": "12",
+  "title": "L9.2 Simularea repartiției Cauchy prin transformare inversă",
+  "source": {
+   "source": "L9",
+   "page": 1
+  },
+  "statement": "Simulați în Python, folosind funcția `np.random.random()` și metoda transformării inverse, variabila aleatoare continuă Cauchy cu parametrii $\\gamma>0$ și $x_0$.\n\nConstruiți histograma datelor obținute și verificați că aproximarea funcției de densitate a variabilei aleatoare simulate corespunde distribuției Cauchy cu parametrii specificați.",
+  "concepts": [
+   "12",
+   "11"
+  ],
+  "hints": [
+   "Inversa este în curs: poziția razei reflectate de oglinda înclinată la întâmplare.",
+   "Câteva valori sunt uriașe. Desenează doar o fereastră în jurul lui $x_0$.",
+   "Ce se întâmplă cu înălțimile dacă normalizezi doar cu valorile din fereastră?"
+  ],
+  "approach": "Folosim $F(x)=\\frac1\\pi\\arctan\\left(\\frac{x-x_0}\\gamma\\right)+\\frac12$, cu inversa din curs, și o histogramă pe o fereastră finită.",
+  "steps": [
+   {
+    "text": "$F(x)=u\\iff\\frac{x-x_0}\\gamma=\\tan\\left(\\pi\\left(u-\\frac12\\right)\\right)\\iff x=x_0+\\gamma\\tan\\left(\\pi\\left(u-\\frac12\\right)\\right)$, pentru $u\\in(0,1)$.",
+    "why": "$F$ este continuă și strict crescătoare pe $\\mathbb{R}$. Pentru $u\\in(0,1)$ unghiul este în $\\left(-\\frac\\pi2,\\frac\\pi2\\right)$, unde tangenta este bijectivă [C9:5]."
+   },
+   {
+    "text": "$X=x_0+\\gamma\\tan\\left(\\pi\\left(U-\\frac12\\right)\\right)\\sim\\mathrm{Cauchy}(x_0;\\gamma)$.",
+    "why": "Transformarea inversă: $\\mathbb{P}(F^{-1}(U)\\le x)=\\mathbb{P}(U\\le F(x))=F(x)$."
+   },
+   {
+    "text": "Fereastra $[x_0-10\\gamma,\\,x_0+10\\gamma]$ conține o proporție de $\\frac2\\pi\\arctan10\\approx0{,}9365$ din valori. Înălțimea barei: numărul din bară împărțit la $N\\cdot$ lățimea, cu $N$ = **toate** valorile.",
+    "why": "Densitatea scade lent, ca $\\frac1{x^2}$. Cu `density=True` pe fereastră, NumPy împarte doar la valorile din fereastră, iar barele ies mai înalte cu factorul $\\frac1{0{,}9365}\\approx1{,}068$."
+   },
+   {
+    "text": "Cu $x_0=1$, $\\gamma=2$, $N=10^6$: abaterea maximă față de densitate este 0,0014, iar mediana simulată este 1,001.",
+    "why": "Comparăm mediana cu $x_0$, nu media: $\\mathbb{E}[X]$ nu există [C9:6]."
+   },
+   {
+    "text": "Mediile primelor $10^3,10^4,10^5,10^6$ valori: $-6{,}53$; $-0{,}76$; $-0{,}94$; $0{,}32$. Nu se stabilizează.",
+    "why": "O singură valoare uriașă, aici de ordinul $2\\cdot10^6$, mută media. Legea numerelor mari cere o medie finită, care aici lipsește."
+   }
+  ],
+  "code": {
+   "file": "l9-cauchy.py",
+   "region": "solutie"
+  },
+  "result": "$X=x_0+\\gamma\\tan\\left(\\pi\\left(U-\\frac12\\right)\\right)$. Histograma, normalizată cu toate valorile, urmează densitatea $\\frac{\\gamma}{\\pi(\\gamma^2+(x-x_0)^2)}$.",
+  "check": "Jumătate din valori trebuie să cadă în $[x_0-\\gamma,\\,x_0+\\gamma]$, fiindcă $F(x_0+\\gamma)-F(x_0-\\gamma)=\\frac34-\\frac14=\\frac12$. Dacă desenezi toate valorile fără fereastră, vezi o singură bară.",
+  "status": "verificat"
+ }
+]

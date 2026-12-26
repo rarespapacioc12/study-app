@@ -1,0 +1,677 @@
+[
+ {
+  "id": "ps-p3-grila",
+  "group": "p3",
+  "chapter": "04",
+  "title": "P3.1 Examen grilă: știut sau ghicit?",
+  "source": {
+   "source": "P3",
+   "page": 1
+  },
+  "statement": "Un examen constă în întrebări grilă cu 5 variante de răspuns, dintre care exact una este corectă. Să presupunem că ești un student care susține acest examen și ai o probabilitate de 75% de a ști răspunsul la orice întrebare. În caz că nu știi răspunsul, alegi o variantă la întâmplare.\n\n(a) Care este probabilitatea de a da răspunsul corect la o întrebare?\n\n(b) Știind că ai răspuns corect, care este probabilitatea să fi știut răspunsul?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Împarte după „știi” și „nu știi”.",
+   "La (b) condiția și evenimentul sunt inversate față de date: Bayes."
+  ],
+  "approach": "$S$ = „știi răspunsul”, $C$ = „răspunzi corect”. Date: $\\mathbb{P}(S)=\\frac34$, $\\mathbb{P}(C\\mid S)=1$, $\\mathbb{P}(C\\mid S^c)=\\frac15$.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(C)=\\mathbb{P}(C\\mid S)\\mathbb{P}(S)+\\mathbb{P}(C\\mid S^c)\\mathbb{P}(S^c)=1\\cdot\\frac34+\\frac15\\cdot\\frac14=\\frac45$.",
+    "why": "Probabilitate totală: $S$ și $S^c$ partiționează $\\Omega$ și au probabilități strict pozitive."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(S\\mid C)=\\frac{\\mathbb{P}(C\\mid S)\\mathbb{P}(S)}{\\mathbb{P}(C)}=\\frac{3/4}{4/5}=\\frac{15}{16}$.",
+    "why": "Formula lui Bayes, cu numitorul de la (a)."
+   }
+  ],
+  "code": {
+   "file": "p3-grila.py",
+   "region": "solutie"
+  },
+  "result": "(a) 4/5 = 0,8; (b) 15/16 = 0,9375.",
+  "check": "Din 20 de întrebări: 15 știute, toate corecte; 5 neștiute, dintre care 1 ghicită. Corecte: 16, din care 15 știute.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p3-dacia",
+  "group": "p3",
+  "chapter": "04",
+  "title": "P3.2 De la ce uzină vine mașina?",
+  "source": {
+   "source": "P3",
+   "page": 1
+  },
+  "statement": "Din fiecare 10 mașini Dacia asamblate, 7 sunt făcute la uzina din Tanger, 2 la cea din Mioveni și 1 la cea din Casablanca. Un studiu efectuat de grupul Renault ne spune că:\n\n(a) Rata de probleme la motor la mașinile fabricate la o uzină marocană este de 19%.\n\n(b) Rata de probleme la motor la mașinile fabricate la o uzină românească este de 6%.\n\nConducem o Dacie și ni se strică motorul. Care e probabilitatea ca mașina să fi fost asamblată la uzina de la Mioveni?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Partiția: uzina de proveniență.",
+   "Tanger și Casablanca sunt ambele în Maroc, deci au aceeași rată."
+  ],
+  "approach": "$T$, $M$, $K$ = mașina vine de la Tanger, Mioveni, Casablanca; $D$ = are probleme la motor. Vrem $\\mathbb{P}(M\\mid D)$.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(D)=0{,}19\\cdot0{,}7+0{,}06\\cdot0{,}2+0{,}19\\cdot0{,}1=0{,}133+0{,}012+0{,}019=0{,}164$.",
+    "why": "Probabilitate totală cu partiția $T, M, K$ (orice mașină vine de la exact o uzină)."
+   },
+   {
+    "text": "$\\mathbb{P}(M\\mid D)=\\frac{\\mathbb{P}(D\\mid M)\\mathbb{P}(M)}{\\mathbb{P}(D)}=\\frac{0{,}012}{0{,}164}=\\frac{3}{41}\\approx 0{,}0732$.",
+    "why": "Formula lui Bayes."
+   }
+  ],
+  "code": {
+   "file": "p3-dacia.py",
+   "region": "solutie"
+  },
+  "result": "$\\frac{3}{41}\\approx 7{,}3\\%$.",
+  "check": "Din 1000 de mașini: 164 cu probleme, dintre care 12 de la Mioveni. Este sub cei 20% inițiali, cum trebuie: defectul este mai rar la Mioveni, deci observarea lui scade șansa acestei uzine.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p3-zar4",
+  "group": "p3",
+  "chapter": "04",
+  "title": "P3.3 Zarul cu 4 fețe și a doua aruncare",
+  "source": {
+   "source": "P3",
+   "page": 1
+  },
+  "statement": "Aruncăm un zar cinstit cu 4 fețe, numerotate de la 1 la 4. Dacă obținem 1 sau 2, mai aruncăm zarul o singură dată; altfel ne oprim. Care este probabilitatea ca suma aruncărilor (sau aruncarea) să fie cel puțin egală cu 4?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Condiționează după prima aruncare.",
+   "Dacă prima este 3, te oprești cu suma 3."
+  ],
+  "approach": "$A$ = „suma finală este cel puțin 4”, $B_i$ = „prima aruncare este $i$”. Evenimentele $B_1,\\ldots,B_4$ formează o partiție, fiecare cu probabilitatea $\\frac14$.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(A\\mid B_1)=\\frac24=\\frac12$.",
+    "why": "Mai trebuie cel puțin 3: a doua aruncare este 3 sau 4."
+   },
+   {
+    "text": "$\\mathbb{P}(A\\mid B_2)=\\frac34$.",
+    "why": "Mai trebuie cel puțin 2: 2, 3 sau 4."
+   },
+   {
+    "text": "$\\mathbb{P}(A\\mid B_3)=0$, $\\mathbb{P}(A\\mid B_4)=1$.",
+    "why": "Ne oprim: suma este 3, respectiv 4."
+   },
+   {
+    "text": "$\\mathbb{P}(A)=\\frac14\\left(\\frac12+\\frac34+0+1\\right)=\\frac14\\cdot\\frac94=\\frac{9}{16}$.",
+    "why": "Formula probabilității totale."
+   }
+  ],
+  "code": {
+   "file": "p3-zar4.py",
+   "region": "solutie"
+  },
+  "result": "$\\frac{9}{16}=0{,}5625$.",
+  "check": "Presupunem că a doua aruncare se face mereu, dar se ignoră după 3 sau 4. Din cele 16 perechi egal probabile sunt bune $2+3+0+4=9$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p3-avocati",
+  "group": "p3",
+  "chapter": "04",
+  "title": "P3.4 Eroarea avocaților: P(G | T) și P(T | G)",
+  "source": {
+   "source": "P3",
+   "page": 1
+  },
+  "statement": "Fie $G$ evenimentul ca un acuzat să fie vinovat și $T$ evenimentul ca o anumită mărturie să fie adevărată, cu $\\mathbb{P}(G \\cap T) > 0$. Unii avocați argumentează presupunând că $\\mathbb{P}(G \\mid T) = \\mathbb{P}(T \\mid G)$. Arată că această egalitate are loc dacă și numai dacă $\\mathbb{P}(G) = \\mathbb{P}(T)$. Ce se întâmplă dacă $\\mathbb{P}(G \\cap T) = 0$? Explică, cu ajutorul acestui rezultat, de ce în exemplul testului de la curs $\\mathbb{P}(B \\mid +) \\approx 0{,}089$ este atât de departe de $\\mathbb{P}(+ \\mid B) = 0{,}98$.",
+  "concepts": [
+   "04",
+   "03"
+  ],
+  "hints": [
+   "Cele două fracții au același numărător.",
+   "Unde folosești $\\mathbb{P}(G\\cap T)>0$?",
+   "Calculează raportul $\\frac{\\mathbb{P}(B\\mid +)}{\\mathbb{P}(+\\mid B)}$."
+  ],
+  "approach": "Ambele probabilități condiționate au numărătorul $\\mathbb{P}(G\\cap T)$. Diferă doar numitorii.",
+  "steps": [
+   {
+    "text": "Din $\\mathbb{P}(G\\cap T)>0$ rezultă $\\mathbb{P}(G)>0$ și $\\mathbb{P}(T)>0$, deci ambele probabilități condiționate au sens.",
+    "why": "Monotonia: $G\\cap T$ este inclus în $G$ și în $T$."
+   },
+   {
+    "text": "$\\mathbb{P}(G\\mid T)=\\mathbb{P}(T\\mid G)\\iff\\frac{\\mathbb{P}(G\\cap T)}{\\mathbb{P}(T)}=\\frac{\\mathbb{P}(G\\cap T)}{\\mathbb{P}(G)}\\iff\\frac{1}{\\mathbb{P}(T)}=\\frac{1}{\\mathbb{P}(G)}\\iff\\mathbb{P}(G)=\\mathbb{P}(T)$.",
+    "why": "Definiția, apoi împărțire la $\\mathbb{P}(G\\cap T)$, permisă pentru că este nenul. Toți pașii sunt echivalențe."
+   },
+   {
+    "text": "Dacă $\\mathbb{P}(G\\cap T)=0$, dar $\\mathbb{P}(G),\\mathbb{P}(T)>0$, atunci ambele probabilități condiționate sunt 0. Egalitatea are loc oricare ar fi $\\mathbb{P}(G)$ și $\\mathbb{P}(T)$.",
+    "why": "Numărătorul comun este 0. Implicația „egale $\\Rightarrow\\mathbb{P}(G)=\\mathbb{P}(T)$” nu mai este adevărată. Dacă $\\mathbb{P}(G)=0$ sau $\\mathbb{P}(T)=0$, una dintre condiționări nici nu este definită."
+   },
+   {
+    "text": "În general, $\\mathbb{P}(B\\mid +)=\\mathbb{P}(+\\mid B)\\cdot\\frac{\\mathbb{P}(B)}{\\mathbb{P}(+)}$.",
+    "why": "Formula lui Bayes. Raportul dintre cele două este raportul probabilităților necondiționate."
+   },
+   {
+    "text": "La test: $\\mathbb{P}(B)=0{,}001$, iar $\\mathbb{P}(+)=0{,}98\\cdot0{,}001+0{,}01\\cdot0{,}999=0{,}01097$. Raportul este $\\frac{0{,}001}{0{,}01097}\\approx 0{,}0912$, deci $\\mathbb{P}(B\\mid +)\\approx0{,}98\\cdot0{,}0912\\approx0{,}0893$.",
+    "why": "Testele pozitive sunt de aproape 11 ori mai frecvente decât bolnavii: cele mai multe sunt fals pozitive. $\\mathbb{P}(B)$ și $\\mathbb{P}(+)$ sunt departe una de alta, deci și cele două probabilități condiționate."
+   }
+  ],
+  "code": {
+   "file": "p3-avocati.py",
+   "region": "solutie"
+  },
+  "result": "Pentru $\\mathbb{P}(G\\cap T)>0$: egalitatea are loc exact când $\\mathbb{P}(G)=\\mathbb{P}(T)$. Pentru $\\mathbb{P}(G\\cap T)=0$ (cu $\\mathbb{P}(G),\\mathbb{P}(T)>0$) ambele sunt 0 și egalitatea are loc mereu. La test, factorul $\\frac{\\mathbb{P}(B)}{\\mathbb{P}(+)}\\approx\\frac1{11}$ explică diferența.",
+  "check": "Confuzia dintre $\\mathbb{P}(G\\mid T)$ și $\\mathbb{P}(T\\mid G)$ se numește și „eroarea procurorului”. Aproape toți oamenii cu apendicită au dureri de burtă, dar puține dureri de burtă înseamnă apendicită.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p3-monede",
+  "group": "p3",
+  "chapter": "04",
+  "title": "P3.5 Cinci monede, dintre care trei măsluite",
+  "source": {
+   "source": "P3",
+   "page": 1
+  },
+  "statement": "Un om are cinci monede: două au cap pe ambele fețe, una are pajură pe ambele fețe, iar celelalte două sunt normale. Închide ochii, alege la întâmplare una dintre monede și o aruncă.\n\n(a) Care este probabilitatea ca fața de jos a monedei să fie cap?\n\n(b) Deschide ochii și vede că moneda arată cap. Care este acum probabilitatea ca fața de jos să fie cap?\n\n(c) Închide din nou ochii și aruncă din nou aceeași monedă. Care este probabilitatea ca fața de jos să fie cap?\n\n(d) Deschide ochii și vede că moneda arată din nou cap. Care este probabilitatea ca fața de jos să fie cap?\n\n(e) Pune deoparte această monedă, alege la întâmplare una dintre celelalte patru și o aruncă. Care este probabilitatea ca ea să arate cap?\n\n(f) Sunt evenimentele „prima aruncare arată cap” și „a doua aruncare arată cap” independente? Dar independente condiționat de moneda aleasă? Compară cu exemplul celor două teste de la curs.",
+  "concepts": [
+   "04",
+   "03"
+  ],
+  "hints": [
+   "Împarte după felul monedei alese: două capete, două pajuri, normală.",
+   "Când vezi cap, probabilitățile celor trei feluri de monede se schimbă. Calculează-le cu Bayes și folosește-le mai departe.",
+   "La (e), cele patru monede rămase depind de moneda pusă deoparte."
+  ],
+  "approach": "Notăm $D$, $J$, $N$ evenimentele „moneda are două capete”, „două pajuri”, „este normală”: $\\mathbb{P}(D)=\\frac25$, $\\mathbb{P}(J)=\\frac15$, $\\mathbb{P}(N)=\\frac25$. Folosim formula probabilității totale, iar după fiecare observație actualizăm aceste trei probabilități cu formula lui Bayes.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(\\text{jos cap}) = \\frac25\\cdot 1 + \\frac15\\cdot 0 + \\frac25\\cdot\\frac12 = \\frac35$.",
+    "why": "Probabilitate totală după felul monedei. La moneda normală, fața de jos este cap în jumătate din cazuri."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(D \\mid C_1) = \\dfrac{\\frac25\\cdot 1}{\\frac35} = \\frac23$.",
+    "why": "Dacă sus se vede cap, jos este cap doar la moneda cu două capete. La numitor, $\\mathbb{P}(C_1)=\\frac35$, calculată ca la (a)."
+   },
+   {
+    "text": "(c) $\\frac23\\cdot 1 + \\frac13\\cdot\\frac12 = \\frac56$.",
+    "why": "După primul cap, moneda este $D$ cu probabilitatea 2/3 și $N$ cu 1/3; $J$ este exclusă. Aplicăm din nou probabilitatea totală, cu noile valori."
+   },
+   {
+    "text": "(d) $\\mathbb{P}(D \\mid C_1 \\cap C_2) = \\dfrac{\\frac23\\cdot 1}{\\frac56} = \\frac45$.",
+    "why": "Bayes, pornind de la valorile actualizate. Același rezultat iese direct: $\\frac25 / (\\frac25 + \\frac25\\cdot\\frac14)$."
+   },
+   {
+    "text": "(e) Dacă am pus deoparte $D$ (4/5), rămân $D, J, N, N$: $\\frac14(1+0+\\frac12+\\frac12)=\\frac12$. Dacă am pus deoparte $N$ (1/5), rămân $D, D, J, N$: $\\frac14(1+1+0+\\frac12)=\\frac58$. Total: $\\frac45\\cdot\\frac12+\\frac15\\cdot\\frac58=\\frac{21}{40}$.",
+    "why": "Compoziția celor patru monede depinde de moneda scoasă, deci condiționăm după ea."
+   },
+   {
+    "text": "(f) $\\mathbb{P}(C_1\\cap C_2)=\\frac25+\\frac25\\cdot\\frac14=\\frac12$, dar $\\mathbb{P}(C_1)\\mathbb{P}(C_2)=\\frac{9}{25}$. Nu sunt independente. Condiționat de moneda aleasă, sunt.",
+    "why": "Pentru o monedă fixată, aruncările nu se influențează. Fără să știm moneda, primul cap crește șansa că are două capete, deci și șansa următorului cap. La fel ca la cele două teste: independente condiționat de starea pacientului, dar nu și independente."
+   }
+  ],
+  "code": {
+   "file": "p3-monede.py",
+   "region": "solutie"
+  },
+  "result": "(a) 3/5; (b) 2/3; (c) 5/6; (d) 4/5; (e) 21/40; (f) nu sunt independente, dar sunt independente condiționat de monedă.",
+  "check": "Fiecare cap văzut crește șansa monedei cu două capete: 2/5, apoi 2/3, apoi 4/5. La (e) rezultatul scade sub 3/5, fiindcă probabil am scos chiar o monedă cu două capete. Testul programului enumeră toate alegerile și aruncările.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p3-conditionat",
+  "group": "p3",
+  "chapter": "04",
+  "title": "P3.6 Independența condiționată",
+  "source": {
+   "source": "P3",
+   "page": 1
+  },
+  "statement": "Ne reamintim de la curs că $A$ și $B$ sunt *independente condiționat de* $C$ (cu $\\mathbb{P}(C) > 0$) dacă $\\mathbb{P}(A \\cap B \\mid C) = \\mathbb{P}(A \\mid C)\\,\\mathbb{P}(B \\mid C)$.\n\n(a) Arată că, dacă $A$ și $B$ sunt independente condiționat de $C$, atunci și $A$ și $B^c$ sunt independente condiționat de $C$. (Indicație: $\\mathbb{P}(\\cdot \\mid C)$ este o probabilitate.)\n\n(b) Două monede echilibrate sunt aruncate independent. Fie $A$ = „prima monedă arată cap”, $B$ = „a doua monedă arată cap” și $C$ = „exact o monedă arată cap”. Arată că $A$ și $B$ sunt independente, dar nu sunt independente condiționat de $C$.",
+  "concepts": [
+   "04",
+   "03"
+  ],
+  "hints": [
+   "La (a), refă demonstrația din curs pentru $A\\perp\\!\\!\\!\\perp B\\Rightarrow A\\perp\\!\\!\\!\\perp B^c$, cu $\\mathbb{P}(\\cdot\\mid C)$ în loc de $\\mathbb{P}$.",
+   "La (b), dacă exact o monedă arată cap, pot fi ambele cap?"
+  ],
+  "approach": "Notăm $Q(\\cdot)=\\mathbb{P}(\\cdot\\mid C)$. Este o probabilitate, deci independența condiționată de $C$ este independența obișnuită față de $Q$.",
+  "steps": [
+   {
+    "text": "(a) $Q$ este o probabilitate pe $(\\Omega,\\mathcal{F})$, iar ipoteza este $Q(A\\cap B)=Q(A)Q(B)$.",
+    "why": "Propoziția din cursul 2, valabilă fiindcă $\\mathbb{P}(C)>0$."
+   },
+   {
+    "text": "$Q(A\\cap B^c)=Q(A)-Q(A\\cap B)$.",
+    "why": "$A$ este reuniunea disjunctă a lui $A\\cap B$ și $A\\cap B^c$; $Q$ este aditivă."
+   },
+   {
+    "text": "$=Q(A)-Q(A)Q(B)=Q(A)\\,[1-Q(B)]=Q(A)\\,Q(B^c)$.",
+    "why": "Ipoteza, apoi probabilitatea complementarei pentru $Q$. Este chiar $\\mathbb{P}(A\\cap B^c\\mid C)=\\mathbb{P}(A\\mid C)\\,\\mathbb{P}(B^c\\mid C)$."
+   },
+   {
+    "text": "(b) $\\Omega=\\{CC,CP,PC,PP\\}$, câte $\\frac14$. $\\mathbb{P}(A)=\\mathbb{P}(B)=\\frac12$, $\\mathbb{P}(A\\cap B)=\\mathbb{P}(\\{CC\\})=\\frac14=\\frac12\\cdot\\frac12$. Deci $A\\perp\\!\\!\\!\\perp B$.",
+    "why": "Definiția independenței."
+   },
+   {
+    "text": "$C=\\{CP,PC\\}$, $\\mathbb{P}(C)=\\frac12$. $\\mathbb{P}(A\\mid C)=\\frac{\\mathbb{P}(\\{CP\\})}{\\mathbb{P}(C)}=\\frac12$ și, la fel, $\\mathbb{P}(B\\mid C)=\\frac12$.",
+    "why": "Definiția probabilității condiționate."
+   },
+   {
+    "text": "$A\\cap B\\cap C=\\varnothing$, deci $\\mathbb{P}(A\\cap B\\mid C)=0\\ne\\frac14=\\mathbb{P}(A\\mid C)\\,\\mathbb{P}(B\\mid C)$.",
+    "why": "Dacă exact una arată cap, nu pot arăta ambele cap."
+   }
+  ],
+  "code": {
+   "file": "p3-conditionat.py",
+   "region": "solutie"
+  },
+  "result": "(a) demonstrat; (b) $A\\perp\\!\\!\\!\\perp B$, dar condiționat de $C$ avem $0\\ne\\frac14$.",
+  "check": "Știind că exact o monedă este cap, prima o determină pe a doua. Problema P3.5 arată invers: independente condiționat, dar nu independente. Cele două noțiuni nu se implică una pe alta.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l3-cod",
+  "group": "l3",
+  "chapter": "04",
+  "title": "L3.1 Cristi scrie cod, Alin îl verifică",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Un cod scris de Cristi conține bug-uri în 75 din 100 de cazuri. Alin verifică codul și îl acceptă (îl declară corect) sau îl respinge (îl declară cu bug-uri). Performanța lui Alin este următoarea:\n\n- din 100 de coduri care conțin bug-uri, pe 5 le acceptă (nu găsește bug-urile din ele);\n- din 100 de coduri care nu conțin bug-uri, pe 98 le acceptă.\n\n(a) Alin verifică un cod nou scris de Cristi. Calculează probabilitatea ca acest cod\n\n(i) să aibă bug-uri, știind că Alin l-a acceptat;\n\n(ii) să nu aibă bug-uri, știind că Alin l-a acceptat;\n\n(iii) să aibă bug-uri, știind că Alin l-a respins;\n\n(iv) să nu aibă bug-uri, știind că Alin l-a respins.\n\n(b) Verifică prin simulare în Python rezultatele de la punctul (a): generează $10^5$ coduri, stabilește pentru fiecare, folosind funcția `np.random.random()`, dacă are bug-uri și ce verdict îi dă Alin, apoi estimează fiecare probabilitate condiționată.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Calculează întâi probabilitatea ca un cod să fie acceptat.",
+   "(ii) iese din (i) fără un calcul nou. De ce?",
+   "În simulare, probabilitatea condiționată este media doar peste codurile care îndeplinesc condiția."
+  ],
+  "approach": "$B$ = „codul are bug-uri”, $A$ = „Alin îl acceptă”. $\\mathbb{P}(B)=0{,}75$, $\\mathbb{P}(A\\mid B)=0{,}05$, $\\mathbb{P}(A\\mid B^c)=0{,}98$. Este testul medical de la curs, cu alte numere.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(A)=0{,}05\\cdot0{,}75+0{,}98\\cdot0{,}25=0{,}0375+0{,}245=0{,}2825$, deci $\\mathbb{P}(A^c)=0{,}7175$.",
+    "why": "Probabilitate totală, cu partiția $B, B^c$."
+   },
+   {
+    "text": "(i) $\\mathbb{P}(B\\mid A)=\\frac{0{,}0375}{0{,}2825}=\\frac{15}{113}\\approx0{,}1327$.",
+    "why": "Bayes."
+   },
+   {
+    "text": "(ii) $\\mathbb{P}(B^c\\mid A)=1-\\frac{15}{113}=\\frac{98}{113}\\approx0{,}8673$.",
+    "why": "$\\mathbb{P}(\\cdot\\mid A)$ este o probabilitate, deci complementara are probabilitatea $1-\\ldots$"
+   },
+   {
+    "text": "(iii) $\\mathbb{P}(B\\mid A^c)=\\frac{0{,}95\\cdot0{,}75}{0{,}7175}=\\frac{0{,}7125}{0{,}7175}=\\frac{285}{287}\\approx0{,}9930$.",
+    "why": "Bayes cu $\\mathbb{P}(A^c\\mid B)=1-0{,}05=0{,}95$."
+   },
+   {
+    "text": "(iv) $\\mathbb{P}(B^c\\mid A^c)=1-\\frac{285}{287}=\\frac{2}{287}\\approx0{,}0070$.",
+    "why": "Complementara lui (iii), cu aceeași condiție."
+   },
+   {
+    "text": "(b) Fiecare cod: `bug = U1 < 0.75`; verdictul: `acceptat = U2 < 0.05` dacă are bug, `U2 < 0.98` altfel. $\\mathbb{P}(B\\mid A)$ se estimează prin media lui `bug` doar peste codurile acceptate: 0,1322; restul: 0,8678; 0,9934; 0,0066.",
+    "why": "Frecvența condiționată: numărul de cazuri cu ambele proprietăți împărțit la numărul de cazuri cu condiția. $U_1$ și $U_2$ trebuie să fie numere aleatoare diferite."
+   }
+  ],
+  "code": {
+   "file": "l3-cod.py",
+   "region": "solutie"
+  },
+  "result": "(i) 15/113 ≈ 0,1327; (ii) 98/113 ≈ 0,8673; (iii) 285/287 ≈ 0,9930; (iv) 2/287 ≈ 0,0070.",
+  "check": "Din 10 000 de coduri: 7500 cu bug (375 acceptate) și 2500 fără (2450 acceptate). $\\frac{375}{2825}=\\frac{15}{113}$. Perechile (i)+(ii) și (iii)+(iv) dau 1; (i)+(iii) nu trebuie să dea 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l3-secvente",
+  "group": "l3",
+  "chapter": "04",
+  "title": "L3.2 Trei sau patru capete la rând",
+  "source": {
+   "source": "L3",
+   "page": 1
+  },
+  "statement": "Aruncăm de $n$ ori o monedă cinstită. Calculează probabilitatea să apară cel puțin o secvență de trei, respectiv patru aruncări „cap” consecutive.\n\n(a) **Soluția teoretică:** Notează cu $A_n$ evenimentul apariției a cel puțin unei secvențe de trei aruncări „cap” consecutive într-un șir de $n$ aruncări și dedu o formulă de recurență pentru probabilitatea acestui eveniment, bazată pe probabilitățile evenimentelor $A_i$, cu $i < n$. Calculează probabilitatea evenimentului $A_n$ pentru $n = 20$, implementând formula de recurență în Python. Idem pentru secvențele de lungime 4.\n\n(b) **Soluția empirică:** Generează 10 000 de șiruri aleatoare de dimensiune $n = 20$ și numără câte dintre acestea conțin o secvență de trei, respectiv patru aruncări „cap” consecutive. Verifică faptul că raportul dintre acest număr și numărul total de simulări, 10 000, aproximează probabilitatea evenimentului $A_n$ calculată la punctul anterior.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Condiționează după momentul primei pajuri: aruncarea 1, 2, 3 sau mai târziu.",
+   "După o pajură, șirul de capete se reia de la zero, cu mai puține aruncări rămase.",
+   "Verifică recurența pe $n=3$ și $n=4$."
+  ],
+  "approach": "Fie $a_n=\\mathbb{P}(A_n)$. Partiția: șirul începe cu $P$, cu $CP$, cu $CCP$ sau cu $CCC$. Aplicăm probabilitatea totală.",
+  "steps": [
+   {
+    "text": "Pentru $n\\ge3$, orice șir începe cu exact una dintre variantele $P$, $CP$, $CCP$, $CCC$, cu probabilitățile $\\frac12,\\frac14,\\frac18,\\frac18$.",
+    "why": "Sunt disjuncte și acoperă tot: suma este 1. Aruncările sunt independente."
+   },
+   {
+    "text": "Condiționat de $P$: $\\mathbb{P}(A_n\\mid P)=a_{n-1}$. Condiționat de $CP$: $a_{n-2}$. Condiționat de $CCP$: $a_{n-3}$. Condiționat de $CCC$: 1.",
+    "why": "Pajura rupe secvența, deci cele trei capete trebuie să apară în aruncările rămase, care sunt independente de început și de același fel."
+   },
+   {
+    "text": "$a_n=\\frac12a_{n-1}+\\frac14a_{n-2}+\\frac18a_{n-3}+\\frac18$ pentru $n\\ge3$, cu $a_0=a_1=a_2=0$.",
+    "why": "Formula probabilității totale. În mai puțin de trei aruncări nu încap trei capete."
+   },
+   {
+    "text": "Primele valori: $a_3=\\frac18$, $a_4=\\frac1{16}+\\frac18=\\frac3{16}$, $a_5=\\frac{3}{32}+\\frac{1}{32}+\\frac18=\\frac14$.",
+    "why": "Verificare directă: la $n=4$ șirurile bune sunt CCCC, CCCP, PCCC, adică 3 din 16."
+   },
+   {
+    "text": "$a_{20}=\\frac{825259}{1048576}\\approx0{,}7870$.",
+    "why": "Recurența aplicată de program, cu fracții exacte. Numitorul este $2^{20}$, numărul tuturor șirurilor."
+   },
+   {
+    "text": "Pentru 4 capete, la fel: $b_n=\\frac12b_{n-1}+\\frac14b_{n-2}+\\frac18b_{n-3}+\\frac1{16}b_{n-4}+\\frac1{16}$, cu $b_0=\\cdots=b_3=0$. Rezultă $b_{20}=\\frac{501239}{1048576}\\approx0{,}4780$.",
+    "why": "Partiția $P, CP, CCP, CCCP, CCCC$."
+   },
+   {
+    "text": "(b) Pentru fiecare șir verificăm dacă există o poziție $i$ cu cap pe $i,i+1,i+2$ (respectiv și $i+3$). Frecvențele: 0,7856 și 0,4789.",
+    "why": "Frecvența relativă aproximează probabilitatea; la 10 000 de șiruri abaterea tipică este sub 0,005."
+   }
+  ],
+  "code": {
+   "file": "l3-secvente.py",
+   "region": "solutie"
+  },
+  "result": "Trei capete: 825259/1048576 ≈ 0,7870. Patru capete: 501239/1048576 ≈ 0,4780.",
+  "check": "Testul verifică exhaustiv toate cele $2^{20}$ de șiruri și obține aceleași fracții. Probabilitatea crește cu $n$ și tinde la 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l4-monty",
+  "group": "l4",
+  "chapter": "04",
+  "title": "L4.1 Problema Monty Hall",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Te afli la un concurs televizat și ți se oferă posibilitatea alegerii dintre trei uși: în spatele unei uși se află un automobil; în spatele celorlalte, capre. Alegi o ușă, să zicem nr. 1, iar gazda, care știe ce se află în spatele ușilor, deschide încă o ușă, să zicem nr. 3, în spatele căreia e o capră. Apoi te întreabă: „Vrei să alegi ușa nr. 2?”. Este în avantajul tău să-ți schimbi alegerea inițială?\n\n- Argumentează atât calculând probabilitățile teoretice, cât și realizând o simulare a jocului în Python.\n- Presupunem acum că avem $n \\ge 3$ uși, un automobil și $n-1$ capre. După alegerea unei uși, gazda deschide $n-2$ uși în spatele cărora se află câte o capră. Ce probabilități de câștig avem dacă schimbăm alegerea inițială?\n- Dar dacă gazda deschide doar $1 \\le k \\le n-3$ uși? Ce probabilități de câștig avem dacă schimbăm alegerea inițială și alegem la întâmplare una din ușile rămase?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Condiționează după „prima alegere a fost corectă”.",
+   "Dacă prima ușă ascunde o capră, unde este mașina după ce gazda deschide celelalte uși?",
+   "Cu $k$ uși deschise, câte uși închise rămân în afară de a ta?"
+  ],
+  "approach": "$M$ = „prima ușă aleasă ascunde mașina”, $W$ = „câștigi schimbând”. Presupunem mașina așezată uniform. Gazda deschide mereu numai uși cu capre, diferite de a ta. Aplicăm probabilitatea totală cu partiția $M, M^c$.",
+  "steps": [
+   {
+    "text": "Trei uși: $\\mathbb{P}(M)=\\frac13$. Dacă $M$, schimbând pierzi: $\\mathbb{P}(W\\mid M)=0$. Dacă $M^c$, gazda este obligată să deschidă cealaltă capră, deci ușa rămasă ascunde mașina: $\\mathbb{P}(W\\mid M^c)=1$.",
+    "why": "Aici contează că gazda știe unde este mașina și nu o deschide niciodată."
+   },
+   {
+    "text": "$\\mathbb{P}(W)=0\\cdot\\frac13+1\\cdot\\frac23=\\frac23$. Păstrând ușa câștigi cu $\\frac13$. Schimbarea dublează șansa.",
+    "why": "Formula probabilității totale."
+   },
+   {
+    "text": "Pentru situația exactă din enunț (ai ales 1, gazda deschide 3), fie $M_i$ = „mașina este la ușa $i$” și $D_3$ = „gazda deschide 3”. $\\mathbb{P}(M_2\\mid D_3)=\\frac{\\mathbb{P}(D_3\\mid M_2)\\mathbb{P}(M_2)}{\\sum_i\\mathbb{P}(D_3\\mid M_i)\\mathbb{P}(M_i)}=\\frac{1\\cdot\\frac13}{\\frac12\\cdot\\frac13+1\\cdot\\frac13+0\\cdot\\frac13}=\\frac23$.",
+    "why": "Bayes. $\\mathbb{P}(D_3\\mid M_1)=\\frac12$ presupune că gazda alege la întâmplare când are două capre la dispoziție."
+   },
+   {
+    "text": "$n$ uși, gazda deschide $n-2$: $\\mathbb{P}(M)=\\frac1n$. Dacă $M^c$, singura ușă rămasă ascunde mașina. Deci $\\mathbb{P}(W)=\\frac{n-1}{n}$.",
+    "why": "Același argument. Pentru $n=3$ regăsim $\\frac23$."
+   },
+   {
+    "text": "Gazda deschide $k\\le n-3$ uși: rămân $n-1-k$ uși închise în afară de a ta. Dacă $M^c$, mașina este în spatele uneia dintre ele, iar tu o nimerești cu $\\frac{1}{n-1-k}$. Dacă $M$, pierzi sigur.",
+    "why": "Alegi uniform dintre ușile rămase, independent de poziția mașinii. $n-1-k\\ge2$."
+   },
+   {
+    "text": "$\\mathbb{P}(W)=\\frac{n-1}{n}\\cdot\\frac{1}{n-1-k}=\\frac{n-1}{n(n-1-k)}$.",
+    "why": "Probabilitate totală. Pentru $k=n-2$ formula dă din nou $\\frac{n-1}{n}$."
+   },
+   {
+    "text": "Comparație: $\\frac{n-1}{n(n-1-k)}>\\frac1n$, pentru că $n-1>n-1-k$ când $k\\ge1$. Schimbarea este mereu avantajoasă; câștigi cu atât mai mult cu cât $k$ este mai mare.",
+    "why": "Raportul dintre cele două strategii este $\\frac{n-1}{n-1-k}>1$."
+   },
+   {
+    "text": "Simulare cu 100 000 de jocuri: $n=3,k=1$: 0,6691; $n=10,k=8$: 0,8995; $n=10,k=3$: 0,1514 (exact 0,6667; 0,9; 0,15).",
+    "why": "Programul simulează mașina, alegerea, ușile deschise și noua alegere, fără să folosească formula."
+   }
+  ],
+  "code": {
+   "file": "l4-monty.py",
+   "region": "solutie"
+  },
+  "result": "Da, schimbă: $\\frac23$ față de $\\frac13$. Cu $n-2$ uși deschise: $\\frac{n-1}{n}$. Cu $k$ uși deschise: $\\frac{n-1}{n(n-1-k)}$, mereu peste $\\frac1n$.",
+  "check": "Caz limită: pentru $k=0$ formula dă $\\frac1n$, adică schimbarea nu contează, corect. Cu $n=100$ și 98 de uși deschise intuiția este clară: ai nimerit din prima doar cu 1%.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l4-spam",
+  "group": "l4",
+  "chapter": "04",
+  "title": "L4.2 Filtrul de spam",
+  "source": {
+   "source": "L4",
+   "page": 1
+  },
+  "statement": "Probabilitatea de a primi un email de tip spam pe adresa instituțională este de 30%. Analizând emailurile primite până în prezent, observăm că:\n\n- 80% dintre emailurile spam și 5% dintre celelalte conțin cuvântul „loterie”;\n- 76% dintre emailurile spam și 3,4% dintre celelalte conțin cuvântul „câștig”.\n\n(a) Determină, teoretic și printr-o simulare în Python, probabilitatea ca un email care conține cuvântul „loterie” să fie spam.\n\n(b) Presupunem că, pentru fiecare tip de email, prezențele celor două cuvinte sunt independente (independență condiționată de tipul emailului). Calculează probabilitatea ca un email să fie spam dacă: conține ambele cuvinte; conține doar unul dintre ele; nu conține niciunul. Verifică prin simulare.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "(a) este Bayes cu partiția spam / nu spam.",
+   "La (b), pentru fiecare tip înmulțește probabilitățile celor două cuvinte. Independența trece și la complementare.",
+   "Nu înmulți $\\mathbb{P}(L)\\mathbb{P}(K)$ fără condiționare: necondiționat, cuvintele nu sunt independente."
+  ],
+  "approach": "$S$ = spam, $L$ = conține „loterie”, $K$ = conține „câștig”. Pentru fiecare observație $O$: $\\mathbb{P}(S\\mid O)=\\frac{\\mathbb{P}(O\\mid S)\\,0{,}3}{\\mathbb{P}(O\\mid S)\\,0{,}3+\\mathbb{P}(O\\mid S^c)\\,0{,}7}$.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(S\\mid L)=\\frac{0{,}8\\cdot0{,}3}{0{,}8\\cdot0{,}3+0{,}05\\cdot0{,}7}=\\frac{0{,}24}{0{,}275}=\\frac{48}{55}\\approx0{,}8727$.",
+    "why": "Formula lui Bayes."
+   },
+   {
+    "text": "(b) Ambele: $\\mathbb{P}(L\\cap K\\mid S)=0{,}8\\cdot0{,}76=0{,}608$ și $\\mathbb{P}(L\\cap K\\mid S^c)=0{,}05\\cdot0{,}034=0{,}0017$.",
+    "why": "Independența condiționată de tipul emailului (ipoteza din enunț)."
+   },
+   {
+    "text": "$\\mathbb{P}(S\\mid L\\cap K)=\\frac{0{,}608\\cdot0{,}3}{0{,}608\\cdot0{,}3+0{,}0017\\cdot0{,}7}=\\frac{0{,}1824}{0{,}18359}\\approx0{,}9935$.",
+    "why": "Bayes."
+   },
+   {
+    "text": "Exact unul: la spam $0{,}8\\cdot0{,}24+0{,}2\\cdot0{,}76=0{,}192+0{,}152=0{,}344$; la celelalte $0{,}05\\cdot0{,}966+0{,}95\\cdot0{,}034=0{,}0483+0{,}0323=0{,}0806$.",
+    "why": "„Doar loterie” și „doar câștig” sunt disjuncte, deci se adună. Dacă $L$ și $K$ sunt independente condiționat, la fel sunt $L$ și $K^c$, $L^c$ și $K$ (P3.6)."
+   },
+   {
+    "text": "$\\mathbb{P}(S\\mid\\text{exact unul})=\\frac{0{,}344\\cdot0{,}3}{0{,}344\\cdot0{,}3+0{,}0806\\cdot0{,}7}=\\frac{0{,}1032}{0{,}15962}\\approx0{,}6465$.",
+    "why": "Bayes."
+   },
+   {
+    "text": "Dacă știm și care cuvânt apare: doar „loterie” $\\frac{0{,}192\\cdot0{,}3}{0{,}192\\cdot0{,}3+0{,}0483\\cdot0{,}7}=\\frac{0{,}0576}{0{,}09141}\\approx0{,}6301$; doar „câștig” $\\frac{0{,}152\\cdot0{,}3}{0{,}152\\cdot0{,}3+0{,}0323\\cdot0{,}7}=\\frac{0{,}0456}{0{,}06821}\\approx0{,}6685$.",
+    "why": "Enunțul spune „doar unul dintre ele”. Un filtru real vede care cuvânt apare, deci dăm și aceste valori."
+   },
+   {
+    "text": "Niciunul: $\\mathbb{P}(L^c\\cap K^c\\mid S)=0{,}2\\cdot0{,}24=0{,}048$, $\\mathbb{P}(L^c\\cap K^c\\mid S^c)=0{,}95\\cdot0{,}966=0{,}9177$. $\\mathbb{P}(S\\mid L^c\\cap K^c)=\\frac{0{,}0144}{0{,}0144+0{,}64239}\\approx0{,}0219$.",
+    "why": "Independența condiționată a complementarelor, apoi Bayes."
+   },
+   {
+    "text": "Simulare: alegem tipul, apoi cuvintele cu numere aleatoare separate și calculăm proporția de spam printre emailurile cu fiecare observație. La un milion de emailuri: 0,8725; 0,9932; 0,6468; 0,0218.",
+    "why": "Numerele aleatoare separate pentru cele două cuvinte realizează exact independența condiționată de tip."
+   }
+  ],
+  "code": {
+   "file": "l4-spam.py",
+   "region": "solutie"
+  },
+  "result": "(a) 48/55 ≈ 0,8727; (b) ambele ≈ 0,9935; exact unul ≈ 0,6465 (doar „loterie” ≈ 0,6301, doar „câștig” ≈ 0,6685); niciunul ≈ 0,0219.",
+  "check": "Pornim de la 30%. Fiecare cuvânt găsit crește șansa de spam, fiecare cuvânt absent o scade. Valoarea „exact unul” este între cele două cazuri „doar”.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l8-apartament",
+  "group": "l8",
+  "chapter": "04",
+  "title": "L8.1 Alegerea apartamentului",
+  "source": {
+   "source": "L8",
+   "page": 1
+  },
+  "statement": "Dorești să îți găsești o chirie în București. După căutări îndelungate, ajungi la o listă scurtă de $n$ apartamente pe care dorești să le vizualizezi înainte de a lua decizia finală. Cum, din păcate, nu ești singura persoană interesată de acele apartamente, după fiecare vizionare ai doar două opțiuni:\n\n- Alegi apartamentul respectiv și căutarea se termină.\n- Respingi apartamentul și altcineva vine și îl alege, în timp ce tu te duci să vizionezi următorul apartament. Astfel, este imposibil să te întorci la un apartament pe care l-ai respins în trecut.\n\nNe întrebăm următoarele lucruri:\n\n(a) Există strategii optime de a alege apartamentul cel mai bun în această situație? Dacă da, cu ce probabilitate?\n\n(b) Ce se întâmplă când avem un număr foarte mare de apartamente pe listă, i.e. $n \\to +\\infty$?\n\n(c) Dar dacă numărul de apartamente este o variabilă aleatoare?",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Nu are rost să accepți un apartament mai slab decât unul deja văzut. Ce strategii rămân?",
+   "Încearcă: respingi primele $k$, apoi îl iei pe primul mai bun decât toate cele văzute. Condiționează după poziția celui mai bun.",
+   "La (b), aproximează $\\sum\\frac1j$ cu un logaritm.",
+   "La (c), condiționează după valoarea lui $N$."
+  ],
+  "approach": "Presupuneri: apartamentele vin în ordine aleatoare uniformă, le poți doar compara între ele, nu există egalități, iar succes înseamnă să iei **cel mai bun** apartament. Calculăm câștigul strategiei cu prag $k$ prin probabilitatea totală, alegem cel mai bun $k$, apoi arătăm că nicio altă strategie nu o întrece.",
+  "steps": [
+   {
+    "text": "(a) Strategia cu prag $k$: respingi primele $k$, apoi accepți primul apartament mai bun decât toate cele de dinainte. Fie $B_j$ = „cel mai bun este pe poziția $j$”; $\\mathbb{P}(B_j)=\\frac1n$.",
+    "why": "Ordinea este uniformă, deci cel mai bun poate fi oriunde cu aceeași probabilitate. $B_1,\\ldots,B_n$ formează o partiție."
+   },
+   {
+    "text": "Pentru $k\\ge1$: $\\mathbb{P}(\\text{succes}\\mid B_j)=0$ dacă $j\\le k$ și $\\frac{k}{j-1}$ dacă $j>k$.",
+    "why": "Dacă $j\\le k$, l-ai respins. Dacă $j>k$, ajungi la el exact când nu te-ai oprit înainte, adică atunci când cel mai bun dintre primele $j-1$ se află printre primele $k$. Poziția lui este uniformă pe cele $j-1$ locuri."
+   },
+   {
+    "text": "$P(n,k)=\\sum_{j=k+1}^{n}\\frac1n\\cdot\\frac{k}{j-1}=\\frac kn\\sum_{j=k}^{n-1}\\frac1j$, iar $P(n,0)=\\frac1n$.",
+    "why": "Formula probabilității totale. Pentru $k=0$ iei primul apartament."
+   },
+   {
+    "text": "Pragul cel mai bun: $P(n,k+1)-P(n,k)=\\frac1n\\Big(\\sum_{j=k+1}^{n-1}\\frac1j-1\\Big)$. Paranteza scade când $k$ crește, deci $P(n,k)$ întâi crește, apoi scade. Optimul $k^*$ este cel mai mic $k$ cu $\\sum_{j=k+1}^{n-1}\\frac1j\\le1$.",
+    "why": "Calcul: $(k+1)\\sum_{j=k+1}^{n-1}\\frac1j-k\\sum_{j=k}^{n-1}\\frac1j=\\sum_{j=k+1}^{n-1}\\frac1j-k\\cdot\\frac1k$. Pentru $k=0$ relația se verifică direct."
+   },
+   {
+    "text": "Exemplu, $n=30$: $k^*=11$ și $P(30,11)\\approx0{,}3787$ (simulat 0,3793).",
+    "why": "Calculat de program."
+   },
+   {
+    "text": "De ce nicio altă strategie nu este mai bună. Numim **record** un apartament mai bun decât toate cele dinainte. Doar un record poate fi cel mai bun, deci doar la recorduri are sens să te oprești. Dacă pe poziția $i$ este un record, el este cel mai bun din toate cu probabilitatea $\\frac in$.",
+    "why": "$\\frac in$ este probabilitatea ca cel mai bun dintre toate cele $n$ să fie printre primele $i$. Faptul că poziția $i$ este sau nu record nu depinde de ordinea primelor $i-1$, deci trecutul nu mai aduce altă informație."
+   },
+   {
+    "text": "Fie $W_i$ cea mai mare probabilitate de succes dacă respingi primele $i$ apartamente. $W_n=0$ și $W_{i-1}=\\frac1i\\max\\big(\\frac in,W_i\\big)+\\big(1-\\frac1i\\big)W_i$. Deci $W_{i-1}\\ge W_i$: $W_i$ scade cu $i$, iar $\\frac in$ crește.",
+    "why": "Probabilitate totală: poziția $i$ este record cu probabilitatea $\\frac1i$. La un record iei varianta mai bună, altfel mergi mai departe."
+   },
+   {
+    "text": "Este bine să accepți un record exact când $\\frac in\\ge W_i$. O funcție crescătoare o depășește pe una descrescătoare de la un loc încolo și rămâne deasupra: respingi recordurile până la un prag și le accepți după el. Deci strategia optimă este una cu prag, cea cu $k^*$.",
+    "why": "Răspunsul la (a): da, există, iar probabilitatea ei este $P(n,k^*)$."
+   },
+   {
+    "text": "(b) Pentru $a\\ge2$: $\\ln\\frac{n}{a}\\le\\sum_{j=a}^{n-1}\\frac1j\\le\\ln\\frac{n-1}{a-1}$.",
+    "why": "Se compară $\\frac1j$ cu $\\int_j^{j+1}\\frac{dx}{x}$ și cu $\\int_{j-1}^{j}\\frac{dx}{x}$, fiindcă $\\frac1x$ este descrescătoare."
+   },
+   {
+    "text": "Din $\\sum_{j=k^*+1}^{n-1}\\frac1j\\le1$ rezultă $\\ln\\frac{n}{k^*+1}\\le1$, adică $k^*\\ge\\frac ne-1$. Din $\\sum_{j=k^*}^{n-1}\\frac1j>1$ rezultă $\\ln\\frac{n-1}{k^*-1}>1$, adică $k^*<\\frac{n-1}{e}+1$. Deci $\\frac{k^*}{n}\\to\\frac1e$.",
+    "why": "A doua inegalitate spune că $k^*-1$ nu îndeplinește condiția, fiindcă $k^*$ este cel mai mic. Apoi criteriul cleștelui."
+   },
+   {
+    "text": "Suma $\\sum_{j=k^*}^{n-1}\\frac1j$ este între 1 și $1+\\frac1{k^*}$, deci tinde la 1, iar $P(n,k^*)=\\frac{k^*}{n}\\sum_{j=k^*}^{n-1}\\frac1j\\to\\frac1e\\approx0{,}3679$.",
+    "why": "Suma de la $k^*$ are un singur termen în plus față de suma de la $k^*+1$, care este cel mult 1. Deci respingi cam 37% din listă și reușești în cam 37% din cazuri, oricât de lungă ar fi lista."
+   },
+   {
+    "text": "(c) Numărul de apartamente $N$ este aleator, cu repartiție cunoscută și independent de ordine, dar nu îi afli valoarea decât când lista se termină. Pentru pragul $k\\ge1$: $\\mathbb{P}(\\text{succes})=\\sum_{m>k}\\mathbb{P}(N=m)\\,P(m,k)$.",
+    "why": "Probabilitate totală după $N$. Dacă $N\\le k$, ai respins totul și ai pierdut. Enunțul nu precizează modelul; acesta este cel obișnuit."
+   },
+   {
+    "text": "Exemplu: $N$ uniform pe $\\{1,\\ldots,M\\}$. Pentru $M$ mare, cu $\\frac kM\\to x$: $\\mathbb{P}(\\text{succes})\\to\\int_x^1\\frac xt\\ln\\frac tx\\,dt=\\frac{x\\ln^2x}{2}$. Derivata $\\frac{\\ln^2x}{2}+\\ln x$ se anulează la $\\ln x=-2$, deci $x=e^{-2}\\approx0{,}135$ (cealaltă rădăcină, $x=1$, dă 0), cu succes $\\frac{2}{e^2}\\approx0{,}2707$.",
+    "why": "Pentru $m\\approx tM$, $P(m,k)\\approx\\frac xt\\ln\\frac tx$. Integrala se face cu substituția $u=\\ln\\frac tx$. Programul, pentru $M=100$: respingi 13 și reușești cu 0,2778."
+   },
+   {
+    "text": "Incertitudinea costă (0,27 în loc de 0,37) și te obligă să te hotărăști mai repede. În plus, strategia optimă poate să nu mai fie cu un singur prag: dacă $N$ este 3 sau 100, cu probabilități egale, optimul acceptă recorduri pe pozițiile 2–3, le respinge pe 4–37 și le acceptă din nou de la 38.",
+    "why": "Dacă ai trecut de poziția 3, știi sigur că $N=100$ și reîncepi așteptarea. Programul găsește optimul mergând înapoi, ca la (a), cu $\\sum_{m\\ge i}\\mathbb{P}(N=m)\\frac im$ în locul lui $\\frac in$."
+   }
+  ],
+  "code": {
+   "file": "l8-apartament.py",
+   "region": "solutie"
+  },
+  "result": "(a) Da: respinge primele $k^*$, apoi ia primul apartament mai bun decât toate cele văzute; $P(n,k^*)=\\frac{k^*}{n}\\sum_{j=k^*}^{n-1}\\frac1j$ (pentru $n=30$: $k^*=11$, 0,3787). (b) $\\frac{k^*}{n}\\to\\frac1e$ și probabilitatea $\\to\\frac1e\\approx0{,}368$. (c) Depinde de repartiția lui $N$; pentru $N$ uniform pe $\\{1,\\ldots,M\\}$, $M$ mare, respingi cam $M/e^2$ și reușești cu $2/e^2\\approx0{,}271$; în general optimul poate avea mai multe intervale de acceptare.",
+  "check": "Pentru $n\\le7$ testul enumeră toate ordinile și confirmă formula, iar pentru $n\\le6$ încearcă toate regulile „accept recorduri pe pozițiile dintr-o mulțime dată”. Pentru $n=2$: orice faci, $\\frac12$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-curs-andrei",
+  "group": "curs",
+  "chapter": "04",
+  "title": "C2 Andrei și examenul cu 14 capitole",
+  "source": {
+   "source": "C2",
+   "page": 6
+  },
+  "statement": "Pentru examenul de probabilități și statistică, Andrei învață un singur capitol din 14. Examenul se desfășoară astfel: Mihai alege aleator o întrebare din cele 14 capitole, cu 5 variante de răspuns, din care doar una este corectă.\n\n(i) Andrei se întreabă care este probabilitatea să răspundă corect, bifând la întâmplare dacă întrebarea nu e din capitolul învățat de el.\n\n(ii) Mihai vede că Andrei a bifat corect și se întreabă care e probabilitatea ca Andrei să nu fi știut răspunsul.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Împarte după „întrebarea este din capitolul învățat” sau nu.",
+   "La (ii) aplică Bayes. Numitorul este răspunsul de la (i)."
+  ],
+  "approach": "Notațiile din curs: Ș = „Andrei știe răspunsul”, $C$ = „bifează răspunsul corect”. Scriem aici $S$ în loc de Ș. $\\mathbb{P}(S)=\\frac1{14}$, $\\mathbb{P}(C\\mid S)=1$, $\\mathbb{P}(C\\mid S^c)=\\frac15$.",
+  "steps": [
+   {
+    "text": "(i) $\\mathbb{P}(C)=\\mathbb{P}(S\\cap C)+\\mathbb{P}(S^c\\cap C)$.",
+    "why": "$S\\cap C$ și $S^c\\cap C$ formează o partiție a lui $C$."
+   },
+   {
+    "text": "$=\\mathbb{P}(C\\mid S)\\mathbb{P}(S)+\\mathbb{P}(C\\mid S^c)\\mathbb{P}(S^c)=\\frac1{14}+\\frac15\\cdot\\frac{13}{14}=\\frac{5+13}{70}=\\frac{18}{70}=\\frac{9}{35}$.",
+    "why": "Definiția probabilității condiționate pe fiecare bucată (probabilitate totală)."
+   },
+   {
+    "text": "(ii) $\\mathbb{P}(S^c\\mid C)=\\frac{\\mathbb{P}(C\\mid S^c)\\,\\mathbb{P}(S^c)}{\\mathbb{P}(C)}=\\frac{\\frac15\\cdot\\frac{13}{14}}{\\frac{18}{70}}$.",
+    "why": "Formula lui Bayes. Până aici ajunge cursul."
+   },
+   {
+    "text": "$=\\frac{13/70}{18/70}=\\frac{13}{18}\\approx0{,}7222$.",
+    "why": "Calculul lăsat cu „…” în curs."
+   }
+  ],
+  "code": {
+   "file": "curs-andrei.py",
+   "region": "solutie"
+  },
+  "result": "(i) $\\frac{9}{35}\\approx0{,}257$; (ii) $\\frac{13}{18}\\approx0{,}722$.",
+  "check": "Din 70 de examene: 5 cu întrebarea știută și 13 ghicite corect din 65. Corecte: 18, din care 13 fără să știe. Înainte de răspuns, probabilitatea să nu știe era $\\frac{13}{14}\\approx0{,}929$: răspunsul corect a scăzut-o, dar nu mult.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-curs-covid",
+  "group": "curs",
+  "chapter": "04",
+  "title": "C3 Testul Covid cu P(B) = 0,1",
+  "source": {
+   "source": "C3",
+   "page": 2
+  },
+  "statement": "La curs: un test are sensibilitatea $\\mathbb{P}(+\\mid B)=0{,}98$ și specificitatea $\\mathbb{P}(-\\mid B^c)=0{,}99$, iar pentru $\\mathbb{P}(B)=0{,}001$ am obținut $\\mathbb{P}(B\\mid +)=\\frac{98}{1097}\\approx0{,}089$. Reia calculul și pentru $\\mathbb{P}(B)=0{,}1$.",
+  "concepts": [
+   "04"
+  ],
+  "hints": [
+   "Se schimbă doar șansa inițială. Testul rămâne același.",
+   "Verifică rezultatul pe un eșantion de 100 000 de oameni."
+  ],
+  "approach": "Aceeași formulă a lui Bayes, cu $\\mathbb{P}(B)=0{,}1$ și $\\mathbb{P}(B^c)=0{,}9$.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(+)=0{,}98\\cdot0{,}1+0{,}01\\cdot0{,}9=0{,}098+0{,}009=0{,}107$.",
+    "why": "Probabilitate totală; $\\mathbb{P}(+\\mid B^c)=1-0{,}99=0{,}01$."
+   },
+   {
+    "text": "$\\mathbb{P}(B\\mid +)=\\frac{0{,}098}{0{,}107}=\\frac{98}{107}\\approx0{,}9159$.",
+    "why": "Formula lui Bayes."
+   },
+   {
+    "text": "Pe 100 000 de oameni: 10 000 bolnavi, din care 9800 pozitivi; 90 000 sănătoși, din care 900 pozitivi. $\\frac{9800}{10700}=\\frac{98}{107}$.",
+    "why": "Aceeași numărare ca în intuiția din curs."
+   }
+  ],
+  "code": {
+   "file": "curs-covid.py",
+   "region": "solutie"
+  },
+  "result": "$\\frac{98}{107}\\approx0{,}916$ (91,6%), față de 8,9% când $\\mathbb{P}(B)=0{,}001$.",
+  "check": "Același test pozitiv, concluzii foarte diferite: testul actualizează șansa inițială. Pentru comparație, două teste pozitive pornind de la 0,001 dau 90,6%, aproape la fel ca un singur test pornind de la 0,1.",
+  "status": "verificat"
+ }
+]

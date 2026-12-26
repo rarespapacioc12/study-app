@@ -1,0 +1,229 @@
+[
+ {
+  "id": "ps-p9-descarcare",
+  "group": "p9",
+  "chapter": "13",
+  "title": "P9.2 Timpul de descărcare",
+  "source": {
+   "source": "P9",
+   "page": 1
+  },
+  "statement": "Timpul $X$ de descărcare a unui fișier are media 40 și abaterea standard 5.\n\n(a) Ce margine superioară pentru $\\mathbb{P}(X > 60)$ dă inegalitatea lui Markov? Dar inegalitatea lui Cebâșev? De ce este marginea lui Markov atât de slabă aici?\n\n(b) Determină o margine inferioară pentru $\\mathbb{P}(20 < X < 60)$.\n\n(c) Presupunem în plus că repartiția lui $X$ este simetrică față de 40, adică $X - 40$ și $40 - X$ au aceeași distribuție. Îmbunătățește marginea lui Cebâșev de la (a).",
+  "concepts": [
+   "13"
+  ],
+  "hints": [
+   "Un timp este nenegativ, deci Markov se poate aplica. La Cebâșev, scrie întâi cât de departe este 60 de medie.",
+   "$\\{X > 60\\}$ este inclus în $\\{|X - 40| \\ge 20\\}$. Ce legătură are $\\{20 < X < 60\\}$ cu același eveniment?",
+   "La (c), compară $\\mathbb{P}(X \\ge 60)$ cu $\\mathbb{P}(X \\le 20)$."
+  ],
+  "approach": "Cunoaștem doar $\\mathbb{E}[X] = 40$ și $\\mathrm{Var}[X] = 5^2 = 25$, deci putem da doar margini. Markov folosește media, Cebâșev și varianța.",
+  "steps": [
+   {
+    "text": "(a) Markov: $\\mathbb{P}(X > 60) \\le \\mathbb{P}(X \\ge 60) \\le \\frac{40}{60} = \\frac23$.",
+    "why": "$X$ este un timp, deci $X \\ge 0$, iar media este finită: ipotezele lui Markov sunt îndeplinite. Prima inegalitate: $\\{X > 60\\} \\subseteq \\{X \\ge 60\\}$."
+   },
+   {
+    "text": "(a) Cebâșev: $\\mathbb{P}(X > 60) \\le \\mathbb{P}(|X - 40| \\ge 20) \\le \\frac{25}{20^2} = \\frac{1}{16}$.",
+    "why": "Dacă $X > 60$, atunci $|X - 40| > 20$. Varianța este finită, iar la numitor este pătratul distanței față de medie, 20."
+   },
+   {
+    "text": "(a) Markov este slabă fiindcă folosește doar media. Cu media 40 și $X \\ge 0$, o variabilă poate avea $\\mathbb{P}(X = 60) = \\frac23$ și $\\mathbb{P}(X = 0) = \\frac13$.",
+    "why": "Marginea trebuie să fie valabilă și pentru această repartiție foarte împrăștiată. Ea are însă varianța $\\frac23 \\cdot 3600 - 1600 = 800$, nu 25. Cebâșev știe că abaterea standard este doar 5, deci 60 este la 4 abateri de medie."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(20 < X < 60) = \\mathbb{P}(|X - 40| < 20) = 1 - \\mathbb{P}(|X - 40| \\ge 20) \\ge 1 - \\frac{1}{16} = \\frac{15}{16}$.",
+    "why": "Trecem la evenimentul contrar. O margine superioară pentru el dă una inferioară pentru intervalul cerut."
+   },
+   {
+    "text": "(c) $\\mathbb{P}(X \\ge 60) = \\mathbb{P}(X - 40 \\ge 20) = \\mathbb{P}(40 - X \\ge 20) = \\mathbb{P}(X \\le 20)$.",
+    "why": "$X - 40$ și $40 - X$ au aceeași distribuție, deci aceeași probabilitate de a fi cel puțin 20."
+   },
+   {
+    "text": "(c) $2\\,\\mathbb{P}(X \\ge 60) = \\mathbb{P}(|X - 40| \\ge 20) \\le \\frac{1}{16}$, deci $\\mathbb{P}(X > 60) \\le \\frac{1}{32}$.",
+    "why": "Cele două cozi sunt evenimente disjuncte cu aceeași probabilitate, iar Cebâșev mărginește suma lor."
+   }
+  ],
+  "code": {
+   "file": "p9-descarcare.py",
+   "region": "solutie"
+  },
+  "result": "(a) Markov: 2/3; Cebâșev: 1/16. (b) cel puțin 15/16. (c) cel mult 1/32.",
+  "check": "Marginile de la (b) și (c) nu se pot îmbunătăți: repartiția cu valorile 20, 40, 60 și probabilitățile 1/32, 15/16, 1/32 are media 40, varianța 25, este simetrică și le atinge. Fără simetrie, 1/16 se poate coborî puțin: un rezultat din afara cursului (inegalitatea lui Cantelli) dă $\\frac{25}{25 + 400} = \\frac{1}{17}$. Programul arată și trei modele concrete, toate mult sub margini.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p9-margini",
+  "group": "p9",
+  "chapter": "13",
+  "title": "P9.3 Marginile pentru Exp(1)",
+  "source": {
+   "source": "P9",
+   "page": 1
+  },
+  "statement": "Fie $X \\sim \\mathrm{Exp}(1)$.\n\n(a) Pentru $a \\in \\{2, 3, 5\\}$, compară valoarea exactă a lui $\\mathbb{P}(X \\ge a)$ cu marginile date de inegalitățile lui Markov și Cebâșev.\n\n(b) Pentru ce valori $a > 1$ dă inegalitatea lui Cebâșev o margine mai bună decât inegalitatea lui Markov?\n\n(c) De ce sunt ambele margini mult mai mari decât valoarea exactă când $a$ este mare?",
+  "concepts": [
+   "13",
+   "12"
+  ],
+  "hints": [
+   "Pentru $\\mathrm{Exp}(1)$: media 1, varianța 1, coada $e^{-a}$.",
+   "Cebâșev se aplică distanței față de medie: $X \\ge a$ înseamnă $X - 1 \\ge a - 1$.",
+   "La (b) ajungi la o inecuație de gradul 2."
+  ],
+  "approach": "Scriem cele trei expresii în funcție de $a$: exact $e^{-a}$, Markov $\\frac1a$, Cebâșev $\\frac{1}{(a-1)^2}$, apoi le comparăm.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(X \\ge a) = \\int_a^{\\infty} e^{-x}\\,dx = e^{-a}$, $\\ \\mathbb{E}[X] = 1$, $\\ \\mathrm{Var}[X] = 1$.",
+    "why": "Proprietățile repartiției $\\mathrm{Exp}(\\lambda)$, cu $\\lambda = 1$: media $\\frac1\\lambda$, varianța $\\frac{1}{\\lambda^2}$."
+   },
+   {
+    "text": "Markov: $\\mathbb{P}(X \\ge a) \\le \\frac1a$.",
+    "why": "$X \\ge 0$ și media este 1."
+   },
+   {
+    "text": "Cebâșev, pentru $a > 1$: $\\mathbb{P}(X \\ge a) \\le \\mathbb{P}(|X - 1| \\ge a - 1) \\le \\frac{1}{(a-1)^2}$.",
+    "why": "$X \\ge a$ implică $|X - 1| \\ge a - 1$. Distanța $a - 1$ trebuie să fie pozitivă, de aceea $a > 1$."
+   },
+   {
+    "text": "(a)\n\n| $a$ | exact $e^{-a}$ | Markov $\\frac1a$ | Cebâșev $\\frac{1}{(a-1)^2}$ |\n|---|---|---|---|\n| 2 | 0,1353 | 0,5 | 1 |\n| 3 | 0,0498 | 0,3333 | 0,25 |\n| 5 | 0,0067 | 0,2 | 0,0625 |",
+    "why": "Înlocuim $a$. La $a = 2$ Cebâșev dă 1, adică nicio informație, și este mai slabă decât Markov."
+   },
+   {
+    "text": "(b) $\\frac{1}{(a-1)^2} < \\frac1a \\iff a < (a-1)^2 \\iff a^2 - 3a + 1 > 0$.",
+    "why": "Ambii numitori sunt pozitivi pentru $a > 1$, deci putem înmulți fără să schimbăm sensul."
+   },
+   {
+    "text": "Rădăcinile sunt $\\frac{3 \\pm \\sqrt5}{2}$, adică $\\approx 0{,}382$ și $\\approx 2{,}618$. Cu $a > 1$ rămâne $a > \\frac{3 + \\sqrt5}{2}$.",
+    "why": "Trinomul cu coeficient dominant pozitiv este pozitiv în afara rădăcinilor. Intervalul de sub $0{,}382$ este exclus de condiția $a > 1$."
+   },
+   {
+    "text": "(c) Marginile scad ca $\\frac1a$ și $\\frac{1}{a^2}$, iar valoarea exactă scade exponențial: $\\frac{1/(a-1)^2}{e^{-a}} = \\frac{e^a}{(a-1)^2} \\to \\infty$.",
+    "why": "Markov și Cebâșev folosesc doar media și varianța, deci trebuie să fie adevărate și pentru repartiții cu cozi mult mai groase. Ele nu știu că aici densitatea scade exponențial."
+   }
+  ],
+  "code": {
+   "file": "p9-margini.py",
+   "region": "solutie"
+  },
+  "result": "(a) vezi tabelul; (b) $a > \\frac{3+\\sqrt5}{2} \\approx 2{,}618$; (c) marginile scad polinomial, coada reală exponențial, iar marginile sunt valabile pentru orice repartiție cu aceeași medie și varianță.",
+  "check": "Pragul se potrivește cu tabelul: la $a = 2$ câștigă Markov, la $a = 3$ Cebâșev. Pentru $a = 20$, chiar și Cebâșev este de peste un milion de ori mai mare decât valoarea exactă.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p9-variantamax",
+  "group": "p9",
+  "chapter": "13",
+  "title": "P9.4 Varianța maximă a unei variabile mărginite",
+  "source": {
+   "source": "P9",
+   "page": 1
+  },
+  "statement": "Fie $X$ o variabilă aleatoare cu valori în $[0,1]$ și $\\mu = \\mathbb{E}[X]$.\n\n(a) Arată că $X^2 \\le X$ și dedu că $\\mathrm{Var}[X] \\le \\mu(1-\\mu) \\le 1/4$.\n\n(b) Pentru ce distribuție a lui $X$ are loc egalitatea $\\mathrm{Var}[X] = 1/4$?\n\n(c) Arată că, dacă $X$ ia valori în $[a,b]$, atunci $\\mathrm{Var}[X] \\le (b-a)^2/4$.",
+  "concepts": [
+   "13",
+   "06"
+  ],
+  "hints": [
+   "Pentru un număr $x \\in [0,1]$, ce semn are $x - x^2 = x(1-x)$?",
+   "La (b), ambele inegalități trebuie să fie egalități. Când este 0 media unei variabile nenegative?",
+   "La (c), adu intervalul $[a,b]$ la $[0,1]$ printr-o transformare de gradul 1."
+  ],
+  "approach": "Folosim $\\mathrm{Var}[X] = \\mathbb{E}[X^2] - \\mu^2$ și mărginim $\\mathbb{E}[X^2]$ prin $\\mathbb{E}[X]$. Pentru $[a,b]$ reducem la cazul $[0,1]$.",
+  "steps": [
+   {
+    "text": "(a) Pentru orice $\\omega$, $X(\\omega) \\in [0,1]$, deci $X - X^2 = X(1 - X) \\ge 0$, adică $X^2 \\le X$.",
+    "why": "Produs de doi factori nenegativi."
+   },
+   {
+    "text": "$\\mathbb{E}[X^2] \\le \\mathbb{E}[X] = \\mu$.",
+    "why": "Media păstrează inegalitățile. $X$ este mărginită, deci mediile există."
+   },
+   {
+    "text": "$\\mathrm{Var}[X] = \\mathbb{E}[X^2] - \\mu^2 \\le \\mu - \\mu^2 = \\mu(1-\\mu)$.",
+    "why": "Formula varianței și pasul anterior."
+   },
+   {
+    "text": "$\\frac14 - \\mu(1-\\mu) = \\left(\\mu - \\frac12\\right)^2 \\ge 0$, deci $\\mu(1-\\mu) \\le \\frac14$.",
+    "why": "Completăm pătratul: $\\mu^2 - \\mu + \\frac14$."
+   },
+   {
+    "text": "(b) Dacă $\\mathrm{Var}[X] = \\frac14$, atunci $\\mathbb{E}[X^2] = \\mathbb{E}[X]$ și $\\mu = \\frac12$.",
+    "why": "$\\frac14 = \\mathrm{Var}[X] \\le \\mu(1-\\mu) \\le \\frac14$ obligă ambele inegalități să fie egalități; a doua este egalitate doar pentru $\\mu = \\frac12$."
+   },
+   {
+    "text": "$\\mathbb{E}[X(1-X)] = 0$, deci $X(1-X) = 0$ cu probabilitatea 1. Rezultă $X \\in \\{0, 1\\}$ cu probabilitatea 1.",
+    "why": "O variabilă $Y \\ge 0$ cu media 0 este 0 cu probabilitatea 1: din Markov, $\\mathbb{P}(Y \\ge \\frac1k) \\le k \\cdot 0 = 0$ pentru orice $k \\ge 1$."
+   },
+   {
+    "text": "$\\mathbb{P}(X = 1) = \\mathbb{E}[X] = \\frac12$, deci $X \\sim \\mathrm{Bernoulli}\\left(\\frac12\\right)$. Reciproc, pentru ea $\\mathrm{Var}[X] = \\frac12 \\cdot \\frac12 = \\frac14$.",
+    "why": "O variabilă cu valorile 0 și 1 este Bernoulli, cu parametrul egal cu media. Reciproca arată că egalitatea chiar este atinsă."
+   },
+   {
+    "text": "(c) Fie $a < b$ și $Y = \\frac{X - a}{b - a} \\in [0,1]$. Atunci $X = a + (b-a)Y$ și $\\mathrm{Var}[X] = (b-a)^2\\,\\mathrm{Var}[Y] \\le \\frac{(b-a)^2}{4}$.",
+    "why": "$\\mathrm{Var}[cY + d] = c^2\\,\\mathrm{Var}[Y]$, iar pentru $Y$ aplicăm (a). Dacă $a = b$, $X$ este constantă și ambele părți sunt 0."
+   }
+  ],
+  "code": {
+   "file": "p9-variantamax.py",
+   "region": "solutie"
+  },
+  "result": "(a) demonstrat; (b) doar $\\mathrm{Bernoulli}(1/2)$; (c) demonstrat, cu egalitate când $X$ ia valorile $a$ și $b$, fiecare cu probabilitatea 1/2.",
+  "check": "Varianța este maximă când toată masa stă la capete, împărțită egal. Uniforma pe $[0,1]$ are varianța $\\frac{1}{12} < \\frac14$, cum trebuie. Programul verifică 1820 de repartiții: una singură atinge 1/4.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p9-click",
+  "group": "p9",
+  "chapter": "13",
+  "title": "P9.5 Rata de click a unei reclame",
+  "source": {
+   "source": "P9",
+   "page": 1
+  },
+  "statement": "Pentru a estima rata de click $p$ a unei reclame, observăm $n$ vizitatori ai unui site. Fiecare vizitator dă click cu probabilitatea $p$, independent de ceilalți. Fie $X_i = 1$ dacă vizitatorul $i$ dă click și $X_i = 0$ altfel, iar $\\overline{S}_n = (X_1 + \\cdots + X_n)/n$.\n\n(a) Calculează $\\mathbb{E}[\\overline{S}_n]$ și $\\mathrm{Var}[\\overline{S}_n]$.\n\n(b) Folosind inegalitatea lui Cebâșev, determină câți vizitatori trebuie observați pentru o marjă de eroare de $\\pm 5\\%$ cu un nivel de încredere de 90%, adică $\\mathbb{P}(|\\overline{S}_n - p| < 0{,}05) \\ge 0{,}9$, oricare ar fi $p$.\n\n(c) Cum se modifică $n$ pentru o marjă de eroare de $\\pm 2{,}5\\%$, cu același nivel de încredere? Dar pentru un nivel de încredere de 95%, cu marja de $\\pm 5\\%$?\n\n(d) Din campanii anterioare se știe că $p \\le 1/10$. Cât devine $n$ de la (b)?",
+  "concepts": [
+   "13",
+   "14"
+  ],
+  "hints": [
+   "$X_i$ este Bernoulli. Unde ai nevoie de independență?",
+   "Aplică Cebâșev lui $\\overline{S}_n$ și cere ca marginea să fie cel mult $0{,}1$. Nu cunoști $p$: folosește cea mai mare valoare a lui $p(1-p)$.",
+   "La (d), pe ce interval variază acum $p(1-p)$ și unde este maximă?"
+  ],
+  "approach": "Din Cebâșev, $\\mathbb{P}(|\\overline{S}_n - p| \\ge \\varepsilon) \\le \\frac{p(1-p)}{n\\varepsilon^2}$. Cerem ca marginea să fie cel mult $\\alpha = 1 - $ nivelul de încredere, pentru cel mai rău $p$ posibil.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{E}[\\overline{S}_n] = \\frac{np}{n} = p$ și $\\mathrm{Var}[\\overline{S}_n] = \\frac{n\\,p(1-p)}{n^2} = \\frac{p(1-p)}{n}$.",
+    "why": "$X_i \\sim \\mathrm{Bernoulli}(p)$ are media $p$ și varianța $p(1-p)$. Media este liniară; varianța sumei este suma varianțelor fiindcă vizitatorii sunt independenți; constanta $\\frac1n$ iese la pătrat."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(|\\overline{S}_n - p| \\ge 0{,}05) \\le \\frac{p(1-p)}{n \\cdot 0{,}0025} \\le \\frac{1}{4n \\cdot 0{,}0025} = \\frac{100}{n}$.",
+    "why": "Cebâșev, apoi $p(1-p) \\le \\frac14$, ca rezultatul să fie valabil pentru orice $p$."
+   },
+   {
+    "text": "$\\frac{100}{n} \\le 0{,}1 \\iff n \\ge 1000$.",
+    "why": "Evenimentul contrar trebuie să aibă probabilitatea cel mult $1 - 0{,}9 = 0{,}1$."
+   },
+   {
+    "text": "(c) Marja 0,025: $n \\ge \\frac{1}{4 \\cdot 0{,}1 \\cdot 0{,}000625} = 4000$, de 4 ori mai mult.",
+    "why": "$n$ este invers proporțional cu $\\varepsilon^2$; eroarea la jumătate înseamnă de $2^2$ ori mai multe observații."
+   },
+   {
+    "text": "(c) Încrederea 95%: $n \\ge \\frac{1}{4 \\cdot 0{,}05 \\cdot 0{,}0025} = 2000$, de 2 ori mai mult.",
+    "why": "$n$ este invers proporțional cu $\\alpha$, care scade de la 0,1 la 0,05."
+   },
+   {
+    "text": "(d) $p(1-p) \\le \\frac{1}{10} \\cdot \\frac{9}{10} = 0{,}09$, deci $n \\ge \\frac{0{,}09}{0{,}1 \\cdot 0{,}0025} = 360$.",
+    "why": "Funcția $p(1-p)$ este crescătoare pe $[0, \\frac12]$, deci pe $[0, \\frac{1}{10}]$ maximul este în $\\frac{1}{10}$."
+   }
+  ],
+  "code": {
+   "file": "p9-click.py",
+   "region": "solutie"
+  },
+  "result": "(a) $p$ și $p(1-p)/n$; (b) $n = 1000$; (c) 4000, respectiv 2000; (d) 360.",
+  "check": "Raportul $360/1000 = 0{,}09/0{,}25$ este cel așteptat. În simulare, cu $n = 1000$ eroarea este sub 5% în peste 99% din cazuri: Cebâșev garantează 90%, dar este pesimistă.",
+  "status": "verificat"
+ }
+]

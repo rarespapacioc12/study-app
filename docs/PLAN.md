@@ -149,6 +149,28 @@ Materialele folosesc ASP.NET Core MVC pe .NET 10, EF Core 10, SQL Server LocalDB
 | 19 | Design și pagina principală | C10, L10 |
 | 20 | Integrarea unui serviciu AI | C11 |
 
+## PS
+Cursurile sunt scrise de mână: au fost transcrise vizual, pagină cu pagină. Cursul 7 și fișa lui lipsesc; din Laboratorul 1 există doar programul, iar enunțul este reconstruit. Programele sunt în Python (numpy, scipy, matplotlib) și se rulează cu `scripts/python.ts`.
+
+| Cap. | Conținut | Cursuri | Fișe (P) și laboratoare (L) |
+|---|---|---|---|
+| 1 | Evenimente și σ-algebre | C1 | P1 |
+| 2 | Probabilitatea | C1 | L1, L2, P1 |
+| 3 | Condiționare și independență | C2 | L2, P2 |
+| 4 | Probabilitate totală și formula lui Bayes | C2, C3 | L3, L4, L8, P3 |
+| 5 | Variabile aleatoare discrete | C3 | L7, P3 |
+| 6 | Media | C4 | L5, L6, P4 |
+| 7 | Varianța. Bernoulli și binomiala | C4 | P4 |
+| 8 | Variabile independente și funcția de repartiție | C5 | P5 |
+| 9 | Repartițiile geometrică și Poisson | C5, C6 | L7, P5, P6 |
+| 10 | Covarianță și corelație | C6 | P6 |
+| 11 | Variabile aleatoare continue. Uniforma | C8 | P8 |
+| 12 | Exponențiala, Cauchy și transformarea inversă | C8, C9 | L9, P8, P9 |
+| 13 | Inegalitățile lui Markov și Cebâșev | C9 | P9 |
+| 14 | Legea numerelor mari și Monte Carlo | C10 | L10, L11, P10 |
+| 15 | Repartiția normală | C11 | P11 |
+| 16 | Teorema limită centrală | C10, C11 | L11, P10, P11 |
+
 ## Fișiere excluse
 - `DAW/Laboratoare/Laborator_5.pdf` (duplicat al `Laborator_5-1.pdf`)
 - `PS/Proiect/` (proiect personal și copii ale cursurilor)

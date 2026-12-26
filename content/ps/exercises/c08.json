@@ -1,0 +1,217 @@
+[
+ {
+  "id": "ps-p5-suma",
+  "group": "p5",
+  "chapter": "08",
+  "title": "P5.1 Varianța sumei și media a n zaruri",
+  "source": {
+   "source": "P5",
+   "page": 1
+  },
+  "statement": "Fie $X_1,\\dots,X_n$ variabile aleatoare discrete, independente două câte două, cu $\\mathbb{E}[X_i^2]<\\infty$.\n\n(a) Arată că $\\mathrm{Var}[X_1+\\dots+X_n]=\\mathrm{Var}[X_1]+\\dots+\\mathrm{Var}[X_n]$ și dedu varianța repartiției binomiale.\n\n(b) Aruncăm un zar cinstit de $n$ ori, independent. Fie $S_n$ suma punctelor obținute. Calculează media și varianța lui $S_n$ și ale lui $S_n/n$. Ce se întâmplă cu $\\mathrm{Var}[S_n/n]$ când $n\\to\\infty$?",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Centrează variabilele: $Y_i=X_i-\\mathbb{E}[X_i]$. Cât este $\\mathbb{E}[Y_iY_j]$ pentru $i\\ne j$?",
+   "Ridică suma la pătrat: pătrate plus produse mixte.",
+   "La (b), calculează întâi $\\mathbb{E}[X_1]$ și $\\mathrm{Var}[X_1]$ pentru un zar."
+  ],
+  "approach": "Scriem varianța sumei ca medie a unui pătrat. După dezvoltare, termenii micști dispar, fiindcă fiecare implică doar **două** variabile, independente.",
+  "steps": [
+   {
+    "text": "(a) Fie $\\mu_i=\\mathbb{E}[X_i]$ și $Y_i=X_i-\\mu_i$. Atunci $\\mathbb{E}[Y_i]=0$, $\\mathbb{E}[Y_i^2]=\\mathrm{Var}[X_i]$ și $X_1+\\dots+X_n-\\mathbb{E}[X_1+\\dots+X_n]=Y_1+\\dots+Y_n$.",
+    "why": "Liniaritatea mediei. Mediile există, deoarece $|x|\\le1+x^2$, deci $\\mathbb{E}[X_i^2]<\\infty$ implică $\\mathbb{E}|X_i|<\\infty$."
+   },
+   {
+    "text": "$\\displaystyle\\mathrm{Var}[X_1+\\dots+X_n]=\\mathbb{E}\\big[(Y_1+\\dots+Y_n)^2\\big]=\\sum_{i}\\mathbb{E}[Y_i^2]+\\sum_{i\\neq j}\\mathbb{E}[Y_iY_j]$.",
+    "why": "Definiția varianței, dezvoltarea pătratului și din nou liniaritatea."
+   },
+   {
+    "text": "Pentru $i\\ne j$: $\\mathbb{E}[Y_iY_j]=\\mathbb{E}[Y_i]\\,\\mathbb{E}[Y_j]=0$.",
+    "why": "$X_i$ și $X_j$ sunt independente, deci și $Y_i$, $Y_j$ (sunt aceleași variabile, deplasate cu constante). Pentru variabile independente, media produsului este produsul mediilor."
+   },
+   {
+    "text": "Rezultă $\\mathrm{Var}[X_1+\\dots+X_n]=\\sum_i\\mathrm{Var}[X_i]$.",
+    "why": "Au rămas doar pătratele. Nu am folosit independența tuturor variabilelor împreună, ci doar pe perechi."
+   },
+   {
+    "text": "Binomiala: $X\\sim\\mathrm{Bin}(n,p)$ are repartiția sumei $X_1+\\dots+X_n$, cu $X_i\\sim\\mathrm{Bernoulli}(p)$ independente. Deci $\\mathrm{Var}[X]=n\\,p(1-p)$.",
+    "why": "$X$ numără succesele din $n$ experimente independente, iar $X_i$ este 1 la succes și 0 la eșec. $\\mathrm{Var}[X_i]=p(1-p)$. Varianța depinde doar de repartiție."
+   },
+   {
+    "text": "(b) Un zar: $\\mathbb{E}[X_1]=\\frac72$, $\\mathbb{E}[X_1^2]=\\frac{91}6$, $\\mathrm{Var}[X_1]=\\frac{91}6-\\frac{49}4=\\frac{182-147}{12}=\\frac{35}{12}$.",
+    "why": "$\\mathrm{Var}[X]=\\mathbb{E}[X^2]-\\mathbb{E}[X]^2$."
+   },
+   {
+    "text": "$\\mathbb{E}[S_n]=\\frac{7n}2$ și $\\mathrm{Var}[S_n]=\\frac{35n}{12}$.",
+    "why": "Liniaritatea mediei și punctul (a), aruncările fiind independente."
+   },
+   {
+    "text": "$\\mathbb{E}\\big[\\frac{S_n}n\\big]=\\frac72$ și $\\mathrm{Var}\\big[\\frac{S_n}n\\big]=\\frac1{n^2}\\cdot\\frac{35n}{12}=\\frac{35}{12n}\\longrightarrow0$.",
+    "why": "$\\mathrm{Var}[aX]=a^2\\mathrm{Var}[X]$ cu $a=\\frac1n$. Media aruncărilor se concentrează în jurul lui 3,5; ideea duce la legea numerelor mari ([capitolul 14](#/ps/ghid/14))."
+   }
+  ],
+  "code": {
+   "file": "p5-suma.py",
+   "region": "solutie"
+  },
+  "result": "(a) demonstrat; $\\mathrm{Var}[\\mathrm{Bin}(n,p)]=np(1-p)$. (b) $S_n$: media $\\frac{7n}2$, varianța $\\frac{35n}{12}$; $\\frac{S_n}n$: media $\\frac72$, varianța $\\frac{35}{12n}\\to0$.",
+  "check": "Atenție la diferența dintre $S_n$ și $nX_1$: ultima are varianța $n^2\\cdot\\frac{35}{12}$, fiindcă nu mai există compensare. Programul verifică (a) și pe trei variabile independente doar două câte două (doi biți și „sau exclusiv” al lor).",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p5-clienti",
+  "group": "p5",
+  "chapter": "08",
+  "title": "P5.2 Clienții fideli",
+  "source": {
+   "source": "P5",
+   "page": 1
+  },
+  "statement": "Un magazin are $n$ clienți fideli. Clientul $k$ vine într-o zi cu probabilitatea $p_k$, independent de ceilalți. Fie $Y$ numărul clienților fideli care vin într-o zi.\n\n(a) Calculează $\\mathbb{E}[Y]$ și $\\mathrm{Var}[Y]$.\n\n(b) Arată că, pentru $\\mathbb{E}[Y]$ fixată, $\\mathrm{Var}[Y]$ este maximă când toți clienții vin cu aceeași probabilitate.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Scrie $Y$ ca sumă de variabile Bernoulli.",
+   "Exprimă $\\mathrm{Var}[Y]$ prin $m=\\sum p_k$ și $\\sum p_k^2$.",
+   "Pentru sumă fixată, când este $\\sum p_k^2$ minimă? Dezvoltă $\\sum\\big(p_k-\\frac mn\\big)^2$."
+  ],
+  "approach": "$Y=X_1+\\dots+X_n$, unde $X_k=1$ dacă vine clientul $k$ și 0 altfel. $Y$ **nu** este în general binomială, fiindcă probabilitățile diferă.",
+  "steps": [
+   {
+    "text": "(a) $X_k\\sim\\mathrm{Bernoulli}(p_k)$, deci $\\mathbb{E}[X_k]=p_k$ și $\\mathrm{Var}[X_k]=p_k(1-p_k)$.",
+    "why": "Fiecare client este un experiment Bernoulli cu succesul „vine”."
+   },
+   {
+    "text": "$\\displaystyle\\mathbb{E}[Y]=\\sum_{k=1}^np_k$ și $\\displaystyle\\mathrm{Var}[Y]=\\sum_{k=1}^np_k(1-p_k)$.",
+    "why": "Media este liniară, fără nicio ipoteză de independență. Varianțele se adună pentru că variabilele sunt independente."
+   },
+   {
+    "text": "(b) Fie $m=\\sum p_k$ fixat. Atunci $\\mathrm{Var}[Y]=\\sum p_k-\\sum p_k^2=m-\\sum p_k^2$. Varianța este maximă exact când $\\sum p_k^2$ este minimă.",
+    "why": "$m$ este constant, deci singura parte care variază este $\\sum p_k^2$."
+   },
+   {
+    "text": "$\\displaystyle0\\le\\sum_{k=1}^n\\Big(p_k-\\frac mn\\Big)^2=\\sum p_k^2-\\frac{2m}n\\sum p_k+n\\cdot\\frac{m^2}{n^2}=\\sum p_k^2-\\frac{m^2}n$.",
+    "why": "Dezvoltăm pătratul și folosim $\\sum p_k=m$."
+   },
+   {
+    "text": "Deci $\\sum p_k^2\\ge\\frac{m^2}n$ și $\\mathrm{Var}[Y]\\le m-\\frac{m^2}n=m\\Big(1-\\frac mn\\Big)$, cu egalitate dacă și numai dacă $p_1=\\dots=p_n=\\frac mn$.",
+    "why": "Suma de pătrate este 0 doar dacă toate sunt 0. Valoarea $\\frac mn$ este permisă: $0\\le m\\le n$, deci $\\frac mn\\in[0,1]$."
+   }
+  ],
+  "code": {
+   "file": "p5-clienti.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathbb{E}[Y]=\\sum p_k$, $\\mathrm{Var}[Y]=\\sum p_k(1-p_k)$; (b) maximul $m\\big(1-\\frac mn\\big)$, atins doar când toți $p_k=\\frac mn$.",
+  "check": "La maxim, $Y\\sim\\mathrm{Bin}(n,\\frac mn)$ și valoarea este chiar $np(1-p)$. La cealaltă extremă, dacă unii clienți vin sigur și ceilalți niciodată, varianța este 0. Testul enumeră toate combinațiile de clienți pentru 300 de cazuri.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p5-portofoliu",
+  "group": "p5",
+  "chapter": "08",
+  "title": "P5.3 Portofolii de acțiuni",
+  "source": {
+   "source": "P5",
+   "page": 1
+  },
+  "statement": "O acțiune Matematica costă 10 lei, iar o acțiune Informatica 50 de lei. Într-o lună, o acțiune Matematica aduce un câștig sau o pierdere de 1 leu, cu probabilitatea 1/2 fiecare; la fel o acțiune Informatica, independent de Matematica.\n\n(a) Calculează media și varianța câștigului pentru următoarele portofolii de 1000 de lei: 100 de acțiuni Matematica; 50 Matematica și 10 Informatica; 40 Matematica și 12 Informatica. Care este cel mai puțin riscant?\n\n(b) Ce portofoliu de 1000 de lei are varianța minimă?",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "Cele 100 de acțiuni Matematica urcă sau coboară împreună: câștigul este $100X$, nu o sumă de 100 de variabile independente.",
+   "Pentru $a$ acțiuni Matematica și $b$ Informatica, câștigul este $aX+bY$.",
+   "La (b), înlocuiește $a=100-5b$ și caută minimul unei funcții de gradul doi."
+  ],
+  "approach": "Fie $X$, $Y\\in\\{-1,1\\}$ câștigul pe **o** acțiune Matematica, respectiv Informatica. Toate acțiunile aceleiași companii au același câștig. Pentru $a$ acțiuni Matematica și $b$ Informatica, câștigul este $G=aX+bY$, cu $X\\perp\\!\\!\\!\\perp Y$. Riscul se măsoară prin varianță.",
+  "steps": [
+   {
+    "text": "$\\mathbb{E}[X]=\\frac12-\\frac12=0$, $\\mathbb{E}[X^2]=1$, deci $\\mathrm{Var}[X]=1$. La fel pentru $Y$.",
+    "why": "$X^2=1$ mereu."
+   },
+   {
+    "text": "$\\mathbb{E}[G]=a\\cdot0+b\\cdot0=0$ și $\\mathrm{Var}[G]=\\mathrm{Var}[aX]+\\mathrm{Var}[bY]=a^2+b^2$.",
+    "why": "Liniaritatea mediei; apoi $aX$ și $bY$ sunt independente, deci varianțele se adună, iar constantele ies la pătrat."
+   },
+   {
+    "text": "(a) Media este 0 la toate trei. Varianțele:\n\n| Matematica | Informatica | cost | varianța |\n|---|---|---|---|\n| 100 | 0 | 1000 | $100^2=10\\,000$ |\n| 50 | 10 | 1000 | $2500+100=2600$ |\n| 40 | 12 | 1000 | $1600+144=1744$ |\n\nCel mai puțin riscant este al treilea.",
+    "why": "Înlocuim în $a^2+b^2$. La medie egală, varianța mai mică înseamnă abateri mai mici."
+   },
+   {
+    "text": "(b) Condiția $10a+50b=1000$ dă $a=100-5b$, cu $0\\le b\\le20$. Minimizăm $h(b)=(100-5b)^2+b^2=26b^2-1000b+10\\,000$.",
+    "why": "Din buget exprimăm $a$ prin $b$; $a\\ge0$ cere $b\\le20$."
+   },
+   {
+    "text": "Vârful parabolei: $b=\\frac{1000}{52}=\\frac{250}{13}\\approx19{,}23$, $a=\\frac{50}{13}\\approx3{,}85$, cu varianța $\\frac{5000}{13}\\approx384{,}6$.",
+    "why": "Coeficientul lui $b^2$ este pozitiv, deci minimul este în vârful $-\\frac{B}{2A}$. Aceasta este soluția dacă se pot cumpăra fracțiuni de acțiuni."
+   },
+   {
+    "text": "Cu acțiuni întregi: $h(19)=5^2+19^2=386$ și $h(20)=0+400=400$. Optim: **5 acțiuni Matematica și 19 Informatica**, varianța 386.",
+    "why": "Parabola descrește până la 19,23 și apoi crește, deci minimul între valorile întregi este la unul dintre vecinii vârfului, 19 sau 20."
+   }
+  ],
+  "code": {
+   "file": "p5-portofoliu.py",
+   "region": "solutie"
+  },
+  "result": "(a) Media 0 la toate; varianțele 10 000, 2600, 1744; cel mai puțin riscant este 40 + 12. (b) 5 acțiuni Matematica și 19 Informatica, varianța 386 (cu fracțiuni: circa 3,85 și 19,23, varianța circa 384,6).",
+  "check": "Nici portofoliul numai cu Informatica (varianța 400) nu este optim: o mică diversificare reduce riscul. Greșeala tipică este să spui că 100 de acțiuni Matematica au varianța $100\\cdot1$. Asta ar fi adevărat doar dacă fiecare acțiune s-ar mișca independent de celelalte.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p5-virus",
+  "group": "p5",
+  "chapter": "08",
+  "title": "P5.4 Virusul și două fișiere",
+  "source": {
+   "source": "P5",
+   "page": 1
+  },
+  "statement": "Un virus informatic încearcă să corupă două fișiere. Primul fișier este corupt cu probabilitatea 0,4, iar al doilea, independent de primul, cu probabilitatea 0,3. Fie $X$ numărul de fișiere corupte.\n\n(a) Determină funcția de masă a lui $X$.\n\n(b) Determină funcția de repartiție a lui $X$ și reprezint-o grafic.\n\n(c) Calculează $\\mathbb{E}[X]$ și $\\mathrm{Var}[X]$.",
+  "concepts": [
+   "08",
+   "07"
+  ],
+  "hints": [
+   "$X=X_1+X_2$, cu $X_1\\sim\\mathrm{Bernoulli}(0{,}4)$ și $X_2\\sim\\mathrm{Bernoulli}(0{,}3)$. Nu este binomială.",
+   "Funcția de repartiție se obține adunând pe rând probabilitățile, de la valoarea cea mai mică."
+  ],
+  "approach": "Fie $A_1$, $A_2$ evenimentele „fișierul 1 este corupt”, „fișierul 2 este corupt”, independente. $X$ ia valorile 0, 1, 2.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(X=0)=0{,}6\\cdot0{,}7=0{,}42$; $\\mathbb{P}(X=2)=0{,}4\\cdot0{,}3=0{,}12$.",
+    "why": "Din independența fișierelor (complementarele sunt și ele independente), probabilitățile se înmulțesc."
+   },
+   {
+    "text": "$\\mathbb{P}(X=1)=0{,}4\\cdot0{,}7+0{,}6\\cdot0{,}3=0{,}28+0{,}18=0{,}46$. Deci $X\\sim\\begin{pmatrix}0&1&2\\\\0{,}42&0{,}46&0{,}12\\end{pmatrix}$.",
+    "why": "Un singur fișier corupt: fie primul, fie al doilea, cazuri disjuncte. Verificare: 0,42 + 0,46 + 0,12 = 1."
+   },
+   {
+    "text": "(b) $F(x)=\\begin{cases}0,&x<0\\\\0{,}42,&x\\in[0,1)\\\\0{,}88,&x\\in[1,2)\\\\1,&x\\ge2\\end{cases}$",
+    "why": "$F(x)=\\mathbb{P}(X\\le x)$ adună probabilitățile valorilor $\\le x$: $0{,}42$, apoi $0{,}42+0{,}46=0{,}88$, apoi 1. Funcția este definită pe tot $\\mathbb{R}$, nu doar în 0, 1, 2."
+   },
+   {
+    "text": "Graficul are salturi în 0, 1 și 2, de mărimi 0,42, 0,46 și 0,12:\n\n```grafic\ntrepte 0:0.42 1:0.88 2:1\n```",
+    "why": "Saltul în $x$ este $\\mathbb{P}(X=x)$. În punctul de salt, funcția ia valoarea de sus, fiindcă $F$ este continuă la dreapta."
+   },
+   {
+    "text": "(c) $\\mathbb{E}[X]=0\\cdot0{,}42+1\\cdot0{,}46+2\\cdot0{,}12=0{,}7$; $\\mathbb{E}[X^2]=0{,}46+4\\cdot0{,}12=0{,}94$; $\\mathrm{Var}[X]=0{,}94-0{,}49=0{,}45$.",
+    "why": "Definiția mediei, formula de transport și $\\mathrm{Var}[X]=\\mathbb{E}[X^2]-\\mathbb{E}[X]^2$."
+   }
+  ],
+  "code": {
+   "file": "p5-virus.py",
+   "region": "solutie"
+  },
+  "result": "(a) 0,42; 0,46; 0,12 pentru 0, 1, 2. (b) $F$ în trepte, cu valorile 0; 0,42; 0,88; 1. (c) $\\mathbb{E}[X]=0{,}7$, $\\mathrm{Var}[X]=0{,}45$.",
+  "check": "A doua metodă la (c): $\\mathbb{E}[X]=0{,}4+0{,}3=0{,}7$ și, din independență, $\\mathrm{Var}[X]=0{,}4\\cdot0{,}6+0{,}3\\cdot0{,}7=0{,}24+0{,}21=0{,}45$.",
+  "status": "verificat"
+ }
+]

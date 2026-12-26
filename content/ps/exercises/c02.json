@@ -1,0 +1,340 @@
+[
+ {
+  "id": "ps-p1-intersectie",
+  "group": "p1",
+  "chapter": "02",
+  "title": "P1.5 Marginea de jos a intersecției",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Fie $(\\Omega, \\mathcal{F}, \\mathbb{P})$ un spațiu de probabilitate. Arată că $\\mathbb{P}(A \\cap B) \\ge \\mathbb{P}(A) + \\mathbb{P}(B) - 1$.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Ce formulă leagă $\\mathbb{P}(A\\cap B)$ de $\\mathbb{P}(A)$ și $\\mathbb{P}(B)$?",
+   "Cât de mare poate fi $\\mathbb{P}(A\\cup B)$?"
+  ],
+  "approach": "Scoatem $\\mathbb{P}(A\\cap B)$ din formula reuniunii și folosim că orice probabilitate este cel mult 1.",
+  "steps": [
+   {
+    "text": "Pentru orice $A,B\\in\\mathcal{F}$: $\\mathbb{P}(A\\cup B)=\\mathbb{P}(A)+\\mathbb{P}(B)-\\mathbb{P}(A\\cap B)$.",
+    "why": "Proprietatea iii) din curs, valabilă fără nicio ipoteză suplimentară."
+   },
+   {
+    "text": "Deci $\\mathbb{P}(A\\cap B)=\\mathbb{P}(A)+\\mathbb{P}(B)-\\mathbb{P}(A\\cup B)$.",
+    "why": "Rearanjare."
+   },
+   {
+    "text": "Cum $\\mathbb{P}(A\\cup B)\\le 1$, rezultă $\\mathbb{P}(A\\cap B)\\ge\\mathbb{P}(A)+\\mathbb{P}(B)-1$.",
+    "why": "$\\mathbb{P}$ ia valori în $[0,1]$. Scădem un număr cel mult egal cu 1."
+   },
+   {
+    "text": "Egalitate: exact când $\\mathbb{P}(A\\cup B)=1$, adică $\\mathbb{P}(A^c\\cap B^c)=0$.",
+    "why": "Diferența dintre membri este $1-\\mathbb{P}(A\\cup B)=\\mathbb{P}((A\\cup B)^c)$."
+   }
+  ],
+  "code": {
+   "file": "p1-intersectie.py",
+   "region": "solutie"
+  },
+  "result": "Inegalitatea este demonstrată; diferența dintre membri este $\\mathbb{P}((A\\cup B)^c)\\ge 0$.",
+  "check": "Dacă $\\mathbb{P}(A)+\\mathbb{P}(B)\\le 1$, marginea este negativă sau 0 și nu spune nimic. Este utilă când ambele probabilități sunt mari: 0,9 și 0,8 dau cel puțin 0,7.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p1-teste",
+  "group": "p1",
+  "chapter": "02",
+  "title": "P1.6 Două teste, fără să știm dacă sunt independente",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Dacă un test detectează corect un virus cu probabilitatea 0,9, iar un al doilea test cu probabilitatea 0,8, ce poți spune despre probabilitatea ca ambele să-l detecteze?",
+  "concepts": [
+   "02",
+   "03"
+  ],
+  "hints": [
+   "Enunțul nu spune că testele sunt independente. Deci nu ai voie să înmulțești.",
+   "Folosește marginea de jos de la problema 5. Pentru marginea de sus, intersecția este inclusă în fiecare eveniment."
+  ],
+  "approach": "Notăm $D_1$, $D_2$ evenimentele „testul 1, respectiv 2, detectează virusul”. Fără informații despre legătura dintre ele putem da doar un interval.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(D_1\\cap D_2)\\ge 0{,}9+0{,}8-1=0{,}7$.",
+    "why": "Problema P1.5, valabilă pentru orice două evenimente."
+   },
+   {
+    "text": "$D_1\\cap D_2\\subseteq D_2$, deci $\\mathbb{P}(D_1\\cap D_2)\\le\\mathbb{P}(D_2)=0{,}8$. La fel, $\\le 0{,}9$, dar 0,8 este mai strâns.",
+    "why": "Monotonia: un eveniment inclus în altul are probabilitate cel mult egală."
+   },
+   {
+    "text": "Ambele capete se ating. Pe 10 pacienți egal probabili: testul 1 ratează doar pacientul 1. Dacă testul 2 ratează pacienții 1 și 2, ambele detectează la 8 din 10. Dacă ratează pacienții 2 și 3, ambele detectează la 7 din 10.",
+    "why": "Exemplele arată că intervalul nu se poate îngusta fără informații noi."
+   },
+   {
+    "text": "Dacă testele ar fi independente: $\\mathbb{P}(D_1\\cap D_2)=0{,}9\\cdot 0{,}8=0{,}72$.",
+    "why": "Definiția independenței. Este o ipoteză în plus, pe care enunțul nu o dă."
+   }
+  ],
+  "code": {
+   "file": "p1-teste.py",
+   "region": "solutie"
+  },
+  "result": "$0{,}7\\le\\mathbb{P}(D_1\\cap D_2)\\le 0{,}8$. Valoarea 0,72 este corectă doar dacă testele sunt independente.",
+  "check": "0,72 este în interval, cum trebuie. Testul programului încearcă toate alegerile de 9, respectiv 8 pacienți din 10 și găsește doar 7 sau 8 pacienți comuni.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p1-divizibil",
+  "group": "p1",
+  "chapter": "02",
+  "title": "P1.7 Divizibil cu 2, cu 3 sau cu 5",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Alegem la întâmplare un număr din $\\{1, 2, \\ldots, 100\\}$ (toate numerele au aceeași probabilitate). Care este probabilitatea ca numărul ales să fie divizibil cu 2, cu 3 sau cu 5?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Probabilitate de numărare: câte numere sunt favorabile?",
+   "Un număr ca 6 este numărat și la 2, și la 3. Folosește formula reuniunii pentru trei evenimente.",
+   "Divizibil cu 2 și cu 3 înseamnă divizibil cu 6."
+  ],
+  "approach": "Notăm $A_d$ = „numărul este divizibil cu $d$”. Aplicăm formula pentru $\\mathbb{P}(A_2\\cup A_3\\cup A_5)$.",
+  "steps": [
+   {
+    "text": "$|A_2|=50$, $|A_3|=33$, $|A_5|=20$.",
+    "why": "În $\\{1,\\ldots,100\\}$ sunt $\\lfloor 100/d\\rfloor$ multipli ai lui $d$."
+   },
+   {
+    "text": "$|A_2\\cap A_3|=|A_6|=16$, $|A_2\\cap A_5|=|A_{10}|=10$, $|A_3\\cap A_5|=|A_{15}|=6$, $|A_2\\cap A_3\\cap A_5|=|A_{30}|=3$.",
+    "why": "2, 3 și 5 sunt prime între ele, deci divizibil cu fiecare înseamnă divizibil cu produsul."
+   },
+   {
+    "text": "$|A_2\\cup A_3\\cup A_5|=50+33+20-16-10-6+3=74$.",
+    "why": "Formula iv) din curs: scădem ce am numărat de două ori și adunăm înapoi ce am scăzut de prea multe ori."
+   },
+   {
+    "text": "$\\mathbb{P}(A_2\\cup A_3\\cup A_5)=\\frac{74}{100}=\\frac{37}{50}$.",
+    "why": "Toate cele 100 de numere sunt egal probabile, deci probabilitatea este cazuri favorabile / cazuri totale."
+   }
+  ],
+  "code": {
+   "file": "p1-divizibil.py",
+   "region": "solutie"
+  },
+  "result": "$\\frac{74}{100}=0{,}74$.",
+  "check": "Prin complementară: numerele nedivizibile cu 2, 3, 5 sunt 8 din fiecare 30 consecutive, deci 24 până la 90, plus 91 și 97: 26 în total. $100-26=74$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p1-boole",
+  "group": "p1",
+  "chapter": "02",
+  "title": "P1.8 Inegalitatea lui Boole",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Fie $(\\Omega, \\mathcal{F}, \\mathbb{P})$ un spațiu de probabilitate. Pentru orice șir $(A_n)_{n\\ge 1} \\subseteq \\mathcal{F}$, demonstrează inegalitatea lui Boole:\n\n$$\\mathbb{P}\\Big(\\bigcup_n A_n\\Big) \\le \\sum_n \\mathbb{P}(A_n).$$\n\nIndicație: scrie reuniunea ca reuniune de mulțimi disjuncte, folosind $B_1 = A_1$ și $B_n = A_n \\setminus \\bigcup_{k<n} A_k$.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "$B_n$ conține elementele care apar pentru prima dată în $A_n$.",
+   "Arată că $B_n$ sunt disjuncte și au aceeași reuniune ca $A_n$, apoi aplică proprietatea ii) din definiția probabilității.",
+   "$B_n\\subseteq A_n$. Ce rezultă pentru probabilități?"
+  ],
+  "approach": "Aditivitatea cere mulțimi disjuncte. Înlocuim $A_n$ cu $B_n$, care nu se suprapun, au aceeași reuniune și sunt mai mici.",
+  "steps": [
+   {
+    "text": "$B_n\\in\\mathcal{F}$ pentru orice $n$.",
+    "why": "$B_n=A_n\\cap\\big(\\bigcup_{k<n}A_k\\big)^c$, iar $\\mathcal{F}$ este închisă la reuniuni, complementare și intersecții. Fără acest pas, $\\mathbb{P}(B_n)$ nu ar avea sens."
+   },
+   {
+    "text": "$B_n$ sunt disjuncte două câte două. Fie $m<n$. Dacă $\\omega\\in B_m$, atunci $\\omega\\in A_m$. Dar $B_n$ exclude tot ce este în $A_k$ cu $k<n$, deci și $A_m$. Rezultă $\\omega\\notin B_n$.",
+    "why": "Direct din definiția lui $B_n$."
+   },
+   {
+    "text": "$\\bigcup_n B_n=\\bigcup_n A_n$. „$\\subseteq$”: $B_n\\subseteq A_n$. „$\\supseteq$”: fie $\\omega\\in\\bigcup_n A_n$ și $m$ cel mai mic indice cu $\\omega\\in A_m$. Atunci $\\omega\\in A_m$ și $\\omega\\notin A_k$ pentru $k<m$, deci $\\omega\\in B_m$.",
+    "why": "Orice mulțime nevidă de numere naturale are un cel mai mic element."
+   },
+   {
+    "text": "$\\mathbb{P}(B_n)\\le\\mathbb{P}(A_n)$, pentru că $\\mathbb{P}(A_n)=\\mathbb{P}(B_n)+\\mathbb{P}(A_n\\setminus B_n)$ și $\\mathbb{P}(A_n\\setminus B_n)\\ge 0$.",
+    "why": "$B_n\\subseteq A_n$ și proprietatea ii) din curs."
+   },
+   {
+    "text": "$\\mathbb{P}\\Big(\\bigcup_n A_n\\Big)=\\mathbb{P}\\Big(\\bigcup_n B_n\\Big)=\\sum_n\\mathbb{P}(B_n)\\le\\sum_n\\mathbb{P}(A_n)$.",
+    "why": "Prima egalitate: aceeași reuniune. A doua: aditivitatea din definiție, pentru $B_n$ disjuncte. Inegalitatea: termen cu termen; seriile au termeni nenegativi. Dacă $\\sum\\mathbb{P}(A_n)=+\\infty$, inegalitatea este evidentă."
+   }
+  ],
+  "code": {
+   "file": "p1-boole.py",
+   "region": "solutie"
+  },
+  "result": "Inegalitatea este demonstrată. Pentru un număr finit de evenimente se ia $A_n=\\varnothing$ de la un loc încolo.",
+  "check": "Pentru două evenimente: $\\mathbb{P}(A\\cup B)=\\mathbb{P}(A)+\\mathbb{P}(B)-\\mathbb{P}(A\\cap B)\\le\\mathbb{P}(A)+\\mathbb{P}(B)$. Dacă $A_n$ sunt deja disjuncte, avem egalitate. Suma din dreapta poate depăși 1, caz în care marginea nu spune nimic.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p1-dalembert",
+  "group": "p1",
+  "chapter": "02",
+  "title": "P1.9 Greșeala lui D'Alembert",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Aruncăm de două ori o monedă cinstită. D'Alembert a argumentat că $\\mathbb{P}(\\text{cel puțin un Cap}) = \\frac23$, folosind spațiul $\\Omega = \\{0, 1, 2\\}$ (numărul de capete obținute) și considerând cele trei rezultate egal probabile.\n\n(a) Unde este greșeala? Propune un spațiu $\\Omega$ pe care probabilitatea de numărare este justificată și calculează corect probabilitatea.\n\n(b) Aruncăm două zaruri echilibrate. Care este probabilitatea ca suma lor să fie 7? Explică de ce $\\Omega = \\{2, 3, \\ldots, 12\\}$ nu este o alegere bună pentru probabilitatea de numărare.",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "În câte feluri poți obține un singur cap? Dar două?",
+   "Formula „favorabile / totale” cere rezultate egal probabile.",
+   "Pune într-un tabel suma 7 și suma 2: în câte moduri apare fiecare?"
+  ],
+  "approach": "Alegem un spațiu în care rezultatele sunt egal probabile din simetrie: șirurile ordonate de aruncări.",
+  "steps": [
+   {
+    "text": "(a) Greșeala: rezultatele 0, 1 și 2 capete nu sunt egal probabile. Un cap apare în două feluri (CP și PC), iar două capete doar într-unul (CC).",
+    "why": "$\\{0,1,2\\}$ este un spațiu total posibil, dar pe el probabilitatea corectă este $\\frac14,\\frac12,\\frac14$, nu cea de numărare."
+   },
+   {
+    "text": "Alegem $\\Omega=\\{CC, CP, PC, PP\\}$. Cele 4 rezultate au probabilitatea $\\frac14$ fiecare.",
+    "why": "Moneda este cinstită și aruncările nu se influențează, deci niciun șir nu este favorizat."
+   },
+   {
+    "text": "$\\mathbb{P}(\\text{cel puțin un cap})=\\frac{|\\{CC,CP,PC\\}|}{4}=\\frac34$.",
+    "why": "Probabilitatea de numărare. Sau prin complementară: $1-\\mathbb{P}(PP)=1-\\frac14$."
+   },
+   {
+    "text": "(b) $\\Omega=\\{1,\\ldots,6\\}^2$, cu 36 de perechi ordonate egal probabile. Suma 7: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$, deci $\\frac{6}{36}=\\frac16$.",
+    "why": "Pentru fiecare valoare a primului zar există exact una potrivită la al doilea."
+   },
+   {
+    "text": "Pe $\\{2,\\ldots,12\\}$, numărarea ar da $\\frac1{11}$ pentru fiecare sumă. Dar suma 2 apare doar din $(1,1)$, cu $\\frac1{36}$, iar suma 7 din 6 perechi, cu $\\frac{6}{36}$. Rezultatele nu sunt egal probabile.",
+    "why": "Probabilitatea de numărare are ca ipoteză probabilități egale pentru toate rezultatele. Aici ipoteza cade."
+   }
+  ],
+  "code": {
+   "file": "p1-dalembert.py",
+   "region": "solutie"
+  },
+  "result": "(a) Cele trei rezultate nu sunt egal probabile; corect: 3/4. (b) 1/6; pe $\\{2,\\ldots,12\\}$ sumele nu sunt egal probabile (de exemplu 1/36 pentru 2 și 6/36 pentru 7).",
+  "check": "Probabilitățile sumelor 2, …, 12 sunt 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1 supra 36 și dau în total 1.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l1-bertrand",
+  "group": "l1",
+  "chapter": "02",
+  "title": "L1 Problema lui Bertrand",
+  "source": {
+   "source": "L1",
+   "page": 1
+  },
+  "statement": "**Enunț reconstruit din programul laboratorului** (fișa lipsește din materiale). Într-un cerc de rază 1 este înscris un triunghi echilateral. Alegem „la întâmplare” o coardă a cercului. Care este probabilitatea ca ea să fie mai lungă decât latura triunghiului, adică decât $\\sqrt3$?\n\nSimulează în Python 10 000 de corzi și estimează probabilitatea, alegând coarda în trei moduri:\n\n1. alegi uniform și independent cele două capete pe cerc;\n2. alegi uniform o direcție $\\theta\\in[0,2\\pi)$ și, pe raza ei, uniform distanța $r\\in[0,1)$ de la centru la mijlocul corzii;\n3. alegi mijlocul corzii uniform în disc.\n\nDesenează corzile și compară cu valorile exacte. De ce diferă răspunsurile?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Metoda 1: fixează primul capăt într-un vârf al triunghiului. Unde trebuie să cadă al doilea?",
+   "Lungimea corzii depinde doar de distanța $r$ de la centru: $2\\sqrt{1-r^2}$. Pentru ce $r$ depășește $\\sqrt3$?",
+   "La metoda 3, compară arii, nu lungimi."
+  ],
+  "approach": "Pentru fiecare metodă găsim regiunea care dă corzi lungi și o împărțim la total: arc / cerc, segment / rază, arie / arie.",
+  "steps": [
+   {
+    "text": "Latura triunghiului echilateral înscris în cercul de rază 1 este $2\\sin\\frac{\\pi}{3}=\\sqrt3$.",
+    "why": "O coardă care subîntinde un unghi la centru $\\alpha$ are lungimea $2\\sin\\frac{\\alpha}{2}$. Aici $\\alpha=\\frac{2\\pi}{3}$."
+   },
+   {
+    "text": "Metoda 1. Rotim figura astfel încât primul capăt să fie un vârf al triunghiului. Vârfurile împart cercul în trei arce egale. Coarda este mai lungă decât latura exact când al doilea capăt cade pe arcul opus primului: $\\mathbb{P}=\\frac13$.",
+    "why": "Al doilea capăt este uniform pe cerc, deci probabilitatea este lungimea arcului împărțită la lungimea cercului. Rotirea nu schimbă nimic, fiindcă poziția uniformă este simetrică."
+   },
+   {
+    "text": "Lungimea în funcție de mijloc: coarda cu mijlocul la distanța $r$ de centru are lungimea $2\\sqrt{1-r^2}$. $2\\sqrt{1-r^2}>\\sqrt3\\iff 1-r^2>\\frac34\\iff r<\\frac12$.",
+    "why": "Pitagora în triunghiul cu vârfurile centrul, mijlocul corzii și un capăt. Raza spre mijloc este perpendiculară pe coardă."
+   },
+   {
+    "text": "Metoda 2. $r$ este uniform în $[0,1)$, deci $\\mathbb{P}(r<\\frac12)=\\frac12$.",
+    "why": "Lungimea segmentului favorabil împărțită la lungimea razei."
+   },
+   {
+    "text": "Metoda 3. Mijlocul este uniform în disc, deci $\\mathbb{P}(r<\\frac12)=\\frac{\\pi(1/2)^2}{\\pi\\cdot 1^2}=\\frac14$.",
+    "why": "Punct uniform în disc: probabilitatea este raportul ariilor."
+   },
+   {
+    "text": "Simularea, metodele 2 și 3: din $(r,\\theta)$, capetele corzii sunt la unghiurile $\\theta\\pm\\arccos r$. La metoda 3 alegem puncte uniforme în pătratul $[-1,1)^2$ și le păstrăm doar pe cele din disc.",
+    "why": "În triunghiul dreptunghic de mai sus, cosinusul unghiului de la centru este $r/1$. Punctele păstrate rămân uniforme în disc. Echivalent, $r=\\sqrt{U}$ cu $U$ uniform în $[0,1)$."
+   },
+   {
+    "text": "De ce diferă: „la întâmplare” nu definește singur o probabilitate. Cele trei metode dau trei probabilități diferite pe mulțimea corzilor. La metoda 2 mijloacele se îngrămădesc spre centru, la metoda 3 sunt răspândite egal în disc.",
+    "why": "Un spațiu de probabilitate cere $\\Omega$, $\\mathcal{F}$ **și** $\\mathbb{P}$. Întrebarea are răspuns doar după ce alegi $\\mathbb{P}$."
+   }
+  ],
+  "code": {
+   "file": "l1-bertrand.py",
+   "region": "solutie"
+  },
+  "result": "1) 1/3; 2) 1/2; 3) 1/4. Toate sunt corecte, fiecare pentru modelul ei.",
+  "check": "Programul simulează un milion de corzi pentru fiecare metodă și obține 0,3336; 0,5003; 0,2493. Greșeala frecventă la metoda 3 este să iei $r$ uniform: obții din nou metoda 2.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l2-moneda",
+  "group": "l2",
+  "chapter": "02",
+  "title": "L2.1 Simularea unei monede",
+  "source": {
+   "source": "L2",
+   "page": 1
+  },
+  "statement": "Simulăm în Python aruncarea unei monede.\n\n(a) Presupunând că moneda este cinstită, simulează 10 000 de aruncări folosind funcția `np.random.random()`, care generează un număr aleator distribuit uniform în intervalul $[0, 1)$, și numără de câte ori a căzut cap.\n\n(b) Ilustrează grafic faptul că, pe măsură ce numărul $n$ de aruncări crește, frecvența relativă a apariției capului (numărul de apariții ale capului împărțit la $n$) tinde către $1/2$. Reprezintă grafic și diferența dintre numărul de apariții ale capului și $n/2$. Tinde și aceasta către 0?\n\n(c) Utilizează operațiile pe vectori oferite de biblioteca NumPy pentru a obține o simulare mult mai eficientă din punctul de vedere al timpului de execuție. Pentru același număr de aruncări, compară durata de rulare a simulării vectorizate cu cea a variantei nevectorizate, folosind funcția `perf_counter()` din biblioteca `time`.\n\n(d) Reia subpunctele (a)–(c) pentru o monedă măsluită care cade cap de 3 ori mai des decât pajură. Care este probabilitatea $p$ de apariție a capului? Ce devin, în acest caz, valorile $1/2$ și $n/2$ de la punctul (b)?",
+  "concepts": [
+   "02"
+  ],
+  "hints": [
+   "Un număr uniform din $[0,1)$ este mai mic decât $p$ cu probabilitatea $p$.",
+   "`np.cumsum` pe un vector de valori adevărat/fals dă numărul de capete după fiecare aruncare.",
+   "La (d): cap și pajură au împreună probabilitatea 1."
+  ],
+  "approach": "Codificăm „cap” prin $U<p$, cu $U$ uniform în $[0,1)$. Pentru evoluție folosim sume cumulate.",
+  "steps": [
+   {
+    "text": "(a) Aruncarea dă cap dacă `np.random.random() < 0.5`. Numărăm de câte ori se întâmplă în 10 000 de repetări (programul: 4990).",
+    "why": "Intervalul $[0,\\frac12)$ are lungimea $\\frac12$ din $[0,1)$, deci probabilitatea este $\\frac12$."
+   },
+   {
+    "text": "(b) Frecvența relativă după $n$ aruncări este $\\frac{S_n}{n}$, cu $S_n$ numărul de capete. În grafic se apropie de $\\frac12$ (0,5006 după un milion).",
+    "why": "Frecvența relativă aproximează probabilitatea. Motivul exact este legea numerelor mari, dintr-un curs ulterior."
+   },
+   {
+    "text": "Diferența $S_n-\\frac n2$ **nu** tinde către 0: oscilează din ce în ce mai larg, cam cât $\\sqrt n$. După un milion de aruncări programul are 649.",
+    "why": "$\\frac{S_n}{n}-\\frac12=\\frac{S_n-n/2}{n}$. Dacă numărătorul crește ca $\\sqrt n$, raportul este de ordinul $\\frac{1}{\\sqrt n}$ și tinde la 0, deși numărătorul nu."
+   },
+   {
+    "text": "(c) `np.cumsum(np.random.random(n) < p)` înlocuiește bucla. Pentru $10^6$ aruncări: circa 0,45 s cu buclă și circa 0,02 s vectorizat.",
+    "why": "Operațiile pe vectori rulează în cod compilat, fără interpretarea fiecărui pas în Python. Timpii exacți depind de calculator."
+   },
+   {
+    "text": "(d) $p=3(1-p)\\Rightarrow 4p=3\\Rightarrow p=\\frac34$. Valorile $\\frac12$ și $\\frac n2$ devin $p=\\frac34$ și $np=\\frac{3n}{4}$.",
+    "why": "„De 3 ori mai des” înseamnă $\\mathbb{P}(C)=3\\,\\mathbb{P}(P)$, iar $\\mathbb{P}(C)+\\mathbb{P}(P)=1$. În cod se schimbă doar pragul: `< 0.75`."
+   }
+  ],
+  "code": {
+   "file": "l2-moneda.py",
+   "region": "solutie"
+  },
+  "result": "(a) aproximativ 5000; (b) frecvența tinde la 1/2, diferența nu tinde la 0; (c) varianta vectorizată este de zeci de ori mai rapidă; (d) $p=3/4$, iar limitele devin $3/4$ și $3n/4$.",
+  "check": "La 10 000 de aruncări cinstite, abaterea tipică este în jur de 50 de capete ($\\frac{\\sqrt n}{2}$), deci 4990 este plauzibil. O valoare ca 5400 ar indica o greșeală.",
+  "status": "verificat"
+ }
+]

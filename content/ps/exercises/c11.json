@@ -1,0 +1,317 @@
+[
+ {
+  "id": "ps-p8-densitate",
+  "group": "p8",
+  "chapter": "11",
+  "title": "P8.1 Densitatea c·x(1−x)",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Variabila aleatoare $X$ are densitatea $p(x)=c\\,x(1-x)$ pentru $x\\in[0,1]$ și $p(x)=0$ în rest.\n\n(a) Determinați constanta $c$.\n\n(b) Determinați funcția de repartiție $F$. Calculați $\\mathbb{P}(X>1/2)$ și $\\mathbb{P}(1/4<X<3/4)$.\n\n(c) Calculați $\\mathbb{E}[X]$ și $\\mathrm{Var}[X]$.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Aria totală de sub densitate este 1.",
+   "$F$ are trei ramuri: înainte de 0, pe $[0,1]$ și după 1.",
+   "La continue, $\\mathbb{P}(a<X<b)=F(b)-F(a)$, indiferent de capete."
+  ],
+  "approach": "Folosim $\\int_{\\mathbb{R}}p=1$, apoi $F(x)=\\int_{-\\infty}^xp$ și formula de transport pentru medie și $\\mathbb{E}[X^2]$.",
+  "steps": [
+   {
+    "text": "(a) $1=\\int_0^1c\\,(x-x^2)\\,dx=c\\left(\\frac12-\\frac13\\right)=\\frac c6$, deci $c=6$.",
+    "why": "Densitatea este 0 în afara lui $[0,1]$. Condiția $p\\ge0$ este îndeplinită: $x(1-x)\\ge0$ pe $[0,1]$."
+   },
+   {
+    "text": "(b) Pentru $x\\in[0,1]$: $F(x)=\\int_0^x6(t-t^2)\\,dt=3x^2-2x^3$. Pentru $x<0$, $F(x)=0$; pentru $x>1$, $F(x)=1$.",
+    "why": "$F(x)=\\int_{-\\infty}^xp(t)\\,dt$ [C8:4]. Verificare la capete: $F(0)=0$ și $F(1)=3-2=1$."
+   },
+   {
+    "text": "$\\mathbb{P}(X>\\frac12)=1-F(\\frac12)=1-\\left(\\frac34-\\frac14\\right)=\\frac12$.",
+    "why": "Complementara. Rezultatul se vede și din simetria densității față de $\\frac12$."
+   },
+   {
+    "text": "$F(\\frac34)=\\frac{27}{16}-\\frac{27}{32}=\\frac{27}{32}$ și $F(\\frac14)=\\frac3{16}-\\frac1{32}=\\frac5{32}$, deci $\\mathbb{P}(\\frac14<X<\\frac34)=\\frac{22}{32}=\\frac{11}{16}$.",
+    "why": "Un punct are probabilitatea 0, deci capetele nu contează."
+   },
+   {
+    "text": "(c) $\\mathbb{E}[X]=\\int_0^16(x^2-x^3)\\,dx=6\\left(\\frac13-\\frac14\\right)=\\frac12$.",
+    "why": "Definiția mediei la variabile continue; integrala este finită, fiindcă $X\\in[0,1]$."
+   },
+   {
+    "text": "$\\mathbb{E}[X^2]=\\int_0^16(x^3-x^4)\\,dx=6\\left(\\frac14-\\frac15\\right)=\\frac3{10}$, deci $\\mathrm{Var}[X]=\\frac3{10}-\\frac14=\\frac1{20}$.",
+    "why": "Formula de transport cu $f(x)=x^2$, apoi $\\mathrm{Var}[X]=\\mathbb{E}[X^2]-\\mathbb{E}[X]^2$."
+   }
+  ],
+  "code": {
+   "file": "p8-densitate.py",
+   "region": "solutie"
+  },
+  "result": "(a) $c=6$; (b) $F(x)=3x^2-2x^3$ pe $[0,1]$, 0 înainte, 1 după; $\\frac12$ și $\\frac{11}{16}$; (c) $\\mathbb{E}[X]=\\frac12$, $\\mathrm{Var}[X]=\\frac1{20}$.",
+  "check": "Densitatea este concentrată la mijloc, deci intervalul central are probabilitate mai mare decât la uniformă ($\\frac{11}{16}>\\frac12$), iar varianța este mai mică decât cea uniformă ($\\frac1{20}<\\frac1{12}$).",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-xpatrat",
+  "group": "p8",
+  "chapter": "11",
+  "title": "P8.2 Funcția de repartiție x²",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Fie $X$ o variabilă aleatoare continuă cu funcția de repartiție $F(x)=0$ pentru $x<0$, $F(x)=x^2$ pentru $x\\in[0,1]$ și $F(x)=1$ pentru $x>1$.\n\n(a) Determinați densitatea lui $X$.\n\n(b) Calculați $\\mathbb{P}(X\\le1/2)$, $\\mathbb{P}(X=1/2)$ și $\\mathbb{P}(1/4<X\\le3/4)$.\n\n(c) Calculați $\\mathbb{E}[X]$, $\\mathrm{Var}[X]$ și $\\mathbb{E}[1/X]$.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Derivează $F$ acolo unde se poate. Ce faci în punctul 1?",
+   "$\\mathbb{E}[1/X]$ nu este $1/\\mathbb{E}[X]$. Folosește formula de transport."
+  ],
+  "approach": "Densitatea este derivata lui $F$, în afara unui număr finit de puncte. Restul sunt integrale pe $[0,1]$.",
+  "steps": [
+   {
+    "text": "(a) $p(x)=2x$ pentru $x\\in[0,1]$ și $p(x)=0$ în rest.",
+    "why": "$F$ este continuă și derivabilă în afara punctului $x=1$ (derivata la stânga este 2, la dreapta 0). Într-un punct putem alege orice valoare pentru $p$, integrala nu se schimbă. Verificare: $\\int_0^x2t\\,dt=x^2$, deci $p$ este într-adevăr o densitate a lui $X$."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(X\\le\\frac12)=F(\\frac12)=\\frac14$; $\\mathbb{P}(X=\\frac12)=0$; $\\mathbb{P}(\\frac14<X\\le\\frac34)=F(\\frac34)-F(\\frac14)=\\frac9{16}-\\frac1{16}=\\frac12$.",
+    "why": "Definiția lui $F$; la o variabilă continuă, $\\mathbb{P}(X=a)=\\int_{\\{a\\}}p=0$; probabilitatea unui interval este diferența valorilor lui $F$."
+   },
+   {
+    "text": "(c) $\\mathbb{E}[X]=\\int_0^1x\\cdot2x\\,dx=\\frac23$, $\\mathbb{E}[X^2]=\\int_0^12x^3\\,dx=\\frac12$, $\\mathrm{Var}[X]=\\frac12-\\frac49=\\frac1{18}$.",
+    "why": "Media, formula de transport cu $f(x)=x^2$, apoi formula varianței."
+   },
+   {
+    "text": "$\\mathbb{E}\\left[\\frac1X\\right]=\\int_0^1\\frac1x\\cdot2x\\,dx=\\int_0^12\\,dx=2$.",
+    "why": "Formula de transport cu $f(x)=\\frac1x$ pentru $x\\ne0$. Este permisă: $\\int|f|p=2<\\infty$, iar $\\mathbb{P}(X=0)=0$, deci valoarea aleasă în 0 nu contează."
+   }
+  ],
+  "code": {
+   "file": "p8-xpatrat.py",
+   "region": "solutie"
+  },
+  "result": "(a) $p(x)=2x$ pe $[0,1]$; (b) $\\frac14$, $0$, $\\frac12$; (c) $\\mathbb{E}[X]=\\frac23$, $\\mathrm{Var}[X]=\\frac1{18}$, $\\mathbb{E}[1/X]=2$.",
+  "check": "Densitatea crește, deci media este peste $\\frac12$. Observă că $\\mathbb{E}[1/X]=2\\ne\\frac{1}{\\mathbb{E}[X]}=\\frac32$. Programul confirmă cu $\\max(U_1,U_2)$, care are chiar această funcție de repartiție.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-semafor",
+  "group": "p8",
+  "chapter": "11",
+  "title": "P8.3 Așteptarea la semafor: nici discretă, nici continuă",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "La un semafor, un șofer găsește verde cu probabilitatea $1/2$ și atunci nu așteaptă deloc. Altfel, timpul de așteptare (în secunde) este uniform pe $[0,60]$. Fie $X$ timpul de așteptare.\n\n(a) Determinați și desenați funcția de repartiție a lui $X$. Este $X$ o variabilă aleatoare continuă? Justificați.\n\n(b) Calculați $\\mathbb{P}(X=0)$ și $\\mathbb{P}(X>30)$.",
+  "concepts": [
+   "11",
+   "04"
+  ],
+  "hints": [
+   "Împarte după culoarea semaforului: formula probabilității totale.",
+   "Cât sare $F$ în 0? Ce probabilitate are orice punct la o variabilă continuă?"
+  ],
+  "approach": "Fie $V$ = „semaforul este verde”. Calculăm $F(x)=\\mathbb{P}(X\\le x)$ condiționând după $V$ și $V^c$.",
+  "steps": [
+   {
+    "text": "(a) $F(x)=\\frac12\\,\\mathbb{P}(X\\le x\\mid V)+\\frac12\\,\\mathbb{P}(X\\le x\\mid V^c)$.",
+    "why": "Formula probabilității totale, cu partiția $\\{V,V^c\\}$."
+   },
+   {
+    "text": "Dacă $x<0$: $F(x)=0$. Dacă $0\\le x\\le60$: $F(x)=\\frac12\\cdot1+\\frac12\\cdot\\frac x{60}=\\frac12+\\frac x{120}$. Dacă $x>60$: $F(x)=1$.",
+    "why": "Dat $V$, $X=0$, deci $\\mathbb{P}(X\\le x\\mid V)=1$ pentru $x\\ge0$. Dat $V^c$, $X$ este uniformă pe $[0,60]$, cu funcția de repartiție $\\frac{x}{60}$."
+   },
+   {
+    "text": "Graficul: 0 până în 0, un **salt** la $\\frac12$ în $x=0$, apoi segmentul de la $\\left(0,\\frac12\\right)$ la $(60,1)$, apoi 1.",
+    "why": "$F(0)=\\frac12$, iar limita la stânga în 0 este 0. Programul desenează graficul."
+   },
+   {
+    "text": "$X$ **nu** este continuă: $\\mathbb{P}(X=0)>0$, dar la o variabilă continuă $\\mathbb{P}(X=a)=\\int_{\\{a\\}}p(x)\\,dx=0$ pentru orice $a$.",
+    "why": "Echivalent: $F$ nu este continuă în 0, deci nici absolut continuă [C8:4]. $X$ nu este nici discretă: orice valoare $x\\neq0$ are probabilitatea 0, deci nicio mulțime numărabilă de valori nu are probabilitatea 1."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(X=0)=F(0)-\\lim_{x\\nearrow0}F(x)=\\frac12-0=\\frac12$.",
+    "why": "Probabilitatea unui punct este mărimea saltului. Direct: $\\frac12\\cdot1+\\frac12\\cdot0$, fiindcă uniforma dă probabilitatea 0 punctului 0."
+   },
+   {
+    "text": "$\\mathbb{P}(X>30)=1-F(30)=1-\\left(\\frac12+\\frac{30}{120}\\right)=\\frac14$.",
+    "why": "Complementara. Direct: trebuie roșu ($\\frac12$) și apoi peste jumătate din interval ($\\frac12$)."
+   }
+  ],
+  "code": {
+   "file": "p8-semafor.py",
+   "region": "solutie"
+  },
+  "result": "(a) $F(x)=0$ pentru $x<0$, $\\frac12+\\frac{x}{120}$ pe $[0,60]$, 1 pentru $x>60$; $X$ nu este continuă (nici discretă); (b) $\\frac12$ și $\\frac14$.",
+  "check": "$F(60)=\\frac12+\\frac12=1$, deci ramurile se lipesc fără salt în 60. Simularea dă aproximativ 0,5 și 0,25.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-autobuz",
+  "group": "p8",
+  "chapter": "11",
+  "title": "P8.4 Autobuzele din sfert în sfert de oră",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Autobuzele pleacă dintr-o stație la ora 7:00, 7:15 și 7:30. Un călător ajunge în stație la un moment uniform distribuit între 7:00 și 7:30. Care este probabilitatea ca el să aștepte mai puțin de 5 minute? Dar mai mult de 10 minute?",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Notează cu $T$ minutul sosirii, uniform pe $[0,30]$.",
+   "Pentru ce sosiri este așteptarea sub 5 minute? Sunt două intervale."
+  ],
+  "approach": "Fie $T\\sim\\mathrm{Unif}([0,30])$ minutul sosirii după 7:00. La uniformă, probabilitatea unui interval este lungimea lui împărțită la 30.",
+  "steps": [
+   {
+    "text": "Așteptarea este $15-T$ dacă $T\\in(0,15]$ și $30-T$ dacă $T\\in(15,30]$.",
+    "why": "Călătorul ia primul autobuz care pleacă după sosirea lui. $T=0$ are probabilitatea 0, deci nu contează."
+   },
+   {
+    "text": "Mai puțin de 5 minute: $T\\in(10,15]\\cup(25,30]$. Probabilitatea este $\\frac{5+5}{30}=\\frac13$.",
+    "why": "$15-T<5\\iff T>10$ și $30-T<5\\iff T>25$. Intervalele sunt disjuncte, deci adunăm $\\frac5{30}+\\frac5{30}$ [C8:5]."
+   },
+   {
+    "text": "Mai mult de 10 minute: $T\\in(0,5)\\cup(15,20)$. Probabilitatea este $\\frac{5+5}{30}=\\frac13$.",
+    "why": "$15-T>10\\iff T<5$ și $30-T>10\\iff T<20$."
+   }
+  ],
+  "code": {
+   "file": "p8-autobuz.py",
+   "region": "solutie"
+  },
+  "result": "Ambele probabilități sunt $\\frac13$.",
+  "check": "Așteptarea este uniformă pe $[0,15]$: „sub 5”, „între 5 și 10” și „peste 10” sunt trei părți egale. Simularea confirmă.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-unifab",
+  "group": "p8",
+  "chapter": "11",
+  "title": "P8.5 Uniforma cu media 4 și varianța 3",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Fie $X\\sim\\mathrm{Unif}([a,b])$ cu $\\mathbb{E}[X]=4$ și $\\mathrm{Var}[X]=3$. Determinați $a$ și $b$.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "Scrie formulele mediei și varianței uniformei: două ecuații, două necunoscute.",
+   "$b-a$ este o lungime, deci pozitivă."
+  ],
+  "approach": "Folosim $\\mathbb{E}[X]=\\frac{a+b}2$ și $\\mathrm{Var}[X]=\\frac{(b-a)^2}{12}$.",
+  "steps": [
+   {
+    "text": "$\\frac{a+b}2=4\\Rightarrow a+b=8$.",
+    "why": "Media uniformei este mijlocul intervalului [C8:5]."
+   },
+   {
+    "text": "$\\frac{(b-a)^2}{12}=3\\Rightarrow(b-a)^2=36\\Rightarrow b-a=6$.",
+    "why": "Varianța uniformei [C8:6]. Alegem rădăcina pozitivă, fiindcă $a<b$."
+   },
+   {
+    "text": "Adunând, $2b=14$, deci $b=7$ și $a=1$.",
+    "why": "Sistem liniar cu soluție unică."
+   }
+  ],
+  "code": {
+   "file": "p8-unifab.py",
+   "region": "solutie"
+  },
+  "result": "$a=1$, $b=7$.",
+  "check": "Mijlocul lui $[1,7]$ este 4, iar $\\frac{6^2}{12}=3$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-bat",
+  "group": "p8",
+  "chapter": "11",
+  "title": "P8.6 Bățul rupt la întâmplare",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Rupem un băț de lungime 1 într-un punct $X\\sim\\mathrm{Unif}([0,1])$. Fie $L=\\max(X,1-X)$ lungimea bucății mai lungi.\n\n(a) Calculați $\\mathbb{P}(L>2/3)$.\n\n(b) Calculați $\\mathbb{E}[L]$. Indicație: formula de transport.",
+  "concepts": [
+   "11"
+  ],
+  "hints": [
+   "$\\max(u,v)>t$ înseamnă $u>t$ sau $v>t$.",
+   "La (b), $L=f(X)$ cu $f(x)=\\max(x,1-x)$. Unde se schimbă maximul?"
+  ],
+  "approach": "$L$ este o funcție de $X$, deci lucrăm cu densitatea lui $X$, care este 1 pe $[0,1]$. Nu avem nevoie de densitatea lui $L$.",
+  "steps": [
+   {
+    "text": "(a) $L>\\frac23\\iff X>\\frac23$ sau $1-X>\\frac23$, adică $X>\\frac23$ sau $X<\\frac13$.",
+    "why": "Maximul depășește $\\frac23$ dacă măcar unul dintre numere îl depășește."
+   },
+   {
+    "text": "$\\mathbb{P}(L>\\frac23)=\\frac13+\\frac13=\\frac23$.",
+    "why": "Cele două intervale sunt disjuncte, fiecare de lungime $\\frac13$."
+   },
+   {
+    "text": "(b) $\\mathbb{E}[L]=\\int_0^1\\max(x,1-x)\\,dx=\\int_0^{1/2}(1-x)\\,dx+\\int_{1/2}^1x\\,dx$.",
+    "why": "Formula de transport [C8:3], cu densitatea 1. Pentru $x\\le\\frac12$ maximul este $1-x$, apoi este $x$."
+   },
+   {
+    "text": "$\\int_0^{1/2}(1-x)\\,dx=\\frac12-\\frac18=\\frac38$ și $\\int_{1/2}^1x\\,dx=\\frac12-\\frac18=\\frac38$, deci $\\mathbb{E}[L]=\\frac34$.",
+    "why": "Primitivele $x-\\frac{x^2}2$ și $\\frac{x^2}2$. Cele două părți sunt egale, din simetrie."
+   }
+  ],
+  "code": {
+   "file": "p8-bat.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\frac23$; (b) $\\mathbb{E}[L]=\\frac34$.",
+  "check": "$L$ este între $\\frac12$ și 1; este chiar uniformă pe $\\left[\\frac12,1\\right]$, cu mijlocul $\\frac34$. Greșeala tipică: $\\max(\\mathbb{E}[X],\\mathbb{E}[1-X])=\\frac12$ nu este $\\mathbb{E}[L]$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p8-arie",
+  "group": "p8",
+  "chapter": "11",
+  "title": "P8.7 Aria medie și aria laturii medii",
+  "source": {
+   "source": "P8",
+   "page": 1
+  },
+  "statement": "Fie $X\\sim\\mathrm{Unif}([0,1])$. Comparați aria medie a pătratului de latură $X$, adică $\\mathbb{E}[X^2]$, cu aria pătratului de latură medie, $(\\mathbb{E}[X])^2$. Care este mai mare și de ce era de așteptat?",
+  "concepts": [
+   "11",
+   "07"
+  ],
+  "hints": [
+   "Calculează ambele integrale.",
+   "Ce este diferența $\\mathbb{E}[X^2]-(\\mathbb{E}[X])^2$?"
+  ],
+  "approach": "Calculăm cele două valori și recunoaștem varianța în diferența lor.",
+  "steps": [
+   {
+    "text": "$\\mathbb{E}[X^2]=\\int_0^1x^2\\,dx=\\frac13$.",
+    "why": "Formula de transport cu densitatea 1 pe $[0,1]$."
+   },
+   {
+    "text": "$(\\mathbb{E}[X])^2=\\left(\\int_0^1x\\,dx\\right)^2=\\frac14$.",
+    "why": "Media uniformei pe $[0,1]$ este $\\frac12$."
+   },
+   {
+    "text": "$\\frac13>\\frac14$, iar diferența este $\\frac1{12}=\\mathrm{Var}[X]$.",
+    "why": "$\\mathbb{E}[X^2]-\\mathbb{E}[X]^2=\\mathrm{Var}[X]=\\mathbb{E}[(X-\\mathbb{E}[X])^2]\\ge0$. Deci aria medie este cel puțin aria laturii medii pentru **orice** $X$ cu $\\mathbb{E}[X^2]<\\infty$, cu egalitate doar când $X$ este constantă (cu probabilitatea 1)."
+   }
+  ],
+  "code": {
+   "file": "p8-arie.py",
+   "region": "solutie"
+  },
+  "result": "$\\mathbb{E}[X^2]=\\frac13>\\frac14=(\\mathbb{E}[X])^2$. Era de așteptat: diferența este varianța, $\\frac1{12}>0$.",
+  "check": "Intuitiv: laturile mari câștigă la arie mai mult decât pierd cele mici. De exemplu, laturile 0,25 și 0,75 au media 0,5, dar media ariilor este $\\frac{0{,}0625+0{,}5625}{2}=0{,}3125>0{,}25$.",
+  "status": "verificat"
+ }
+]

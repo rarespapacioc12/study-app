@@ -1,0 +1,512 @@
+[
+ {
+  "id": "ps-curs-pariu",
+  "group": "curs",
+  "chapter": "06",
+  "title": "C1 Pariezi toți banii: +50% sau −40%",
+  "source": {
+   "source": "C1",
+   "page": 1
+  },
+  "statement": "Arunci un ban corect și pariezi de fiecare dată **toți** banii: la cap câștigi 50%, la pajură pierzi 40%. Ce se întâmplă dacă joci de mai multe ori?",
+  "concepts": [
+   "06",
+   "03"
+  ],
+  "hints": [
+   "Scrie averea după $n$ jocuri ca un produs de factori 1,5 și 0,6.",
+   "Calculează media averii, apoi averea într-un șir tipic, cu jumătate capete și jumătate pajuri.",
+   "Câte capete din $n$ sunt necesare ca să nu pierzi?"
+  ],
+  "approach": "Un joc înmulțește averea cu $R\\sim\\begin{pmatrix}1{,}5&0{,}6\\\\ \\frac12&\\frac12\\end{pmatrix}$. Pornind de la 1, după $n$ jocuri averea este $W_n=R_1R_2\\cdots R_n$, cu factori independenți. Comparăm media lui $W_n$ cu ce se întâmplă de obicei.",
+  "steps": [
+   {
+    "text": "$\\mathbb{E}[R]=\\frac12\\cdot1{,}5+\\frac12\\cdot0{,}6=1{,}05$: în medie, un joc aduce 5%.",
+    "why": "Definiția mediei."
+   },
+   {
+    "text": "$\\mathbb{E}[W_n]=1{,}05^n$. Pentru $n=100$, media este aproximativ 131,5.",
+    "why": "Media unui produs de variabile independente este produsul mediilor ([capitolul 8](#/ps/ghid/08)). Media averii crește oricât."
+   },
+   {
+    "text": "Dacă ies $k$ capete, $W_n=1{,}5^k\\cdot0{,}6^{\\,n-k}$. O pereche cap + pajură înmulțește averea cu $1{,}5\\cdot0{,}6=0{,}9$. În șirul tipic, $k=n/2$ și $W_n=0{,}9^{n/2}$; pentru $n=100$, $0{,}9^{50}\\approx0{,}0052$.",
+    "why": "Înmulțirea nu ține cont de ordine, ci doar de numărul de capete. Media geometrică a factorului este $\\sqrt{0{,}9}\\approx0{,}9487<1$: averea tipică scade cu circa 5% pe joc."
+   },
+   {
+    "text": "Nu pierdem ($W_n\\ge1$) dacă și numai dacă $k\\ln1{,}5+(n-k)\\ln0{,}6\\ge0$, adică $k\\ge n\\cdot\\dfrac{\\ln(1/0{,}6)}{\\ln(1{,}5/0{,}6)}\\approx0{,}5575\\,n$.",
+    "why": "Logaritmul este strict crescător. Am trecut termenii cu $n$ în dreapta și am împărțit la $\\ln1{,}5-\\ln0{,}6>0$."
+   },
+   {
+    "text": "$\\mathbb{P}(W_n\\ge1)=\\dfrac1{2^n}\\sum_{k\\ge0{,}5575n}C_n^k$: 0,377 pentru $n=10$ (cel puțin 6 capete), 0,136 pentru $n=100$ (cel puțin 56), 0,00014 pentru $n=1000$ (cel puțin 558).",
+    "why": "Numărul de capete este $\\mathrm{Bin}(n,\\frac12)$: fiecare șir de $n$ aruncări are probabilitatea $\\frac1{2^n}$ și sunt $C_n^k$ șiruri cu $k$ capete."
+   },
+   {
+    "text": "Concluzie: dacă joci mult, aproape sigur rămâi cu foarte puțin, deși media averii tinde la infinit. Media este ridicată de foarte puține șiruri norocoase, cu câștiguri uriașe.",
+    "why": "Proporția de capete se apropie de $\\frac12$, sub pragul 0,5575 (legea numerelor mari, [capitolul 14](#/ps/ghid/14))."
+   }
+  ],
+  "code": {
+   "file": "curs-pariu.py",
+   "region": "solutie"
+  },
+  "result": "Media averii crește, $1{,}05^n$, dar averea tipică scade, $0{,}9^{n/2}$. Probabilitatea de a nu fi în pierdere tinde la 0. Pentru pariuri repetate cu toți banii contează media geometrică, $0{,}9487<1$.",
+  "check": "Simularea a 10 000 de jucători, fiecare cu 100 de jocuri: 13,8% nu pierd (exact 13,6%), iar mediana averii este 0,00515, adică $0{,}9^{50}$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-curs-faramedie",
+  "group": "curs",
+  "chapter": "06",
+  "title": "C4 A doua variabilă fără medie",
+  "source": {
+   "source": "C4",
+   "page": 2
+  },
+  "statement": "Fie\n$$X\\sim\\begin{pmatrix}\\cdots&-2^k&\\cdots&-2^2&2^2&\\cdots&2^k&\\cdots\\\\ \\cdots&2^{-k}&\\cdots&2^{-2}&2^{-2}&\\cdots&2^{-k}&\\cdots\\end{pmatrix}.$$\nEste acesta un tablou de repartiție corect? Are $X$ medie? (La curs exemplul este dat fără calcule.)",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Valorile sunt $\\pm2^k$ cu $k\\ge2$. Adună probabilitățile ca serie geometrică.",
+   "Cât este $|x|\\cdot p(x)$ pentru fiecare valoare $x$?",
+   "Tabloul este simetric. Este asta suficient ca media să fie 0?"
+  ],
+  "approach": "Verificăm întâi proprietățile funcției de masă, apoi condiția din definiția mediei, $\\sum|x|p(x)<+\\infty$.",
+  "steps": [
+   {
+    "text": "$p(\\pm2^k)=2^{-k}\\ge0$, iar $\\displaystyle\\sum_{k\\ge2}(2^{-k}+2^{-k})=2\\sum_{k\\ge2}2^{-k}=2\\cdot\\frac{1/4}{1-1/2}=1$.",
+    "why": "Serie geometrică cu primul termen $\\frac14$ și rația $\\frac12$. Deci tabloul este corect."
+   },
+   {
+    "text": "$|\\pm2^k|\\cdot p(\\pm2^k)=2^k\\cdot2^{-k}=1$ pentru fiecare $k\\ge2$, deci $\\displaystyle\\sum_x|x|\\,p(x)=\\sum_{k\\ge2}(1+1)=+\\infty$.",
+    "why": "Valorile cresc exact cât scad probabilitățile. O sumă infinită de 1 diverge."
+   },
+   {
+    "text": "Condiția din definiție nu este îndeplinită: **$X$ nu are medie**.",
+    "why": "Definiția cere convergența seriei cu module, nu doar o sumă care „pare” 0."
+   },
+   {
+    "text": "De ce nu spunem că media este 0, din simetrie? Suma valorilor între $-2^K$ și $2^K$ este 0, dar suma valorilor între $-2^K$ și $2^{K+m}$ este $m$, pentru orice $K$.",
+    "why": "Termenii $x\\,p(x)$ sunt $+1$ și $-1$. Rezultatul depinde de cum tăiem suma, deci nu există o valoare firească pentru medie. Mai mult, termenii nu tind la 0, deci seria nu converge în nicio ordine."
+   }
+  ],
+  "code": {
+   "file": "curs-faramedie.py",
+   "region": "solutie"
+  },
+  "result": "Tabloul este corect (suma 1), dar $\\sum|x|p(x)=+\\infty$, deci $X$ nu are medie, deși este simetrică.",
+  "check": "Diferența față de primul exemplu din curs: acolo valorile sunt pozitive și suma este $+\\infty$; aici se scad două sume infinite. În simulare, mediile a cinci serii de câte 100 000 de valori au ieșit 3,1; −2,3; 7,5; 5,7; −23,5: nu se apropie de o valoare comună.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p4-telescop",
+  "group": "p4",
+  "chapter": "06",
+  "title": "P4.1 Repartiția 1/(n(n+1))",
+  "source": {
+   "source": "P4",
+   "page": 1
+  },
+  "statement": "Fie $X$ o variabilă aleatoare cu $\\mathbb{P}(X=n)=\\dfrac{1}{n(n+1)}$, $n\\ge1$.\n\n(a) Verifică faptul că aceasta este o funcție de masă și calculează $\\mathbb{P}(X>n)$.\n\n(b) Are $X$ medie? Dar $\\sqrt X$?\n\n(c) Pentru ce valori $s\\in\\mathbb{R}$ există $C$ astfel încât $\\mathbb{P}(Y=n)=Cn^{-s}$, $n\\ge1$, să fie o funcție de masă? Pentru ce $s$ are $Y$ medie? Dar varianță?",
+  "concepts": [
+   "06",
+   "07"
+  ],
+  "hints": [
+   "$\\frac1{n(n+1)}=\\frac1n-\\frac1{n+1}$.",
+   "La (b), pentru $\\sqrt X$ folosește formula de transport și compară termenii cu $n^{-3/2}$.",
+   "La (c), totul se reduce la seria $\\sum n^{-a}$, care converge exact pentru $a>1$."
+  ],
+  "approach": "Descompunem în fracții simple, iar sumele se telescopează. Pentru medie verificăm convergența seriei din definiție (termenii sunt pozitivi, deci modulul dispare). Varianța există dacă $\\mathbb{E}[Y^2]<+\\infty$; atunci $\\mathrm{Var}[Y]=\\mathbb{E}[Y^2]-\\mathbb{E}[Y]^2$ ([capitolul 7](#/ps/ghid/07)).",
+  "steps": [
+   {
+    "text": "(a) $\\frac1{n(n+1)}>0$ și $\\displaystyle\\sum_{n=1}^{N}\\Big(\\frac1n-\\frac1{n+1}\\Big)=1-\\frac1{N+1}\\longrightarrow1$.",
+    "why": "O funcție de masă are valori pozitive și suma 1. În suma parțială, termenii consecutivi se anulează."
+   },
+   {
+    "text": "$\\displaystyle\\mathbb{P}(X>n)=1-\\sum_{k=1}^{n}\\frac1{k(k+1)}=1-\\Big(1-\\frac1{n+1}\\Big)=\\frac1{n+1}$.",
+    "why": "Trecem la complementară și folosim suma parțială de mai sus."
+   },
+   {
+    "text": "(b) $\\displaystyle\\sum_{n\\ge1}n\\cdot\\frac1{n(n+1)}=\\sum_{n\\ge1}\\frac1{n+1}=+\\infty$. $X$ nu are medie.",
+    "why": "Este seria armonică, fără primul termen."
+   },
+   {
+    "text": "$\\displaystyle\\sum_{n\\ge1}\\sqrt n\\cdot\\frac1{n(n+1)}\\le\\sum_{n\\ge1}\\frac{1}{n^{3/2}}<+\\infty$. $\\sqrt X$ are medie ($\\approx1{,}86$).",
+    "why": "Formula de transport cu $f(x)=\\sqrt x$. Cum $n+1>n$, avem $\\frac{\\sqrt n}{n(n+1)}<\\frac{\\sqrt n}{n^2}=n^{-3/2}$; seria are exponentul $\\frac32>1$."
+   },
+   {
+    "text": "(c) Funcția de masă: trebuie $C\\ge0$ și $C\\sum_{n\\ge1}n^{-s}=1$. Dacă $s>1$, seria are suma finită $\\zeta(s)$ și luăm $C=\\frac1{\\zeta(s)}$. Dacă $s\\le1$, seria diverge și nu există $C$.",
+    "why": "Pentru $s\\le1$: cu $C>0$ suma este $+\\infty$, iar cu $C=0$ suma este 0. Niciuna nu este 1."
+   },
+   {
+    "text": "Media: $\\sum n\\cdot Cn^{-s}=C\\sum n^{-(s-1)}<+\\infty$ dacă și numai dacă $s-1>1$, adică $s>2$.",
+    "why": "Aceeași serie, cu exponentul $s-1$. Atunci $\\mathbb{E}[Y]=\\frac{\\zeta(s-1)}{\\zeta(s)}$."
+   },
+   {
+    "text": "Varianța: $\\sum n^2\\cdot Cn^{-s}=C\\sum n^{-(s-2)}<+\\infty$ dacă și numai dacă $s>3$.",
+    "why": "Varianța cere $\\mathbb{E}[Y^2]<+\\infty$. Pentru $s>3$: $\\mathrm{Var}[Y]=\\frac{\\zeta(s-2)}{\\zeta(s)}-\\Big(\\frac{\\zeta(s-1)}{\\zeta(s)}\\Big)^2$."
+   }
+  ],
+  "code": {
+   "file": "p4-telescop.py",
+   "region": "solutie"
+  },
+  "result": "(a) funcție de masă, $\\mathbb{P}(X>n)=\\frac1{n+1}$; (b) $X$ nu are medie, $\\sqrt X$ are; (c) funcție de masă pentru $s>1$, medie pentru $s>2$, varianță pentru $s>3$.",
+  "check": "$s=2$ este exemplul din curs: $C=\\frac{6}{\\pi^2}\\approx0{,}6079$ și nu există medie. Și $\\frac1{n(n+1)}$ scade ca $n^{-2}$, deci era de așteptat să nu aibă medie. Cu cât $s$ este mai mare, cu atât valorile mari sunt mai rare și există mai multe momente.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p4-invers",
+  "group": "p4",
+  "chapter": "06",
+  "title": "P4.2 E[1/X] și 1/E[X] la un zar",
+  "source": {
+   "source": "P4",
+   "page": 1
+  },
+  "statement": "Pentru $X$ rezultatul aruncării unui zar echilibrat, compară $\\mathbb{E}[1/X]$ cu $1/\\mathbb{E}[X]$.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Pentru $\\mathbb{E}[1/X]$ folosește formula de transport cu $f(x)=1/x$.",
+   "Adu fracțiile la numitorul comun 60."
+  ],
+  "approach": "Calculăm fiecare mărime direct: $\\mathbb{E}[1/X]$ din formula de transport, $1/\\mathbb{E}[X]$ din media zarului.",
+  "steps": [
+   {
+    "text": "$\\mathbb{E}[X]=\\frac{1+2+3+4+5+6}6=\\frac72$, deci $\\frac1{\\mathbb{E}[X]}=\\frac27\\approx0{,}2857$.",
+    "why": "Definiția mediei, cu $p(x)=\\frac16$."
+   },
+   {
+    "text": "$\\mathbb{E}\\big[\\frac1X\\big]=\\frac16\\Big(1+\\frac12+\\frac13+\\frac14+\\frac15+\\frac16\\Big)=\\frac16\\cdot\\frac{60+30+20+15+12+10}{60}=\\frac16\\cdot\\frac{147}{60}=\\frac{49}{120}\\approx0{,}4083$.",
+    "why": "Formula de transport cu $f(x)=\\frac1x$, definită pe $S=\\{1,\\dots,6\\}$."
+   },
+   {
+    "text": "$\\frac{49}{120}>\\frac27$, deoarece $49\\cdot7=343>240=2\\cdot120$.",
+    "why": "$f(x)=\\frac1x$ nu este liniară, deci nu ne așteptăm la egalitate."
+   }
+  ],
+  "code": {
+   "file": "p4-invers.py",
+   "region": "solutie"
+  },
+  "result": "$\\mathbb{E}[1/X]=\\frac{49}{120}\\approx0{,}408$, mai mare decât $1/\\mathbb{E}[X]=\\frac27\\approx0{,}286$.",
+  "check": "Valoarea 1 are inversul mare (1) și trage media inverselor în sus. Problema următoare, [P4.3](#/ps/exercitii/ps-p4-jensen), arată că inegalitatea este valabilă pentru orice variabilă pozitivă cu medie.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p4-jensen",
+  "group": "p4",
+  "chapter": "06",
+  "title": "P4.3 E[1/X] ≥ 1/E[X]",
+  "source": {
+   "source": "P4",
+   "page": 1
+  },
+  "statement": "Arată că $\\dfrac1x\\ge\\dfrac{2\\mu-x}{\\mu^2}$ pentru $x,\\mu>0$ și dedu că $\\mathbb{E}[1/X]\\ge1/\\mathbb{E}[X]$ pentru orice variabilă aleatoare $X>0$ cu medie. Când are loc egalitatea?",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Adu diferența la același numitor. Ce pătrat apare?",
+   "Aplică inegalitatea cu $\\mu=\\mathbb{E}[X]$ și $x=X(\\omega)$, apoi ia media.",
+   "O sumă de termeni pozitivi este 0 doar dacă toți termenii sunt 0."
+  ],
+  "approach": "Inegalitatea spune că graficul lui $\\frac1x$ stă deasupra tangentei în punctul $\\mu$. Partea dreaptă este liniară în $x$, deci media ei se calculează imediat.",
+  "steps": [
+   {
+    "text": "$\\dfrac1x-\\dfrac{2\\mu-x}{\\mu^2}=\\dfrac{\\mu^2-2\\mu x+x^2}{x\\mu^2}=\\dfrac{(x-\\mu)^2}{x\\mu^2}\\ge0$, cu egalitate doar pentru $x=\\mu$.",
+    "why": "Numitor comun $x\\mu^2>0$. Numărătorul este un pătrat."
+   },
+   {
+    "text": "Luăm $\\mu=\\mathbb{E}[X]$. Avem $\\mu>0$.",
+    "why": "$X$ are medie, deci $\\mu$ este finit. Cum $X>0$, suma $\\sum x\\,p_X(x)$ are termeni pozitivi și cel puțin unul strict pozitiv."
+   },
+   {
+    "text": "Dacă $\\mathbb{E}[1/X]=+\\infty$, inegalitatea este evidentă. Presupunem deci că $1/X$ are medie.",
+    "why": "$1/X>0$, așa că suma $\\sum\\frac1x p_X(x)$ este fie finită, fie $+\\infty$. Existența mediei lui $X$ nu garantează media lui $1/X$."
+   },
+   {
+    "text": "$\\displaystyle\\mathbb{E}\\Big[\\frac1X\\Big]=\\sum_x\\frac1x\\,p_X(x)\\ge\\sum_x\\frac{2\\mu-x}{\\mu^2}\\,p_X(x)=\\frac{2\\mu-\\mathbb{E}[X]}{\\mu^2}=\\frac{\\mu}{\\mu^2}=\\frac1{\\mathbb{E}[X]}$.",
+    "why": "Formula de transport, inegalitatea de la pasul 1 înmulțită cu $p_X(x)\\ge0$, apoi liniaritatea mediei: $\\mathbb{E}[aX+b]=a\\mathbb{E}[X]+b$."
+   },
+   {
+    "text": "Diferența este $\\displaystyle\\mathbb{E}\\Big[\\frac1X\\Big]-\\frac1\\mu=\\sum_x\\frac{(x-\\mu)^2}{x\\mu^2}\\,p_X(x)$. Este 0 dacă și numai dacă $p_X(x)=0$ pentru orice $x\\ne\\mu$, adică $\\mathbb{P}(X=\\mu)=1$.",
+    "why": "Toți termenii sunt $\\ge0$, deci suma este 0 numai dacă fiecare termen este 0. Pentru $x\\neq\\mu$ fracția este strict pozitivă, deci trebuie $p_X(x)=0$. Reciproc, dacă $X=\\mu$ cu probabilitatea 1, ambele părți sunt $\\frac1\\mu$."
+   }
+  ],
+  "code": {
+   "file": "p4-jensen.py",
+   "region": "solutie"
+  },
+  "result": "$\\mathbb{E}[1/X]\\ge1/\\mathbb{E}[X]$, cu egalitate dacă și numai dacă $X$ este constantă cu probabilitatea 1.",
+  "check": "Pentru zar: $\\frac{49}{120}>\\frac27$, ca la [P4.2](#/ps/exercitii/ps-p4-invers). Programul verifică identitatea simbolic și inegalitatea strictă pe 1000 de repartiții alese la întâmplare, cu cel puțin două valori.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l5-petersburg",
+  "group": "l5",
+  "chapter": "06",
+  "title": "L5.1 Paradoxul Sankt Petersburg",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Aruncăm cu un zar până când pică 6. Dacă aceasta s-a întâmplat din prima aruncare, primim 1 rublă. Dacă pică din a doua, primim 2 ruble, din a treia, 4 ruble, din a patra, 8 ruble și tot așa mai departe. Fie $X$ suma primită. Cât ai fi dispus să plătești pentru a juca acest joc?\n\n(a) Calculează $\\mathbb{E}[X]$.\n\n(b) Plecând cu $w=100$ de ruble, joacă repetat, la prețul $c$ pe joc, până ajungi la $10w=1000$ de ruble sau nu mai poți plăti un joc. Estimează din 10 000 de simulări probabilitatea de faliment, pentru diverse valori ale lui $c$.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Cu ce probabilitate pică primul 6 la aruncarea $k$? Cât primim atunci?",
+   "Compară rația seriei cu 1.",
+   "La simulare, ține un vector cu averile tuturor jucătorilor și joacă o rundă doar pentru cei care nu s-au oprit."
+  ],
+  "approach": "Primul 6 pică la aruncarea $k$ dacă primele $k-1$ aruncări nu sunt 6, iar a $k$-a este 6. Câștigul este atunci $2^{k-1}$.",
+  "steps": [
+   {
+    "text": "$\\mathbb{P}(X=2^{k-1})=\\Big(\\frac56\\Big)^{k-1}\\cdot\\frac16$, pentru $k\\ge1$.",
+    "why": "Aruncările sunt independente, deci probabilitățile se înmulțesc."
+   },
+   {
+    "text": "(a) $\\displaystyle\\mathbb{E}[X]=\\sum_{k\\ge1}2^{k-1}\\Big(\\frac56\\Big)^{k-1}\\frac16=\\frac16\\sum_{k\\ge1}\\Big(\\frac53\\Big)^{k-1}=+\\infty$.",
+    "why": "Serie geometrică cu rația $\\frac53>1$, deci divergentă. $X$ nu are medie finită: premiul se dublează mai repede decât scade probabilitatea."
+   },
+   {
+    "text": "Paradoxul: după criteriul mediei, orice preț ar fi avantajos, oricât de mare. Dar aproape nimeni nu ar plăti mult pentru acest joc.",
+    "why": "$\\mathbb{P}(X\\le4)=1-\\big(\\frac56\\big)^3\\approx0{,}42$: în 42% din cazuri primim cel mult 4 ruble. Media infinită vine din premii uriașe, foarte rare."
+   },
+   {
+    "text": "(b) Simulăm $X=2^J$, unde $J$ este numărul de aruncări dinaintea primului 6: $J=\\Big\\lfloor\\dfrac{\\ln(1-U)}{\\ln(5/6)}\\Big\\rfloor$, cu $U$ dat de `np.random.random()`.",
+    "why": "$J\\ge j$ dacă și numai dacă $1-U\\le(5/6)^j$, eveniment cu probabilitatea $(5/6)^j$, exact ca primele $j$ aruncări să nu dea 6. Poți simula și direct aruncările, dar mai lent."
+   },
+   {
+    "text": "Probabilitatea de faliment, din 10 000 de simulări:\n\n| preț c | 10 | 15 | 20 | 30 | 50 | 100 |\n|---|---|---|---|---|---|---|\n| simulat | 0,000 | 0,017 | 0,075 | 0,272 | 0,540 | 0,796 |\n| exact | 0,000 | 0,016 | 0,076 | 0,273 | 0,537 | 0,789 |",
+    "why": "Un jucător se oprește când averea este sub $c$ (faliment) sau cel puțin 1000. Valorile exacte vin dintr-un sistem liniar: probabilitatea de faliment dintr-o avere $y$ este media probabilităților de faliment din averile posibile după un joc."
+   },
+   {
+    "text": "Pentru $c=1$ falimentul este imposibil. Pentru $c=50$ riscul trece de jumătate, deși media câștigului este infinită.",
+    "why": "Primim mereu cel puțin 1 rublă, deci la prețul 1 averea nu scade. Cu o avere mică, dăm faliment înainte să apară un premiu mare."
+   }
+  ],
+  "code": {
+   "file": "l5-petersburg.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathbb{E}[X]=+\\infty$. (b) Riscul de faliment crește cu prețul: aproape 0 până la 10 ruble, circa 0,27 la 30, 0,54 la 50 și 0,79 la 100. Media nu este un criteriu bun aici; prețul rezonabil depinde de averea inițială ([L5.3](#/ps/exercitii/ps-l5-avere)).",
+  "check": "Testul compară simularea cu soluția exactă a sistemului liniar pe averile $c,\\dots,999$, pentru fiecare preț. Suma primilor 40 de termeni din medie depășește deja $10^8$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l5-simplificat",
+  "group": "l5",
+  "chapter": "06",
+  "title": "L5.2 Sankt Petersburg simplificat și media Bernoulli",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Arunci o singură dată un zar corect cu 6 fețe. La cazurile 1, 2, 3, 4, 5, 6 ale zarului câștigi, respectiv, 1, 2, 6, 22, 200 sau 1 000 000 de ruble. Fie $X$ câștigul. Cât ai fi dispus să plătești pentru a juca o dată acest joc?\n\n(a) Reia simularea de la [EX#1 (b)](#/ps/exercitii/ps-l5-petersburg) pentru acest joc, plecând cu 100 000 de ruble și cu ținta 1 000 000, la prețul 50 000 și la prețul $\\mathrm{BEV}[X]$ (media Bernoulli).\n\n(b) Determină numeric proporția $\\alpha\\in[0,1]$ pentru care $\\mathrm{BEV}[(1-\\alpha)w+X]=w$, unde $w=100\\,000$ este averea inițială.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "$\\mathrm{BEV}[X]$ este media geometrică: $\\exp(\\mathbb{E}[\\ln X])$.",
+   "La prețul 50 000, după câte jocuri fără premiul mare nu mai poți plăti?",
+   "La (b), funcția $\\alpha\\mapsto\\mathrm{BEV}[(1-\\alpha)w+X]-w$ este strict descrescătoare: caută rădăcina prin bisecție."
+  ],
+  "approach": "$\\mathrm{BEV}[X]=\\exp(\\mathbb{E}[\\ln X])$, pentru $X>0$, este media geometrică ponderată. La (a) simulăm ca la EX#1. La (b), $\\alpha w$ este prețul la care averea de după joc, $(1-\\alpha)w+X$, are media geometrică exact $w$: jocul nu te lasă nici mai bine, nici mai rău.",
+  "steps": [
+   {
+    "text": "$\\mathbb{E}[X]=\\frac{1+2+6+22+200+1\\,000\\,000}{6}=\\frac{1\\,000\\,231}{6}\\approx166\\,705$.",
+    "why": "Toate fețele au probabilitatea 1/6. Media este mai mare decât averea inițială, deci după acest criteriu ai plăti toți banii."
+   },
+   {
+    "text": "$\\mathrm{BEV}[X]=(1\\cdot2\\cdot6\\cdot22\\cdot200\\cdot10^6)^{1/6}=(5{,}28\\cdot10^{10})^{1/6}\\approx61{,}25$.",
+    "why": "$\\exp\\big(\\frac16\\sum\\ln x_i\\big)=\\big(\\prod x_i\\big)^{1/6}$."
+   },
+   {
+    "text": "(a) La prețul 50 000: falimentul are probabilitatea $\\big(\\frac56\\big)^2=\\frac{25}{36}\\approx0{,}694$. Simulat: 0,6945.",
+    "why": "Avem bani pentru două jocuri. Dacă niciunul nu dă 6, rămânem cu cel mult 400 de ruble. Dacă unul dă 6, primim 1 000 000 și atingem ținta."
+   },
+   {
+    "text": "La prețul 61,25: falimentul nu apare în nicio simulare. Probabilitatea lui este mai mică decât $10^{-131}$.",
+    "why": "La un joc pierdem cel mult 60,25 ruble, deci falimentul cere cel puțin 1659 de jocuri la rând fără 6, iar $(5/6)^{1659}\\approx4\\cdot10^{-132}$."
+   },
+   {
+    "text": "(b) Fie $g(\\alpha)=\\mathrm{BEV}[(1-\\alpha)w+X]-w$. Este continuă și strict descrescătoare, $g(0)>0$ și $g(1)=61{,}25-100\\,000<0$. Are deci o singură rădăcină.",
+    "why": "Când $\\alpha$ crește, fiecare valoare $(1-\\alpha)w+x_i$ scade, deci și media geometrică. La $\\alpha=0$ jocul este gratuit și $X\\ge1$. Existența vine din proprietatea lui Darboux."
+   },
+   {
+    "text": "Bisecția dă $\\alpha\\approx0{,}3771$, adică un preț maxim $\\alpha w\\approx37\\,708$ de ruble.",
+    "why": "La fiecare pas păstrăm jumătatea de interval în care funcția își schimbă semnul."
+   }
+  ],
+  "code": {
+   "file": "l5-simplificat.py",
+   "region": "solutie"
+  },
+  "result": "(a) Faliment: circa 0,694 la prețul 50 000 și practic 0 la prețul $\\mathrm{BEV}[X]\\approx61{,}25$. (b) $\\alpha\\approx0{,}3771$: cu averea de 100 000 merită plătite cel mult circa 37 708 ruble.",
+  "check": "$\\mathrm{BEV}[X]$ singur ignoră averea ta: 61 de ruble este prea prudent pentru cineva cu 100 000. Ecuația de la (b) ține cont de avere. Verificare aproximativă, neglijând premiile mici: $(1-\\alpha)^5(11-\\alpha)\\approx1$, iar pentru $\\alpha=0{,}377$ rezultă $0{,}623^5\\cdot10{,}623\\approx1{,}00$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l5-avere",
+  "group": "l5",
+  "chapter": "06",
+  "title": "L5.3 Prețul corect, în funcție de avere",
+  "source": {
+   "source": "L5",
+   "page": 1
+  },
+  "statement": "Rezolvă paradoxul de la EX#1 ([Sankt Petersburg](#/ps/exercitii/ps-l5-petersburg)) procedând ca la EX#2 (b), pentru diverse valori ale averii inițiale $w$.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Scrie $\\mathrm{BEV}[(1-\\alpha)w+X]=\\exp\\Big(\\sum_k p_k\\ln\\big((1-\\alpha)w+2^{k-1}\\big)\\Big)$. Converge seria?",
+   "Ce se întâmplă la $\\alpha=1$? Calculează $\\mathrm{BEV}[X]$ exact.",
+   "Bisecție, pentru fiecare avere."
+  ],
+  "approach": "Pentru jocul din EX#1, $X=2^{k-1}$ cu probabilitatea $p_k=\\big(\\frac56\\big)^{k-1}\\frac16$. Media lui $X$ este infinită, dar media lui $\\ln$ este finită, fiindcă $\\ln2^{k-1}$ crește doar liniar. Deci BEV există și ecuația are sens.",
+  "steps": [
+   {
+    "text": "$\\displaystyle\\mathbb{E}[\\ln X]=\\ln2\\sum_{k\\ge1}(k-1)p_k=\\ln2\\cdot(6-1)=5\\ln2$, deci $\\mathrm{BEV}[X]=2^5=32$.",
+    "why": "Numărul $K$ de aruncări până la primul 6, inclusiv, are media $\\frac1{1/6}=6$ (repartiția geometrică, [capitolul 9](#/ps/ghid/09))."
+   },
+   {
+    "text": "Pentru $w>0$ și $\\alpha\\in[0,1]$, seria $\\sum p_k\\ln\\big((1-\\alpha)w+2^{k-1}\\big)$ converge.",
+    "why": "$\\ln(a+b)\\le\\ln(2\\max(a,b))$, deci termenul $k$ este cel mult de ordinul $k\\,p_k$, iar $\\sum k\\big(\\frac56\\big)^k<+\\infty$. În cod păstrăm 1000 de termeni; restul are probabilitatea $(5/6)^{1000}<10^{-79}$."
+   },
+   {
+    "text": "$g(\\alpha)=\\mathrm{BEV}[(1-\\alpha)w+X]-w$ este strict descrescătoare și continuă, cu $g(0)>0$ și $g(1)=32-w$. Dacă $w\\ge32$, există exact un $\\alpha\\in[0,1]$ cu $g(\\alpha)=0$; pentru $w=32$, $\\alpha=1$.",
+    "why": "Dacă $w<32$, $g$ rămâne pozitivă pe $[0,1]$: ai da toți banii și jocul tot ar fi avantajos după acest criteriu."
+   },
+   {
+    "text": "Rezultatele bisecției:\n\n| averea w | α | preț maxim αw |\n|---|---|---|\n| 50 | 0,9460 | 47,30 |\n| 100 | 0,8505 | 85,05 |\n| 1 000 | 0,5408 | 540,77 |\n| 10 000 | 0,3182 | 3 181,70 |\n| 100 000 | 0,1806 | 18 056,97 |\n| 1 000 000 | 0,1006 | 100 619,69 |",
+    "why": "Pentru fiecare $w$ rezolvăm aceeași ecuație. Prețul este finit pentru orice avere, deci paradoxul dispare."
+   },
+   {
+    "text": "Prețul crește cu averea, dar proporția α scade: cine are mai mult își permite un preț mai mare, dar riscă o parte tot mai mică din avere.",
+    "why": "Logaritmul face ca o pierdere să cântărească mai mult când averea este mică."
+   }
+  ],
+  "code": {
+   "file": "l5-avere.py",
+   "region": "solutie"
+  },
+  "result": "Prețul maxim este finit pentru orice avere: 85 de ruble pentru $w=100$, 541 pentru $w=1000$, 3182 pentru $w=10\\,000$. Pentru $w=32$ ar fi exact toată averea.",
+  "check": "Caz exact: $\\mathrm{BEV}[X]=32$ se obține și numeric. Testul verifică pentru fiecare avere că $\\mathbb{E}[\\ln(w-c+X)]=\\ln w$, unde $c=\\alpha w$. Atenție: prețul este pentru **un singur** joc. La EX#1 (b), jucând repetat la același preț 85, riscul de faliment înainte de 1000 este mare, pentru că averea scade după primele jocuri pierdute, iar prețul nu.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l6-asigurare",
+  "group": "l6",
+  "chapter": "06",
+  "title": "L6.1 Negustorul și asigurarea",
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Un negustor din Sankt Petersburgul secolului al XVIII-lea cumpără mărfuri din Amsterdam în valoare de 10 000 de ruble și dorește să le transporte pe mare înapoi la Sankt Petersburg. El știe că din 100 de nave care fac această rută, 5 sunt capturate de pirații Mării Baltice. Cea mai ieftină asigurare pentru un astfel de transport costă 800 de ruble.\n\nȘtiind că pe lângă aceste mărfuri el mai are 3000 de ruble puse deoparte, analizează dacă negustorul ar trebui sau nu să cumpere această asigurare, atât din punctul de vedere al mediei aritmetice, cât și al mediei geometrice.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Scrie tabloul averii finale în cele două variante: cu și fără asigurare.",
+   "Media geometrică a averii este $\\prod x_i^{p_i}$."
+  ],
+  "approach": "Asigurarea acoperă marfa. Comparăm averea finală totală: fără asigurare este o variabilă aleatoare, cu asigurare este o constantă.",
+  "steps": [
+   {
+    "text": "Fără asigurare: $A\\sim\\begin{pmatrix}13\\,000&3\\,000\\\\0{,}95&0{,}05\\end{pmatrix}$. Cu asigurare: $B=13\\,000-800=12\\,200$, sigur.",
+    "why": "5 nave din 100 sunt capturate, deci luăm probabilitatea 0,05. Cu asigurare, fie marfa ajunge, fie este despăgubită; prima se plătește oricum."
+   },
+   {
+    "text": "Media aritmetică: $\\mathbb{E}[A]=0{,}95\\cdot13\\,000+0{,}05\\cdot3\\,000=12\\,350+150=12\\,500>12\\,200$. După acest criteriu, **nu** cumpără.",
+    "why": "Pierderea medie este $0{,}05\\cdot10\\,000=500$ de ruble, mai mică decât prețul de 800. Asigurătorul câștigă în medie 300."
+   },
+   {
+    "text": "Media geometrică: $\\mathrm{BEV}[A]=13\\,000^{0{,}95}\\cdot3\\,000^{0{,}05}=13\\,000\\cdot\\Big(\\frac3{13}\\Big)^{0{,}05}\\approx13\\,000\\cdot0{,}9293\\approx12\\,081<12\\,200$. După acest criteriu, **da**, cumpără.",
+    "why": "$\\big(\\frac3{13}\\big)^{0{,}05}=e^{0{,}05\\ln(3/13)}=e^{-0{,}0733}\\approx0{,}9293$. Media geometrică a unei constante este constanta."
+   },
+   {
+    "text": "Prețul maxim acceptabil: $13\\,000-12\\,500=500$ de ruble după media aritmetică și $13\\,000-12\\,081=919$ ruble după media geometrică.",
+    "why": "Asigurarea merită cât timp $13\\,000-\\text{preț}$ depășește media averii fără asigurare."
+   },
+   {
+    "text": "Decizia: negustorul repetă astfel de decizii, iar averea lui se înmulțește de la un transport la altul. Contează deci media geometrică: ar trebui să cumpere asigurarea.",
+    "why": "O pierdere mare într-un singur transport micșorează baza tuturor câștigurilor viitoare. Asigurătorul, cu avere mare și multe nave, se ghidează după media aritmetică. De aceea contractul este avantajos pentru amândoi."
+   }
+  ],
+  "code": {
+   "file": "l6-asigurare.py",
+   "region": "solutie"
+  },
+  "result": "Media aritmetică: 12 500 fără asigurare față de 12 200 cu asigurare, deci nu. Media geometrică: circa 12 081 față de 12 200, deci da. Orice preț între 500 și 919 ruble este bun și pentru asigurător, și pentru negustor.",
+  "check": "Decizia depinde de rezervă: rezolvând numeric egalitatea celor două medii geometrice, asigurarea de 800 de ruble merită doar dacă are pusă deoparte o sumă sub circa 5042 de ruble. Pentru un negustor foarte bogat, cele două criterii dau același răspuns.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l6-kelly",
+  "group": "l6",
+  "chapter": "06",
+  "title": "L6.2 Pariuri repetate și punctul Kelly",
+  "source": {
+   "source": "L6",
+   "page": 1
+  },
+  "statement": "Pariezi în mod repetat toți banii pe care îi ai la dispoziție într-un joc bazat pe aruncarea unui zar. Regulile jocului sunt următoarele:\n- Dacă zarul arată 6, câștigi 50% din suma pariată.\n- Dacă zarul arată 2, 3, 4 sau 5, câștigi 5% din suma pariată.\n- Dacă zarul arată 1, pierzi 50% din suma pariată.\n\n(a) Simulează 300 de astfel de pariuri succesive, unde la fiecare pariu investim toți banii de care dispunem, și observă care dintre medii (aritmetică sau geometrică) este mai relevantă pentru evaluarea profitabilității acestui pariu.\n\n(b) Repetă punctul (a) pentru același tip de pariu, dar folosind o strategie diferită, în care investim doar 40% din suma de care dispunem la fiecare pas.\n\n(c) Determină procentul optim (numit punctul Kelly) din suma disponibilă pe care ar trebui să îl investim la fiecare pariu, astfel încât să maximizăm media geometrică a câștigului.",
+  "concepts": [
+   "06"
+  ],
+  "hints": [
+   "Dacă investești fracția $f$, averea se înmulțește cu $1+fR$, unde $R$ este randamentul.",
+   "După 300 de pariuri, averea este un produs. Logaritmul îl transformă în sumă.",
+   "La (c), derivează $g(f)=\\mathbb{E}[\\ln(1+fR)]$ și rezolvă o ecuație de gradul doi."
+  ],
+  "approach": "Fie $R\\sim\\begin{pmatrix}-0{,}5&0{,}05&0{,}5\\\\\\frac16&\\frac46&\\frac16\\end{pmatrix}$ randamentul unui pariu și $f$ fracția investită. Averea se înmulțește la fiecare pas cu $1+fR$. Comparăm $\\mathbb{E}[1+fR]$ și $\\mathrm{BEV}[1+fR]$, apoi maximizăm a doua mărime după $f$.",
+  "steps": [
+   {
+    "text": "(a) $f=1$: $\\mathbb{E}[1+R]=\\frac{1{,}5+4\\cdot1{,}05+0{,}5}{6}=\\frac{6{,}2}{6}\\approx1{,}0333$.",
+    "why": "Media aritmetică promite un câștig de 3,33% pe pariu, adică $1{,}0333^{300}\\approx18\\,700$ ori suma inițială."
+   },
+   {
+    "text": "$\\mathrm{BEV}[1+R]=(1{,}5\\cdot1{,}05^4\\cdot0{,}5)^{1/6}\\approx0{,}9116^{1/6}\\approx0{,}9847<1$.",
+    "why": "Averea după $n$ pariuri este $\\exp\\big(\\sum\\ln(1+R_i)\\big)$. Pentru $n$ mare suma este aproape de $n\\,\\mathbb{E}[\\ln(1+R)]$ (legea numerelor mari), deci averea tipică este $\\mathrm{BEV}^n$, aici $0{,}9847^{300}\\approx0{,}0098$."
+   },
+   {
+    "text": "Simularea a 1000 de jucători: mediana averii finale este circa 0,007 din suma inițială, iar 79% dintre ei sunt în pierdere. **Media geometrică este cea relevantă.**",
+    "why": "Averea se înmulțește de la un pariu la altul. Media aritmetică este ridicată de câțiva jucători foarte norocoși."
+   },
+   {
+    "text": "(b) $f=0{,}4$: factorii sunt 1,2; 1,02; 0,8. $\\mathbb{E}=\\frac{1{,}2+4\\cdot1{,}02+0{,}8}{6}\\approx1{,}0133$, $\\mathrm{BEV}=(1{,}2\\cdot1{,}02^4\\cdot0{,}8)^{1/6}\\approx1{,}0391^{1/6}\\approx1{,}0064>1$.",
+    "why": "Riscând mai puțin, media aritmetică scade, dar cea geometrică trece peste 1. Averea tipică după 300 de pariuri: $1{,}0064^{300}\\approx6{,}8$. În simulare mediana este 7,4 și doar 18% pierd."
+   },
+   {
+    "text": "(c) Maximizăm $g(f)=6\\ln\\mathrm{BEV}[1+fR]=\\ln\\Big(1+\\frac f2\\Big)+4\\ln\\Big(1+\\frac f{20}\\Big)+\\ln\\Big(1-\\frac f2\\Big)$ pe $[0,1]$.",
+    "why": "Logaritmul este strict crescător, deci BEV și $g$ au maximul în același punct. Factorul 6 nu schimbă punctul de maxim."
+   },
+   {
+    "text": "$g'(f)=\\dfrac{1/2}{1+f/2}-\\dfrac{1/2}{1-f/2}+\\dfrac{1/5}{1+f/20}=-\\dfrac{f/2}{1-f^2/4}+\\dfrac{1/5}{1+f/20}$.",
+    "why": "Derivata lui $\\ln(1+af)$ este $\\frac a{1+af}$; la termenul din mijloc, $4\\cdot\\frac1{20}=\\frac15$. Primele două fracții au numitorul comun $1-\\frac{f^2}4$."
+   },
+   {
+    "text": "$g'(f)=0\\iff\\frac15\\Big(1-\\frac{f^2}4\\Big)=\\frac f2\\Big(1+\\frac f{20}\\Big)\\iff3f^2+20f-8=0\\iff f=\\dfrac{-10+2\\sqrt{31}}{3}\\approx0{,}3785$.",
+    "why": "Înmulțim cu numitorii, pozitivi pe $[0,1]$, apoi cu 40: $8-2f^2=20f+f^2$. A doua rădăcină este negativă."
+   },
+   {
+    "text": "$g$ este strict concavă, deci punctul este singurul maxim. Punctul Kelly: investim circa **37,85%** din avere. Atunci $\\mathrm{BEV}\\approx1{,}00644$.",
+    "why": "Fiecare $\\ln(1+af)$ cu $a\\ne0$ are derivata a doua $-\\frac{a^2}{(1+af)^2}<0$, iar suma păstrează semnul."
+   }
+  ],
+  "code": {
+   "file": "l6-kelly.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathbb{E}\\approx1{,}033$, dar $\\mathrm{BEV}\\approx0{,}985<1$: în mod tipic se pierde aproape tot, deci media geometrică este cea relevantă. (b) Cu 40%: $\\mathrm{BEV}\\approx1{,}0064$, averea tipică crește. (c) $f^*=\\frac{2\\sqrt{31}-10}3\\approx37{,}85\\%$.",
+  "check": "$f=0{,}4$ este foarte aproape de optim, de aceea are aproape aceeași medie geometrică. Capete: la $f=0$ averea nu se schimbă, $\\mathrm{BEV}=1$, iar $g'(0)=\\frac15>0$, deci merită pariat puțin. Maximul găsit pe o grilă de valori coincide cu formula, iar proporția exactă a celor care pierd, calculată combinatoric, este 0,789 la (a) și 0,177 la (b).",
+  "status": "verificat"
+ }
+]

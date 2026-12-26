@@ -1,0 +1,205 @@
+[
+ {
+  "id": "ps-p1-demorgan",
+  "group": "p1",
+  "chapter": "01",
+  "title": "P1.1 Legile lui De Morgan",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Fie $\\{A_i : i \\in I\\}$ o familie de mulțimi (submulțimi ale lui $\\Omega$). Demonstrează legile lui De Morgan:\n\n$$\\Big(\\bigcup_i A_i\\Big)^c = \\bigcap_i A_i^c, \\qquad \\Big(\\bigcap_i A_i\\Big)^c = \\bigcup_i A_i^c.$$",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Două mulțimi sunt egale dacă au aceleași elemente. Ia un $\\omega\\in\\Omega$ oarecare și scrie ce înseamnă că este în membrul stâng.",
+   "Neagă propoziția „există $i$ cu $\\omega\\in A_i$”.",
+   "A doua lege iese din prima, aplicată mulțimilor $A_i^c$."
+  ],
+  "approach": "Traducem apartenența la reuniune prin „există $i$” și la intersecție prin „pentru orice $i$”. Complementara neagă propoziția, iar negarea schimbă cuantificatorii între ei.",
+  "steps": [
+   {
+    "text": "Fie $\\omega\\in\\Omega$. $\\omega\\in\\big(\\bigcup_i A_i\\big)^c \\iff$ nu este adevărat că există $i\\in I$ cu $\\omega\\in A_i$.",
+    "why": "Definiția complementarei și a reuniunii."
+   },
+   {
+    "text": "$\\iff$ pentru orice $i\\in I$, $\\omega\\notin A_i$ $\\iff$ pentru orice $i\\in I$, $\\omega\\in A_i^c$ $\\iff \\omega\\in\\bigcap_i A_i^c$.",
+    "why": "Negația lui „există” este „pentru orice nu”. Apoi definiția complementarei și a intersecției. Toți pașii sunt echivalențe, deci avem ambele incluziuni deodată: prima lege este demonstrată."
+   },
+   {
+    "text": "A doua lege: aplicăm prima lege familiei $B_i = A_i^c$: $\\big(\\bigcup_i A_i^c\\big)^c = \\bigcap_i (A_i^c)^c = \\bigcap_i A_i$.",
+    "why": "Prima lege este valabilă pentru orice familie, iar $(A^c)^c = A$."
+   },
+   {
+    "text": "Luăm complementara ambilor membri: $\\bigcup_i A_i^c = \\big(\\bigcap_i A_i\\big)^c$.",
+    "why": "Mulțimi egale au complementare egale și din nou $(A^c)^c=A$."
+   },
+   {
+    "text": "Cazul $I=\\varnothing$: cu convenția $\\bigcup_{i\\in\\varnothing}A_i=\\varnothing$ și $\\bigcap_{i\\in\\varnothing}A_i=\\Omega$, legile devin $\\varnothing^c=\\Omega$ și $\\Omega^c=\\varnothing$.",
+    "why": "Caz limită. Nu am folosit nicăieri că $I$ este finită sau numărabilă, deci legile sunt valabile pentru orice familie."
+   }
+  ],
+  "code": {
+   "file": "p1-demorgan.py",
+   "region": "solutie"
+  },
+  "result": "Ambele legi sunt adevărate pentru orice familie, oricât de mare.",
+  "check": "Pentru două mulțimi: „nu (A sau B)” = „nu A și nu B”. Programul verifică toate cele 4096 de familii de trei submulțimi ale unei mulțimi cu 4 elemente (o confirmare, nu o demonstrație).",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p1-egalitati",
+  "group": "p1",
+  "chapter": "01",
+  "title": "P1.2 Care egalități de mulțimi sunt adevărate?",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Care dintre următoarele egalități sunt adevărate pentru orice mulțimi $A, B, C$? Pentru cele care nu sunt, precizează în ce condiții sunt adevărate.\n\n(a) $A \\cup (B \\cap C) = (A \\cup B) \\cap (A \\cup C)$;\n\n(b) $A \\cap (B \\cap C) = (A \\cap B) \\cap C$;\n\n(c) $(A \\cup B) \\cap C = A \\cup (B \\cap C)$;\n\n(d) $A \\setminus (B \\cap C) = (A \\setminus B) \\cup (A \\setminus C)$.",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Un element poate fi sau nu în A, în B, în C: 8 cazuri. Verifică egalitatea în fiecare.",
+   "La (c), caută un element care este într-un membru, dar nu în celălalt. Unde se află el?",
+   "La (d), scrie diferența ca intersecție cu complementara și folosește De Morgan."
+  ],
+  "approach": "Fixăm un element $x$ și comparăm propozițiile „$x$ este în stânga” și „$x$ este în dreapta”. Pentru egalitatea falsă, elementele care strică egalitatea ne spun condiția.",
+  "steps": [
+   {
+    "text": "(a) Adevărată. $x\\in A\\cup(B\\cap C)$ înseamnă „$x\\in A$ sau ($x\\in B$ și $x\\in C$)”. Dacă $x\\in A$, este în ambii membri. Dacă $x\\notin A$, ambii membri cer $x\\in B$ și $x\\in C$.",
+    "why": "Cele două cazuri acoperă toate situațiile. Este distributivitatea reuniunii față de intersecție."
+   },
+   {
+    "text": "(b) Adevărată. Ambii membri înseamnă „$x$ este în $A$, în $B$ și în $C$”.",
+    "why": "Asociativitatea intersecției."
+   },
+   {
+    "text": "(c) Falsă în general. Exemplu: $A=\\{1\\}$, $B=C=\\varnothing$. Stânga: $\\{1\\}\\cap\\varnothing=\\varnothing$. Dreapta: $\\{1\\}\\cup\\varnothing=\\{1\\}$.",
+    "why": "Un contraexemplu ajunge. Elementul 1 este în $A$, dar nu în $C$."
+   },
+   {
+    "text": "Condiția la (c): egalitatea are loc **dacă și numai dacă** $A\\subseteq C$. „$\\Rightarrow$”: dacă egalitatea are loc, atunci $A\\subseteq A\\cup(B\\cap C)=(A\\cup B)\\cap C\\subseteq C$.",
+    "why": "$A$ este inclusă în membrul drept, iar membrul stâng este inclus în $C$."
+   },
+   {
+    "text": "„$\\Leftarrow$”: dacă $A\\subseteq C$, atunci $A\\cap C=A$ și $(A\\cup B)\\cap C=(A\\cap C)\\cup(B\\cap C)=A\\cup(B\\cap C)$.",
+    "why": "Distributivitatea intersecției față de reuniune, apoi ipoteza."
+   },
+   {
+    "text": "(d) Adevărată. $A\\setminus(B\\cap C)=A\\cap(B\\cap C)^c=A\\cap(B^c\\cup C^c)=(A\\cap B^c)\\cup(A\\cap C^c)=(A\\setminus B)\\cup(A\\setminus C)$.",
+    "why": "Definiția diferenței, legea lui De Morgan, distributivitatea, din nou definiția diferenței."
+   }
+  ],
+  "code": {
+   "file": "p1-egalitati.py",
+   "region": "solutie"
+  },
+  "result": "(a), (b), (d) sunt adevărate mereu. (c) este adevărată dacă și numai dacă $A\\subseteq C$.",
+  "check": "Programul compară membrii în toate cele 8 cazuri posibile pentru un element, ceea ce este chiar o demonstrație completă. La (c) diferă exact cazurile „în A, nu în C”.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p1-urma",
+  "group": "p1",
+  "chapter": "01",
+  "title": "P1.3 σ-algebra restrânsă la un eveniment",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Fie $\\mathcal{F}$ o σ-algebră de submulțimi ale lui $\\Omega$ și fie $B \\in \\mathcal{F}$. Arată că\n\n$$\\mathcal{G} = \\{A \\cap B : A \\in \\mathcal{F}\\}$$\n\neste o σ-algebră de submulțimi ale lui $B$.",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Verifică pe rând: nevidă, închisă la complementară, închisă la reuniuni numărabile.",
+   "Atenție: complementara se ia față de $B$, nu față de $\\Omega$.",
+   "Scrie $B\\setminus(A\\cap B)$ sub forma (ceva din $\\mathcal{F}$) $\\cap B$."
+  ],
+  "approach": "Verificăm definiția pe spațiul total $B$. De fiecare dată scriem mulțimea obținută ca $A'\\cap B$, cu $A'\\in\\mathcal{F}$.",
+  "steps": [
+   {
+    "text": "$\\mathcal{G}$ conține doar submulțimi ale lui $B$ și nu este vidă: $B = B\\cap B\\in\\mathcal{G}$.",
+    "why": "$A\\cap B\\subseteq B$ pentru orice $A$. Luăm $A=B\\in\\mathcal{F}$."
+   },
+   {
+    "text": "Complementara. Fie $G=A\\cap B\\in\\mathcal{G}$, cu $A\\in\\mathcal{F}$. Atunci $B\\setminus G = B\\setminus(A\\cap B)=B\\cap(A^c\\cup B^c)=A^c\\cap B$.",
+    "why": "De Morgan și distributivitate; termenul $B\\cap B^c$ este vid."
+   },
+   {
+    "text": "Cum $A^c\\in\\mathcal{F}$, rezultă $B\\setminus G = A^c\\cap B\\in\\mathcal{G}$.",
+    "why": "$\\mathcal{F}$ este închisă la complementară, deci $A^c$ este un element permis în definiția lui $\\mathcal{G}$."
+   },
+   {
+    "text": "Reuniunea. Fie $G_n=A_n\\cap B$, $n\\ge 0$, cu $A_n\\in\\mathcal{F}$. Atunci $\\bigcup_n G_n=\\bigcup_n(A_n\\cap B)=\\Big(\\bigcup_n A_n\\Big)\\cap B\\in\\mathcal{G}$.",
+    "why": "Distributivitate, apoi $\\bigcup_n A_n\\in\\mathcal{F}$, fiindcă $\\mathcal{F}$ este σ-algebră."
+   },
+   {
+    "text": "Cele trei condiții sunt verificate, deci $\\mathcal{G}$ este σ-algebră pe $B$. Dacă $B=\\varnothing$, $\\mathcal{G}=\\{\\varnothing\\}$, adică σ-algebra pe mulțimea vidă.",
+    "why": "Caz limită. Demonstrația de mai sus nu cere $B\\ne\\varnothing$."
+   }
+  ],
+  "code": {
+   "file": "p1-urma.py",
+   "region": "solutie"
+  },
+  "result": "$\\mathcal{G}$ este nevidă, închisă la complementara față de $B$ și la reuniuni numărabile, deci este σ-algebră pe $B$.",
+  "check": "Cum $B\\in\\mathcal{F}$, $\\mathcal{G}$ este chiar mulțimea evenimentelor din $\\mathcal{F}$ incluse în $B$. Este σ-algebra potrivită când „$\\Omega$ devine $B$”, la condiționare. Programul verifică toți $B$ dintr-o σ-algebră cu 16 elemente.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p1-atomi",
+  "group": "p1",
+  "chapter": "01",
+  "title": "P1.4 σ-algebra generată de două mulțimi",
+  "source": {
+   "source": "P1",
+   "page": 1
+  },
+  "statement": "Fie $\\Omega = \\{1, 2, \\ldots, 6\\}$, $A = \\{1, 2\\}$ și $B = \\{2, 3\\}$. Determină cea mai mică σ-algebră $\\sigma(A, B)$ care conține $A$ și $B$. Câte elemente are?\n\nIndicație: caută „atomii”, adică cele mai mici mulțimi nevide pe care le poți obține din $A$ și $B$ prin operații cu mulțimi.",
+  "concepts": [
+   "01"
+  ],
+  "hints": [
+   "Calculează $A\\cap B$, $A\\setminus B$, $B\\setminus A$ și $(A\\cup B)^c$.",
+   "Atomii formează o partiție a lui $\\Omega$. Ce mulțimi obții reunindu-i?"
+  ],
+  "approach": "Găsim atomii, arătăm că toate reuniunile de atomi trebuie să fie în $\\sigma(A,B)$ și că ele formează deja o σ-algebră.",
+  "steps": [
+   {
+    "text": "Atomii: $A\\cap B=\\{2\\}$, $A\\setminus B=\\{1\\}$, $B\\setminus A=\\{3\\}$, $(A\\cup B)^c=\\{4,5,6\\}$.",
+    "why": "Fiecare $\\omega$ este în $A$ sau nu, în $B$ sau nu: patru combinații. Numerele 4, 5, 6 nu pot fi despărțite, pentru că nici $A$, nici $B$ nu le deosebește."
+   },
+   {
+    "text": "Orice σ-algebră care conține $A$ și $B$ conține atomii și toate reuniunile lor.",
+    "why": "Este închisă la complementară, reuniuni și intersecții, iar atomii se obțin din $A$ și $B$ prin aceste operații."
+   },
+   {
+    "text": "Familia $\\mathcal{S}$ a tuturor reuniunilor de atomi este σ-algebră: complementara unei reuniuni de atomi este reuniunea celorlalți atomi, iar o reuniune de reuniuni de atomi este tot o reuniune de atomi.",
+    "why": "Atomii formează o partiție a lui $\\Omega$. Familia este finită, deci orice reuniune numărabilă este de fapt finită."
+   },
+   {
+    "text": "$A=\\{1\\}\\cup\\{2\\}$ și $B=\\{2\\}\\cup\\{3\\}$ sunt în $\\mathcal{S}$. Deci $\\sigma(A,B)=\\mathcal{S}$.",
+    "why": "$\\mathcal{S}$ este o σ-algebră care conține $A$ și $B$ și este inclusă în oricare alta: este cea mai mică."
+   },
+   {
+    "text": "Numărul de elemente: fiecare dintre cei 4 atomi este ales sau nu, deci $2^4=16$ mulțimi, toate diferite.",
+    "why": "Atomii sunt disjuncți și nevizi, deci alegeri diferite dau reuniuni diferite."
+   },
+   {
+    "text": "Lista: $\\varnothing$, $\\{1\\}$, $\\{2\\}$, $\\{3\\}$, $\\{1,2\\}$, $\\{1,3\\}$, $\\{2,3\\}$, $\\{1,2,3\\}$ și cele opt mulțimi obținute din ele adăugând $\\{4,5,6\\}$.",
+    "why": "Primele opt nu conțin atomul $\\{4,5,6\\}$, celelalte îl conțin."
+   }
+  ],
+  "code": {
+   "file": "p1-atomi.py",
+   "region": "solutie"
+  },
+  "result": "$\\sigma(A,B)$ = toate reuniunile atomilor $\\{1\\},\\{2\\},\\{3\\},\\{4,5,6\\}$; are 16 elemente.",
+  "check": "$16 < 64=|\\mathcal{P}(\\Omega)|$: de exemplu $\\{4\\}$ nu este în $\\sigma(A,B)$. Testul obține aceeași familie închizând repetat $\\{A,B\\}$ la complementară și reuniune.",
+  "status": "verificat"
+ }
+]

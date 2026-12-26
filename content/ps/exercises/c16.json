@@ -1,0 +1,365 @@
+[
+ {
+  "id": "ps-p10-rademacher",
+  "group": "p10",
+  "chapter": "16",
+  "title": "P10.3 Mersul bețivului, calcul exact",
+  "source": {
+   "source": "P10",
+   "page": 1
+  },
+  "statement": "Fie $X_1, X_2, \\dots$ variabile aleatoare Rademacher independente și $S_n = X_1 + \\cdots + X_n$.\n\n*Indicație din fișă:* scrie $X_i$ în funcție de variabila $\\mathrm{Bernoulli}(1/2)$.\n\n(a) Arată că $(S_n + n)/2 \\sim \\mathrm{Bin}(n, 1/2)$ și determină $\\mathbb{P}(S_n = k)$. Calculează $\\mathbb{P}(S_{2n} = 0)$ pentru $n = 1, 2, 3$.\n\n(b) Calculează $\\mathbb{E}[S_n^2]$ și arată că $\\mathbb{E}[|S_n|] \\le \\sqrt n$.\n\n(c) Arată că $\\mathbb{P}(|S_n| \\ge c\\sqrt n) \\le 1/c^2$ pentru orice $c > 0$.\n\n(d) Arată că $S_n/n^a \\xrightarrow{\\mathbb{P}} 0$ pentru orice $a > 1/2$.\n\n(e) Dacă bețivul face un pas la dreapta cu probabilitatea $p$ și la stânga cu $1-p$, calculează $\\mathbb{E}[S_n]$, $\\mathrm{Var}[S_n]$ și limita în probabilitate a lui $S_n/n$.",
+  "concepts": [
+   "16",
+   "07",
+   "13",
+   "14"
+  ],
+  "hints": [
+   "$X_i = 2B_i - 1$, cu $B_i \\sim \\mathrm{Bernoulli}(1/2)$. Ce numără $B_1 + \\dots + B_n$?",
+   "La (b), varianța lui $|S_n|$ este nenegativă.",
+   "La (c) și (d), aplică Cebâșev lui $S_n$, care are media 0 și varianța $n$."
+  ],
+  "approach": "Transformarea $X_i = 2B_i - 1$ leagă mersul de binomială. Pentru (b)–(d) ajung $\\mathbb{E}[S_n] = 0$ și $\\mathrm{Var}[S_n] = n$.",
+  "steps": [
+   {
+    "text": "(a) Fie $B_i = \\frac{X_i + 1}{2}$. Atunci $B_i \\in \\{0,1\\}$, cu probabilități $\\frac12$, și sunt independente. Deci $\\frac{S_n + n}{2} = B_1 + \\dots + B_n \\sim \\mathrm{Bin}\\left(n, \\frac12\\right)$.",
+    "why": "$B_i$ depinde doar de $X_i$, deci independența se păstrează. O sumă de $n$ variabile Bernoulli independente, cu același parametru, este binomială. Ea numără pașii la dreapta."
+   },
+   {
+    "text": "$\\mathbb{P}(S_n = k) = \\mathbb{P}\\left(B = \\frac{n+k}{2}\\right) = C_n^{\\frac{n+k}{2}} \\cdot \\frac{1}{2^n}$, dacă $|k| \\le n$ și $k$ are paritatea lui $n$; altfel 0.",
+    "why": "$\\frac{n+k}{2}$ trebuie să fie întreg, între 0 și $n$."
+   },
+   {
+    "text": "$\\mathbb{P}(S_{2n} = 0) = \\frac{C_{2n}^n}{4^n}$: $\\ \\frac24 = \\frac12$, $\\ \\frac{6}{16} = \\frac38$, $\\ \\frac{20}{64} = \\frac{5}{16}$.",
+    "why": "$k = 0$ și $2n$ pași: tot atâția la dreapta și la stânga."
+   },
+   {
+    "text": "(b) $\\mathbb{E}[S_n] = 0$ și $\\mathrm{Var}[S_n] = n$, deci $\\mathbb{E}[S_n^2] = \\mathrm{Var}[S_n] + \\mathbb{E}[S_n]^2 = n$.",
+    "why": "$\\mathbb{E}[X_i] = 0$, $\\mathrm{Var}[X_i] = 1$, iar pentru variabile independente varianțele se adună."
+   },
+   {
+    "text": "$0 \\le \\mathrm{Var}[|S_n|] = \\mathbb{E}[S_n^2] - \\mathbb{E}[|S_n|]^2$, deci $\\mathbb{E}[|S_n|]^2 \\le n$ și $\\mathbb{E}[|S_n|] \\le \\sqrt n$.",
+    "why": "Varianța este nenegativă, iar $|S_n|^2 = S_n^2$. Luăm radicalul, fiindcă ambele părți sunt $\\ge 0$."
+   },
+   {
+    "text": "(c) $\\mathbb{P}(|S_n| \\ge c\\sqrt n) = \\mathbb{P}(|S_n - \\mathbb{E}[S_n]| \\ge c\\sqrt n) \\le \\frac{\\mathrm{Var}[S_n]}{c^2n} = \\frac{1}{c^2}$.",
+    "why": "Cebâșev, cu pragul $c\\sqrt n > 0$ și media 0."
+   },
+   {
+    "text": "(d) Pentru $\\varepsilon > 0$: $\\mathbb{P}\\left(\\left|\\frac{S_n}{n^a}\\right| \\ge \\varepsilon\\right) = \\mathbb{P}(|S_n| \\ge \\varepsilon n^a) \\le \\frac{n}{\\varepsilon^2n^{2a}} = \\frac{n^{1-2a}}{\\varepsilon^2} \\to 0$.",
+    "why": "Cebâșev, cu pragul $\\varepsilon n^a$. Pentru $a > \\frac12$, exponentul $1 - 2a$ este negativ. Este exact definiția convergenței în probabilitate la 0."
+   },
+   {
+    "text": "(e) $\\mathbb{E}[X_i] = p - (1-p) = 2p - 1$ și $\\mathrm{Var}[X_i] = 1 - (2p-1)^2 = 4p(1-p)$, deci $\\mathbb{E}[S_n] = n(2p-1)$ și $\\mathrm{Var}[S_n] = 4np(1-p)$.",
+    "why": "$X_i^2 = 1$ mereu, deci $\\mathbb{E}[X_i^2] = 1$. Apoi liniaritatea mediei și independența pașilor."
+   },
+   {
+    "text": "$\\frac{S_n}{n} = \\overline{S}_n \\xrightarrow{\\mathbb{P}} 2p - 1$.",
+    "why": "Legea numerelor mari: pașii sunt i.i.d., cu varianță finită."
+   }
+  ],
+  "code": {
+   "file": "p10-rademacher.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathbb{P}(S_n=k) = C_n^{(n+k)/2}/2^n$ pentru $k$ de paritatea lui $n$, $|k| \\le n$; valorile cerute: 1/2, 3/8, 5/16. (b) $\\mathbb{E}[S_n^2] = n$. (c), (d) demonstrate. (e) $n(2p-1)$, $4np(1-p)$, limita $2p-1$.",
+  "check": "Pentru $p = \\frac12$, (e) dă media 0 și varianța $n$, ca mai sus. Pentru $p = 1$, bețivul merge sigur la dreapta: media $n$, varianța 0. La (d), pentru $a = \\frac12$ rezultatul nu mai este adevărat: din teorema limită centrală, $\\frac{S_n}{\\sqrt n}$ tinde în distribuție la $\\mathcal{N}(0,1)$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p11-betiv",
+  "group": "p11",
+  "chapter": "16",
+  "title": "P11.4 Bețivul după 100 de pași",
+  "source": {
+   "source": "P11",
+   "page": 1
+  },
+  "statement": "Fie $S_n = X_1 + \\cdots + X_n$, cu $X_i$ variabile Rademacher independente. La curs am văzut că, după 100 de pași, bețivul este cu probabilitatea de aproximativ 95% la cel mult 20 de pași de crâșmă.\n\n(a) Scrie $\\mathbb{P}(|S_{100}| \\le 20)$ cu ajutorul unei variabile binomiale.\n\n(b) Aproximează $\\mathbb{P}(|S_{100}| \\le 20)$ cu TLC.",
+  "concepts": [
+   "16",
+   "07"
+  ],
+  "hints": [
+   "Dacă $B$ este numărul de pași la dreapta, atunci $S_{100} = 2B - 100$.",
+   "$\\mathrm{Var}[S_{100}] = 100$, deci abaterea standard este 10."
+  ],
+  "approach": "Trecem de la $S_{100}$ la $B \\sim \\mathrm{Bin}(100, \\frac12)$ pentru valoarea exactă și la $Z \\sim \\mathcal{N}(0,1)$ pentru aproximare.",
+  "steps": [
+   {
+    "text": "(a) $S_{100} = 2B - 100$, cu $B \\sim \\mathrm{Bin}\\left(100, \\frac12\\right)$. $|S_{100}| \\le 20 \\iff |B - 50| \\le 10 \\iff 40 \\le B \\le 60$.",
+    "why": "$B$ pași la dreapta și $100 - B$ la stânga dau poziția $B - (100 - B)$."
+   },
+   {
+    "text": "$\\mathbb{P}(|S_{100}| \\le 20) = \\mathbb{P}(40 \\le B \\le 60) = \\frac{1}{2^{100}}\\sum_{k=40}^{60} C_{100}^k \\approx 0{,}9648$.",
+    "why": "Formula binomialei cu $p = \\frac12$. Suma se calculează cu programul."
+   },
+   {
+    "text": "(b) $\\mu = 0$, $\\sigma = 1$, $n = 100$: $\\mathbb{P}(|S_{100}| \\le 20) = \\mathbb{P}\\left(\\left|\\frac{S_{100}}{\\sqrt{100}}\\right| \\le 2\\right) \\approx 2\\Phi(2) - 1 = 2 \\cdot 0{,}9772 - 1 = 0{,}9544$.",
+    "why": "Pașii sunt i.i.d., cu varianță finită, deci din TLC $\\frac{S_n - n\\mu}{\\sigma\\sqrt n}$ este aproximativ $\\mathcal{N}(0,1)$."
+   },
+   {
+    "text": "**Completare (corecția de continuitate).** $\\mathbb{P}(|S_{100}| \\le 20) \\approx \\mathbb{P}\\left(|Z| \\le \\frac{21}{10}\\right) = 2\\Phi(2{,}1) - 1 = 2 \\cdot 0{,}9821 - 1 = 0{,}9642$.",
+    "why": "$S_{100}$ ia doar valori pare, din 2 în 2, deci valoarea 20 acoperă intervalul $[19, 21]$ sub curba normală. Fără corecție, jumătate din bara lui 20 (și a lui $-20$) se pierde. Echivalent, în $B$: de la 39,5 la 60,5, cu abaterea standard 5."
+   }
+  ],
+  "code": {
+   "file": "p11-betiv.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathbb{P}(40 \\le B \\le 60)$, cu $B \\sim \\mathrm{Bin}(100, 1/2)$; exact $\\approx 0{,}9648$. (b) TLC: $\\approx 0{,}9544$ (cu corecție de continuitate, 0,9642).",
+  "check": "Eroarea scade de la aproximativ 0,010 la 0,0005 cu corecția de continuitate. Fără egalitate, $\\mathbb{P}(|S_{100}| < 20) \\approx 0{,}9431$: TLC simplă (0,9545 cu calculatorul) cade între cele două valori exacte.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p11-asistente",
+  "group": "p11",
+  "chapter": "16",
+  "title": "P11.5 Asistentele și fotografiile",
+  "source": {
+   "source": "P11",
+   "page": 1
+  },
+  "statement": "Unor asistente medicale li s-au arătat fotografii cu bebeluși, jumătate dintre ei cu mame fumătoare, și li s-a cerut să ghicească, după aspectul bebelușului, dacă mama fumează. Din 1500 de încercări, au răspuns corect de 910 ori.\n\n(a) Ce repartiție ar avea numărul de răspunsuri corecte dacă asistentele ar ghici la întâmplare?\n\n(b) În acest caz, aproximează probabilitatea a cel puțin 910 răspunsuri corecte.",
+  "concepts": [
+   "16",
+   "07"
+  ],
+  "hints": [
+   "Fiecare încercare are două rezultate: corect sau greșit. Cu ce probabilitate, dacă ghicești?",
+   "Numărul de răspunsuri corecte este o sumă de variabile Bernoulli i.i.d.: aplică TLC.",
+   "Vei obține un $z$ peste 8, în afara tabelului. Folosește marginea $1 - \\Phi(z) \\le \\frac{\\varphi(z)}{z}$ de la P11.3."
+  ],
+  "approach": "Sub ipoteza ghicitului, numărul de răspunsuri corecte este $S = X_1 + \\dots + X_{1500}$, cu $X_i \\sim \\mathrm{Bernoulli}(\\frac12)$ independente. Calculăm la câte abateri standard de medie este 910.",
+  "steps": [
+   {
+    "text": "(a) $S \\sim \\mathrm{Bin}\\left(1500, \\frac12\\right)$.",
+    "why": "Presupunem încercări independente. Cine ghicește la întâmplare nimerește cu probabilitatea $\\frac12$, oricare ar fi răspunsul corect."
+   },
+   {
+    "text": "(b) $\\mathbb{E}[S] = 750$, $\\mathrm{Var}[S] = 1500 \\cdot \\frac14 = 375$, abaterea standard $\\sqrt{375} \\approx 19{,}365$.",
+    "why": "Formulele binomialei: $np$ și $np(1-p)$."
+   },
+   {
+    "text": "$\\mathbb{P}(S \\ge 910) = \\mathbb{P}\\left(\\frac{S - 750}{\\sqrt{375}} \\ge \\frac{160}{19{,}365}\\right) \\approx 1 - \\Phi(8{,}26)$.",
+    "why": "TLC: $S$ este o sumă de 1500 de variabile i.i.d. cu varianță finită."
+   },
+   {
+    "text": "$1 - \\Phi(8{,}26) \\le \\frac{\\varphi(8{,}26)}{8{,}26} \\approx 7 \\cdot 10^{-17}$, practic 0.",
+    "why": "Tabelul se oprește mult înainte de 8, deci folosim marginea pentru coadă. Este chiar foarte bună pentru $z$ mare."
+   },
+   {
+    "text": "**Completare (corecția de continuitate).** $\\mathbb{P}(S \\ge 910) \\approx 1 - \\Phi\\left(\\frac{909{,}5 - 750}{\\sqrt{375}}\\right) = 1 - \\Phi(8{,}237) \\approx 8{,}9 \\cdot 10^{-17}$. Fără corecție: $\\approx 7{,}1 \\cdot 10^{-17}$. Exact, din binomială: $\\approx 6{,}8 \\cdot 10^{-17}$.",
+    "why": "Aici corecția nu îmbunătățește rezultatul. Atât de departe în coadă, TLC dă bine doar ordinul de mărime; corecția ajută în zona centrală, ca la P11.4."
+   }
+  ],
+  "code": {
+   "file": "p11-asistente.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathrm{Bin}(1500, 1/2)$. (b) Practic 0, de ordinul $10^{-16}$: 910 este la 8,26 abateri standard peste medie. Asistentele nu ghiceau la întâmplare.",
+  "check": "Din regula 68-95-99,7, aproape toată masa este între $750 \\pm 58$, deci 910 este mult în afară. Și Cebâșev, valabilă fără aproximare, dă o margine mică: $\\frac{375}{160^2} \\approx 0{,}015$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p11-esantion",
+  "group": "p11",
+  "chapter": "16",
+  "title": "P11.6 Dimensiunea eșantionului: TLC față de Cebâșev",
+  "source": {
+   "source": "P11",
+   "page": 2
+  },
+  "statement": "Fie $\\overline{S}_n$ media a $n$ variabile independente și identic repartizate, cu media $\\mu$ și varianța $\\sigma^2$. Cerem $\\mathbb{P}(|\\overline{S}_n - \\mu| \\le \\varepsilon) \\ge 1 - \\alpha$.\n\n(a) Vrem să estimăm prin simulare o probabilitate $p$, cu o eroare de cel mult 0,01 și o încredere de 99%. Câte simulări sunt suficiente, după TLC? Compară cu inegalitatea lui Cebâșev.\n\n(b) Dar dacă știm dinainte că $p \\le 0{,}2$?\n\n(c) Un sondaj intervievează 1000 de persoane. Ce marjă de eroare are, cu o încredere de 95%? Câte persoane ar trebui intervievate pentru a înjumătăți marja?\n\n(d) Reia Problema 2 din lista Cursului 10 ($\\int_0^4 \\sqrt x\\,dx$ prin Monte Carlo, cu eroarea 0,05 și încrederea 95%) folosind TLC și varianța exactă 32/9.",
+  "concepts": [
+   "16",
+   "14"
+  ],
+  "hints": [
+   "Formula din curs: $n \\ge \\frac{\\sigma^2}{\\varepsilon^2} z_{1-\\alpha/2}^2$. Pentru 99%, $\\Phi(z) = 0{,}995$.",
+   "Când $p$ nu este cunoscut, înlocuiești $\\sigma^2 = p(1-p)$ cu cea mai mare valoare posibilă.",
+   "La (c), rezolvă formula în $\\varepsilon$."
+  ],
+  "approach": "Din TLC, $\\mathbb{P}(|\\overline{S}_n - \\mu| \\ge \\varepsilon) \\approx 2\\left(1 - \\Phi\\left(\\frac{\\varepsilon\\sqrt n}{\\sigma}\\right)\\right)$. Condiția $\\le \\alpha$ dă $n \\ge \\frac{\\sigma^2}{\\varepsilon^2}z_{1-\\alpha/2}^2$. Cebâșev dă $n \\ge \\frac{\\sigma^2}{\\varepsilon^2} \\cdot \\frac1\\alpha$.",
+  "steps": [
+   {
+    "text": "(a) $\\alpha = 0{,}01$, deci $\\Phi(z) = 0{,}995$. În tabel, $\\Phi(2{,}57) = 0{,}9949$ și $\\Phi(2{,}58) = 0{,}9951$; luăm $z = 2{,}58$.",
+    "why": "Alegem valoarea care depășește 0,995, ca să nu coborâm sub încrederea cerută."
+   },
+   {
+    "text": "(a) $n \\ge \\frac{1}{4 \\cdot 0{,}0001} \\cdot 2{,}58^2 = 2500 \\cdot 6{,}6564 = 16\\,641$. Cebâșev: $n \\ge \\frac{1}{4 \\cdot 0{,}01 \\cdot 0{,}0001} = 250\\,000$.",
+    "why": "$\\sigma^2 = p(1-p) \\le \\frac14$, fiindcă nu știm $p$. TLC cere de aproximativ 15 ori mai puține simulări."
+   },
+   {
+    "text": "(b) $p(1-p) \\le 0{,}2 \\cdot 0{,}8 = 0{,}16$: $\\ n \\ge 1600 \\cdot 6{,}6564 = 10\\,650{,}24$, deci $10\\,651$. Cebâșev: $\\frac{0{,}16}{0{,}01 \\cdot 0{,}0001} = 160\\,000$.",
+    "why": "$p(1-p)$ crește pe $[0,\\frac12]$, deci maximul pe $[0, 0{,}2]$ este în 0,2."
+   },
+   {
+    "text": "(c) $\\varepsilon = \\frac{z\\,\\sigma}{\\sqrt n} \\le \\frac{1{,}96 \\cdot 0{,}5}{\\sqrt{1000}} \\approx 0{,}031$, adică aproximativ $\\pm3{,}1\\%$. Pentru jumătate: $4 \\cdot 1000 = 4000$ de persoane.",
+    "why": "Pentru 95%, $z = 1{,}96$. Răspunsurile sunt în $[0,1]$, deci $\\sigma \\le \\frac12$. Marja este proporțională cu $\\frac{1}{\\sqrt n}$."
+   },
+   {
+    "text": "(d) $n \\ge \\frac{32/9}{0{,}0025} \\cdot 1{,}96^2 = \\frac{12\\,800}{9} \\cdot 3{,}8416 \\approx 5463{,}6$, deci $5464$. Cebâșev dădea 28 445.",
+    "why": "Variabilele $8\\sqrt{U_i}$ sunt i.i.d., cu varianța $\\frac{32}{9}$, calculată la P10.2."
+   }
+  ],
+  "code": {
+   "file": "p11-esantion.py",
+   "region": "solutie"
+  },
+  "result": "(a) 16 641, față de 250 000; (b) 10 651, față de 160 000; (c) $\\pm3{,}1\\%$, respectiv 4000 de persoane; (d) 5464, față de 28 445.",
+  "check": "Raportul Cebâșev/TLC este $\\frac{1}{\\alpha z^2}$: aproximativ 15 pentru 99% și 5,2 pentru 95%. Rezultatele depind puțin de rotunjirea lui $z$: cu $z = 2{,}5758$ ies 16 587 la (a) și 10 616 la (b). Testul programului verifică încrederea cu binomiala exactă și prin simulare.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p11-branza",
+  "group": "p11",
+  "chapter": "16",
+  "title": "P11.7 Clubul de brânzeturi",
+  "source": {
+   "source": "P11",
+   "page": 2
+  },
+  "statement": "La prima întâlnire a clubului de brânzeturi, organizatorii vor cel puțin 1/4 kg de brânză pentru fiecare membru prezent. Fiecare membru aduce, independent de ceilalți, 1 kg cu probabilitatea 0,1, 1/2 kg cu probabilitatea 0,2, 1/4 kg cu probabilitatea 0,4 și nimic cu probabilitatea 0,3.\n\n(a) Dacă vin 100 de membri, au organizatorii destulă brânză cu o probabilitate de cel puțin 0,95?\n\n(b) Câți membri trebuie să vină pentru ca brânza să ajungă cu o probabilitate de cel puțin 0,9?",
+  "concepts": [
+   "16",
+   "15"
+  ],
+  "hints": [
+   "Calculează media și varianța cantității aduse de un membru.",
+   "Brânza ajunge dacă $S_n \\ge \\frac n4$, adică $\\overline{S}_n \\ge \\frac14$. Standardizează.",
+   "Este o condiție unilaterală: la (b) cauți $\\Phi(z) = 0{,}9$, nu $0{,}95$."
+  ],
+  "approach": "Fie $X_i$ cantitatea adusă de membrul $i$ și $S_n$ suma lor. Căutăm $\\mathbb{P}(S_n \\ge \\frac n4)$, cu TLC.",
+  "steps": [
+   {
+    "text": "$\\mu = 1 \\cdot 0{,}1 + \\frac12 \\cdot 0{,}2 + \\frac14 \\cdot 0{,}4 + 0 = 0{,}3$.",
+    "why": "Definiția mediei. Media depășește 0,25, deci brânza ajunge „în medie”."
+   },
+   {
+    "text": "$\\mathbb{E}[X_1^2] = 0{,}1 + \\frac14 \\cdot 0{,}2 + \\frac{1}{16} \\cdot 0{,}4 = 0{,}175$, deci $\\sigma^2 = 0{,}175 - 0{,}09 = 0{,}085$ și $\\sigma \\approx 0{,}2915$.",
+    "why": "$\\mathrm{Var}[X] = \\mathbb{E}[X^2] - \\mathbb{E}[X]^2$."
+   },
+   {
+    "text": "$\\mathbb{P}\\left(S_n \\ge \\frac n4\\right) = \\mathbb{P}\\left(\\frac{S_n - 0{,}3n}{\\sigma\\sqrt n} \\ge \\frac{-0{,}05n}{\\sigma\\sqrt n}\\right) \\approx 1 - \\Phi\\left(-\\frac{0{,}05\\sqrt n}{\\sigma}\\right) = \\Phi\\left(\\frac{0{,}05\\sqrt n}{\\sigma}\\right)$.",
+    "why": "TLC: cantitățile sunt i.i.d., cu varianță finită. Apoi simetria lui $\\Phi$."
+   },
+   {
+    "text": "(a) $n = 100$: $\\Phi\\left(\\frac{0{,}5}{0{,}2915}\\right) \\approx \\Phi(1{,}715) \\approx 0{,}957 \\ge 0{,}95$. Da.",
+    "why": "În tabel, $\\Phi(1{,}71) = 0{,}9564$ și $\\Phi(1{,}72) = 0{,}9573$, ambele peste 0,95."
+   },
+   {
+    "text": "(b) $\\Phi\\left(\\frac{0{,}05\\sqrt n}{\\sigma}\\right) \\ge 0{,}9 \\iff \\frac{0{,}05\\sqrt n}{\\sigma} \\ge 1{,}2816 \\iff n \\ge \\frac{1{,}2816^2 \\cdot 0{,}085}{0{,}0025} \\approx 55{,}8$, deci $n = 56$.",
+    "why": "$\\Phi$ este strict crescătoare. Cea mai apropiată valoare din tabel este $\\Phi(1{,}28) = 0{,}8997$; și cu $z = 1{,}28$ rezultă $n \\ge 55{,}7$, deci tot 56."
+   }
+  ],
+  "code": {
+   "file": "p11-branza.py",
+   "region": "solutie"
+  },
+  "result": "(a) Da: probabilitatea este aproximativ 0,957. (b) Cel puțin 56 de membri, după TLC.",
+  "check": "Calculul exact (repartiția sumei, adunată în sferturi de kg) dă 0,9642 la (a). La (b), probabilitatea exactă depășește 0,9 deja de la 50 de membri: suma ia valori din 1/4 în 1/4 kg, iar TLC fără corecție de continuitate subestimează puțin $\\mathbb{P}(S_n \\ge \\frac n4)$. Deci 56 este un răspuns corect după TLC și puțin prudent. Mai mulți membri ajută, fiindcă media 0,3 depășește 0,25.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l11-betiv",
+  "group": "l11",
+  "chapter": "16",
+  "title": "L11.2 Traiectoriile bețivului și histograma",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Un bețiv face un pas la stânga sau la dreapta cu probabilități egale.\n\n(a) Ilustrează grafic evoluția poziției bețivului după 20 de pași. Efectuează această simulare de 10 000 de ori și reprezintă toate traiectoriile obținute.\n\n(b) Construiește histograma valorilor pozițiilor finale ale bețivului. Identifică cu ce funcție de densitate poate fi aproximată și reprezint-o pe aceeași figură cu histograma.\n\n(c) Reia subpunctele (a) și (b) pentru un bețiv care în jumătate din cazuri rămâne pe loc și în cealaltă jumătate face un pas la stânga sau la dreapta cu aceeași probabilitate.",
+  "concepts": [
+   "16",
+   "15"
+  ],
+  "hints": [
+   "Generează un tablou cu 10 000 de linii și 20 de coloane de pași, apoi `np.cumsum` pe linii.",
+   "Din TLC, $S_n$ este aproximativ $\\mathcal{N}(n\\mu, n\\sigma^2)$. Cât sunt $\\mu$ și $\\sigma^2$ pentru un pas?",
+   "Poziția finală după 20 de pași este mereu pară. Ce lățime trebuie să aibă barele histogramei?"
+  ],
+  "approach": "Pozițiile sunt sume cumulate de pași. Pentru histogramă calculăm media și varianța unui pas și aplicăm TLC sumei $S_{20}$.",
+  "steps": [
+   {
+    "text": "(a) Pașii: $-1$ dacă $U < \\frac12$, altfel 1. Traiectoria: $0, S_1, S_2, \\dots, S_{20}$, cu `np.cumsum` pe fiecare linie.",
+    "why": "$U$ este uniformă pe $(0,1)$, deci fiecare variantă are probabilitatea $\\frac12$. Sunt foarte multe traiectorii, de aceea le desenăm aproape transparente."
+   },
+   {
+    "text": "(b) $\\mathbb{E}[X_1] = 0$ și $\\mathrm{Var}[X_1] = 1$, deci $S_{20}$ este aproximativ $\\mathcal{N}(0, 20)$, cu densitatea $\\frac{1}{\\sqrt{40\\pi}}e^{-\\frac{x^2}{40}}$.",
+    "why": "TLC pentru sumă: $\\mathcal{N}(n\\mu, n\\sigma^2)$, cu $n = 20$."
+   },
+   {
+    "text": "(b) Barele au lățimea 2 și sunt centrate în numerele pare, cu `density=True`.",
+    "why": "$S_{20}$ are paritatea lui 20. Cu bare de lățime 1, una din două ar fi goală. Cu `density=True`, aria totală este 1, deci histograma se poate compara cu o densitate: $\\mathbb{P}(S_{20} = k) \\approx 2 \\cdot$ densitatea în $k$."
+   },
+   {
+    "text": "(c) Bețivul leneș: $X_i \\sim \\begin{pmatrix} -1 & 0 & 1 \\\\ \\frac14 & \\frac12 & \\frac14 \\end{pmatrix}$, cu media 0 și varianța $\\frac14 + \\frac14 = \\frac12$.",
+    "why": "„Cealaltă jumătate” se împarte egal între stânga și dreapta."
+   },
+   {
+    "text": "(c) $S_{20}$ este aproximativ $\\mathcal{N}(0, 10)$. Poziția finală poate fi orice întreg, deci barele au lățimea 1.",
+    "why": "$20 \\cdot \\frac12 = 10$. Pașii pe loc strică paritatea."
+   }
+  ],
+  "code": {
+   "file": "l11-betiv.py",
+   "region": "solutie"
+  },
+  "result": "(b) $\\mathcal{N}(0, 20)$; (c) $\\mathcal{N}(0, 10)$. În simulare, varianțele pozițiilor finale sunt 19,95, respectiv 10,03.",
+  "check": "Pentru bețivul simplu, valoarea exactă $\\mathbb{P}(S_{20} = 0) = \\frac{C_{20}^{10}}{2^{20}} \\approx 0{,}1762$ este aproape de $2 \\cdot \\frac{1}{\\sqrt{40\\pi}} \\approx 0{,}1784$. Un pas leneș are aceeași repartiție ca jumătatea sumei a doi pași simpli, deci bețivul leneș după 20 de pași este ca cel simplu după 40, cu distanțele înjumătățite: varianța $\\frac{40}{4} = 10$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l11-planspatiu",
+  "group": "l11",
+  "chapter": "16",
+  "title": "L11.3 Bețivul în plan și în spațiu",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "În plan, bețivul face la fiecare pas o unitate spre nord, sud, est sau vest, cu probabilități egale; în spațiu, în una dintre cele șase direcții ale axelor, cu probabilități egale. Pleacă de la crâșma aflată în origine.\n\n(a) Reprezintă în plan și în spațiu 5 traiectorii de câte 100 de pași.\n\n(b) Estimează proporția bețivilor care revin la crâșmă în primii $n$ pași, pentru $n \\in \\{100, 1000, 10000\\}$, pe dreaptă, în plan și în spațiu. Ce observi?",
+  "concepts": [
+   "16",
+   "14"
+  ],
+  "hints": [
+   "Alege la fiecare pas una din cele $2d$ direcții: axa și sensul. Poziția pe fiecare axă este o sumă cumulată.",
+   "Bețivul este la crâșmă când **toate** coordonatele sunt 0 în același moment.",
+   "O singură simulare de 10 000 de pași răspunde la toate cele trei valori ale lui $n$."
+  ],
+  "approach": "Simulăm mulți bețivi, câte 10 000 de pași fiecare, și verificăm dacă au trecut prin origine în primii 100, 1000 sau 10 000 de pași. Proporția este o frecvență relativă, deci legea numerelor mari spune că estimează probabilitatea de revenire.",
+  "steps": [
+   {
+    "text": "Pentru dimensiunea $d$, direcția este un întreg uniform din $\\{0, \\dots, 2d-1\\}$: partea întreagă a lui $2d \\cdot U$. Axa este câtul împărțirii la 2, iar sensul este dat de rest.",
+    "why": "Cele $2d$ direcții au probabilități egale. Pe celelalte axe, pasul este 0."
+   },
+   {
+    "text": "(a) Pozițiile pe fiecare axă sunt sume cumulate; adăugăm originea și desenăm cele 5 traiectorii.",
+    "why": "În plan folosim un grafic obișnuit, în spațiu unul cu `projection='3d'`."
+   },
+   {
+    "text": "(b) Pentru fiecare bețiv, `acasa[k]` este adevărat dacă toate coordonatele sunt 0 după pasul $k+1$. A revenit în primii $n$ pași dacă există un astfel de moment printre primii $n$.",
+    "why": "Lucrăm pe loturi de 100 de bețivi, ca tablourile să încapă în memorie."
+   },
+   {
+    "text": "(b) Rezultatele a 2000 de bețivi estimează aceste valori, calculate exact în testul programului:\n\n| $n$ | dreaptă | plan | spațiu |\n|---|---|---|---|\n| 100 | 0,9204 | 0,5832 | 0,3119 |\n| 1000 | 0,9748 | 0,6782 | 0,3315 |\n| 10 000 | 0,9920 | 0,7387 | 0,3377 |",
+    "why": "Cu 2000 de bețivi, eroarea tipică a proporției este cel mult $\\sqrt{\\frac{1}{4 \\cdot 2000}} \\approx 0{,}011$, deci simularea diferă la a doua zecimală. Valoarea exactă pe dreaptă, pentru $n$ par, este $1 - \\frac{C_n^{n/2}}{2^n}$."
+   },
+   {
+    "text": "(b) Observație: pe dreaptă proporția se apropie repede de 1; în plan crește mereu, dar foarte încet; în spațiu se oprește în jurul lui 0,34.",
+    "why": "**Completare.** Este teorema lui Pólya, care nu apare în curs: pe dreaptă și în plan, bețivul revine cu probabilitatea 1; în spațiu, doar cu probabilitatea $\\approx 0{,}3405$. În spațiu sunt prea multe direcții în care se poate pierde."
+   }
+  ],
+  "code": {
+   "file": "l11-planspatiu.py",
+   "region": "solutie"
+  },
+  "result": "Proporțiile cresc cu $n$ și scad cu dimensiunea. Pentru $n = 10\\,000$: aproximativ 0,99 pe dreaptă, 0,74 în plan, 0,34 în spațiu. Pe dreaptă și în plan tind la 1 (în plan foarte lent), în spațiu la aproximativ 0,34.",
+  "check": "Revenirea este posibilă doar după un număr par de pași. La doi pași, probabilitatea de revenire este $\\frac{1}{2d}$: $\\frac12$, $\\frac14$, $\\frac16$, deja descrescătoare cu dimensiunea.",
+  "status": "verificat"
+ }
+]

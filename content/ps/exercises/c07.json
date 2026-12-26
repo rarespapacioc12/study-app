@@ -1,0 +1,122 @@
+[
+ {
+  "id": "ps-p4-varianta",
+  "group": "p4",
+  "chapter": "07",
+  "title": "P4.4 Proprietăți ale varianței",
+  "source": {
+   "source": "P4",
+   "page": 1
+  },
+  "statement": "Fie $X$ o variabilă aleatoare discretă cu $\\mathbb{E}[X^2]<\\infty$ și $\\mu=\\mathbb{E}[X]$.\n\n(a) Arată că $\\mathrm{Var}[X]=0$ dacă și numai dacă $\\mathbb{P}(X=\\mu)=1$.\n\n(b) Arată că $\\mathbb{E}[(X-a)^2]=\\mathrm{Var}[X]+(\\mu-a)^2$. Pentru ce $a\\in\\mathbb{R}$ este $\\mathbb{E}[(X-a)^2]$ minimă?\n\n(c) Dacă $\\sigma_X>0$, arată că $(X-\\mu)/\\sigma_X$ are media 0 și varianța 1.",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "La (a), scrie varianța ca sumă de termeni pozitivi.",
+   "La (b), scrie $X-a=(X-\\mu)+(\\mu-a)$ și ridică la pătrat.",
+   "La (c), $\\frac{X-\\mu}{\\sigma_X}=aX+b$. Cine sunt $a$ și $b$?"
+  ],
+  "approach": "Folosim definiția $\\mathrm{Var}[X]=\\mathbb{E}[(X-\\mu)^2]$, formula de transport, liniaritatea mediei și $\\mathrm{Var}[aX+b]=a^2\\mathrm{Var}[X]$. Ipoteza $\\mathbb{E}[X^2]<\\infty$ asigură că toate mediile există.",
+  "steps": [
+   {
+    "text": "(a) $\\displaystyle\\mathrm{Var}[X]=\\sum_x(x-\\mu)^2p_X(x)$, sumă de termeni $\\ge0$.",
+    "why": "Formula de transport cu $f(x)=(x-\\mu)^2$."
+   },
+   {
+    "text": "„$\\Rightarrow$”: dacă suma este 0, fiecare termen este 0. Pentru $x\\ne\\mu$, $(x-\\mu)^2>0$, deci $p_X(x)=0$. Rămâne $\\mathbb{P}(X=\\mu)=1-\\sum_{x\\ne\\mu}p_X(x)=1$.",
+    "why": "O sumă de numere pozitive este cel puțin cât fiecare termen. Apoi folosim că probabilitățile au suma 1. (În particular, $\\mu$ este una dintre valorile lui $X$.)"
+   },
+   {
+    "text": "„$\\Leftarrow$”: dacă $\\mathbb{P}(X=\\mu)=1$, atunci $p_X(x)=0$ pentru $x\\neq\\mu$, deci $\\mathrm{Var}[X]=(\\mu-\\mu)^2\\cdot1=0$.",
+    "why": "În sumă rămâne un singur termen, egal cu 0."
+   },
+   {
+    "text": "(b) $(X-a)^2=(X-\\mu)^2+2(\\mu-a)(X-\\mu)+(\\mu-a)^2$.",
+    "why": "Am scris $X-a=(X-\\mu)+(\\mu-a)$, unde $\\mu-a$ este o constantă."
+   },
+   {
+    "text": "$\\mathbb{E}[(X-a)^2]=\\mathrm{Var}[X]+2(\\mu-a)\\,\\mathbb{E}[X-\\mu]+(\\mu-a)^2=\\mathrm{Var}[X]+(\\mu-a)^2$.",
+    "why": "Liniaritatea mediei, apoi $\\mathbb{E}[X-\\mu]=\\mathbb{E}[X]-\\mu=0$."
+   },
+   {
+    "text": "Minimul se atinge pentru $a=\\mu$ și numai acolo; valoarea minimă este $\\mathrm{Var}[X]$.",
+    "why": "$\\mathrm{Var}[X]$ nu depinde de $a$, iar $(\\mu-a)^2\\ge0$, cu egalitate doar pentru $a=\\mu$."
+   },
+   {
+    "text": "(c) $Z=\\frac{X-\\mu}{\\sigma_X}=\\frac1{\\sigma_X}X-\\frac\\mu{\\sigma_X}$. Media: $\\mathbb{E}[Z]=\\frac{\\mathbb{E}[X]-\\mu}{\\sigma_X}=0$.",
+    "why": "$\\mathbb{E}[aX+b]=a\\mathbb{E}[X]+b$. Împărțirea este permisă, fiindcă $\\sigma_X>0$."
+   },
+   {
+    "text": "Varianța: $\\mathrm{Var}[Z]=\\frac1{\\sigma_X^2}\\mathrm{Var}[X]=\\frac{\\sigma_X^2}{\\sigma_X^2}=1$.",
+    "why": "$\\mathrm{Var}[aX+b]=a^2\\mathrm{Var}[X]$: deplasarea nu contează, scalarea iese la pătrat."
+   }
+  ],
+  "code": {
+   "file": "p4-varianta.py",
+   "region": "solutie"
+  },
+  "result": "(a) demonstrat în ambele sensuri; (b) minim pentru $a=\\mu$, cu valoarea $\\mathrm{Var}[X]$; (c) media 0 și varianța 1.",
+  "check": "Cu $a=0$, (b) dă $\\mathbb{E}[X^2]=\\mathrm{Var}[X]+\\mu^2$, formula cunoscută. Condiția $\\sigma_X>0$ de la (c) este exact ce exclude cazul de la (a). Transformarea de la (c) se numește standardizare și revine la normală, în [capitolul 15](#/ps/ghid/15).",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p4-grila",
+  "group": "p4",
+  "chapter": "07",
+  "title": "P4.5 Test grilă completat la întâmplare",
+  "source": {
+   "source": "P4",
+   "page": 1
+  },
+  "statement": "Un student completează la întâmplare un test grilă cu 10 întrebări, fiecare cu 5 variante de răspuns, dintre care exact una este corectă, alegând independent de la o întrebare la alta. Fie $X$ numărul de răspunsuri corecte.\n\n(a) Ce repartiție are $X$? Calculează $\\mathbb{E}[X]$ și $\\mathrm{Var}[X]$.\n\n(b) Comparând $\\mathbb{P}(X=k)$ cu $\\mathbb{P}(X=k-1)$, determină cel mai probabil număr de răspunsuri corecte.\n\n(c) Fiecare răspuns corect aduce 1 punct, iar fiecare răspuns greșit se penalizează cu $c>0$ puncte. Exprimă punctajul $S$ în funcție de $X$ și calculează $\\mathbb{E}[S]$ și $\\mathrm{Var}[S]$.\n\n(d) Pentru ce $c$ are punctajul unui student care răspunde la întâmplare media 0? Cât este atunci $\\mathrm{Var}[S]$?",
+  "concepts": [
+   "07",
+   "06"
+  ],
+  "hints": [
+   "Fiecare întrebare este un experiment Bernoulli. Care este succesul?",
+   "Calculează raportul $\\frac{\\mathbb{P}(X=k)}{\\mathbb{P}(X=k-1)}$ și vezi când trece sub 1.",
+   "Răspunsurile greșite sunt $10-X$, deci $S$ are forma $aX+b$."
+  ],
+  "approach": "$X$ numără succesele din 10 experimente Bernoulli independente cu $p=\\frac15$. Punctajul $S$ este o funcție de gradul întâi de $X$.",
+  "steps": [
+   {
+    "text": "(a) $X\\sim\\mathrm{Bin}(10,\\frac15)$: $\\mathbb{P}(X=k)=C_{10}^k\\big(\\frac15\\big)^k\\big(\\frac45\\big)^{10-k}$, $k=0,\\dots,10$.",
+    "why": "10 experimente independente, fiecare cu succesul „răspuns corect”, de probabilitate 1/5 (o variantă din 5)."
+   },
+   {
+    "text": "$\\mathbb{E}[X]=np=10\\cdot\\frac15=2$, $\\mathrm{Var}[X]=np(1-p)=10\\cdot\\frac15\\cdot\\frac45=\\frac85=1{,}6$.",
+    "why": "Formulele binomialei."
+   },
+   {
+    "text": "(b) $\\dfrac{\\mathbb{P}(X=k)}{\\mathbb{P}(X=k-1)}=\\dfrac{C_{10}^k}{C_{10}^{k-1}}\\cdot\\dfrac{1/5}{4/5}=\\dfrac{11-k}{k}\\cdot\\dfrac14=\\dfrac{11-k}{4k}$, $k=1,\\dots,10$.",
+    "why": "$\\frac{C_n^k}{C_n^{k-1}}=\\frac{(k-1)!\\,(n-k+1)!}{k!\\,(n-k)!}=\\frac{n-k+1}k$. Dintre puteri rămân un factor $p$ și un numitor $1-p$."
+   },
+   {
+    "text": "$\\dfrac{11-k}{4k}>1\\iff11>5k\\iff k\\le2$. Deci $\\mathbb{P}(X=0)<\\mathbb{P}(X=1)<\\mathbb{P}(X=2)>\\mathbb{P}(X=3)>\\dots$ Cel mai probabil număr este **2**, cu $\\mathbb{P}(X=2)=45\\cdot\\frac{4^8}{5^{10}}\\approx0{,}302$.",
+    "why": "Cât timp raportul este peste 1, probabilitatea crește; când scade sub 1, descrește. Rapoartele sunt $\\frac52,\\frac98,\\frac23,\\dots$ și niciunul nu este 1, deci maximul este unic."
+   },
+   {
+    "text": "(c) $S=X\\cdot1-c\\,(10-X)=(1+c)X-10c$.",
+    "why": "Sunt $X$ răspunsuri corecte și $10-X$ greșite (studentul răspunde la toate)."
+   },
+   {
+    "text": "$\\mathbb{E}[S]=(1+c)\\cdot2-10c=2-8c$ și $\\mathrm{Var}[S]=(1+c)^2\\cdot\\frac85$.",
+    "why": "$\\mathbb{E}[aX+b]=a\\mathbb{E}[X]+b$ și $\\mathrm{Var}[aX+b]=a^2\\mathrm{Var}[X]$, cu $a=1+c$ și $b=-10c$."
+   },
+   {
+    "text": "(d) $2-8c=0\\iff c=\\frac14$. Atunci $\\mathrm{Var}[S]=\\Big(\\frac54\\Big)^2\\cdot\\frac85=\\frac{25}{16}\\cdot\\frac85=\\frac52$.",
+    "why": "Ecuație de gradul întâi, apoi înlocuire."
+   }
+  ],
+  "code": {
+   "file": "p4-grila.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathrm{Bin}(10,\\frac15)$, media 2, varianța 1,6; (b) 2 răspunsuri corecte; (c) $S=(1+c)X-10c$, $\\mathbb{E}[S]=2-8c$, $\\mathrm{Var}[S]=\\frac85(1+c)^2$; (d) $c=\\frac14$ și $\\mathrm{Var}[S]=\\frac52$.",
+  "check": "$c=\\frac14$ se vede și la o singură întrebare: $\\frac15\\cdot1-\\frac45\\cdot\\frac14=0$. Penalizarea anulează media, dar mărește împrăștierea: varianța trece de la 1,6 la 2,5.",
+  "status": "verificat"
+ }
+]

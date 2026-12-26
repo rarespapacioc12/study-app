@@ -99,8 +99,16 @@
 - Browser: fiecare întrebare, desktop și telefon (1590 de afișări), fără erori.
 - Loc estimat de autori: încă 80–120 de întrebări fără repetări.
 
+## PS, ghid și exerciții: ce s-a verificat
+- 16 capitole de ghid, 100 de exerciții, 98 de termeni în glosar, 18 greșeli semnalate în materiale.
+- Cod: 100 de programe Python, 669 de teste (calcul exact, enumerare sau simulare). Numerele și tabelele din ghid: 191 de verificări.
+- Toate ghidurile și exercițiile au fost recitite integral, iar calculele-cheie refăcute.
+- Browser: 26 de pagini de bază pe desktop și telefon, toate exercițiile pe desktop și fiecare al patrulea pe telefon, fără erori; cele 22 de grafice au fost privite unul câte unul. Reparat: blocurile `grafic` erau trimise la componenta de grafuri și opreau pagina.
+- Lipsesc din materiale: Cursul 7 și fișa lui, enunțul Laboratorului 1 (reconstruit din program și marcat așa).
+- `l10-integrale` și `l11-integrale` rulează 20–30 de secunde: enunțul cere 1000 de repetări.
+
 ## Urmează
-PS (în lucru). Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări), la SO (70–108), la SABD (80–115) și la DAW (80–120). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+PS: întrebările (în lucru). Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări), la SO (70–108), la SABD (80–115) și la DAW (80–120). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - DAW: SDK-ul .NET 10 este în `D:\Unelte\dotnet10`, pachetele în `D:\Unelte\nuget`; baza de date este SQL Server 2022, în containerul `study-mssql`.

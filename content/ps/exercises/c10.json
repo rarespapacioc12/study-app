@@ -1,0 +1,263 @@
+[
+ {
+  "id": "ps-p6-vector",
+  "group": "p6",
+  "chapter": "10",
+  "title": "P6.2 Un vector aleator cu șase valori",
+  "source": {
+   "source": "P6",
+   "page": 1
+  },
+  "statement": "Vectorul aleator $(X,Y)$ are repartiția\n$$(X,Y)\\sim\\begin{pmatrix}(0,0)&(0,1)&(1,0)&(1,2)&(2,1)&(2,2)\\\\ \\frac16&\\frac16&\\frac16&\\frac16&\\frac16&\\frac16\\end{pmatrix}.$$\n\n(a) Determinați repartițiile lui $X$ și $Y$. Sunt $X$ și $Y$ independente?\n\n(b) Desenați punctele și dreptunghiurile cu semn, ca la curs. Calculați $\\mathrm{Cov}(X,Y)$ și $\\rho(X,Y)$.\n\n(c) Calculați $\\mathrm{Var}[X+Y]$ în două moduri: cu proprietatea (i) de la curs și direct, din repartiția lui $X+Y$.",
+  "concepts": [
+   "10",
+   "08"
+  ],
+  "hints": [
+   "Repartiția lui $X$: adună probabilitățile perechilor cu aceeași primă componentă.",
+   "Ca să arăți dependența, ajunge o pereche de valori care nu apare în tablou.",
+   "Aria cu semn a unui punct este $(x-\\mathbb{E}[X])(y-\\mathbb{E}[Y])$. Pentru multe puncte este 0."
+  ],
+  "approach": "Citim marginalele din tablou, apoi aplicăm definiția covarianței ca medie a ariilor cu semn.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(X=0)=\\frac16+\\frac16=\\frac13$, din $(0,0)$ și $(0,1)$. La fel, $\\mathbb{P}(X=1)=\\mathbb{P}(X=2)=\\frac13$. Pentru $Y$: $0$ apare la $(0,0),(1,0)$; $1$ la $(0,1),(2,1)$; $2$ la $(1,2),(2,2)$. Deci $X$ și $Y$ au aceeași repartiție, $\\begin{pmatrix}0&1&2\\\\\\frac13&\\frac13&\\frac13\\end{pmatrix}$.",
+    "why": "Evenimentul $\\{X=x\\}$ este reuniunea disjunctă a evenimentelor $\\{X=x,Y=y\\}$ după toate valorile $y$."
+   },
+   {
+    "text": "$\\mathbb{P}(X=0,Y=2)=0$, dar $\\mathbb{P}(X=0)\\,\\mathbb{P}(Y=2)=\\frac19$. Nu sunt independente.",
+    "why": "Independența cere egalitatea pentru toate perechile de valori; un singur contraexemplu ajunge."
+   },
+   {
+    "text": "(b) $\\mathbb{E}[X]=\\mathbb{E}[Y]=\\frac{0+1+2}{3}=1$. Centrul desenului este $(1,1)$.",
+    "why": "Dreptunghiurile au un colț în punctul mediilor și colțul opus în punctul $(x,y)$."
+   },
+   {
+    "text": "Ariile cu semn $(x-1)(y-1)$: $(0,0)\\mapsto(-1)(-1)=+1$; $(2,2)\\mapsto1\\cdot1=+1$; celelalte patru au $x=1$ sau $y=1$, deci aria 0. Rezultă $\\mathrm{Cov}(X,Y)=\\frac16\\cdot1+\\frac16\\cdot1=\\frac13$.",
+    "why": "Covarianța este media ariilor. Pe desen apar două pătrate de latură 1, în cadranele I și III; punctele de pe liniile întrerupte nu contribuie. Desenul este făcut de program."
+   },
+   {
+    "text": "$\\mathrm{Var}[X]=\\mathrm{Var}[Y]=\\frac{1+0+1}{3}=\\frac23$, deci $\\rho(X,Y)=\\dfrac{1/3}{\\sqrt{2/3}\\sqrt{2/3}}=\\dfrac12$.",
+    "why": "Definiția coeficientului de corelație, cu $\\sigma_X,\\sigma_Y>0$."
+   },
+   {
+    "text": "(c) Cu proprietatea (i): $\\mathrm{Var}[X+Y]=\\frac23+\\frac23+2\\cdot\\frac13=2$.",
+    "why": "$\\mathrm{Var}[X+Y]=\\mathrm{Var}[X]+\\mathrm{Var}[Y]+2\\,\\mathrm{Cov}(X,Y)$ [C6:7]."
+   },
+   {
+    "text": "Direct: $X+Y\\sim\\begin{pmatrix}0&1&3&4\\\\\\frac16&\\frac13&\\frac13&\\frac16\\end{pmatrix}$. $\\mathbb{E}[X+Y]=\\frac{0+2+6+4}{6}=2$, $\\mathbb{E}[(X+Y)^2]=\\frac{0+2+18+16}{6}=6$, deci $\\mathrm{Var}[X+Y]=6-4=2$.",
+    "why": "Grupăm perechile după sumă: suma 1 vine din $(0,1),(1,0)$, iar suma 3 din $(1,2),(2,1)$. Apoi $\\mathrm{Var}[Z]=\\mathbb{E}[Z^2]-\\mathbb{E}[Z]^2$."
+   }
+  ],
+  "code": {
+   "file": "p6-vector.py",
+   "region": "solutie"
+  },
+  "result": "(a) ambele uniforme pe $\\{0,1,2\\}$, nu sunt independente; (b) $\\mathrm{Cov}(X,Y)=\\frac13$, $\\rho(X,Y)=\\frac12$; (c) $\\mathrm{Var}[X+Y]=2$.",
+  "check": "Punctele urcă, în mare, spre dreapta, deci covarianța pozitivă era de așteptat. $\\rho=\\frac12$ este în $[-1,1]$, iar cele două căi de la (c) coincid.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p6-urna",
+  "group": "p6",
+  "chapter": "10",
+  "title": "P6.3 Două bile extrase fără întoarcere",
+  "source": {
+   "source": "P6",
+   "page": 1
+  },
+  "statement": "O urnă conține 2 bile roșii și 2 bile albe. Extragem două bile, una după alta, fără întoarcere. Fie $X=1$ dacă prima bilă este roșie și $X=0$ altfel; analog, $Y=1$ dacă a doua bilă este roșie și $Y=0$ altfel.\n\n(a) Determinați repartiția vectorului $(X,Y)$. Sunt $X$ și $Y$ independente?\n\n(b) Calculați $\\mathrm{Cov}(X,Y)$ și $\\rho(X,Y)$. Explicați intuitiv semnul.\n\n(c) Fie $N=X+Y$ numărul de bile roșii extrase. Calculați $\\mathrm{Var}[N]$ în două moduri.",
+  "concepts": [
+   "10",
+   "03"
+  ],
+  "hints": [
+   "După prima extragere rămân 3 bile. Folosește regula produsului.",
+   "La variabile cu valori 0 și 1, $XY=1$ doar dacă ambele sunt 1, deci $\\mathbb{E}[XY]=\\mathbb{P}(X=1,Y=1)$.",
+   "La (c), repartiția lui $N$ se citește din tabloul lui $(X,Y)$."
+  ],
+  "approach": "Scriem $\\mathbb{P}(X=x,Y=y)=\\mathbb{P}(X=x)\\,\\mathbb{P}(Y=y\\mid X=x)$, apoi aplicăm formulele covarianței.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(1,1)=\\frac24\\cdot\\frac13=\\frac16$; $\\mathbb{P}(1,0)=\\frac24\\cdot\\frac23=\\frac13$; $\\mathbb{P}(0,1)=\\frac24\\cdot\\frac23=\\frac13$; $\\mathbb{P}(0,0)=\\frac24\\cdot\\frac13=\\frac16$.",
+    "why": "Regula produsului. Dacă prima bilă este roșie, mai rămân 1 roșie și 2 albe; dacă este albă, 2 roșii și 1 albă."
+   },
+   {
+    "text": "$\\mathbb{P}(X=1)=\\frac16+\\frac13=\\frac12$ și $\\mathbb{P}(Y=1)=\\frac16+\\frac13=\\frac12$. Cum $\\mathbb{P}(X=1,Y=1)=\\frac16\\ne\\frac14$, variabilele nu sunt independente.",
+    "why": "Marginalele se obțin adunând. Ambele sunt Bernoulli$\\left(\\frac12\\right)$: a doua bilă, privită singură, are aceeași șansă ca prima."
+   },
+   {
+    "text": "(b) $\\mathrm{Cov}(X,Y)=\\mathbb{E}[XY]-\\mathbb{E}[X]\\mathbb{E}[Y]=\\frac16-\\frac14=-\\frac1{12}$.",
+    "why": "$XY$ este 1 doar pentru perechea $(1,1)$, deci $\\mathbb{E}[XY]=\\frac16$."
+   },
+   {
+    "text": "$\\mathrm{Var}[X]=\\mathrm{Var}[Y]=\\frac12\\cdot\\frac12=\\frac14$, deci $\\rho(X,Y)=\\dfrac{-1/12}{\\frac12\\cdot\\frac12}=-\\dfrac13$.",
+    "why": "Varianța Bernoulli este $p(1-p)$, iar $\\sigma_X=\\sigma_Y=\\frac12$."
+   },
+   {
+    "text": "Semnul: dacă prima bilă este roșie, în urnă rămân mai puține roșii, deci a doua are șanse mai mici să fie roșie ($\\frac13$ în loc de $\\frac12$).",
+    "why": "$X$ mare merge împreună cu $Y$ mic, deci covarianța este negativă. Cu întoarcere, ar fi 0."
+   },
+   {
+    "text": "(c) Cu formula: $\\mathrm{Var}[N]=\\frac14+\\frac14+2\\left(-\\frac1{12}\\right)=\\frac13$.",
+    "why": "$\\mathrm{Var}[X+Y]=\\mathrm{Var}[X]+\\mathrm{Var}[Y]+2\\,\\mathrm{Cov}(X,Y)$ [C6:7]."
+   },
+   {
+    "text": "Direct: $N\\sim\\begin{pmatrix}0&1&2\\\\\\frac16&\\frac23&\\frac16\\end{pmatrix}$, $\\mathbb{E}[N]=\\frac23+\\frac26=1$, $\\mathbb{E}[N^2]=\\frac23+\\frac46=\\frac43$, deci $\\mathrm{Var}[N]=\\frac43-1=\\frac13$.",
+    "why": "$N=1$ grupează perechile $(1,0)$ și $(0,1)$."
+   }
+  ],
+  "code": {
+   "file": "p6-urna.py",
+   "region": "solutie"
+  },
+  "result": "(a) $(1,1)$ și $(0,0)$ cu $\\frac16$, $(1,0)$ și $(0,1)$ cu $\\frac13$; dependente; (b) $\\mathrm{Cov}=-\\frac1{12}$, $\\rho=-\\frac13$; (c) $\\mathrm{Var}[N]=\\frac13$.",
+  "check": "Cu întoarcere, $N\\sim\\mathrm{Bin}(2,\\frac12)$ ar avea varianța $\\frac12$. Fără întoarcere varianța scade, așa cum cere covarianța negativă.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p6-covliniar",
+  "group": "p6",
+  "chapter": "10",
+  "title": "P6.4 Covarianța după transformări liniare",
+  "source": {
+   "source": "P6",
+   "page": 1
+  },
+  "statement": "Fie $X,Y$ variabile aleatoare cu $\\mathbb{E}[X^2],\\mathbb{E}[Y^2]<\\infty$. Arătați că $\\mathrm{Cov}(aX+b,\\,cY+d)=ac\\,\\mathrm{Cov}(X,Y)$ pentru orice $a,b,c,d\\in\\mathbb{R}$. Deduceți că $\\mathrm{Var}[X-Y]=\\mathrm{Var}[X]+\\mathrm{Var}[Y]-2\\,\\mathrm{Cov}(X,Y)$.",
+  "concepts": [
+   "10",
+   "07"
+  ],
+  "hints": [
+   "Pornește de la definiție și calculează întâi $aX+b-\\mathbb{E}[aX+b]$.",
+   "Pentru a doua parte, scrie $X-Y=X+(-1)\\cdot Y$ și folosește formula varianței sumei."
+  ],
+  "approach": "Aplicăm definiția $\\mathrm{Cov}(U,V)=\\mathbb{E}[(U-\\mathbb{E}[U])(V-\\mathbb{E}[V])]$ pentru $U=aX+b$, $V=cY+d$.",
+  "steps": [
+   {
+    "text": "$U$ și $V$ au moment de ordin 2 finit: $(aX+b)^2\\le2a^2X^2+2b^2$, la fel pentru $V$.",
+    "why": "Din $(s+t)^2\\le2s^2+2t^2$. Astfel covarianța din stânga este bine definită."
+   },
+   {
+    "text": "$U-\\mathbb{E}[U]=aX+b-(a\\,\\mathbb{E}[X]+b)=a\\,(X-\\mathbb{E}[X])$. Analog, $V-\\mathbb{E}[V]=c\\,(Y-\\mathbb{E}[Y])$.",
+    "why": "Liniaritatea mediei. Constantele $b$ și $d$ se reduc: o translație mută și valorile, și media."
+   },
+   {
+    "text": "$\\mathrm{Cov}(U,V)=\\mathbb{E}\\big[ac\\,(X-\\mathbb{E}[X])(Y-\\mathbb{E}[Y])\\big]=ac\\,\\mathrm{Cov}(X,Y)$. $\\square$",
+    "why": "Constanta $ac$ iese în fața mediei. Calculul este valabil și când $a=0$ sau $c=0$: ambii membri sunt 0."
+   },
+   {
+    "text": "Aplicăm formula varianței sumei pentru $X$ și $-Y$: $\\mathrm{Var}[X-Y]=\\mathrm{Var}[X]+\\mathrm{Var}[-Y]+2\\,\\mathrm{Cov}(X,-Y)$.",
+    "why": "Proprietatea (i) din curs [C6:7] este valabilă pentru orice două variabile cu moment de ordin 2 finit, deci și pentru $X$ și $-Y$."
+   },
+   {
+    "text": "$\\mathrm{Var}[-Y]=(-1)^2\\,\\mathrm{Var}[Y]=\\mathrm{Var}[Y]$ și $\\mathrm{Cov}(X,-Y)=-\\mathrm{Cov}(X,Y)$. Rezultă $\\mathrm{Var}[X-Y]=\\mathrm{Var}[X]+\\mathrm{Var}[Y]-2\\,\\mathrm{Cov}(X,Y)$. $\\square$",
+    "why": "Prima parte, cu $a=1,\\ b=0,\\ c=-1,\\ d=0$."
+   }
+  ],
+  "code": {
+   "file": "p6-covliniar.py",
+   "region": "solutie"
+  },
+  "result": "$\\mathrm{Cov}(aX+b,cY+d)=ac\\,\\mathrm{Cov}(X,Y)$ și $\\mathrm{Var}[X-Y]=\\mathrm{Var}[X]+\\mathrm{Var}[Y]-2\\,\\mathrm{Cov}(X,Y)$.",
+  "check": "Pentru $Y=X$, a doua formulă dă $\\mathrm{Var}[0]=2\\,\\mathrm{Var}[X]-2\\,\\mathrm{Var}[X]=0$, corect. Dacă $X\\perp\\!\\!\\!\\perp Y$, varianțele se adună și la diferență, nu se scad. Programul verifică simbolic ambele identități pentru vectori cu $3\\times3$ valori.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p6-etape",
+  "group": "p6",
+  "chapter": "10",
+  "title": "P6.5 Program în două etape corelate",
+  "source": {
+   "source": "P6",
+   "page": 1
+  },
+  "statement": "Un program rulează în două etape. Timpii de execuție ai etapelor, în secunde, sunt $X$ și $Y$, cu $\\mathbb{E}[X]=3$, $\\mathbb{E}[Y]=5$, $\\sigma_X=2$, $\\sigma_Y=1$. Când serverul este încărcat, ambele etape merg mai încet, deci timpii de execuție sunt corelați pozitiv, cu un coeficient $\\rho(X,Y)=1/2$. Fie $T=X+Y$ timpul total.\n\n(a) Calculați $\\mathrm{Cov}(X,Y)$, $\\mathbb{E}[T]$ și $\\mathrm{Var}[T]$.\n\n(b) Calculați $\\mathrm{Var}[T]$ și pentru $\\rho(X,Y)=0$, respectiv $\\rho(X,Y)=-1/2$. În care caz este timpul total cel mai previzibil? Explicați intuitiv.\n\n(c) Calculați media și varianța diferenței $Y-X$.",
+  "concepts": [
+   "10",
+   "07"
+  ],
+  "hints": [
+   "Din definiția lui $\\rho$: $\\mathrm{Cov}(X,Y)=\\rho\\,\\sigma_X\\sigma_Y$.",
+   "Previzibil înseamnă varianță mică.",
+   "La diferență, covarianța apare cu minus."
+  ],
+  "approach": "Scriem $\\mathrm{Cov}(X,Y)=\\rho\\,\\sigma_X\\sigma_Y=2\\rho$ și folosim formulele pentru varianța sumei și a diferenței.",
+  "steps": [
+   {
+    "text": "(a) $\\mathrm{Cov}(X,Y)=\\frac12\\cdot2\\cdot1=1$. $\\mathbb{E}[T]=3+5=8$ secunde.",
+    "why": "Prima egalitate este definiția lui $\\rho$, rescrisă. Media sumei este suma mediilor, chiar dacă variabilele sunt dependente."
+   },
+   {
+    "text": "$\\mathrm{Var}[T]=\\sigma_X^2+\\sigma_Y^2+2\\,\\mathrm{Cov}(X,Y)=4+1+2=7$.",
+    "why": "Proprietatea (i) [C6:7]. Atenție: se dau abaterile standard, deci le ridicăm la pătrat."
+   },
+   {
+    "text": "(b) $\\mathrm{Var}[T]=5+4\\rho$. Pentru $\\rho=0$: 5. Pentru $\\rho=-\\frac12$: 3.",
+    "why": "$2\\,\\mathrm{Cov}(X,Y)=2\\cdot\\rho\\cdot2\\cdot1=4\\rho$."
+   },
+   {
+    "text": "Cel mai previzibil este cazul $\\rho=-\\frac12$, cu $\\sigma_T=\\sqrt3\\approx1{,}73$ față de $\\sqrt7\\approx2{,}65$ la $\\rho=\\frac12$.",
+    "why": "La corelație negativă, când o etapă durează mai mult, cealaltă tinde să dureze mai puțin și abaterile se compensează. La corelație pozitivă, întârzierile se adună. Media rămâne 8 în toate cazurile."
+   },
+   {
+    "text": "(c) $\\mathbb{E}[Y-X]=5-3=2$. Pentru $\\rho=\\frac12$: $\\mathrm{Var}[Y-X]=1+4-2\\cdot1=3$.",
+    "why": "Formula din P6.4. Varianța nu depinde de ordine: $\\mathrm{Var}[Y-X]=\\mathrm{Var}[X-Y]$. În general este $5-4\\rho$, adică 5 pentru $\\rho=0$ și 7 pentru $\\rho=-\\frac12$."
+   }
+  ],
+  "code": {
+   "file": "p6-etape.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathrm{Cov}=1$, $\\mathbb{E}[T]=8$, $\\mathrm{Var}[T]=7$; (b) 5 pentru $\\rho=0$, 3 pentru $\\rho=-\\frac12$, cazul cel mai previzibil; (c) media 2, varianța 3 (cu $\\rho=\\frac12$).",
+  "check": "$\\mathrm{Var}[T]$ trebuie să fie între $(\\sigma_X-\\sigma_Y)^2=1$ și $(\\sigma_X+\\sigma_Y)^2=9$, valorile pentru $\\rho=\\mp1$. Toate rezultatele sunt în acest interval.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p6-zaruri",
+  "group": "p6",
+  "chapter": "10",
+  "title": "P6.6 Suma și diferența a două zaruri",
+  "source": {
+   "source": "P6",
+   "page": 1
+  },
+  "statement": "Aruncăm două zaruri cinstite, independent. Fie $X,Y$ rezultatele, $S=X+Y$ și $D=X-Y$.\n\n(a) Calculați $\\rho(X,S)$.\n\n(b) Arătați că $S$ și $D$ sunt necorelate, dar nu sunt independente.",
+  "concepts": [
+   "10",
+   "08"
+  ],
+  "hints": [
+   "$\\mathrm{Cov}(X,X+Y)=\\mathrm{Cov}(X,X)+\\mathrm{Cov}(X,Y)$.",
+   "Nu ai nevoie de valoarea varianței unui zar: se simplifică.",
+   "Pentru dependență, caută o sumă care obligă ambele zaruri, de exemplu $S=2$."
+  ],
+  "approach": "Notăm $\\sigma^2=\\mathrm{Var}[X]=\\mathrm{Var}[Y]>0$ (la zar, $\\sigma^2=\\frac{35}{12}$). Calculăm covarianțele cu $\\mathrm{Cov}(U,V)=\\mathbb{E}[UV]-\\mathbb{E}[U]\\mathbb{E}[V]$ și liniaritatea mediei.",
+  "steps": [
+   {
+    "text": "(a) $\\mathrm{Cov}(X,S)=\\mathbb{E}[X^2+XY]-\\mathbb{E}[X](\\mathbb{E}[X]+\\mathbb{E}[Y])=\\mathrm{Var}[X]+\\mathrm{Cov}(X,Y)=\\sigma^2$.",
+    "why": "Grupăm $\\mathbb{E}[X^2]-\\mathbb{E}[X]^2$ și $\\mathbb{E}[XY]-\\mathbb{E}[X]\\mathbb{E}[Y]$. Ultima este 0, fiindcă zarurile sunt independente."
+   },
+   {
+    "text": "$\\mathrm{Var}[S]=\\sigma^2+\\sigma^2+0=2\\sigma^2$, deci $\\rho(X,S)=\\dfrac{\\sigma^2}{\\sigma\\cdot\\sqrt2\\,\\sigma}=\\dfrac1{\\sqrt2}\\approx0{,}7071$.",
+    "why": "Varianța sumei pentru variabile independente, apoi definiția lui $\\rho$."
+   },
+   {
+    "text": "(b) $\\mathrm{Cov}(S,D)=\\mathbb{E}[(X+Y)(X-Y)]-\\mathbb{E}[X+Y]\\,\\mathbb{E}[X-Y]=\\mathbb{E}[X^2]-\\mathbb{E}[Y^2]-0=0$.",
+    "why": "$X$ și $Y$ au aceeași repartiție, deci $\\mathbb{E}[X-Y]=0$ și $\\mathbb{E}[X^2]=\\mathbb{E}[Y^2]$. Deci $S$ și $D$ sunt necorelate."
+   },
+   {
+    "text": "$\\mathbb{P}(S=2)=\\frac1{36}$, doar din $(1,1)$. $\\mathbb{P}(D=1)=\\frac5{36}$, din $(2,1),(3,2),(4,3),(5,4),(6,5)$. Dar $\\mathbb{P}(S=2,D=1)=0$, iar $\\frac1{36}\\cdot\\frac5{36}=\\frac5{1296}\\ne0$.",
+    "why": "Dacă suma este 2, ambele zaruri arată 1, deci diferența este 0. Un singur contraexemplu arată că $S$ și $D$ nu sunt independente. $\\square$"
+   }
+  ],
+  "code": {
+   "file": "p6-zaruri.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\rho(X,S)=\\frac1{\\sqrt2}\\approx0{,}7071$; (b) $\\mathrm{Cov}(S,D)=0$, dar $\\mathbb{P}(S=2,D=1)=0\\ne\\mathbb{P}(S=2)\\,\\mathbb{P}(D=1)=\\frac{5}{1296}$.",
+  "check": "Altă dovadă a dependenței: $S$ și $D$ au mereu aceeași paritate, fiindcă $S-D=2Y$. Rezultatul $\\frac1{\\sqrt2}$ nu depinde de zar: iese la fel pentru orice două variabile independente cu aceeași varianță.",
+  "status": "verificat"
+ }
+]

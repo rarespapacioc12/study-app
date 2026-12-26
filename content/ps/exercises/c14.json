@@ -1,0 +1,397 @@
+[
+ {
+  "id": "ps-p10-suma3",
+  "group": "p10",
+  "chapter": "14",
+  "title": "P10.1 Suma a trei numere, prin simulare",
+  "source": {
+   "source": "P10",
+   "page": 1
+  },
+  "statement": "Vrem să aflăm prin simulare probabilitatea $p$ ca suma a trei numere alese la întâmplare în intervalul $[0,1]$ să fie subunitară.\n\n*Indicație din fișă:* la fiecare simulare, generează trei numere și notează cu $I = 1$ dacă suma lor este subunitară și cu $I = 0$ altfel. Ce repartiție are $I$? Estimează $p$ prin media valorilor lui $I$ din toate simulările.\n\n(a) Câte simulări sunt suficiente pentru o eroare mai mică de 0,01 cu o încredere de 95%?\n\n(b) Dar dacă știm dinainte că $p \\le 1/5$?\n\n(c) Ce costă mai mult: să înjumătățim eroarea sau să urcăm încrederea de la 90% la 95%?\n\n(d) Avem timp doar pentru 10 000 de simulări. Ce eroare putem garanta cu o încredere de 95%?",
+  "concepts": [
+   "14",
+   "13"
+  ],
+  "hints": [
+   "$I$ este Bernoulli($p$), iar simulările sunt independente. Este aceeași problemă ca moneda măsluită din curs.",
+   "Folosește $n \\ge \\frac{v}{\\alpha\\varepsilon^2}$, unde $v$ este cea mai mare valoare posibilă a lui $p(1-p)$.",
+   "La (d), rezolvă aceeași relație în $\\varepsilon$."
+  ],
+  "approach": "$I_1, \\dots, I_n$ sunt i.i.d. $\\mathrm{Bernoulli}(p)$, iar $\\overline{S}_n$ este frecvența simulărilor cu suma subunitară. Aplicăm Cebâșev lui $\\overline{S}_n$.",
+  "steps": [
+   {
+    "text": "$I \\sim \\mathrm{Bernoulli}(p)$, deci $\\mathbb{E}[\\overline{S}_n] = p$ și $\\mathbb{P}(|\\overline{S}_n - p| \\ge \\varepsilon) \\le \\frac{p(1-p)}{n\\varepsilon^2}$.",
+    "why": "$I$ ia valorile 0 și 1, cu $\\mathbb{P}(I = 1) = p$. Simulările sunt independente, deci $\\mathrm{Var}[\\overline{S}_n] = \\frac{p(1-p)}{n}$; apoi Cebâșev."
+   },
+   {
+    "text": "(a) $n \\ge \\frac{1}{4\\alpha\\varepsilon^2} = \\frac{1}{4 \\cdot 0{,}05 \\cdot 0{,}0001} = 50\\,000$.",
+    "why": "Nu știm $p$, deci folosim $p(1-p) \\le \\frac14$. Cerem ca marginea să fie cel mult $\\alpha = 0{,}05$."
+   },
+   {
+    "text": "(b) $p(1-p) \\le \\frac15 \\cdot \\frac45 = \\frac{4}{25}$, deci $n \\ge \\frac{0{,}16}{0{,}05 \\cdot 0{,}0001} = 32\\,000$.",
+    "why": "$p(1-p)$ crește pe $[0, \\frac12]$, deci pe $[0, \\frac15]$ maximul este în $\\frac15$."
+   },
+   {
+    "text": "(c) Eroarea $\\varepsilon \\to \\frac\\varepsilon2$: $n$ crește de 4 ori. Încrederea 90% → 95%: $\\alpha$ scade de la 0,10 la 0,05, deci $n$ crește de 2 ori.",
+    "why": "În $\\frac{1}{4\\alpha\\varepsilon^2}$, $\\varepsilon$ apare la pătrat, iar $\\alpha$ la puterea întâi."
+   },
+   {
+    "text": "(d) $\\frac{1}{4n\\varepsilon^2} \\le \\alpha \\iff \\varepsilon \\ge \\frac{1}{\\sqrt{4\\alpha n}} = \\frac{1}{\\sqrt{4 \\cdot 0{,}05 \\cdot 10\\,000}} = \\frac{1}{\\sqrt{2000}} \\approx 0{,}0224$.",
+    "why": "Aceeași condiție, rezolvată în $\\varepsilon$, cu $n$ fixat."
+   }
+  ],
+  "code": {
+   "file": "p10-suma3.py",
+   "region": "solutie"
+  },
+  "result": "(a) 50 000; (b) 32 000; (c) înjumătățirea erorii (de 4 ori mai multe simulări, față de 2); (d) aproximativ 0,0224.",
+  "check": "Valoarea exactă este $p = \\frac16$ (volumul tetraedrului $x+y+z<1$ din cub), deci presupunerea $p \\le \\frac15$ de la (b) este corectă. Simularea cu 50 000 de repetări dă 0,1670. La (d), eroarea 0,0224 este de $\\sqrt5$ ori mai mare decât 0,01, cum cere un $n$ de 5 ori mai mic.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p10-radical",
+  "group": "p10",
+  "chapter": "14",
+  "title": "P10.2 O integrală prin Monte Carlo",
+  "source": {
+   "source": "P10",
+   "page": 1
+  },
+  "statement": "Vrem să calculăm $\\int_0^4 \\sqrt x\\,dx$ prin metoda Monte Carlo, cu o eroare mai mică de 0,05 și o încredere de 95%. Cum arată estimatorul și câte simulări sunt suficiente?",
+  "concepts": [
+   "14",
+   "11"
+  ],
+  "hints": [
+   "Dacă $U \\sim \\mathrm{Unif}(0,1)$, atunci $4U$ este uniformă pe $[0,4]$. Ce medie are $\\sqrt{4U}$?",
+   "Nu uita lungimea intervalului: $\\int_0^4 g(x)\\,dx = 4\\,\\mathbb{E}[g(4U)]$.",
+   "Pentru numărul de simulări ai nevoie de varianța lui $4\\sqrt{4U}$: o mărginești sau o calculezi."
+  ],
+  "approach": "Scriem integrala ca medie a unei variabile $Y$, o estimăm prin media empirică a lui $Y$ și aplicăm Cebâșev.",
+  "steps": [
+   {
+    "text": "$\\int_0^4 \\sqrt x\\,dx = \\int_0^1 4\\sqrt{4u}\\,du = \\mathbb{E}[Y]$, cu $Y = 4\\sqrt{4U} = 8\\sqrt U$, $U \\sim \\mathrm{Unif}(0,1)$.",
+    "why": "Schimbarea de variabilă $x = 4u$, $dx = 4\\,du$. Apoi $\\mathbb{E}[f(U)] = \\int_0^1 f(u)\\,du$, fiindcă densitatea lui $U$ este 1 pe $(0,1)$."
+   },
+   {
+    "text": "Estimatorul: $\\overline{S}_n = \\frac1n \\sum_{i=1}^n 8\\sqrt{U_i}$, cu $U_1, \\dots, U_n$ independente, uniforme pe $(0,1)$.",
+    "why": "$Y$ este mărginită, deci are varianță finită, iar legea numerelor mari dă $\\overline{S}_n \\xrightarrow{\\mathbb{P}} \\mathbb{E}[Y]$."
+   },
+   {
+    "text": "Varianta 1, fără calculul varianței: $Y \\in [0,8]$, deci $\\mathrm{Var}[Y] \\le \\frac{8^2}{4} = 16$ și $n \\ge \\frac{16}{0{,}05 \\cdot 0{,}05^2} = 128\\,000$.",
+    "why": "Marginea pentru variabile cu valori într-un interval, de la P9.4 (c), apoi Cebâșev: $\\frac{\\mathrm{Var}[Y]}{n\\varepsilon^2} \\le \\alpha$."
+   },
+   {
+    "text": "Varianta 2, cu varianța exactă: $\\mathbb{E}[Y^2] = 64\\,\\mathbb{E}[U] = 32$ și $\\mathbb{E}[Y] = \\frac23 \\cdot 4^{3/2} = \\frac{16}{3}$, deci $\\mathrm{Var}[Y] = 32 - \\frac{256}{9} = \\frac{32}{9}$.",
+    "why": "$\\mathrm{Var}[Y] = \\mathbb{E}[Y^2] - \\mathbb{E}[Y]^2$. Aici integrala se poate calcula exact, deci problema este doar un test al metodei."
+   },
+   {
+    "text": "$n \\ge \\frac{32/9}{0{,}05 \\cdot 0{,}0025} = \\frac{256\\,000}{9} \\approx 28\\,444{,}4$, deci $n = 28\\,445$.",
+    "why": "Aceeași condiție, cu varianța exactă. Rotunjim în sus."
+   }
+  ],
+  "code": {
+   "file": "p10-radical.py",
+   "region": "solutie"
+  },
+  "result": "Estimatorul este $\\frac1n\\sum 8\\sqrt{U_i}$. Ajung 128 000 de simulări dacă știm doar că $0 \\le Y \\le 8$, respectiv 28 445 dacă folosim varianța exactă 32/9.",
+  "check": "Valoarea exactă este $\\frac{16}{3} \\approx 5{,}3333$; o rulare cu $n = 28\\,445$ dă 5,3417. În 500 de repetări, toate erorile sunt sub 0,05: Cebâșev are rezervă. Cu teorema limită centrală ajung 5464 de simulări (P11.6).",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p10-termometru",
+  "group": "p10",
+  "chapter": "14",
+  "title": "P10.4 Termometrul decalibrat",
+  "source": {
+   "source": "P10",
+   "page": 1
+  },
+  "statement": "Un termometru măsoară de $n$ ori temperatura $\\mu$ a unei camere. Măsurătoarea $i$ este $X_i = \\mu + Z + Y_i$, unde $Z$ este eroarea de calibrare a termometrului (aceeași la toate măsurătorile), iar $Y_i$ este o eroare aleatoare. Variabilele $Z, Y_1, \\dots, Y_n$ sunt independente, cu $\\mathbb{E}[Z] = \\mathbb{E}[Y_i] = 0$, $\\mathrm{Var}[Z] = \\tau^2$ și $\\mathrm{Var}[Y_i] = \\sigma^2$. Fie $\\overline{S}_n$ media empirică a măsurătorilor.\n\n(a) Calculează $\\mathbb{E}[\\overline{S}_n]$, $\\mathrm{Cov}(X_i, X_j)$ pentru $i \\ne j$ și $\\mathrm{Var}[\\overline{S}_n]$.\n\n(b) Arată că, pentru $\\tau > 0$, $\\mathrm{Var}[\\overline{S}_n]$ nu tinde la 0. Ce ipoteză din observația de la curs (relaxări ale ipotezelor legii numerelor mari) nu este îndeplinită?",
+  "concepts": [
+   "14",
+   "10"
+  ],
+  "hints": [
+   "Scrie $\\overline{S}_n$ ca $\\mu + Z + $ media erorilor $Y_i$.",
+   "Covarianța este biliniară, iar constantele nu contează. Care perechi dintre $Z, Y_i, Y_j$ au covarianță nenulă?"
+  ],
+  "approach": "Izolăm partea comună $Z$, care nu se mediază, de partea $\\overline{Y}_n = \\frac1n\\sum Y_i$, care se mediază.",
+  "steps": [
+   {
+    "text": "(a) $\\overline{S}_n = \\mu + Z + \\frac1n\\sum_{i=1}^n Y_i$, deci $\\mathbb{E}[\\overline{S}_n] = \\mu + 0 + 0 = \\mu$.",
+    "why": "$\\mu + Z$ apare în toți cei $n$ termeni, deci și în medie. Apoi liniaritatea mediei."
+   },
+   {
+    "text": "Pentru $i \\ne j$: $\\mathrm{Cov}(X_i, X_j) = \\mathrm{Cov}(Z + Y_i, Z + Y_j) = \\mathrm{Var}[Z] + \\mathrm{Cov}(Z, Y_j) + \\mathrm{Cov}(Y_i, Z) + \\mathrm{Cov}(Y_i, Y_j) = \\tau^2$.",
+    "why": "Constanta $\\mu$ dispare, covarianța este biliniară, iar $Z, Y_i, Y_j$ sunt independente, deci ultimele trei covarianțe sunt 0."
+   },
+   {
+    "text": "$\\mathrm{Var}[\\overline{S}_n] = \\mathrm{Var}[Z] + \\mathrm{Var}\\left[\\frac1n\\sum Y_i\\right] = \\tau^2 + \\frac{\\sigma^2}{n}$.",
+    "why": "$Z$ este independentă de $Y_1, \\dots, Y_n$, deci varianțele se adună; pentru media erorilor $Y_i$, i.i.d., varianța este $\\frac{\\sigma^2}{n}$."
+   },
+   {
+    "text": "(b) $\\mathrm{Var}[\\overline{S}_n] = \\tau^2 + \\frac{\\sigma^2}{n} \\ge \\tau^2 > 0$ pentru orice $n$, iar limita este $\\tau^2 \\ne 0$.",
+    "why": "Mai multe măsurători reduc doar eroarea aleatoare. Eroarea de calibrare rămâne."
+   },
+   {
+    "text": "Ipoteza iii), necorelarea, nu este îndeplinită: $\\mathrm{Cov}(X_i, X_j) = \\tau^2 \\ne 0$. Ipotezele i) și ii) sunt îndeplinite: $\\mathbb{E}[X_i] = \\mu$, iar $\\mathrm{Var}[X_i] = \\tau^2 + \\sigma^2$ nu depinde de $n$, deci $\\frac{\\tau^2 + \\sigma^2}{n} \\to 0$.",
+    "why": "Verificăm pe rând cele trei condiții din observația de la curs."
+   }
+  ],
+  "code": {
+   "file": "p10-termometru.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathbb{E}[\\overline{S}_n] = \\mu$, $\\mathrm{Cov}(X_i,X_j) = \\tau^2$, $\\mathrm{Var}[\\overline{S}_n] = \\tau^2 + \\sigma^2/n$. (b) Limita este $\\tau^2 > 0$; nu este îndeplinită condiția iii), necorelarea.",
+  "check": "Aceeași varianță iese din formula generală: $\\frac{1}{n^2}\\left[n(\\tau^2+\\sigma^2) + n(n-1)\\tau^2\\right] = \\tau^2 + \\frac{\\sigma^2}{n}$. Pentru $\\tau = 0$ regăsim $\\frac{\\sigma^2}{n}$. De fapt, din legea numerelor mari pentru $Y_i$, $\\overline{S}_n \\xrightarrow{\\mathbb{P}} \\mu + Z$: media se apropie de temperatura decalibrată, nu de $\\mu$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p10-locuitori",
+  "group": "p10",
+  "chapter": "14",
+  "title": "P10.5 Sondaj fără repetiție",
+  "source": {
+   "source": "P10",
+   "page": 1
+  },
+  "statement": "Într-un oraș cu $N$ locuitori, o proporție necunoscută $q$ dintre ei susține un anumit proiect. Intervievăm $n \\le N$ locuitori diferiți, aleși la întâmplare, și notăm cu $X_i = 1$ dacă al $i$-lea intervievat susține proiectul și cu $X_i = 0$ altfel. Fie $\\overline{S}_n$ proporția susținătorilor în eșantion.\n\n(a) Calculează pe rând $\\mathbb{P}(X_1 = 1)$, $\\mathbb{P}(X_2 = 1)$ (folosind formula probabilității totale, după valoarea lui $X_1$), $\\mathbb{P}(X_3 = 1)$ și așa mai departe. Dedu că $X_i \\sim \\mathrm{Bernoulli}(q)$ pentru orice $i$.\n\n(b) Dedu că $\\mathrm{Cov}(X_i, X_j) = -\\dfrac{q(1-q)}{N-1}$ pentru $i \\ne j$. De ce este covarianța negativă?\n\n(c) Arată că $\\mathrm{Var}[\\overline{S}_n] = \\dfrac{q(1-q)}{n} \\cdot \\dfrac{N-n}{N-1} \\le \\dfrac{1}{4n}$. Ce se întâmplă pentru $n = N$?\n\n(d) Folosind inegalitatea lui Cebâșev și mărginirea lui $\\mathrm{Var}[\\overline{S}_n]$ cu $1/(4n)$, câți locuitori trebuie intervievați pentru o marjă de eroare de $\\pm 2\\%$ cu un nivel de încredere de 95%?\n\n(e) Recalculează $n$ mărginind doar factorul $q(1-q) \\le 1/4$ din varianța de la (c), pentru un oraș cu $N = 50\\,000$ de locuitori, apoi pentru București ($N \\approx 2\\,100\\,000$). Ce se întâmplă când $N \\to +\\infty$?",
+  "concepts": [
+   "14",
+   "10",
+   "03"
+  ],
+  "hints": [
+   "Notează $K = qN$ numărul de susținători. După primul interviu, rămâne un oraș cu $N-1$ locuitori și $K$ sau $K-1$ susținători.",
+   "Fă inducție după $i$: al $(i+1)$-lea ales din oraș este al $i$-lea ales din orașul rămas.",
+   "La (c), $\\mathrm{Var}[\\sum X_i] = \\sum \\mathrm{Var}[X_i] + 2\\sum_{i<j}\\mathrm{Cov}(X_i, X_j)$, iar perechile $i<j$ sunt $\\frac{n(n-1)}{2}$."
+  ],
+  "approach": "Notăm $K = qN$ (număr întreg) și presupunem $N \\ge 2$. Condiționăm după primul interviu, apoi folosim inducția. Restul este varianța unei sume cu termeni corelați.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(X_1 = 1) = \\frac KN = q$ și $\\mathbb{P}(X_2 = 1) = \\frac KN \\cdot \\frac{K-1}{N-1} + \\frac{N-K}{N} \\cdot \\frac{K}{N-1} = \\frac{K(K - 1 + N - K)}{N(N-1)} = \\frac KN = q$.",
+    "why": "Probabilitate totală după $X_1$: dacă primul susține, printre cei $N-1$ rămași sunt $K-1$ susținători; altfel, $K$. Dacă unul dintre cazuri are probabilitatea 0, termenul lui lipsește, iar formula rămâne corectă."
+   },
+   {
+    "text": "(a) Inducție: presupunem că în **orice** oraș al $i$-lea ales susține cu probabilitatea (număr de susținători)/(număr de locuitori). Atunci $\\mathbb{P}(X_{i+1} = 1) = \\frac KN \\cdot \\frac{K-1}{N-1} + \\frac{N-K}{N} \\cdot \\frac{K}{N-1} = q$.",
+    "why": "După primul interviu, al $(i+1)$-lea ales este al $i$-lea ales dintr-un oraș cu $N-1$ locuitori, deci aplicăm ipoteza de inducție acelui oraș. Calculul este cel de la $X_2$. Cum $X_i \\in \\{0,1\\}$, rezultă $X_i \\sim \\mathrm{Bernoulli}(q)$."
+   },
+   {
+    "text": "(b) Arătăm că $\\mathbb{P}(X_i = 1, X_j = 1) = \\frac{K(K-1)}{N(N-1)}$ pentru $i < j$. Pentru $i = 1$: $\\frac KN \\cdot \\frac{K-1}{N-1}$.",
+    "why": "Regula produsului; dacă primul susține, din (a) aplicat orașului rămas, oricare dintre următorii susține cu probabilitatea $\\frac{K-1}{N-1}$."
+   },
+   {
+    "text": "Pentru $i > 1$, inducție după $i$: $\\frac KN \\cdot \\frac{(K-1)(K-2)}{(N-1)(N-2)} + \\frac{N-K}{N} \\cdot \\frac{K(K-1)}{(N-1)(N-2)} = \\frac{K(K-1)}{N(N-1)} \\cdot \\frac{(K-2)+(N-K)}{N-2} = \\frac{K(K-1)}{N(N-1)}$.",
+    "why": "Condiționăm din nou după $X_1$ și aplicăm ipoteza orașului rămas, unde interviurile $i$ și $j$ devin $i-1$ și $j-1$. Aici $N \\ge 3$, fiindcă există cel puțin trei interviuri."
+   },
+   {
+    "text": "$\\mathrm{Cov}(X_i, X_j) = q\\,\\frac{K-1}{N-1} - q^2 = q\\,\\frac{(qN - 1) - q(N-1)}{N-1} = -\\frac{q(1-q)}{N-1}$.",
+    "why": "$\\mathrm{Cov}(X_i,X_j) = \\mathbb{E}[X_iX_j] - \\mathbb{E}[X_i]\\mathbb{E}[X_j]$, iar $X_iX_j = 1$ doar când ambele sunt 1. Am folosit $K = qN$."
+   },
+   {
+    "text": "Covarianța este negativă fiindcă, după ce am ales un susținător, rămân mai puțini: șansa ca altul să susțină scade de la $\\frac KN$ la $\\frac{K-1}{N-1}$.",
+    "why": "$\\frac{K-1}{N-1} \\le \\frac KN$, cu egalitate doar dacă $K = N$. Valorile mari ale lui $X_i$ vin cu valori mai mici ale lui $X_j$."
+   },
+   {
+    "text": "(c) $\\mathrm{Var}[\\overline{S}_n] = \\frac{1}{n^2}\\left[n\\,q(1-q) - n(n-1)\\frac{q(1-q)}{N-1}\\right] = \\frac{q(1-q)}{n}\\left(1 - \\frac{n-1}{N-1}\\right) = \\frac{q(1-q)}{n} \\cdot \\frac{N-n}{N-1}$.",
+    "why": "Varianța unei sume, cu $n$ varianțe egale și $2 \\cdot \\frac{n(n-1)}{2}$ covarianțe egale."
+   },
+   {
+    "text": "$q(1-q) \\le \\frac14$ și $\\frac{N-n}{N-1} \\le 1$ pentru $n \\ge 1$, deci $\\mathrm{Var}[\\overline{S}_n] \\le \\frac{1}{4n}$. Pentru $n = N$, varianța este 0.",
+    "why": "Dacă îi întrebăm pe toți, $\\overline{S}_N = q$ exact: este recensământ, nu mai există hazard."
+   },
+   {
+    "text": "(d) $\\mathbb{P}(|\\overline{S}_n - q| \\ge 0{,}02) \\le \\frac{1}{4n \\cdot 0{,}0004} = \\frac{625}{n} \\le 0{,}05 \\iff n \\ge 12\\,500$.",
+    "why": "Cebâșev, cu $\\mathbb{E}[\\overline{S}_n] = q$ din (a). Același număr ca la sondajul din curs. Trebuie și $N \\ge 12\\,500$."
+   },
+   {
+    "text": "(e) Fie $n_0 = 12\\,500$. Condiția $\\frac{1}{4n} \\cdot \\frac{N-n}{N-1} \\le \\alpha\\varepsilon^2$ devine $n_0(N-n) \\le n(N-1)$, adică $n \\ge \\frac{n_0 N}{N - 1 + n_0}$.",
+    "why": "$\\alpha\\varepsilon^2 = \\frac{1}{4n_0}$, din (d). Înmulțim cu numitorii pozitivi și izolăm $n$."
+   },
+   {
+    "text": "$N = 50\\,000$: $\\frac{625\\,000\\,000}{62\\,499} \\approx 10\\,000{,}2$, deci $n = 10\\,001$. $N = 2\\,100\\,000$: $\\frac{12\\,500 \\cdot 2\\,100\\,000}{2\\,112\\,499} \\approx 12\\,426{,}04$, deci $n = 12\\,427$.",
+    "why": "Înlocuim și rotunjim în sus."
+   },
+   {
+    "text": "Pentru $N \\to +\\infty$, $\\frac{n_0N}{N-1+n_0} \\to n_0 = 12\\,500$.",
+    "why": "Factorul $\\frac{N-n}{N-1}$ tinde la 1: într-o populație foarte mare, alegerea fără repetiție se comportă ca una cu repetiție."
+   }
+  ],
+  "code": {
+   "file": "p10-locuitori.py",
+   "region": "solutie"
+  },
+  "result": "(a) $q$ pentru orice $i$; (b) formula din enunț, negativă fiindcă fiecare susținător ales lasă mai puțini; (c) varianța 0 pentru $n = N$; (d) 12 500; (e) 10 001, respectiv 12 427, iar limita este 12 500.",
+  "check": "Pentru $N = 6$, $K = 2$, $n = 3$, enumerarea tuturor alegerilor dă covarianța $-\\frac{2}{45}$ și varianța $\\frac{2}{45}$, ca formulele. Mărimea eșantionului aproape că nu depinde de mărimea orașului: pentru București ajung cam aceiași 12 500 de oameni ca pentru o țară întreagă.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l10-ac",
+  "group": "l10",
+  "chapter": "14",
+  "title": "L10.1 Acul lui Buffon",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "Pe o foaie dictando, liniile sunt paralele, la distanța $t$ una de alta. Aruncăm la întâmplare un ac de lungime $\\ell \\le t$.\n\n(a) Calculează probabilitatea ca acul să intersecteze o linie.\n\n(b) Simulează $N$ aruncări și aproximează $p$ prin frecvența relativă $\\overline{p}_N$ a intersecțiilor. Desenează primele 100 de ace pe foaia dictando, cu altă culoare pentru cele care intersectează o linie, și, pe o figură separată, graficul lui $\\overline{p}_N$ în funcție de $N$, comparat cu valoarea exactă de la (a).\n\n(c) Dedu din (a) și (b) o aproximare $\\overline{\\pi}_N$ a lui $\\pi$.\n\n(d) Simularea discutată la tablă folosește valoarea lui $\\pi$ pentru a genera $\\theta$. Generează direcția acului fără a folosi $\\pi$ și reia (c).",
+  "concepts": [
+   "14",
+   "11"
+  ],
+  "hints": [
+   "Descrie acul prin două variabile independente: distanța $x$ de la centrul lui la cea mai apropiată linie și unghiul $\\theta$ cu liniile. Pe ce intervale sunt uniforme?",
+   "Acul atinge linia când jumătate din înălțimea lui, $\\frac\\ell2\\sin\\theta$, este cel puțin $x$.",
+   "La (d) ai nevoie doar de $\\sin\\theta$, nu de $\\theta$. Alege un punct uniform într-un disc și folosește direcția lui."
+  ],
+  "approach": "$x \\sim \\mathrm{Unif}(0, \\frac t2)$ și $\\theta \\sim \\mathrm{Unif}(0, \\frac\\pi2)$, independente. Condiția de intersecție este $x \\le \\frac\\ell2 \\sin\\theta$. Frecvența relativă este o medie empirică de variabile Bernoulli($p$), deci tinde la $p$.",
+  "steps": [
+   {
+    "text": "(a) Pentru un unghi fixat $\\theta$: $\\mathbb{P}\\left(x \\le \\frac\\ell2\\sin\\theta\\right) = \\frac{\\frac\\ell2\\sin\\theta}{\\frac t2} = \\frac{\\ell\\sin\\theta}{t}$.",
+    "why": "$x$ este uniformă pe $[0, \\frac t2]$. Aici contează $\\ell \\le t$: pragul $\\frac\\ell2\\sin\\theta$ nu depășește $\\frac t2$, deci raportul este cel mult 1."
+   },
+   {
+    "text": "$p = \\int_0^{\\pi/2} \\frac{\\ell\\sin\\theta}{t} \\cdot \\frac2\\pi\\,d\\theta = \\frac{2\\ell}{\\pi t}\\Big(-\\cos\\theta\\Big)\\Big|_0^{\\pi/2} = \\frac{2\\ell}{\\pi t}$.",
+    "why": "Mediem după $\\theta$, cu densitatea $\\frac{2}{\\pi}$ pe $[0, \\frac\\pi2]$; $x$ și $\\theta$ sunt independente. Pentru $t = 2$, $\\ell = 1$: $p = \\frac1\\pi \\approx 0{,}3183$."
+   },
+   {
+    "text": "(b) În program, centrul este la înălțimea $y$ uniformă pe $[0,t)$ față de linia de sub el, iar $\\theta$ este uniform pe $[0,\\pi)$. Acul atinge o linie dacă $y - \\frac\\ell2\\sin\\theta \\le 0$ sau $y + \\frac\\ell2\\sin\\theta \\ge t$.",
+    "why": "Este același model: $x = \\min(y, t-y)$, iar $\\sin\\theta$ are aceeași repartiție pe $[0,\\pi)$ ca pe $[0,\\frac\\pi2]$. În plus, avem direcția completă, necesară la desen."
+   },
+   {
+    "text": "$\\overline{p}_N = \\frac{\\#\\text{intersecții}}{N}$, calculată pentru toți $N$ odată cu `np.cumsum`.",
+    "why": "$\\overline{p}_N$ este media empirică a unor variabile i.i.d. Bernoulli($p$), deci $\\overline{p}_N \\xrightarrow{\\mathbb{P}} p$ din legea numerelor mari."
+   },
+   {
+    "text": "(c) $p = \\frac{2\\ell}{\\pi t} \\iff \\pi = \\frac{2\\ell}{p\\,t}$, deci $\\overline{\\pi}_N = \\frac{2\\ell}{t\\,\\overline{p}_N}$.",
+    "why": "Înlocuim $p$ necunoscut cu estimarea lui. Funcția $p \\mapsto \\frac{2\\ell}{tp}$ este continuă în $p > 0$, deci $\\overline{\\pi}_N$ se apropie de $\\pi$. Formula are sens doar după prima intersecție."
+   },
+   {
+    "text": "(d) Alegem $(a,b)$ uniform în $[-1,1] \\times [0,1]$ și păstrăm punctul doar dacă $0 < a^2 + b^2 \\le 1$. Direcția este $\\cos\\theta = \\frac{a}{\\sqrt{a^2+b^2}}$, $\\sin\\theta = \\frac{b}{\\sqrt{a^2+b^2}}$.",
+    "why": "Punctul păstrat este uniform în semidisc. Aria unui sector este proporțională cu unghiul lui, deci unghiul este uniform pe $[0,\\pi]$. Valoarea lui $\\pi$ nu apare nicăieri. Fără respingerea punctelor din afara discului, direcțiile spre colțurile dreptunghiului ar fi favorizate."
+   }
+  ],
+  "code": {
+   "file": "l10-ac.py",
+   "region": "solutie"
+  },
+  "result": "(a) $p = \\frac{2\\ell}{\\pi t}$; (c) $\\overline{\\pi}_N = \\frac{2\\ell}{t\\,\\overline{p}_N}$. Cu $t=2$, $\\ell=1$, $N = 10^6$: $\\overline{p}_N \\approx 0{,}3176$, $\\overline{\\pi}_N \\approx 3{,}148$, iar fără $\\pi$: 3,142.",
+  "check": "$p$ crește cu $\\ell$ și scade cu $t$, cum e firesc; pentru $\\ell = t$ este $\\frac2\\pi \\approx 0{,}64 < 1$. Convergența este lentă: pentru $N = 10^6$, eroarea tipică a lui $\\overline{\\pi}_N$ este în jur de 0,005, deci metoda nu este una practică pentru $\\pi$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l10-integrale",
+  "group": "l10",
+  "chapter": "14",
+  "title": "L10.2 Trei integrale prin Monte Carlo",
+  "source": {
+   "source": "L10",
+   "page": 1
+  },
+  "statement": "Aproximează integralele\n\n(a) $\\displaystyle\\int_0^1 x^2\\,dx$, $\\quad$ (b) $\\displaystyle\\int_0^1 \\sin\\left(\\frac{1}{x+0{,}01}\\right)dx$, $\\quad$ (c) $\\displaystyle\\int_0^{\\pi/2} \\sin(x)\\,dx$,\n\nfolosind Monte Carlo.\n\n(i) Folosind inegalitatea lui Cebâșev, determină câte variabile aleatoare trebuie să generezi pentru o eroare de aproximare mai mică de $\\varepsilon = 10^{-2}$ cu un nivel de încredere de 95%.\n\n(ii) Verifică empiric: repetă aproximarea de 1000 de ori și calculează proporția repetițiilor cu eroarea mai mică decât $\\varepsilon$, față de valoarea exactă a integralei. De ce iese proporția mult peste 95%?\n\n(iii) Estimează din simulare $\\mathrm{Var}[f(U)]$ și recalculează numărul de variabile de la (i). Reia testul empiric de la (ii).",
+  "concepts": [
+   "14",
+   "13"
+  ],
+  "hints": [
+   "Scrie fiecare integrală ca $\\mathbb{E}[f(U)]$, cu $U$ uniformă pe $(0,1)$. La (c) apare factorul $\\frac\\pi2$.",
+   "Nu știi varianța, dar știi între ce valori este $f$: $\\mathrm{Var}[f(U)] \\le \\frac{(M-m)^2}{4}$.",
+   "La (ii), gândește-te la câte abateri standard ale mediei corespunde $\\varepsilon$ când $n$ este cel dat de Cebâșev."
+  ],
+  "approach": "Integrala este $\\mathbb{E}[f(U)]$, estimată prin $\\overline{S}_n = \\frac1n\\sum f(U_i)$. Cebâșev cere $n \\ge \\frac{\\mathrm{Var}[f(U)]}{\\alpha\\varepsilon^2}$, cu $\\alpha\\varepsilon^2 = 0{,}05 \\cdot 10^{-4} = 5 \\cdot 10^{-6}$.",
+  "steps": [
+   {
+    "text": "(a) $f(u) = u^2$; (b) $f(u) = \\sin\\frac{1}{u + 0{,}01}$; (c) $f(u) = \\frac\\pi2\\sin\\left(\\frac\\pi2 u\\right)$.",
+    "why": "$\\mathbb{E}[f(U)] = \\int_0^1 f(u)\\,du$. La (c), schimbarea de variabilă $x = \\frac\\pi2 u$ aduce factorul $\\frac\\pi2$."
+   },
+   {
+    "text": "(i) Marginile pentru varianță: (a) $f \\in [0,1]$, deci $\\frac14$; (b) $f \\in [-1,1]$, deci $\\frac{2^2}{4} = 1$; (c) $f \\in [0,\\frac\\pi2]$, deci $\\frac{\\pi^2}{16} \\approx 0{,}6169$.",
+    "why": "P9.4 (c): o variabilă cu valori în $[m,M]$ are varianța cel mult $\\frac{(M-m)^2}{4}$."
+   },
+   {
+    "text": "(i) $n$: (a) $\\frac{0{,}25}{5\\cdot10^{-6}} = 50\\,000$; (b) $\\frac{1}{5\\cdot10^{-6}} = 200\\,000$; (c) $\\frac{0{,}61685}{5\\cdot10^{-6}} \\approx 123\\,370{,}06$, deci $123\\,371$.",
+    "why": "Cebâșev aplicată lui $\\overline{S}_n$, cu varianța înlocuită de marginea ei. Rotunjim în sus."
+   },
+   {
+    "text": "(ii) Valorile exacte: $\\frac13$; $\\approx 0{,}51237$ (integrare numerică); $1$. În simulare, proporția este 1,000 la toate trei.",
+    "why": "Proporția repetărilor bune este ea însăși o frecvență relativă: estimează $\\mathbb{P}(|\\overline{S}_n - \\mu| < \\varepsilon)$."
+   },
+   {
+    "text": "(ii) De ce peste 95%: Cebâșev trebuie să fie adevărată pentru orice repartiție. Aici, $\\varepsilon$ înseamnă cel puțin $\\frac{1}{\\sqrt\\alpha} = \\sqrt{20} \\approx 4{,}47$ abateri standard ale lui $\\overline{S}_n$.",
+    "why": "Din $n \\ge \\frac{\\sigma^2}{\\alpha\\varepsilon^2}$ rezultă $\\frac{\\varepsilon}{\\sigma/\\sqrt n} \\ge \\frac{1}{\\sqrt\\alpha}$. Media a zeci de mii de termeni este aproape normală (teorema limită centrală), iar o normală depășește 4,47 abateri cu probabilitatea de aproximativ $8 \\cdot 10^{-6}$."
+   },
+   {
+    "text": "(iii) Varianțele estimate: $\\approx 0{,}089$, $\\approx 0{,}412$, $\\approx 0{,}234$. Noile $n$: aproximativ 17 800, 82 400, 46 700. Proporția rămâne practic 1.",
+    "why": "Marginea de la (i) presupunea cazul cel mai rău, cu toată masa la capete. Chiar și cu varianța reală, $\\varepsilon$ rămâne la 4,47 abateri standard, fiindcă rezerva vine din Cebâșev. Valorile exacte ale varianței: $\\frac{4}{45}$, $\\approx 0{,}4130$ și $\\frac{\\pi^2}{8} - 1$."
+   }
+  ],
+  "code": {
+   "file": "l10-integrale.py",
+   "region": "solutie"
+  },
+  "result": "(i) 50 000; 200 000; 123 371. (ii) Proporția este practic 100%, fiindcă Cebâșev este o margine pentru orice repartiție. (iii) Aproximativ 17 800, 82 400 și 46 700 de variabile; proporția rămâne practic 100%.",
+  "check": "Varianța exactă la (a): $\\frac15 - \\frac19 = \\frac{4}{45} \\approx 0{,}0889$, cât dă și simularea. Programul generează sute de milioane de numere și poate rula o jumătate de minut; pentru o probă, scade `REPETARI`. Ca proporția să fie aproape de 95%, trebuie $n$ din teorema limită centrală, vezi P11.6.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l11-integrale",
+  "group": "l11",
+  "chapter": "14",
+  "title": "L11.1 Integrale prin Monte Carlo, și pe [0, ∞)",
+  "source": {
+   "source": "L11",
+   "page": 1
+  },
+  "statement": "Aproximează integralele\n\n(a) $\\displaystyle\\int_0^1 \\sin\\left(\\frac{1}{x+0{,}01}\\right)dx$, $\\quad$ (b) $\\displaystyle\\int_0^{\\pi/2} \\sin(x)\\,dx$, $\\quad$ (c) $\\displaystyle\\int_0^{\\infty} \\cos(x)\\,e^{-x}\\,dx$.\n\n(i) Folosind inegalitatea lui Cebâșev, determină câte variabile aleatoare trebuie să generezi pentru o eroare de aproximare mai mică de $\\varepsilon = 10^{-2}$ cu un nivel de încredere de 95%.\n\n(ii) Verifică empiric: repetă aproximarea de 1000 de ori și calculează proporția repetițiilor cu eroarea mai mică decât $\\varepsilon$, față de valoarea exactă a integralei. De ce iese proporția mult peste 95%?\n\n(iii) Estimează din simulare varianța și recalculează numărul de variabile de la (i). Reia testul empiric de la (ii).",
+  "concepts": [
+   "14",
+   "12",
+   "13"
+  ],
+  "hints": [
+   "Primele două integrale sunt cele din laboratorul 10. La (c), intervalul este infinit, deci uniforma nu mai merge direct.",
+   "$e^{-x}$ pe $[0,\\infty)$ este densitatea unei repartiții cunoscute.",
+   "Generezi $X \\sim \\mathrm{Exp}(1)$ prin transformarea inversă: $X = -\\ln(1-U)$."
+  ],
+  "approach": "Scriem fiecare integrală ca medie: (a), (b) cu $U \\sim \\mathrm{Unif}(0,1)$, (c) cu $X \\sim \\mathrm{Exp}(1)$. Apoi $n \\ge \\frac{\\mathrm{Var}}{\\alpha\\varepsilon^2}$, cu $\\alpha\\varepsilon^2 = 5\\cdot10^{-6}$.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{E}\\left[\\sin\\frac{1}{U + 0{,}01}\\right]$; (b) $\\mathbb{E}\\left[\\frac\\pi2\\sin\\left(\\frac\\pi2U\\right)\\right]$; (c) $\\int_0^\\infty \\cos(x)\\,e^{-x}\\,dx = \\mathbb{E}[\\cos X]$, cu $X \\sim \\mathrm{Exp}(1)$.",
+    "why": "Pentru o variabilă cu densitatea $p$, $\\mathbb{E}[h(X)] = \\int h(x)\\,p(x)\\,dx$. La (c), $p(x) = e^{-x}$ pentru $x \\ge 0$, deci rămâne $h(x) = \\cos x$."
+   },
+   {
+    "text": "La (c) generăm $X = -\\ln(1 - U)$.",
+    "why": "Metoda transformării inverse: $F(x) = 1 - e^{-x}$, deci $F^{-1}(u) = -\\ln(1-u)$. Cum $U \\in [0,1)$, logaritmul este definit."
+   },
+   {
+    "text": "Valoarea exactă la (c): $I = \\int_0^\\infty \\cos(x)e^{-x}dx = \\Big(-\\cos(x)e^{-x}\\Big)\\Big|_0^\\infty - \\int_0^\\infty \\sin(x)e^{-x}dx = 1 - J$, iar $J = \\int_0^\\infty \\sin(x)e^{-x}dx = 0 + I$. Deci $I = 1 - I$, adică $I = \\frac12$.",
+    "why": "De două ori integrare prin părți. La infinit, $e^{-x}$ tinde la 0, iar sinusul și cosinusul sunt mărginite. Celelalte valori exacte: (a) $\\approx 0{,}51237$, (b) 1."
+   },
+   {
+    "text": "(i) Marginile pentru varianță: (a) valori în $[-1,1]$, deci 1; (b) valori în $[0,\\frac\\pi2]$, deci $\\frac{\\pi^2}{16}$; (c) $\\cos X \\in [-1,1]$, deci 1. Rezultă $n$: 200 000; 123 371; 200 000.",
+    "why": "$\\mathrm{Var} \\le \\frac{(M-m)^2}{4}$, apoi Cebâșev. $X$ este nemărginită, dar contează doar că $\\cos X$ este mărginită."
+   },
+   {
+    "text": "(ii) Proporția este 1,000 în toate cele trei cazuri.",
+    "why": "Cu acest $n$, marja $\\varepsilon$ înseamnă cel puțin $\\frac{1}{\\sqrt{0{,}05}} \\approx 4{,}47$ abateri standard ale mediei empirice. Cebâșev garantează doar 95% fiindcă trebuie să fie valabilă pentru orice repartiție; media a sute de mii de termeni este aproape normală și rămâne în 4,47 abateri cu probabilitatea $\\approx 0{,}99999$."
+   },
+   {
+    "text": "(iii) Varianțele estimate: $\\approx 0{,}413$; $\\approx 0{,}234$; $\\approx 0{,}350$. Noile $n$: aproximativ 82 600; 46 800; 70 100. Proporția rămâne practic 1.",
+    "why": "Marginea varianței a fost doar o parte din rezervă. Cealaltă parte, factorul $\\frac1\\alpha = 20$ din Cebâșev, rămâne."
+   },
+   {
+    "text": "Verificare la (c): $\\mathbb{E}[\\cos^2X] = \\frac12 + \\frac12\\mathbb{E}[\\cos 2X] = \\frac12 + \\frac12\\cdot\\frac15 = \\frac35$, deci $\\mathrm{Var}[\\cos X] = \\frac35 - \\frac14 = \\frac{7}{20} = 0{,}35$.",
+    "why": "$\\cos^2x = \\frac{1+\\cos2x}{2}$, iar $\\int_0^\\infty \\cos(kx)e^{-x}dx = \\frac{1}{1+k^2}$, tot prin părți."
+   }
+  ],
+  "code": {
+   "file": "l11-integrale.py",
+   "region": "solutie"
+  },
+  "result": "(i) 200 000; 123 371; 200 000. (ii) Proporția este practic 100%: Cebâșev este valabilă pentru orice repartiție, deci are rezervă mare. (iii) Aproximativ 82 600; 46 800; 70 100; proporția rămâne practic 100%.",
+  "check": "Estimarea 0,350 a varianței la (c) se potrivește cu valoarea exactă 7/20, care ar da $n = 70\\,000$. Programul poate rula o jumătate de minut; pentru o probă, scade `REPETARI`.",
+  "status": "verificat"
+ }
+]

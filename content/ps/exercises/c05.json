@@ -1,0 +1,161 @@
+[
+ {
+  "id": "ps-p3-suma11",
+  "group": "p3",
+  "chapter": "05",
+  "title": "P3.7 Două zaruri măsluite cu suma uniformă",
+  "source": {
+   "source": "P3",
+   "page": 2
+  },
+  "statement": "Arată că nu putem măslui două zaruri astfel încât suma lor să ia, cu aceeași probabilitate, fiecare dintre valorile $2,3,\\dots,12$.",
+  "concepts": [
+   "05",
+   "03"
+  ],
+  "hints": [
+   "Câte valori are suma? Cât ar trebui să fie fiecare probabilitate?",
+   "Suma 2 apare doar din (1,1), iar suma 12 doar din (6,6). Suma 7 apare și din (1,6), și din (6,1).",
+   "Compară $\\mathbb{P}(X+Y=7)$ cu $\\mathbb{P}(X+Y=2)$ și $\\mathbb{P}(X+Y=12)$, folosind $u+v\\ge 2\\sqrt{uv}$."
+  ],
+  "approach": "Notăm $X$, $Y$ rezultatele celor două zaruri, $p_i=\\mathbb{P}(X=i)$ și $q_j=\\mathbb{P}(Y=j)$, pentru $i,j=1,\\dots,6$. Zarurile pot fi măsluite diferit, dar aruncările sunt independente (așa înțelegem „două zaruri”). Presupunem că suma este uniformă și ajungem la o contradicție pentru suma 7.",
+  "steps": [
+   {
+    "text": "Sunt 11 valori posibile, deci am avea $\\mathbb{P}(X+Y=s)=\\frac1{11}$ pentru fiecare $s=2,\\dots,12$.",
+    "why": "Valorile unei funcții de masă au suma 1; dacă sunt egale, fiecare este $\\frac1{11}$."
+   },
+   {
+    "text": "$p_1q_1=\\mathbb{P}(X+Y=2)=\\frac1{11}$ și $p_6q_6=\\mathbb{P}(X+Y=12)=\\frac1{11}$.",
+    "why": "$\\{X+Y=2\\}=\\{X=1\\}\\cap\\{Y=1\\}$ și $\\{X+Y=12\\}=\\{X=6\\}\\cap\\{Y=6\\}$. Din independență, probabilitatea intersecției este produsul."
+   },
+   {
+    "text": "$\\mathbb{P}(X+Y=7)\\ge p_1q_6+p_6q_1$.",
+    "why": "Perechile (1,6) și (6,1) dau evenimente disjuncte incluse în $\\{X+Y=7\\}$. Probabilitatea este aditivă și monotonă."
+   },
+   {
+    "text": "$p_1q_6+p_6q_1\\ge 2\\sqrt{p_1q_6\\,p_6q_1}=2\\sqrt{(p_1q_1)(p_6q_6)}=2\\cdot\\frac1{11}=\\frac2{11}$.",
+    "why": "Inegalitatea mediilor, $u+v\\ge2\\sqrt{uv}$ pentru $u,v\\ge0$, care vine din $(\\sqrt u-\\sqrt v)^2\\ge0$. Apoi regrupăm factorii și folosim pasul 2."
+   },
+   {
+    "text": "Deci $\\mathbb{P}(X+Y=7)\\ge\\frac2{11}>\\frac1{11}$, contradicție. Nu există astfel de zaruri.",
+    "why": "Pasul 1 cerea exact $\\frac1{11}$ pentru suma 7."
+   },
+   {
+    "text": "Observație: independența este esențială. Dacă rezultatele pot fi legate între ele, împarte $\\frac1{11}$ în mod egal între perechile $(i,j)$ cu aceeași sumă: suma devine uniformă.",
+    "why": "Atunci $\\mathbb{P}(X=i,Y=j)$ nu mai este produsul $p_iq_j$, iar pasul 2 nu mai este valabil."
+   }
+  ],
+  "code": {
+   "file": "p3-suma11.py",
+   "region": "solutie"
+  },
+  "result": "Imposibil pentru zaruri independente: sumele 2 și 12 cu probabilitatea 1/11 obligă suma 7 să aibă cel puțin 2/11.",
+  "check": "La zarurile corecte se vede același fenomen: suma 7 are 6/36, iar sumele 2 și 12 au câte 1/36. A doua metodă: $x^2(1+x+\\dots+x^{10})/11$ ar trebui să fie produsul polinoamelor $\\sum p_ix^i$ și $\\sum q_jx^j$. După împărțirea fiecăruia la $x$, rămân două polinoame reale de grad 5, deci fiecare are o rădăcină reală. Dar $1+x+\\dots+x^{10}$ nu are nicio rădăcină reală.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p3-functie",
+  "group": "p3",
+  "chapter": "05",
+  "title": "P3.8 Funcția de masă a lui g(X)",
+  "source": {
+   "source": "P3",
+   "page": 2
+  },
+  "statement": "Fie $X$ o variabilă aleatoare cu valori în mulțimea cel mult numărabilă $S$ și $g:S\\to T$ o funcție, unde $T$ este cel mult numărabilă.\n\n(a) Arată că $Y=g(X)$ este o variabilă aleatoare discretă, cu funcția de masă\n$$p_Y(y)=\\sum_{x\\in S,\\ g(x)=y}p_X(x),\\qquad y\\in T.$$\n\n(b) Pentru suma $X$ a două zaruri (exemplul Catan de la curs), scrie tabloul de repartiție al lui $|X-7|$.\n\n(c) Arată că $X$ și $14-X$ au aceeași distribuție și calculează $\\mathbb{P}(X=14-X)$. Ce arată acest lucru despre legătura dintre o variabilă aleatoare și distribuția ei?",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Scrie $\\{Y\\in B\\}$ ca un eveniment despre $X$.",
+   "Evenimentul $\\{Y=y\\}$ se împarte în evenimentele disjuncte $\\{X=x\\}$ cu $g(x)=y$.",
+   "La (c), folosește formula de la (a) cu $g(x)=14-x$; pentru ce $x$ avem $x=14-x$?"
+  ],
+  "approach": "Mulțimile $S$ și $T$ sunt cel mult numărabile, cu σ-algebrele $\\mathcal{P}(S)$ și $\\mathcal{P}(T)$. Verificăm definiția variabilei aleatoare, apoi descompunem $\\{Y=y\\}$ după valorile lui $X$.",
+  "steps": [
+   {
+    "text": "(a) Pentru orice $B\\subseteq T$: $\\{Y\\in B\\}=\\{g(X)\\in B\\}=\\{X\\in g^{-1}(B)\\}\\in\\mathcal{F}$.",
+    "why": "$g^{-1}(B)=\\{x\\in S\\mid g(x)\\in B\\}$ este o submulțime a lui $S$, deci este în $\\mathcal{P}(S)$. Cum $X$ este variabilă aleatoare, preimaginea ei prin $X$ este în $\\mathcal{F}$. Mulțimea $T$ este cel mult numărabilă, deci $Y$ este discretă."
+   },
+   {
+    "text": "$\\{Y=y\\}=\\bigcup_{x\\in S,\\ g(x)=y}\\{X=x\\}$, reuniune cel mult numărabilă de evenimente disjuncte.",
+    "why": "$g(X(\\omega))=y$ exact când $X(\\omega)$ este unul dintre $x$ cu $g(x)=y$. Pentru $x\\ne x'$, $X(\\omega)$ nu poate fi și $x$, și $x'$."
+   },
+   {
+    "text": "$p_Y(y)=\\mathbb{P}(Y=y)=\\sum_{x\\in S,\\ g(x)=y}\\mathbb{P}(X=x)=\\sum_{x\\in S,\\ g(x)=y}p_X(x)$.",
+    "why": "σ-aditivitatea lui $\\mathbb{P}$. Dacă niciun $x$ nu are $g(x)=y$, reuniunea este vidă și suma este 0."
+   },
+   {
+    "text": "(b) Cu $g(x)=|x-7|$: valoarea 0 vine din 7; valoarea 1 din 6 și 8; 2 din 5 și 9; 3 din 4 și 10; 4 din 3 și 11; 5 din 2 și 12. Deci\n$$|X-7|\\sim\\begin{pmatrix}0&1&2&3&4&5\\\\ \\frac6{36}&\\frac{10}{36}&\\frac8{36}&\\frac6{36}&\\frac4{36}&\\frac2{36}\\end{pmatrix}.$$",
+    "why": "Adunăm probabilitățile din tabloul lui $X$. De exemplu, $p(1)=p_X(6)+p_X(8)=\\frac5{36}+\\frac5{36}$. Verificare: $6+10+8+6+4+2=36$."
+   },
+   {
+    "text": "(c) Cu $g(x)=14-x$: $\\mathbb{P}(14-X=y)=p_X(14-y)=p_X(y)$ pentru $y=2,\\dots,12$.",
+    "why": "$g$ este injectivă, deci suma de la (a) are un singur termen, $x=14-y$. Tabloul lui $X$ este simetric față de 7: $p_X(y)=\\frac{6-|y-7|}{36}$. Funcțiile de masă egale dau distribuții egale."
+   },
+   {
+    "text": "$\\mathbb{P}(X=14-X)=\\mathbb{P}(2X=14)=\\mathbb{P}(X=7)=\\frac6{36}=\\frac16$.",
+    "why": "Egalitatea variabilelor este un eveniment din $\\Omega$: conține rezultatele $\\omega$ în care cele două numere chiar coincid."
+   },
+   {
+    "text": "Concluzie: distribuția nu determină variabila. $X$ și $14-X$ au aceeași distribuție, dar diferă cu probabilitatea $\\frac56$.",
+    "why": "Distribuția spune cât de probabile sunt valorile, nu care $\\omega$ le produce."
+   }
+  ],
+  "code": {
+   "file": "p3-functie.py",
+   "region": "solutie"
+  },
+  "result": "(a) demonstrat; (b) valorile 0, 1, 2, 3, 4, 5 cu probabilitățile 6/36, 10/36, 8/36, 6/36, 4/36, 2/36; (c) aceeași distribuție, dar $\\mathbb{P}(X=14-X)=1/6$: distribuția nu determină variabila.",
+  "check": "Probabilitățile de la (b) au suma 1. La (c) există o explicație directă: $14-(i+j)=(7-i)+(7-j)$, iar $7-i$ este fața opusă la un zar obișnuit, la fel de probabilă ca $i$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l7-discreta",
+  "group": "l7",
+  "chapter": "05",
+  "title": "L7.2 Simularea unei variabile discrete oarecare",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Simulează în Python, folosind funcția `np.random.random()` de generare a unui număr aleator din intervalul $[0,1)$, o variabilă aleatoare discretă care ia valorile $\\{x_1,x_2,\\dots,x_n\\}$ cu probabilitățile $p_1,p_2,\\dots,p_n$ corespunzătoare unei funcții de masă.",
+  "concepts": [
+   "05"
+  ],
+  "hints": [
+   "Cu ce probabilitate cade un număr aleator din $[0,1)$ într-un interval de lungime $p_k$?",
+   "Împarte $[0,1)$ în intervale alăturate de lungimi $p_1,\\dots,p_n$. Capetele sunt sumele cumulate."
+  ],
+  "approach": "Tăiem $[0,1)$ în $n$ intervale alăturate, al $k$-lea de lungime $p_k$. Numărul aleator $U$ cade în al $k$-lea interval cu probabilitatea $p_k$; atunci întoarcem $x_k$.",
+  "steps": [
+   {
+    "text": "Sumele cumulate: $c_0=0$, $c_k=p_1+\\dots+p_k$, $c_n=1$. Intervalele $[c_{k-1},c_k)$, $k=1,\\dots,n$, formează o partiție a lui $[0,1)$.",
+    "why": "$p_k\\ge0$ și $\\sum p_k=1$, proprietățile funcției de masă. Intervalele închise la stânga și deschise la dreapta nu se suprapun și nu lasă goluri."
+   },
+   {
+    "text": "Definim $X=x_k$ dacă $c_{k-1}\\le U<c_k$. Atunci $\\mathbb{P}(X=x_k)=\\mathbb{P}(c_{k-1}\\le U<c_k)=c_k-c_{k-1}=p_k$.",
+    "why": "`np.random.random()` alege uniform din $[0,1)$: probabilitatea unui interval este lungimea lui. Deci $X$ are exact tabloul cerut."
+   },
+   {
+    "text": "Exemplu: valorile 1, 3, 5, 8 cu probabilitățile 0,1; 0,4; 0,3; 0,2 dau pragurile 0,1; 0,5; 0,8; 1. Pentru $U=0{,}62$ avem $0{,}5\\le U<0{,}8$, deci $X=5$.",
+    "why": "Se caută primul prag strict mai mare decât $U$."
+   },
+   {
+    "text": "În cod, `np.searchsorted(praguri, u, side='right')` numără câte praguri sunt $\\le u$. Acesta este indicele, numărat de la 0, al valorii căutate.",
+    "why": "`side='right'` corespunde intervalelor $[c_{k-1},c_k)$: dacă $u$ este exact un prag, trecem la intervalul următor. Setăm ultimul prag la 1, fiindcă suma în virgulă mobilă poate ieși puțin sub 1."
+   },
+   {
+    "text": "Cu 100 000 de simulări, frecvențele obținute sunt 0,1014; 0,3988; 0,3000; 0,1999, față de 0,1; 0,4; 0,3; 0,2.",
+    "why": "Frecvența relativă aproximează probabilitatea. Graficul pune frecvențele lângă funcția de masă."
+   }
+  ],
+  "code": {
+   "file": "l7-discreta.py",
+   "region": "solutie"
+  },
+  "result": "$X=x_k$, unde $k$ este primul indice cu $U<p_1+\\dots+p_k$. Frecvențele simulate se potrivesc cu $p_1,\\dots,p_n$.",
+  "check": "Cazuri limită: cu $n=1$ se obține mereu $x_1$; o valoare cu $p_k=0$ are interval vid, deci nu apare niciodată. Testul înlocuiește generatorul cu valori de la capetele intervalelor.",
+  "status": "verificat"
+ }
+]

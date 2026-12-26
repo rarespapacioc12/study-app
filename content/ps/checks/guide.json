@@ -1,0 +1,824 @@
+{
+ "ghid 01": [
+  {
+   "expr": "A, B = {2,4,6}, {4,5,6}; O = set(ZAR); print(sorted(A|B), sorted(A&B), sorted(A-B), sorted(O-A))",
+   "expect": "[2, 4, 5, 6] [4, 6] [2] [1, 3, 5]"
+  },
+  {
+   "expr": "len(sigma(ZAR, *[{i} for i in ZAR]))",
+   "expect": "64"
+  },
+  {
+   "expr": "len(sigma(ZAR, {1,2}, {2,3}))",
+   "expect": "16"
+  },
+  {
+   "expr": "len(sigma(ZAR, {2,4,6}))",
+   "expect": "4"
+  },
+  {
+   "expr": "S = sigma(range(1,4), {1}); print(sorted(map(sorted, S)))",
+   "expect": "[[], [1], [1, 2, 3], [2, 3]]"
+  },
+  {
+   "expr": "T = {frozenset(), frozenset({1}), frozenset({2}), frozenset({1,2,3})}; print(sigma(range(1,4), *T) == T)",
+   "expect": "False"
+  },
+  {
+   "expr": "len(sigma(ZAR, {1}, {1, 2}))",
+   "expect": "8"
+  },
+  {
+   "expr": "S = sigma(ZAR, {1,2}, {2,3}); print(all(a & b in S for a in S for b in S), frozenset({4}) in S)",
+   "expect": "True False"
+  },
+  {
+   "expr": "S = [frozenset(c) for k in range(4) for c in combinations(range(3), k)]; O = frozenset(range(3)); print(all(O-(a|b) == (O-a)&(O-b) and O-(a&b) == (O-a)|(O-b) for a in S for b in S))",
+   "expect": "True"
+  }
+ ],
+ "ghid 02": [
+  {
+   "expr": "d = {**{i: F(1,10) for i in range(1,6)}, 6: F(1,2)}; print(sum(d.values()), Pd(d, lambda x: x % 2 == 0), Pd(zar, lambda x: x % 2 == 0))",
+   "expect": "1 7/10 1/2"
+  },
+  {
+   "expr": "P(lambda w: 'C' in w, spatiu('CP','CP'))",
+   "expect": "3/4"
+  },
+  {
+   "expr": "[100//d for d in (2,3,5,6,10,15,30)]",
+   "expect": "[50, 33, 20, 16, 10, 6, 3]"
+  },
+  {
+   "expr": "P(lambda n: n%2==0 or n%3==0 or n%5==0, range(1,101))",
+   "expect": "37/50"
+  },
+  {
+   "expr": "print(F('0.9')+F('0.8')-1, F('0.9')*F('0.8'))",
+   "expect": "7/10 18/25"
+  },
+  {
+   "expr": "print(F('0.6')+F('0.5')-F('0.3'), F('0.7')+F('0.6')-1)",
+   "expect": "4/5 3/10"
+  },
+  {
+   "expr": "S = [frozenset(c) for k in range(5) for c in combinations(range(4), k)]; n = len; print(all(n(a|b|c) == n(a)+n(b)+n(c)-n(a&b)-n(b&c)-n(a&c)+n(a&b&c) for a in S for b in S for c in S))",
+   "expect": "True"
+  },
+  {
+   "expr": "print(r(2*sin(pi/3)), r(sqrt(3)), r(2*sqrt(1-0.5**2)))",
+   "expect": "1.7321 1.7321 1.7321"
+  },
+  {
+   "expr": "np.random.seed(1); cap = np.random.random(10_000) < 0.5; print(abs(cap.mean()-0.5) < 0.02, r((np.cumsum(cap)/np.arange(1,10_001))[-1]-cap.mean()))",
+   "expect": "True 0.0"
+  },
+  {
+   "expr": "r(0.5 + 649/10**6)",
+   "expect": "0.5006"
+  }
+ ],
+ "ghid 03": [
+  {
+   "expr": "A = lambda w: abs(w[0]-w[1]) in (0,2); O = spatiu(ZAR,ZAR); print(sum(map(A,O)), P(A,O), P(A,O,lambda w: w[0]==6), r(F(7,18),3))",
+   "expect": "14 7/18 1/3 0.389"
+  },
+  {
+   "expr": "F(4,52)*F(3,51)",
+   "expect": "1/221"
+  },
+  {
+   "expr": "O = spatiu(ZAR,ZAR); A = lambda w: w[0]<=2; B = lambda w: sum(w)==7; C = lambda w: w[1]%2==0; print(P(A,O), P(B,O), P(C,O), P(lambda w: A(w) and B(w),O), P(lambda w: A(w) and C(w),O), P(lambda w: B(w) and C(w),O), P(lambda w: A(w) and B(w) and C(w),O), indep(O,A,B,C))",
+   "expect": "1/3 1/6 1/2 1/18 1/6 1/12 1/36 True"
+  },
+  {
+   "expr": "[w for w in spatiu(ZAR,ZAR) if sum(w)==7 and w[1]%2==0]",
+   "expect": "[(1, 6), (3, 4), (5, 2)]"
+  },
+  {
+   "expr": "all(indep(spatiu(ZAR,ZAR), lambda w: w[0]==i, lambda w: sum(w)==7) for i in ZAR)",
+   "expect": "True"
+  },
+  {
+   "expr": "any(indep(spatiu(ZAR,ZAR), lambda w: w[0]==i, lambda w: sum(w)==8) for i in ZAR)",
+   "expect": "False"
+  },
+  {
+   "expr": "print(comb(6,3), 2**6, len(list(combinations(range(3),2)))+1, 2**3-3-1)",
+   "expect": "20 64 4 4"
+  },
+  {
+   "expr": "r(1-(499/500)**365, 3)",
+   "expect": "0.518"
+  },
+  {
+   "expr": "print(F(5,36)*F(1,6), P(lambda w: w[0]==6 and sum(w)==8, spatiu(ZAR,ZAR)))",
+   "expect": "5/216 1/36"
+  },
+  {
+   "expr": "print(r(0.2/0.5), r(0.7*0.6))",
+   "expect": "0.4 0.42"
+  },
+  {
+   "expr": "R, V, N = [2]*3+[5]*3, [3]*5+[6], [1]+[4]*5; b = lambda x, y: P(lambda w: w[0]>w[1], spatiu(x,y)); print(b(V,R), b(R,N), b(N,V))",
+   "expect": "7/12 7/12 25/36"
+  },
+  {
+   "expr": "np.random.seed(1); z1, z2 = (6*np.random.random((2, 100_000))+1).astype(int); A = (z1==z2)|(abs(z1-z2)==2); print(abs(A.mean()-7/18) < 0.008, abs(A[z1==6].mean()-1/3) < 0.016)",
+   "expect": "True True"
+  }
+ ],
+ "ghid 04": [
+  {
+   "expr": "print(total(['1/14','13/14'],[1,'1/5']), bayes(['1/14','13/14'],[1,'1/5'],1), r(F(13,18),3))",
+   "expect": "9/35 13/18 0.722"
+  },
+  {
+   "expr": "print(F(5,70)+F(13,70) == F(9,35), F(1,14)==F(5,70), F(13,14)*F(1,5))",
+   "expect": "True True 13/70"
+  },
+  {
+   "expr": "p = bayes(['1/1000','999/1000'],['98/100','1/100']); print(p, r(p,3))",
+   "expect": "98/1097 0.089"
+  },
+  {
+   "expr": "print(100*98//100, 99900//100, 98+999, F(100,100000), F(100,99900))",
+   "expect": "98 999 1097 1/1000 1/999"
+  },
+  {
+   "expr": "p = bayes(['1/10','9/10'],['98/100','1/100']); print(p, r(p,3))",
+   "expect": "98/107 0.916"
+  },
+  {
+   "expr": "p = bayes(['1/1000','999/1000'],[F(98,100)**2, F(1,100)**2]); print(p, r(p,3), 98**2)",
+   "expect": "9604/10603 0.906 9604"
+  },
+  {
+   "expr": "bayes([F(98,1097), F(999,1097)],['98/100','1/100']) == F(98**2, 98**2+999)",
+   "expect": "True"
+  },
+  {
+   "expr": "q = total(['1/1000','999/1000'],['98/100','1/100']); print(float(q), r(total(['1/1000','999/1000'],[F(98,100)**2, F(1,100)**2])/q), r(F(1,1000)/q*11,2))",
+   "expect": "0.01097 0.0967 1.0"
+  },
+  {
+   "expr": "a = [0,0,0]; [a.append(F(a[-1])/2+F(a[-2])/4+F(a[-3])/8+F(1,8)) for _ in range(18)]; print(a[3], a[4], r(a[20],3))",
+   "expect": "1/8 3/16 0.787"
+  },
+  {
+   "expr": "P(lambda w: 'CCC' in ''.join(w), spatiu('CP','CP','CP','CP'))",
+   "expect": "3/16"
+  },
+  {
+   "expr": "p = lambda n,k: k/n*sum(1/j for j in range(k,n)); print(max(range(1,30), key=lambda k: p(30,k)), r(p(30,11),3), r(exp(-1),3))",
+   "expect": "11 0.379 0.368"
+  },
+  {
+   "expr": "p = lambda n,k: k/n*sum(1/j for j in range(k,n)); print(' '.join(f'{k},{p(30,k):.3f}' for k in range(1,30)))",
+   "expect": "1,0.132 2,0.197 3,0.246 4,0.284 5,0.313 6,0.336 7,0.353 8,0.365 9,0.373 10,0.378 11,0.379 12,0.377 13,0.372 14,0.365 15,0.355 16,0.343 17,0.329 18,0.313 19,0.295 20,0.276 21,0.255 22,0.232 23,0.208 24,0.182 25,0.155 26,0.126 27,0.097 28,0.066 29,0.033"
+  },
+  {
+   "expr": "print(total(['2/5','3/5'],['1/4','2/4']), bayes(['1/3','2/3'],[1,'1/2'],0))",
+   "expect": "2/5 1/2"
+  },
+  {
+   "expr": "print(bayes(['1/3','1/3','1/3'],['1/2',1,0],1))",
+   "expect": "2/3"
+  },
+  {
+   "expr": "np.random.seed(1); n = 1_000_000; b = np.random.random(n) < 0.001; p = np.random.random(n) < np.where(b, 0.98, 0.01); print(abs(b[p].mean()-98/1097) < 0.013)",
+   "expect": "True"
+  }
+ ],
+ "ghid 05": [
+  {
+   "expr": "[P(lambda w: sum(w)==s, spatiu(ZAR,ZAR)) for s in (8,6,9,5,10,4)] == [F(5,36),F(5,36),F(4,36),F(4,36),F(3,36),F(3,36)]",
+   "expect": "True"
+  },
+  {
+   "expr": "[w for w in spatiu(ZAR,ZAR) if sum(w)==8]",
+   "expect": "[(2, 6), (3, 5), (4, 4), (5, 3), (6, 2)]"
+  },
+  {
+   "expr": "[int(36*p) for p in suma(zar,zar).values()]",
+   "expect": "[1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "expr": "print(*[Pd(suma(zar,zar), lambda s: s in B) for B in ((7,8),)])",
+   "expect": "11/36"
+  },
+  {
+   "expr": "om=spatiu(ZAR,ZAR)\nS1=sigma(om,*[[w for w in om if w[0]==i] for i in ZAR])\nprint(len(S1), min(len(a) for a in S1 if a), frozenset([(1,1)]) in S1, frozenset(w for w in om if w[0] in (2,5)) in S1)",
+   "expect": "64 6 False True"
+  },
+  {
+   "expr": "print(f(lambda x:14-x, suma(zar,zar))==suma(zar,zar), P(lambda w: sum(w)==14-sum(w), spatiu(ZAR,ZAR)))",
+   "expect": "True 1/6"
+  },
+  {
+   "expr": "[int(36*p) for p in f(lambda x:abs(x-7), suma(zar,zar)).values()]",
+   "expect": "[6, 10, 8, 6, 4, 2]"
+  },
+  {
+   "expr": "[(k,int(6*p)) for k,p in f(lambda x:(x-3)**2, zar).items()]",
+   "expect": "[(0, 1), (1, 2), (4, 2), (9, 1)]"
+  },
+  {
+   "expr": "[[1,3,5,8][np.searchsorted([.1,.5,.8,1],u,side='right')] for u in (0,.1,.62,.8)]",
+   "expect": "[1, 3, 5, 8]"
+  },
+  {
+   "expr": "int(np.searchsorted([.2,.7,1],.7,side='right'))",
+   "expect": "2"
+  },
+  {
+   "expr": "print(sum([F('0.5'),F('0.3'),F('0.2')]))",
+   "expect": "1"
+  }
+ ],
+ "ghid 06": [
+  {
+   "expr": "(r(E(zar)), r(E(zar)**2), str(E(zar,lambda x:x*x)), r(E(zar,lambda x:x*x),2))",
+   "expect": "(3.5, 12.25, '91/6', 15.17)"
+  },
+  {
+   "expr": "print(E(zar,lambda x:F(1,x)), 1/E(zar), r(F(49,120),3), r(F(2,7),3))",
+   "expect": "49/120 2/7 0.408 0.286"
+  },
+  {
+   "expr": "import sympy as sp\nn=sp.symbols('n',positive=True,integer=True)\nprint(sp.summation(1/n**2,(n,1,sp.oo)), r(6/pi**2,3))",
+   "expect": "pi**2/6 0.608"
+  },
+  {
+   "expr": "import sympy as sp\nn=sp.symbols('n',positive=True,integer=True)\nprint(2*sp.summation(2**(-n),(n,2,sp.oo)), sp.summation(1/n,(n,1,sp.oo)))",
+   "expect": "1 oo"
+  },
+  {
+   "expr": "print(E(suma(zar,zar)))",
+   "expect": "7"
+  },
+  {
+   "expr": "(r((1.5+.6)/2), r(1.5*.6), r(sum(comb(100,k) for k in range(56,101))/2**100,3), 1.5**55*.6**45<1<=1.5**56*.6**44)",
+   "expect": "(1.05, 0.9, 0.136, True)"
+  },
+  {
+   "expr": "r(2**sum((5/6)**(k-1)/6*(k-1) for k in range(1,1000)),6)",
+   "expect": "32.0"
+  },
+  {
+   "expr": "from scipy.optimize import brentq\ndef pret(w): return w*brentq(lambda a: sum((5/6)**j/6*log((1-a)*w+2.0**j) for j in range(400))-log(w),0,1)\nprint(round(pret(100)), round(pret(1000)))",
+   "expect": "85 541"
+  },
+  {
+   "expr": "(r(.95*13000+.05*3000,2), round(geo({13000:.95,3000:.05})), 13000-800)",
+   "expect": "(12500.0, 12081, 12200)"
+  },
+  {
+   "expr": "B=lambda t:((1+t/2)*(1-t/2)*(1+t/20)**4)**(1/6)\nk=(2*sqrt(31)-10)/3\nprint(r(k), r(B(1),3), r(B(k)), r(B(k)**300,1), B(.73)>1>B(.74), all(B(k)>=B(i/1000) for i in range(1001)))",
+   "expect": "0.3785 0.985 1.0064 6.9 True True"
+  },
+  {
+   "expr": "d=rep({-2:'0.5',1:'0.3',4:'0.2'})\nprint(r(E(d)), r(E(d,lambda x:x*x)))",
+   "expect": "0.1 5.5"
+  },
+  {
+   "expr": "(r((2+.4)/2), r(sqrt(.8),3))",
+   "expect": "(1.2, 0.894)"
+  },
+  {
+   "expr": "print(all(geo(d) <= float(E(d)) for d in (zar, suma(zar,zar), {1:F(1,2),9:F(1,2)})))",
+   "expect": "True"
+  }
+ ],
+ "ghid 07": [
+  {
+   "expr": "print(Var(zar), r(Var(zar),2), r(sqrt(Var(zar)),2))",
+   "expect": "35/12 2.92 1.71"
+  },
+  {
+   "expr": "all(Var(zar,lambda x:a*x+b)==a*a*Var(zar) for a in (-3,-1,0,2,5) for b in (-4,0,7))",
+   "expect": "True"
+  },
+  {
+   "expr": "print(E(bernoulli(F(1,6))), Var(bernoulli(F(1,6))))",
+   "expect": "1/6 5/36"
+  },
+  {
+   "expr": "all(Var(bernoulli(F(i,20)))==F(1,4)-(F(i,20)-F(1,2))**2 for i in range(21))",
+   "expect": "True"
+  },
+  {
+   "expr": "all(sum(d.values())==1 and E(d)==n*p and Var(d)==n*p*(1-p) and E(d,lambda k:k*(k-1))==n*(n-1)*p*p and d==suma(*[bernoulli(p)]*n) for n in range(1,9) for p in (F(0),F(1,5),F(2,3),F(1)) for d in [bin(n,p)])",
+   "expect": "True"
+  },
+  {
+   "expr": "[r(p) for p in bin(10,F(1,5)).values()]",
+   "expect": "[0.1074, 0.2684, 0.302, 0.2013, 0.0881, 0.0264, 0.0055, 0.0008, 0.0001, 0.0, 0.0]"
+  },
+  {
+   "expr": "Pd(bin(10,F(1,5)),lambda k:k>6) < F(1,1000)",
+   "expect": "True"
+  },
+  {
+   "expr": "print(E(bin(10,F(1,5))), r(Var(bin(10,F(1,5)))))",
+   "expect": "2 1.6"
+  },
+  {
+   "expr": "print(bin(5,F(1,2))[2])",
+   "expect": "5/16"
+  },
+  {
+   "expr": "print(E(bin(9,F(2,3))), Var(bin(9,F(2,3))))",
+   "expect": "6 2"
+  }
+ ],
+ "ghid 08": [
+  {
+   "expr": "om=spatiu(ZAR,ZAR)\nprint(sunt_indep({w:F(1,36) for w in om}), sunt_indep({(sum(w),w[0]):F(1,36) for w in om}))",
+   "expect": "True False"
+  },
+  {
+   "expr": "om=spatiu(ZAR,ZAR)\nprint(P(lambda w:sum(w)==2 and w[0]==2,om), P(lambda w:sum(w)==2,om)*P(lambda w:w[0]==2,om))",
+   "expect": "0 1/216"
+  },
+  {
+   "expr": "d=indep2(zar,bernoulli(F(1,3)))\nprint(E(d,lambda t:t[0]*t[1])==E(zar)*F(1,3), Var(d,lambda t:t[0]+t[1])==Var(zar)+F(2,9), Var(d,lambda t:t[0]-t[1])==Var(zar)+F(2,9))",
+   "expect": "True True True"
+  },
+  {
+   "expr": "print(E(zar,lambda x:x*x), E(zar)**2, Var(zar,lambda x:2*x)/Var(zar))",
+   "expect": "91/6 49/4 4"
+  },
+  {
+   "expr": "print(E(suma(zar,zar)), Var(suma(zar,zar)), r(F(35,6),2))",
+   "expect": "7 35/6 5.83"
+  },
+  {
+   "expr": "d=suma(bernoulli('0.4'),bernoulli('0.3'))\nprint([r(p) for p in d.values()], [r(Frep(d,x)) for x in (-1,0,1,2)])",
+   "expect": "[0.42, 0.46, 0.12] [0.0, 0.42, 0.88, 1.0]"
+  },
+  {
+   "expr": "d=bernoulli('0.3')\nprint([r(Frep(d,x)) for x in (-.1,0,.9,1)])",
+   "expect": "[0.0, 0.7, 0.7, 1.0]"
+  },
+  {
+   "expr": "d=rep({1:'0.2',4:'0.7',6:'0.1'})\nprint([r(Frep(d,x)) for x in (0,1,3,4,5,6)], r(Pd(d,lambda v:v<4)))",
+   "expect": "[0.0, 0.2, 0.2, 0.9, 0.9, 1.0] 0.2"
+  },
+  {
+   "expr": "4*3+2",
+   "expect": "14"
+  }
+ ],
+ "ghid 09": [
+  {
+   "expr": "sp.simplify(sp.summation(q*(1-q)**(t-1),(t,1,oo)).subs(q,R(1,3)))",
+   "expect": "1",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nq=sp.symbols(\"q\",positive=True); t=sp.symbols(\"t\",integer=True,positive=True)"
+  },
+  {
+   "expr": "[r(0.7**(k-1)*0.3, 6) for k in range(1, 11)]",
+   "expect": "[0.3, 0.21, 0.147, 0.1029, 0.07203, 0.050421, 0.035295, 0.024706, 0.017294, 0.012106]"
+  },
+  {
+   "expr": "print(*[1-F(1,2)**n for n in range(1,6)])",
+   "expect": "1/2 3/4 7/8 15/16 31/32"
+  },
+  {
+   "expr": "F(1,2)**7/F(1,2)**5",
+   "expect": "1/4"
+  },
+  {
+   "expr": "1-F(1,2)-F(1,4)",
+   "expect": "1/4"
+  },
+  {
+   "expr": "sp.simplify(sp.diff(q/(1-q),q)-1/(1-q)**2), sp.simplify(sp.diff(1/(1-q),q)-1/(1-q)**2)",
+   "expect": "(0, 0)",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "sp.simplify(sp.diff(1/(1-q),q,2)-2/(1-q)**3)",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "d={k: geom(.3,k) for k in range(1,300)}; print(r(E(d)), r(E(d,lambda k:k*(k-1))), r(Var(d)), r(1/.3), r(2*.7/.09), r(.7/.09))",
+   "expect": "3.3333 15.5556 7.7778 3.3333 15.5556 7.7778"
+  },
+  {
+   "expr": "d={k: geom(1/6,k) for k in range(1,900)}; print(r(E(d),6), r(Var(d),6), r(sqrt(30),2))",
+   "expect": "6.0 30.0 5.48"
+  },
+  {
+   "expr": "r(1-sum(comb(3600,k)*(1/1200)**k*(1199/1200)**(3600-k) for k in range(5)),5)",
+   "expect": "0.18467"
+  },
+  {
+   "expr": "r(1-sum(poisson(3,k) for k in range(5)),5), r(1-16.375*exp(-3),5), float(1+3+F(9,2)+F(27,6)+F(81,24))",
+   "expect": "(0.18474, 0.18474, 16.375)"
+  },
+  {
+   "expr": "[r(poisson(3,k)) for k in range(10)]",
+   "expect": "[0.0498, 0.1494, 0.224, 0.224, 0.168, 0.1008, 0.0504, 0.0216, 0.0081, 0.0027]"
+  },
+  {
+   "expr": "d={k: poisson(3,k) for k in range(100)}; print(r(sum(d.values()),9), r(E(d),9), r(E(d,lambda k:k*k),9), r(Var(d),9))",
+   "expect": "1.0 3.0 12.0 3.0"
+  },
+  {
+   "expr": "[r(max(abs(comb(n,k)*(2/n)**k*(1-2/n)**(n-k)-poisson(2,k)) for k in range(n+1))) for n in (5,15,50)]",
+   "expect": "[0.0749, 0.0198, 0.0056]"
+  },
+  {
+   "expr": "F(4000,800)",
+   "expect": "5"
+  },
+  {
+   "expr": "r(exp(-2)), r(comb(1000,0)*(1-1/500)**1000)",
+   "expect": "(0.1353, 0.1351)"
+  },
+  {
+   "expr": "sp.limit((1-l/x)**x,x,oo)",
+   "expect": "exp(-l)",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "[r(poisson(5,k)) for k in range(10)]",
+   "expect": "[0.0067, 0.0337, 0.0842, 0.1404, 0.1755, 0.1755, 0.1462, 0.1044, 0.0653, 0.0363]"
+  }
+ ],
+ "ghid 10": [
+  {
+   "expr": "print(E(marg(d2,0)), E(marg(d2,1)), Cov(d2), Var(marg(d2,0)), Var(marg(d2,1)), E(d2,lambda t:t[0]*t[1]))",
+   "expect": "4 6 1/2 5 5/2 49/2",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "r(rho(d2)), r(sqrt(2)/10)",
+   "expect": "(0.1414, 0.1414)",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "[(u-4)*(v-6) for u,v in ((1,5),(3,8),(5,4),(7,7))]",
+   "expect": "[3, -2, -2, 3]"
+  },
+  {
+   "expr": "sunt_indep(d2), sunt_indep(d1), sunt_indep(zz)",
+   "expect": "(False, False, False)",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "print(Cov(d1), Var(marg(d1,0)), r(rho(d1)))",
+   "expect": "4/3 2/3 1.0",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "print(Cov(f(lambda t:(100*t[0],100*t[1]),d2)))",
+   "expect": "5000",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "print(Cov(zz), E(marg(zz,1)), Pd(zz,lambda t:t==(0,1)), marg(zz,1)[1]*marg(zz,0)[0])",
+   "expect": "0 2/3 0 2/9",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "print(Var(d2,sum), Var(marg(d2,0))+Var(marg(d2,1))+2*Cov(d2))",
+   "expect": "17/2 17/2",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "print(Var(d2,lambda t:t[0]-t[1]), Var(marg(d2,0))+Var(marg(d2,1))-2*Cov(d2))",
+   "expect": "13/2 13/2",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  },
+  {
+   "expr": "r(rho(f(lambda v:(v,-3*v+1),z))), r(rho(f(lambda v:(v,F(9,5)*v+32),z)))",
+   "expect": "(-1.0, 1.0)",
+   "decl": "d1=rep({(1,2):'1/3',(2,4):'1/3',(3,6):'1/3'}); d2=rep({(1,5):'1/4',(3,8):'1/4',(5,4):'1/4',(7,7):'1/4'}); z=unif([-1,0,1]); zz=f(lambda v:(v,v*v),z)"
+  }
+ ],
+ "ghid 11": [
+  {
+   "expr": "sp.integrate(x-x**2,(x,0,1))",
+   "expect": "1/6",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "r(Phi(1)-Phi(-0.5))",
+   "expect": "0.5328"
+  },
+  {
+   "expr": "sp.simplify(sp.integrate(x/(b-a),(x,a,b))-(a+b)/2)",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "sp.simplify(sp.integrate(x**2/(b-a),(x,a,b))-(a**2+a*b+b**2)/3)",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "sp.expand((a**2+a*b+b**2)/3-(a+b)**2/4-(a-b)**2/12), sp.expand(4*a**2+4*a*b+4*b**2-3*a**2-6*a*b-3*b**2-(a-b)**2)",
+   "expect": "(0, 0)",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "sp.simplify(sp.integrate(1/(b-a),(t,a,x))-(x-a)/(b-a))",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "print(F(3,4)**2-F(1,4)**2, F(1,3), F(1,2)**2, F(1,3)-F(1,4))",
+   "expect": "1/2 1/3 1/4 1/12"
+  },
+  {
+   "expr": "sp.integrate(2*x**2,(x,0,1))",
+   "expect": "2/3",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "print(F(4-2,8), F(1,4), 2*F(1,2))",
+   "expect": "1/4 1/4 1"
+  },
+  {
+   "expr": "[r(.5+v/120) for v in (0,30,60)]",
+   "expect": "[0.5, 0.75, 1.0]"
+  },
+  {
+   "expr": "np.random.seed(1); u=np.random.random(10**6); print(abs((u>.25).mean()-.75)<.002, abs(u.var()-1/12)<.001)",
+   "expect": "True True"
+  }
+ ],
+ "ghid 12": [
+  {
+   "expr": "sp.integrate(sp.exp(-l*x),(x,0,oo))",
+   "expect": "1/l",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "sp.simplify(sp.integrate(l*sp.exp(-l*x),(x,0,t))-(1-sp.exp(-l*t)))",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "sp.integrate(x*l*sp.exp(-l*x),(x,0,oo)), sp.integrate(x**2*l*sp.exp(-l*x),(x,0,oo))",
+   "expect": "(1/l, 2/l**2)",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "sp.limit(x**2*sp.exp(-x),x,oo)",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "r(exp(-1)), r(2*log(2)), r(1/log(2)), r(2**-.5)",
+   "expect": "(0.3679, 1.3863, 1.4427, 0.7071)"
+  },
+  {
+   "expr": "sp.simplify(sp.diff(sp.atan((x-a)/g)/sp.pi+R(1,2),x)-g/sp.pi/(g**2+(x-a)**2))",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "r(integ(lambda x:1/pi/(1+x*x),-inf,inf),8)",
+   "expect": "1.0"
+  },
+  {
+   "expr": "r(integ(lambda x:x/pi/(1+x*x),-1e3,2e3)), r(log(2)/pi)",
+   "expect": "(0.2206, 0.2206)"
+  },
+  {
+   "expr": "sp.limit(sp.log(1+x**2)/sp.pi,x,oo)",
+   "expect": "oo",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "r(1-2/pi*atan(10)), r(2/pi*atan(10)), r(1/(2/pi*atan(10)),3)",
+   "expect": "(0.0635, 0.9365, 1.068)"
+  },
+  {
+   "expr": "sp.simplify(1-sp.exp(-l*(-sp.log(1-q)/l))-q)",
+   "expect": "0",
+   "decl": "import sympy as sp\nfrom sympy import Rational as R, oo\nx,t,l,a,b,q,g=sp.symbols(\"x t l a b q g\",positive=True)"
+  },
+  {
+   "expr": "all(isclose(atan(tan(pi*(u-.5)))/pi+.5,u) for u in (.01,.3,.5,.77,.99))",
+   "expect": "True"
+  },
+  {
+   "expr": "r(-log(1-.5)/3)",
+   "expect": "0.231"
+  }
+ ],
+ "ghid 13": [
+  {
+   "expr": "F(80,100), F(10,60), r(F(1,6))",
+   "expect": "(Fraction(4, 5), Fraction(1, 6), 0.1667)"
+  },
+  {
+   "expr": "F((110-50)**2,12), F(300,400), F(300,400)/2",
+   "expect": "(Fraction(300, 1), Fraction(3, 4), Fraction(3, 8))"
+  },
+  {
+   "expr": "r(sqrt(300),1)",
+   "expect": "17.3"
+  },
+  {
+   "expr": "r(integ(lambda x: x/60, 50, 110)), r(integ(lambda x: (x-80)**2/60, 50, 110))",
+   "expect": "(80.0, 300.0)"
+  },
+  {
+   "expr": "F(1,6) < F(3,8) < F(8,10)",
+   "expect": "True"
+  },
+  {
+   "expr": "d = rep({20:'1/32', 40:'15/16', 60:'1/32'}); print(E(d), Var(d), Pd(d, lambda x: abs(x-40)>=20), F(25,400))",
+   "expect": "40 25 1/16 1/16"
+  },
+  {
+   "expr": "r((3+sqrt(5))/2, 3), 1/(2-1)**2",
+   "expect": "(2.618, 1.0)"
+  },
+  {
+   "expr": "n = 4; d = f(lambda s: F(s, n), suma(*[zar]*n)); print(E(d) == E(zar), Var(d) == Var(zar)/n)",
+   "expect": "True True"
+  },
+  {
+   "expr": "d = {-1: F(1,2), 1: F(1,2)}; print(E(d), Pd(d, lambda x: x >= 1))",
+   "expect": "0 1/2"
+  },
+  {
+   "expr": "F(10,20), F(4,100)",
+   "expect": "(Fraction(1, 2), Fraction(1, 25))"
+  },
+  {
+   "expr": "all(F(k,20)*(1-F(k,20)) <= F(1,4) for k in range(21))",
+   "expect": "True"
+  },
+  {
+   "expr": "print(1 - F(300, 400))",
+   "expect": "1/4"
+  }
+ ],
+ "ghid 14": [
+  {
+   "expr": "n_ceb('1/4', '0.1', '0.05'), n_ceb('1/4', '0.02', '0.05'), n_ceb('1/4', '0.05', '0.1')",
+   "expect": "(500, 12500, 1000)"
+  },
+  {
+   "expr": "print(F(1,4)/F(2,100)**2, F(100**2,16), F(625,12500), 20*25**2)",
+   "expect": "625 625 1/20 12500"
+  },
+  {
+   "expr": "n_ceb('1/4','0.01','0.05'), n_ceb('4/45','0.01','0.05'), n_ceb('1','0.01','0.05'), n_ceb('7/20','0.01','0.05')",
+   "expect": "(50000, 17778, 200000, 70000)"
+  },
+  {
+   "expr": "r(pi**2/16), ceil(pi**2/16/5e-6), r(pi**2/8-1), ceil((pi**2/8-1)/5e-6)",
+   "expect": "(0.6169, 123371, 0.2337, 46741)"
+  },
+  {
+   "expr": "from scipy.integrate import quad; g = lambda u: sin(u)/u**2; h = lambda u: (sin(u)/u)**2; I = quad(g, 1/1.01, 100, limit=1000)[0]; V = quad(h, 1/1.01, 100, limit=1000)[0] - I*I; print(r(I), r(V), ceil(V/5e-6))",
+   "expect": "0.5124 0.413 82599"
+  },
+  {
+   "expr": "r(4/45), r(integ(lambda x: x**4, 0, 1) - F(1,9))",
+   "expect": "(0.0889, 0.0889)"
+  },
+  {
+   "expr": "r(integ(lambda x: cos(x)*exp(-x), 0, 60)), r(integ(lambda x: cos(x)**2*exp(-x), 0, 60) - 0.25)",
+   "expect": "(0.5, 0.35)"
+  },
+  {
+   "expr": "r(sqrt(20), 2), r(2*Phi(sqrt(20))-1, 5)",
+   "expect": "(4.47, 0.99999)"
+  },
+  {
+   "expr": "r(integ(lambda t: sin(t)/2*2/pi, 0, pi/2)), r(1/pi)",
+   "expect": "(0.3183, 0.3183)"
+  },
+  {
+   "expr": "t, s, n = F(1,4), 1, 3; d = f(lambda w: F(sum(w[1:]), n) + w[0], indep2({-F(1,2):F(1,2), F(1,2):F(1,2)}, *[{-1:F(1,2),1:F(1,2)}]*n)); print(Var(d) == t + F(s, n))",
+   "expect": "True"
+  },
+  {
+   "expr": "np.random.seed(1); u = np.random.random(10**6); print(abs(np.cos(-np.log(1-u)).mean() - .5) < .003, abs((np.pi/2*np.sin(np.pi/2*u)).mean() - 1) < .003)",
+   "expect": "True True"
+  }
+ ],
+ "ghid 15": [
+  {
+   "expr": "[Phi4(z) for z in [0, 0.25, 0.44, 0.5, 0.77, 0.84, 0.85, 1, 1.25, 1.28, 1.3, 1.35, 1.5, 1.64, 1.65, 1.72, 1.88, 1.96, 2, 2.1, 2.57, 2.58, 3]]",
+   "expect": "[0.5, 0.5987, 0.67, 0.6915, 0.7794, 0.7995, 0.8023, 0.8413, 0.8944, 0.8997, 0.9032, 0.9115, 0.9332, 0.9495, 0.9505, 0.9573, 0.9699, 0.975, 0.9772, 0.9821, 0.9949, 0.9951, 0.9987]"
+  },
+  {
+   "expr": "r(1/sqrt(2*pi)), r(integ(lambda x: exp(-x*x/2), -30, 30)), r(sqrt(2*pi))",
+   "expect": "(0.3989, 2.5066, 2.5066)"
+  },
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print(r(integ(lambda x: x*x*p(x), -30, 30)), r(integ(lambda x: abs(x)*p(x), -30, 30)), r(sqrt(2/pi)))",
+   "expect": "1.0 0.7979 0.7979"
+  },
+  {
+   "expr": "r(2*Phi4(1)-1), r(2*Phi(1)-1), r(2*Phi4(2)-1), r(2*Phi(2)-1), r(2*Phi4(3)-1), r(2*Phi(3)-1)",
+   "expect": "(0.6826, 0.6827, 0.9544, 0.9545, 0.9974, 0.9973)"
+  },
+  {
+   "expr": "r(2*Phi4(1.96)-1), r(1-Phi4(1.5)), r(2*Phi4(1.5)-1)",
+   "expect": "(0.95, 0.0668, 0.8664)"
+  },
+  {
+   "expr": "r(Phi((185-178)/7) - Phi((171-178)/7))",
+   "expect": "0.6827"
+  },
+  {
+   "expr": "r(Phi(1), 5)",
+   "expect": "0.84134"
+  },
+  {
+   "expr": "d = lambda x: exp(-(x-2)**2/8)/sqrt(8*pi); print(r(integ(d, -30, 34)), r(integ(lambda x: x*d(x), -30, 34)), r(integ(lambda x: (x-2)**2*d(x), -30, 34)))",
+   "expect": "1.0 2.0 4.0"
+  },
+  {
+   "expr": "r(1-F(1,4)), r(1-F(1,9))",
+   "expect": "(0.75, 0.8889)"
+  },
+  {
+   "expr": "Phi4((13-10)/3)",
+   "expect": "0.8413"
+  }
+ ],
+ "ghid 16": [
+  {
+   "expr": "d = {-1:F(1,2),1:F(1,2)}; print(E(d), Var(d), Var(suma(*[d]*20)))",
+   "expect": "0 1 20"
+  },
+  {
+   "expr": "r(sin(0.01), 3), r(sin(0.001), 4)",
+   "expect": "(0.01, 0.001)"
+  },
+  {
+   "expr": "[r(bin(20, F(1,2))[k]) for k in range(3, 18)]",
+   "expect": "[0.0011, 0.0046, 0.0148, 0.037, 0.0739, 0.1201, 0.1602, 0.1762, 0.1602, 0.1201, 0.0739, 0.037, 0.0148, 0.0046, 0.0011]"
+  },
+  {
+   "expr": "b = bin(20, F(1,2)); print(E(b), Var(b), all(abs(float(b[k]) - exp(-(k-10)**2/10)/sqrt(10*pi)) < .003 for k in b))",
+   "expect": "10 5 True"
+  },
+  {
+   "expr": "S = suma(*[{-1:F(1,2),1:F(1,2)}]*100); print(r(Pd(S, lambda s: abs(s)<10)), r(Pd(S, lambda s: abs(s)<=10)), r(Pd(S, lambda s: abs(s)<20)), r(Pd(S, lambda s: abs(s)<=20)))",
+   "expect": "0.6318 0.7287 0.9431 0.9648"
+  },
+  {
+   "expr": "r(2*Phi4(2.1)-1), r(2*Phi(2.1)-1)",
+   "expect": "(0.9642, 0.9643)"
+  },
+  {
+   "expr": "n_tlc(0.25, 0.02, 1.96), n_tlc(0.25, 0.03, 1.96), n_tlc(0.25, 0.01, 1.96), r(625*1.96**2), r(2500/9*1.96**2, 1)",
+   "expect": "(2401, 1068, 9604, 2401.0, 1067.1)"
+  },
+  {
+   "expr": "r(1.96**2), r(20/1.96**2, 1), r(Phiinv(0.975), 2)",
+   "expect": "(3.8416, 5.2, 1.96)"
+  },
+  {
+   "expr": "n_ceb('1/4', '0.02', '0.05')",
+   "expect": "12500"
+  },
+  {
+   "expr": "l = {-1:F(1,4),0:F(1,2),1:F(1,4)}; print(Var(l), Var(suma(*[l]*20)))",
+   "expect": "1/2 10"
+  },
+  {
+   "expr": "print(f'{Phi(-160/sqrt(375)):.1e} {Phi(-159.5/sqrt(375)):.1e} {float(sum(comb(1500, k) for k in range(910, 1501))/F(2)**1500):.1e}')",
+   "expect": "7.1e-17 8.9e-17 6.8e-17"
+  },
+  {
+   "expr": "r(160/sqrt(375), 2), r(159.5/sqrt(375), 3), r(375/160**2, 3), r(3*sqrt(375), 0)",
+   "expect": "(8.26, 8.237, 0.015, 58.0)"
+  },
+  {
+   "expr": "z = 8.26; print(f'{exp(-z*z/2)/sqrt(2*pi)/z:.1g} {exp(-18)/6/sqrt(2*pi):.3g} {2*(1-Phi(sqrt(20))):.1g}')",
+   "expect": "7e-17 1.01e-09 8e-06"
+  },
+  {
+   "expr": "n_tlc(0.25, 0.01, 2.58), n_tlc(0.16, 0.01, 2.58), n_tlc(F(32,9), 0.05, 1.96), n_tlc(0.25, 0.01, 2.5758), n_tlc(0.16, 0.01, 2.5758)",
+   "expect": "(16641, 10651, 5464, 16587, 10616)"
+  },
+  {
+   "expr": "r(1.96*0.5/sqrt(1000)), r(1/(0.01*2.58**2), 1), r(1.2816**2*0.085/0.0025, 1), r(1.28**2*0.085/0.0025, 1), r(0.5/sqrt(0.085), 3), r(sqrt(0.085))",
+   "expect": "(0.031, 15.0, 55.8, 55.7, 1.715, 0.2915)"
+  },
+  {
+   "expr": "r(comb(20,10)/2**20), r(2/sqrt(40*pi))",
+   "expect": "(0.1762, 0.1784)"
+  },
+  {
+   "expr": "K = 5000\nc = np.ones(K+1); b = np.ones(K+1); b[1] = 1/3\nfor k in range(1, K+1): c[k] = c[k-1]*(2*k-1)/(2*k)\nfor k in range(1, K): b[k+1] = ((10*k*k+10*k+3)*b[k] - k*k*b[k-1])/(9*(k+1)**2)\nfor u in (c, c*c, c*b):\n    g = np.zeros(K+1)\n    for k in range(1, K+1): g[k] = u[k] - g[1:k] @ u[k-1:0:-1]\n    print([r(x) for x in np.cumsum(g)[[50, 500, 5000]]])",
+   "expect": "[0.9204, 0.9748, 0.992] [0.5832, 0.6782, 0.7387] [0.3119, 0.3315, 0.3377]"
+  }
+ ]
+}

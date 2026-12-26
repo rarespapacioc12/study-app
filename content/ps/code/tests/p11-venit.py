@@ -1,0 +1,12 @@
+from harness import *
+m = program()
+def dens(mu, s): return lambda x: exp(-(x - mu)**2 / (2 * s * s)) / (s * sqrt(2 * pi))
+v, x = dens(900, 200), dens(-3, 2)
+aproape('(a)', m['a'], integ(v, 600, 1200), 1e-7)
+aproape('(b)', m['b'], integ(v, -1500, 640), 1e-7)
+aproape('(c)', integ(v, -1500, m['c']), .03, 1e-7)
+aproape('(d) 1', m['d1'], integ(x, -30, 1), 1e-7)
+aproape('(d) 2', m['d2'], 1 - integ(x, -1, 1), 1e-7)
+aproape('(d) 3', m['d3'], 1 - integ(x, -4, -2), 1e-7)
+aproape('(d) 4', integ(x, m['d4'], 30), .33, 1e-7)
+aproape('tabel (c)', 900 - 200 * 1.88, m['c'], .2)

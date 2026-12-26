@@ -1,0 +1,10 @@
+from harness import *
+m = program()
+phi = lambda x: exp(-x * x / 2) / sqrt(2 * pi)
+aproape('(a)', m['a'], .5 + integ(phi, 0, 1.25), 6e-5)
+aproape('(c)', m['c'], integ(phi, 1.25, inf), 6e-5)
+aproape('(d)', m['d'], integ(phi, -1.25, 1.25), 1.1e-4)
+aproape('(e)', m['e'], integ(phi, -.77, 1.35), 1.1e-4)
+aproape('(f)', integ(phi, -inf, m['f']), .8, 1e-7)
+aproape('(g)', integ(phi, -m['g'], m['g']), .95, 1e-7)
+ok('rezultatele scrise', [r(m[x]) for x in 'acde'] == [.8944, .1056, .7888, .6909])

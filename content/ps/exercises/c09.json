@@ -1,0 +1,346 @@
+[
+ {
+  "id": "ps-p5-motor",
+  "group": "p5",
+  "chapter": "09",
+  "title": "P5.5 Motorul de căutare",
+  "source": {
+   "source": "P5",
+   "page": 1
+  },
+  "statement": "Un motor de căutare verifică, pe rând, site-uri independente, fiecare conținând un anumit cuvânt-cheie cu probabilitatea 0,2. Fie $X$ numărul de site-uri verificate până la primul care conține cuvântul, inclusiv acesta.\n\n(a) Ce repartiție are $X$? Calculați $\\mathbb{E}[X]$ și $\\mathrm{Var}[X]$.\n\n(b) Care este probabilitatea ca motorul să verifice cel puțin 5 site-uri?\n\n(c) Primele 10 site-uri nu conțin cuvântul. Care este probabilitatea ca motorul să mai verifice cel puțin 5 site-uri? Comparați cu (b).\n\n(d) Două motoare caută în paralel, independent, verificând câte un site pe pas. Ce repartiție are numărul de pași până când cel puțin unul dintre ele găsește cuvântul?",
+  "concepts": [
+   "09",
+   "08"
+  ],
+  "hints": [
+   "Verificările sunt experimente Bernoulli independente, repetate până la primul succes.",
+   "„Cel puțin 5 site-uri” înseamnă că primele 4 au eșuat: $\\{X \\ge 5\\} = \\{X > 4\\}$.",
+   "La (d), un pas eșuează doar dacă eșuează ambele motoare."
+  ],
+  "approach": "Notăm $p=\\frac15$ și $q=1-p=\\frac45$. Folosim $\\mathbb{P}(X>n)=q^n$: primele $n$ verificări eșuează. Restul sunt consecințe.",
+  "steps": [
+   {
+    "text": "(a) $X\\sim\\mathrm{Geom}\\left(\\frac15\\right)$, cu $\\mathbb{P}(X=n)=\\left(\\frac45\\right)^{n-1}\\frac15$, $n\\ge1$. Deci $\\mathbb{E}[X]=\\frac1p=5$ și $\\mathrm{Var}[X]=\\frac{1-p}{p^2}=\\frac{4/5}{1/25}=20$.",
+    "why": "Site-urile sunt independente și au aceeași probabilitate de succes, iar $X$ numără încercările până la primul succes, inclusiv. Media este demonstrată la curs [C5:8]; varianța este demonstrată în ghid, ca o completare."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(X\\ge5)=\\mathbb{P}(X>4)=q^4=\\left(\\frac45\\right)^4=\\frac{256}{625}=0{,}4096$.",
+    "why": "$X$ are valori întregi, deci $X\\ge5$ este același eveniment cu $X>4$: primele 4 site-uri nu conțin cuvântul. Independența dă produsul."
+   },
+   {
+    "text": "(c) Știm $X>10$. „Încă cel puțin 5” înseamnă $X\\ge15$, adică $X>14$. Deci $\\mathbb{P}(X>14\\mid X>10)=\\dfrac{\\mathbb{P}(X>14)}{\\mathbb{P}(X>10)}=\\dfrac{q^{14}}{q^{10}}=q^4=0{,}4096$.",
+    "why": "Definiția probabilității condiționate; $\\{X>14\\}\\subset\\{X>10\\}$, deci intersecția este $\\{X>14\\}$. Este aceeași valoare ca la (b): geometrica nu are memorie."
+   },
+   {
+    "text": "(d) Fie $X,Y\\sim\\mathrm{Geom}(p)$ independente și $M=\\min(X,Y)$. Pentru $n\\ge1$: $\\mathbb{P}(M>n)=\\mathbb{P}(X>n,\\,Y>n)=q^n\\cdot q^n=(q^2)^n=\\left(\\frac{16}{25}\\right)^n$.",
+    "why": "Minimul depășește $n$ dacă și numai dacă ambele depășesc $n$. Produsul vine din independența motoarelor."
+   },
+   {
+    "text": "Rezultă $M\\sim\\mathrm{Geom}(1-q^2)=\\mathrm{Geom}\\left(\\frac{9}{25}\\right)$, adică $\\mathrm{Geom}(0{,}36)$, cu media $\\frac{25}{9}\\approx2{,}78$ pași.",
+    "why": "O variabilă cu valori în $\\mathbb{N}^*$ pentru care $\\mathbb{P}(M>n)=(1-r)^n$ este $\\mathrm{Geom}(r)$, fiindcă $\\mathbb{P}(M=n)=\\mathbb{P}(M>n-1)-\\mathbb{P}(M>n)$. Direct: un pas reușește cu probabilitatea $0{,}2+0{,}2-0{,}04=0{,}36$."
+   }
+  ],
+  "code": {
+   "file": "p5-motor.py",
+   "region": "solutie"
+  },
+  "result": "(a) $X\\sim\\mathrm{Geom}(0{,}2)$, $\\mathbb{E}[X]=5$, $\\mathrm{Var}[X]=20$; (b) $0{,}4096$; (c) tot $0{,}4096$, din lipsa de memorie; (d) $\\mathrm{Geom}(0{,}36)$.",
+  "check": "Două motoare trebuie să termine mai repede decât unul: media scade de la 5 la 2,78, dar nu chiar la jumătate, fiindcă pot găsi cuvântul la același pas. Programul confirmă prin simulare.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p5-furtuna",
+  "group": "p5",
+  "chapter": "09",
+  "title": "P5.6 Calculatoare defectate de furtună",
+  "source": {
+   "source": "P5",
+   "page": 1
+  },
+  "statement": "În timpul unei furtuni, fiecare dintre cele 4000 de calculatoare ale unei companii se defectează cu probabilitatea $1/800$, independent de celelalte. Fie $X$ numărul de calculatoare defecte.\n\n(a) Ce repartiție are $X$? Cu ce repartiție o putem aproxima și de ce?\n\n(b) Aproximați $\\mathbb{P}(X=10)$ și $\\mathbb{P}(X<3)$.\n\n(c) Câte calculatoare de rezervă trebuie să aibă compania pentru a le putea înlocui pe toate cele defecte cu probabilitatea de cel puțin 95%?",
+  "concepts": [
+   "09",
+   "07"
+  ],
+  "hints": [
+   "Numeri succese în 4000 de experimente independente.",
+   "Cum arată $\\mathrm{Bin}(n, \\lambda/n)$ când $n$ este mare? Cât este $\\lambda$?",
+   "La (c) cauți cel mai mic $r$ cu $\\mathbb{P}(X\\le r)\\ge 0{,}95$. Adună termenii pe rând."
+  ],
+  "approach": "$X$ este binomială cu $n$ mare și $p$ mic, deci folosim limita din curs: $\\mathrm{Bin}(n,\\lambda/n)\\to\\mathrm{Poisson}(\\lambda)$, cu $\\lambda=np$.",
+  "steps": [
+   {
+    "text": "(a) $X\\sim\\mathrm{Bin}\\left(4000,\\frac1{800}\\right)$. Cum $np=\\frac{4000}{800}=5$, avem $X\\sim\\mathrm{Bin}\\left(n,\\frac{\\lambda}{n}\\right)$ cu $\\lambda=5$, deci $X$ este aproximativ $\\mathrm{Poisson}(5)$.",
+    "why": "Calculatoarele se defectează independent, cu aceeași probabilitate: binomială. Pentru $\\lambda$ fixat, masa lui $\\mathrm{Bin}(n,\\lambda/n)$ tinde la cea Poisson când $n\\to\\infty$ [C5:10]; aici $n=4000$ este mare, iar $p$ este mic."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(X=10)\\approx e^{-5}\\,\\frac{5^{10}}{10!}=0{,}0067379\\cdot\\frac{9\\,765\\,625}{3\\,628\\,800}\\approx0{,}0181$.",
+    "why": "Funcția de masă Poisson, cu $\\lambda=5$ și $k=10$."
+   },
+   {
+    "text": "$\\mathbb{P}(X<3)=\\mathbb{P}(X\\le2)\\approx e^{-5}\\left(1+5+\\frac{25}{2}\\right)=18{,}5\\,e^{-5}\\approx0{,}1247$.",
+    "why": "Valorile mai mici decât 3 sunt 0, 1 și 2; evenimentele sunt disjuncte, deci probabilitățile se adună."
+   },
+   {
+    "text": "(c) Cu $r$ rezerve înlocuim tot dacă $X\\le r$. Masa Poisson(5), pentru $k=0,\\dots,9$: 0,0067; 0,0337; 0,0842; 0,1404; 0,1755; 0,1755; 0,1462; 0,1044; 0,0653; 0,0363.",
+    "why": "Termenii se calculează repede din aproape în aproape: $p(k)=p(k-1)\\cdot\\frac{5}{k}$."
+   },
+   {
+    "text": "Sumele: $\\mathbb{P}(X\\le8)\\approx0{,}9319<0{,}95$ și $\\mathbb{P}(X\\le9)\\approx0{,}9682\\ge0{,}95$. Deci $r=9$.",
+    "why": "$\\mathbb{P}(X\\le r)$ crește cu $r$, deci cel mai mic $r$ bun este primul care trece de 0,95."
+   }
+  ],
+  "code": {
+   "file": "p5-furtuna.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\mathrm{Bin}(4000, 1/800)$, aproximată cu $\\mathrm{Poisson}(5)$; (b) $\\mathbb{P}(X=10)\\approx0{,}0181$, $\\mathbb{P}(X<3)\\approx0{,}1247$; (c) 9 calculatoare.",
+  "check": "Valorile exacte ale binomialei sunt 0,0181, 0,1245 și, la (c), 0,9320 pentru 8 și 0,9683 pentru 9: aceeași concluzie. Media este 5, deci e normal ca rezerva pentru 95% să fie ceva mai mare.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p5-sumapoisson",
+  "group": "p5",
+  "chapter": "09",
+  "title": "P5.7 Suma a două variabile Poisson independente",
+  "source": {
+   "source": "P5",
+   "page": 2
+  },
+  "statement": "Fie $X\\sim\\mathrm{Poisson}(\\alpha)$ și $Y\\sim\\mathrm{Poisson}(\\beta)$ independente. Arătați că $X+Y\\sim\\mathrm{Poisson}(\\alpha+\\beta)$.",
+  "concepts": [
+   "09",
+   "08"
+  ],
+  "hints": [
+   "Calculează $\\mathbb{P}(X+Y=n)$ împărțind după valoarea lui $X$.",
+   "Dacă $X=k$, atunci $Y=n-k$. Ce valori poate lua $k$?",
+   "Scoate $\\frac1{n!}$ în față și recunoaște binomul lui Newton."
+  ],
+  "approach": "Două variabile discrete au aceeași repartiție dacă au aceeași funcție de masă. Calculăm masa sumei în fiecare $n\\in\\mathbb{N}$.",
+  "steps": [
+   {
+    "text": "Fie $n\\in\\mathbb{N}$. $\\{X+Y=n\\}=\\bigcup_{k=0}^{n}\\{X=k,\\;Y=n-k\\}$, reuniune disjunctă.",
+    "why": "$X$ și $Y$ au valori în $\\mathbb{N}$, deci din $X+Y=n$ rezultă $0\\le X\\le n$. Evenimentele sunt disjuncte, fiindcă $X$ nu poate avea două valori deodată."
+   },
+   {
+    "text": "$\\mathbb{P}(X+Y=n)=\\sum_{k=0}^{n}\\mathbb{P}(X=k)\\,\\mathbb{P}(Y=n-k)$.",
+    "why": "Aditivitatea pe evenimente disjuncte, apoi independența lui $X$ și $Y$. Fără independență, pasul acesta nu este permis."
+   },
+   {
+    "text": "$=\\sum_{k=0}^{n}e^{-\\alpha}\\frac{\\alpha^k}{k!}\\cdot e^{-\\beta}\\frac{\\beta^{n-k}}{(n-k)!}=e^{-(\\alpha+\\beta)}\\,\\frac1{n!}\\sum_{k=0}^{n}\\frac{n!}{k!\\,(n-k)!}\\,\\alpha^k\\beta^{n-k}$.",
+    "why": "Înlocuim funcțiile de masă, scoatem factorii care nu depind de $k$, apoi înmulțim și împărțim cu $n!$."
+   },
+   {
+    "text": "$=e^{-(\\alpha+\\beta)}\\,\\frac{(\\alpha+\\beta)^n}{n!}$.",
+    "why": "Binomul lui Newton: $\\sum_{k=0}^n C_n^k\\alpha^k\\beta^{n-k}=(\\alpha+\\beta)^n$."
+   },
+   {
+    "text": "Relația are loc pentru orice $n\\in\\mathbb{N}$, deci $X+Y\\sim\\mathrm{Poisson}(\\alpha+\\beta)$. $\\square$",
+    "why": "Este exact funcția de masă Poisson cu parametrul $\\alpha+\\beta$."
+   }
+  ],
+  "code": {
+   "file": "p5-sumapoisson.py",
+   "region": "solutie"
+  },
+  "result": "$\\mathbb{P}(X+Y=n)=e^{-(\\alpha+\\beta)}\\frac{(\\alpha+\\beta)^n}{n!}$ pentru orice $n\\in\\mathbb{N}$.",
+  "check": "Mediile se potrivesc: $\\alpha+\\beta$; varianțele la fel, fiindcă la variabile independente se adună. Intuitiv: mesajele de pe două aplicații, adunate, sunt tot evenimente rare. Programul verifică identitatea simbolic pentru $n\\le8$.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-p6-mesaje",
+  "group": "p6",
+  "chapter": "09",
+  "title": "P6.1 Mesaje pe minut: parametrul și valoarea cea mai probabilă",
+  "source": {
+   "source": "P6",
+   "page": 1
+  },
+  "statement": "Numărul $X$ de mesaje primite într-un minut are repartiția $\\mathrm{Poisson}(\\lambda)$, cu $\\lambda>0$.\n\n(a) Știind că $\\mathbb{P}(X=1)=\\mathbb{P}(X=2)$, determinați $\\lambda$. Calculați apoi $\\mathbb{E}[X]$, $\\mathrm{Var}[X]$ și $\\mathbb{E}[X^2]$.\n\n(b) Arătați că $\\mathbb{P}(X=n)/\\mathbb{P}(X=n-1)=\\lambda/n$ pentru $n\\ge1$. Care este cea mai probabilă valoare a lui $X$ pentru $\\lambda=2$? Dar pentru $\\lambda=7/2$?\n\n(c) În datele unui call center, numărul de apeluri pe oră are media 4 și varianța 9. Este potrivit un model Poisson? De ce?",
+  "concepts": [
+   "09"
+  ],
+  "hints": [
+   "Scrie cele două probabilități și simplifică $e^{-\\lambda}$.",
+   "Raportul termenilor vecini spune când masa crește (raport peste 1) și când scade (sub 1).",
+   "Ce relație există între media și varianța unei variabile Poisson?"
+  ],
+  "approach": "Totul pornește din funcția de masă $\\mathbb{P}(X=n)=e^{-\\lambda}\\frac{\\lambda^n}{n!}$.",
+  "steps": [
+   {
+    "text": "(a) $e^{-\\lambda}\\lambda=e^{-\\lambda}\\frac{\\lambda^2}{2}\\iff\\lambda=\\frac{\\lambda^2}{2}\\iff\\lambda=2$.",
+    "why": "Împărțim la $e^{-\\lambda}>0$, apoi la $\\lambda>0$; soluția $\\lambda=0$ este exclusă de ipoteză."
+   },
+   {
+    "text": "$\\mathbb{E}[X]=2$, $\\mathrm{Var}[X]=2$, $\\mathbb{E}[X^2]=\\mathrm{Var}[X]+\\mathbb{E}[X]^2=2+4=6$.",
+    "why": "La Poisson, media și varianța sunt ambele $\\lambda$ [C6:2]. Pentru $\\mathbb{E}[X^2]$ inversăm formula varianței."
+   },
+   {
+    "text": "(b) $\\dfrac{\\mathbb{P}(X=n)}{\\mathbb{P}(X=n-1)}=\\dfrac{e^{-\\lambda}\\lambda^n/n!}{e^{-\\lambda}\\lambda^{n-1}/(n-1)!}=\\dfrac{\\lambda}{n}$.",
+    "why": "Împărțirea este permisă: masa Poisson este strict pozitivă în orice $n$. Apoi $\\frac{(n-1)!}{n!}=\\frac1n$."
+   },
+   {
+    "text": "Deci masa crește de la $n-1$ la $n$ când $n<\\lambda$, rămâne egală când $n=\\lambda$ și scade când $n>\\lambda$.",
+    "why": "Raportul este mai mare, egal, respectiv mai mic decât 1."
+   },
+   {
+    "text": "$\\lambda=2$: masa crește la $n=1$, este egală la $n=2$, apoi scade. Valorile cele mai probabile sunt **1 și 2**, fiecare cu $2e^{-2}\\approx0{,}2707$. $\\lambda=\\frac72$: crește pentru $n=1,2,3$ și scade de la $n=4$, deci cea mai probabilă valoare este **3**, cu probabilitatea $\\approx0{,}2158$.",
+    "why": "Când $\\lambda$ este întreg, maximul se atinge în două puncte, $\\lambda-1$ și $\\lambda$; altfel, doar în $[\\lambda]$."
+   },
+   {
+    "text": "(c) Nu. La o variabilă Poisson, $\\mathbb{E}[X]=\\mathrm{Var}[X]$, dar aici $4\\ne9$.",
+    "why": "Modelul are un singur parametru, care fixează și media, și varianța. Datele variază mult mai mult decât permite el. O explicație posibilă: rata apelurilor nu este constantă (ore de vârf) sau apelurile nu sunt independente."
+   }
+  ],
+  "code": {
+   "file": "p6-mesaje.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\lambda=2$, $\\mathbb{E}[X]=\\mathrm{Var}[X]=2$, $\\mathbb{E}[X^2]=6$; (b) pentru $\\lambda=2$: 1 și 2; pentru $\\lambda=7/2$: 3; (c) nu, media și varianța ar trebui să fie egale.",
+  "check": "La (a), egalitatea $\\mathbb{P}(X=1)=\\mathbb{P}(X=2)$ este chiar cazul $n=\\lambda=2$ de la (b). La (c), media și varianța din date sunt estimări, deci mici diferențe ar fi acceptabile; 4 față de 9 este o diferență mare, dacă datele sunt numeroase.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l7-bernbingeom",
+  "group": "l7",
+  "chapter": "09",
+  "title": "L7.1 Simularea variabilelor Bernoulli, binomiale și geometrice",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Simulați în Python, folosind funcția `np.random.random()` de generare a unui număr aleator din intervalul $[0,1)$, următoarele variabile aleatoare discrete:\n\n- Bernoulli, $X\\sim\\mathrm{Bernoulli}(p)$, $p\\in[0,1]$;\n- binomiale, $X\\sim\\mathrm{Bin}(n,p)$, $n\\in\\mathbb{N}$, $p\\in[0,1]$;\n- geometrice, $X\\sim\\mathrm{Geom}(p)$, $p\\in(0,1]$.\n\nConstruiți histogramele datelor obținute și verificați că aproximează funcțiile de masă ale variabilelor aleatoare simulate.",
+  "concepts": [
+   "07",
+   "09"
+  ],
+  "hints": [
+   "Pentru $U$ uniform pe $[0,1)$, cât este $\\mathbb{P}(U<p)$?",
+   "Binomiala este o sumă de variabile Bernoulli independente.",
+   "La geometrică, caută cel mai mic $k$ cu $F_X(k)=1-(1-p)^k>U$."
+  ],
+  "approach": "Pornim de la $\\mathbb{P}(U<t)=t$ pentru $t\\in[0,1]$. Construim Bernoulli, apoi binomiala ca sumă, iar geometrica din funcția ei de repartiție.",
+  "steps": [
+   {
+    "text": "Bernoulli: $X=1$ dacă $U<p$, altfel $X=0$. Avem $\\mathbb{P}(X=1)=\\mathbb{P}(U<p)=p$.",
+    "why": "$U$ cade în $[0,p)$ cu probabilitatea egală cu lungimea intervalului. Merge și pentru $p=0$ (niciodată) și $p=1$ (mereu, fiindcă $U<1$)."
+   },
+   {
+    "text": "Binomială: $X=\\sum_{i=1}^{n}\\mathbf{1}_{\\{U_i<p\\}}$, cu $U_1,\\dots,U_n$ independente.",
+    "why": "$\\mathrm{Bin}(n,p)$ numără succesele din $n$ experimente Bernoulli independente. În cod: o matrice $N\\times n$, cu sumă pe linii."
+   },
+   {
+    "text": "Geometrică, pentru $p<1$: $X=\\left\\lceil\\dfrac{\\ln(1-U)}{\\ln(1-p)}\\right\\rceil$. Verificare: $X>n\\iff\\frac{\\ln(1-U)}{\\ln(1-p)}>n\\iff\\ln(1-U)<n\\ln(1-p)\\iff 1-U<(1-p)^n$, cu probabilitatea $(1-p)^n$.",
+    "why": "Pentru $n$ întreg, $\\lceil y\\rceil>n\\iff y>n$. Semnul inegalității se schimbă, fiindcă $\\ln(1-p)<0$. O variabilă cu $\\mathbb{P}(X>n)=(1-p)^n$ este $\\mathrm{Geom}(p)$ [C5:7]."
+   },
+   {
+    "text": "Cazuri limită: pentru $p=1$, $X=1$ mereu (formula ar împărți la $\\ln 0$). Dacă $U=0$, formula dă 0, de aceea luăm maximul cu 1.",
+    "why": "`np.random.random()` poate întoarce 0, cu probabilitate neglijabilă, dar valoarea 0 nu aparține geometricei. Folosim $1-U\\in(0,1]$, ca logaritmul să fie definit."
+   },
+   {
+    "text": "Histograma: pentru fiecare valoare $k$, frecvența relativă $\\frac{\\#\\{i:\\,X_i=k\\}}{N}$, desenată lângă $p_X(k)$. Cu $N=100\\,000$, cele mai mari diferențe sunt de ordinul $0{,}003$.",
+    "why": "Frecvența relativă aproximează probabilitatea când $N$ este mare. Abaterea ei standard este $\\sqrt{p_X(k)(1-p_X(k))/N}\\le\\frac{1}{2\\sqrt N}\\approx0{,}0016$."
+   }
+  ],
+  "code": {
+   "file": "l7-bernbingeom.py",
+   "region": "solutie"
+  },
+  "result": "Frecvențele simulate se suprapun peste funcțiile de masă: pentru $N=100\\,000$, abaterile sunt sub 0,004 la Bernoulli(0,3), Bin(10; 0,4) și Geom(0,2).",
+  "check": "Compară și mediile: teoretic $0{,}3$, $np=4$ și $\\frac1p=5$; simulat 0,303, 3,999 și 5,002. Dacă histograma geometricei începe de la 0, ai numărat eșecurile, nu încercările.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-l7-poisson",
+  "group": "l7",
+  "chapter": "09",
+  "title": "L7.3 Simularea unei variabile Poisson; apropierea de binomială",
+  "source": {
+   "source": "L7",
+   "page": 1
+  },
+  "statement": "Folosiți strategia de la EX#2 (simularea unei variabile discrete cu valorile $x_1,\\dots,x_n$ și probabilitățile $p_1,\\dots,p_n$) pentru a simula o variabilă aleatoare discretă $X\\sim\\mathrm{Poisson}(\\lambda)$, $\\lambda>0$.\n\ni) Construiți histograma datelor obținute și verificați că aproximează funcția de masă a variabilei aleatoare Poisson.\n\nii) Pentru $\\lambda=2$ și $n\\in\\{5,15,50\\}$, verificați grafic că distribuțiile $\\mathrm{Bin}(n,\\lambda/n)$ și $\\mathrm{Poisson}(\\lambda)$ sunt asemănătoare.",
+  "concepts": [
+   "09",
+   "05"
+  ],
+  "hints": [
+   "Împarte $[0,1)$ în intervale de lungimi $p(0), p(1), p(2),\\dots$ și vezi în care cade $U$.",
+   "Poisson are o infinitate de valori. Oprește-te când probabilitatea rămasă este neglijabilă.",
+   "Calculează masa din aproape în aproape: $p(k)=p(k-1)\\cdot\\lambda/k$."
+  ],
+  "approach": "Alegem $X$ = cel mai mic $k$ pentru care $p(0)+\\dots+p(k)>U$. Pentru (ii) comparăm direct cele două funcții de masă.",
+  "steps": [
+   {
+    "text": "Regula: $X=k\\iff s_{k-1}\\le U<s_k$, unde $s_k=p(0)+\\dots+p(k)$ și $s_{-1}=0$. Deci $\\mathbb{P}(X=k)=s_k-s_{k-1}=p(k)$.",
+    "why": "$U$ este uniform, deci probabilitatea unui interval este lungimea lui. În cod: `np.searchsorted(sume, u, side=\"right\")`."
+   },
+   {
+    "text": "Valorile: $p(0)=e^{-\\lambda}$ și $p(k)=p(k-1)\\cdot\\frac{\\lambda}{k}$. Ne oprim când $1-s_k<10^{-12}$.",
+    "why": "Raportul termenilor vecini este $\\lambda/k$ (problema P6.1). Evităm factorialele mari. Ce tăiem are o probabilitate invizibilă la $N=100\\,000$ de simulări."
+   },
+   {
+    "text": "i) Pentru $\\lambda=2$ comparăm frecvența fiecărui $k$ cu $p(k)$: 0,1353; 0,2707; 0,2707; 0,1804; 0,0902; 0,0361; … Media și varianța simulate ies aproape de 2.",
+    "why": "La Poisson, $\\mathbb{E}[X]=\\mathrm{Var}[X]=\\lambda$ [C6:2], deci verificăm ambele."
+   },
+   {
+    "text": "ii) Cea mai mare diferență $\\max_k|\\mathbb{P}(\\mathrm{Bin}(n,2/n)=k)-p(k)|$ este 0,0749 pentru $n=5$, 0,0198 pentru $n=15$ și 0,0056 pentru $n=50$.",
+    "why": "Este limita din curs: pentru $\\lambda$ fixat, $\\mathbb{P}(X_n=k)\\to e^{-\\lambda}\\frac{\\lambda^k}{k!}$ când $n\\to\\infty$ [C5:10]. La $n=5$ se vede clar diferența, de exemplu $\\mathrm{Bin}(5;\\,0{,}4)$ nu poate depăși 5."
+   }
+  ],
+  "code": {
+   "file": "l7-poisson.py",
+   "region": "solutie"
+  },
+  "result": "Histograma urmează funcția de masă Poisson(2), iar $\\mathrm{Bin}(n,2/n)$ se apropie de ea: diferența maximă scade de la 0,0749 ($n=5$) la 0,0056 ($n=50$).",
+  "check": "Media lui $\\mathrm{Bin}(n,2/n)$ este 2 pentru orice $n$, iar varianța este $2(1-\\frac2n)$: 1,2; 1,73; 1,92, tot mai aproape de 2, varianța Poisson.",
+  "status": "verificat"
+ },
+ {
+  "id": "ps-curs-whatsapp",
+  "group": "curs",
+  "chapter": "09",
+  "title": "C5 Cel puțin 5 mesaje într-o oră",
+  "source": {
+   "source": "C5",
+   "page": 9
+  },
+  "statement": "Primesc în medie $\\lambda=3$ mesaje pe WhatsApp pe oră. Care este probabilitatea să primesc cel puțin 5 mesaje într-o oră?\n\n(a) Împarte ora în $n=3600$ de secunde și modelează numărul de mesaje cu $X_n\\sim\\mathrm{Bin}\\left(n,\\frac{\\lambda}{n}\\right)$. Calculează $\\mathbb{P}(X_n\\ge5)$.\n\n(b) Calculează aceeași probabilitate cu repartiția $\\mathrm{Poisson}(3)$ și compară.",
+  "concepts": [
+   "09",
+   "07"
+  ],
+  "hints": [
+   "Treci la complementară: „cel puțin 5” are o infinitate de cazuri la Poisson, „cel mult 4” are doar cinci.",
+   "La (b), scoate $e^{-3}$ factor comun."
+  ],
+  "approach": "Folosim $\\mathbb{P}(X\\ge5)=1-\\mathbb{P}(X\\le4)$ în ambele modele.",
+  "steps": [
+   {
+    "text": "(a) $\\mathbb{P}(X_n\\ge5)=1-\\sum_{k=0}^{4}C_{3600}^{k}\\left(\\frac{1}{1200}\\right)^k\\left(\\frac{1199}{1200}\\right)^{3600-k}$.",
+    "why": "Presupunem cel mult un mesaj pe secundă, independent de celelalte secunde, cu probabilitatea $\\frac{\\lambda}{n}=\\frac{3}{3600}=\\frac1{1200}$."
+   },
+   {
+    "text": "Termenii pentru $k=0,\\dots,4$: 0,04972; 0,14930; 0,22407; 0,22414; 0,16810. Suma este $\\approx0{,}81533$, deci $\\mathbb{P}(X_n\\ge5)\\approx0{,}18467$.",
+    "why": "Calcul numeric, făcut de program. De mână este greoi: tocmai de aceea căutăm o aproximare."
+   },
+   {
+    "text": "(b) $\\mathbb{P}(X\\ge5)=1-e^{-3}\\left(1+3+\\frac92+\\frac{27}{6}+\\frac{81}{24}\\right)=1-16{,}375\\,e^{-3}\\approx0{,}18474$.",
+    "why": "Funcția de masă Poisson pentru $k=0,\\dots,4$, cu $\\lambda=3$. Evenimentele sunt disjuncte, deci se adună."
+   },
+   {
+    "text": "Diferența este $\\approx0{,}00007$.",
+    "why": "$n=3600$ este mare, iar masa lui $\\mathrm{Bin}(n,\\lambda/n)$ tinde la cea Poisson [C5:10]. Cu ora împărțită în milisecunde, primele șase zecimale coincid."
+   }
+  ],
+  "code": {
+   "file": "curs-whatsapp.py",
+   "region": "solutie"
+  },
+  "result": "(a) $\\approx0{,}18467$; (b) $1-16{,}375\\,e^{-3}\\approx0{,}18474$. Practic aceeași valoare, dar a doua se calculează imediat.",
+  "check": "Media este 3, deci 5 sau mai multe mesaje trebuie să fie posibil, dar nu frecvent: cam o oră din cinci sau șase.",
+  "status": "verificat"
+ }
+]
