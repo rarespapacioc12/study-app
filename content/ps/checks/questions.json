@@ -2996,5 +2996,1030 @@
    "expr": "x=np.random.default_rng(1).integers(1,7,100000)\nprint(abs(np.mean(x<=3)-.5)<.01, abs(np.mean(x<3)-1/3)<.01, abs(np.mean(x==3)-1/6)<.01)",
    "expect": "True True True"
   }
+ ],
+ "ps-c13-0001": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(0,201), [(m1,12)], lambda x: x>=30)",
+   "expect": "0.4"
+  }
+ ],
+ "ps-c13-0002": [
+  {
+   "expr": "d = rep({-5:'1/3', 10:'2/3'}); print(E(d), Pd(d, lambda x: x>=10), Pd(d, lambda x: x>=10) <= F(5,10))",
+   "expect": "5 2/3 False"
+  }
+ ],
+ "ps-c13-0003": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "round(1 - mx(range(0,101), [(m1,3)], lambda x: x>=12), 4)",
+   "expect": "0.75"
+  }
+ ],
+ "ps-c13-0004": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(10,201), [(m1,14)], lambda x: x>=30)",
+   "expect": "0.2"
+  }
+ ],
+ "ps-c13-0005": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(-50,11), [(m1,8)], lambda x: x<=4)",
+   "expect": "0.3333"
+  }
+ ],
+ "ps-c13-0006": [
+  {
+   "expr": "d = rep({0:'1/2', 100:'1/2'}); c = {50: F(1)}; print(E(d), Pd(d, lambda x: x>=40), Pd(c, lambda x: x>=40))",
+   "expect": "50 1/2 1"
+  }
+ ],
+ "ps-c13-0008": [
+  {
+   "expr": "d = rep({0:'1/2', 4:'1/2'}); t = Pd(d, lambda x: x>=-1); print(E(d) >= -1*t, t <= E(d)/-1, t)",
+   "expect": "True False 1"
+  }
+ ],
+ "ps-c13-0009": [
+  {
+   "expr": "D = [rep({0:'3/4',8:'1/4'}), rep({0:'7/8',16:'1/8'}), rep({1:'6/7',8:'1/7'}), rep({0:'1/2',4:'1/2'})]; print([int(E(d)) for d in D], [Pd(d, lambda x: x>=8) == E(d)/8 for d in D])",
+   "expect": "[2, 2, 2, 2] [True, False, False, False]"
+  }
+ ],
+ "ps-c13-0010": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "[mx(range(0,201), [(m1,m)], lambda x: x>=5*m) for m in (2,7,10)]",
+   "expect": "[0.2, 0.2, 0.2]"
+  }
+ ],
+ "ps-c13-0011": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "next(a for a in range(1,1000) if mx(range(0,1001), [(m1,6)], lambda x: x>=a) <= 0.1)",
+   "expect": "60"
+  }
+ ],
+ "ps-c13-0012": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(-60,61), [(m2,100)], lambda x: abs(x)>=20)",
+   "expect": "0.25"
+  }
+ ],
+ "ps-c13-0013": [
+  {
+   "expr": "print([Pd(d, lambda x: x>=20) for d in (dict([(10,F(1))]), rep({0:'1/2',20:'1/2'}), rep({5:'2/3',20:'1/3'}))], [E(d) for d in (dict([(10,F(1))]), rep({0:'1/2',20:'1/2'}), rep({5:'2/3',20:'1/3'}))] == [10]*3)",
+   "expect": "[0, Fraction(1, 2), Fraction(1, 3)] True"
+  }
+ ],
+ "ps-c13-0014": [
+  {
+   "expr": "import numpy as np\nx = np.array([0, 0, 0, 8])\nprint((x >= 4).mean(), x.mean() / 4)",
+   "expect": "0.25 0.5"
+  }
+ ],
+ "ps-c13-0015": [
+  {
+   "expr": "print(P(lambda w: sum(w)>=10, spatiu(ZAR,ZAR)), E(suma(zar,zar)), F(1,6) <= F(7,10))",
+   "expect": "1/6 7 True"
+  }
+ ],
+ "ps-c13-0016": [
+  {
+   "expr": "d = rep({0:'1/2',4:'1/2'}); T = indep2(d,d,d); print(E(d), Pd(T, lambda t: min(t)>=4), all(E(x)==2 and Pd(indep2(x,x,x), lambda t: min(t)>=4) <= F(1,8) for x in (rep({1:'1/2',3:'1/2'}), rep({1:'3/4',5:'1/4'}), rep({0:'2/3',6:'1/3'}))))",
+   "expect": "2 1/8 True"
+  }
+ ],
+ "ps-c13-0017": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(60,141), [(m1,100),(m2,10016)], lambda x: abs(x-100)>=10)",
+   "expect": "0.16"
+  }
+ ],
+ "ps-c13-0018": [
+  {
+   "expr": "d = rep({38:'1/5', 53:'4/5'}); print(E(d), Var(d), Pd(d, lambda x: 38<x<65), 1 - F(36,144) <= F(4,5) < F(21,25))",
+   "expect": "50 36 4/5 True"
+  },
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(0,101), [(m1,50),(m2,2536)], lambda x: not 38<x<65) <= 0.25",
+   "expect": "True"
+  }
+ ],
+ "ps-c13-0019": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "next(k for k in np.arange(0.5, 30, 0.5) if 1 - mx(range(-60,61), [(m1,0),(m2,4)], lambda x: abs(x)>=2*k) >= 0.9599)",
+   "expect": "5.0"
+  }
+ ],
+ "ps-c13-0021": [
+  {
+   "expr": "print(E(zar, lambda x: x-F(7,2)), Pd(zar, lambda x: x-F(7,2)>=2))",
+   "expect": "0 1/6"
+  }
+ ],
+ "ps-c13-0022": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(-30,31), [(m1,0),(lambda x: x**4,48)], lambda x: abs(x)>=4)",
+   "expect": "0.1875"
+  }
+ ],
+ "ps-c13-0023": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(0,21), [(m1,7),(m2,49)], lambda x: abs(x-7)>=1)",
+   "expect": "0.0"
+  }
+ ],
+ "ps-c13-0024": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "[a for a in range(1,31) if mx(range(-60,101), [(m1,20),(m2,425)], lambda x: abs(x-20)>=a) < 0.9999][0]",
+   "expect": "6"
+  }
+ ],
+ "ps-c13-0025": [
+  {
+   "expr": "D = [rep({-1:'4/5',4:'1/5'}), rep({-4:'1/8',0:'3/4',4:'1/8'}), rep({-4:'1/5',1:'4/5'}), rep({-2:'1/2',2:'1/2'})]; print([(int(E(d)), int(Var(d)), str(Pd(d, lambda x: x>=4)), Pd(d, lambda x: x>=4) > F(1,8)) for d in D])",
+   "expect": "[(0, 4, '1/5', True), (0, 4, '1/8', False), (0, 4, '0', False), (0, 4, '0', False)]"
+  }
+ ],
+ "ps-c13-0026": [
+  {
+   "expr": "b = bin(100, F(1,2)); print(E(b), Var(b), Pd(b, lambda s: s>60) == Pd(b, lambda s: abs(s-50)>=11)/2, Var(b)/121/2, Pd(b, lambda s: s>60) <= F(25,242))",
+   "expect": "50 25 True 25/242 True"
+  }
+ ],
+ "ps-c13-0027": [
+  {
+   "expr": "g = lambda x: float((np.abs(x - x.mean()) >= 2*x.std()).mean())\nA = [np.array([-1]*10+[1]*10+[0]*80), np.array([1]*5+[0]*95), np.array([0,1]*50)]\nprint([g(x) for x in A], max(g(np.random.standard_cauchy(k)) for k in range(3,60) for _ in range(200)) <= 0.25)",
+   "expect": "[0.2, 0.05, 0.0] True"
+  },
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "mx(range(-40,41), [(m1,0),(m2,4)], lambda x: abs(x)>=4)",
+   "expect": "0.25"
+  }
+ ],
+ "ps-c13-0028": [
+  {
+   "expr": "d = rep({65:'1/2', 85:'1/2'}); T = suma(*[d]*25); print(E(d), Var(d), Var(T)/125**2, Pd(T, lambda s: abs(s-E(T))>=125) <= F(4,25))",
+   "expect": "75 100 4/25 True"
+  }
+ ],
+ "ps-c13-0029": [
+  {
+   "expr": "ok = True\nfor _ in range(3000):\n    v = np.random.randint(-20, 21, 5); p = np.random.dirichlet([0.3]*5); m = v@p; s = sqrt(max(((v-m)**2)@p, 0)); ok &= s < 1e-6 or p[np.abs(v-m) < 2*s*(1+1e-9)].sum() >= 0.75 - 1e-9\nprint(ok)",
+   "expect": "True"
+  }
+ ],
+ "ps-c13-0030": [
+  {
+   "expr": "d = rep({-10:'1/50', 0:'24/25', 10:'1/50'}); print(E(d), Var(d), Pd(d, lambda x: x>=10))",
+   "expect": "0 4 1/50"
+  },
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "0 < mx(range(-60,61), [(m1,0),(m2,4)], lambda x: x>=10) <= 0.04",
+   "expect": "True"
+  }
+ ],
+ "ps-c13-0031": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "[mx(range(0,401), [(m1,3)], lambda x: x>=a) for a in (20,40)] + [mx(range(-100,101), [(m1,0),(m2,16)], lambda x: abs(x)>=a) for a in (10,20)]",
+   "expect": "[0.15, 0.075, 0.16, 0.04]"
+  }
+ ],
+ "ps-c13-0032": [
+  {
+   "expr": "[v for v in range(1,101) if F(v,(20-10)**2) < F(10,20)][-1]",
+   "expect": "49"
+  }
+ ],
+ "ps-c13-0033": [
+  {
+   "decl": "from scipy.optimize import linprog\ndef mx(vals, mom, ev):\n    vals = list(vals)\n    res = linprog([-1.0 if ev(v) else 0.0 for v in vals], A_eq=[[1.0]*len(vals)] + [[float(g(v)) for v in vals] for g, _ in mom], b_eq=[1.0] + [float(m) for _, m in mom])\n    return round(-res.fun, 4) + 0.0\nm1 = lambda x: x\nm2 = lambda x: x*x",
+   "expr": "0 < mx(range(0,101), [(m1,10),(m2,116)], lambda x: x<=2) <= 0.25",
+   "expect": "True"
+  },
+  {
+   "expr": "d = rep({2:'1/8', 10:'3/4', 18:'1/8'}); print(E(d), Var(d), Pd(d, lambda x: x<=2) <= F(1,4))",
+   "expect": "10 16 True"
+  }
+ ],
+ "ps-c13-0034": [
+  {
+   "expr": "d = {F(4):F(1,10), F(2,3):F(9,10)}; c = rep({0:'1/2',2:'1/2'}); print(E(d), Var(d), Pd(d, lambda x: x>=4), E(c), Var(c), Pd(c, lambda x: x>=4))",
+   "expect": "1 1 1/10 1 1 0"
+  }
+ ],
+ "ps-c13-0035": [
+  {
+   "expr": "import sympy as s\nx = s.symbols('x', positive=True); p = 2/x**3\nprint(s.integrate(p,(x,1,s.oo)), s.integrate(x*p,(x,1,s.oo)), s.integrate(x**2*p,(x,1,s.oo)), s.integrate(p,(x,10,s.oo)))",
+   "expect": "1 2 oo 1/100"
+  }
+ ],
+ "ps-c13-0036": [
+  {
+   "expr": "from scipy.optimize import linprog\nprint(max(round(-linprog([-(v-m)**2 for v in range(2,11)], A_eq=[[1]*9, list(range(2,11))], b_eq=[1,m]).fun, 6) for m in np.arange(2,10.1,0.5)))",
+   "expect": "16.0"
+  }
+ ],
+ "ps-c13-0037": [
+  {
+   "expr": "from scipy.optimize import linprog\ng = np.linspace(0,1,101)\nprint(round(-linprog(-(g-0.2)**2, A_eq=[np.ones(101), g], b_eq=[1,0.2]).fun, 6), F(4,25) == F(16,100))",
+   "expect": "0.16 True"
+  }
+ ],
+ "ps-c13-0038": [
+  {
+   "expr": "d = rep({-1:'1/2', 11:'1/2'}); print(E(d), Var(d), Var(f(lambda s: F(s,9), suma(*[d]*9))))",
+   "expect": "5 36 4"
+  }
+ ],
+ "ps-c13-0039": [
+  {
+   "expr": "d = rep({-2:'1/2', 2:'1/2'}); m = f(lambda s: F(s,100), suma(*[d]*100)); print(Var(m)/F(1,2)**2, Pd(m, lambda x: abs(x)>=F(1,2)) <= F(4,25))",
+   "expect": "4/25 True"
+  }
+ ],
+ "ps-c13-0040": [
+  {
+   "expr": "d = zar; m = f(lambda x: F(10*x,10), d); print(Var(m) == Var(d), Var(d)/10 == Var(m))",
+   "expect": "True False"
+  }
+ ],
+ "ps-c13-0041": [
+  {
+   "expr": "d = rep({(2,2):'3/8', (-2,-2):'3/8', (2,-2):'1/8', (-2,2):'1/8'}); print(Var(marg(d,0)), Var(marg(d,1)), Cov(d), Var(f(lambda t: F(t[0]+t[1],2), d)))",
+   "expect": "4 4 2 3"
+  }
+ ],
+ "ps-c13-0043": [
+  {
+   "expr": "x = np.random.random((100_000, 25)); print(abs(x.mean(axis=1).var()*300 - 1) < 0.03)",
+   "expect": "True"
+  }
+ ],
+ "ps-c13-0044": [
+  {
+   "expr": "a, b = rep({-1:'1/2',1:'1/2'}), rep({-2:'1/2',2:'1/2'}); print(Var(a), Var(b), Var(f(lambda s: F(s,3), suma(a,b,b))))",
+   "expect": "1 4 1"
+  }
+ ],
+ "ps-c13-0045": [
+  {
+   "expr": "print({str(k): str(v) for k, v in f(lambda s: F(s,3), bin(3, F(1,2))).items()})",
+   "expect": "{'0': '1/8', '1/3': '3/8', '2/3': '3/8', '1': '1/8'}"
+  }
+ ],
+ "ps-c14-0001": [
+  {
+   "decl": "def nmin(ps, eps, alfa, k=1):\n    v = max(Var(f(lambda x: k*x, bernoulli(p))) for p in ps); n = 1; e2 = F(eps)**2; a = F(alfa)\n    lo, hi = 0, 1\n    while v/(hi*e2) > a: hi *= 2\n    while hi - lo > 1:\n        m = (lo+hi)//2\n        if v/(m*e2) > a: lo = m\n        else: hi = m\n    return hi\nG = [F(i,100) for i in range(101)]",
+   "expr": "nmin(G, '0.1', '0.1')",
+   "expect": "250"
+  }
+ ],
+ "ps-c14-0003": [
+  {
+   "decl": "def nmin(ps, eps, alfa, k=1):\n    v = max(Var(f(lambda x: k*x, bernoulli(p))) for p in ps); n = 1; e2 = F(eps)**2; a = F(alfa)\n    lo, hi = 0, 1\n    while v/(hi*e2) > a: hi *= 2\n    while hi - lo > 1:\n        m = (lo+hi)//2\n        if v/(m*e2) > a: lo = m\n        else: hi = m\n    return hi\nG = [F(i,100) for i in range(101)]",
+   "expr": "print(1 - max(Var(bernoulli(p)) for p in G)/(1000*F('0.01')))",
+   "expect": "39/40"
+  }
+ ],
+ "ps-c14-0004": [
+  {
+   "expr": "next(F(k,10000) for k in range(1,5000) if F(1,4)/(2500*F(k,10000)**2) <= F(4,100))",
+   "expect": "1/20"
+  }
+ ],
+ "ps-c14-0006": [
+  {
+   "expr": "max(Var(bernoulli(F(i,1000))) for i in range(1001))",
+   "expect": "1/4"
+  }
+ ],
+ "ps-c14-0007": [
+  {
+   "decl": "def nmin(ps, eps, alfa, k=1):\n    v = max(Var(f(lambda x: k*x, bernoulli(p))) for p in ps); n = 1; e2 = F(eps)**2; a = F(alfa)\n    lo, hi = 0, 1\n    while v/(hi*e2) > a: hi *= 2\n    while hi - lo > 1:\n        m = (lo+hi)//2\n        if v/(m*e2) > a: lo = m\n        else: hi = m\n    return hi\nG = [F(i,100) for i in range(101)]",
+   "expr": "nmin([F(i,100) for i in range(80,101)], '0.1', '0.1')",
+   "expect": "160"
+  }
+ ],
+ "ps-c14-0009": [
+  {
+   "expr": "print(1-F(1,4)/(400*F(1,100)), r(Pd(bin(400,F(1,2)), lambda k: abs(k-200)<40), 2) >= 0.99)",
+   "expect": "15/16 True"
+  }
+ ],
+ "ps-c14-0010": [
+  {
+   "expr": "om = range(20); a = lambda w: w!=0; b = lambda w: w!=1; print(P(a,om), P(b,om), P(lambda w: a(w) and b(w), om))",
+   "expect": "19/20 19/20 9/10"
+  }
+ ],
+ "ps-c14-0011": [
+  {
+   "expr": "float(F(1,4)/(F('0.1')*F('0.02')**2) / (F(1,4)/(F('0.05')*F('0.06')**2)))",
+   "expect": "4.5"
+  }
+ ],
+ "ps-c14-0012": [
+  {
+   "expr": "max([F(60,100),F(95,100),F(30,100),F(10,100)], key=lambda p: Var(f(lambda k: F(k,100), bin(100,p))))",
+   "expect": "3/5"
+  }
+ ],
+ "ps-c14-0013": [
+  {
+   "expr": "[1-1/(4*1000*F(e)**2) for e in ('0.1','0.05','0.02')] == sorted([1-1/(4*1000*F(e)**2) for e in ('0.1','0.05','0.02')], reverse=True)",
+   "expect": "True"
+  }
+ ],
+ "ps-c14-0014": [
+  {
+   "expr": "[r(Pd(bin(n,F(1,2)), lambda k: abs(F(k,n)-F(1,2))>=F(1,10)),3) for n in (10,100,400)] + [r(Pd(bin(n,F(1,2)), lambda k: abs(k-F(n,2))>=5),2) for n in (10,100,400)]",
+   "expect": "[0.754, 0.057, 0.0, 0.0, 0.37, 0.65]"
+  }
+ ],
+ "ps-c14-0015": [
+  {
+   "expr": "[str(bin(n,F(1,2))[n//2]) for n in (2,4)] + [r(bin(n,F(1,2))[n//2],3) for n in (100,1000,3000)]",
+   "expect": "['1/2', '3/8', 0.08, 0.025, 0.015]"
+  }
+ ],
+ "ps-c14-0016": [
+  {
+   "expr": "print(E(bin(900,F(1,2)), lambda k: F(60+k,1000)))",
+   "expect": "51/100"
+  }
+ ],
+ "ps-c14-0017": [
+  {
+   "expr": "[P(lambda w: abs(F(sum(w),n)-F(1,2))>=F(1,10), spatiu(*[(0,1)]*n)) for n in (2,3)]",
+   "expect": "[Fraction(1, 2), Fraction(1, 1)]"
+  }
+ ],
+ "ps-c14-0018": [
+  {
+   "expr": "import sympy as s\nn = s.symbols('n', positive=True)\nprint([s.limit(1/(n*e**2), n, s.oo) for e in (n**s.Rational(-1,4), 1/s.sqrt(n), 1/n, 5/s.sqrt(n))])",
+   "expect": "[0, 1, oo, 1/25]"
+  }
+ ],
+ "ps-c14-0019": [
+  {
+   "expr": "x = np.random.randint(1,7,1_000_000).astype(float); print(E(zar, lambda v: v*v), abs((x**2).mean() - 91/6) < 0.06)",
+   "expect": "91/6 True"
+  }
+ ],
+ "ps-c14-0020": [
+  {
+   "expr": "print(E(f(lambda w: int(w>=5), zar)) == Pd(zar, lambda w: w>=5))",
+   "expect": "True"
+  }
+ ],
+ "ps-c14-0021": [
+  {
+   "expr": "[(sqrt(Var(bin(n,F(1,2)))), r(sqrt(Var(f(lambda k: F(k,n), bin(n,F(1,2))))),4)) for n in (100,)] + [(sqrt(sum([F(1,4)]*10000)), sqrt(sum([F(1,4)]*10000))/10000)]",
+   "expect": "[(5.0, 0.05), (50.0, 0.005)]"
+  }
+ ],
+ "ps-c14-0022": [
+  {
+   "expr": "print(P(lambda w: abs(F(sum(w),4)-F(1,2))>=F(3,10), spatiu(*[(0,1)]*4))); u = np.random.random((1_000_000,4)); print(abs((np.abs((u<0.5).mean(axis=1)-0.5)>=0.3).mean()-1/8) < 0.002)",
+   "expect": "1/8 True"
+  }
+ ],
+ "ps-c14-0023": [
+  {
+   "expr": "x = np.where(np.random.random((400,20000)) < 0.25, 1.0, -1.0); m = x.mean(axis=1); print(E(rep({1:'1/4',-1:'3/4'})), (abs(m+0.5)<0.05).all(), (x.sum(axis=1) < -9000).all())",
+   "expect": "-1/2 True True"
+  }
+ ],
+ "ps-c14-0024": [
+  {
+   "expr": "print(E(zar), E(suma(zar,zar)), E(f(max, indep2(zar,zar))), E(bin(5,F(1,2))))",
+   "expect": "7/2 7 161/36 5/2"
+  }
+ ],
+ "ps-c14-0025": [
+  {
+   "expr": "import sympy as s\nn = s.symbols('n', positive=True)\nprint([s.limit(v/n, n, s.oo) for v in (s.Integer(10)**6, s.sqrt(n), n/100, n**2)])",
+   "expect": "[0, 0, 1/100, oo]"
+  }
+ ],
+ "ps-c14-0026": [
+  {
+   "expr": "import sympy as s\nn, i = s.symbols('n i', positive=True, integer=True)\nprint(s.limit(s.summation(i,(i,1,n))/n**2, n, s.oo))",
+   "expect": "1/2"
+  }
+ ],
+ "ps-c14-0027": [
+  {
+   "expr": "a, b = rep({-1:'1/2',1:'1/2'}), rep({0:'1/2',2:'1/2'}); T = f(lambda s: F(s,200), suma(*[a,b]*100)); print(Var(a), Var(b), E(T), Var(T), r(Pd(T, lambda x: abs(x-F(1,2))>=F(1,4)),3))",
+   "expect": "1 1 1/2 1/200 0.0"
+  }
+ ],
+ "ps-c14-0028": [
+  {
+   "expr": "def v(n):\n    c = [min(i+1, 2, n+1-i) for i in range(n+1)]\n    d = f(lambda t: F(sum(t[i]+t[i+1] for i in range(n)), n), unif(spatiu(*[(-1,1)]*(n+1))))\n    return E(d), Var(d)\nprint([v(n) == (0, F(4*n-2, n*n)) for n in (2,3,4,6)])",
+   "expect": "[True, True, True, True]"
+  }
+ ],
+ "ps-c14-0029": [
+  {
+   "expr": "u = np.random.random(100000); print(abs(((u+(1-u))/2).var()) < 1e-20, abs(np.mean(u*(1-u)) - 0.25 + 1/12) < 0.002)",
+   "expect": "True True"
+  }
+ ],
+ "ps-c14-0030": [
+  {
+   "expr": "print(Var(rep({-1:'1/2',1:'1/2'})), r(integ(lambda x: x*x/6, -3, 3)))",
+   "expect": "1 3.0"
+  }
+ ],
+ "ps-c14-0031": [
+  {
+   "expr": "n = 10000; print(sum([F(100)]*n)/n**2/F(1,4))",
+   "expect": "1/25"
+  }
+ ],
+ "ps-c14-0033": [
+  {
+   "decl": "def nmin(ps, eps, alfa, k=1):\n    v = max(Var(f(lambda x: k*x, bernoulli(p))) for p in ps); n = 1; e2 = F(eps)**2; a = F(alfa)\n    lo, hi = 0, 1\n    while v/(hi*e2) > a: hi *= 2\n    while hi - lo > 1:\n        m = (lo+hi)//2\n        if v/(m*e2) > a: lo = m\n        else: hi = m\n    return hi\nG = [F(i,100) for i in range(101)]",
+   "expr": "nmin(G, '0.04', '0.1')",
+   "expect": "1563"
+  }
+ ],
+ "ps-c14-0034": [
+  {
+   "expr": "v = Var(rep({0:'1/2',10:'1/2'})); print(v, max(Var(rep({0:1-F(k,20),10:F(k,20)})) for k in range(21)), next(n for n in range(1,9999) if v/(n*F(1,4)) <= F(1,20)))",
+   "expect": "25 25 2000"
+  }
+ ],
+ "ps-c14-0038": [
+  {
+   "expr": "n_ceb(F(1,4),'0.02','0.05'), n_ceb(F(1,12),'0.02','0.05')",
+   "expect": "(12500, 4167)"
+  }
+ ],
+ "ps-c14-0039": [
+  {
+   "expr": "I = integ(exp, -1, 1); print([abs(integ(g,0,1)-I) < 1e-9 for g in (lambda u: 2*exp(2*u-1), lambda u: exp(2*u-1), lambda u: exp(u), lambda u: 2*exp(u-1))])",
+   "expect": "[True, False, False, False]"
+  }
+ ],
+ "ps-c14-0040": [
+  {
+   "expr": "u = np.random.random(1_000_000); print(abs((2*(1+2*u)).mean() - 4) < 0.01, r(integ(lambda x: x, 1, 3)), r(integ(lambda x: 2*x, 1, 3)))",
+   "expect": "True 4.0 8.0"
+  }
+ ],
+ "ps-c14-0041": [
+  {
+   "expr": "u = np.random.random(1_000_000); print(r(integ(lambda x: x*x*exp(-x), 0, 60)), abs((np.log(1-u)**2).mean() - 2) < 0.03)",
+   "expect": "2.0 True"
+  }
+ ],
+ "ps-c14-0042": [
+  {
+   "expr": "h = cos; d = lambda x: 2*exp(-2*x); I = integ(lambda x: h(x)*exp(-2*x), 0, 40); print([abs(integ(lambda x: g(x)*d(x), 0, 40)-I) < 1e-6 for g in (lambda x: h(x)/2, h, lambda x: 2*h(x), lambda x: h(x)*exp(-2*x))])",
+   "expect": "[True, False, False, False]"
+  }
+ ],
+ "ps-c14-0043": [
+  {
+   "decl": "def nmin(ps, eps, alfa, k=1):\n    v = max(Var(f(lambda x: k*x, bernoulli(p))) for p in ps); n = 1; e2 = F(eps)**2; a = F(alfa)\n    lo, hi = 0, 1\n    while v/(hi*e2) > a: hi *= 2\n    while hi - lo > 1:\n        m = (lo+hi)//2\n        if v/(m*e2) > a: lo = m\n        else: hi = m\n    return hi\nG = [F(i,100) for i in range(101)]",
+   "expr": "nmin(G, '0.01', '0.05', 4)",
+   "expect": "800000"
+  }
+ ],
+ "ps-c14-0044": [
+  {
+   "expr": "u = np.random.random((1_000_000,2)); print(abs((u.sum(axis=1)<0.5).mean() - 1/8) < 0.002, r(integ(lambda x: max(0.5-x,0), 0, 0.5)))",
+   "expect": "True 0.125"
+  }
+ ],
+ "ps-c14-0045": [
+  {
+   "expr": "import sympy as s\nu = s.symbols('u', positive=True)\nprint(s.integrate(1/s.sqrt(u),(u,0,1)), s.integrate(1/u,(u,0,1)))",
+   "expect": "2 oo"
+  }
+ ],
+ "ps-c14-0046": [
+  {
+   "expr": "from sympy import symbols, solve, Rational\nx = symbols('x', positive=True); print(solve(Rational(2)/(x*2) - Rational(320,1000), x))",
+   "expect": "[25/8]"
+  }
+ ],
+ "ps-c15-0001": [
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print(r(p(0)), r(integ(p,-0.05,0.05),2), integ(p,0,0))",
+   "expect": "0.3989 0.04 0.0"
+  }
+ ],
+ "ps-c15-0002": [
+  {
+   "expr": "r(integ(lambda x: 2/sqrt(2*pi)*exp(-2*x*x), -20, 20))",
+   "expect": "1.0"
+  }
+ ],
+ "ps-c15-0003": [
+  {
+   "expr": "isclose(integ(lambda x: x*x*exp(-x*x/2), -40, 40), sqrt(2*pi))",
+   "expect": "True"
+  }
+ ],
+ "ps-c15-0004": [
+  {
+   "expr": "from scipy.integrate import dblquad\nv = dblquad(lambda y, x: exp(-(x*x+y*y)/2), -2, 2, lambda x: -sqrt(4-x*x), lambda x: sqrt(max(4-x*x,0)))[0]\nprint(abs(v/(2*pi) - (1-exp(-2))) < 1e-6)",
+   "expect": "True"
+  }
+ ],
+ "ps-c15-0005": [
+  {
+   "expr": "r(integ(lambda x: exp(-x*x/2),-40,40)**2, 2), r(integ(lambda x: exp(-x*x),-40,40), 2)",
+   "expect": "(6.28, 1.77)"
+  }
+ ],
+ "ps-c15-0006": [
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print(abs(integ(lambda x: x**3*p(x),-40,40)) < 1e-9)",
+   "expect": "True"
+  }
+ ],
+ "ps-c15-0007": [
+  {
+   "expr": "import sympy as s\nx = s.symbols('x'); g = x*s.exp(-x**2/2)\nprint([s.simplify(s.diff(h,x)-g)==0 for h in (-s.exp(-x**2/2), s.exp(-x**2/2), x**2/2*s.exp(-x**2/2))])",
+   "expect": "[True, False, False]"
+  }
+ ],
+ "ps-c15-0008": [
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print(r(integ(lambda x: (x+2)**2*p(x),-40,40)))",
+   "expect": "5.0"
+  }
+ ],
+ "ps-c15-0009": [
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print(r(integ(p,-0.5,40)))",
+   "expect": "0.6915"
+  }
+ ],
+ "ps-c15-0010": [
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print(r(integ(p,1,2)))",
+   "expect": "0.1359"
+  }
+ ],
+ "ps-c15-0011": [
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print(abs(integ(p,1,40)/integ(p,0,40) - 0.3174) < 0.0002)",
+   "expect": "True"
+  }
+ ],
+ "ps-c15-0012": [
+  {
+   "expr": "r(Phiinv(0.0668), 2)",
+   "expect": "-1.5"
+  }
+ ],
+ "ps-c15-0013": [
+  {
+   "expr": "p = lambda x: exp(-x*x/2)/sqrt(2*pi); print([r(2*integ(p,z,40),2) for z in (1.64,1.28,1.96)], r(integ(p,-0.13,0.13),1))",
+   "expect": "[0.1, 0.2, 0.05] 0.1"
+  }
+ ],
+ "ps-c15-0014": [
+  {
+   "expr": "r((Phi(1e-4)-Phi(-1e-4))/2e-4), r(1/sqrt(2*pi))",
+   "expect": "(0.3989, 0.3989)"
+  }
+ ],
+ "ps-c15-0015": [
+  {
+   "expr": "[all(abs(g(-z)+g(z)) < 1e-12 for z in (0,0.3,1,2.5)) for g in (lambda z: Phi(z)-0.5, Phi, lambda z: 1-Phi(z), lambda z: exp(-z*z/2))]",
+   "expect": "[True, False, False, False]"
+  }
+ ],
+ "ps-c15-0016": [
+  {
+   "expr": "x = np.arange(-8, 1, 0.001)\nprint(abs((np.exp(-x**2/2)/np.sqrt(2*np.pi)*0.001).sum() - 0.8413) < 0.0005)",
+   "expect": "True"
+  }
+ ],
+ "ps-c15-0017": [
+  {
+   "expr": "from scipy.stats import norm\nprint(norm.ppf(0.5), norm.cdf(0))",
+   "expect": "0.0 0.5"
+  }
+ ],
+ "ps-c15-0018": [
+  {
+   "expr": "a = 1-Phi(1); print(r(2*a*(1-a)+a*a, 2), abs((np.random.standard_normal((400000,2)).max(axis=1)>1).mean() - 0.292) < 0.005)",
+   "expect": "0.29 True"
+  }
+ ],
+ "ps-c15-0019": [
+  {
+   "expr": "p = lambda x: exp(-x*x/0.02)/sqrt(0.02*pi); print(r(p(0),2), r(integ(p,-2,2)))",
+   "expect": "3.99 1.0"
+  }
+ ],
+ "ps-c15-0020": [
+  {
+   "expr": "r(integ(lambda x: exp(-(x-2)**2/2)/sqrt(2*pi), -30, 2))",
+   "expect": "0.5"
+  }
+ ],
+ "ps-c15-0021": [
+  {
+   "expr": "z = np.random.standard_normal(400000); print([(round(float(x.mean())), round(float(x.std()))) for x in (3*z+5, 9*z+5, 5*z+3)])",
+   "expect": "[(5, 3), (5, 9), (3, 5)]"
+  }
+ ],
+ "ps-c15-0022": [
+  {
+   "expr": "print(max(exp(-(x-3)**2/8)/sqrt(8*pi) for x in np.linspace(-5,11,1601)) - 1/(2*sqrt(2*pi)) == 0, r(1/(2*sqrt(2*pi))))",
+   "expect": "True 0.1995"
+  }
+ ],
+ "ps-c15-0023": [
+  {
+   "expr": "p = lambda x, m, v: exp(-(x-m)**2/(2*v))/sqrt(2*pi*v); print([(r(integ(lambda x: p(x,1,v),-40,42)), r(p(1,1,v),2)) for v in (0.25,4)])",
+   "expect": "[(1.0, 0.8), (1.0, 0.2)]"
+  }
+ ],
+ "ps-c15-0024": [
+  {
+   "expr": "p = lambda x: exp(-(x+1)**2/18)/sqrt(18*pi); m = integ(lambda x: x*p(x),-80,80); print(r(integ(p,-80,80)), r(m), r(integ(lambda x: (x-m)**2*p(x),-80,80)))",
+   "expect": "1.0 -1.0 9.0"
+  }
+ ],
+ "ps-c15-0025": [
+  {
+   "expr": "y = -2*(3*np.random.standard_normal(1_000_000)+2)+1; print(round(float(y.mean()),1), round(float(y.std()),1)**2)",
+   "expect": "-3.0 36.0"
+  }
+ ],
+ "ps-c15-0026": [
+  {
+   "expr": "print([r(integ(lambda x: exp(-((x-1)/s)**2/2)/sqrt(2*pi), 1-40*s, 1+40*s)) for s in (0.5,2,3)])",
+   "expect": "[0.5, 2.0, 3.0]"
+  }
+ ],
+ "ps-c15-0027": [
+  {
+   "expr": "p = lambda x: exp(-(x-3)**2/8)/sqrt(8*pi); print(r(integ(lambda x: x*x*p(x),-60,66)))",
+   "expect": "13.0"
+  }
+ ],
+ "ps-c15-0028": [
+  {
+   "expr": "g = lambda x: exp(-x*x/2+3*x); c = integ(g,-30,36); m = integ(lambda x: x*g(x),-30,36)/c; print(r(m), r(integ(lambda x: (x-m)**2*g(x),-30,36)/c), isclose(c, sqrt(2*pi)*exp(4.5)))",
+   "expect": "3.0 1.0 True"
+  }
+ ],
+ "ps-c15-0029": [
+  {
+   "expr": "r(integ(lambda x: exp(-(x-70)**2/50)/sqrt(50*pi), 80, 200))",
+   "expect": "0.0228"
+  }
+ ],
+ "ps-c15-0030": [
+  {
+   "expr": "F1 = lambda x,m,s: integ(lambda t: exp(-(t-m)**2/(2*s*s))/(s*sqrt(2*pi)), m-12*s, x); print(r(F1(85,70,10)), r(F1(80,60,8)))",
+   "expect": "0.9332 0.9938"
+  }
+ ],
+ "ps-c15-0031": [
+  {
+   "expr": "[m for m in (7,4,13,8.5) if abs(integ(lambda x: exp(-(x-m)**2/8)/sqrt(8*pi), m-30, 10) - 0.9332) < 1e-3]",
+   "expect": "[7]"
+  }
+ ],
+ "ps-c15-0032": [
+  {
+   "expr": "[(m,s) for m,s in ((8,4),(12,4),(8,2),(14,2)) if all(abs(integ(lambda x: exp(-(x-m)**2/(2*s*s))/(s*sqrt(2*pi)), m-12*s, b) - v) < 1e-3 for b,v in ((12,0.8413),(16,0.9772)))]",
+   "expect": "[(8, 4)]"
+  }
+ ],
+ "ps-c15-0033": [
+  {
+   "expr": "g = lambda s: integ(lambda x: exp(-(x-20)**2/(2*s*s))/(s*sqrt(2*pi)), 19.8, 20.2); print(r(g(0.2/1.96),3), r(g(0.2/1.64),2), round(max(k/10000 for k in range(500,2000) if g(k/10000) >= 0.95),3))",
+   "expect": "0.95 0.9 0.102"
+  }
+ ],
+ "ps-c15-0034": [
+  {
+   "expr": "r(integ(lambda x: exp(-(x-60)**2/200)/(10*sqrt(2*pi)), 72.8, 200), 2)",
+   "expect": "0.1"
+  }
+ ],
+ "ps-c15-0035": [
+  {
+   "expr": "r(integ(lambda x: exp(-(x-1)**2/2)/sqrt(2*pi), -2, 2))",
+   "expect": "0.84"
+  }
+ ],
+ "ps-c15-0036": [
+  {
+   "expr": "x = 50 + 10*np.random.standard_normal(1_000_000); print(abs((x > 60).mean() - 0.1587) < 0.002)",
+   "expect": "True"
+  }
+ ],
+ "ps-c15-0037": [
+  {
+   "expr": "g = lambda a,b: r(integ(lambda x: exp(-(x-100)**2/450)/(15*sqrt(2*pi)), a, b), 3); print(g(70,130), g(85,115), g(55,145))",
+   "expect": "0.954 0.683 0.997"
+  }
+ ],
+ "ps-c15-0038": [
+  {
+   "expr": "abs(integ(lambda x: exp(-x*x/2)/sqrt(2*pi), -2, 1) - 0.815) < 0.005",
+   "expect": "True"
+  }
+ ],
+ "ps-c15-0039": [
+  {
+   "expr": "r(integ(lambda x: exp(-x), 0, 2), 3)",
+   "expect": "0.865"
+  }
+ ],
+ "ps-c15-0040": [
+  {
+   "expr": "round(1/(2*integ(lambda x: exp(-x*x/2)/sqrt(2*pi), 3, 40)), -1)",
+   "expect": "370.0"
+  }
+ ],
+ "ps-c15-0041": [
+  {
+   "expr": "[s for s in (1,2,4) if abs(integ(lambda x: exp(-(x-10)**2/(2*s*s))/(s*sqrt(2*pi)), 8, 12) - 0.95) < 0.01]",
+   "expect": "[1]"
+  }
+ ],
+ "ps-c16-0001": [
+  {
+   "decl": "R = {-1: F(1,2), 1: F(1,2)}",
+   "expr": "sorted(suma(R,R,R))",
+   "expect": "[-3, -1, 1, 3]"
+  }
+ ],
+ "ps-c16-0002": [
+  {
+   "expr": "P(lambda w: sum(w)==2, spatiu(*[(-1,1)]*4))",
+   "expect": "1/4"
+  }
+ ],
+ "ps-c16-0003": [
+  {
+   "decl": "R = {-1: F(1,2), 1: F(1,2)}",
+   "expr": "next(n for n in range(1,2000) if n*Var(R) == 30**2)",
+   "expect": "900"
+  }
+ ],
+ "ps-c16-0004": [
+  {
+   "expr": "d = suma(*[rep({1:'3/4',-1:'1/4'})]*16); print(E(d), Var(d))",
+   "expect": "8 12"
+  }
+ ],
+ "ps-c16-0005": [
+  {
+   "expr": "P(lambda w: sum(w)==0, spatiu(*[(-1,1)]*4), lambda w: w[0]+w[1]==2)",
+   "expect": "1/4"
+  }
+ ],
+ "ps-c16-0006": [
+  {
+   "decl": "R = {-1: F(1,2), 1: F(1,2)}",
+   "expr": "d = {}\nfor (a,p) in suma(*[R]*10).items():\n    for (b,q_) in suma(*[R]*20).items(): d[(a,a+b)] = p*q_\nprint(Cov(d))",
+   "expect": "10"
+  }
+ ],
+ "ps-c16-0007": [
+  {
+   "expr": "import numpy as np\nu = np.array([0.2, 0.7, 0.9, 0.4])\nprint(np.where(u < 0.5, -1, 1).cumsum())",
+   "expect": "[-1 0 1 0]"
+  }
+ ],
+ "ps-c16-0008": [
+  {
+   "expr": "Var(suma(*[unif([-1,0,1])]*30))",
+   "expect": "20"
+  }
+ ],
+ "ps-c16-0009": [
+  {
+   "expr": "Var(suma(*[rep({-1:'1/4',0:'1/2',1:'1/4'})]*100))",
+   "expect": "50"
+  }
+ ],
+ "ps-c16-0010": [
+  {
+   "expr": "P(lambda w: 0 not in accumulate(w), spatiu(*[(-1,1)]*4))",
+   "expect": "3/8"
+  }
+ ],
+ "ps-c16-0012": [
+  {
+   "expr": "[int(-F(1,n) <= 0) for n in (1,10,1000)], [int(F(1,n) <= 0) for n in (1,10,1000)]",
+   "expect": "([1, 1, 1], [0, 0, 0])"
+  }
+ ],
+ "ps-c16-0013": [
+  {
+   "expr": "[str(Frep(bernoulli(F(1,2)+F(1,2*n)), 0.5)) for n in (1,10,1000)]",
+   "expect": "['0', '9/20', '999/2000']"
+  }
+ ],
+ "ps-c16-0014": [
+  {
+   "expr": "max(abs(floor(1000*x)/1000 - float(x)) for x in np.linspace(0,1,777)) <= 0.001",
+   "expect": "True"
+  }
+ ],
+ "ps-c16-0015": [
+  {
+   "decl": "R = {-1: F(1,2), 1: F(1,2)}",
+   "expr": "print(f(lambda x: -x, R) == R, {abs(-x-x) for x in R})",
+   "expect": "True {2}"
+  }
+ ],
+ "ps-c16-0017": [
+  {
+   "expr": "d = lambda n: sum(comb(n,k)*(2/n)**k*(1-2/n)**(n-k) for k in range(4)); print(r(d(10**6),4), r(sum(poisson(2,k) for k in range(4)),4))",
+   "expect": "0.8571 0.8571"
+  }
+ ],
+ "ps-c16-0018": [
+  {
+   "expr": "[[int(n <= x) for n in (1,5,50,500)] for x in (-3,0,7,100)]",
+   "expect": "[[0, 0, 0, 0], [0, 0, 0, 0], [1, 1, 0, 0], [1, 1, 1, 0]]"
+  }
+ ],
+ "ps-c16-0020": [
+  {
+   "expr": "d = bernoulli(F(1,5)); T = suma(*[d]*100); s = sqrt(Var(d)); print([(round(float(E(T,g)),2), r(sqrt(Var(T,g)),2)) for g in (lambda t: (t-20)/(F(4,10)*10), lambda t: (t-20)/(F(4,10)*100), lambda t: (t-20)/(100*Var(d)))])",
+   "expect": "[(0.0, 1.0), (0.0, 0.1), (0.0, 0.25)]"
+  }
+ ],
+ "ps-c16-0021": [
+  {
+   "expr": "d = rep({-1:'1/2',5:'1/2'}); T = suma(*[d]*100); print(E(d), Var(d), E(T), Var(T))",
+   "expect": "2 9 200 900"
+  }
+ ],
+ "ps-c16-0022": [
+  {
+   "expr": "x = np.random.exponential(size=1_000_000); m = np.random.exponential(size=(20000,100)).mean(axis=1); sk = lambda v: float(((v-v.mean())**3).mean()/v.std()**3); print(sk(x) > 1.5, abs(sk(m)) < 0.4)",
+   "expect": "True True"
+  }
+ ],
+ "ps-c16-0023": [
+  {
+   "expr": "import sympy as s\nn = s.symbols('n', positive=True)\nprint([s.limit(c**2/n, n, s.oo) for c in (n**s.Rational(1,4), s.sqrt(n), n)])",
+   "expect": "[0, 1, oo]"
+  }
+ ],
+ "ps-c16-0024": [
+  {
+   "expr": "x = np.random.standard_cauchy((4000,500)).mean(axis=1); q1, q3 = np.quantile(x,[.25,.75]); print(abs((q3-q1)/2 - 1) < 0.15)",
+   "expect": "True"
+  }
+ ],
+ "ps-c16-0025": [
+  {
+   "expr": "b = bin(48, F(1,4)); print(E(b), Var(b), max(abs(float(Frep(b,k)) - Phi((k+0.5-12)/3)) for k in range(49)) < 0.02)",
+   "expect": "12 9 True"
+  }
+ ],
+ "ps-c16-0026": [
+  {
+   "expr": "from scipy.stats import gamma\nprint([r(gamma.cdf(n, n),3) for n in (1,100,1000000)])",
+   "expect": "[0.632, 0.513, 0.5]"
+  }
+ ],
+ "ps-c16-0027": [
+  {
+   "expr": "from scipy.stats import binom\nn = 10**10; print(r(binom.cdf(n//2 + 50000, n, 0.5),3))",
+   "expect": "0.841"
+  }
+ ],
+ "ps-c16-0028": [
+  {
+   "expr": "print(abs(float(Pd(bin(400,F(1,2)), lambda k: k>210)) - 0.1587) < 0.02, r(1-Phi(1)))",
+   "expect": "True 0.1587"
+  }
+ ],
+ "ps-c16-0029": [
+  {
+   "expr": "from scipy.stats import gamma\nprint(abs(gamma.cdf(230, 100, scale=2) - 0.9332) < 0.01, r(Phi(1.5)), r(Phi(0.15)))",
+   "expect": "True 0.9332 0.5596"
+  }
+ ],
+ "ps-c16-0030": [
+  {
+   "expr": "p = lambda x: exp(-x*x/8)/sqrt(8*pi); print(r(integ(p,-4,4),3), r(2*Phi(0.25)-1))",
+   "expect": "0.954 0.1974"
+  }
+ ],
+ "ps-c16-0031": [
+  {
+   "expr": "p = lambda x: exp(-(x-500)**2/200)/sqrt(200*pi); print(next(s for s in range(500,800) if integ(p,300,s) >= 0.977))",
+   "expect": "520"
+  }
+ ],
+ "ps-c16-0032": [
+  {
+   "expr": "next(n for n in range(1,2000) if (n*1-0)/(10*sqrt(n)) >= 2)",
+   "expect": "400"
+  },
+  {
+   "expr": "print(abs((np.random.choice([-9.0,11.0], size=(20000,400)).sum(axis=1) > 0).mean() - 0.9772) < 0.01)",
+   "expect": "True"
+  }
+ ],
+ "ps-c16-0033": [
+  {
+   "expr": "from scipy.stats import binom\nprint(F(10000,300**2), r(2*binom.cdf(4850, 10000, 0.5),4))",
+   "expect": "1/9 0.0028"
+  }
+ ],
+ "ps-c16-0034": [
+  {
+   "expr": "b = bin(100, F(1,100)); print(r(Phi(-1/sqrt(0.99)),2), max(abs(float(b[k])-poisson(1,k)) for k in range(101)) < 0.002)",
+   "expect": "0.16 True"
+  }
+ ],
+ "ps-c16-0035": [
+  {
+   "expr": "s = np.random.random((100_000,48)).sum(axis=1); print(abs((s>26).mean() - 0.1587) < 0.007)",
+   "expect": "True"
+  }
+ ],
+ "ps-c16-0036": [
+  {
+   "expr": "x = np.random.randint(1,7,size=(100_000,50)); z = (x.sum(axis=1)-50*3.5)/np.sqrt(50*35/12); print(abs(z.std()-1) < 0.015, r(sqrt(35/12),2), r(sqrt(50*35/12),2))",
+   "expect": "True 1.71 12.08"
+  }
+ ],
+ "ps-c16-0037": [
+  {
+   "decl": "R = {-1: F(1,2), 1: F(1,2)}",
+   "expr": "S = suma(*[R]*100); a = Pd(S, lambda s: s<=20) - Pd(S, lambda s: s<20); print(a == S[20], r(a,3))",
+   "expect": "True 0.011"
+  }
+ ],
+ "ps-c16-0038": [
+  {
+   "expr": "n_tlc(0.25,0.05,1.64), n_tlc(0.25,0.05,1.28), n_tlc(0.25,0.05,1.96), n_ceb('1/4','0.05','0.1'), r(2*Phi(0.05*sqrt(269)/0.5)-1,2)",
+   "expect": "(269, 164, 385, 1000, 0.9)"
+  }
+ ],
+ "ps-c16-0039": [
+  {
+   "expr": "r(2*Phi(Phiinv(0.9))-1), r(2*Phi(Phiinv(0.8))-1)",
+   "expect": "(0.8, 0.6)"
+  }
+ ],
+ "ps-c16-0040": [
+  {
+   "expr": "n_tlc(225,3,1.96), n_ceb(225,3,'0.05')",
+   "expect": "(97, 500)"
+  }
+ ],
+ "ps-c16-0041": [
+  {
+   "expr": "r(integ(lambda x: exp(-x*x/2)/sqrt(2*pi), -sqrt(100)*0.1/0.5, sqrt(100)*0.1/0.5),3)",
+   "expect": "0.954"
+  }
+ ],
+ "ps-c16-0042": [
+  {
+   "expr": "print(r(20/1.96**2,1))",
+   "expect": "5.2"
+  }
+ ],
+ "ps-c16-0044": [
+  {
+   "expr": "n_tlc(max(float(Var(bernoulli(F(i,1000)))) for i in range(101)),0.03,1.96), n_tlc(0.25,0.03,1.96), n_tlc(0.1,0.03,1.96), n_ceb('0.09','0.03','0.05')",
+   "expect": "(385, 1068, 427, 2000)"
+  }
+ ],
+ "ps-c16-0045": [
+  {
+   "expr": "next(k/1000 for k in range(1,500) if 2*Phi(k/1000*sqrt(400)/0.5)-1 >= 0.9499)",
+   "expect": "0.049"
+  }
  ]
 }

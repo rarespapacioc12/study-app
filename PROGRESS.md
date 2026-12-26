@@ -15,7 +15,7 @@
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
 | SABD | 747 | lotul 1 gata, total acceptat de utilizator; un lot 2 (80–115 întrebări) rămâne opțional |
 | DAW | 795 | lotul 1 gata, total acceptat de utilizator; un lot 2 (80–120 întrebări) rămâne opțional |
-| PS | 0 | 1000 sau cât permite materialul |
+| PS | 709 | lotul 1 gata, toate capitolele; un lot 2 (70–100 întrebări) rămâne opțional |
 
 ## Pilot PF: ce s-a verificat
 - 14 capitole de ghid, 135 de exerciții, 100 de întrebări (30 ușoare, 50 medii, 20 grele).
@@ -107,8 +107,15 @@
 - Lipsesc din materiale: Cursul 7 și fișa lui, enunțul Laboratorului 1 (reconstruit din program și marcat așa).
 - `l10-integrale` și `l11-integrale` rulează 20–30 de secunde: enunțul cere 1000 de repetări.
 
+## PS, întrebări: ce s-a verificat
+- 709 întrebări: 193 ușoare, 377 medii, 139 grele. Pe capitole, 01–16: 38, 39, 43, 45, 44, 48, 42, 45, 50, 45, 46, 47, 45, 46, 41, 45.
+- Toate au fost citite și rezolvate a doua oară fără cheie: 709 din 709 coincid. Trei întrebări din 05 au fost scoase, fiindcă repetau idei din 02; 14 enunțuri sau explicații au fost precizate.
+- 657 de verificări rulate, pentru 651 de întrebări, fără erori. Celelalte 58 (definiții, pași de demonstrație, interpretări) au fost judecate doar prin raționament.
+- Browser: fiecare întrebare, desktop și telefon (1418 afișări), fără erori după repararea unei formule prea late (13) și a unor ghilimele dintr-o formulă (02).
+- Loc estimat de autori: încă 70–100 de întrebări fără repetări.
+
 ## Urmează
-PS: întrebările (în lucru). Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări), la SO (70–108), la SABD (80–115) și la DAW (80–120). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+PS: acceptul utilizatorului pentru 709 întrebări, apoi Faza 4 (verificarea finală). Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări), la SO (70–108), la SABD (80–115), la DAW (80–120) și la PS (70–100). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - DAW: SDK-ul .NET 10 este în `D:\Unelte\dotnet10`, pachetele în `D:\Unelte\nuget`; baza de date este SQL Server 2022, în containerul `study-mssql`.
