@@ -1,0 +1,1380 @@
+[
+ {
+  "id": "daw-c09-0001",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "notiuni",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Coloana `CategoryId` din tabelul `Events` este cheie externă spre `Categories(Id)` și acceptă `null`.\n\n| Categories.Id | CategoryName |\n|---|---|\n| 1 | Hackathon |\n| 2 | Workshop |\n| 3 | Concert |\n\nÎn `Events` există deja un eveniment cu `CategoryId = 2`. Ce valoare a lui `CategoryId` este respinsă la inserarea unui eveniment nou?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`null`",
+    "correct": false,
+    "explanation": "Este acceptată: coloana permite `null`, iar o cheie externă poate fi null în întregime."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Este acceptată. Confuzia vine de la cheia primară: doar ea nu se poate repeta, cheia externă poate."
+   },
+   {
+    "id": "c",
+    "text": "`3`",
+    "correct": false,
+    "explanation": "Este acceptată: categoria 3 există, chiar dacă nu are încă niciun eveniment."
+   },
+   {
+    "id": "d",
+    "text": "`99`",
+    "correct": true,
+    "explanation": "Corect. O cheie externă nenulă trebuie să corespundă unei valori existente a cheii primare din tabelul de legătură, iar categoria 99 nu există."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0002",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "notiuni",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelul `USER_IN_ROLE` are cheia primară compusă (`user_id`, `role_id`) și conține:\n\n| user_id | role_id |\n|---|---|\n| 1 | 1 |\n| 1 | 2 |\n| 2 | 1 |\n\nUtilizatorii și rolurile cu id-urile 1, 2 și 3 există. Ce rând nou încalcă cheia primară?",
+  "options": [
+   {
+    "id": "a",
+    "text": "(3, 1)",
+    "correct": false,
+    "explanation": "Rolul 1 apare de două ori, dar repetarea unei singure coloane din cheia compusă este permisă."
+   },
+   {
+    "id": "b",
+    "text": "(3, 3)",
+    "correct": false,
+    "explanation": "Valorile egale între ele nu sunt o problemă: contează ca perechea să nu mai existe în tabel."
+   },
+   {
+    "id": "c",
+    "text": "(1, 2)",
+    "correct": true,
+    "explanation": "Corect. Perechea (1, 2) există deja, iar tuplul format din cele două coloane trebuie să fie unic."
+   },
+   {
+    "id": "d",
+    "text": "(2, 2)",
+    "correct": false,
+    "explanation": "Fiecare valoare apare deja separat, dar perechea (2, 2) nu există. Unicitatea se verifică pe pereche, nu pe fiecare coloană."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0003",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "notiuni",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Fiecare rând din tabelul `Events` păstrează numele categoriei ca text: „Workshop” apare în 200 de rânduri. Categoria trebuie redenumită „Atelier”, iar după actualizare 3 evenimente au rămas cu numele vechi.\n\nCe cerință a bazelor de date a fost încălcată la proiectare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Securitatea datelor",
+    "correct": false,
+    "explanation": "Securitatea înseamnă protejarea datelor de acces nepermis. Aici nimeni neautorizat nu a modificat ceva."
+   },
+   {
+    "id": "b",
+    "text": "Furnizarea rapidă a datelor",
+    "correct": false,
+    "explanation": "Viteza cererilor nu explică numele rămase vechi. Cauza este că numele are 200 de copii."
+   },
+   {
+    "id": "c",
+    "text": "Redundanța minimă",
+    "correct": true,
+    "explanation": "Corect. Aceeași informație este repetată în 200 de locuri. Cu un tabel `Categories`, numele ar sta într-un singur rând, iar evenimentele ar păstra doar id-ul categoriei."
+   },
+   {
+    "id": "d",
+    "text": "Utilizarea simultană a datelor",
+    "correct": false,
+    "explanation": "Problema apare și cu un singur utilizator: vine din repetarea numelui, nu din accesul concurent."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0004",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "notiuni",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În tabelul `Events`, locul de desfășurare este coloana text `Location`. Apar cerințe noi: fiecare sală are o capacitate și o adresă, aceeași sală găzduiește multe evenimente, iar capacitatea trebuie modificată într-un singur loc.\n\nCum modelezi sala?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ca atribut al entității `Category`, fiindcă evenimentele au categorii",
+    "correct": false,
+    "explanation": "Categoria nu determină sala: două evenimente din aceeași categorie pot fi în săli diferite."
+   },
+   {
+    "id": "b",
+    "text": "Ca verb în diagramă, deci ca relație între `Event` și `Category`",
+    "correct": false,
+    "explanation": "Relațiile sunt asocieri între entități. Sala este un loc, adică un substantiv, și nu leagă evenimentul de categorie."
+   },
+   {
+    "id": "c",
+    "text": "Ca atribute noi ale lui `Event`: capacitatea și adresa sălii",
+    "correct": false,
+    "explanation": "Capacitatea s-ar repeta la fiecare eveniment din aceeași sală, deci ar trebui modificată în multe rânduri."
+   },
+   {
+    "id": "d",
+    "text": "Ca entitate nouă, `Room`, legată de `Event` printr-o relație",
+    "correct": true,
+    "explanation": "Corect. Sala are acum atribute proprii și este folosită de mai multe evenimente. Ca entitate, datele ei stau într-un singur rând."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   },
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0005",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "notiuni",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un tabel `Students` are coloanele de mai jos. Care este potrivită drept cheie primară?\n\n| Coloana | Reguli |\n|---|---|\n| `FullName` | obligatorie, pot exista studenți cu același nume |\n| `Email` | unică, dar poate lipsi |\n| `StudentNumber` | obligatorie, unică |\n| `GroupId` | obligatorie, comună studenților din aceeași grupă |",
+  "options": [
+   {
+    "id": "a",
+    "text": "`StudentNumber`",
+    "correct": true,
+    "explanation": "Corect. Este și unică, și nenulă, adică exact ce se cere unei chei primare."
+   },
+   {
+    "id": "b",
+    "text": "`GroupId`",
+    "correct": false,
+    "explanation": "Se repetă la toți studenții din grupă. Are rol de cheie externă, nu de cheie primară."
+   },
+   {
+    "id": "c",
+    "text": "`FullName`",
+    "correct": false,
+    "explanation": "Este mereu completată, dar două persoane pot avea același nume, deci nu identifică unic rândul."
+   },
+   {
+    "id": "d",
+    "text": "`Email`",
+    "correct": false,
+    "explanation": "Este unică, dar poate lipsi, iar o cheie primară nu poate fi null."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0006",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "notiuni",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Care este relația corectă dintre o bază de date și un SGBD (DBMS)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Sunt două nume pentru același lucru: colecția de tabele a unei aplicații",
+    "correct": false,
+    "explanation": "Confuzia vine din vorbirea curentă. Un singur SGBD poate gestiona mai multe baze de date."
+   },
+   {
+    "id": "b",
+    "text": "SGBD-ul este diagrama tabelelor; baza de date conține doar rândurile lor",
+    "correct": false,
+    "explanation": "Diagrama este un model de proiectare, realizat înainte de implementare. SGBD-ul este un produs software."
+   },
+   {
+    "id": "c",
+    "text": "SGBD-ul este limbajul în care se scriu cererile; baza de date este programul care le execută",
+    "correct": false,
+    "explanation": "Limbajul este SQL. Cererile sunt executate de SGBD, nu de date."
+   },
+   {
+    "id": "d",
+    "text": "Baza de date este ansamblul de date; SGBD-ul este programul care o gestionează",
+    "correct": true,
+    "explanation": "Corect. SGBD-ul (de exemplu Microsoft SQL Server) stochează datele, le prelucrează prin SQL și le asigură securitatea, integritatea și consistența."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0007",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "er",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În ce caz relația dintre cele două entități este many-to-many?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un actor joacă în mai multe filme, iar un film are mai mulți actori",
+    "correct": true,
+    "explanation": "Corect. Răspunsul este „mai mulți” din ambele capete, deci cardinalitatea maximă este M în ambele părți."
+   },
+   {
+    "id": "b",
+    "text": "O comandă are un singur client, iar un client are mai multe comenzi",
+    "correct": false,
+    "explanation": "Doar un capăt este M: relația este one-to-many, cu M la comenzi."
+   },
+   {
+    "id": "c",
+    "text": "O țară are o singură capitală, iar capitala aparține unei singure țări",
+    "correct": false,
+    "explanation": "Răspunsul este „una” din ambele capete, deci relația este one-to-one."
+   },
+   {
+    "id": "d",
+    "text": "Un album are mai multe piese, iar fiecare piesă apare pe un singur album",
+    "correct": false,
+    "explanation": "Doar albumul are „mai multe”, deci relația este one-to-many, cu M la piese."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0008",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "er",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-o diagramă, relația dintre CATEGORIES și EVENTS este notată:\n\n```text\nCATEGORIES  1 ------------ M(0)  EVENTS\n```\n\nCe spune notația `M(0)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Relația este dezactivată cât timp nu există evenimente",
+    "correct": false,
+    "explanation": "Cardinalitatea nu descrie o stare a relației, ci câte elemente se pot lega."
+   },
+   {
+    "id": "b",
+    "text": "Un eveniment poate avea mai multe categorii sau niciuna",
+    "correct": false,
+    "explanation": "Notația este citită de la capătul greșit. Lângă EVENTS scrie câte evenimente are o categorie."
+   },
+   {
+    "id": "c",
+    "text": "O categorie are obligatoriu cel puțin un eveniment",
+    "correct": false,
+    "explanation": "Așa s-ar citi `M(1)`. Minimul 0 permite categorii fără evenimente."
+   },
+   {
+    "id": "d",
+    "text": "O categorie poate avea oricâte evenimente sau niciunul",
+    "correct": true,
+    "explanation": "Corect. M este cardinalitatea maximă, iar valoarea din paranteză, 0, este cardinalitatea minimă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 32
+   },
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0009",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "er",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Pentru un magazin online primești cerințele de mai jos. Care dintre ele cere o entitate nouă în baza de date, pe lângă produse și utilizatori?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lista produselor se afișează paginat, câte 12 pe pagină",
+    "correct": false,
+    "explanation": "Paginarea alege ce rânduri se afișează. Se rezolvă în cod, nu păstrează date noi."
+   },
+   {
+    "id": "b",
+    "text": "Clienții pot nota produsele și pot scrie o părere despre fiecare",
+    "correct": true,
+    "explanation": "Corect. Părerea are conținut, notă, autor și produs, date care trebuie păstrate. Apare entitatea REVIEW."
+   },
+   {
+    "id": "c",
+    "text": "Produsele se pot căuta după nume sau după descriere",
+    "correct": false,
+    "explanation": "Căutarea este o cerere peste coloane existente, deci logică de backend."
+   },
+   {
+    "id": "d",
+    "text": "Descrierea produsului se scrie într-un editor de text cu formatare",
+    "correct": false,
+    "explanation": "Editorul este o componentă de interfață. Textul rămâne în atributul descriere al produsului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0010",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "er",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ai identificat entitățile unei aplicații și relațiile dintre ele. Ce urmează, înainte de a stabili atributele și cheile primare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cardinalitățile minime și maxime ale fiecărei relații",
+    "correct": true,
+    "explanation": "Corect. Cardinalitatea se stabilește imediat după relații, apoi urmează atributele și cheile primare."
+   },
+   {
+    "id": "b",
+    "text": "Clasele C# și proprietățile lor de navigare",
+    "correct": false,
+    "explanation": "Clasele se scriu la implementare, pornind de la o proiectare deja încheiată."
+   },
+   {
+    "id": "c",
+    "text": "Tabelele asociative pentru relațiile many-to-many",
+    "correct": false,
+    "explanation": "Ele apar abia la trecerea în diagrama conceptuală, după ce diagrama E-R este gata."
+   },
+   {
+    "id": "d",
+    "text": "Migrația care creează tabelele în baza de date",
+    "correct": false,
+    "explanation": "Migrația se generează din clase, deci mult mai târziu decât diagrama."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0011",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "er",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "O diagramă E-R pentru un magazin conține entitățile CLIENT, CUMPĂRĂTOR, PRODUS și COMANDĂ. CLIENT și CUMPĂRĂTOR descriu aceleași persoane: cele care au cont și plasează comenzi.\n\nCare este greșeala?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Aceeași entitate apare sub două nume diferite",
+    "correct": true,
+    "explanation": "Corect. Regula interzice atât două entități cu același nume, cât și aceeași entitate cu nume diferite. Rămâne una singură, legată de COMANDĂ."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește relația one-to-one dintre CLIENT și CUMPĂRĂTOR",
+    "correct": false,
+    "explanation": "O relație leagă entități diferite. Aici ar lega o entitate de ea însăși și ar păstra datele de două ori."
+   },
+   {
+    "id": "c",
+    "text": "Numele entităților trebuie să fie verbe, nu substantive",
+    "correct": false,
+    "explanation": "Invers: entitățile sunt substantive, iar relațiile sunt verbe."
+   },
+   {
+    "id": "d",
+    "text": "Persoanele nu pot fi entități, ci doar atribute ale comenzii",
+    "correct": false,
+    "explanation": "O persoană este un exemplu tipic de entitate, alături de un loc sau o acțiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0012",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "er",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Cerința: „Un organizator publică mai multe evenimente. Un eveniment este publicat de un singur organizator. Orice utilizator cu cont poate vizualiza toate evenimentele.”\n\nCum modelezi vizualizarea evenimentelor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prin logica din cod, fără o relație nouă în diagramă",
+    "correct": true,
+    "explanation": "Corect. Nu se cere păstrarea vreunei informații despre cine a văzut un eveniment. Dreptul de a vizualiza se verifică în cod."
+   },
+   {
+    "id": "b",
+    "text": "Printr-o entitate VIEW, legată one-to-many de EVENT",
+    "correct": false,
+    "explanation": "Un verb din cerință nu devine automat entitate. Nu există atribute de păstrat pentru ea."
+   },
+   {
+    "id": "c",
+    "text": "Printr-o relație many-to-many „vizualizează” între USER și EVENT",
+    "correct": false,
+    "explanation": "Ar fi justificată doar dacă ar trebui reținut cine ce a văzut. Cerința vorbește despre un drept, nu despre date de păstrat."
+   },
+   {
+    "id": "d",
+    "text": "Schimbând relația „publică” în many-to-many",
+    "correct": false,
+    "explanation": "Relația „publică” rămâne one-to-many: un eveniment are un singur organizator, indiferent câți îl citesc."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0013",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Diagrama E-R conține relațiile:\n\n- USERS 1:M EVENTS\n- USERS 1:M REVIEWS\n- EVENTS 1:M REVIEWS\n\nCe chei externe are tabelul `REVIEWS` în diagrama conceptuală?",
+  "options": [
+   {
+    "id": "a",
+    "text": "niciuna; legăturile se păstrează într-un tabel asociativ",
+    "correct": false,
+    "explanation": "Tabelul asociativ este necesar la many-to-many. Aici toate relațiile sunt one-to-many."
+   },
+   {
+    "id": "b",
+    "text": "doar `event_id`",
+    "correct": false,
+    "explanation": "Autorul evenimentului se poate afla prin EVENTS, dar nu și autorul recenziei. Relația USERS 1:M REVIEWS cere propria cheie externă."
+   },
+   {
+    "id": "c",
+    "text": "niciuna; `review_id` se pune în `USERS` și în `EVENTS`",
+    "correct": false,
+    "explanation": "Cheia externă stă pe partea many. În `EVENTS`, o coloană `review_id` ar permite o singură recenzie pe eveniment."
+   },
+   {
+    "id": "d",
+    "text": "`user_id` și `event_id`",
+    "correct": true,
+    "explanation": "Corect. REVIEWS este partea many în două relații, deci primește câte o cheie externă pentru fiecare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "C6",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0014",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O diagramă E-R are patru entități și trei relații:\n\n- FACULTY 1:M STUDENT\n- STUDENT M:M COURSE\n- TEACHER M:M COURSE\n\nCâte tabele și câte chei externe are diagrama conceptuală?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4 tabele și 3 chei externe",
+    "correct": false,
+    "explanation": "Ar însemna câte o cheie externă pentru fiecare relație, dar many-to-many nu încape într-o singură cheie externă."
+   },
+   {
+    "id": "b",
+    "text": "6 tabele și 3 chei externe",
+    "correct": false,
+    "explanation": "Tabelele sunt numărate corect, dar fiecare tabel asociativ are două chei externe, nu una."
+   },
+   {
+    "id": "c",
+    "text": "6 tabele și 5 chei externe",
+    "correct": true,
+    "explanation": "Corect. Sunt 4 tabele din entități și 2 asociative. Cheile externe: una în STUDENT și câte două în fiecare tabel asociativ, deci 1 + 2 + 2 = 5."
+   },
+   {
+    "id": "d",
+    "text": "7 tabele și 6 chei externe",
+    "correct": false,
+    "explanation": "Relația one-to-many nu primește tabel propriu: devine o cheie externă în STUDENT."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0015",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Relația dintre EMPLOYEE (5000 de rânduri) și PARKING_SPOT (200 de rânduri) este one-to-one: un angajat are cel mult un loc rezervat, iar fiecare loc aparține unui singur angajat.\n\nUnde se plasează cheia externă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În PARKING_SPOT, coloana `employee_id`",
+    "correct": true,
+    "explanation": "Corect. La one-to-one, cheia externă se pune în tabelul cu mai puține intrări. Aici toate cele 200 de valori sunt completate."
+   },
+   {
+    "id": "b",
+    "text": "Într-un tabel nou, cu perechile angajat și loc",
+    "correct": false,
+    "explanation": "Tabelul asociativ este soluția pentru many-to-many, nu pentru one-to-one."
+   },
+   {
+    "id": "c",
+    "text": "În EMPLOYEE, coloana `parking_spot_id`",
+    "correct": false,
+    "explanation": "Ar funcționa ca legătură, dar 4800 din cele 5000 de valori ar fi null. Regula cere tabelul cu mai puține intrări."
+   },
+   {
+    "id": "d",
+    "text": "În ambele tabele, câte o cheie spre celălalt",
+    "correct": false,
+    "explanation": "Aceeași legătură ar fi păstrată de două ori, iar cele două valori s-ar putea contrazice."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0016",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Relația este CATEGORIES 1:M EVENTS, dar tabelele au fost proiectate astfel:\n\n| Tabel | Coloane |\n|---|---|\n| CATEGORIES | categ_id (PK), category_name, event_id (FK) |\n| EVENTS | event_id (PK), title |\n\nCe problemă apare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Rândul unei categorii poate indica un singur eveniment",
+    "correct": true,
+    "explanation": "Corect. Coloana `event_id` ține o singură valoare. Cheia externă trebuia pusă pe partea many: `category_id` în EVENTS."
+   },
+   {
+    "id": "b",
+    "text": "Cheia externă nu poate avea același nume ca o cheie primară",
+    "correct": false,
+    "explanation": "Este permis și chiar obișnuit ca `event_id` să se numească la fel în ambele tabele."
+   },
+   {
+    "id": "c",
+    "text": "Un eveniment nu mai poate exista fără o categorie",
+    "correct": false,
+    "explanation": "Este invers: în EVENTS nu există nicio coloană despre categorie, deci nimic nu o cere."
+   },
+   {
+    "id": "d",
+    "text": "Lipsește tabelul asociativ dintre categorii și evenimente",
+    "correct": false,
+    "explanation": "La one-to-many nu este nevoie de tabel asociativ, ci doar de cheia externă pe partea potrivită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0017",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Relația STUDENT M:M COURSE se implementează cu tabelul asociativ `ENROLLMENT`. Pentru fiecare student, la fiecare curs, trebuie păstrată nota finală. Unde pui coloana `grade`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În `STUDENT` și în `COURSE`",
+    "correct": false,
+    "explanation": "Repetarea nu ajută: niciunul dintre cele două rânduri nu știe la ce pereche se referă nota."
+   },
+   {
+    "id": "b",
+    "text": "În `COURSE`",
+    "correct": false,
+    "explanation": "Toți studenții înscriși la curs ar avea aceeași notă."
+   },
+   {
+    "id": "c",
+    "text": "În `ENROLLMENT`",
+    "correct": true,
+    "explanation": "Corect. Nota depinde de pereche: același student are note diferite la cursuri diferite. Un rând din tabelul asociativ reprezintă chiar perechea."
+   },
+   {
+    "id": "d",
+    "text": "În `STUDENT`",
+    "correct": false,
+    "explanation": "Un rând din `STUDENT` ar avea o singură notă, deși studentul urmează mai multe cursuri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "C6",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0018",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Se dă o schemă de tabele:\n\n| Tabel | Cheia primară | Chei externe |\n|---|---|---|\n| PUBLISHERS | publisher_id | |\n| BOOKS | book_id | publisher_id |\n| AUTHORS | author_id | |\n| BOOK_AUTHOR | (book_id, author_id) | book_id, author_id |\n\nDin ce diagramă E-R provine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "PUBLISHER M:M BOOK și BOOK M:M AUTHOR",
+    "correct": false,
+    "explanation": "Dacă prima relație era many-to-many, exista și un tabel asociativ între PUBLISHERS și BOOKS."
+   },
+   {
+    "id": "b",
+    "text": "PUBLISHER 1:M BOOK și AUTHOR 1:M BOOK",
+    "correct": false,
+    "explanation": "Pentru AUTHOR 1:M BOOK ar fi ajuns o coloană `author_id` în BOOKS, fără tabelul BOOK_AUTHOR."
+   },
+   {
+    "id": "c",
+    "text": "BOOK 1:M PUBLISHER și BOOK M:M AUTHOR",
+    "correct": false,
+    "explanation": "Sensul primei relații este inversat: cheia externă stă în tabelul de pe partea many, adică în BOOKS."
+   },
+   {
+    "id": "d",
+    "text": "PUBLISHER 1:M BOOK și BOOK M:M AUTHOR",
+    "correct": true,
+    "explanation": "Corect. Cheia `publisher_id` este în BOOKS, deci BOOK este partea many. BOOK_AUTHOR, cu cheie compusă din două chei externe, provine dintr-o relație many-to-many."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "C6",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0019",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un eveniment poate fi publicat înainte de a i se alege o categorie. Mai târziu primește cel mult una. O categorie are oricâte evenimente.\n\nCum arată legătura în tabele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un tabel `EVENT_CATEGORY` cu perechile (`event_id`, `category_id`)",
+    "correct": false,
+    "explanation": "Tabelul asociativ ar permite mai multe categorii pentru același eveniment, ceea ce cerința exclude."
+   },
+   {
+    "id": "b",
+    "text": "`CATEGORIES.event_id`, cheie externă care acceptă `null`",
+    "correct": false,
+    "explanation": "Cheia ajunge pe partea one, deci fiecare categorie ar putea avea un singur eveniment."
+   },
+   {
+    "id": "c",
+    "text": "`EVENTS.category_id`, cheie externă care nu acceptă `null`",
+    "correct": false,
+    "explanation": "Tipul relației este bun, dar un eveniment fără categorie nu ar mai putea fi salvat."
+   },
+   {
+    "id": "d",
+    "text": "`EVENTS.category_id`, cheie externă care acceptă `null`",
+    "correct": true,
+    "explanation": "Corect. Cardinalitatea maximă este 1:M, deci cheia stă în EVENTS. Minimul 0 la categorie înseamnă că valoarea poate lipsi."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 3
+   },
+   {
+    "source": "C6",
+    "page": 9
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0020",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Contextul are o singură proprietate `DbSet`:\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public ICollection<Review> Reviews { get; set; } = new List<Review>();\n}\npublic class Review\n{\n    public int Id { get; set; }\n    public int EventId { get; set; }\n    public Event Event { get; set; } = null!;\n}\npublic class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)\n{\n    public DbSet<Event> Events { get; set; }\n}\n```\n\nCe tabele creează prima migrație?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Events` și `Reviews`",
+    "correct": false,
+    "explanation": "`Reviews` este numele colecției din `Event`, nu al unui `DbSet`. Colecția nu dă numele tabelului."
+   },
+   {
+    "id": "b",
+    "text": "Doar `Events`",
+    "correct": false,
+    "explanation": "Entity Framework Core descoperă și entitățile la care ajunge prin proprietățile de navigare, nu doar pe cele cu `DbSet`."
+   },
+   {
+    "id": "c",
+    "text": "`Event` și `Review`",
+    "correct": false,
+    "explanation": "`Event` are proprietatea `DbSet` numită `Events`, deci tabelul lui se numește `Events`."
+   },
+   {
+    "id": "d",
+    "text": "`Events` și `Review`",
+    "correct": true,
+    "explanation": "Corect. `Review` devine entitate fiindcă este legată de `Event` printr-o proprietate de navigare. Neavând `DbSet`, tabelul primește numele clasei, la singular."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0021",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "conceptuala",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În schema Identity, relația dintre utilizatori și roluri este many-to-many. Regula aplicației este ca un utilizator să aibă un singur rol. Cum se respectă regula, păstrând schema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul aplicației asociază fiecărui utilizator un singur rol",
+    "correct": true,
+    "explanation": "Corect. Schema rămâne many-to-many, dar este folosită ca one-to-many: limita este impusă de logica aplicației."
+   },
+   {
+    "id": "b",
+    "text": "Cheia compusă (user, rol) nu permite două roluri aceluiași utilizator",
+    "correct": false,
+    "explanation": "Cheia compusă interzice doar repetarea aceleiași perechi. Rândurile (1, 1) și (1, 2) pot exista împreună."
+   },
+   {
+    "id": "c",
+    "text": "Baza de date păstrează automat doar ultimul rol primit",
+    "correct": false,
+    "explanation": "Nu există o astfel de regulă: un al doilea rol înseamnă un al doilea rând în tabelul asociativ."
+   },
+   {
+    "id": "d",
+    "text": "Tabelul rolurilor primește o coloană cu id-ul utilizatorului",
+    "correct": false,
+    "explanation": "Ar schimba schema și ar permite un singur utilizator pe rol, adică relația inversă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0022",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un proiect creat cu Individual Accounts are baza de date actualizată și `ApplicationDbContext` cu proprietatea `Events`. Un coleg schimbă doar clasa de bază:\n\n```csharp\npublic class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)\n    : DbContext(options)   // înainte: IdentityDbContext(options)\n```\n\nCe conține următoarea migrație?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Crearea din nou a tuturor tabelelor",
+    "correct": false,
+    "explanation": "Migrația conține doar diferențele dintre modelul vechi și cel nou. `Events` există deja."
+   },
+   {
+    "id": "b",
+    "text": "Ștergerea tabelelor `AspNet…`",
+    "correct": true,
+    "explanation": "Corect. Entitățile Identity erau moștenite din `IdentityDbContext`. Dispărând din model, migrația generează `DropTable` pentru fiecare tabel al lor."
+   },
+   {
+    "id": "c",
+    "text": "Ștergerea tabelului `Events`",
+    "correct": false,
+    "explanation": "`Events` este declarat în clasa derivată, deci rămâne în model."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, fiindcă proprietățile `DbSet` nu s-au schimbat",
+    "correct": false,
+    "explanation": "Modelul include și entitățile moștenite din clasa de bază, nu doar proprietățile `DbSet` scrise în clasă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 28
+   },
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0023",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În `Program.cs` există doar această înregistrare Identity, iar migrațiile sunt aplicate:\n\n```csharp\nbuilder.Services.AddIdentityCore<IdentityUser>(options =>\n        options.SignIn.RequireConfirmedAccount = true)\n    .AddEntityFrameworkStores<ApplicationDbContext>();\n```\n\nUn Controller are nevoie de serviciul `RoleManager<IdentityRole>`. Ce constați?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tabelul `AspNetRoles` există, dar serviciul nu este înregistrat",
+    "correct": true,
+    "explanation": "Corect. Apelul din enunț înregistrează doar serviciile pentru utilizatori, la fel ca `AddDefaultIdentity`. Pentru roluri se adaugă `.AddRoles<IdentityRole>()`."
+   },
+   {
+    "id": "b",
+    "text": "Lipsesc și tabelul `AspNetRoles`, și serviciul",
+    "correct": false,
+    "explanation": "Tabelul vine din `IdentityDbContext` și este creat de migrația inițială, indiferent ce servicii sunt înregistrate."
+   },
+   {
+    "id": "c",
+    "text": "Serviciul funcționează, dar tabelul `AspNetRoles` lipsește",
+    "correct": false,
+    "explanation": "Este exact invers: tabelul este creat de migrația inițială, iar serviciul lipsește."
+   },
+   {
+    "id": "d",
+    "text": "Serviciul funcționează, fiindcă înregistrarea Identity include rolurile",
+    "correct": false,
+    "explanation": "Numele sugerează un pachet complet, dar rolurile trebuie cerute separat, cu `AddRoles`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0024",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un proiect nou, creat cu Individual Accounts, este pornit direct, fără `Update-Database`. Pagina principală se afișează. Ce se întâmplă când un vizitator completează corect formularul Register și îl trimite?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Contul este creat doar în memorie și dispare la repornire",
+    "correct": false,
+    "explanation": "Contextul este configurat să folosească serverul de baze de date. Nu există o variantă de rezervă în memorie."
+   },
+   {
+    "id": "b",
+    "text": "Contul este creat, dar rămâne neconfirmat",
+    "correct": false,
+    "explanation": "Confirmarea vine după salvarea contului, iar aici salvarea însăși eșuează."
+   },
+   {
+    "id": "c",
+    "text": "Contul este creat, iar tabelele apar automat la prima inserare",
+    "correct": false,
+    "explanation": "Entity Framework Core nu creează tabele la inserare. Migrațiile se aplică explicit, cu `Update-Database`."
+   },
+   {
+    "id": "d",
+    "text": "Apare o eroare: tabelele Identity nu există încă",
+    "correct": true,
+    "explanation": "Corect. Migrația inițială este în proiect, dar nu a fost aplicată. Pagina principală merge fiindcă nu folosește baza de date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   },
+   {
+    "source": "L6",
+    "page": 2
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0025",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Aplicația are `RequireConfirmedAccount = true` și nu are serviciu de e-mail. Ana trimite formularul Register cu date corecte, apoi închide pagina de confirmare fără să apese linkul. Ce conține baza de date?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un rând în `AspNetUserTokens`, dar niciunul în `AspNetUsers`",
+    "correct": false,
+    "explanation": "Celelalte tabele Identity se leagă de un utilizator din `AspNetUsers`, deci nu pot exista înaintea lui."
+   },
+   {
+    "id": "b",
+    "text": "Niciun rând: contul se salvează abia la confirmare",
+    "correct": false,
+    "explanation": "Confirmarea doar schimbă o coloană a unui cont existent. Linkul conține id-ul utilizatorului deja salvat."
+   },
+   {
+    "id": "c",
+    "text": "Un rând în `AspNetUsers`, cu parola goală până la confirmare",
+    "correct": false,
+    "explanation": "Parola este prelucrată și salvată (în `PasswordHash`) chiar la înregistrare."
+   },
+   {
+    "id": "d",
+    "text": "Un rând în `AspNetUsers`, cu `EmailConfirmed` fals",
+    "correct": true,
+    "explanation": "Corect. Contul este salvat la înregistrare. Opțiunea blochează autentificarea până la confirmare, nu crearea contului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 14
+   },
+   {
+    "source": "L6",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0026",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un proiect cu Identity are linkurile Register și Login în meniu, serviciile sunt înregistrate, iar baza este actualizată. În `Program.cs` s-a șters linia `app.MapRazorPages();`. Restul rutelor MVC funcționează.\n\nCe se întâmplă la `GET /Identity/Account/Login`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Răspunsul este 404: paginile Identity nu mai au rute",
+    "correct": true,
+    "explanation": "Corect. Paginile Identity sunt Razor Pages, nu acțiuni de Controller. `MapRazorPages()` este cel care le leagă de adrese."
+   },
+   {
+    "id": "b",
+    "text": "Pagina se afișează, dar formularul nu mai poate fi trimis",
+    "correct": false,
+    "explanation": "Lipsa rutelor afectează toate cererile spre paginile Identity, inclusiv GET."
+   },
+   {
+    "id": "c",
+    "text": "Pagina se afișează, fiindcă ruta MVC default o găsește",
+    "correct": false,
+    "explanation": "Ruta default caută un Controller. Paginile de cont nu au `AccountController`, ci sunt Razor Pages."
+   },
+   {
+    "id": "d",
+    "text": "Aplicația nu compilează, fiindcă Identity cere acest apel",
+    "correct": false,
+    "explanation": "Apelul lipsă nu este o eroare de compilare. Problema se vede doar când se cere pagina."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0027",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "La configurarea Identity, ce rol are apelul `.AddEntityFrameworkStores<ApplicationDbContext>()`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adaugă în proiect paginile Register, Login și Logout",
+    "correct": false,
+    "explanation": "Paginile vin din pachetul `Identity.UI`. Apelul se ocupă doar de stocare."
+   },
+   {
+    "id": "b",
+    "text": "Spune prin ce context se păstrează utilizatorii în baza de date",
+    "correct": true,
+    "explanation": "Corect. Identity poate folosi și alte sisteme de stocare. Acest apel alege Entity Framework Core, cu contextul dat."
+   },
+   {
+    "id": "c",
+    "text": "Stabilește stringul de conexiune al bazei de date",
+    "correct": false,
+    "explanation": "Stringul se dă la `AddDbContext`, prin `UseSqlServer(connectionString)`."
+   },
+   {
+    "id": "d",
+    "text": "Creează tabelele Identity la fiecare pornire a aplicației",
+    "correct": false,
+    "explanation": "Tabelele sunt create de migrația inițială, aplicată cu `Update-Database`, nu la pornire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   },
+   {
+    "source": "C6",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c09-0028",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Șablonul generează:\n\n```csharp\npublic class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)\n    : IdentityDbContext(options)\n{\n}\n```\n\nCe constructor clasic este echivalent, într-o clasă declarată `public class ApplicationDbContext : IdentityDbContext`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) { }`",
+    "correct": false,
+    "explanation": "Compilează, dar `options` se pierde: clasa de bază nu mai primește nici furnizorul, nici stringul de conexiune."
+   },
+   {
+    "id": "b",
+    "text": "`public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : this(options) { }`",
+    "correct": false,
+    "explanation": "`this(...)` apelează un constructor al aceleiași clase, adică pe el însuși. Este eroare de compilare."
+   },
+   {
+    "id": "c",
+    "text": "`public ApplicationDbContext() : base() { }`",
+    "correct": false,
+    "explanation": "Fără parametru, Dependency Injection nu mai are cum să dea contextului configurarea din `Program.cs`."
+   },
+   {
+    "id": "d",
+    "text": "`public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }`",
+    "correct": true,
+    "explanation": "Corect. Constructorul primar primește `options` și îl transmite clasei de bază, exact ce face `: base(options)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 19
+   },
+   {
+    "source": "C6",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c09-0029",
+  "subject": "daw",
+  "chapter": "09",
+  "topic": "identity",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Într-un proiect creat cu Individual Accounts, linkurile Register și Login funcționează, dar un coleg nu găsește nicăieri în proiect fișierele acestor pagini. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Paginile sunt păstrate în tabelele `AspNet…` din baza de date",
+    "correct": false,
+    "explanation": "Tabelele conțin utilizatori, roluri și date despre ei, nu pagini."
+   },
+   {
+    "id": "b",
+    "text": "Paginile sunt incluse în pachetul `Identity.UI`",
+    "correct": true,
+    "explanation": "Corect. Proiectul le folosește direct din pachet. La nevoie, ele se pot adăuga în proiect și personaliza ulterior."
+   },
+   {
+    "id": "c",
+    "text": "Paginile sunt generate de `_LoginPartial.cshtml`",
+    "correct": false,
+    "explanation": "Acest View parțial conține doar linkurile din meniu, nu și paginile spre care duc."
+   },
+   {
+    "id": "d",
+    "text": "Paginile sunt în `Views/Account`, folder ascuns de editor",
+    "correct": false,
+    "explanation": "Nu există un `AccountController` și nici un folder `Views/Account` în acest șablon."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ }
+]

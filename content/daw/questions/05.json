@@ -1,0 +1,2390 @@
+[
+ {
+  "id": "daw-c05-0001",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "program",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce separă linia `var app = builder.Build();` din `Program.cs`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Înregistrarea serviciilor de configurarea pipeline-ului",
+    "correct": true,
+    "explanation": "Corect. Înainte de `Build()` se scriu apelurile `builder.Services.Add…`, după ea apelurile `app.Use…` și `app.Map…`."
+   },
+   {
+    "id": "b",
+    "text": "Codul rulat la compilare de codul rulat la pornire",
+    "correct": false,
+    "explanation": "Tot fișierul `Program.cs` rulează la pornirea aplicației. `Build()` construiește obiectul `app`, nu compilează proiectul."
+   },
+   {
+    "id": "c",
+    "text": "Codul mediului Development de codul mediului Production",
+    "correct": false,
+    "explanation": "Mediul se verifică separat, cu `app.Environment.IsDevelopment()`."
+   },
+   {
+    "id": "d",
+    "text": "Definirea rutelor de definirea Controller-elor",
+    "correct": false,
+    "explanation": "Rutele stau după `Build()`, dar Controller-ele sunt clase din alte fișiere, nu se definesc în `Program.cs`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0002",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "program",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`Program.cs` conține:\n\n```csharp\nvar builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\nbuilder.Services.AddControllersWithViews();\napp.MapControllerRoute(name: \"default\",\n    pattern: \"{controller=Home}/{action=Index}/{id?}\");\napp.Run();\n```\n\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Aplicația se oprește la pornire cu o excepție",
+    "correct": true,
+    "explanation": "Corect. După `Build()` lista serviciilor nu mai poate fi modificată, deci `AddControllersWithViews()` aruncă excepție. Linia trebuie mutată înainte de `Build()`."
+   },
+   {
+    "id": "b",
+    "text": "Codul nu se compilează, fiindcă `builder` nu mai există după `Build()`",
+    "correct": false,
+    "explanation": "Variabila `builder` rămâne vizibilă până la sfârșitul fișierului. Compilatorul nu poate observa că ordinea este greșită."
+   },
+   {
+    "id": "c",
+    "text": "Aplicația pornește, dar toate paginile răspund cu 404",
+    "correct": false,
+    "explanation": "404 ar însemna că aplicația rulează și nu găsește o rută. Aici pornirea nu se termină."
+   },
+   {
+    "id": "d",
+    "text": "Totul funcționează, fiindcă ordinea contează doar la `app.Use…`",
+    "correct": false,
+    "explanation": "Este adevărat că ordinea din pipeline contează, dar și granița `Build()` contează: serviciile se înregistrează înainte de ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0003",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "program",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`Program.cs` conține:\n\n```csharp\nif (!app.Environment.IsDevelopment())\n{\n    app.UseExceptionHandler(\"/Home/Error\");\n    app.UseHsts();\n}\n```\n\nO acțiune aruncă o excepție netratată. Ce vede cel care a deschis pagina?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În Production pagina Error, în Development detaliile excepției",
+    "correct": true,
+    "explanation": "Corect. `UseExceptionHandler` se activează doar în afara mediului Development. În Development rămâne pagina cu detalii, utilă la depanare."
+   },
+   {
+    "id": "b",
+    "text": "În Development pagina Error, în Production detaliile excepției",
+    "correct": false,
+    "explanation": "Este invers: condiția are `!`, iar detaliile tehnice nu se arată utilizatorilor de pe server."
+   },
+   {
+    "id": "c",
+    "text": "Pagina Error în ambele medii, fiindcă ruta `/Home/Error` există mereu",
+    "correct": false,
+    "explanation": "Pagina poate fi deschisă direct, dar trimiterea automată către ea la o excepție o face `UseExceptionHandler`, care lipsește în Development."
+   },
+   {
+    "id": "d",
+    "text": "Un răspuns 404 în ambele medii, fiindcă acțiunea nu s-a terminat",
+    "correct": false,
+    "explanation": "404 înseamnă resursă negăsită. O excepție netratată este o eroare a serverului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 24
+   },
+   {
+    "source": "C3",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0004",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "program",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce deosebire este între `app.UseHttpsRedirection()` și `app.UseHsts()`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prima trimite cererea HTTP la adresa HTTPS; a doua îi cere browserului să folosească numai HTTPS",
+    "correct": true,
+    "explanation": "Corect. Redirecționarea rezolvă cererea curentă, iar HSTS este o instrucțiune pe care browserul o ține minte (implicit 30 de zile)."
+   },
+   {
+    "id": "b",
+    "text": "Prima criptează răspunsul serverului; a doua criptează datele trimise de browser prin formulare",
+    "correct": false,
+    "explanation": "Criptarea o face protocolul HTTPS, în ambele sensuri. Cele două metode doar îl conduc pe client către HTTPS."
+   },
+   {
+    "id": "c",
+    "text": "Prima se aplică paginilor MVC; a doua se aplică fișierelor statice din `wwwroot`",
+    "correct": false,
+    "explanation": "Niciuna nu depinde de tipul resursei. Fișierele statice sunt servite de `MapStaticAssets()`."
+   },
+   {
+    "id": "d",
+    "text": "Nu este nicio deosebire: a doua este numele vechi al celei dintâi",
+    "correct": false,
+    "explanation": "Sunt două mecanisme diferite și șablonul le folosește pe amândouă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0005",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "program",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un `Program.cs` se compilează, dar programul se închide imediat după pornire, fără eroare, și nicio pagină nu poate fi deschisă. Serviciile și rutele sunt scrise corect. Ce lipsește cel mai probabil?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`app.Run();`",
+    "correct": true,
+    "explanation": "Corect. Fără `Run()`, instrucțiunile se execută până la capăt și programul se termină; nimeni nu ascultă cererile."
+   },
+   {
+    "id": "b",
+    "text": "`app.UseRouting();`",
+    "correct": false,
+    "explanation": "Lipsa lui nu oprește aplicația: `WebApplication` adaugă singur rutarea."
+   },
+   {
+    "id": "c",
+    "text": "`app.UseHttpsRedirection();`",
+    "correct": false,
+    "explanation": "Fără el, cererile `http://` nu mai sunt trimise către `https://`, dar aplicația rulează."
+   },
+   {
+    "id": "d",
+    "text": "`app.MapStaticAssets();`",
+    "correct": false,
+    "explanation": "Fără el lipsesc stilurile și imaginile, dar paginile răspund."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 25
+   },
+   {
+    "source": "C3",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0006",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "pipeline",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În `Program.cs` sunt înregistrate, în această ordine, middleware-urile A, B și C, apoi endpoint-ul MVC. Fiecare trimite cererea mai departe. În ce ordine sunt parcurse la dus și la întors?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cererea: A, B, C. Răspunsul: C, B, A.",
+    "correct": true,
+    "explanation": "Corect. Cererea trece în ordinea din cod, iar răspunsul parcurge același lanț înapoi."
+   },
+   {
+    "id": "b",
+    "text": "Cererea: A, B, C. Răspunsul: A, B, C.",
+    "correct": false,
+    "explanation": "Răspunsul nu reia lanțul de la început, ci se întoarce prin el."
+   },
+   {
+    "id": "c",
+    "text": "Cererea: C, B, A. Răspunsul: A, B, C.",
+    "correct": false,
+    "explanation": "Primul înregistrat este primul care vede cererea, nu ultimul."
+   },
+   {
+    "id": "d",
+    "text": "Cererea: A, B, C. Răspunsul pleacă direct la client.",
+    "correct": false,
+    "explanation": "Cel care a apelat componenta următoare primește controlul înapoi, deci răspunsul trece prin toate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0007",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "pipeline",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În pipeline sunt, în ordine, middleware-urile A, B și C, apoi endpoint-ul MVC. Pentru o anumită cerere, B generează direct răspunsul și nu trimite cererea mai departe. Ce componente au luat parte la tratarea cererii?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A și B",
+    "correct": true,
+    "explanation": "Corect. A a trimis cererea lui B, iar răspunsul lui B se întoarce prin A. C și acțiunea nu sunt atinse."
+   },
+   {
+    "id": "b",
+    "text": "Doar B",
+    "correct": false,
+    "explanation": "A este înregistrat primul, deci a primit cererea înaintea lui B."
+   },
+   {
+    "id": "c",
+    "text": "A, B și C, fără acțiune",
+    "correct": false,
+    "explanation": "C primește cererea doar dacă B o trimite mai departe."
+   },
+   {
+    "id": "d",
+    "text": "A, B, C și acțiunea",
+    "correct": false,
+    "explanation": "Un middleware poate întrerupe lanțul: ce urmează după el nu se mai execută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 28
+   },
+   {
+    "source": "C3",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0008",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "pipeline",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Din `Program.cs` a fost șters apelul `app.UseRouting()`. Au rămas `app.UseAuthorization()` și `app.MapControllerRoute(…)` cu ruta default. Ce se întâmplă la `/Home/Index`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina se afișează: rutarea este adăugată automat la începutul pipeline-ului",
+    "correct": true,
+    "explanation": "Corect. `WebApplication` completează singur apelul lipsă. Apelul explicit stabilește doar locul din pipeline."
+   },
+   {
+    "id": "b",
+    "text": "Răspunsul este 404: fără `UseRouting()` nicio rută nu mai este căutată",
+    "correct": false,
+    "explanation": "Ar fi așa dacă nimeni nu ar activa rutarea, dar `WebApplication` o adaugă automat."
+   },
+   {
+    "id": "c",
+    "text": "Aplicația nu se compilează: `MapControllerRoute` depinde de `UseRouting`",
+    "correct": false,
+    "explanation": "Cele două sunt apeluri de metode independente pentru compilator."
+   },
+   {
+    "id": "d",
+    "text": "Pagina se afișează, dar acțiunea primește parametrii din rută cu valoarea null",
+    "correct": false,
+    "explanation": "Dacă ruta este găsită, valorile ei ajung la parametri în mod obișnuit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0009",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "pipeline",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "O cerere către `/Students/Index` trece prin `UseRouting()`, `UseAuthorization()` și endpoint-ul definit cu `MapControllerRoute()`. În ce moment se execută codul metodei `Index`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La endpoint, după autorizare",
+    "correct": true,
+    "explanation": "Corect. `UseRouting()` doar identifică Controller-ul și acțiunea; codul acțiunii rulează abia la endpoint."
+   },
+   {
+    "id": "b",
+    "text": "În `UseRouting()`, care găsește ruta și apelează metoda",
+    "correct": false,
+    "explanation": "`UseRouting()` găsește ruta, dar nu execută logica acțiunii."
+   },
+   {
+    "id": "c",
+    "text": "În `UseAuthorization()`, imediat după verificarea drepturilor",
+    "correct": false,
+    "explanation": "Autorizarea lasă cererea să treacă sau o oprește. Nu apelează acțiuni."
+   },
+   {
+    "id": "d",
+    "text": "La pornirea aplicației, când se apelează `MapControllerRoute()`",
+    "correct": false,
+    "explanation": "La pornire se definește doar ruta. Acțiunea se execută la fiecare cerere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0010",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "pipeline",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce este un *endpoint* în ASP.NET Core?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Orice element ales de rutare ca să răspundă unei cereri, de exemplu o acțiune sau un fișier static",
+    "correct": true,
+    "explanation": "Corect. Acțiunile din Controller-e și fișierele servite de `MapStaticAssets()` sunt toate endpoint-uri."
+   },
+   {
+    "id": "b",
+    "text": "Ultima linie din `Program.cs`, după care aplicația nu mai acceptă alte rute și alte middleware-uri",
+    "correct": false,
+    "explanation": "Ultima linie este `app.Run()`, care pornește aplicația. Un endpoint nu este o linie anume din fișier."
+   },
+   {
+    "id": "c",
+    "text": "Ultimul segment al adresei, adică valoarea care ajunge în parametrul `id` al acțiunii",
+    "correct": false,
+    "explanation": "Segmentele adresei ajută la alegerea endpoint-ului, dar nu sunt endpoint-uri."
+   },
+   {
+    "id": "d",
+    "text": "Un View care nu mai conține linkuri spre alte pagini",
+    "correct": false,
+    "explanation": "View-ul produce HTML-ul, dar cererea este tratată de o acțiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0011",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "pipeline",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un utilizator încarcă o poză de profil, iar aplicația **publicată** o salvează în `wwwroot/images`. Fișierul există pe disc, dar `/images/ana.png` răspunde cu 404. În `Program.cs` există doar `app.MapStaticAssets()`. Ce rezolvă problema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adăugarea lui `app.UseStaticFiles()` înainte de `MapStaticAssets()`",
+    "correct": true,
+    "explanation": "Corect. `MapStaticAssets()` cunoaște doar fișierele existente la compilare; `UseStaticFiles()` servește și ce s-a adăugat în timpul rulării."
+   },
+   {
+    "id": "b",
+    "text": "Adăugarea unei rute `images/{nume}` înaintea rutei default",
+    "correct": false,
+    "explanation": "O rută convențională trebuie să ducă la o acțiune. Fără Controller și acțiune, răspunsul rămâne 404."
+   },
+   {
+    "id": "c",
+    "text": "Adăugarea lui `.WithStaticAssets()` la ruta default",
+    "correct": false,
+    "explanation": "Această metodă leagă View-urile de sistemul de fișiere statice; nu adaugă fișiere noi în lista cunoscută la compilare."
+   },
+   {
+    "id": "d",
+    "text": "Mutarea fișierului din `wwwroot/images` în folderul `Views`",
+    "correct": false,
+    "explanation": "Fișierele din `Views` nu sunt accesibile direct din browser."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0012",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "pipeline",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Layout-ul include `site.css` cu atributul `asp-append-version=\"true\"`, iar linkul generat este `/css/site.css?v=j6fh…`. Când descarcă browserul din nou fișierul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Când se schimbă conținutul lui `site.css`",
+    "correct": true,
+    "explanation": "Corect. Valoarea `v` este un hash al conținutului: alt conținut înseamnă altă adresă, deci copia din cache nu mai este folosită."
+   },
+   {
+    "id": "b",
+    "text": "La fiecare deschidere a paginii",
+    "correct": false,
+    "explanation": "Cât timp hash-ul este același, adresa este aceeași și browserul folosește copia din cache."
+   },
+   {
+    "id": "c",
+    "text": "La fiecare repornire a aplicației",
+    "correct": false,
+    "explanation": "Hash-ul se calculează din conținut, nu din momentul pornirii."
+   },
+   {
+    "id": "d",
+    "text": "Când se schimbă pagina care îl include",
+    "correct": false,
+    "explanation": "Contează fișierul CSS, nu View-ul în care apare linkul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0013",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Browserul cere `https://localhost:7181/Events/Show/5`. Care este calea (*path*), partea comparată cu șabloanele de rută?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Events/Show/5`",
+    "correct": true,
+    "explanation": "Corect. Protocolul, domeniul și portul sunt separate înainte; calea este comparată segment cu segment cu pattern-urile."
+   },
+   {
+    "id": "b",
+    "text": "`localhost:7181/Events`",
+    "correct": false,
+    "explanation": "`localhost` este domeniul și `7181` portul. Ele nu apar în pattern."
+   },
+   {
+    "id": "c",
+    "text": "`https://localhost:7181`",
+    "correct": false,
+    "explanation": "Aceasta este adresa serverului: protocol, domeniu și port."
+   },
+   {
+    "id": "d",
+    "text": "`/5`",
+    "correct": false,
+    "explanation": "5 este doar ultimul segment al căii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0014",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta definită este `{controller=Home}/{action=Index}/{id?}`. Proiectul are `HomeController` și `StudentsController`, fiecare cu acțiunea `Index`. Ce se execută la `/Students`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Index` din `StudentsController`, fără id",
+    "correct": true,
+    "explanation": "Corect. Primul segment dă Controller-ul, acțiunea lipsă ia valoarea implicită `Index`, iar `id` poate lipsi."
+   },
+   {
+    "id": "b",
+    "text": "`Index` din `HomeController`, cu id = Students",
+    "correct": false,
+    "explanation": "Valorile implicite se folosesc doar pentru segmentele care lipsesc. Primul segment există, deci alege Controller-ul."
+   },
+   {
+    "id": "c",
+    "text": "Acțiunea `Students` din `HomeController`",
+    "correct": false,
+    "explanation": "Segmentele se citesc în ordine: primul este Controller-ul, nu acțiunea."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: răspunsul este 404, fiindcă lipsește acțiunea",
+    "correct": false,
+    "explanation": "Lipsa acțiunii este acoperită de `{action=Index}`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0015",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`ProductsController` are o singură acțiune, `Lista`. Ruta definită este `{controller=Home}/{action=Index}/{id?}`. De ce răspunde `/Products` cu 404?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Acțiunea lipsă ia valoarea `Index`, iar `ProductsController` nu are `Index`",
+    "correct": true,
+    "explanation": "Corect. URL-ul respectă forma rutei, dar nu există o acțiune care să răspundă. `/Products/Lista` funcționează."
+   },
+   {
+    "id": "b",
+    "text": "Controller-ul implicit este `Home`, deci se caută `HomeController`",
+    "correct": false,
+    "explanation": "`Home` se folosește doar când primul segment lipsește. Aici el este `Products`."
+   },
+   {
+    "id": "c",
+    "text": "O rută cu trei segmente nu acceptă un URL cu un singur segment",
+    "correct": false,
+    "explanation": "Celelalte două segmente au valoare implicită, respectiv sunt opționale, deci pot lipsi."
+   },
+   {
+    "id": "d",
+    "text": "Trebuie scris numele întreg al clasei, `/ProductsController`",
+    "correct": false,
+    "explanation": "În URL sufixul `Controller` nu se scrie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 21
+   },
+   {
+    "source": "C3",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0016",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "multiple",
+  "prompt": "Singura rută din aplicație este:\n\n```csharp\napp.MapControllerRoute(name: \"default\",\n    pattern: \"{controller}/{action}\");\n```\n\n`HomeController` are acțiunile `Index` și `Privacy`. Selectează **toate** adresele care răspund cu 404.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/`",
+    "correct": true,
+    "explanation": "Corect. Fără valori implicite, segmentele lipsă nu pot fi completate."
+   },
+   {
+    "id": "b",
+    "text": "`/Home`",
+    "correct": true,
+    "explanation": "Corect. Lipsește acțiunea, care nu mai are valoare implicită."
+   },
+   {
+    "id": "c",
+    "text": "`/Home/Index`",
+    "correct": false,
+    "explanation": "Adresa are exact cele două segmente cerute, deci funcționează."
+   },
+   {
+    "id": "d",
+    "text": "`/Home/Index/5`",
+    "correct": true,
+    "explanation": "Corect. Pattern-ul are două segmente, iar adresa are trei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0017",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta default a fost schimbată în:\n\n```csharp\npattern: \"{controller=Events}/{action=Lista}/{id?}\"\n```\n\n`EventsController` are acțiunea `Lista`, iar `HomeController` are acțiunile `Index` și `Privacy`. Ce răspund `/` și `/Home`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/` afișează `Lista`, iar `/Home` dă 404",
+    "correct": true,
+    "explanation": "Corect. La `/Home` acțiunea lipsă devine `Lista`, care nu există în `HomeController`. `/Home/Index` ar funcționa."
+   },
+   {
+    "id": "b",
+    "text": "`/` afișează `Lista`, iar `/Home` afișează `Index`",
+    "correct": false,
+    "explanation": "`Index` nu este o acțiune implicită a framework-ului. Valoarea implicită este cea scrisă în pattern."
+   },
+   {
+    "id": "c",
+    "text": "Ambele afișează `Lista` din `EventsController`",
+    "correct": false,
+    "explanation": "`Events` este folosit doar când lipsește Controller-ul. La `/Home` el este prezent."
+   },
+   {
+    "id": "d",
+    "text": "Ambele dau 404, fiindcă pagina principală trebuie să fie `Home/Index`",
+    "correct": false,
+    "explanation": "Pagina principală este cea dată de valorile implicite ale rutei; `Home` este doar alegerea șablonului."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 31
+   },
+   {
+    "source": "L4",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0018",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În pattern-ul `cursuri/{an}/{grupa?}`, ce reprezintă cele trei segmente, în ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Text fix, parametru obligatoriu, parametru opțional",
+    "correct": true,
+    "explanation": "Corect. Fără acolade este text care trebuie să apară în URL; acoladele marchează un parametru, iar `?` îl face opțional."
+   },
+   {
+    "id": "b",
+    "text": "Controller, acțiune, parametru opțional",
+    "correct": false,
+    "explanation": "Doar parametrii numiți `controller` și `action` aleg clasa și metoda. `cursuri` este text fix, iar `an` este un parametru obișnuit."
+   },
+   {
+    "id": "c",
+    "text": "Text fix, valoare implicită, parametru obligatoriu",
+    "correct": false,
+    "explanation": "O valoare implicită se scrie cu `=`, de exemplu `{an=1}`. Semnul `?` înseamnă opțional."
+   },
+   {
+    "id": "d",
+    "text": "Parametru obligatoriu, parametru obligatoriu, parametru opțional",
+    "correct": false,
+    "explanation": "Un segment fără acolade nu este parametru: valoarea lui nu se poate schimba."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 30
+   },
+   {
+    "source": "C3",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0019",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student definește ruta de mai jos **deasupra rutei default** și deschide `/Contact`, dar primește 404. `HomeController` are acțiunea `Contact`.\n\n```csharp\napp.MapControllerRoute(\n    name: \"Contact\",\n    pattern: \"info/contact\",\n    defaults: new { controller = \"Home\", action = \"Contact\" });\n```\n\nCe adresă trebuia deschisă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/info/contact`",
+    "correct": true,
+    "explanation": "Corect. Adresa este dată de `pattern`. `name` este doar numele intern al rutei."
+   },
+   {
+    "id": "b",
+    "text": "`/Contact/info/contact`",
+    "correct": false,
+    "explanation": "Numele rutei nu devine prefix al adresei."
+   },
+   {
+    "id": "c",
+    "text": "`/info/Home/Contact`",
+    "correct": false,
+    "explanation": "Pattern-ul nu are parametrii `{controller}` și `{action}`; valorile lor vin din `defaults`, nu din URL."
+   },
+   {
+    "id": "d",
+    "text": "Nicio adresă: lipsește `{controller}` din pattern",
+    "correct": false,
+    "explanation": "Când pattern-ul nu îi conține, Controller-ul și acțiunea se dau prin `defaults`, ca aici."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 30
+   },
+   {
+    "source": "C3",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0020",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta de mai jos este definită înaintea rutei default `{controller=Home}/{action=Index}/{id?}`:\n\n```csharp\napp.MapControllerRoute(name: \"Users\",\n    pattern: \"users/{controller=Students}/{action=Index}/{name=world}\");\n```\n\n`StudentsController.Index(string? name)` întoarce `\"Hello \" + name`. Aplicația nu are alt Controller în afară de `Students` și `Home`. Ce răspunde `/users/Ana`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "404, fiindcă `Ana` este luat drept numele Controller-ului",
+    "correct": true,
+    "explanation": "Corect. Primul segment după `users` este `{controller}`, iar `AnaController` nu există. Pentru nume trebuie scris tot: `/users/Students/Index/Ana`."
+   },
+   {
+    "id": "b",
+    "text": "`Hello Ana`, fiindcă restul segmentelor au valori implicite",
+    "correct": false,
+    "explanation": "Valorile implicite completează doar segmentele de la sfârșit. `Ana` ocupă primul loc liber, cel al Controller-ului, nu pe cel al lui `name`."
+   },
+   {
+    "id": "c",
+    "text": "`Hello world`, fiindcă `Ana` nu se potrivește cu nimic și este ignorat",
+    "correct": false,
+    "explanation": "Un segment din URL nu este ignorat: este atribuit parametrului de pe acea poziție."
+   },
+   {
+    "id": "d",
+    "text": "O excepție, fiindcă `{controller}` nu poate sta după un text fix",
+    "correct": false,
+    "explanation": "Un text fix înaintea lui `{controller}` este permis; `/users` funcționează și afișează `Hello world`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 39
+   },
+   {
+    "source": "C3",
+    "page": 40
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0021",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Se compară două variante ale aceleiași rute, singura din aplicație. `HomeController` are acțiunile `Index` și `Privacy`.\n\n```csharp\n// V1\npattern: \"Home/Page/{controller=Home}/{action=Index}\"\n// V2\npattern: \"Home/Page\",\ndefaults: new { controller = \"Home\", action = \"Index\" }\n```\n\nCare este deosebirea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Home/Page/Home/Privacy` funcționează doar cu V1",
+    "correct": true,
+    "explanation": "Corect. V1 are doi parametri configurabili. V2 acceptă o singură adresă, legată de o singură acțiune."
+   },
+   {
+    "id": "b",
+    "text": "`/Home/Page` funcționează doar cu V2",
+    "correct": false,
+    "explanation": "Funcționează cu ambele: în V1 parametrii lipsă iau valorile implicite."
+   },
+   {
+    "id": "c",
+    "text": "V1 trimite la `Index`, iar V2 trimite la acțiunea `Page`",
+    "correct": false,
+    "explanation": "`Page` este text fix în ambele variante. Acțiunea implicită este `Index`."
+   },
+   {
+    "id": "d",
+    "text": "Nicio deosebire: `defaults` este doar altă scriere pentru `=`",
+    "correct": false,
+    "explanation": "Valorile sunt aceleași, dar în V2 parametrii nu apar în pattern, deci nu pot fi schimbați din URL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 40
+   },
+   {
+    "source": "C3",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0022",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "rute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce linie completează ruta, astfel încât `/orar/3` să apeleze `Orar(int an)` din `StudentsController`?\n\n```csharp\napp.MapControllerRoute(\n    name: \"Orar\",\n    pattern: \"orar/{an}\",\n    /* linia lipsă */ );\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`defaults: new { controller = \"Students\", action = \"Orar\" }`",
+    "correct": true,
+    "explanation": "Corect. Pattern-ul nu conține `{controller}` și `{action}`, deci valorile lor se dau prin `defaults`."
+   },
+   {
+    "id": "b",
+    "text": "`defaults: new { controller = \"StudentsController\", action = \"Orar\" }`",
+    "correct": false,
+    "explanation": "Numele Controller-ului se scrie fără sufix. Cu sufix, clasa nu este găsită."
+   },
+   {
+    "id": "c",
+    "text": "`defaults: \"Students/Orar\"`",
+    "correct": false,
+    "explanation": "`defaults` este un obiect cu proprietățile `controller` și `action`, nu o cale."
+   },
+   {
+    "id": "d",
+    "text": "`defaults: new { an = 3 }`",
+    "correct": false,
+    "explanation": "Ar da o valoare implicită parametrului `an`, dar tot nu s-ar ști ce acțiune trebuie apelată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 41
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0023",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Singura rută este `{controller=Students}/{action=Index}/{name=Everyone}/{id?}`, iar acțiunea din `StudentsController` este:\n\n```csharp\npublic string Index(string? name, int? id)\n{\n    string r = \"Hello \" + name;\n    if (id != null) { r = r + \" id = \" + id; }\n    return r;\n}\n```\n\nCe afișează `/Students/Index/123`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Hello 123`",
+    "correct": true,
+    "explanation": "Corect. Al treilea segment este `name`, indiferent că arată ca un număr; `id` rămâne `null`."
+   },
+   {
+    "id": "b",
+    "text": "`Hello Everyone id = 123`",
+    "correct": false,
+    "explanation": "Segmentele se atribuie după poziție, nu după tip. Valoarea implicită a lui `name` se folosește doar dacă segmentul lipsește."
+   },
+   {
+    "id": "c",
+    "text": "`Hello 123 id = 123`",
+    "correct": false,
+    "explanation": "Un segment din URL completează un singur parametru."
+   },
+   {
+    "id": "d",
+    "text": "Răspuns 404",
+    "correct": false,
+    "explanation": "Adresa are trei segmente, iar al patrulea este opțional, deci ruta se potrivește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 36
+   },
+   {
+    "source": "C3",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0024",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta default este `{controller=Home}/{action=Index}/{id?}`, iar `ProductsController` are:\n\n```csharp\npublic string Show(int id, int page)\n{\n    return id + \" / \" + page;\n}\n```\n\nCe afișează `/Products/Show/4?id=9&page=2`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4 / 2`",
+    "correct": true,
+    "explanation": "Corect. `id` apare și în rută, și în query string: se folosește valoarea din rută. `page` există doar în query string."
+   },
+   {
+    "id": "b",
+    "text": "`9 / 2`",
+    "correct": false,
+    "explanation": "Query string-ul nu suprascrie valoarea din rută."
+   },
+   {
+    "id": "c",
+    "text": "`4 / 0`",
+    "correct": false,
+    "explanation": "Ce nu se găsește în rută se caută și în query string, deci `page` primește 2."
+   },
+   {
+    "id": "d",
+    "text": "Răspuns 404, fiindcă `page` nu apare în pattern",
+    "correct": false,
+    "explanation": "Query string-ul nu face parte din pattern și nu influențează alegerea rutei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0025",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "parametri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Singura rută din aplicație este:\n\n```csharp\napp.MapControllerRoute(name: \"Categorie\",\n    pattern: \"categorie/{nume}\",\n    defaults: new { controller = \"Products\", action = \"Lista\" });\n```\n\nAcțiunea este `public string Lista(string? nume)`. Ce se întâmplă la `/categorie?nume=carti`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "404: lipsește segmentul obligatoriu `{nume}`",
+    "correct": true,
+    "explanation": "Corect. Rutarea compară doar calea `/categorie`, care are un singur segment. Query string-ul nu poate completa pattern-ul."
+   },
+   {
+    "id": "b",
+    "text": "Acțiunea primește `nume = \"carti\"`",
+    "correct": false,
+    "explanation": "Ar fi adevărat dacă ruta s-ar potrivi, de exemplu cu `{nume?}`. Aici acțiunea nu este apelată."
+   },
+   {
+    "id": "c",
+    "text": "Acțiunea este apelată cu `nume = null`",
+    "correct": false,
+    "explanation": "`string?` permite null în metodă, dar nu face opțional segmentul din rută."
+   },
+   {
+    "id": "d",
+    "text": "404: query string-ul este interzis la rutele custom",
+    "correct": false,
+    "explanation": "Query string-ul poate însoți orice rută. Problema este segmentul lipsă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 30
+   },
+   {
+    "source": "C3",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0026",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ruta `produs/{a}/{b?}` duce la acțiunea:\n\n```csharp\npublic string Produs(int a, int b)\n{\n    return \"Produsul este \" + a * b;\n}\n```\n\nCerința: dacă lipsește al doilea număr, afișează „Introduceți ambele valori”. La `/produs/6` se afișează însă `Produsul este 0`. Care este prima modificare necesară?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`int? b` în semnătură, apoi verificarea `b == null`",
+    "correct": true,
+    "explanation": "Corect. Un `int` nu poate fi null: valoarea lipsă devine 0. Cu `int?` lipsa se deosebește de un 0 scris în URL."
+   },
+   {
+    "id": "b",
+    "text": "Verificarea `b == 0`, fără a schimba semnătura",
+    "correct": false,
+    "explanation": "Ar da mesajul și la `/produs/6/0`, unde ambele valori au fost scrise."
+   },
+   {
+    "id": "c",
+    "text": "`{b}` în loc de `{b?}` în pattern",
+    "correct": false,
+    "explanation": "Atunci `/produs/6` ar da 404, deci mesajul cerut nu ar mai apărea."
+   },
+   {
+    "id": "d",
+    "text": "`{b=0}` în loc de `{b?}` în pattern",
+    "correct": false,
+    "explanation": "Rezultatul ar rămâne 0, fiindcă aceasta este chiar valoarea primită acum."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 1
+   },
+   {
+    "source": "C3",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0027",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "parametri",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta este `operatie/{a?}/{b?}/{op?}`, iar acțiunea:\n\n```csharp\npublic string Operatie(int? a, int? b, string? op)\n{\n    if (a == null) return \"Introduceți parametrul 1\";\n    if (b == null) return \"Introduceți parametrul 2\";\n    if (op == null) return \"Introduceți parametrul 3\";\n    return a + \" \" + op + \" \" + b;\n}\n```\n\nCe afișează `/operatie/7/plus`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Introduceți parametrul 2`",
+    "correct": true,
+    "explanation": "Corect. `plus` ocupă locul lui `b`. Nu poate fi convertit în `int?`, deci `b` rămâne `null`."
+   },
+   {
+    "id": "b",
+    "text": "`Introduceți parametrul 3`",
+    "correct": false,
+    "explanation": "Ar fi așa la `/operatie/7/2`. Aici al doilea segment nu este un număr."
+   },
+   {
+    "id": "c",
+    "text": "`7 plus`",
+    "correct": false,
+    "explanation": "Rutarea nu sare peste `b` ca să potrivească textul cu parametrul `string`. Segmentele se atribuie în ordine."
+   },
+   {
+    "id": "d",
+    "text": "Răspuns 404",
+    "correct": false,
+    "explanation": "Pattern-ul nu are constrângeri, deci orice text este acceptat de rută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 1
+   },
+   {
+    "source": "C3",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0028",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "parametri",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Acțiunea este `public string Lista(int page) { return \"pagina \" + page; }`. Ce afișează `/lista` cu fiecare dintre pattern-urile `lista/{page=1}` și `lista/{page?}`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`pagina 1`, respectiv `pagina 0`",
+    "correct": true,
+    "explanation": "Corect. `=1` dă o valoare când segmentul lipsește. Cu `?` nu vine nicio valoare, iar `int` ia valoarea implicită 0."
+   },
+   {
+    "id": "b",
+    "text": "`pagina 1` în ambele cazuri",
+    "correct": false,
+    "explanation": "Semnul `?` permite lipsa segmentului, dar nu stabilește o valoare."
+   },
+   {
+    "id": "c",
+    "text": "`pagina 1`, respectiv 404",
+    "correct": false,
+    "explanation": "`{page?}` este opțional, deci `/lista` se potrivește."
+   },
+   {
+    "id": "d",
+    "text": "`pagina 1`, respectiv o excepție, fiindcă `int` nu acceptă null",
+    "correct": false,
+    "explanation": "Când nu primește o valoare, parametrul `int` devine 0, fără excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 30
+   },
+   {
+    "source": "C3",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0029",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "parametri",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Acțiunea `Index(string? search, int? page)` din `EventsController` este accesată prin ruta default `{controller=Home}/{action=Index}/{id?}`. Ce adresă trimite corect ambele valori?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Events/Index?search=concert&page=2`",
+    "correct": true,
+    "explanation": "Corect. Query string-ul începe cu `?`, are forma `nume=valoare`, iar perechile se despart prin `&`."
+   },
+   {
+    "id": "b",
+    "text": "`/Events/Index?search=concert?page=2`",
+    "correct": false,
+    "explanation": "Semnul `?` apare o singură dată. Al doilea ar deveni parte din valoarea lui `search`."
+   },
+   {
+    "id": "c",
+    "text": "`/Events/Index/concert/2`",
+    "correct": false,
+    "explanation": "Ruta default acceptă un singur segment după acțiune, numit `id`; răspunsul ar fi 404."
+   },
+   {
+    "id": "d",
+    "text": "`/Events/Index&search=concert&page=2`",
+    "correct": false,
+    "explanation": "Fără `?`, tot textul face parte din al doilea segment, deci se caută altă acțiune."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0030",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta `nota/{v:range(1,10)}` duce la o acțiune existentă și este singura rută. Care dintre adrese răspunde cu 404?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/nota/11`",
+    "correct": true,
+    "explanation": "Corect. 11 este în afara intervalului, deci ruta nu se potrivește."
+   },
+   {
+    "id": "b",
+    "text": "`/nota/1`",
+    "correct": false,
+    "explanation": "Intervalul de la `range` este închis: capătul 1 este acceptat."
+   },
+   {
+    "id": "c",
+    "text": "`/nota/10`",
+    "correct": false,
+    "explanation": "Și capătul 10 este acceptat."
+   },
+   {
+    "id": "d",
+    "text": "`/nota/5`",
+    "correct": false,
+    "explanation": "5 este în interval."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0031",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "multiple",
+  "prompt": "Ruta `produse/{v:int}` duce la o acțiune existentă și este singura rută din aplicație. Selectează **toate** adresele acceptate.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/produse/42`",
+    "correct": true,
+    "explanation": "Corect. 42 este număr întreg."
+   },
+   {
+    "id": "b",
+    "text": "`/produse/-5`",
+    "correct": true,
+    "explanation": "Corect. Și numerele negative sunt numere întregi. Pentru valori pozitive ar trebui `min(1)`."
+   },
+   {
+    "id": "c",
+    "text": "`/produse/4.5`",
+    "correct": false,
+    "explanation": "Un număr cu zecimale nu este întreg, deci răspunsul este 404."
+   },
+   {
+    "id": "d",
+    "text": "`/produse`",
+    "correct": false,
+    "explanation": "Parametrul nu are `?`, deci segmentul este obligatoriu; răspunsul este 404."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0032",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Se compară pattern-urile `cod/{v:length(3)}` și `cod/{v:min(3)}`, fiecare ca singură rută din aplicație. Ce se întâmplă la `/cod/12`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Primul dă 404, al doilea acceptă",
+    "correct": true,
+    "explanation": "Corect. `length(3)` cere exact trei caractere, iar `12` are două. `min(3)` compară valoarea: 12 este cel puțin 3."
+   },
+   {
+    "id": "b",
+    "text": "Primul acceptă, al doilea dă 404",
+    "correct": false,
+    "explanation": "Ar însemna că `length` compară valoarea și `min` lungimea; este invers."
+   },
+   {
+    "id": "c",
+    "text": "Ambele dau 404",
+    "correct": false,
+    "explanation": "`min(3)` nu cere minimum trei caractere, ci o valoare numerică de cel puțin 3."
+   },
+   {
+    "id": "d",
+    "text": "Ambele acceptă",
+    "correct": false,
+    "explanation": "`12` are două caractere, deci nu respectă `length(3)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0033",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ruta trebuia să accepte doar cifre:\n\n```csharp\npattern: \"cont/{id:regex(\\\\d+)}\",\ndefaults: new { controller = \"Home\", action = \"Cont\" }\n```\n\nAcțiunea este `public string Cont(int id) { return \"id=\" + id; }`, iar aceasta este singura rută. Ce se întâmplă la `/cont/12abc`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `id=0`",
+    "correct": true,
+    "explanation": "Corect. Fără `^` și `$`, expresia găsește `12` în interiorul textului, deci ruta se potrivește. `12abc` nu se poate converti în `int`, iar `id` rămâne 0."
+   },
+   {
+    "id": "b",
+    "text": "Se afișează `id=12`",
+    "correct": false,
+    "explanation": "Constrângerea doar acceptă sau respinge valoarea; nu o taie la partea potrivită."
+   },
+   {
+    "id": "c",
+    "text": "Răspunsul este 404",
+    "correct": false,
+    "explanation": "Ar fi așa cu `^\\\\d+$`, care cere ca toată valoarea să fie formată din cifre."
+   },
+   {
+    "id": "d",
+    "text": "Aplicația aruncă o excepție la conversie",
+    "correct": false,
+    "explanation": "O conversie nereușită la parametrii acțiunii nu aruncă excepție; parametrul primește valoarea implicită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0034",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Un cod poștal are exact 6 cifre. Care pattern îl verifică corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`\"cod/{v:regex(^[0-9]{{6}}$)}\"`",
+    "correct": true,
+    "explanation": "Corect. Acoladele expresiei se dublează, fiindcă `{…}` înseamnă deja parametru, iar `^` și `$` cer potrivirea întregii valori."
+   },
+   {
+    "id": "b",
+    "text": "`\"cod/{v:regex(^[0-9]{6}$)}\"`",
+    "correct": false,
+    "explanation": "Acoladele simple sunt citite ca parte a sintaxei rutei, iar aplicația aruncă excepție la definirea rutei."
+   },
+   {
+    "id": "c",
+    "text": "`\"cod/{v:regex([0-9]{{6}})}\"`",
+    "correct": false,
+    "explanation": "Fără `^` și `$` sunt acceptate și valorile mai lungi, care doar conțin 6 cifre la rând."
+   },
+   {
+    "id": "d",
+    "text": "`\"cod/{v:length(6)}\"`",
+    "correct": false,
+    "explanation": "Verifică lungimea, dar acceptă și litere, de exemplu `abcdef`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "C3",
+    "page": 46
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0035",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Singura rută către acțiune este `search/telefon/{telef:regex(^0[0-9]{{9}}$)?}`, iar metoda este:\n\n```csharp\npublic string NumarTelefon(string? telef)\n{\n    if (telef == null) return \"Introduceți numărul\";\n    if (telef.Length < 10) return \"Prea puține cifre\";\n    return \"Caut \" + telef;\n}\n```\n\nAplicația nu are alte rute. Ce primește utilizatorul la `/search/telefon/07221`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Răspuns 404",
+    "correct": true,
+    "explanation": "Corect. Un număr scurt nu respectă constrângerea, deci ruta nu se potrivește și metoda nu este apelată. Pentru mesaj este nevoie de încă o rută, mai permisivă."
+   },
+   {
+    "id": "b",
+    "text": "`Prea puține cifre`",
+    "correct": false,
+    "explanation": "Condiția din metodă este corectă, dar cererea nu mai ajunge la ea: valoarea este respinsă de rută."
+   },
+   {
+    "id": "c",
+    "text": "`Introduceți numărul`",
+    "correct": false,
+    "explanation": "Mesajul apare la `/search/telefon`. O valoare prezentă, dar greșită, nu este transformată în `null`."
+   },
+   {
+    "id": "d",
+    "text": "`Caut 07221`",
+    "correct": false,
+    "explanation": "Ar însemna că ruta a acceptat 5 cifre, deși expresia cere exact 10."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 4
+   },
+   {
+    "source": "L3",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0036",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta `an/{year:range(1,4)=1}` duce la acțiunea `public string ByYear(int year) { return \"Anul \" + year; }` și este singura rută. Ce răspund `/an` și `/an/5`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Anul 1`, respectiv 404",
+    "correct": true,
+    "explanation": "Corect. Valoarea implicită se folosește doar când segmentul lipsește. O valoare prezentă, dar în afara intervalului, face ruta nepotrivită."
+   },
+   {
+    "id": "b",
+    "text": "`Anul 1` în ambele cazuri",
+    "correct": false,
+    "explanation": "Valoarea implicită nu înlocuiește o valoare greșită."
+   },
+   {
+    "id": "c",
+    "text": "404, respectiv `Anul 5`",
+    "correct": false,
+    "explanation": "Segmentul poate lipsi datorită lui `=1`, iar 5 este oprit de `range(1,4)`."
+   },
+   {
+    "id": "d",
+    "text": "`Anul 0`, respectiv 404",
+    "correct": false,
+    "explanation": "0 ar apărea la un parametru opțional fără valoare implicită. Aici valoarea implicită este 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 7
+   },
+   {
+    "source": "C3",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0037",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Ruta `bilet/{id:int?}` duce la acțiunea `Bilet(int? id)` și este singura rută. Ce se întâmplă la `/bilet/abc`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Răspunsul este 404, iar acțiunea nu este apelată",
+    "correct": true,
+    "explanation": "Corect. `?` permite lipsa segmentului, dar o valoare prezentă trebuie să respecte `int`."
+   },
+   {
+    "id": "b",
+    "text": "Acțiunea este apelată cu `id = null`",
+    "correct": false,
+    "explanation": "Aceasta s-ar întâmpla fără constrângere, cu `{id?}`: ruta s-ar potrivi, iar conversia ar eșua."
+   },
+   {
+    "id": "c",
+    "text": "Acțiunea este apelată cu `id = 0`",
+    "correct": false,
+    "explanation": "0 este valoarea implicită pentru `int`, nu pentru `int?`. În plus, ruta nu se potrivește."
+   },
+   {
+    "id": "d",
+    "text": "Acțiunea este apelată, fiindcă parametrul este opțional",
+    "correct": false,
+    "explanation": "Opțional înseamnă că segmentul poate lipsi, nu că poate avea orice valoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0038",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "constrangeri",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Rutele sunt definite în această ordine și nu există altele:\n\n```csharp\napp.MapControllerRoute(\"A\", \"studenti/{id:int}\",\n    new { controller = \"Students\", action = \"Show\" });\napp.MapControllerRoute(\"B\", \"studenti/{nume}\",\n    new { controller = \"Students\", action = \"Cauta\" });\n```\n\nCe acțiuni răspund la `/studenti/12` și la `/studenti/ana`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Show`, respectiv `Cauta`",
+    "correct": true,
+    "explanation": "Corect. Constrângerea deosebește cele două rute asemănătoare: `ana` nu este număr, deci se trece la ruta B."
+   },
+   {
+    "id": "b",
+    "text": "`Show` în ambele cazuri",
+    "correct": false,
+    "explanation": "Ar fi așa dacă prima rută ar fi `studenti/{id}`, fără constrângere."
+   },
+   {
+    "id": "c",
+    "text": "`Show`, respectiv 404",
+    "correct": false,
+    "explanation": "O rută nepotrivită nu oprește căutarea. Se încearcă următoarea."
+   },
+   {
+    "id": "d",
+    "text": "`Cauta` în ambele cazuri",
+    "correct": false,
+    "explanation": "12 se potrivește și cu B, dar A este prima care se potrivește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 45
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0039",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "ordine",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Rutele sunt definite în această ordine:\n\n1. `{controller=Home}/{action=Index}/{id?}`\n2. `{controller=Students}/{action=Index}/{name=Everyone}/{id?}`\n\nAcțiunea din `StudentsController` este `public string Index(string? name) { return \"Hello \" + name; }`. Ce afișează `/Students/Index`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Hello`, fără nume",
+    "correct": true,
+    "explanation": "Corect. Prima rută se potrivește și nu are parametrul `name`, deci acesta rămâne `null`."
+   },
+   {
+    "id": "b",
+    "text": "`Hello Everyone`",
+    "correct": false,
+    "explanation": "Valoarea implicită aparține rutei a doua, care nu mai este încercată."
+   },
+   {
+    "id": "c",
+    "text": "Pagina `Index` din `HomeController`",
+    "correct": false,
+    "explanation": "URL-ul numește Controller-ul `Students`, deci valoarea implicită `Home` nu se folosește."
+   },
+   {
+    "id": "d",
+    "text": "Răspuns 404, fiindcă două rute se potrivesc",
+    "correct": false,
+    "explanation": "La rutele convenționale nu este o eroare: câștigă prima din listă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0040",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "ordine",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Rutele sunt definite în această ordine:\n\n1. `{controller=Students}/{action=Index}/{name=Everyone}/{id?}`\n2. `{controller=Home}/{action=Index}/{id?}`\n\n`ProductsController` are `public string Show(int id) { return \"Produsul \" + id; }`. Ce afișează `/Products/Show/3`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Produsul 0`",
+    "correct": true,
+    "explanation": "Corect. Prima rută se potrivește: 3 ajunge în `name`, iar `id` nu primește nicio valoare și rămâne 0."
+   },
+   {
+    "id": "b",
+    "text": "`Produsul 3`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă ar răspunde ruta a doua, dar prima se potrivește cu orice adresă de trei segmente al cărei Controller și a cărei acțiune există."
+   },
+   {
+    "id": "c",
+    "text": "Răspuns 404, fiindcă `Show` nu are parametrul `name`",
+    "correct": false,
+    "explanation": "Rutarea nu compară parametrii rutei cu semnătura metodei. Valoarea în plus este ignorată."
+   },
+   {
+    "id": "d",
+    "text": "Răspunsul lui `Index` din `StudentsController`",
+    "correct": false,
+    "explanation": "`Students` și `Index` sunt valori implicite; aici ambele segmente sunt scrise în URL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 38
+   },
+   {
+    "source": "C3",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0041",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "ordine",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "În `Program.cs` există trei rute convenționale cu același pattern, `students/{id}`, spre acțiunile `Show`, `Edit` și `Delete`, în această ordine. Acțiunile există și nu au atribute. Ce se întâmplă la `/students/7`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Răspunde mereu `Show`",
+    "correct": true,
+    "explanation": "Corect. Rutele convenționale se încearcă de sus în jos, iar prima potrivire câștigă. Celelalte două nu mai sunt atinse prin acest URL."
+   },
+   {
+    "id": "b",
+    "text": "Răspunde mereu `Delete`, ultima definită",
+    "correct": false,
+    "explanation": "O rută nouă nu o înlocuiește pe cea dinainte."
+   },
+   {
+    "id": "c",
+    "text": "Aplicația nu pornește, fiindcă pattern-urile se repetă",
+    "correct": false,
+    "explanation": "Repetarea unui pattern nu este verificată la pornire. De aceea conflictul se observă greu."
+   },
+   {
+    "id": "d",
+    "text": "Browserul primește o listă din care alege acțiunea",
+    "correct": false,
+    "explanation": "O cerere primește un singur răspuns. Rutarea alege fără să întrebe utilizatorul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   },
+   {
+    "source": "C3",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0042",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "ordine",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Două rute convenționale au același pattern: `students/{id}` spre `Show`, apoi `students/{id}` spre `Edit`. Ce modificare face accesibile ambele acțiuni, fiecare la adresa ei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pattern-ul `students/{id}/edit` pentru a doua rută",
+    "correct": true,
+    "explanation": "Corect. Adresele devin diferite: `/students/7` și `/students/7/edit`."
+   },
+   {
+    "id": "b",
+    "text": "Pattern-ul `students/{studentId}` pentru a doua rută",
+    "correct": false,
+    "explanation": "Numele parametrului nu apare în URL, deci adresele au aceeași formă și câștigă tot prima rută."
+   },
+   {
+    "id": "c",
+    "text": "Alt `name` pentru a doua rută",
+    "correct": false,
+    "explanation": "Numele rutei este intern. El nu ajută la potrivirea URL-ului."
+   },
+   {
+    "id": "d",
+    "text": "Mutarea rutei spre `Edit` pe prima poziție",
+    "correct": false,
+    "explanation": "Conflictul rămâne: de data aceasta ar câștiga `Edit`, iar `Show` nu ar mai fi accesibil."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L3",
+    "page": 3
+   },
+   {
+    "source": "L3",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0043",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "ordine",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Rutele sunt definite în această ordine:\n\n1. `{controller=Home}/{action=Index}/{id?}`\n2. `oferte/{id}`, cu `defaults` spre acțiunea `Show` din `ProductsController`\n\nAplicația are doar `HomeController` și `ProductsController`. Acțiunea este `public string Show(int id) { return \"Oferta \" + id; }`. Ce răspunde `/oferte/5`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Oferta 5`",
+    "correct": true,
+    "explanation": "Corect. Prima rută ar da Controller-ul `oferte`, care nu există, deci se trece la a doua. O rută contează doar dacă duce la un Controller și la o acțiune existente."
+   },
+   {
+    "id": "b",
+    "text": "404, fiindcă ruta default a prins cererea prima",
+    "correct": false,
+    "explanation": "Potrivirea de formă nu ajunge: dacă nu există Controller-ul și acțiunea, căutarea continuă."
+   },
+   {
+    "id": "c",
+    "text": "Pagina `Index` din `HomeController`",
+    "correct": false,
+    "explanation": "Valorile implicite se folosesc pentru segmente lipsă, nu pentru valori care nu corespund unui Controller."
+   },
+   {
+    "id": "d",
+    "text": "`Oferta 0`, fiindcă 5 a fost luat drept acțiune",
+    "correct": false,
+    "explanation": "5 ar fi acțiune doar pe ruta default. Ruta aleasă este a doua, unde 5 este `id`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 38
+   },
+   {
+    "source": "C3",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0044",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "ordine",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce se scrie de obicei ruta default după rutele custom?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este foarte generală și poate prinde URL-uri destinate rutelor de sub ea",
+    "correct": true,
+    "explanation": "Corect. Rutele se încearcă de sus în jos, iar prima potrivită este folosită. Rutele specifice trebuie să aibă prioritate."
+   },
+   {
+    "id": "b",
+    "text": "Ultima rută definită are prioritate față de celelalte rute",
+    "correct": false,
+    "explanation": "Prioritatea este inversă: contează prima care se potrivește."
+   },
+   {
+    "id": "c",
+    "text": "Framework-ul cere ca ruta numită `default` să fie ultima, altfel nu pornește",
+    "correct": false,
+    "explanation": "Aplicația pornește cu orice ordine; se schimbă doar ruta aleasă."
+   },
+   {
+    "id": "d",
+    "text": "Valorile implicite se pot folosi numai în ultima rută definită",
+    "correct": false,
+    "explanation": "Orice rută poate avea valori implicite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0045",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce adresă apelează metoda `Bilete` pentru evenimentul 5?\n\n```csharp\n[Route(\"evenimente\")]\npublic class EventsController : Controller\n{\n    [HttpGet(\"{id:int}/bilete\")]\n    public string Bilete(int id) { return \"Bilete \" + id; }\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/evenimente/5/bilete`",
+    "correct": true,
+    "explanation": "Corect. Ruta clasei și ruta metodei se combină."
+   },
+   {
+    "id": "b",
+    "text": "`/5/bilete`",
+    "correct": false,
+    "explanation": "Ruta clasei este prefixul tuturor rutelor care nu încep cu `/`."
+   },
+   {
+    "id": "c",
+    "text": "`/Events/Bilete/5`",
+    "correct": false,
+    "explanation": "Este forma rutei default, care nu se aplică unui Controller cu atributul `[Route]`."
+   },
+   {
+    "id": "d",
+    "text": "`/evenimente/Bilete/5`",
+    "correct": false,
+    "explanation": "Contează textul din atribut, în ordinea scrisă acolo, nu numele metodei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 43
+   },
+   {
+    "source": "L3",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0046",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Clasa are atributul `[Route(\"evenimente\")]`, iar o metodă a ei are `[Route(\"/calendar\")]`. La ce adresă răspunde metoda?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar la `/calendar`",
+    "correct": true,
+    "explanation": "Corect. O rută care începe cu `/` nu se combină cu ruta clasei."
+   },
+   {
+    "id": "b",
+    "text": "Doar la `/evenimente/calendar`",
+    "correct": false,
+    "explanation": "Aceasta ar fi adresa pentru `[Route(\"calendar\")]`, fără `/` la început."
+   },
+   {
+    "id": "c",
+    "text": "La ambele: `/calendar` și `/evenimente/calendar`",
+    "correct": false,
+    "explanation": "Metoda are o singură rută. A doua adresă dă 404."
+   },
+   {
+    "id": "d",
+    "text": "La `/Events/calendar`",
+    "correct": false,
+    "explanation": "Numele clasei nu apare în rutele prin atribute dacă nu este scris acolo."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 43
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0047",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "atribute",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Două metode dintr-un Controller au atributele `[HttpGet(\"/lista\")]`, respectiv `[Route(\"/program\")]`. Care dintre ele poate răspunde la o cerere POST trimisă la adresa ei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Doar cea cu `[Route]`",
+    "correct": true,
+    "explanation": "Corect. `[Route]` pe o metodă stabilește numai adresa și acceptă orice verb; `[HttpGet]` acceptă doar GET."
+   },
+   {
+    "id": "b",
+    "text": "Doar cea cu `[HttpGet]`",
+    "correct": false,
+    "explanation": "Numele atributului spune că acceptă numai cereri GET."
+   },
+   {
+    "id": "c",
+    "text": "Ambele",
+    "correct": false,
+    "explanation": "`[HttpGet]` leagă metoda de verbul GET, deci un POST este refuzat."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna, fiindcă lipsește `[HttpPost]`",
+    "correct": false,
+    "explanation": "`[HttpPost]` ar limita metoda la POST. Fără un atribut de verb, sunt acceptate toate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 43
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0048",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "atribute",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student are acest Controller:\n\n```csharp\n[Route(\"evenimente\")]\npublic class EventsController : Controller\n{\n    [HttpGet(\"\")]\n    public string Index() { return \"Lista\"; }\n}\n```\n\nși adaugă în `Program.cs`, înaintea rutei default, ruta `agenda` cu `defaults: new { controller = \"Events\", action = \"Index\" }`. Ce răspund `/agenda` și `/evenimente`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "404, respectiv `Lista`",
+    "correct": true,
+    "explanation": "Corect. Un Controller cu `[Route]` se accesează doar prin rutele din atribute. Pentru `/agenda` trebuie un atribut, de exemplu `[HttpGet(\"/agenda\")]`."
+   },
+   {
+    "id": "b",
+    "text": "`Lista` în ambele cazuri",
+    "correct": false,
+    "explanation": "Rutele convenționale, inclusiv cele cu `defaults`, nu se mai aplică acestui Controller."
+   },
+   {
+    "id": "c",
+    "text": "`Lista`, respectiv 404",
+    "correct": false,
+    "explanation": "Ruta din `Program.cs` nu înlocuiește atributele; tocmai ea este cea ignorată."
+   },
+   {
+    "id": "d",
+    "text": "Aplicația nu pornește: cele două feluri de rute nu pot fi amestecate",
+    "correct": false,
+    "explanation": "Pot exista în aceeași aplicație, dar un Controller cu `[Route]` folosește numai atributele lui."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c05-0049",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Pentru ce tip de aplicație se folosește mai ales rutarea prin atribute?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un API REST, în care URL-ul descrie resursa",
+    "correct": true,
+    "explanation": "Corect. Fiecare metodă poate avea propriul URL, scris lângă codul care îl tratează."
+   },
+   {
+    "id": "b",
+    "text": "O aplicație MVC cu View-uri, în care toate URL-urile au același format",
+    "correct": false,
+    "explanation": "Aici se folosesc de obicei rutele convenționale: regulile stau într-un singur loc, în `Program.cs`."
+   },
+   {
+    "id": "c",
+    "text": "O aplicație care servește numai fișiere statice",
+    "correct": false,
+    "explanation": "Fișierele din `wwwroot` sunt servite de `MapStaticAssets()`, fără Controller-e."
+   },
+   {
+    "id": "d",
+    "text": "O aplicație de consolă, fără Controller-e",
+    "correct": false,
+    "explanation": "Rutele leagă URL-uri de acțiuni, deci presupun o aplicație web."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c05-0050",
+  "subject": "daw",
+  "chapter": "05",
+  "topic": "atribute",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-un API REST, ce arată că se dorește ștergerea evenimentului 5, nu citirea lui?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Metoda HTTP a cererii: DELETE în loc de GET",
+    "correct": true,
+    "explanation": "Corect. URL-ul descrie resursa și este același, `/api/events/5`; operația este dată de metoda HTTP."
+   },
+   {
+    "id": "b",
+    "text": "URL-ul: `/api/events/delete/5` în loc de `/api/events/5`",
+    "correct": false,
+    "explanation": "Este stilul cu acțiunea în adresă, `/{Controller}/{Acțiune}/{id}`, folosit în MVC, nu în REST."
+   },
+   {
+    "id": "c",
+    "text": "Query string-ul: `?action=delete`",
+    "correct": false,
+    "explanation": "Query string-ul se folosește mai ales pentru valori opționale, ca o căutare sau o pagină."
+   },
+   {
+    "id": "d",
+    "text": "Numele rutei definite în `Program.cs`",
+    "correct": false,
+    "explanation": "Numele rutei este intern și nu ajunge la server în cerere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C3",
+    "page": 44
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ }
+]

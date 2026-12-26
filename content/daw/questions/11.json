@@ -1,0 +1,1996 @@
+[
+ {
+  "id": "daw-c11-0001",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce coloane are tabelul `Events` creat din clasa de mai jos? (`Category` și `Review` sunt entități, cu tabelele lor)\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public string Title { get; set; } = string.Empty;\n    public int CategoryId { get; set; }\n    public Category Category { get; set; } = null!;\n    public ICollection<Review> Reviews { get; set; } = new List<Review>();\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Id`, `Title`, `CategoryId`",
+    "correct": true,
+    "explanation": "Corect. Doar proprietățile de tipuri simple devin coloane. `Category` și `Reviews` sunt proprietăți de navigare."
+   },
+   {
+    "id": "b",
+    "text": "`Id`, `Title`, `CategoryId`, `Category`",
+    "correct": false,
+    "explanation": "`Category` este un obiect. În tabel, legătura este deja păstrată de `CategoryId`."
+   },
+   {
+    "id": "c",
+    "text": "`Id`, `Title`, `CategoryId`, `ReviewId`",
+    "correct": false,
+    "explanation": "O singură coloană nu ar putea ține mai multe recenzii. Legătura este în `Reviews`, prin `EventId`."
+   },
+   {
+    "id": "d",
+    "text": "`Id`, `Title`, `Category`, `Reviews`",
+    "correct": false,
+    "explanation": "Proprietățile de navigare nu devin coloane, iar cheia externă nu lipsește din tabel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 17
+   },
+   {
+    "source": "C6",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0002",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Nullable` este activat, iar clasa `Event` conține:\n\n```csharp\npublic Category Category { get; set; } = null!;\n```\n\nCe valoare are `Category` imediat după `var ev = new Event();`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna: constructorul aruncă o excepție",
+    "correct": false,
+    "explanation": "Inițializarea cu null este permisă la rulare. Excepția ar apărea abia la folosirea unui membru al lui `Category`."
+   },
+   {
+    "id": "b",
+    "text": "`null`",
+    "correct": true,
+    "explanation": "Corect. `null!` doar oprește avertismentul compilatorului. Valoarea rămâne null până când proprietatea este completată."
+   },
+   {
+    "id": "c",
+    "text": "Un obiect `Category` gol",
+    "correct": false,
+    "explanation": "Pentru asta ar trebui `= new Category()`. Semnul `!` nu creează nimic."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna: codul nu compilează",
+    "correct": false,
+    "explanation": "Fără `!`, compilatorul ar da un avertisment. Cu `!`, nici măcar atât."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0003",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Clasa `Event` declară colecția astfel:\n\n```csharp\npublic ICollection<Review> Reviews { get; set; } = null!;\n```\n\nCe se întâmplă la rularea codului de mai jos?\n\n```csharp\nvar ev = new Event { Title = \"Git\" };\nev.Reviews.Add(new Review { Content = \"Bun\" });\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul nu compilează, fiindcă lista este null",
+    "correct": false,
+    "explanation": "`null!` îi spune compilatorului să nu verifice. Problema se vede doar la rulare."
+   },
+   {
+    "id": "b",
+    "text": "Apare `NullReferenceException`",
+    "correct": true,
+    "explanation": "Corect. Colecția este null, deci nu are pe ce apela `Add`. Inițializarea `= new List<Review>()` rezolvă problema."
+   },
+   {
+    "id": "c",
+    "text": "Recenzia este ignorată, fără eroare",
+    "correct": false,
+    "explanation": "Un apel pe null nu este ignorat decât dacă scrii explicit `?.`."
+   },
+   {
+    "id": "d",
+    "text": "Recenzia este adăugată într-o listă creată automat",
+    "correct": false,
+    "explanation": "C# nu creează singur obiectul unei proprietăți de tip referință."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 17
+   },
+   {
+    "source": "C6",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0004",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Relația este descrisă doar prin convenții:\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public int CategId { get; set; }\n    public Category Category { get; set; } = null!;\n}\npublic class Category\n{\n    public int Id { get; set; }\n    public ICollection<Event> Events { get; set; } = new List<Event>();\n}\n```\n\nCe coloane are tabelul `Events`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Id` și `CategId`, fără nicio cheie externă",
+    "correct": false,
+    "explanation": "Relația este recunoscută din proprietatea `Category`, deci cheia externă există, dar pe altă coloană."
+   },
+   {
+    "id": "b",
+    "text": "`Id` și `CategId`, cu `CategId` cheie externă",
+    "correct": false,
+    "explanation": "Convenția nu recunoaște prescurtarea. Legătura se face după nume, nu după tipul `int`."
+   },
+   {
+    "id": "c",
+    "text": "`Id`, `CategId` și `CategoryId`",
+    "correct": true,
+    "explanation": "Corect. Convenția caută o proprietate numită după navigare: `CategoryId`. Negăsind-o, Entity Framework Core adaugă singur coloana, iar `CategId` rămâne un număr oarecare."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna: contextul aruncă o excepție",
+    "correct": false,
+    "explanation": "Modelul este valid pentru Entity Framework Core. Tocmai de aceea greșeala se observă greu."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 33
+   },
+   {
+    "source": "C6",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0005",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cheia externă din `Event` se numește `CategId`, iar proprietatea de navigare, `Category`. `Category` are colecția `Events`. Numele nu pot fi schimbate. Ce scrii în `OnModelCreating`, ca legătura să folosească `CategId`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`modelBuilder.Entity<Event>().HasOne(e => e.Category).WithMany(c => c.Events);`",
+    "correct": false,
+    "explanation": "Relația este corectă, dar cheia externă nu este precizată, deci se creează tot coloana suplimentară `CategoryId`."
+   },
+   {
+    "id": "b",
+    "text": "`modelBuilder.Entity<Event>().HasKey(e => e.CategId);`",
+    "correct": false,
+    "explanation": "`HasKey` stabilește cheia primară. `CategId` ar deveni identificatorul evenimentului."
+   },
+   {
+    "id": "c",
+    "text": "`modelBuilder.Entity<Event>().HasOne(e => e.Category).WithMany(c => c.Events).HasForeignKey(e => e.CategId);`",
+    "correct": true,
+    "explanation": "Corect. Fluent API suprascrie convenția: spune explicit ce proprietate este cheia externă."
+   },
+   {
+    "id": "d",
+    "text": "`modelBuilder.Entity<Category>().HasOne(c => c.Events).WithMany(e => e.Category).HasForeignKey(e => e.CategId);`",
+    "correct": false,
+    "explanation": "Relația este descrisă invers: categoria are mai multe evenimente, nu unul singur."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0006",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```csharp\npublic class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)\n    : IdentityDbContext(options)\n{\n    public DbSet<Event> Events { get; set; }\n\n    protected override void OnModelCreating(ModelBuilder modelBuilder)\n    {\n        modelBuilder.Entity<Event>().HasKey(e => e.Id);\n    }\n}\n```\n\nCe se întâmplă la prima folosire a contextului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apare o excepție: `HasKey` nu poate primi o singură proprietate",
+    "correct": false,
+    "explanation": "`HasKey(e => e.Id)` este valid. Obiectul anonim este necesar doar la cheia compusă."
+   },
+   {
+    "id": "b",
+    "text": "Apare o excepție: entitățile Identity au rămas neconfigurate",
+    "correct": true,
+    "explanation": "Corect. Lipsește `base.OnModelCreating(modelBuilder)`, care stabilește și cheile primare ale tabelelor Identity."
+   },
+   {
+    "id": "c",
+    "text": "Funcționează, fiindcă Identity folosește doar convenții",
+    "correct": false,
+    "explanation": "Unele entități Identity au chei compuse, pe care convențiile nu le pot deduce. Ele sunt configurate în metoda de bază."
+   },
+   {
+    "id": "d",
+    "text": "Funcționează, dar numai tabelul `Events` face parte din model",
+    "correct": false,
+    "explanation": "Entitățile Identity rămân în model, fiind declarate în clasa de bază. Tocmai de aceea lipsa configurării lor se vede."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0007",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Proiectul a fost creat cu Individual Accounts, deci conține deja `Data/ApplicationDbContext.cs`. Ai scris clasele `Event`, `Category` și `Review` în `Models`. Unde declari proprietățile `DbSet` pentru ele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Într-un context nou, `AppDbContext`",
+    "correct": false,
+    "explanation": "Clasa nouă ar trebui înregistrată și migrată separat, iar entitățile ei nu s-ar lega ușor de utilizatori."
+   },
+   {
+    "id": "b",
+    "text": "În `ApplicationDbContext`",
+    "correct": true,
+    "explanation": "Corect. Contextul generat de șablon este contextul aplicației. Un singur context cunoaște și tabelele Identity, și pe ale tale."
+   },
+   {
+    "id": "c",
+    "text": "În fiecare clasă din `Models`",
+    "correct": false,
+    "explanation": "Clasele descriu câte un rând din tabel. Tabelele se declară în context."
+   },
+   {
+    "id": "d",
+    "text": "În `Program.cs`, la `AddDbContext`",
+    "correct": false,
+    "explanation": "Acolo se înregistrează contextul și se alege serverul, nu se enumeră tabelele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 18
+   },
+   {
+    "source": "L6",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c11-0008",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Clasa `Event` este declarată în `namespace EventHub.Models`. În `ApplicationDbContext.cs`, care este în `namespace EventHub.Data`, adaugi `public DbSet<Event> Events { get; set; }`, iar compilatorul nu găsește tipul `Event`. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Atributul `[Key]` pe proprietatea `Id`",
+    "correct": false,
+    "explanation": "`Id` este recunoscută prin convenție. Oricum, lipsa cheii nu ar da eroare de compilare."
+   },
+   {
+    "id": "b",
+    "text": "Directiva `using EventHub.Models;`",
+    "correct": true,
+    "explanation": "Corect. Fișierul este în alt namespace, deci tipurile din `Models` trebuie aduse cu `using`."
+   },
+   {
+    "id": "c",
+    "text": "Migrația care creează tabelul `Events`",
+    "correct": false,
+    "explanation": "Migrația este necesară pentru baza de date, dar se poate genera abia după ce proiectul compilează."
+   },
+   {
+    "id": "d",
+    "text": "Moștenirea din `DbContext` a clasei `Event`",
+    "correct": false,
+    "explanation": "Doar contextul moștenește din `DbContext`. Entitățile sunt clase obișnuite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 5
+   },
+   {
+    "source": "C6",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0009",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are `CategoryId` și `Category`, iar `Category` are `ICollection<Event> Events`. Ce metodă lipsește?\n\n```csharp\nmodelBuilder.Entity<Event>()\n    .HasOne(e => e.Category)\n    .______(c => c.Events)\n    .HasForeignKey(e => e.CategoryId);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`WithOne`",
+    "correct": false,
+    "explanation": "Este capătul unei relații one-to-one și cere în `Category` un singur obiect `Event`, nu o colecție."
+   },
+   {
+    "id": "b",
+    "text": "`HasOne`",
+    "correct": false,
+    "explanation": "Ar porni o relație nouă. După `HasOne`, urmează descrierea capătului opus, cu `With…`."
+   },
+   {
+    "id": "c",
+    "text": "`HasMany`",
+    "correct": false,
+    "explanation": "`Has…` începe descrierea relației, din partea entității curente. Al doilea capăt se descrie cu `With…`."
+   },
+   {
+    "id": "d",
+    "text": "`WithMany`",
+    "correct": true,
+    "explanation": "Corect. Se citește ca o propoziție: un eveniment *are o* categorie, care este *cu mai multe* evenimente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0010",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Nu există nicio configurare Fluent API:\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public int KindId { get; set; }\n    public Category Kind { get; set; } = null!;\n}\npublic class Category\n{\n    public int Id { get; set; }\n    public ICollection<Event> Events { get; set; } = new List<Event>();\n}\n```\n\nCe cheie externă se creează în tabelul `Events`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CategoryId`, spre `Categories`, pe lângă coloana `KindId`",
+    "correct": false,
+    "explanation": "Coloana suplimentară apare când niciun nume nu se potrivește. Aici `Kind` și `KindId` se potrivesc."
+   },
+   {
+    "id": "b",
+    "text": "Niciuna, fiindcă numele diferă de `Category`",
+    "correct": false,
+    "explanation": "Numele proprietății poate fi ales liber. Contează să se potrivească navigarea cu cheia ei."
+   },
+   {
+    "id": "c",
+    "text": "`KindId`, spre un tabel `Kinds`",
+    "correct": false,
+    "explanation": "Numele proprietății nu este nume de entitate. Tipul lui `Kind` este `Category`, deci tabelul este al categoriilor."
+   },
+   {
+    "id": "d",
+    "text": "`KindId`, spre `Categories`",
+    "correct": true,
+    "explanation": "Corect. Convenția leagă `KindId` de navigarea `Kind`, după nume. Tabelul spre care duce rezultă din tipul navigării, `Category`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 33
+   },
+   {
+    "source": "C6",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0011",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Relația este descrisă prin convenții, iar `Nullable` este activat:\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public int CategoryId { get; set; }\n    public Category? Category { get; set; }   // cu ?\n}\npublic class Category\n{\n    public int Id { get; set; }\n    public ICollection<Event> Events { get; set; } = new List<Event>();\n}\n```\n\nCum este coloana `CategoryId`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`NULL`, fiindcă lipsește atributul `[Required]`",
+    "correct": false,
+    "explanation": "Pentru un `int` nu este nevoie de `[Required]`: coloana este obligatorie prin tip."
+   },
+   {
+    "id": "b",
+    "text": "Nu există: cu `?`, relația este ignorată",
+    "correct": false,
+    "explanation": "Relația este recunoscută la fel ca fără `?`, iar `CategoryId` rămâne cheia externă."
+   },
+   {
+    "id": "c",
+    "text": "`NULL`, fiindcă `Category` este declarat cu `?`",
+    "correct": false,
+    "explanation": "`Category?` nu schimbă tipul lui `CategoryId`. Un `int` nu poate reprezenta null."
+   },
+   {
+    "id": "d",
+    "text": "`NOT NULL`, fiindcă tipul cheii externe este `int`",
+    "correct": true,
+    "explanation": "Corect. Obligativitatea o dă cheia externă. Semnul `?` de la navigare spune doar că obiectul poate să nu fie încărcat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "C6",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0012",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "conventii",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Unde se scrie configurarea relațiilor cu Fluent API?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În constructorul fiecărei entități",
+    "correct": false,
+    "explanation": "Entitatea este o clasă obișnuită și nu are acces la `ModelBuilder`."
+   },
+   {
+    "id": "b",
+    "text": "În `Program.cs`, înainte de `builder.Build()`",
+    "correct": false,
+    "explanation": "Acolo se înregistrează contextul și serverul folosit, nu relațiile dintre entități."
+   },
+   {
+    "id": "c",
+    "text": "În metoda `OnModelCreating` din context",
+    "correct": true,
+    "explanation": "Corect. Metoda primește un `ModelBuilder`, prin care se descriu cheile și relațiile."
+   },
+   {
+    "id": "d",
+    "text": "În metoda `Up` a migrației",
+    "correct": false,
+    "explanation": "Migrația este generată din model. Configurarea trebuie să fie în model, altfel se pierde la migrația următoare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 30
+   },
+   {
+    "source": "C6",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c11-0013",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unumulti",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Clasele respectă convențiile: `Event` are `CategoryId` și `Category`, iar `Category` are `ICollection<Event> Events`. Un coleg adaugă în plus:\n\n```csharp\nmodelBuilder.Entity<Event>()\n    .HasOne(e => e.Category)\n    .WithMany(c => c.Events)\n    .HasForeignKey(e => e.CategoryId);\n```\n\nCe se schimbă în baza de date?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Indexul de pe `CategoryId` devine unic",
+    "correct": false,
+    "explanation": "Indexul unic apare la one-to-one, cu `WithOne`."
+   },
+   {
+    "id": "b",
+    "text": "Apare o a doua cheie externă, pe lângă cea dedusă",
+    "correct": false,
+    "explanation": "Configurarea explicită descrie relația existentă, fiindcă folosește aceleași proprietăți."
+   },
+   {
+    "id": "c",
+    "text": "Dispare ștergerea în cascadă, care vine doar din convenții",
+    "correct": false,
+    "explanation": "Cascada depinde de cheia externă obligatorie (`int`), nu de felul în care ai descris relația."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: este aceeași relație, scrisă explicit",
+    "correct": true,
+    "explanation": "Corect. Convențiile deduc exact această relație. Ambele variante dau aceeași cheie externă și același index."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0014",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unumulti",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "O bibliotecă are tabelele goale:\n\n| Tabel | Cheia externă (obligatorie) |\n|---|---|\n| Publishers | |\n| Books | `PublisherId` spre Publishers |\n| Loans | `BookId` spre Books |\n\nÎn ce ordine inserezi manual primele rânduri?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Oricare, dacă valorile cheilor vor fi corecte la final",
+    "correct": false,
+    "explanation": "Baza de date verifică fiecare inserare în momentul ei, nu la sfârșit."
+   },
+   {
+    "id": "b",
+    "text": "Loans, Books, Publishers",
+    "correct": false,
+    "explanation": "Este ordinea inversă, potrivită la ștergere. La inserare, primul împrumut nu ar găsi nicio carte."
+   },
+   {
+    "id": "c",
+    "text": "Books, Publishers, Loans",
+    "correct": false,
+    "explanation": "Prima carte ar avea nevoie de o editură, care încă nu există."
+   },
+   {
+    "id": "d",
+    "text": "Publishers, Books, Loans",
+    "correct": true,
+    "explanation": "Corect. Fiecare cheie externă trebuie să găsească un rând existent, deci se începe cu tabelul care nu depinde de altul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0015",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unumulti",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Un autor are mai multe cărți, iar o carte are un singur autor. Ce proprietăți scrii, urmând convențiile?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În `Author`: `int BookId` și `Book Book`. În `Book`: `ICollection<Author> Authors`",
+    "correct": false,
+    "explanation": "Relația este inversată: ar însemna că un autor are o singură carte, iar o carte are mai mulți autori."
+   },
+   {
+    "id": "b",
+    "text": "În `Book`: `int AuthorId` și `Author Author`. În `Author`: `ICollection<Book> Books`",
+    "correct": true,
+    "explanation": "Corect. Cheia externă și obiectul stau pe partea many (cartea), iar colecția pe partea one."
+   },
+   {
+    "id": "c",
+    "text": "În `Author`: `ICollection<int> BookIds`. În `Book`: `string AuthorName`",
+    "correct": false,
+    "explanation": "Legătura se face prin id-ul autorului, păstrat în carte, nu prin nume sau printr-o listă de numere."
+   },
+   {
+    "id": "d",
+    "text": "În `Author`: `ICollection<Book> Books`. În `Book`: `ICollection<Author> Authors`",
+    "correct": false,
+    "explanation": "Două colecții înseamnă many-to-many, cu tabel asociativ."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 32
+   },
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c11-0016",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unumulti",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În pagina `/Events/Show/7`, formularul de recenzie este:\n\n```cshtml\n<form method=\"post\" action=\"/Reviews/New\">\n    <input type=\"hidden\" name=\"EventId\" value=\"@ViewBag.Event.Id\" />\n    <textarea name=\"Content\"></textarea>\n    <button type=\"submit\">Adaugă recenzia</button>\n</form>\n```\n\n`Review` are `int EventId` și `string Content`, iar acțiunea este `New(Review rev)`. De unde știe serverul cărui eveniment îi aparține recenzia?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Din adresa paginii în care se află formularul, `/Events/Show/7`",
+    "correct": false,
+    "explanation": "Cererea nouă merge la `/Reviews/New`. Id-ul din adresa veche nu este pus automat în `EventId`."
+   },
+   {
+    "id": "b",
+    "text": "Din câmpul ascuns, trimis în corpul cererii ca `EventId=7`",
+    "correct": true,
+    "explanation": "Corect. Model binding potrivește numele câmpului cu proprietatea `EventId`, adică exact cheia externă."
+   },
+   {
+    "id": "c",
+    "text": "Din `ViewBag.Event`, păstrat pe server între cele două cereri",
+    "correct": false,
+    "explanation": "`ViewBag` există doar în timpul cererii care a afișat pagina. Trimiterea formularului este altă cerere."
+   },
+   {
+    "id": "d",
+    "text": "Din proprietatea de navigare `Event`, completată de Entity Framework Core",
+    "correct": false,
+    "explanation": "Obiectul `rev` este creat din datele formularului. Contextul nu l-a încărcat și nu îi știe evenimentul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 5
+   },
+   {
+    "source": "L6",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0017",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unumulti",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are `int CategoryId`, `Category Category` și `string Title`. Categoria cu id-ul 2, Workshop, există în bază. Ce cod adaugă un eveniment în această categorie?",
+  "options": [
+   {
+    "id": "a",
+    "text": "```csharp\ndb.Events.Add(new Event { Title = \"Git\", CategoryId = 2 });\n```",
+    "correct": false,
+    "explanation": "Lipsește `SaveChanges`. Obiectul este doar marcat pentru adăugare."
+   },
+   {
+    "id": "b",
+    "text": "```csharp\ndb.Events.Add(new Event { Title = \"Git\", CategoryId = 2 });\ndb.SaveChanges();\n```",
+    "correct": true,
+    "explanation": "Corect. Ajunge completarea cheii externe. Nu trebuie încărcată categoria."
+   },
+   {
+    "id": "c",
+    "text": "```csharp\ndb.Events.Add(new Event { Title = \"Git\" });\ndb.SaveChanges();\n```",
+    "correct": false,
+    "explanation": "`CategoryId` rămâne 0, iar cheia externă respinge rândul: nu există categoria 0."
+   },
+   {
+    "id": "d",
+    "text": "```csharp\ndb.Events.Add(new Event { Title = \"Git\", Category = \"Workshop\" });\ndb.SaveChanges();\n```",
+    "correct": false,
+    "explanation": "Nu compilează: `Category` este un obiect de tip `Category`, nu un text."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 17
+   },
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0018",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unumulti",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Baza conține deja tabelele `Categories` și `Events`. Adaugi clasa `Review` (cu `EventId` și `Event`), colecția `ICollection<Review> Reviews` în `Event` și `DbSet<Review> Reviews` în context, apoi generezi o migrație.\n\nCe modificări conține?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Șterge și creează din nou `Events`, apoi creează `Reviews`",
+    "correct": false,
+    "explanation": "Migrația conține doar diferențele. Structura tabelului `Events` a rămas aceeași."
+   },
+   {
+    "id": "b",
+    "text": "Creează tabelul `Reviews`, cu cheia externă `EventId`",
+    "correct": true,
+    "explanation": "Corect. Colecția din `Event` nu schimbă tabelul `Events`. Legătura este păstrată în tabelul nou."
+   },
+   {
+    "id": "c",
+    "text": "Creează tabelul `Reviews` și un tabel asociativ `EventReview`",
+    "correct": false,
+    "explanation": "Tabelul asociativ apare la many-to-many. Aici `Review` are un singur `Event`."
+   },
+   {
+    "id": "d",
+    "text": "Creează tabelul `Reviews` și adaugă coloana `ReviewId` în `Events`",
+    "correct": false,
+    "explanation": "`Reviews` este o proprietate de navigare, nu o coloană. Cheia externă stă pe partea many."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 18
+   },
+   {
+    "source": "C6",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0019",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unumulti",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Pentru relația Category 1:M Event, ce conține comanda generată de Entity Framework Core pentru SQL Server? (`int CategoryId` este în `Event`)",
+  "options": [
+   {
+    "id": "a",
+    "text": "În `Categories`: `FOREIGN KEY ([Id]) REFERENCES [Events] ([CategoryId])`",
+    "correct": false,
+    "explanation": "Sensul este inversat: categoria nu depinde de evenimente, ci evenimentele de categorie."
+   },
+   {
+    "id": "b",
+    "text": "În `Events`: `PRIMARY KEY ([Id], [CategoryId])`",
+    "correct": false,
+    "explanation": "Cheia primară a evenimentului rămâne `Id`. Cheia compusă apare la tabelul asociativ."
+   },
+   {
+    "id": "c",
+    "text": "În `Events`: `FOREIGN KEY ([Id]) REFERENCES [Categories] ([Id])`",
+    "correct": false,
+    "explanation": "Ar lega id-ul evenimentului de id-ul categoriei, deci evenimentul 5 ar cere categoria 5."
+   },
+   {
+    "id": "d",
+    "text": "În `Events`: `FOREIGN KEY ([CategoryId]) REFERENCES [Categories] ([Id])`",
+    "correct": true,
+    "explanation": "Corect. Constrângerea stă în tabelul care conține cheia externă și indică cheia primară a tabelului de legătură."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "C6",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0020",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are `ICollection<Category> Categories`, iar `Category` are `ICollection<Event> Events`. Ambele au cheia `Id` și câte un `DbSet`. Nu există configurare Fluent API. Ce tabel generează Entity Framework Core pentru legătură?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CategoryEvent`, cu coloanele `Id`, `CategoriesId` și `EventsId`",
+    "correct": false,
+    "explanation": "Tabelul generat nu are o coloană `Id` proprie: perechea celor două chei este cheia primară."
+   },
+   {
+    "id": "b",
+    "text": "`EventCategories`, cu coloanele `EventId` și `CategoryId`",
+    "correct": false,
+    "explanation": "Așa arată tabelul din varianta cu clasă asociativă scrisă de tine, unde numele vin din clasă și din `DbSet`."
+   },
+   {
+    "id": "c",
+    "text": "Niciunul: apare coloana `CategoryId` în `Events`",
+    "correct": false,
+    "explanation": "O singură coloană nu poate ține mai multe categorii. Două colecții înseamnă many-to-many."
+   },
+   {
+    "id": "d",
+    "text": "`CategoryEvent`, cu coloanele `CategoriesId` și `EventsId`",
+    "correct": true,
+    "explanation": "Corect. Numele tabelului vine din numele celor două clase, iar coloanele din numele colecțiilor, urmate de `Id`. Împreună formează cheia primară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0021",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Clasa asociativă are doar proprietățile `EventId`, `CategoryId`, `Event` și `Category`, iar contextul are `DbSet<EventCategory> EventCategories`. În `OnModelCreating` nu s-a scris nimic despre ea. Ce se întâmplă la prima folosire a contextului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apare o excepție: entitatea nu are cheie primară",
+    "correct": true,
+    "explanation": "Corect. Nu există nici `Id`, nici `EventCategoryId`, deci convențiile nu găsesc cheia. Se scrie `HasKey(ec => new { ec.EventId, ec.CategoryId })`."
+   },
+   {
+    "id": "b",
+    "text": "Se adaugă automat o coloană `Id` în tabel",
+    "correct": false,
+    "explanation": "Entity Framework Core nu inventează o cheie primară pentru o clasă scrisă de tine."
+   },
+   {
+    "id": "c",
+    "text": "Totul merge, dar tabelul acceptă perechi duplicate",
+    "correct": false,
+    "explanation": "Fără cheie primară, modelul nu este valid, deci nu se ajunge la salvarea datelor."
+   },
+   {
+    "id": "d",
+    "text": "Se folosește automat cheia compusă din cele două chei externe",
+    "correct": false,
+    "explanation": "Așa se întâmplă doar la tabelul generat automat, fără clasă proprie. Aici cheia trebuie declarată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0022",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Clasa asociativă are și o coloană proprie:\n\n```csharp\npublic class EventCategory\n{\n    public int EventId { get; set; }\n    public int CategoryId { get; set; }\n    public DateTime AddedOn { get; set; }\n}\n// în OnModelCreating\nmodelBuilder.Entity<EventCategory>()\n    .HasKey(ec => new { ec.EventId, ec.CategoryId });\n```\n\nÎn tabel există rândul (EventId 1, CategoryId 2, AddedOn 01.03.2026). Se încearcă salvarea rândului (1, 2, 05.03.2026), dintr-un context nou. Rezultatul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este acceptat, fiindcă data este diferită",
+    "correct": false,
+    "explanation": "Ar fi așa dacă `AddedOn` ar face parte din cheie. O coloană obișnuită nu contează la unicitate."
+   },
+   {
+    "id": "b",
+    "text": "Este acceptat, fiindcă `EventId` și `CategoryId` se pot repeta",
+    "correct": false,
+    "explanation": "Fiecare se poate repeta separat, dar nu și perechea lor."
+   },
+   {
+    "id": "c",
+    "text": "Este acceptat și înlocuiește data vechiului rând",
+    "correct": false,
+    "explanation": "`Add` înseamnă INSERT, nu UPDATE. Un rând existent nu este modificat."
+   },
+   {
+    "id": "d",
+    "text": "Este respins: perechea (1, 2) există deja",
+    "correct": true,
+    "explanation": "Corect. Cheia primară conține doar `EventId` și `CategoryId`. Data diferită nu face rândul distinct."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 30
+   },
+   {
+    "source": "C6",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0023",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În clasa asociativă `EventCategory`, cu cheia primară compusă (`EventId`, `CategoryId`), de ce au cele două proprietăți tipul `int` și nu `int?`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fluent API acceptă doar tipuri care nu sunt nullable",
+    "correct": false,
+    "explanation": "Fluent API poate configura și proprietăți nullable, de exemplu o cheie externă opțională."
+   },
+   {
+    "id": "b",
+    "text": "O cheie externă nu poate fi niciodată null",
+    "correct": false,
+    "explanation": "În general poate: o relație opțională are cheia externă `int?`. Aici contează că face parte din cheia primară."
+   },
+   {
+    "id": "c",
+    "text": "Coloanele unei chei primare nu pot fi null",
+    "correct": true,
+    "explanation": "Corect. Fiecare parte a cheii compuse trebuie să aibă valoare, altfel rândul nu ar putea fi identificat."
+   },
+   {
+    "id": "d",
+    "text": "Altfel ștergerea în cascadă nu ar mai fi posibilă",
+    "correct": false,
+    "explanation": "Cascada depinde într-adevăr de obligativitate, dar motivul tipului `int` este cheia primară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c11-0024",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Modelul folosește clasa `EventCategory` (`EventId`, `CategoryId`), scrisă de tine. `Event` are doar `Id`, `Title` și `ICollection<EventCategory> EventCategories`. Evenimentul 1 și categoria 2 există deja. Cum le legi?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Events.Find(1).CategoryId = 2; db.SaveChanges();`",
+    "correct": false,
+    "explanation": "`Event` nu are `CategoryId`. O coloană acolo ar permite o singură categorie."
+   },
+   {
+    "id": "b",
+    "text": "`db.EventCategories.Add(new EventCategory { EventId = 1, CategoryId = 2 }); db.SaveChanges();`",
+    "correct": true,
+    "explanation": "Corect. O legătură este un rând nou în tabelul asociativ."
+   },
+   {
+    "id": "c",
+    "text": "`db.Categories.Add(new Category { Id = 2 }); db.SaveChanges();`",
+    "correct": false,
+    "explanation": "Ar încerca să insereze din nou categoria, fără nicio legătură cu evenimentul."
+   },
+   {
+    "id": "d",
+    "text": "`db.Events.Find(1).Categories.Add(db.Categories.Find(2)); db.SaveChanges();`",
+    "correct": false,
+    "explanation": "Colecția directă `Categories` există doar în varianta cu tabel generat automat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 29
+   },
+   {
+    "source": "C6",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0025",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Relația many-to-many este făcută doar cu colecții (`Event.Categories`, `Category.Events`). Evenimentul 1 și categoria 2 există și nu sunt legate.\n\n```csharp\nvar ev = db.Events.Find(1);\nvar cat = db.Categories.Find(2);\nev.Categories.Add(cat);\ndb.SaveChanges();\n```\n\nCe modificare ajunge în baza de date?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un INSERT în `CategoryEvent`",
+    "correct": true,
+    "explanation": "Corect. Ambele obiecte sunt deja în bază și urmărite de context. Se salvează doar legătura dintre ele."
+   },
+   {
+    "id": "b",
+    "text": "Un UPDATE în `Events`",
+    "correct": false,
+    "explanation": "Tabelul `Events` nu are nicio coloană despre categorii, deci nu are ce modifica."
+   },
+   {
+    "id": "c",
+    "text": "Nicio modificare: lipsește `db.CategoryEvent.Add(…)`",
+    "correct": false,
+    "explanation": "În această variantă nu există o clasă sau un `DbSet` pentru legătură. Legarea se face prin colecție."
+   },
+   {
+    "id": "d",
+    "text": "Un INSERT în `Categories`",
+    "correct": false,
+    "explanation": "`cat` a fost citit din bază, nu creat cu `new`, deci nu este o categorie nouă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0026",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul asociativ `EventCategories` are cheile externe obligatorii `EventId` și `CategoryId`. Datele:\n\n| EventId | CategoryId |\n|---|---|\n| 1 | 1 |\n| 1 | 2 |\n| 2 | 1 |\n\n`Events` are rândurile 1 și 2, iar `Categories`, rândurile 1 și 2.\n\n```csharp\ndb.Events.Remove(db.Events.Find(1));\ndb.SaveChanges();\n```\n\nCâte rânduri rămân în `Events`, `Categories` și `EventCategories`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "1, 2 și 3",
+    "correct": false,
+    "explanation": "Legăturile cu evenimentul 1 nu pot rămâne: cheia lor externă ar indica un rând inexistent."
+   },
+   {
+    "id": "b",
+    "text": "1, 1 și 1",
+    "correct": false,
+    "explanation": "Cascada merge de la rândul indicat spre cele care îl indică. Categoriile nu au o cheie externă spre evenimente."
+   },
+   {
+    "id": "c",
+    "text": "2, 2 și 3",
+    "correct": false,
+    "explanation": "Ștergerea nu este refuzată: cheile externe obligatorii au implicit ștergerea în cascadă."
+   },
+   {
+    "id": "d",
+    "text": "1, 2 și 1",
+    "correct": true,
+    "explanation": "Corect. Dispar evenimentul 1 și cele două legături ale lui, prin cascadă. Categoriile nu depind de evenimente, deci rămân."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 30
+   },
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0027",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Cum se reprezintă o relație many-to-many într-o bază de date relațională?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Printr-o cheie externă care se repetă în tabelul mai mare",
+    "correct": false,
+    "explanation": "O cheie externă în unul dintre tabele înseamnă one-to-many."
+   },
+   {
+    "id": "b",
+    "text": "Printr-o coloană text cu id-urile despărțite prin virgulă",
+    "correct": false,
+    "explanation": "Baza nu mai poate verifica existența id-urilor, iar JOIN-ul obișnuit nu mai funcționează."
+   },
+   {
+    "id": "c",
+    "text": "Prin câte o cheie externă în fiecare dintre cele două tabele",
+    "correct": false,
+    "explanation": "Fiecare rând ar putea indica un singur rând din celălalt tabel, deci nu ar fi „mai multe”."
+   },
+   {
+    "id": "d",
+    "text": "Prin două relații one-to-many spre un tabel asociativ",
+    "correct": true,
+    "explanation": "Corect. Fiecare rând din tabelul asociativ este o pereche, cu câte o cheie externă spre fiecare entitate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 9
+   },
+   {
+    "source": "C6",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c11-0028",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student vrea ca un eveniment să aibă o singură categorie, dar scrie:\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public int CategoryId { get; set; }\n    public ICollection<Category> Categories { get; set; } = new List<Category>();\n}\npublic class Category\n{\n    public int Id { get; set; }\n    public ICollection<Event> Events { get; set; } = new List<Event>();\n}\n```\n\nCe relație creează Entity Framework Core?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna: codul nu compilează, fiindcă lipsește `Category Category`",
+    "correct": false,
+    "explanation": "Clasele sunt corecte pentru compilator. Greșeala se vede în migrația generată."
+   },
+   {
+    "id": "b",
+    "text": "Many-to-many, iar `CategoryId` este o coloană fără legătură",
+    "correct": true,
+    "explanation": "Corect. Două colecții înseamnă many-to-many, cu tabelul `CategoryEvent`. Pentru one-to-many, `Event` trebuia să aibă `Category Category`."
+   },
+   {
+    "id": "c",
+    "text": "Many-to-many, iar `CategoryId` face parte din tabelul asociativ",
+    "correct": false,
+    "explanation": "Tabelul asociativ are coloanele lui, `CategoriesId` și `EventsId`. `CategoryId` rămâne în `Events`."
+   },
+   {
+    "id": "d",
+    "text": "One-to-many, fiindcă `CategoryId` este în `Event`",
+    "correct": false,
+    "explanation": "Numele `CategoryId` este folosit drept cheie externă doar împreună cu o navigare spre un singur obiect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 31
+   },
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0029",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Modelul folosește clasa asociativă `EventCategory`, cu `Event`, `Category` și cheile lor. `Event` are colecția `EventCategories`. Ce interogare dă numele categoriilor evenimentului 1?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.EventCategories.Where(ec => ec.CategoryId == 1).Select(ec => ec.Event.Title)`",
+    "correct": false,
+    "explanation": "Răspunde la întrebarea inversă: ce evenimente are categoria 1."
+   },
+   {
+    "id": "b",
+    "text": "`db.Events.Where(e => e.Id == 1).Select(e => e.Categories)`",
+    "correct": false,
+    "explanation": "`Event` nu are colecția `Categories` în această variantă, ci `EventCategories`."
+   },
+   {
+    "id": "c",
+    "text": "`db.EventCategories.Where(ec => ec.EventId == 1).Select(ec => ec.Category.CategoryName)`",
+    "correct": true,
+    "explanation": "Corect. Se aleg perechile evenimentului 1, apoi din fiecare se trece la categorie."
+   },
+   {
+    "id": "d",
+    "text": "`db.Categories.Where(c => c.Id == 1).Select(c => c.CategoryName)`",
+    "correct": false,
+    "explanation": "Caută categoria cu id-ul 1. Id-ul evenimentului a fost confundat cu id-ul categoriei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 29
+   },
+   {
+    "source": "C6",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0030",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "multimulti",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Relația dintre `Event` și `Category` este many-to-many, cu tabel asociativ generat automat. În bază sunt 3 evenimente și 4 categorii:\n\n- evenimentul 1 are categoriile 1, 2 și 3;\n- evenimentul 2 are categoriile 1 și 3;\n- evenimentul 3 nu are categorii.\n\nCâte rânduri are tabelul asociativ?",
+  "options": [
+   {
+    "id": "a",
+    "text": "12",
+    "correct": false,
+    "explanation": "Ar fi toate perechile posibile (3 × 4). Se păstrează doar cele legate efectiv."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ar fi numărul de evenimente. Un eveniment cu mai multe categorii ocupă mai multe rânduri."
+   },
+   {
+    "id": "c",
+    "text": "5",
+    "correct": true,
+    "explanation": "Corect. Câte un rând pentru fiecare pereche legată: 3 + 2 + 0."
+   },
+   {
+    "id": "d",
+    "text": "6",
+    "correct": false,
+    "explanation": "Evenimentul 3 nu are nicio legătură, deci nu apare în tabelul asociativ, nici măcar cu null."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 31
+   },
+   {
+    "source": "C6",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0031",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unuunu",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are `int CategoryId` și `Category Category`, iar `Category` are `Event? Event`. Categoria 1 există și este deja folosită de evenimentul 1.\n\n```csharp\ndb.Events.Add(new Event { Title = \"Al doilea\", CategoryId = 1 });\ndb.SaveChanges();\n```\n\nCe se întâmplă, într-un context nou?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul nu compilează, fiindcă relația este one-to-one",
+    "correct": false,
+    "explanation": "Regula este verificată de baza de date, la salvare. Compilatorul nu cunoaște datele."
+   },
+   {
+    "id": "b",
+    "text": "Evenimentul se salvează, iar categoria are acum două evenimente",
+    "correct": false,
+    "explanation": "Așa ar fi la one-to-many, unde `Category` are o colecție. Aici are un singur obiect `Event`."
+   },
+   {
+    "id": "c",
+    "text": "Evenimentul se salvează, iar evenimentul 1 rămâne fără categorie",
+    "correct": false,
+    "explanation": "`CategoryId` este obligatorie, iar inserarea unui rând nu îl modifică pe altul."
+   },
+   {
+    "id": "d",
+    "text": "`SaveChanges` aruncă o excepție: valoarea 1 există deja în `CategoryId`",
+    "correct": true,
+    "explanation": "Corect. La one-to-one, coloana cheii externe are index unic, deci două evenimente nu pot avea aceeași categorie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 36
+   },
+   {
+    "source": "C6",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0032",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unuunu",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Relația Category 1:M Event este scrisă prin convenții: `Event` are `CategoryId` și `Category`, iar `Category` are `ICollection<Event> Events`. Ce modifici ca o categorie să aibă cel mult un eveniment?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În `Event`, înlocuiești `Category` cu `ICollection<Category> Categories`",
+    "correct": false,
+    "explanation": "Două colecții ar însemna many-to-many."
+   },
+   {
+    "id": "b",
+    "text": "În `Category`, înlocuiești colecția cu `Event? Event`",
+    "correct": true,
+    "explanation": "Corect. Un singur obiect în ambele clase înseamnă one-to-one. Cheia externă rămâne în `Event`."
+   },
+   {
+    "id": "c",
+    "text": "În `Category`, adaugi `int EventId` și păstrezi colecția",
+    "correct": false,
+    "explanation": "Colecția păstrează relația one-to-many, iar `EventId` ar fi doar o coloană în plus."
+   },
+   {
+    "id": "d",
+    "text": "În `Event`, schimbi `int CategoryId` în `int? CategoryId`",
+    "correct": false,
+    "explanation": "Categoria devine opțională pentru eveniment, dar o categorie poate avea în continuare multe evenimente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 35
+   },
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0033",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unuunu",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-o relație one-to-one, `Event` conține cheia externă obligatorie `CategoryId`. De ce este navigarea din `Category` declarată `Event? Event`, cu `?`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Semnul `?` face ca indexul de pe `CategoryId` să fie unic",
+    "correct": false,
+    "explanation": "Indexul unic vine din relația one-to-one, indiferent de `?`."
+   },
+   {
+    "id": "b",
+    "text": "Fără `?`, Entity Framework Core ar crea o relație one-to-many",
+    "correct": false,
+    "explanation": "Tipul relației vine din „obiect sau colecție”, nu din `?`."
+   },
+   {
+    "id": "c",
+    "text": "Pot exista categorii care nu au încă niciun eveniment",
+    "correct": true,
+    "explanation": "Corect. Categoria nu depinde de eveniment, deci navigarea ei poate rămâne null. Invers, un eveniment are mereu categorie."
+   },
+   {
+    "id": "d",
+    "text": "Semnul `?` arată că `Event` este entitatea care conține cheia externă",
+    "correct": false,
+    "explanation": "Entitatea dependentă se recunoaște după proprietatea `CategoryId`, nu după `?`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 35
+   },
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c11-0034",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "unuunu",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Relația este descrisă doar prin convenții:\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public Category? Category { get; set; }\n}\npublic class Category\n{\n    public int Id { get; set; }\n    public int EventId { get; set; }\n    public Event Event { get; set; } = null!;\n}\n```\n\nCe index se creează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Câte unul unic în ambele tabele",
+    "correct": false,
+    "explanation": "Relația are o singură cheie externă, deci un singur index."
+   },
+   {
+    "id": "b",
+    "text": "Unul unic, pe `Categories.EventId`",
+    "correct": true,
+    "explanation": "Corect. Ambele clase au un singur obiect, deci relația este one-to-one. Cheia externă este în `Category`, care devine entitatea dependentă."
+   },
+   {
+    "id": "c",
+    "text": "Unul unic, pe `Events.CategoryId`",
+    "correct": false,
+    "explanation": "`Event` nu are nicio proprietate `CategoryId`. Entitatea dependentă este cea care conține cheia externă."
+   },
+   {
+    "id": "d",
+    "text": "Unul care permite repetări, pe `Categories.EventId`",
+    "correct": false,
+    "explanation": "Ar fi one-to-many, adică `Event` ar avea o colecție de categorii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 36
+   },
+   {
+    "source": "C6",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0035",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "cascada",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are `int CategoryId`, iar `Review` are `int EventId`. Categoria 2 are două evenimente, unul dintre ele cu recenzii. Contextul este nou.\n\n```csharp\nvar category = db.Categories.Find(2);\ndb.Categories.Remove(category);\ndb.SaveChanges();\n```\n\nCe comenzi DELETE trimite Entity Framework Core?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Niciuna: evenimentele trebuie șterse întâi din cod",
+    "correct": false,
+    "explanation": "Ar fi nevoie doar dacă nu ar exista cascadă. Pentru cheia externă obligatorie, ea este configurată implicit."
+   },
+   {
+    "id": "b",
+    "text": "Trei: pentru `Reviews`, `Events` și `Categories`",
+    "correct": false,
+    "explanation": "Rândurile dispar din toate trei tabelele, dar nu prin comenzi separate: constrângerile din bază fac restul."
+   },
+   {
+    "id": "c",
+    "text": "Una singură, pentru `Categories`",
+    "correct": true,
+    "explanation": "Corect. Evenimentele și recenziile nu sunt încărcate în context. Ele sunt șterse de baza de date, prin `ON DELETE CASCADE`."
+   },
+   {
+    "id": "d",
+    "text": "Una pentru `Categories` și un UPDATE care golește `CategoryId`",
+    "correct": false,
+    "explanation": "`CategoryId` este `int`, deci nu poate deveni null. Golirea ține de cheia externă opțională."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "L6",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0036",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "cascada",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Relațiile sunt Category 1:M Event și Event 1:M Review, cu chei externe obligatorii. Se șterge un eveniment care are categorie și recenzii. Ce mai dispare odată cu el?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic: ștergerea este refuzată cât timp există recenzii",
+    "correct": false,
+    "explanation": "Refuzul ar apărea fără cascadă. Pentru chei obligatorii, cascada este implicită."
+   },
+   {
+    "id": "b",
+    "text": "Recenziile lui",
+    "correct": true,
+    "explanation": "Corect. `Review` are cheia externă spre `Event`, deci depinde de eveniment."
+   },
+   {
+    "id": "c",
+    "text": "Categoria lui",
+    "correct": false,
+    "explanation": "Sensul este inversat. Ștergerea categoriei ar șterge evenimentele, nu invers."
+   },
+   {
+    "id": "d",
+    "text": "Categoria și recenziile lui",
+    "correct": false,
+    "explanation": "Cascada nu urcă spre categorie: evenimentul depinde de ea, nu invers."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "L7",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0037",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "cascada",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "La ștergerea unei categorii dispar și evenimentele ei. Cerința nouă este ca un eveniment să poată rămâne fără categorie. Clasa `Event` are:\n\n```csharp\npublic int CategoryId { get; set; }\npublic Category Category { get; set; } = null!;\n```\n\nCe modificare a modelului scoate ștergerea în cascadă configurată implicit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ștergerea colecției `Events` din `Category`",
+    "correct": false,
+    "explanation": "Relația rămâne cunoscută prin `Event.Category`, cu aceeași cheie externă obligatorie."
+   },
+   {
+    "id": "b",
+    "text": "Doar `Category? Category`, cu `int CategoryId`",
+    "correct": false,
+    "explanation": "Obligativitatea vine din tipul cheii externe. Cu `int`, coloana rămâne NOT NULL și cascada rămâne."
+   },
+   {
+    "id": "c",
+    "text": "`[Required]` pe `CategoryId`",
+    "correct": false,
+    "explanation": "Atributul face legătura obligatorie, exact opusul cerinței."
+   },
+   {
+    "id": "d",
+    "text": "`int? CategoryId` și `Category? Category`",
+    "correct": true,
+    "explanation": "Corect. Cascada se configurează implicit doar pentru chei externe obligatorii. Cu `int?`, relația devine opțională."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0038",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "cascada",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cheia externă este opțională: `int? CategoryId`, fără alte configurări. Categoria 1 are două evenimente.\n\n```csharp\nvar category = db.Categories\n                 .Include(c => c.Events)\n                 .First(c => c.Id == 1);\ndb.Categories.Remove(category);\ndb.SaveChanges();\n```\n\nCe se întâmplă cu evenimentele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se șterg odată cu categoria",
+    "correct": false,
+    "explanation": "Ștergerea în cascadă este implicită doar când cheia externă este obligatorie."
+   },
+   {
+    "id": "b",
+    "text": "Rămân, cu `CategoryId` null",
+    "correct": true,
+    "explanation": "Corect. Evenimentele sunt încărcate, deci Entity Framework Core le golește întâi cheia externă, apoi șterge categoria."
+   },
+   {
+    "id": "c",
+    "text": "Rămân neschimbate, fiindcă `SaveChanges` aruncă o excepție",
+    "correct": false,
+    "explanation": "Ștergerea ar fi refuzată dacă evenimentele nu ar fi fost încărcate. Aici `Include` permite actualizarea lor."
+   },
+   {
+    "id": "d",
+    "text": "Rămân, cu `CategoryId` egal cu 1",
+    "correct": false,
+    "explanation": "Cheia externă ar indica o categorie care nu mai există, ceea ce baza de date nu permite."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0039",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "cascada",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Într-o migrație, la cheia externă `CategoryId` din tabelul `Events`, apare:\n\n```csharp\nonDelete: ReferentialAction.Cascade\n```\n\nCe înseamnă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La ștergerea unui eveniment, baza de date șterge și categoria lui",
+    "correct": false,
+    "explanation": "Sensul este inversat: categoria nu depinde de eveniment."
+   },
+   {
+    "id": "b",
+    "text": "O categorie care are evenimente nu poate fi ștearsă",
+    "correct": false,
+    "explanation": "Este comportamentul opus, de restricționare. `Cascade` permite ștergerea și o propagă."
+   },
+   {
+    "id": "c",
+    "text": "La ștergerea unei categorii, baza de date șterge și evenimentele ei",
+    "correct": true,
+    "explanation": "Corect. Acțiunea se referă la ștergerea rândului indicat de cheia externă, adică a categoriei."
+   },
+   {
+    "id": "d",
+    "text": "La anularea migrației, se șterge și tabelul `Categories`",
+    "correct": false,
+    "explanation": "Anularea unei migrații folosește metoda `Down`. `onDelete` se referă la rânduri, nu la tabele."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c11-0040",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "cascada",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`Event` are `int CategoryId`. Vrei să ștergi categoria 1, dar să păstrezi evenimentele ei, mutate în categoria 2. Ce cod este corect?",
+  "options": [
+   {
+    "id": "a",
+    "text": "```csharp\nforeach (var ev in db.Events.Where(e => e.CategoryId == 1).ToList())\n    ev.CategoryId = 2;\nforeach (var ev in db.Events.Where(e => e.CategoryId == 1).ToList())\n    db.Events.Remove(ev);\ndb.SaveChanges();\n```",
+    "correct": false,
+    "explanation": "A doua interogare citește din bază, unde mutarea nu este încă salvată, deci evenimentele sunt marcate pentru ștergere. Categoria 1 nu este ștearsă deloc."
+   },
+   {
+    "id": "b",
+    "text": "```csharp\ndb.Categories.Remove(db.Categories.Find(1));\ndb.SaveChanges();\nforeach (var ev in db.Events.Where(e => e.CategoryId == 1).ToList())\n    ev.CategoryId = 2;\ndb.SaveChanges();\n```",
+    "correct": false,
+    "explanation": "La primul `SaveChanges`, cascada șterge evenimentele. Bucla nu mai găsește nimic de mutat."
+   },
+   {
+    "id": "c",
+    "text": "```csharp\ndb.Categories.Find(1).Id = 2;\ndb.SaveChanges();\n```",
+    "correct": false,
+    "explanation": "Schimbă cheia primară a categoriei, nu cheia externă a evenimentelor. Entity Framework Core refuză modificarea cheii și aruncă o excepție."
+   },
+   {
+    "id": "d",
+    "text": "```csharp\nforeach (var ev in db.Events.Where(e => e.CategoryId == 1).ToList())\n    ev.CategoryId = 2;\ndb.SaveChanges();\ndb.Categories.Remove(db.Categories.Find(1));\ndb.SaveChanges();\n```",
+    "correct": true,
+    "explanation": "Corect. După primul `SaveChanges`, niciun eveniment nu mai indică spre categoria 1, deci cascada nu are ce șterge."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c11-0041",
+  "subject": "daw",
+  "chapter": "11",
+  "topic": "cascada",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Relația dintre `Event` și `Category` este one-to-one, cu `int CategoryId` în `Event` și `Event? Event` în `Category`. Nu există configurare suplimentară. Categoria 1 are evenimentul 1.\n\n```csharp\ndb.Categories.Remove(db.Categories.Find(1));\ndb.SaveChanges();\n```\n\nCe conțin apoi tabelele?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nici categoria 1, nici evenimentul 1",
+    "correct": true,
+    "explanation": "Corect. Cheia externă este obligatorie și aici, deci ștergerea în cascadă este configurată la fel ca la one-to-many."
+   },
+   {
+    "id": "b",
+    "text": "Evenimentul 1 rămâne, cu `CategoryId` null",
+    "correct": false,
+    "explanation": "`CategoryId` este `int`, deci nu poate deveni null."
+   },
+   {
+    "id": "c",
+    "text": "Evenimentul 1 rămâne, fiindcă cascada cere o colecție",
+    "correct": false,
+    "explanation": "Cascada este o regulă a cheii externe din baza de date. Nu depinde de colecția din clasă."
+   },
+   {
+    "id": "d",
+    "text": "Ambele rămân: la one-to-one, ștergerea este refuzată",
+    "correct": false,
+    "explanation": "Tipul relației schimbă doar unicitatea cheii externe. Comportamentul la ștergere depinde de obligativitate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 34
+   },
+   {
+    "source": "C6",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

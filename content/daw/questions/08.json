@@ -1,0 +1,1948 @@
+[
+ {
+  "id": "daw-c08-0001",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "citire",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Contextul are `DbSet<Student> Students`, iar `Student` are proprietățile `StudentId` și `Name`. Ce comandă SQL corespunde interogării?\n\n```csharp\nvar students = from student in db.Students\n               orderby student.Name\n               select student;\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT … FROM [Students] ORDER BY [Name]`",
+    "correct": true,
+    "explanation": "Corect. `orderby` devine `ORDER BY`, iar `select student` cere toate coloanele entității. Numele tabelului vine de la `DbSet`."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT [Name] FROM [Students] ORDER BY [Name]`",
+    "correct": false,
+    "explanation": "Doar numele s-ar cere cu `select student.Name`."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT … FROM [Student] WHERE [Name] IS NOT NULL`",
+    "correct": false,
+    "explanation": "Nu există nicio condiție `where`, iar tabelul se numește `Students`."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT … FROM [Students] GROUP BY [Name]`",
+    "correct": false,
+    "explanation": "`orderby` ordonează rândurile; nu le grupează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0002",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "citire",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Baza conține doi studenți: Ana (id 1) și Dan (id 2). `ViewBag.Students` îi conține ordonați după nume. Ce HTML produce fragmentul?\n\n```cshtml\n@foreach (var s in ViewBag.Students)\n{\n    <a href=\"/Students/Show/@s.StudentId\">@s.Name</a>\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Două linkuri: `/Students/Show/1` cu textul Ana și `/Students/Show/2` cu textul Dan",
+    "correct": true,
+    "explanation": "Corect. Corpul buclei se repetă pentru fiecare student, iar expresiile cu `@` sunt înlocuite cu valorile lui."
+   },
+   {
+    "id": "b",
+    "text": "Două linkuri identice, `/Students/Show/@s.StudentId`, cu textele Ana și Dan",
+    "correct": false,
+    "explanation": "`@` introduce cod C# și în interiorul atributului `href`."
+   },
+   {
+    "id": "c",
+    "text": "Un singur link, `/Students/Show/2`, cu textul Dan, ultimul din listă",
+    "correct": false,
+    "explanation": "Fiecare trecere prin buclă adaugă HTML; nu îl înlocuiește pe cel anterior."
+   },
+   {
+    "id": "d",
+    "text": "Un singur link, `/Students/Show/1`, cu textul „Ana, Dan”",
+    "correct": false,
+    "explanation": "Expresia `@s.Name` se referă la studentul curent, nu la toată lista."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 28
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0003",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "citire",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce întoarce `db.Students.Find(99)`, dacă nu există niciun student cu cheia primară 99?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`null`",
+    "correct": true,
+    "explanation": "Corect. De aceea rezultatul se verifică înainte de folosire, de obicei cu `return NotFound();`."
+   },
+   {
+    "id": "b",
+    "text": "O excepție",
+    "correct": false,
+    "explanation": "`Find` nu aruncă excepție pentru un rând lipsă. Excepția ar apărea la folosirea rezultatului null."
+   },
+   {
+    "id": "c",
+    "text": "Un `Student` cu toate proprietățile goale",
+    "correct": false,
+    "explanation": "Nu se creează un obiect fictiv. Lipsa este semnalată prin null."
+   },
+   {
+    "id": "d",
+    "text": "Răspunsul 404",
+    "correct": false,
+    "explanation": "Codul de stare este ales de acțiune, nu de `Find`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0004",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "citire",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Acțiunea nu verifică rezultatul:\n\n```csharp\npublic IActionResult Show(int id)\n{\n    Student? student = db.Students.Find(id);\n    return Content(student!.Name);\n}\n```\n\nCe se întâmplă la `/Students/Show/99`, dacă studentul 99 nu există?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O excepție: se citește `Name` pe o valoare null",
+    "correct": true,
+    "explanation": "Corect. Utilizatorul vede o eroare a serverului, nu 404. Lipsește `if (student == null) { return NotFound(); }`."
+   },
+   {
+    "id": "b",
+    "text": "Răspuns 404, trimis automat de framework",
+    "correct": false,
+    "explanation": "Framework-ul trimite 404 când nu găsește ruta sau acțiunea. Pentru un rând lipsă decide codul tău."
+   },
+   {
+    "id": "c",
+    "text": "O pagină goală, cu codul 200",
+    "correct": false,
+    "explanation": "Citirea unei proprietăți pe null nu dă un text gol, ci o excepție."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează primul student din tabel",
+    "correct": false,
+    "explanation": "`Find` caută exact cheia cerută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   },
+   {
+    "source": "C5",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0005",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "citire",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Cheia primară a lui `Student` este `StudentId`, de tip `int`. Un student vrea să caute după e-mail și scrie `db.Students.Find(\"ana@x.ro\")`. Codul se compilează. Ce se întâmplă la rulare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O excepție: valoarea nu are tipul cheii primare",
+    "correct": true,
+    "explanation": "Corect. `Find` caută numai după cheia primară, iar aceasta este un `int`. Pentru e-mail trebuie o interogare cu `where`."
+   },
+   {
+    "id": "b",
+    "text": "Întoarce studenta cu acest e-mail, dacă există",
+    "correct": false,
+    "explanation": "`Find` nu alege singur coloana în care să caute."
+   },
+   {
+    "id": "c",
+    "text": "Întoarce null, fiindcă nicio cheie nu este egală cu textul",
+    "correct": false,
+    "explanation": "Null apare pentru o cheie de tip corect, dar inexistentă."
+   },
+   {
+    "id": "d",
+    "text": "Întoarce primul student, fiindcă argumentul este ignorat",
+    "correct": false,
+    "explanation": "Argumentul nu este ignorat, ci comparat cu tipul cheii."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   },
+   {
+    "source": "C5",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0006",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "citire",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ruta este cea default, `{controller=Home}/{action=Index}/{id?}`. Studentul cu cheia 2 există în bază, dar `/Students/Show/2` răspunde mereu cu 404:\n\n```csharp\npublic IActionResult Show(int studentId)\n{\n    Student? student = db.Students.Find(studentId);\n    if (student == null) { return NotFound(); }\n    return Content(student.Name);\n}\n```\n\nCare este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Parametrul nu se numește `id`, deci `Find` primește 0",
+    "correct": true,
+    "explanation": "Corect. Ruta produce valoarea `id`. `studentId` rămâne 0, iar un student cu cheia 0 nu există, deci răspunde `NotFound()`."
+   },
+   {
+    "id": "b",
+    "text": "`Find` cere numele coloanei înaintea valorii",
+    "correct": false,
+    "explanation": "`Find` primește direct valoarea cheii primare."
+   },
+   {
+    "id": "c",
+    "text": "Lipsește atributul `[HttpGet]`",
+    "correct": false,
+    "explanation": "Fără atribut, acțiunea răspunde la orice verb, inclusiv la GET."
+   },
+   {
+    "id": "d",
+    "text": "Acțiunea nu există pentru rutare, deci 404 vine de la framework",
+    "correct": false,
+    "explanation": "Acțiunea se execută; 404 este trimis chiar de `return NotFound();`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 32
+   },
+   {
+    "source": "C4",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0007",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce este *model binding*?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Crearea obiectelor C# din datele trimise în cererea HTTP",
+    "correct": true,
+    "explanation": "Corect. Câmpurile formularului ajung în proprietățile cu același nume ale parametrului acțiunii."
+   },
+   {
+    "id": "b",
+    "text": "Crearea tabelelor din baza de date pe baza claselor C#",
+    "correct": false,
+    "explanation": "Acesta este rolul migrațiilor."
+   },
+   {
+    "id": "c",
+    "text": "Afișarea proprietăților unui obiect în pagină, cu `@`",
+    "correct": false,
+    "explanation": "Este sensul invers: de la server la pagină, prin View."
+   },
+   {
+    "id": "d",
+    "text": "Înregistrarea contextului în containerul de servicii",
+    "correct": false,
+    "explanation": "Aceasta ține de Dependency Injection."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c08-0008",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Formularul de adăugare conține:\n\n```html\n<form method=\"post\" action=\"/Students/New\">\n    <input type=\"text\" id=\"Name\" />\n    <button type=\"submit\">Adaugă</button>\n</form>\n```\n\nÎn model, `Name` este inițializat cu `string.Empty`. Utilizatorul scrie „Ana”. Ce valoare are `s.Name` în `New(Student s)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Un șir gol",
+    "correct": true,
+    "explanation": "Corect. Browserul trimite doar câmpurile cu atributul `name`. Fără el, `Name` nu apare în cerere și proprietatea păstrează valoarea inițială."
+   },
+   {
+    "id": "b",
+    "text": "`Ana`",
+    "correct": false,
+    "explanation": "`id` ajută la CSS, JavaScript și etichete; nu stabilește numele trimis la server."
+   },
+   {
+    "id": "c",
+    "text": "`null`",
+    "correct": false,
+    "explanation": "Null apare când câmpul este trimis, dar gol. Aici câmpul nu este trimis deloc."
+   },
+   {
+    "id": "d",
+    "text": "Nicio valoare: `s` este null",
+    "correct": false,
+    "explanation": "Obiectul `Student` este creat oricum, cu valorile inițiale din clasă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0009",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Modelul are proprietatea `Name`. Care câmp de formular **nu** se leagă de ea?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`<input type=\"text\" name=\"StudentName\" />`",
+    "correct": true,
+    "explanation": "Corect. Numele trimis este `StudentName`, iar modelul nu are o astfel de proprietate."
+   },
+   {
+    "id": "b",
+    "text": "`<input type=\"text\" name=\"name\" />`",
+    "correct": false,
+    "explanation": "Literele mari și mici nu contează la potrivire."
+   },
+   {
+    "id": "c",
+    "text": "`<input type=\"text\" name=\"Name\" id=\"x\" />`",
+    "correct": false,
+    "explanation": "Contează `name`; valoarea lui `id` nu influențează legarea."
+   },
+   {
+    "id": "d",
+    "text": "`<input type=\"text\" name=\"Name\" value=\"Ana\" />`",
+    "correct": false,
+    "explanation": "`value` este valoarea afișată inițial în câmp. Numele este corect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0010",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta este cea default, `{controller=Home}/{action=Index}/{id?}`, iar acțiunea din `TestController`:\n\n```csharp\n[HttpPost]\npublic IActionResult Suma(int id, int page)\n{\n    return Content(id + \" și \" + page);\n}\n```\n\nSe trimite `POST /Test/Suma/2?id=3&page=4`, cu corpul de formular `id=1`. Ce răspunde?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 și 4`",
+    "correct": true,
+    "explanation": "Corect. Valorile se caută în ordine în formular, în rută și în query string. `id` este găsit în formular, iar `page` abia în query string."
+   },
+   {
+    "id": "b",
+    "text": "`2 și 4`",
+    "correct": false,
+    "explanation": "Ruta are prioritate față de query string, dar formularul este verificat înaintea ei."
+   },
+   {
+    "id": "c",
+    "text": "`3 și 4`",
+    "correct": false,
+    "explanation": "Query string-ul este ultimul loc în care se caută."
+   },
+   {
+    "id": "d",
+    "text": "`1 și 0`",
+    "correct": false,
+    "explanation": "Căutarea se face separat pentru fiecare parametru, deci `page` primește 4."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0011",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Formularul are câmpul `<input type=\"text\" name=\"Name\" />`, iar utilizatorul îl lasă gol. Ce răspunde acțiunea?\n\n```csharp\n[HttpPost]\npublic IActionResult New(Student s)\n{\n    if (s.Name == \"\") { return Content(\"gol\"); }\n    if (s.Name == null) { return Content(\"null\"); }\n    return Content(\"text\");\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`null`",
+    "correct": true,
+    "explanation": "Corect. Un câmp text trimis gol devine null, nu șir vid. Prima verificare nu îl prinde."
+   },
+   {
+    "id": "b",
+    "text": "`gol`",
+    "correct": false,
+    "explanation": "Este presupunerea obișnuită, dar model binding transformă textul gol în null."
+   },
+   {
+    "id": "c",
+    "text": "`text`",
+    "correct": false,
+    "explanation": "Ar însemna că s-a primit cel puțin un caracter."
+   },
+   {
+    "id": "d",
+    "text": "Nimic: acțiunea nu este apelată cu un câmp gol",
+    "correct": false,
+    "explanation": "Un câmp gol nu oprește cererea; acțiunea rulează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 35
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0012",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Modelul `Student` are proprietățile `StudentId`, `Name` și `Email`. Formularul trimite și un câmp `Oras`, care nu există în model. Ce se întâmplă în `New(Student s)`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Oras` este ignorat, iar celelalte câmpuri se leagă normal",
+    "correct": true,
+    "explanation": "Corect. Se completează doar proprietățile existente; o valoare fără pereche nu produce nicio eroare."
+   },
+   {
+    "id": "b",
+    "text": "Cererea este respinsă, fiindcă datele nu corespund modelului",
+    "correct": false,
+    "explanation": "Un câmp în plus nu este considerat greșeală."
+   },
+   {
+    "id": "c",
+    "text": "Proprietatea `Oras` este adăugată automat obiectului",
+    "correct": false,
+    "explanation": "O clasă C# are proprietăți fixe, stabilite la compilare."
+   },
+   {
+    "id": "d",
+    "text": "Se adaugă o coloană `Oras` la următorul `SaveChanges()`",
+    "correct": false,
+    "explanation": "Structura tabelului se schimbă doar prin migrații."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0013",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Salvarea aruncă o excepție, iar acțiunea ajunge în `catch`:\n\n```csharp\ncatch (Exception)\n{\n    return View();\n}\n```\n\nFormularul din `New.cshtml` are câmpuri simple, de forma `<input type=\"text\" name=\"Name\" />`. Ce vede utilizatorul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Formularul gol, fără vreo explicație",
+    "correct": true,
+    "explanation": "Corect. View-ul este generat din nou, iar câmpurile nu au `value`. Nici excepția, nici valorile scrise nu ajung în pagină."
+   },
+   {
+    "id": "b",
+    "text": "Formularul cu datele scrise, fără vreo explicație",
+    "correct": false,
+    "explanation": "Pagina nouă nu conține valorile vechi; ele ar trebui trimise către View și puse în `value`."
+   },
+   {
+    "id": "c",
+    "text": "Formularul gol, cu mesajul excepției",
+    "correct": false,
+    "explanation": "Excepția a fost prinsă și nu este folosită nicăieri."
+   },
+   {
+    "id": "d",
+    "text": "Pagina de eroare a aplicației",
+    "correct": false,
+    "explanation": "Ar apărea la o excepție netratată. Aici este prinsă de `catch`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0014",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "adaugare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce linie lipsește, pentru ca studentul să ajungă în baza de date?\n\n```csharp\n[HttpPost]\npublic IActionResult New(Student s)\n{\n    /* linia lipsă */\n    db.SaveChanges();\n    return RedirectToAction(\"Index\");\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Students.Add(s);`",
+    "correct": true,
+    "explanation": "Corect. Obiectul creat din formular este necunoscut contextului; `Add` îl marchează pentru INSERT."
+   },
+   {
+    "id": "b",
+    "text": "`db.Students.Find(s);`",
+    "correct": false,
+    "explanation": "`Find` caută după cheia primară un rând existent; nu adaugă nimic."
+   },
+   {
+    "id": "c",
+    "text": "`s = new Student();`",
+    "correct": false,
+    "explanation": "Ar înlocui datele primite cu un obiect gol și tot nu l-ar lega de context."
+   },
+   {
+    "id": "d",
+    "text": "`db.Students = s;`",
+    "correct": false,
+    "explanation": "`Students` este un `DbSet<Student>`, nu un student; codul nu se compilează."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   },
+   {
+    "source": "C5",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0015",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În bază, studentul 1 are numele `Ana`. Formularul trimite `Name=Maria` la acțiunea:\n\n```csharp\n[HttpPost]\npublic IActionResult Edit(int id, Student requestStudent)\n{\n    Student? student = db.Students.Find(id);\n    if (student == null) { return NotFound(); }\n    requestStudent.Name = student.Name;\n    db.SaveChanges();\n    return RedirectToAction(\"Index\");\n}\n```\n\nCe nume are studentul 1 după `POST /Students/Edit/1`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Ana`",
+    "correct": true,
+    "explanation": "Corect. Atribuirea este inversată: se schimbă obiectul din formular, pe care contextul nu îl urmărește. Trebuia `student.Name = requestStudent.Name;`."
+   },
+   {
+    "id": "b",
+    "text": "`Maria`",
+    "correct": false,
+    "explanation": "Valoarea nouă nu este copiată niciodată în obiectul luat din context."
+   },
+   {
+    "id": "c",
+    "text": "Un șir gol",
+    "correct": false,
+    "explanation": "Nimic nu golește numele; `student` rămâne neschimbat."
+   },
+   {
+    "id": "d",
+    "text": "Niciunul: `SaveChanges()` aruncă o excepție",
+    "correct": false,
+    "explanation": "Dacă nu există modificări, `SaveChanges()` nu trimite nimic și nu dă eroare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 36
+   },
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0016",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În clasa `Student`, `Name` și `Email` sunt inițializate cu `string.Empty`. Acțiunea de editare copiază ambele valori:\n\n```csharp\nstudent.Name = requestStudent.Name;\nstudent.Email = requestStudent.Email;\ndb.SaveChanges();\n```\n\nDin formularul de editare a fost scos câmpul pentru `Email`. Utilizatorul schimbă numele și salvează. Ce se întâmplă cu e-mailul din bază?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este înlocuit cu un șir gol",
+    "correct": true,
+    "explanation": "Corect. Câmpul nu este în cerere, deci `requestStudent.Email` are valoarea inițială din clasă, iar aceasta este copiată peste cea veche."
+   },
+   {
+    "id": "b",
+    "text": "Rămâne cel vechi, fiindcă nu a fost trimis",
+    "correct": false,
+    "explanation": "Codul copiază valoarea oricum. Pentru a o păstra, trebuie scoasă atribuirea."
+   },
+   {
+    "id": "c",
+    "text": "Devine null, deci salvarea aruncă o excepție",
+    "correct": false,
+    "explanation": "Null apare pentru un câmp trimis gol. Un câmp absent lasă valoarea inițială."
+   },
+   {
+    "id": "d",
+    "text": "Rămâne cel vechi, fiindcă se trimite UPDATE doar pentru `Name`",
+    "correct": false,
+    "explanation": "Contextul observă și schimbarea lui `Email`, din textul vechi în șir gol."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 35
+   },
+   {
+    "source": "C5",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0017",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Se vrea ca e-mailul unui student să **nu** poată fi schimbat la editare, chiar dacă cineva trimite un câmp `Email` în cerere. Ce modificare a acțiunii Edit cu `[HttpPost]` ajunge?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se șterge linia `student.Email = requestStudent.Email;`",
+    "correct": true,
+    "explanation": "Corect. Se salvează doar proprietățile modificate pe obiectul luat din context; valoarea primită nu mai este folosită."
+   },
+   {
+    "id": "b",
+    "text": "Se șterge linia `db.SaveChanges();`",
+    "correct": false,
+    "explanation": "Nu s-ar mai salva nici celelalte câmpuri."
+   },
+   {
+    "id": "c",
+    "text": "Se șterge verificarea `if (student == null)`",
+    "correct": false,
+    "explanation": "Ea tratează un student inexistent și nu are legătură cu e-mailul."
+   },
+   {
+    "id": "d",
+    "text": "Se adaugă linia `requestStudent.Email = \"\";`",
+    "correct": false,
+    "explanation": "Valoarea goală ar fi apoi copiată în `student`, deci e-mailul s-ar pierde."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 36
+   },
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0018",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un student este luat cu `Find`, i se schimbă proprietatea `Name`, apoi se apelează `SaveChanges()`. Ce comandă SQL este trimisă la salvare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "UPDATE",
+    "correct": true,
+    "explanation": "Corect. Contextul urmărește obiectul și observă singur modificarea; nu este nevoie de o metodă specială."
+   },
+   {
+    "id": "b",
+    "text": "INSERT",
+    "correct": false,
+    "explanation": "INSERT se trimite pentru obiecte noi, marcate cu `Add`."
+   },
+   {
+    "id": "c",
+    "text": "DELETE, apoi INSERT",
+    "correct": false,
+    "explanation": "Rândul existent este modificat, nu recreat."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna, fiindcă nu s-a apelat `Add`",
+    "correct": false,
+    "explanation": "`Add` este pentru obiecte noi. Unul luat din context este deja urmărit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0019",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ruta este cea default. În `StudentsController`, acțiunea de mai jos este apelată prin `POST /Students/Activeaza/5`:\n\n```csharp\n[HttpPost]\npublic IActionResult Activeaza(int id)\n{\n    return RedirectToAction(\"Edit\", id);\n}\n```\n\nCe adresă primește browserul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Students/Edit`, fără id",
+    "correct": true,
+    "explanation": "Corect. Un număr nu are proprietăți, deci nu se știe ce parametru de rută completează. Se scrie `new { id = id }`."
+   },
+   {
+    "id": "b",
+    "text": "`/Students/Edit/5`",
+    "correct": false,
+    "explanation": "Așa ar fi cu un obiect anonim, `new { id = id }`."
+   },
+   {
+    "id": "c",
+    "text": "`/Students/Edit?id=5`",
+    "correct": false,
+    "explanation": "Pentru query string ar trebui tot un nume, iar numărul 5 nu are unul."
+   },
+   {
+    "id": "d",
+    "text": "`/5/Edit`",
+    "correct": false,
+    "explanation": "Al doilea argument ar fi numele Controller-ului doar dacă ar fi un `string`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0020",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ruta este cea default. Formularul din `Edit.cshtml` este:\n\n```html\n<form method=\"post\" action=\"/Students/Edit\">\n    <input type=\"text\" name=\"Name\" value=\"Ana\" />\n    <button type=\"submit\">Modifică</button>\n</form>\n```\n\nAcțiunea este `[HttpPost] Edit(int id, Student requestStudent)`, caută studentul cu `Find(id)` și întoarce `NotFound()` dacă nu îl găsește. Cheile din bază încep de la 1. Ce se întâmplă la trimitere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Răspunsul este 404, fiindcă `id` nu este trimis și rămâne 0",
+    "correct": true,
+    "explanation": "Corect. Adresa trebuie să conțină id-ul studentului, de exemplu `/Students/Edit/1`."
+   },
+   {
+    "id": "b",
+    "text": "Se modifică studentul cu numele `Ana`",
+    "correct": false,
+    "explanation": "Căutarea se face după cheia primară, nu după nume."
+   },
+   {
+    "id": "c",
+    "text": "Se modifică toți studenții, fiindcă nu s-a precizat care",
+    "correct": false,
+    "explanation": "Codul modifică un singur obiect, cel găsit cu `Find`."
+   },
+   {
+    "id": "d",
+    "text": "Se adaugă un student nou, cu numele `Ana`",
+    "correct": false,
+    "explanation": "Pentru adăugare ar trebui `Add`; aici acțiunea se oprește la verificarea cu null."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0021",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Prin ce diferă câmpurile din formularul de editare de cele din formularul de adăugare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "La editare au și `value`, cu valoarea curentă din bază",
+    "correct": true,
+    "explanation": "Corect. Utilizatorul vede datele existente și schimbă doar ce dorește."
+   },
+   {
+    "id": "b",
+    "text": "La editare au alt `name`, ca să nu se confunde cu adăugarea",
+    "correct": false,
+    "explanation": "`name` trebuie să coincidă cu proprietatea modelului în ambele formulare."
+   },
+   {
+    "id": "c",
+    "text": "La editare nu au `name`, fiindcă obiectul există deja",
+    "correct": false,
+    "explanation": "Fără `name`, valorile nu ar mai fi trimise la server."
+   },
+   {
+    "id": "d",
+    "text": "La editare sunt trimise cu GET, iar la adăugare cu POST",
+    "correct": false,
+    "explanation": "Ambele formulare modifică date, deci folosesc POST."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 36
+   },
+   {
+    "source": "C5",
+    "page": 33
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c08-0022",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "editare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Coloanele `Name` și `Email` sunt NOT NULL. Acțiunea Edit cu `[HttpPost]` copiază valorile din formular, salvează, iar la excepție execută:\n\n```csharp\nreturn RedirectToAction(\"Edit\", new { id = student.StudentId });\n```\n\nAcțiunea Edit pentru GET ia studentul din bază și completează formularul. Studentul din bază este `Ana`, `ana@x.ro`. Utilizatorul scrie numele `Maria`, golește e-mailul și trimite. Ce vede?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Formularul cu `Ana` și `ana@x.ro`",
+    "correct": true,
+    "explanation": "Corect. E-mailul gol devine null, deci salvarea eșuează în întregime. Redirecționarea produce o cerere nouă, care citește din bază valorile vechi."
+   },
+   {
+    "id": "b",
+    "text": "Formularul cu `Maria` și e-mailul gol",
+    "correct": false,
+    "explanation": "Valorile scrise au aparținut cererii POST. Cererea nouă le ia din bază."
+   },
+   {
+    "id": "c",
+    "text": "Formularul cu `Maria` și `ana@x.ro`",
+    "correct": false,
+    "explanation": "Ar însemna că numele s-a salvat separat, dar cele două modificări fac parte din aceeași salvare."
+   },
+   {
+    "id": "d",
+    "text": "Lista studenților, cu numele schimbat",
+    "correct": false,
+    "explanation": "La lista se ajunge numai după o salvare reușită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 35
+   },
+   {
+    "source": "C5",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0023",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "stergere",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un student scrie, în acțiunea `Delete(int id)`:\n\n```csharp\ndb.Students.Remove(id);\ndb.SaveChanges();\n```\n\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Codul nu se compilează: `Remove` cere un obiect `Student`",
+    "correct": true,
+    "explanation": "Corect. Întâi se ia studentul cu `Find(id)`, se verifică să nu fie null, apoi se dă obiectul lui `Remove`."
+   },
+   {
+    "id": "b",
+    "text": "Studentul cu acest id este șters",
+    "correct": false,
+    "explanation": "Căutarea după cheie o face `Find`, nu `Remove`."
+   },
+   {
+    "id": "c",
+    "text": "Este șters studentul de pe poziția `id` din listă",
+    "correct": false,
+    "explanation": "Un `DbSet` nu lucrează cu poziții, ca o listă."
+   },
+   {
+    "id": "d",
+    "text": "Codul se compilează, dar aruncă o excepție la rulare",
+    "correct": false,
+    "explanation": "Tipul greșit este observat deja de compilator."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0024",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "stergere",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Doi utilizatori au deschisă pagina aceluiași student și apasă, pe rând, butonul de ștergere. Acțiunea este:\n\n```csharp\n[HttpPost]\npublic IActionResult Delete(int id)\n{\n    Student? student = db.Students.Find(id);\n    if (student == null) { return NotFound(); }\n    db.Students.Remove(student);\n    db.SaveChanges();\n    return RedirectToAction(\"Index\");\n}\n```\n\nCe primește al doilea utilizator?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Răspuns 404",
+    "correct": true,
+    "explanation": "Corect. Rândul a dispărut după prima cerere, deci `Find` întoarce null."
+   },
+   {
+    "id": "b",
+    "text": "Redirecționare la listă, ca primul",
+    "correct": false,
+    "explanation": "La a doua cerere, acțiunea se oprește la `NotFound()`, înainte de redirecționare."
+   },
+   {
+    "id": "c",
+    "text": "O excepție aruncată de `Remove`",
+    "correct": false,
+    "explanation": "Ar apărea fără verificarea cu null, când `Remove` ar primi null."
+   },
+   {
+    "id": "d",
+    "text": "Răspuns 405, fiindcă resursa nu mai acceptă POST",
+    "correct": false,
+    "explanation": "Acțiunea acceptă în continuare POST; lipsește doar rândul din bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 37
+   },
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0025",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "stergere",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Din acțiunea de ștergere a fost scoasă verificarea cu null:\n\n```csharp\nStudent? student = db.Students.Find(id);\ndb.Students.Remove(student!);\ndb.SaveChanges();\nreturn RedirectToAction(\"Index\");\n```\n\nCe se întâmplă pentru un id inexistent?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Remove` aruncă o excepție, fiindcă primește null",
+    "correct": true,
+    "explanation": "Corect. Semnul `!` doar oprește avertismentul compilatorului; valoarea rămâne null."
+   },
+   {
+    "id": "b",
+    "text": "Nu se șterge nimic și se afișează lista",
+    "correct": false,
+    "explanation": "Ar fi rezultatul dacă `Remove` ar ignora valorile null, ceea ce nu se întâmplă."
+   },
+   {
+    "id": "c",
+    "text": "Codul nu se compilează, din cauza semnului `!`",
+    "correct": false,
+    "explanation": "`!` este permis și spune compilatorului că valoarea nu este null, fără să o verifice."
+   },
+   {
+    "id": "d",
+    "text": "Se șterge ultimul student găsit anterior",
+    "correct": false,
+    "explanation": "Contextul nu păstrează un „student curent”."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   },
+   {
+    "source": "C5",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0026",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "stergere",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Care este ordinea corectă a pașilor în acțiunea care șterge un student după id?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Find`, verificarea cu null, `Remove`, `SaveChanges`",
+    "correct": true,
+    "explanation": "Corect. Se ia obiectul, se tratează lipsa lui, se marchează pentru ștergere, apoi se trimite comanda DELETE."
+   },
+   {
+    "id": "b",
+    "text": "`Find`, `Remove`, `SaveChanges`, verificarea cu null",
+    "correct": false,
+    "explanation": "Verificarea ar veni prea târziu: `Remove` ar primi deja null."
+   },
+   {
+    "id": "c",
+    "text": "`Remove`, `Find`, verificarea cu null, `SaveChanges`",
+    "correct": false,
+    "explanation": "`Remove` are nevoie de obiectul întors de `Find`."
+   },
+   {
+    "id": "d",
+    "text": "`Find`, verificarea cu null, `SaveChanges`, `Remove`",
+    "correct": false,
+    "explanation": "Ștergerea ar fi marcată după salvare, deci nu ar ajunge în bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 37
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c08-0027",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "tracker",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `Students` este gol, iar cheia `StudentId` este generată de bază. Ce afișează codul?\n\n```csharp\nvar s = new Student { Name = \"Ana\" };\nConsole.Write(s.StudentId + \" \");\ndb.Students.Add(s);\ndb.SaveChanges();\nConsole.Write(s.StudentId);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0 1`",
+    "correct": true,
+    "explanation": "Corect. Un `int` pornește de la 0. După INSERT, obiectul primește cheia generată de bază, deci poate fi folosită într-o redirecționare."
+   },
+   {
+    "id": "b",
+    "text": "`0 0`",
+    "correct": false,
+    "explanation": "Obiectul este actualizat după salvare; nu trebuie citit din nou din bază."
+   },
+   {
+    "id": "c",
+    "text": "`1 1`",
+    "correct": false,
+    "explanation": "Cheia nu este cunoscută la crearea obiectului, ci abia după INSERT."
+   },
+   {
+    "id": "d",
+    "text": "`null 1`",
+    "correct": false,
+    "explanation": "`StudentId` este `int`, deci nu poate fi null."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 12
+   },
+   {
+    "source": "C4",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0028",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "tracker",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `Students` este gol. Ce afișează codul?\n\n```csharp\ndb.Students.Add(new Student { Name = \"Ana\" });\nConsole.Write(db.Students.Count() + \" \");\ndb.SaveChanges();\nConsole.Write(db.Students.Count());\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0 1`",
+    "correct": true,
+    "explanation": "Corect. `Count()` este o interogare trimisă bazei de date, iar până la `SaveChanges()` studentul este doar marcat."
+   },
+   {
+    "id": "b",
+    "text": "`1 1`",
+    "correct": false,
+    "explanation": "`Add` nu trimite nimic în bază, deci prima numărătoare nu îl găsește."
+   },
+   {
+    "id": "c",
+    "text": "`0 0`",
+    "correct": false,
+    "explanation": "`SaveChanges()` trimite INSERT, deci a doua numărătoare îl găsește."
+   },
+   {
+    "id": "d",
+    "text": "`1 2`",
+    "correct": false,
+    "explanation": "Studentul este adăugat o singură dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0029",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "tracker",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Coloana `Name` este NOT NULL, iar tabelul este gol. Câți studenți sunt în bază la final?\n\n```csharp\ntry\n{\n    db.Students.Add(new Student { Name = \"Ana\" });\n    db.SaveChanges();\n    db.Students.Add(new Student { Name = \"Dan\" });\n    db.Students.Add(new Student { Name = null! });\n    db.SaveChanges();\n}\ncatch (Exception) { }\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. Ana a fost salvată de primul `SaveChanges()`. Al doilea este altă tranzacție și eșuează în întregime, deci Dan nu rămâne."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": false,
+    "explanation": "Dan este în aceeași tranzacție cu rândul greșit, deci este anulat și el."
+   },
+   {
+    "id": "c",
+    "text": "0",
+    "correct": false,
+    "explanation": "Eșecul celui de-al doilea apel nu anulează o tranzacție deja încheiată."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": false,
+    "explanation": "Baza refuză un nume NULL."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0030",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "tracker",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul conține studenții Ana (id 1) și Dan (id 2). Ce nume sunt în bază după rularea codului?\n\n```csharp\nvar a = db.Students.Find(1)!;\nvar b = db.Students.Find(2)!;\ndb.Students.Add(new Student { Name = \"Eva\" });\na.Name = \"Maria\";\ndb.SaveChanges();\ndb.Students.Remove(b);\na.Name = \"Ioana\";\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Maria, Dan, Eva",
+    "correct": true,
+    "explanation": "Corect. Un singur `SaveChanges()` a trimis adăugarea și prima modificare. Ștergerea și a doua modificare au rămas doar marcate."
+   },
+   {
+    "id": "b",
+    "text": "Ioana, Eva",
+    "correct": false,
+    "explanation": "Ar fi rezultatul cu încă un `SaveChanges()` la sfârșit."
+   },
+   {
+    "id": "c",
+    "text": "Ana, Dan, Eva",
+    "correct": false,
+    "explanation": "Modificarea lui `a` este urmărită automat, deci numele Maria este salvat."
+   },
+   {
+    "id": "d",
+    "text": "Maria, Dan",
+    "correct": false,
+    "explanation": "Eva a fost marcată cu `Add` înainte de salvare, deci este inserată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0031",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "tracker",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Studentul cu id 1 există în bază, cu numele `Ana`. Se rulează, într-un context nou:\n\n```csharp\nvar s = new Student { StudentId = 1 };\ns.Name = \"Maria\";\ndb.SaveChanges();\n```\n\nCe se întâmplă în bază?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic: `s` nu a fost obținut din context",
+    "correct": true,
+    "explanation": "Corect. Contextul urmărește obiectele luate din el sau marcate cu `Add`. Trebuia `var s = db.Students.Find(1);`."
+   },
+   {
+    "id": "b",
+    "text": "Numele devine `Maria`, fiindcă id-ul coincide",
+    "correct": false,
+    "explanation": "Un obiect creat cu `new` nu este legat de rândul din bază doar prin valoarea cheii."
+   },
+   {
+    "id": "c",
+    "text": "Se adaugă un al doilea student, Maria",
+    "correct": false,
+    "explanation": "Pentru INSERT trebuie apelat `Add`."
+   },
+   {
+    "id": "d",
+    "text": "Apare o excepție: cheia 1 există deja",
+    "correct": false,
+    "explanation": "Eroarea ar putea apărea la inserare, dar aici nu se trimite nicio comandă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0032",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce se întâmplă cu firul de execuție care procesează cererea în timp ce se așteaptă `await db.Students.ToListAsync()`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Este eliberat și poate procesa alte cereri",
+    "correct": true,
+    "explanation": "Corect. Când baza de date răspunde, execuția acțiunii continuă din punctul în care a rămas."
+   },
+   {
+    "id": "b",
+    "text": "Este blocat până la răspunsul bazei de date",
+    "correct": false,
+    "explanation": "Aceasta este situația variantei sincrone, `ToList()`."
+   },
+   {
+    "id": "c",
+    "text": "Continuă cu instrucțiunile următoare din aceeași acțiune",
+    "correct": false,
+    "explanation": "`await` oprește acțiunea în acel punct; instrucțiunile următoare au nevoie de rezultat."
+   },
+   {
+    "id": "d",
+    "text": "Execută el însuși interogarea, în locul bazei de date",
+    "correct": false,
+    "explanation": "Interogarea este executată de baza de date, pe serverul ei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 29
+   },
+   {
+    "source": "C5",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c08-0033",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "La ore de vârf, cererile unei aplicații web stau la coadă, deși procesorul serverului este aproape nefolosit. Toate acțiunile fac interogări lente, cu metode sincrone. Care este explicația?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Toate firele așteaptă baza de date, deci nu mai are cine prelua cereri",
+    "correct": true,
+    "explanation": "Corect. Numărul de fire este limitat. Cu metodele asincrone, un fir care așteaptă ar fi liber pentru alte cereri."
+   },
+   {
+    "id": "b",
+    "text": "Procesorul nu este folosit fiindcă rutele sunt evaluate una câte una",
+    "correct": false,
+    "explanation": "Alegerea rutei este foarte rapidă și nu așteaptă nicio resursă externă."
+   },
+   {
+    "id": "c",
+    "text": "Fiecare cerere creează un Controller, iar crearea lui blochează serverul",
+    "correct": false,
+    "explanation": "Crearea unui Controller este o operație obișnuită, în memorie."
+   },
+   {
+    "id": "d",
+    "text": "Baza de date acceptă o singură interogare la un moment dat",
+    "correct": false,
+    "explanation": "Un server de baze de date tratează multe interogări simultan. Limita descrisă este la firele aplicației."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 29
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c08-0034",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Ce este greșit în această acțiune?\n\n```csharp\npublic async IActionResult Index()\n{\n    var students = await db.Students.ToListAsync();\n    ViewBag.Students = students;\n    return View();\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tipul returnat trebuie să fie `Task<IActionResult>`",
+    "correct": true,
+    "explanation": "Corect. O metodă `async` cu rezultat întoarce un `Task`, adică o operație care se termină în viitor. Forma scrisă nu se compilează."
+   },
+   {
+    "id": "b",
+    "text": "`return View();` trebuie să fie `return await View();`",
+    "correct": false,
+    "explanation": "`View()` nu este o operație asincronă și nu se așteaptă."
+   },
+   {
+    "id": "c",
+    "text": "`async` trebuie scris după tipul returnat",
+    "correct": false,
+    "explanation": "Ordinea este `public async Task<IActionResult> Index()`; cuvântul stă înaintea tipului."
+   },
+   {
+    "id": "d",
+    "text": "`ToListAsync()` nu poate fi folosit pe un `DbSet`",
+    "correct": false,
+    "explanation": "Poate fi folosit atât pe un `DbSet`, cât și pe o interogare LINQ."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0035",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Compilatorul refuză linia marcată:\n\n```csharp\npublic async Task<IActionResult> Show(int id)\n{\n    Student? student = db.Students.FindAsync(id);   // eroare\n    if (student == null) { return NotFound(); }\n    return Content(student.Name);\n}\n```\n\nDe ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `await`: metoda întoarce o operație, nu un `Student`",
+    "correct": true,
+    "explanation": "Corect. `await` așteaptă operația și scoate rezultatul din ea, de tip `Student?`."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `SaveChangesAsync()` înainte de citire",
+    "correct": false,
+    "explanation": "Citirea nu are nevoie de salvare, iar lipsa ei nu ar fi o eroare de compilare."
+   },
+   {
+    "id": "c",
+    "text": "`FindAsync` primește un `string`, nu un `int`",
+    "correct": false,
+    "explanation": "Primește valoarea cheii primare, indiferent de tipul ei."
+   },
+   {
+    "id": "d",
+    "text": "`Student?` nu poate fi folosit într-o metodă `async`",
+    "correct": false,
+    "explanation": "Tipurile care acceptă null se folosesc la fel în metodele asincrone."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 30
+   },
+   {
+    "source": "C5",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0036",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Într-o acțiune cu semnătura `public IActionResult Index()` se scrie `var students = await db.Students.ToListAsync();`. Compilatorul dă eroare. Ce trebuie schimbat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Semnătura: `public async Task<IActionResult> Index()`",
+    "correct": true,
+    "explanation": "Corect. `await` poate fi folosit numai într-o metodă marcată `async`, iar aceasta întoarce un `Task`."
+   },
+   {
+    "id": "b",
+    "text": "Apelul: `db.Students.ToListAsync().Await()`",
+    "correct": false,
+    "explanation": "`await` este un cuvânt-cheie scris în fața apelului, nu o metodă."
+   },
+   {
+    "id": "c",
+    "text": "Numele: `public IActionResult IndexAsync()`",
+    "correct": false,
+    "explanation": "Sufixul este doar o convenție de nume; nu face metoda asincronă."
+   },
+   {
+    "id": "d",
+    "text": "Atributul: `[HttpGet]` deasupra acțiunii",
+    "correct": false,
+    "explanation": "Verbul HTTP nu are legătură cu execuția asincronă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0037",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cum arată corect, în varianta asincronă, liniile `db.Students.Add(s); db.SaveChanges();`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Students.Add(s); await db.SaveChangesAsync();`",
+    "correct": true,
+    "explanation": "Corect. `Add` doar marchează obiectul, în memorie. Numai salvarea comunică cu baza de date, deci ea se așteaptă."
+   },
+   {
+    "id": "b",
+    "text": "`await db.Students.Add(s); await db.SaveChangesAsync();`",
+    "correct": false,
+    "explanation": "`Add` este sincron și nu întoarce o operație care se poate aștepta; codul nu se compilează."
+   },
+   {
+    "id": "c",
+    "text": "`db.Students.Add(s); await db.SaveChanges();`",
+    "correct": false,
+    "explanation": "`SaveChanges()` întoarce un `int`, iar `await` cere o operație asincronă; codul nu se compilează."
+   },
+   {
+    "id": "d",
+    "text": "`db.Students.Add(s); db.SaveChangesAsync();`",
+    "correct": false,
+    "explanation": "Se compilează, dar metoda continuă înainte ca salvarea să se termine. Lipsește `await`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 30
+   },
+   {
+    "source": "C5",
+    "page": 31
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0038",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pentru viteză, un student pornește două interogări în același timp pe contextul acțiunii:\n\n```csharp\nvar t1 = db.Students.ToListAsync();\nvar t2 = db.Students.CountAsync();\nawait Task.WhenAll(t1, t2);\n```\n\nCe se poate întâmpla?",
+  "options": [
+   {
+    "id": "a",
+    "text": "O excepție: contextul nu permite două operații în paralel",
+    "correct": true,
+    "explanation": "Corect. Fiecare apel asincron se așteaptă cu `await` înainte de a porni următorul pe același `db`."
+   },
+   {
+    "id": "b",
+    "text": "O eroare la compilare: lipsește `await` la primele două linii",
+    "correct": false,
+    "explanation": "Operațiile pot fi păstrate în variabile și așteptate mai târziu, deci codul se compilează."
+   },
+   {
+    "id": "c",
+    "text": "Rezultate inversate: `t1` primește numărul, iar `t2` lista",
+    "correct": false,
+    "explanation": "Fiecare variabilă este legată de operația ei, iar tipurile sunt diferite."
+   },
+   {
+    "id": "d",
+    "text": "Nimic deosebit: contextul pune automat interogările la coadă",
+    "correct": false,
+    "explanation": "Contextul nu așteaptă în locul tău, ci semnalează folosirea simultană printr-o excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0039",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Selectează **toate** operațiile pentru care are sens varianta asincronă.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Salvarea unui student în baza de date",
+    "correct": true,
+    "explanation": "Corect. Aplicația așteaptă răspunsul unei resurse externe."
+   },
+   {
+    "id": "b",
+    "text": "Apelul HTTP către un serviciu extern",
+    "correct": true,
+    "explanation": "Corect. Timpul se pierde așteptând rețeaua, deci firul poate fi eliberat."
+   },
+   {
+    "id": "c",
+    "text": "Calculul mediei unui array aflat deja în memorie",
+    "correct": false,
+    "explanation": "Procesorul lucrează tot timpul; nu există așteptare de care să profite cineva."
+   },
+   {
+    "id": "d",
+    "text": "Concatenarea unor șiruri de caractere",
+    "correct": false,
+    "explanation": "Este tot un calcul în memorie, fără intrare/ieșire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c08-0040",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Într-un Controller, `db.Students.Find(id)` se compilează, dar `await db.Students.ToListAsync()` nu: compilatorul spune că `DbSet<Student>` nu conține o definiție pentru `ToListAsync`. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`using Microsoft.EntityFrameworkCore;`",
+    "correct": true,
+    "explanation": "Corect. `ToListAsync` este o metodă de extensie din acest namespace, vizibilă doar cu directiva. `Find` aparține chiar clasei `DbSet`."
+   },
+   {
+    "id": "b",
+    "text": "`using System.Threading.Tasks;`",
+    "correct": false,
+    "explanation": "Acolo este tipul `Task`, nu metodele pentru interogări."
+   },
+   {
+    "id": "c",
+    "text": "Pachetul NuGet `Microsoft.EntityFrameworkCore`",
+    "correct": false,
+    "explanation": "Dacă ar lipsi, nici `Find` și nici contextul nu ar fi recunoscute."
+   },
+   {
+    "id": "d",
+    "text": "Cuvântul `async` în semnătura acțiunii",
+    "correct": false,
+    "explanation": "Lipsa lui ar da altă eroare, despre folosirea lui `await`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 30
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c08-0041",
+  "subject": "daw",
+  "chapter": "08",
+  "topic": "async",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O acțiune `async` conține:\n\n```csharp\ndb.Students.Add(s);\ndb.SaveChangesAsync();\nreturn RedirectToAction(\"Index\");\n```\n\nUneori studentul nou lipsește din listă, iar erorile de salvare nu ajung niciodată în blocul `catch` din jur. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește `await`, deci acțiunea nu așteaptă salvarea",
+    "correct": true,
+    "explanation": "Corect. Redirecționarea pleacă înainte de terminarea salvării, iar o excepție apărută între timp nu mai poate fi prinsă. Compilatorul avertizează cu CS4014."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `await` la `Add`, deci studentul nu este marcat",
+    "correct": false,
+    "explanation": "`Add` este sincron: când se termină linia, studentul este deja marcat."
+   },
+   {
+    "id": "c",
+    "text": "`RedirectToAction` anulează salvările neterminate din context",
+    "correct": false,
+    "explanation": "Redirecționarea doar construiește răspunsul. Problema este că nimeni nu așteaptă salvarea."
+   },
+   {
+    "id": "d",
+    "text": "`SaveChangesAsync` salvează doar la oprirea aplicației",
+    "correct": false,
+    "explanation": "Metoda pornește salvarea imediat; trebuie doar așteptată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C5",
+    "page": 32
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

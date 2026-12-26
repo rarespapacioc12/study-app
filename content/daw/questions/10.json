@@ -1,0 +1,2384 @@
+[
+ {
+  "id": "daw-c10-0001",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are `Title`, `CategoryId` (`int`), `Category` și `Reviews` (inițializată cu `new List<Review>()`). Lazy loading nu este activat. Evenimentul 1 are două recenzii în bază. Contextul `db` este nou.\n\n```csharp\nvar ev = db.Events.First(e => e.Id == 1);\nConsole.WriteLine(ev.Reviews.Count);\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic: apare `InvalidOperationException`",
+    "correct": false,
+    "explanation": "Nu se încalcă nicio regulă a contextului. Citirea unei colecții neîncărcate este permisă."
+   },
+   {
+    "id": "b",
+    "text": "`0`",
+    "correct": true,
+    "explanation": "Corect. Fără `Include(e => e.Reviews)`, recenziile nu se citesc. Lista rămâne cea goală, creată la inițializare, fără nicio eroare."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: apare `NullReferenceException`",
+    "correct": false,
+    "explanation": "Aceasta este situația referinței `Category`, care rămâne null. Colecția a fost inițializată cu o listă goală."
+   },
+   {
+    "id": "d",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Recenziile există în bază, dar nimeni nu le-a cerut. Entity Framework Core nu le aduce din proprie inițiativă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 20
+   },
+   {
+    "source": "L7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0002",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Proprietatea se numește `Category`, dar a fost scrisă greșit. Când se vede greșeala în fiecare variantă?\n\n```csharp\nvar a = db.Events.Include(\"Categorie\").ToList();     // varianta cu string\nvar b = db.Events.Include(e => e.Categorie).ToList(); // varianta cu lambda\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele: excepție la rulare",
+    "correct": false,
+    "explanation": "Lambda este cod C# obișnuit, deci accesul la o proprietate inexistentă nu trece de compilare."
+   },
+   {
+    "id": "b",
+    "text": "String: `Category` rămâne null, fără eroare. Lambda: eroare la compilare",
+    "correct": false,
+    "explanation": "Entity Framework Core nu ignoră tăcut un nume necunoscut: aruncă o excepție la execuția interogării."
+   },
+   {
+    "id": "c",
+    "text": "String: excepție la rulare. Lambda: eroare la compilare",
+    "correct": true,
+    "explanation": "Corect. Numele din string este un text oarecare pentru compilator. În lambda, `e` are tipul `Event`, deci proprietatea este verificată."
+   },
+   {
+    "id": "d",
+    "text": "Ambele: eroare la compilare",
+    "correct": false,
+    "explanation": "Compilatorul nu știe că textul din `Include(\"…\")` trebuie să fie numele unei proprietăți."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0003",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Clasa `Event` din proiectul tău arată așa, iar contextul are `DbSet<Category> Categories`:\n\n```csharp\npublic class Event\n{\n    public int Id { get; set; }\n    public int KindId { get; set; }\n    public Category Kind { get; set; } = null!;\n}\n```\n\nCum aduci evenimentele împreună cu categoria lor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Events.Include(\"Kind\")`",
+    "correct": true,
+    "explanation": "Corect. Parametrul este numele proprietății de navigare din clasa `Event`, aici `Kind`."
+   },
+   {
+    "id": "b",
+    "text": "`db.Events.Include(\"KindId\")`",
+    "correct": false,
+    "explanation": "`KindId` este cheia externă, o coloană obișnuită, care se citește oricum. Nu este proprietate de navigare."
+   },
+   {
+    "id": "c",
+    "text": "`db.Events.Include(\"Categories\")`",
+    "correct": false,
+    "explanation": "`Categories` este numele tabelului, dat de `DbSet`. `Include` caută o proprietate în `Event`."
+   },
+   {
+    "id": "d",
+    "text": "`db.Events.Include(\"Category\")`",
+    "correct": false,
+    "explanation": "`Category` este tipul proprietății. În exemplele obișnuite tipul și numele coincid, de aici confuzia."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0004",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În această variantă a modelului, categoria este opțională: `int? CategoryId` și `Category? Category`. Tabelul `Events` are 4 rânduri, dintre care unul cu `CategoryId` null.\n\n```csharp\nvar lista = db.Events.Include(e => e.Category).ToList();\n```\n\nCe tip de JOIN se generează și câte evenimente conține lista?",
+  "options": [
+   {
+    "id": "a",
+    "text": "INNER JOIN, 4 evenimente",
+    "correct": false,
+    "explanation": "Un INNER JOIN nu poate păstra un rând care nu are corespondent în `Categories`."
+   },
+   {
+    "id": "b",
+    "text": "LEFT JOIN, 4 evenimente",
+    "correct": true,
+    "explanation": "Corect. Legătura poate lipsi, deci se folosește LEFT JOIN, ca evenimentul fără categorie să rămână în rezultat, cu `Category` null."
+   },
+   {
+    "id": "c",
+    "text": "INNER JOIN, 3 evenimente",
+    "correct": false,
+    "explanation": "INNER JOIN ar elimina evenimentul fără categorie. Entity Framework Core îl folosește doar când cheia externă este obligatorie."
+   },
+   {
+    "id": "d",
+    "text": "LEFT JOIN, 3 evenimente",
+    "correct": false,
+    "explanation": "LEFT JOIN păstrează toate rândurile din stânga, adică din `Events`, inclusiv pe cel cu null."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 20
+   },
+   {
+    "source": "L7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0005",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "`Event` are `Title`, `CategoryId` (`int`), `Category` și `Reviews` (inițializată cu `new List<Review>()`). Lazy loading nu este activat. Pagina unui eveniment arată numele categoriei și lista recenziilor. Ce instrucțiune aduce evenimentul cu id-ul `id` și toate datele necesare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Events.Include(e => e.Category).Include(e => e.Reviews).FirstOrDefault(e => e.Id == id)`",
+    "correct": true,
+    "explanation": "Corect. Fiecare proprietate de navigare are propriul `Include`, iar `FirstOrDefault` execută interogarea la final."
+   },
+   {
+    "id": "b",
+    "text": "`db.Events.FirstOrDefault(e => e.Id == id).Include(e => e.Category).Include(e => e.Reviews)`",
+    "correct": false,
+    "explanation": "`FirstOrDefault` întoarce deja un `Event`. `Include` se aplică unei interogări, înainte de execuție."
+   },
+   {
+    "id": "c",
+    "text": "`db.Events.Include(e => e.Category).Include(e => e.Reviews).Find(id)`",
+    "correct": false,
+    "explanation": "Nu compilează: `Find` este metodă a lui `DbSet`, nu a interogării întoarse de `Include`."
+   },
+   {
+    "id": "d",
+    "text": "`db.Events.Include(\"Category, Reviews\").FirstOrDefault(e => e.Id == id)`",
+    "correct": false,
+    "explanation": "Textul întreg este căutat ca nume al unei singure proprietăți, deci apare o excepție la rulare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 4
+   },
+   {
+    "source": "C6",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0006",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`Event` are proprietatea `Category`, iar `Category` are colecția `Events`. Acțiunea de mai jos se execută într-un proiect fără alte setări JSON, iar tabelul conține evenimente:\n\n```csharp\npublic IActionResult Lista()\n{\n    var query = db.Events.Include(e => e.Category);\n    return Json(query);\n}\n```\n\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`JsonException`: obiectele se referă unul pe altul",
+    "correct": true,
+    "explanation": "Corect. Evenimentul conține categoria, iar categoria conține evenimentul. Serializarea detectează ciclul și se oprește cu o excepție."
+   },
+   {
+    "id": "b",
+    "text": "`InvalidOperationException`: interogarea nu a fost executată",
+    "correct": false,
+    "explanation": "`Json` parcurge interogarea, deci o execută. Problema apare la transformarea obiectelor în text."
+   },
+   {
+    "id": "c",
+    "text": "Clientul primește evenimentele, fiecare cu categoria lui",
+    "correct": false,
+    "explanation": "Acesta este rezultatul dorit, dar se obține abia după configurarea `ReferenceHandler.IgnoreCycles` sau cu o proiecție."
+   },
+   {
+    "id": "d",
+    "text": "Clientul primește evenimentele, cu `category` null",
+    "correct": false,
+    "explanation": "Așa ar fi fără `Include`. Aici categoria este încărcată și face posibil ciclul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0007",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Serializarea JSON este configurată cu `ReferenceHandler.IgnoreCycles`. Categoria 1, Hackathon, are un singur eveniment, cel cu id-ul 1. Contextul este nou.\n\n```csharp\nvar ev = db.Events.Include(e => e.Category).First(e => e.Id == 1);\nreturn Json(ev);\n```\n\nÎn răspuns, `category` conține id-ul, numele și colecția `events`. Ce valoare are `events`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[{ \"id\": 1, \"title\": \"Hackathon FMI\" }]`",
+    "correct": false,
+    "explanation": "Setarea nu scrie obiectul încă o dată, nici măcar scurtat. În locul lui apare `null`."
+   },
+   {
+    "id": "b",
+    "text": "`null`",
+    "correct": false,
+    "explanation": "Este înlocuit elementul care închide ciclul, nu colecția în întregime."
+   },
+   {
+    "id": "c",
+    "text": "`[]`",
+    "correct": false,
+    "explanation": "Colecția nu este goală: conține evenimentul încărcat. Doar referința lui este înlocuită."
+   },
+   {
+    "id": "d",
+    "text": "`[null]`",
+    "correct": true,
+    "explanation": "Corect. Entity Framework Core a legat evenimentul în colecția categoriei. Referința înapoi la eveniment ar închide ciclul, deci este scrisă ca `null`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0008",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Baza conține:\n\n| Events.Id | Title | Categoria | Recenzii |\n|---|---|---|---|\n| 1 | Hackathon FMI | 1 Hackathon | 2 |\n| 2 | Workshop MVC | 2 Workshop | 0 |\n| 3 | Workshop Git | 2 Workshop | 0 |\n\nCategoria 3, Concert, nu are evenimente.\n\n```csharp\nvar lista = db.Events.Include(e => e.Reviews).ToList();\n```\n\nCâte rânduri întoarce comanda SQL și câte obiecte `Event` are `lista`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "4 rânduri și 4 obiecte",
+    "correct": false,
+    "explanation": "Rândurile repetate nu devin obiecte repetate: cele două rânduri ale evenimentului 1 dau un singur obiect, cu două recenzii."
+   },
+   {
+    "id": "b",
+    "text": "4 rânduri și 3 obiecte",
+    "correct": true,
+    "explanation": "Corect. LEFT JOIN dă două rânduri pentru evenimentul 1 și câte unul pentru evenimentele 2 și 3. Entity Framework Core reunește rândurile aceluiași eveniment."
+   },
+   {
+    "id": "c",
+    "text": "3 rânduri și 3 obiecte",
+    "correct": false,
+    "explanation": "În rezultatul unui JOIN, evenimentul cu două recenzii apare de două ori, câte un rând pentru fiecare recenzie."
+   },
+   {
+    "id": "d",
+    "text": "2 rânduri și 1 obiect",
+    "correct": false,
+    "explanation": "Așa ar fi cu INNER JOIN. Evenimentele fără recenzii se păstrează, deci legătura este LEFT JOIN."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0009",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Baza conține:\n\n| Events.Id | Title | Categoria | Recenzii |\n|---|---|---|---|\n| 1 | Hackathon FMI | 1 Hackathon | 2 |\n| 2 | Workshop MVC | 2 Workshop | 0 |\n| 3 | Workshop Git | 2 Workshop | 0 |\n\nCategoria 3, Concert, nu are evenimente.\n\n```csharp\nvar lista = db.Categories.Include(c => c.Events)\n                         .OrderBy(c => c.Id)\n                         .ToList();\nforeach (var c in lista)\n    Console.Write(c.Events.Count + \" \");\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`1 2 0`",
+    "correct": true,
+    "explanation": "Corect. Interogarea pornește de la `Categories`, iar legătura cu o colecție este LEFT JOIN. Concert apare, cu lista goală."
+   },
+   {
+    "id": "b",
+    "text": "`0 0 0`",
+    "correct": false,
+    "explanation": "Așa ar fi fără `Include`. Aici evenimentele au fost cerute explicit."
+   },
+   {
+    "id": "c",
+    "text": "`1 2`",
+    "correct": false,
+    "explanation": "Categoria fără evenimente ar dispărea doar la un INNER JOIN. Pentru o colecție se generează LEFT JOIN."
+   },
+   {
+    "id": "d",
+    "text": "`1 1 1`",
+    "correct": false,
+    "explanation": "Rândurile din JOIN sunt grupate pe categorie, deci Workshop adună ambele evenimente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 27
+   },
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0010",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Acțiunea Delete primește un `id`, caută evenimentul, îl șterge și redirecționează. Nu afișează nici categoria, nici recenziile. Ce apel este potrivit pentru căutare?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Categories.Find(id)`",
+    "correct": false,
+    "explanation": "Caută o categorie cu acel id, nu evenimentul. Id-urile celor două tabele nu au legătură între ele."
+   },
+   {
+    "id": "b",
+    "text": "`db.Events.Find(id)`",
+    "correct": true,
+    "explanation": "Corect. Caută direct după cheia primară. Datele asociate nu sunt folosite, deci nu are rost un `Include`."
+   },
+   {
+    "id": "c",
+    "text": "`db.Events.Where(e => e.Id == id)`",
+    "correct": false,
+    "explanation": "Este doar o interogare neexecutată, nu un `Event`. Nu poate fi dată lui `Remove`."
+   },
+   {
+    "id": "d",
+    "text": "`db.Events.Include(e => e.Category).ToList()`",
+    "correct": false,
+    "explanation": "Aduce toate evenimentele și categoriile lor, deși este nevoie de un singur obiect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0011",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Consola arată această comandă (lista de coloane din `[Events]` este prescurtată):\n\n```sql\nSELECT [e].…, [c].[Id], [c].[CategoryName]\nFROM [Events] AS [e]\nINNER JOIN [Categories] AS [c] ON [e].[CategoryId] = [c].[Id]\nORDER BY [e].[Date]\n```\n\nCe cod a generat-o?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Events.OrderBy(e => e.Date).ToList()`",
+    "correct": false,
+    "explanation": "Fără `Include`, categoria nu este cerută, deci JOIN-ul nu apare."
+   },
+   {
+    "id": "b",
+    "text": "`db.Events.Include(e => e.Category).OrderBy(e => e.Date).ToList()`",
+    "correct": true,
+    "explanation": "Corect. Pornește de la `Events`, aduce coloanele categoriei prin `Include` și ordonează după data evenimentului."
+   },
+   {
+    "id": "c",
+    "text": "`db.Events.OrderBy(e => e.Category.CategoryName).ToList()`",
+    "correct": false,
+    "explanation": "JOIN-ul ar apărea, dar ordonarea s-ar face după `[c].[CategoryName]`, iar coloanele categoriei nu ar fi în SELECT."
+   },
+   {
+    "id": "d",
+    "text": "`db.Categories.Include(c => c.Events).ToList()`",
+    "correct": false,
+    "explanation": "Ar porni de la `[Categories]` și ar folosi LEFT JOIN spre `[Events]`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 15
+   },
+   {
+    "source": "C6",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0012",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Formularul de adăugare conține lista de mai jos. Categoriile sunt 1 Hackathon și 2 Workshop, iar utilizatorul alege „Workshop”.\n\n```cshtml\n<select name=\"CategoryId\">\n    @foreach (var category in ViewBag.Categories)\n    {\n        <option value=\"@category.Id\">@category.CategoryName</option>\n    }\n</select>\n```\n\nCe trimite formularul pentru această listă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`CategoryId=Workshop`",
+    "correct": false,
+    "explanation": "Textul dintre tag-uri este doar afișat. Când opțiunea are `value`, se trimite `value`."
+   },
+   {
+    "id": "b",
+    "text": "`CategoryId=1&CategoryId=2`",
+    "correct": false,
+    "explanation": "Se trimite doar opțiunea aleasă, nu toate opțiunile din listă."
+   },
+   {
+    "id": "c",
+    "text": "`CategoryId=2`",
+    "correct": true,
+    "explanation": "Corect. Numele vine din atributul `name` al elementului `<select>`, iar valoarea din `value` al opțiunii alese."
+   },
+   {
+    "id": "d",
+    "text": "`Workshop=2`",
+    "correct": false,
+    "explanation": "Textul opțiunii nu devine niciodată numele câmpului. Numele este cel din `name`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 6
+   },
+   {
+    "source": "C7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0013",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Formularul de adăugare a unui eveniment conține:\n\n```cshtml\n<select name=\"Category\">\n    <option value=\"1\">Hackathon</option>\n    <option value=\"2\">Workshop</option>\n</select>\n```\n\nAcțiunea POST primește un `Event ev`, cu `int CategoryId` și proprietatea de navigare `Category`, și îl salvează fără nicio verificare. Utilizatorul alege Workshop. Ce valoare are `ev.CategoryId`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0`, iar salvarea este respinsă de cheia externă",
+    "correct": true,
+    "explanation": "Corect. Niciun câmp trimis nu se numește `CategoryId`, deci rămâne valoarea implicită a tipului `int`. Categoria 0 nu există."
+   },
+   {
+    "id": "b",
+    "text": "`1`, fiindcă se ia prima opțiune din listă",
+    "correct": false,
+    "explanation": "Prima opțiune este doar cea preselectată în browser. Aici problema este numele câmpului, nu valoarea aleasă."
+   },
+   {
+    "id": "c",
+    "text": "`null`, iar evenimentul se salvează fără categorie",
+    "correct": false,
+    "explanation": "Tipul `int` nu poate fi null. Doar `int?` ar putea reprezenta lipsa categoriei."
+   },
+   {
+    "id": "d",
+    "text": "`2`, fiindcă binding-ul completează cheia externă a lui `Category`",
+    "correct": false,
+    "explanation": "Model binding potrivește numele câmpurilor cu ale proprietăților. Nu cunoaște legătura dintre `Category` și `CategoryId`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L6",
+    "page": 6
+   },
+   {
+    "source": "L7",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0014",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Formularul de editare generează lista categoriilor printr-o buclă care scrie doar `<option value=\"…\">…</option>`, fără atributul `selected`. Un utilizator deschide evenimentul „Workshop Git” (categoria 2, a doua din listă), corectează titlul și salvează.\n\nCe se întâmplă cu categoria?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Devine null, fiindcă lista nu a trimis nimic",
+    "correct": false,
+    "explanation": "O listă simplă cu opțiuni trimite opțiunea curentă, adică prima."
+   },
+   {
+    "id": "b",
+    "text": "Rămâne 2, fiindcă utilizatorul nu a atins lista",
+    "correct": false,
+    "explanation": "Lista trimite mereu o valoare, atinsă sau nu. Browserul nu știe ce categorie era în bază."
+   },
+   {
+    "id": "c",
+    "text": "Devine prima categorie din listă, fără ca utilizatorul să o fi ales",
+    "correct": true,
+    "explanation": "Corect. Browserul preselectează prima opțiune când niciuna nu are `selected`. Valoarea ei se trimite odată cu titlul."
+   },
+   {
+    "id": "d",
+    "text": "Rămâne 2, fiindcă Entity Framework Core salvează doar titlul",
+    "correct": false,
+    "explanation": "Acțiunea copiază toate câmpurile primite, inclusiv `CategoryId`, iar valoarea nouă diferă de cea veche."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 11
+   },
+   {
+    "source": "L6",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c10-0015",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "include",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are proprietatea `Category`, iar lazy loading nu este activat. Contextul este nou, iar categoria Workshop are două evenimente.\n\n```csharp\nvar lista = db.Events\n              .Where(e => e.Category.CategoryName == \"Workshop\")\n              .ToList();\nConsole.WriteLine(lista.Count + \" \" + (lista[0].Category == null));\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`0 True`",
+    "correct": false,
+    "explanation": "Filtrarea se face în baza de date, unde categoria există, nu pe obiecte cu `Category` null."
+   },
+   {
+    "id": "b",
+    "text": "`2 False`",
+    "correct": false,
+    "explanation": "Folosirea lui `Category` în `Where` nu o și încarcă. Pentru asta trebuie `Include`."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: apare `NullReferenceException` în `Where`",
+    "correct": false,
+    "explanation": "Lambda nu se execută în C# pentru fiecare obiect, ci este tradusă în SQL."
+   },
+   {
+    "id": "d",
+    "text": "`2 True`",
+    "correct": true,
+    "explanation": "Corect. Condiția este tradusă în SQL, cu JOIN, deci filtrarea merge. În SELECT sunt însă doar coloanele evenimentului, așa că `Category` rămâne null."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 23
+   },
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0016",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Relația dintre `Event` și `Category` este obligatorie.\n\n```csharp\nvar query = from item in db.Events.Include(\"Category\")\n            select new { item.Title, item.Date };\n```\n\nCe comandă SQL se generează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT [e].[Title], [e].[Date] FROM [Events] AS [e] INNER JOIN [Categories] AS [c] ON …`",
+    "correct": false,
+    "explanation": "JOIN-ul nu rămâne „degeaba”: nicio coloană din `select` nu are nevoie de el."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT [e].[Title], [e].[Date] FROM [Events] AS [e]`",
+    "correct": true,
+    "explanation": "Corect. La o proiecție, `Include` este ignorat. Se aduc doar datele folosite în `select`, iar categoria nu este folosită."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT * FROM [Events]`",
+    "correct": false,
+    "explanation": "Entity Framework Core enumeră coloanele, iar proiecția le limitează la cele două cerute."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT [e].[Title], [e].[Date], [c].[Id], [c].[CategoryName] FROM [Events] AS [e] INNER JOIN [Categories] AS [c] ON …`",
+    "correct": false,
+    "explanation": "Așa ar arăta dacă `Include` ar avea efect. El contează doar când rezultatul conține obiecte `Event`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 23
+   },
+   {
+    "source": "C6",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0017",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Event` are `Title`, `CategoryId` (`int`), `Category` și `Reviews` (inițializată cu `new List<Review>()`). Lazy loading nu este activat.\n\n```csharp\nvar lista = db.Events\n              .Where(e => e.Id == 1)\n              .Select(e => new { e.Title, e.Category.CategoryName })\n              .ToList();\nConsole.WriteLine(lista[0].CategoryName);\n```\n\nEvenimentul 1 are categoria Hackathon. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se afișează `Hackathon`",
+    "correct": true,
+    "explanation": "Corect. Expresia din `Select` este tradusă în SQL, cu un JOIN. Proiecția nu are nevoie de `Include`."
+   },
+   {
+    "id": "b",
+    "text": "Apare `NullReferenceException`, fiindcă lipsește `Include`",
+    "correct": false,
+    "explanation": "Regula se aplică obiectelor `Event` deja încărcate. Aici `e.Category` nu se citește în C#, ci în SQL."
+   },
+   {
+    "id": "c",
+    "text": "Codul nu compilează, fiindcă `CategoryName` nu este în `Event`",
+    "correct": false,
+    "explanation": "`e.Category.CategoryName` este un acces valid, iar obiectul anonim primește o proprietate `CategoryName`."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează un rând gol, fiindcă numele nu a fost încărcat",
+    "correct": false,
+    "explanation": "Numele categoriei este printre coloanele cerute, deci se citește din bază."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 22
+   },
+   {
+    "source": "C6",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0018",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Ce câștigi când înlocuiești lista de obiecte `Event` cu o proiecție `select new { ev.Title, ev.Date }`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Interogarea se execută imediat, fără `ToList`",
+    "correct": false,
+    "explanation": "Și proiecția este doar construită. Se execută la materializare, ca orice altă interogare."
+   },
+   {
+    "id": "b",
+    "text": "Se citesc mai puține rânduri din tabel",
+    "correct": false,
+    "explanation": "Proiecția alege coloanele. Rândurile se aleg cu `Where`."
+   },
+   {
+    "id": "c",
+    "text": "Obiectele obținute pot fi modificate și salvate mai ușor",
+    "correct": false,
+    "explanation": "Este invers: obiectele anonime nu sunt entități, deci nu sunt urmărite și nu pot fi salvate."
+   },
+   {
+    "id": "d",
+    "text": "Se citesc din baza de date doar cele două coloane",
+    "correct": true,
+    "explanation": "Corect. SELECT-ul generat conține exact câmpurile din proiecție. `Description` sau `Location` nu mai circulă degeaba."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 23
+   },
+   {
+    "source": "C6",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0019",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`Event` are `Title`, `CategoryId` (`int`), `Category` și `Reviews` (inițializată cu `new List<Review>()`). Lazy loading nu este activat.\n\n```csharp\nvar lista = db.Events\n              .ToList()\n              .Select(e => new { e.Title, e.Category.CategoryName })\n              .ToList();\n```\n\nTabelul are evenimente, fiecare cu o categorie, iar contextul este nou. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`InvalidOperationException`, fiindcă expresia nu poate fi tradusă în SQL",
+    "correct": false,
+    "explanation": "După `ToList` nu se mai traduce nimic. Fără el, expresia s-ar traduce fără probleme."
+   },
+   {
+    "id": "b",
+    "text": "Lista este corectă, ca la proiecția fără primul `ToList`",
+    "correct": false,
+    "explanation": "Diferența este chiar locul execuției: înainte de `ToList`, `Select` se traduce în SQL; după el, rulează în C#."
+   },
+   {
+    "id": "c",
+    "text": "Lista este corectă, dar se trimite câte o comandă pentru fiecare categorie",
+    "correct": false,
+    "explanation": "Acesta ar fi comportamentul cu lazy loading, care aici nu este activat."
+   },
+   {
+    "id": "d",
+    "text": "`NullReferenceException`, fiindcă `Select` rulează în memorie",
+    "correct": true,
+    "explanation": "Corect. Primul `ToList` execută interogarea fără categorii. Apoi `Select` lucrează cu obiecte C#, la care `Category` este null."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 23
+   },
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0020",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Clasa `Event` are proprietățile `Title`, `Location` și `Category`, iar `Category` are `CategoryName`.\n\n```csharp\nvar lista = (from item in db.Events\n             select new\n             {\n                 EventTitle = item.Title,\n                 CategoryTitle = item.Category.CategoryName\n             }).ToList();\nConsole.WriteLine(lista[0].Location);\n```\n\nCe se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apare `NullReferenceException` la rulare",
+    "correct": false,
+    "explanation": "Codul nu ajunge să ruleze. Tipul anonim este cunoscut la compilare, deci greșeala se vede atunci."
+   },
+   {
+    "id": "b",
+    "text": "Nu compilează: obiectul anonim nu are `Location`",
+    "correct": true,
+    "explanation": "Corect. Rezultatul are doar proprietățile scrise în `select new`, cu numele alese acolo: `EventTitle` și `CategoryTitle`."
+   },
+   {
+    "id": "c",
+    "text": "Se afișează locul evenimentului, citit la cerere",
+    "correct": false,
+    "explanation": "Obiectul din listă nu mai este `Event`. Nu păstrează nicio legătură cu celelalte coloane."
+   },
+   {
+    "id": "d",
+    "text": "Se afișează un rând gol, fiindcă valoarea lipsește",
+    "correct": false,
+    "explanation": "O proprietate inexistentă nu are valoare implicită: compilatorul respinge accesul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 21
+   },
+   {
+    "source": "C6",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0021",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `Events` are 3 evenimente. Doar evenimentul 1 are recenzii: „Bun” și „Interesant”.\n\n```csharp\nvar lista = (from item in db.Events\n             select new\n             {\n                 item.Id,\n                 Texte = (from rev in item.Reviews\n                          where rev.Content == \"Bun\"\n                          select rev.Content).ToList()\n             }).ToList();\n```\n\nCe conține `lista`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3 elemente; la evenimentul 1, `Texte` are un element",
+    "correct": true,
+    "explanation": "Corect. Condiția `where` este în cererea interioară, deci filtrează recenziile fiecărui eveniment, nu evenimentele."
+   },
+   {
+    "id": "b",
+    "text": "1 element; la evenimentul 1, `Texte` are două elemente",
+    "correct": false,
+    "explanation": "Niciuna dintre cele două cereri nu lucrează așa: cea exterioară nu are condiție, iar cea interioară are."
+   },
+   {
+    "id": "c",
+    "text": "3 elemente; la evenimentul 1, `Texte` are două elemente",
+    "correct": false,
+    "explanation": "Recenzia „Interesant” nu îndeplinește condiția, deci nu intră în listă."
+   },
+   {
+    "id": "d",
+    "text": "1 element; la evenimentul 1, `Texte` are un element",
+    "correct": false,
+    "explanation": "Ar fi rezultatul unui `where` pus în cererea exterioară. Evenimentele fără recenzii potrivite rămân, cu lista goală."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 21
+   },
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0022",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Cererea cere doar titlul evenimentului și conținutul recenziilor lui:\n\n```csharp\nfrom item in db.Events\nselect new { item.Title, Reviews = from rev in item.Reviews select new { rev.Content } }\n```\n\nÎn SQL apar în plus `[e].[Id]`, `[r].[Id]` și `ORDER BY [e].[Id]`. La ce folosesc?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Elimină evenimentele care nu au nicio recenzie",
+    "correct": false,
+    "explanation": "Legătura este LEFT JOIN, deci ele rămân. `ORDER BY` nu elimină niciodată rânduri."
+   },
+   {
+    "id": "b",
+    "text": "Ordonează recenziile după data la care au fost scrise",
+    "correct": false,
+    "explanation": "Ordonarea este după id-ul evenimentului, iar data recenziei nu apare în cerere."
+   },
+   {
+    "id": "c",
+    "text": "Permit salvarea modificărilor făcute în obiectele anonime",
+    "correct": false,
+    "explanation": "Obiectele anonime nu sunt urmărite de context, deci nu se pot salva."
+   },
+   {
+    "id": "d",
+    "text": "Reunesc rândurile aceluiași eveniment într-un singur obiect",
+    "correct": true,
+    "explanation": "Corect. JOIN-ul repetă evenimentul pentru fiecare recenzie. Id-ul și ordonarea arată unde se termină un eveniment și începe următorul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 22
+   },
+   {
+    "source": "C6",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0023",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "proiectie",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O pagină afișează doar titlul și numele categoriei pentru 1000 de evenimente. Coloana `Description` conține texte foarte lungi. Ce soluție citește cele mai puține date, cu o singură comandă SQL?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eager loading: `db.Events.Include(e => e.Category).ToList()`",
+    "correct": false,
+    "explanation": "Trimite tot o singură comandă, dar aduce toate coloanele, inclusiv descrierile lungi."
+   },
+   {
+    "id": "b",
+    "text": "Lazy loading: `db.Events.ToList()`, apoi `ev.Category` în buclă",
+    "correct": false,
+    "explanation": "Aduce toate coloanele și mai trimite câte o comandă pentru fiecare categorie folosită."
+   },
+   {
+    "id": "c",
+    "text": "Proiecție: `select new { ev.Title, ev.Category.CategoryName }`",
+    "correct": true,
+    "explanation": "Corect. Se citesc doar două coloane, printr-un singur SELECT cu JOIN."
+   },
+   {
+    "id": "d",
+    "text": "Două liste, `db.Events.ToList()` și `db.Categories.ToList()`",
+    "correct": false,
+    "explanation": "Sunt două comenzi, iar prima aduce și descrierile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 25
+   },
+   {
+    "source": "C6",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c10-0024",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "lazy",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Proprietățile de navigare din `Event` sunt `virtual`, iar contextul este configurat doar astfel:\n\n```csharp\nbuilder.Services.AddDbContext<ApplicationDbContext>(options =>\n    options.UseSqlServer(connectionString));\n```\n\nCe valoare are `ev.Category` după `var ev = db.Events.First();`, într-un context nou?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Categoria, citită din bază la prima folosire a proprietății",
+    "correct": false,
+    "explanation": "Ar fi așa cu `UseLazyLoadingProxies()`. Cuvântul `virtual`, singur, nu activează nimic."
+   },
+   {
+    "id": "b",
+    "text": "Un obiect `Category` gol, cu `Id` 0",
+    "correct": false,
+    "explanation": "Entity Framework Core nu inventează obiecte. O referință neîncărcată rămâne null."
+   },
+   {
+    "id": "c",
+    "text": "Categoria, adusă printr-un JOIN odată cu evenimentul",
+    "correct": false,
+    "explanation": "JOIN-ul apare doar dacă ceri categoria, cu `Include` sau într-o proiecție."
+   },
+   {
+    "id": "d",
+    "text": "`null`, fiindcă lazy loading nu este activat",
+    "correct": true,
+    "explanation": "Corect. `virtual` doar permite crearea claselor proxy. Lipsesc pachetul Proxies și apelul `UseLazyLoadingProxies()`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 22
+   },
+   {
+    "source": "C6",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0025",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "lazy",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce trebuie ca proprietățile de navigare să fie `virtual` pentru lazy loading?",
+  "options": [
+   {
+    "id": "a",
+    "text": "EF Core creează o clasă derivată, care suprascrie proprietatea și citește datele la acces",
+    "correct": true,
+    "explanation": "Corect. Clasa derivată se numește proxy. Se pot suprascrie doar membrii `virtual`."
+   },
+   {
+    "id": "b",
+    "text": "Fiindcă `virtual` transformă citirea proprietății într-un apel asincron",
+    "correct": false,
+    "explanation": "Lazy loading citește sincron, la accesul proprietății. `virtual` nu are legătură cu `async`."
+   },
+   {
+    "id": "c",
+    "text": "Fiindcă o proprietate `virtual` nu devine coloană în tabel",
+    "correct": false,
+    "explanation": "O proprietate de navigare nu este coloană nici fără `virtual`. Coloana este cheia externă."
+   },
+   {
+    "id": "d",
+    "text": "Fiindcă `virtual` permite proprietății să primească valoarea null",
+    "correct": false,
+    "explanation": "Posibilitatea de a fi null ține de tip (`Category?`), nu de `virtual`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0026",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "lazy",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Lazy loading este activat, iar contextul este nou. Tabelul `Events` are 6 evenimente: 4 din categoria Workshop și 2 din categoria Concert.\n\n```csharp\nvar events = db.Events.ToList();\nforeach (var ev in events)\n{\n    Console.WriteLine(ev.Title + \" \" + ev.Category.CategoryName);\n}\n```\n\nCâte comenzi SELECT se trimit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "7",
+    "correct": false,
+    "explanation": "N+1 este cazul cel mai rău, când toate evenimentele au categorii diferite. Aici sunt doar două categorii."
+   },
+   {
+    "id": "b",
+    "text": "1",
+    "correct": false,
+    "explanation": "O singură comandă ar fi cu `Include` sau cu o proiecție. `ToList` a adus doar evenimentele."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": false,
+    "explanation": "Lipsește comanda pentru lista de evenimente: 2 este doar numărul categoriilor."
+   },
+   {
+    "id": "d",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Una pentru listă și câte una pentru fiecare categorie diferită. O categorie deja încărcată în context nu se mai cere."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 24
+   },
+   {
+    "source": "C6",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0027",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "lazy",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Lazy loading este activat, iar contextul este nou. Tabelul are 4 evenimente, din 4 categorii diferite, fiecare cu recenzii.\n\n```csharp\nforeach (var ev in db.Events.ToList())\n{\n    Console.WriteLine(ev.Title);\n    Console.WriteLine(ev.Category.CategoryName);\n    Console.WriteLine(ev.Reviews.Count);\n}\n```\n\nCâte comenzi SELECT se trimit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "13",
+    "correct": false,
+    "explanation": "`ev.Title` face parte din evenimentul deja citit, deci nu mai trimite nicio comandă."
+   },
+   {
+    "id": "b",
+    "text": "9",
+    "correct": true,
+    "explanation": "Corect. O comandă pentru listă, 4 pentru categorii și 4 pentru recenzii: fiecare proprietate de navigare se încarcă separat."
+   },
+   {
+    "id": "c",
+    "text": "8",
+    "correct": false,
+    "explanation": "Sunt numărate doar încărcările din buclă. Se adaugă și comanda pentru lista de evenimente."
+   },
+   {
+    "id": "d",
+    "text": "5",
+    "correct": false,
+    "explanation": "Este N+1 pentru o singură proprietate de navigare. Aici se folosesc două: `Category` și `Reviews`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 24
+   },
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0028",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "lazy",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Lazy loading este activat. Tabelul are 50 de evenimente, din 10 categorii.\n\n```csharp\nvar events = db.Events.ToList();\nforeach (var ev in events)\n{\n    Console.WriteLine(ev.Title + \" \" + ev.CategoryId);\n}\n```\n\nCâte comenzi SELECT se trimit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "51",
+    "correct": false,
+    "explanation": "N+1 apare doar dacă în buclă se folosește o proprietate de navigare, de exemplu `ev.Category`."
+   },
+   {
+    "id": "b",
+    "text": "11",
+    "correct": false,
+    "explanation": "Categoriile nu se citesc deloc: id-ul lor este deja în rândul evenimentului."
+   },
+   {
+    "id": "c",
+    "text": "1",
+    "correct": true,
+    "explanation": "Corect. Bucla citește doar coloane ale evenimentului. `CategoryId` este cheia externă din `Events`, nu o proprietate de navigare."
+   },
+   {
+    "id": "d",
+    "text": "50",
+    "correct": false,
+    "explanation": "Evenimentele sunt citite toate odată, de `ToList`, nu câte unul la fiecare pas."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 24
+   },
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0029",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "lazy",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Ce diferență este între eager loading și lazy loading?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eager aduce datele la prima folosire a proprietății; lazy, odată cu interogarea",
+    "correct": false,
+    "explanation": "Definițiile sunt inversate: *lazy* înseamnă amânat, *eager* înseamnă anticipat."
+   },
+   {
+    "id": "b",
+    "text": "Eager aduce datele asociate odată cu interogarea; lazy, la prima folosire a proprietății",
+    "correct": true,
+    "explanation": "Corect. Eager loading se scrie explicit, cu `Include`. Lazy loading trimite comenzi suplimentare, ascunse în spatele proprietăților."
+   },
+   {
+    "id": "c",
+    "text": "Eager este comportamentul implicit; lazy se cere cu `Include`",
+    "correct": false,
+    "explanation": "Niciunul nu este implicit. `Include` cere eager loading, iar lazy loading se activează prin proxies."
+   },
+   {
+    "id": "d",
+    "text": "Eager se folosește la citire; lazy, la salvarea obiectelor",
+    "correct": false,
+    "explanation": "Ambele descriu citirea datelor asociate. Salvarea se face cu `SaveChanges`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 23
+   },
+   {
+    "source": "C6",
+    "page": 22
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c10-0030",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "lazy",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "O pagină cu 300 de evenimente se încarcă greu. În consolă apar aproape 300 de mesaje `Executed DbCommand`, aproape toate de forma `SELECT … FROM [Categories] WHERE [Id] = @p`. Codul:\n\n```csharp\nvar events = db.Events.ToList();\n```\n\nView-ul afișează `ev.Title` și `ev.Category.CategoryName`. Care este soluția?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Events.Include(e => e.Category).ToList()`",
+    "correct": true,
+    "explanation": "Corect. Este problema N+1, produsă de lazy loading. Cu `Include`, categoriile vin în aceeași comandă, printr-un JOIN."
+   },
+   {
+    "id": "b",
+    "text": "`db.Events.OrderBy(e => e.CategoryId).ToList()`",
+    "correct": false,
+    "explanation": "Ordonarea nu încarcă nicio categorie. Fiecare este cerută tot separat, la prima folosire."
+   },
+   {
+    "id": "c",
+    "text": "`db.Events.Find()` pentru fiecare eveniment din pagină",
+    "correct": false,
+    "explanation": "Ar adăuga încă o comandă pentru fiecare eveniment, adică exact problema de evitat."
+   },
+   {
+    "id": "d",
+    "text": "`await db.Events.ToListAsync()`",
+    "correct": false,
+    "explanation": "Varianta asincronă eliberează firul de execuție, dar comenzile pentru categorii rămân la fel de multe."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 25
+   },
+   {
+    "source": "C6",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c10-0031",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "grupare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Baza conține:\n\n| Events.Id | Title | Categoria | Recenzii |\n|---|---|---|---|\n| 1 | Hackathon FMI | 1 Hackathon | 2 |\n| 2 | Workshop MVC | 2 Workshop | 0 |\n| 3 | Workshop Git | 2 Workshop | 0 |\n\nCategoria 3, Concert, nu are evenimente.\n\n```csharp\nvar query = from ev in db.Events\n            group ev by new { ev.CategoryId, ev.Category.CategoryName } into g\n            select new { g.Key.CategoryName, Nr = g.Count() };\n```\n\nCe conține rezultatul, indiferent de ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Hackathon 2, Workshop 0",
+    "correct": false,
+    "explanation": "Acestea sunt numerele recenziilor. `Count()` numără elementele grupului, adică evenimente."
+   },
+   {
+    "id": "b",
+    "text": "Hackathon 1, Workshop 2",
+    "correct": true,
+    "explanation": "Corect. Se formează câte un grup pentru fiecare pereche (id, nume) întâlnită în `Events`, iar `Count()` numără evenimentele din grup."
+   },
+   {
+    "id": "c",
+    "text": "Hackathon 1, Workshop 1, Workshop 1",
+    "correct": false,
+    "explanation": "Cele două evenimente Workshop au aceeași cheie, deci intră în același grup."
+   },
+   {
+    "id": "d",
+    "text": "Hackathon 1, Workshop 2, Concert 0",
+    "correct": false,
+    "explanation": "Grupurile se formează din rândurile lui `Events`. Concert nu apare în niciun rând, deci nu are grup."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0032",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "grupare",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În interogarea de mai jos, ce este `g.Key`?\n\n```csharp\nfrom ev in db.Events\ngroup ev by ev.Location into g\nselect new { g.Key, Nr = g.Count() }\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Valoarea lui `Location` comună evenimentelor din grup",
+    "correct": true,
+    "explanation": "Corect. `Key` este cheia grupului, adică valoarea scrisă după `by`."
+   },
+   {
+    "id": "b",
+    "text": "Numărul de evenimente din grup",
+    "correct": false,
+    "explanation": "Acesta este `g.Count()`."
+   },
+   {
+    "id": "c",
+    "text": "Lista evenimentelor din grup",
+    "correct": false,
+    "explanation": "Evenimentele sunt elementele lui `g` însuși, nu ale lui `g.Key`."
+   },
+   {
+    "id": "d",
+    "text": "Cheia primară a primului eveniment din grup",
+    "correct": false,
+    "explanation": "Numele induce în eroare: „cheia” este cea de grupare, nu cheia primară din tabel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 25
+   },
+   {
+    "source": "C6",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0033",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "grupare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `Events`:\n\n| Id | Location | CategoryId |\n|---|---|---|\n| 1 | FMI | 1 |\n| 2 | FMI | 2 |\n| 3 | Online | 2 |\n| 4 | Online | 2 |\n| 5 | FMI | 2 |\n\n```csharp\nvar query = from ev in db.Events\n            where ev.CategoryId == 2\n            group ev by ev.Location into g\n            select new { g.Key, Nr = g.Count() };\n```\n\nCe conține rezultatul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "FMI 3, Online 2",
+    "correct": false,
+    "explanation": "Sunt numărate toate evenimentele. Rândul 1 are categoria 1 și este eliminat înainte de grupare."
+   },
+   {
+    "id": "b",
+    "text": "Online 2",
+    "correct": false,
+    "explanation": "Condiția nu cere locații care au numai evenimente din categoria 2. FMI rămâne, cu rândurile 2 și 5."
+   },
+   {
+    "id": "c",
+    "text": "FMI 2, Online 2",
+    "correct": true,
+    "explanation": "Corect. `where` se aplică înaintea grupării. Rămân rândurile 2, 3, 4 și 5, câte două pentru fiecare locație."
+   },
+   {
+    "id": "d",
+    "text": "2 cu 4 evenimente",
+    "correct": false,
+    "explanation": "Ar fi rezultatul grupării după `CategoryId`. Aici cheia este `Location`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 26
+   },
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0034",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "grupare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\nvar query = from category in db.Categories\n            select new\n            {\n                category.CategoryName,\n                Nr = category.Events.Count()\n            };\n```\n\nÎn ce se traduce `category.Events.Count()`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În nimic: evenimentele se aduc și se numără în C#",
+    "correct": false,
+    "explanation": "`Count()` face parte din interogare, deci este executat de baza de date."
+   },
+   {
+    "id": "b",
+    "text": "Într-o subinterogare `SELECT COUNT(*)` peste `Events`",
+    "correct": true,
+    "explanation": "Corect. Pentru fiecare categorie, subinterogarea numără evenimentele cu acel `CategoryId`. Categoriile fără evenimente primesc 0."
+   },
+   {
+    "id": "c",
+    "text": "Într-un `INNER JOIN` urmat de `COUNT(*)`",
+    "correct": false,
+    "explanation": "INNER JOIN ar elimina categoriile fără evenimente, deși ele apar în rezultat cu 0."
+   },
+   {
+    "id": "d",
+    "text": "Într-un `GROUP BY` după `CategoryName`",
+    "correct": false,
+    "explanation": "`GROUP BY` apare la `group … by`. Aici se pornește de la categorii și se numără o colecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0035",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "grupare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Tabelul `Events`:\n\n| Id | Location | CategoryId |\n|---|---|---|\n| 1 | FMI | 1 |\n| 2 | FMI | 2 |\n| 3 | Online | 2 |\n| 4 | Online | 2 |\n| 5 | FMI | 1 |\n\n```csharp\nvar n = (from ev in db.Events\n         group ev by new { ev.CategoryId, ev.Location } into g\n         select new { g.Key, Nr = g.Count() }).ToList().Count;\n```\n\nCe valoare are `n`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": false,
+    "explanation": "Ar fi numărul de grupuri dacă s-ar grupa doar după categorie sau doar după locație."
+   },
+   {
+    "id": "b",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ultimul `Count` numără grupurile din listă, nu evenimentele. Rândurile 1 și 5, respectiv 3 și 4, au aceeași cheie."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": true,
+    "explanation": "Corect. Un grup înseamnă o pereche distinctă: (1, FMI), (2, FMI) și (2, Online)."
+   },
+   {
+    "id": "d",
+    "text": "4",
+    "correct": false,
+    "explanation": "Ar fi toate combinațiile posibile dintre 2 categorii și 2 locații. Perechea (1, Online) nu apare în tabel, deci nu are grup."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0036",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "grupare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Codul de mai jos nu compilează:\n\n```csharp\nvar query = from ev in db.Events\n            group ev by ev.CategoryId\n            select new { Id = ev.CategoryId, Nr = ev.Count() };\n```\n\nCare variantă îl corectează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`group ev into g by ev.CategoryId select new { Id = g.Key, Nr = g.Count() }`",
+    "correct": false,
+    "explanation": "Ordinea cuvintelor este greșită: `into` urmează după cheia de grupare."
+   },
+   {
+    "id": "b",
+    "text": "`group ev by ev.CategoryId into g select new { Id = ev.CategoryId, Nr = ev.Count() }`",
+    "correct": false,
+    "explanation": "După `into`, variabila `ev` nu mai este disponibilă. Se folosește doar `g`."
+   },
+   {
+    "id": "c",
+    "text": "`group ev by ev.CategoryId into g select new { Id = g.CategoryId, Nr = g.Count() }`",
+    "correct": false,
+    "explanation": "`g` este un grup, nu un eveniment. Valoarea comună se citește din `g.Key`."
+   },
+   {
+    "id": "d",
+    "text": "`group ev by ev.CategoryId into g select new { Id = g.Key, Nr = g.Count() }`",
+    "correct": true,
+    "explanation": "Corect. `into` dă un nume grupului, iar `select` lucrează cu grupul: cheia lui și numărul de elemente."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 25
+   },
+   {
+    "source": "C6",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0037",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "grupare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Review` are cheia externă obligatorie `EventId` și proprietatea de navigare `Event`.\n\n```csharp\nvar query = from rev in db.Reviews\n            group rev by rev.Event.Title into g\n            select new { g.Key, Nr = g.Count() };\n```\n\nCe se întâmplă cu tabelul `Events`, având în vedere că lipsește `Include`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lipsește din SQL, iar gruparea dă `NullReferenceException`",
+    "correct": false,
+    "explanation": "`rev.Event` nu este citit în C#. Întreaga interogare devine SQL."
+   },
+   {
+    "id": "b",
+    "text": "Apare printr-un `LEFT JOIN`, ca să includă evenimentele fără recenzii",
+    "correct": false,
+    "explanation": "Se pornește de la `Reviews`. Evenimentele fără recenzii nu apar, iar legătura este obligatorie."
+   },
+   {
+    "id": "c",
+    "text": "Apare în SQL printr-un `INNER JOIN`",
+    "correct": true,
+    "explanation": "Corect. Titlul este cerut de cheia de grupare, deci Entity Framework Core adaugă singur legătura. Nu este nevoie de `Include`."
+   },
+   {
+    "id": "d",
+    "text": "Este citit separat, câte o comandă pentru fiecare recenzie",
+    "correct": false,
+    "explanation": "Acesta este comportamentul lazy loading pe obiecte încărcate, nu al unei interogări traduse."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C6",
+    "page": 26
+   },
+   {
+    "source": "C6",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0038",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\nIQueryable<Event> query = db.Events;\nint? categorie = 2;\nif (categorie != null)\n{\n    query = query.Where(e => e.CategoryId == categorie);\n}\nquery = query.OrderBy(e => e.Date);\nvar lista = query.ToList();\n```\n\nCâte comenzi SQL se trimit și ce conțin?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Una, cu `WHERE` și `ORDER BY`",
+    "correct": true,
+    "explanation": "Corect. Fiecare metodă doar completează interogarea. La `ToList` se trimite o singură comandă, cu toate condițiile."
+   },
+   {
+    "id": "b",
+    "text": "Una, `SELECT` peste tot tabelul, iar filtrarea și ordonarea se fac în C#",
+    "correct": false,
+    "explanation": "Ar fi așa dacă `ToList` ar fi chemat înaintea lui `Where`. Aici totul este tradus în SQL."
+   },
+   {
+    "id": "c",
+    "text": "Două: una la `Where`, a doua la `ToList`",
+    "correct": false,
+    "explanation": "`Where` nu materializează interogarea, chiar dacă este într-un `if`."
+   },
+   {
+    "id": "d",
+    "text": "Trei: citirea tabelului, filtrarea și ordonarea",
+    "correct": false,
+    "explanation": "Atribuirile intermediare nu execută nimic. `query` este descrierea unei cereri, nu un rezultat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0039",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "mediu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "```csharp\nvar query = db.Events.Where(e => e.CategoryId == 2);\nvar lista = query.ToList();\nConsole.WriteLine(lista.Count);\nforeach (var ev in lista)\n{\n    Console.WriteLine(ev.Title);\n}\nConsole.WriteLine(query.Count());\n```\n\nCâte comenzi SQL se trimit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2",
+    "correct": true,
+    "explanation": "Corect. Una la `query.ToList()` și una la `query.Count()`. `lista` este deja în memorie, deci folosirea ei nu costă nimic."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Parcurgerea cu `foreach` ar trimite o comandă dacă s-ar face peste `query`, nu peste `lista`."
+   },
+   {
+    "id": "c",
+    "text": "4",
+    "correct": false,
+    "explanation": "`lista.Count` este o proprietate a listei din memorie, nu o interogare."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": false,
+    "explanation": "`query` nu își amintește rezultatul. `query.Count()` trimite o comandă nouă, `SELECT COUNT(*)`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0040",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `Events` are 3 rânduri, iar categoria 1 există.\n\n```csharp\nvar query = db.Events.OrderBy(e => e.Title);\nvar lista = query.ToList();\n\ndb.Events.Add(new Event { Title = \"Nou\", CategoryId = 1 });\ndb.SaveChanges();\n\nConsole.WriteLine(lista.Count + \" \" + query.Count());\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`4 4`",
+    "correct": false,
+    "explanation": "Lista din memorie nu se actualizează singură după `SaveChanges`."
+   },
+   {
+    "id": "b",
+    "text": "`3 4`",
+    "correct": true,
+    "explanation": "Corect. `lista` este rezultatul de la momentul execuției. `query` este doar descrierea cererii, deci la `Count()` se execută din nou și vede rândul adăugat."
+   },
+   {
+    "id": "c",
+    "text": "`3 3`",
+    "correct": false,
+    "explanation": "Interogarea nu este „înghețată” când o scrii. Se execută din nou la fiecare materializare."
+   },
+   {
+    "id": "d",
+    "text": "`4 3`",
+    "correct": false,
+    "explanation": "Este invers: lista rămâne cu datele vechi, iar interogarea citește starea curentă a bazei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0041",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Tabelul are 100 000 de evenimente, dintre care 5 în categoria 2.\n\n```csharp\nvar a = db.Events.Where(e => e.CategoryId == 2).ToList();\nvar b = db.Events.ToList().Where(e => e.CategoryId == 2).ToList();\n```\n\nCe este adevărat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Conțin aceleași evenimente și trimit același SQL",
+    "correct": false,
+    "explanation": "Ordinea contează: ce este scris după `ToList` nu mai ajunge în SQL."
+   },
+   {
+    "id": "b",
+    "text": "`b` conține toate cele 100 000 de evenimente",
+    "correct": false,
+    "explanation": "Al doilea `Where` filtrează lista din memorie, deci rezultatul final are tot 5 elemente."
+   },
+   {
+    "id": "c",
+    "text": "Conțin aceleași evenimente, dar `b` aduce din bază tot tabelul",
+    "correct": true,
+    "explanation": "Corect. La `b`, primul `ToList` execută cererea fără `WHERE`. Filtrarea se face apoi în memorie, peste 100 000 de obiecte."
+   },
+   {
+    "id": "d",
+    "text": "`b` nu compilează, fiindcă o listă nu are metoda `Where`",
+    "correct": false,
+    "explanation": "LINQ funcționează și pe liste. De aceea greșeala trece neobservată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0042",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "```csharp\npublic IActionResult Index()\n{\n    var query = db.Events.OrderBy(e => e.Date);\n    ViewBag.Events = query;\n    return View();\n}\n```\n\nView-ul conține `@foreach (var ev in ViewBag.Events) { <p>@ev.Title</p> }`. Când se trimite comanda SQL?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În View, când începe `foreach`",
+    "correct": true,
+    "explanation": "Corect. În `ViewBag` ajunge interogarea neexecutată. Parcurgerea cu `foreach` o materializează, sincron."
+   },
+   {
+    "id": "b",
+    "text": "În acțiune, la `OrderBy`",
+    "correct": false,
+    "explanation": "`OrderBy` doar completează interogarea. Nu este o metodă de materializare."
+   },
+   {
+    "id": "c",
+    "text": "În acțiune, la atribuirea în `ViewBag`",
+    "correct": false,
+    "explanation": "Atribuirea copiază o referință spre interogare, fără să o execute."
+   },
+   {
+    "id": "d",
+    "text": "La pornirea aplicației, când se creează contextul",
+    "correct": false,
+    "explanation": "Contextul se creează pentru fiecare cerere și nu citește singur niciun tabel."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0043",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Evenimentul 1 există, iar contextul este nou.\n\n```csharp\nvar a = db.Events.Find(1);\nvar b = db.Events.FirstOrDefault(e => e.Id == 1);\nvar c = db.Events.Find(1);\n```\n\nCâte comenzi SELECT se trimit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "0",
+    "correct": false,
+    "explanation": "Contextul este nou, deci la primul apel nu are niciun obiect încărcat."
+   },
+   {
+    "id": "b",
+    "text": "2",
+    "correct": true,
+    "explanation": "Corect. Primul `Find` citește din bază. `FirstOrDefault` trimite mereu comanda. Al doilea `Find` găsește obiectul deja încărcat în context."
+   },
+   {
+    "id": "c",
+    "text": "3",
+    "correct": false,
+    "explanation": "`Find` caută întâi printre obiectele deja încărcate de context, deci al treilea apel nu mai ajunge la bază."
+   },
+   {
+    "id": "d",
+    "text": "1",
+    "correct": false,
+    "explanation": "Și `FirstOrDefault` ar fi evitat baza doar dacă ar căuta în context, dar el execută interogarea de fiecare dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 15
+   },
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0044",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce comandă SQL corespunde interogării? (coloanele sunt prescurtate cu `…`)\n\n```csharp\ndb.Events.Where(e => e.CategoryId == 2).OrderBy(e => e.Date)\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`SELECT … FROM [Events] AS [e] ORDER BY [e].[CategoryId], [e].[Date]`",
+    "correct": false,
+    "explanation": "`Where` filtrează rânduri. Aici condiția a fost confundată cu un criteriu de ordonare."
+   },
+   {
+    "id": "b",
+    "text": "`SELECT … FROM [Events] AS [e] WHERE [e].[CategoryId] = 2 ORDER BY [e].[Date]`",
+    "correct": true,
+    "explanation": "Corect. `Where` devine `WHERE`, iar `OrderBy` devine `ORDER BY`."
+   },
+   {
+    "id": "c",
+    "text": "`SELECT … FROM [Events] AS [e] GROUP BY [e].[CategoryId] ORDER BY [e].[Date]`",
+    "correct": false,
+    "explanation": "`GROUP BY` apare la `group … by`, nu la o condiție."
+   },
+   {
+    "id": "d",
+    "text": "`SELECT … FROM [Events] AS [e] INNER JOIN [Categories] AS [c] ON … WHERE [c].[Id] = 2`",
+    "correct": false,
+    "explanation": "`CategoryId` este coloană în `Events`, deci nu este nevoie de tabelul `Categories`. Lipsește și ordonarea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   },
+   {
+    "source": "L7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0045",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Care expresie este echivalentă cu interogarea de mai jos?\n\n```csharp\nfrom ev in db.Events\nwhere ev.Location == \"FMI\"\norderby ev.Title\nselect ev\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`db.Events.Find(ev => ev.Location == \"FMI\").OrderBy(ev => ev.Title)`",
+    "correct": false,
+    "explanation": "`Find` caută un singur obiect după cheia primară. Nu primește o condiție."
+   },
+   {
+    "id": "b",
+    "text": "`db.Events.OrderBy(ev => ev.Location == \"FMI\").Where(ev => ev.Title)`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate, iar `Where` cere o condiție, nu un text."
+   },
+   {
+    "id": "c",
+    "text": "`db.Events.Where(ev => ev.Location == \"FMI\").OrderBy(ev => ev.Title)`",
+    "correct": true,
+    "explanation": "Corect. Fiecare clauză are metoda ei. Cele două forme generează același SQL."
+   },
+   {
+    "id": "d",
+    "text": "`db.Events.Select(ev => ev.Location == \"FMI\").OrderBy(ev => ev)`",
+    "correct": false,
+    "explanation": "`Select` cu o comparație întoarce valori `true` și `false`, nu evenimentele filtrate."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   },
+   {
+    "source": "C6",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0046",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "De ce poate fi scrisă direct în C# o cerere ca `db.Events.Where(e => e.CategoryId == 2)`, fără SQL?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`DbSet` este o listă care ține tot tabelul în memorie",
+    "correct": false,
+    "explanation": "`DbSet` doar reprezintă tabelul. Rândurile se aduc abia la materializare, și numai cele cerute."
+   },
+   {
+    "id": "b",
+    "text": "Serverul de baze de date execută direct expresii C#",
+    "correct": false,
+    "explanation": "Serverul primește doar SQL. Traducerea o face Entity Framework Core."
+   },
+   {
+    "id": "c",
+    "text": "Compilatorul C# înlocuiește expresia cu SQL la compilare",
+    "correct": false,
+    "explanation": "SQL-ul se construiește la rulare, fiindcă depinde de furnizor și de condițiile adăugate pe parcurs."
+   },
+   {
+    "id": "d",
+    "text": "`DbSet` implementează `IQueryable`, iar EF Core traduce LINQ în SQL",
+    "correct": true,
+    "explanation": "Corect. Expresiile C# nu rulează peste rânduri în aplicație: devin o comandă executată de baza de date."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c10-0047",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `Events`:\n\n| Id | Title | Date |\n|---|---|---|\n| 1 | Hackathon FMI | 14.11.2026 |\n| 2 | Workshop MVC | 05.11.2026 |\n| 3 | Workshop Git | 03.12.2026 |\n\n```csharp\nforeach (var ev in db.Events.OrderBy(e => e.Date))\n    Console.Write(ev.Id + \" \");\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3 2 1`",
+    "correct": false,
+    "explanation": "Ar fi ordinea după ziua din lună (3, 5, 14), ca și cum datele ar fi texte. Coloana este `DateTime`, deci contează și luna."
+   },
+   {
+    "id": "b",
+    "text": "`3 1 2`",
+    "correct": false,
+    "explanation": "Ar fi ordinea descrescătoare, obținută cu `OrderByDescending`."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: interogarea nu a fost executată cu `ToList`",
+    "correct": false,
+    "explanation": "Și `foreach` materializează interogarea. `ToList` nu este obligatoriu."
+   },
+   {
+    "id": "d",
+    "text": "`2 1 3`",
+    "correct": true,
+    "explanation": "Corect. Ordonarea este crescătoare: 5 noiembrie, 14 noiembrie, 3 decembrie."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   },
+   {
+    "source": "L7",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0048",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Tabelul `Events` are 3 rânduri, dintre care 2 în categoria 2.\n\n```csharp\nvar query = db.Events.OrderBy(e => e.Date);\nquery.Where(e => e.CategoryId == 2);\nConsole.WriteLine(query.ToList().Count);\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`3`",
+    "correct": true,
+    "explanation": "Corect. `Where` întoarce o interogare nouă, iar aici rezultatul ei se pierde. `query` a rămas fără filtru; trebuia păstrat rezultatul într-o variabilă."
+   },
+   {
+    "id": "b",
+    "text": "`2`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă rezultatul lui `Where` ar fi păstrat. Metodele LINQ nu modifică interogarea pe care sunt apelate."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: codul nu compilează",
+    "correct": false,
+    "explanation": "Ignorarea valorii întoarse de o metodă este permisă în C#. De aceea greșeala se vede doar în rezultat."
+   },
+   {
+    "id": "d",
+    "text": "`0`",
+    "correct": false,
+    "explanation": "Filtrul nu se aplică deloc, deci nu elimină nimic."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c10-0049",
+  "subject": "daw",
+  "chapter": "10",
+  "topic": "executie",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "```csharp\npublic IActionResult Show(int id)\n{\n    Event? ev = db.Events.Include(e => e.Category).Where(e => e.Id == id);\n    return View(ev);\n}\n```\n\nCodul nu compilează. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`.FirstOrDefault()` după `Where`",
+    "correct": true,
+    "explanation": "Corect. `Where` întoarce o interogare, chiar dacă numai un rând se potrivește. `FirstOrDefault` o execută și dă un singur `Event` sau null."
+   },
+   {
+    "id": "b",
+    "text": "`.ToList()` după `Where`",
+    "correct": false,
+    "explanation": "Ar executa interogarea, dar rezultatul ar fi o listă, care tot nu se poate atribui unui `Event`."
+   },
+   {
+    "id": "c",
+    "text": "`[HttpGet]` deasupra acțiunii",
+    "correct": false,
+    "explanation": "Fără atribut, acțiunea răspunde la GET oricum. Eroarea este de tipuri, în corpul metodei."
+   },
+   {
+    "id": "d",
+    "text": "`.Include(e => e.Id)` înainte de `Where`",
+    "correct": false,
+    "explanation": "`Id` este o coloană obișnuită, citită mereu. `Include` se folosește doar pentru proprietăți de navigare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L7",
+    "page": 4
+   },
+   {
+    "source": "L7",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]
