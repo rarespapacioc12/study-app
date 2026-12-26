@@ -5,6 +5,7 @@ import path from 'node:path'
 import { runChecks as gcc, runPrograms } from './gcc'
 import { docker, runChecks as ghc, type C } from './ghc'
 import { runChecks as net, runPrograms as netProg } from './dotnet'
+import { runChecks as python, runPrograms as pythonProg } from './python'
 import { runChecks as oracle, runPrograms as oracleProg } from './oracle'
 
 const subject = process.argv[2] ?? 'pf'
@@ -15,7 +16,7 @@ let failed = 0
 const fail = (m: string) => { failed++; console.log('FAIL ' + m) }
 
 if (only !== 'intrebari' && !haskell) {
-  const out = language === 'sql' ? oracleProg(subject, names, write) : language === 'csharp' ? netProg(subject, names) : runPrograms(subject, names), files = [...out.matchAll(/^== (\S+) exit=(\d)\n([\s\S]*?)(?=^== |$(?![\s\S]))/gm)]
+  const out = language === 'sql' ? oracleProg(subject, names, write) : language === 'csharp' ? netProg(subject, names) : language === 'python' ? pythonProg(subject, names) : runPrograms(subject, names), files = [...out.matchAll(/^== (\S+) exit=(\d)\n([\s\S]*?)(?=^== |$(?![\s\S]))/gm)]
   for (const [, f, code, text] of files) if (code !== '0') fail(`${f}: ${text}`)
   if (write) console.log(out)
   if (!files.length) fail(out || 'niciun program')
@@ -36,7 +37,7 @@ if (only !== 'intrebari' && haskell) {
 const checksDir = path.join(root, 'checks')
 if (only !== 'cod' && existsSync(checksDir)) {
   const checks: Record<string, C[]> = Object.assign({}, ...readdirSync(checksDir).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(path.join(checksDir, f), 'utf8'))))
-  const r = haskell ? ghc(checks) : language === 'sql' ? oracle(checks) : language === 'csharp' ? net(checks) : gcc(checks, subject)
+  const r = haskell ? ghc(checks) : language === 'sql' ? oracle(checks) : language === 'csharp' ? net(checks) : language === 'python' ? python(checks, subject) : gcc(checks, subject)
   r.problems.forEach(fail)
   console.log(`întrebări și ghid: ${r.count} verificări rulate, din ${Object.keys(checks).length} întrebări sau capitole`)
 }

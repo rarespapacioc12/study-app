@@ -51,5 +51,5 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data?: T;
   return state.key === key ? state : {}
 }
 
-const languages: Record<string, string> = { cs: 'csharp', cshtml: 'xml', css: 'css', js: 'javascript', json: 'json', sql: 'sql' }
+const languages: Record<string, string> = { cs: 'csharp', cshtml: 'xml', css: 'css', js: 'javascript', json: 'json', sql: 'sql', py: 'python' }
 export const languageOf = (file: string, subject: Subject) => languages[file.split('.').pop()!] ?? subject.language

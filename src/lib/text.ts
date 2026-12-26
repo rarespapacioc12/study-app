@@ -49,6 +49,40 @@ export function parseGantt(src: string) {
   return rows
 }
 
+/** Grafic, câte un element pe rând: `bare 1:1/6 2:1/6` (funcție de masă), `trepte 0:0.7 1:1` (salturile funcției de repartiție),
+ *  `curba normal(0,1) -3 3`, `arie normal(0,1) 1 3` (zona de sub curbă), `linie 0,0 1,1` (puncte unite). Prefixul F dă funcția de repartiție: `Fexp(2)`. */
+export type Plot = { bars: [number, number][]; steps: [number, number][]; curves: [number, number][][]; areas: [number, number][][] }
+const erf = (x: number) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x < 0 ? -y : y }
+const densities: Record<string, (x: number, a: number, b: number) => number> = {
+  normal: (x, m, v) => Math.exp(-((x - m) ** 2) / (2 * v)) / Math.sqrt(2 * Math.PI * v), Fnormal: (x, m, v) => (1 + erf((x - m) / Math.sqrt(2 * v))) / 2,
+  exp: (x, l) => x < 0 ? 0 : l * Math.exp(-l * x), Fexp: (x, l) => x < 0 ? 0 : 1 - Math.exp(-l * x),
+  unif: (x, a, b) => x < a || x > b ? 0 : 1 / (b - a), Funif: (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a))),
+  cauchy: (x, a, g) => g / Math.PI / (g * g + (x - a) ** 2), Fcauchy: (x, a, g) => Math.atan((x - a) / g) / Math.PI + 0.5,
+}
+export function parsePlot(src: string): Plot {
+  const p: Plot = { bars: [], steps: [], curves: [], areas: [] }
+  const num = (s: string, all: string) => { const m = /^(-?\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(s ?? ''); if (!m || +m[2] === 0) throw new Error(`grafic: nu înțeleg „${all}”`); return +m[1] / (m[2] ? +m[2] : 1) }
+  for (const line of src.split('\n').map(l => l.trim()).filter(Boolean)) {
+    const [kind, ...t] = line.split(/\s+/), pairs = (sep: string) => t.map(x => { const [a, b] = x.split(sep); return [num(a, x), num(b, x)] as [number, number] })
+    if (!t.length) throw new Error(`grafic: rând gol „${line}”`)
+    if (kind === 'bare') p.bars.push(...pairs(':'))
+    else if (kind === 'trepte') p.steps.push(...pairs(':'))
+    else if (kind === 'linie') p.curves.push(pairs(','))
+    else if (kind === 'curba' || kind === 'arie') {
+      const m = /^(\w+)\(([^)]*)\)$/.exec(t[0]), f = m && densities[m[1]]
+      if (!f || t.length !== 3) throw new Error(`grafic: nu înțeleg „${line}”`)
+      const [a, b] = m[2].split(',').map(x => num(x, line)), from = num(t[1], line), to = num(t[2], line), n = 160
+      if (to <= from) throw new Error(`grafic: interval gol în „${line}”`)
+      // capetele uniformei și originea exponențialei sunt salturi: le desenăm drepte
+      const jumps = m[1] === 'unif' ? [a, b] : m[1] === 'exp' ? [0] : [], xs = [...Array(n + 1).keys()].map(i => from + (to - from) * i / n)
+      const all = [...xs, ...jumps.filter(j => j > from && j < to).flatMap(j => [j - 1e-9, j + 1e-9])].sort((x, y) => x - y)
+      p[kind === 'arie' ? 'areas' : 'curves'].push(all.map(x => [x, f(x, a, b)]))
+    } else throw new Error(`grafic: nu înțeleg „${line}”`)
+  }
+  if (!p.bars.length && !p.steps.length && !p.curves.length && !p.areas.length) throw new Error('grafic: gol')
+  return p
+}
+
 /** Expresie de forma (op a b) → arbore. */
 export interface Node { label: string; kids: Node[] }
 export function parseTree(src: string): Node {

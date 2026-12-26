@@ -14,7 +14,7 @@
 | AF | 704 | lotul 1 gata, toate capitolele; un lot 2 (70–105 întrebări) rămâne opțional |
 | SO | 777 | lotul 1 gata, toate capitolele; un lot 2 (70–108 întrebări) rămâne opțional |
 | SABD | 747 | lotul 1 gata, total acceptat de utilizator; un lot 2 (80–115 întrebări) rămâne opțional |
-| DAW | 795 | lotul 1 gata, așteaptă acceptul utilizatorului; un lot 2 (80–120 întrebări) rămâne opțional |
+| DAW | 795 | lotul 1 gata, total acceptat de utilizator; un lot 2 (80–120 întrebări) rămâne opțional |
 | PS | 0 | 1000 sau cât permite materialul |
 
 ## Pilot PF: ce s-a verificat
@@ -100,7 +100,7 @@
 - Loc estimat de autori: încă 80–120 de întrebări fără repetări.
 
 ## Urmează
-PS, după acceptul pentru DAW. Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări), la SO (70–108), la SABD (80–115) și la DAW (80–120). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
+PS (în lucru). Opțional, lotul 2 la AF (loc estimat de autori: încă 70–105 întrebări), la SO (70–108), la SABD (80–115) și la DAW (80–120). Fiecare: ghid, exerciții, întrebări, după același proces ca la PF.
 
 ## Probleme deschise
 - DAW: SDK-ul .NET 10 este în `D:\Unelte\dotnet10`, pachetele în `D:\Unelte\nuget`; baza de date este SQL Server 2022, în containerul `study-mssql`.

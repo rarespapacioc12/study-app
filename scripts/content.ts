@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
-import { parseGantt, parseGraph, regionName } from '../src/lib/text'
+import { parseGantt, parseGraph, parsePlot, regionName } from '../src/lib/text'
 import { Check, codeRefs, Exercise, GlossaryEntry, Issue, MapEntry, Question, Subject, type Ref } from '../src/schema'
 
 const json = (f: string) => JSON.parse(readFileSync(f, 'utf8'))
@@ -46,7 +46,7 @@ export function checkSubject(id: string) {
     else if (r.page > src.pages) errors.push(`${where}: ${r.source} are ${src.pages} pagini, nu ${r.page}`)
   }
   const chapter = (where: string, c: string) => { if (!chapters.has(c)) errors.push(`${where}: capitol necunoscut ${c}`) }
-  const graphs = (where: string, text: string) => { for (const m of text.matchAll(/```(graf|gantt)\n([\s\S]*?)```/g)) try { (m[1] === 'graf' ? parseGraph : parseGantt)(m[2]) } catch (e) { errors.push(`${where}: ${(e as Error).message}`) } }
+  const graphs = (where: string, text: string) => { for (const m of text.matchAll(/```(graf|gantt|grafic)\n([\s\S]*?)```/g)) try { ({ graf: parseGraph, gantt: parseGantt, grafic: parsePlot })[m[1]]!(m[2]) } catch (e) { errors.push(`${where}: ${(e as Error).message}`) } }
   for (const [k, x] of Object.entries(s.sources)) if (x.files && x.files.length !== x.pages) errors.push(`subject.json ${k}: ${x.files.length} fișiere, dar ${x.pages} pagini`)
   const unique = (what: string, ids: string[]) => ids.filter((x, i) => ids.indexOf(x) !== i).forEach(x => errors.push(`${what}: ${x} apare de două ori`))
 

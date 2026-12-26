@@ -4,7 +4,7 @@ import { extractRegion } from '../src/lib/content'
 import { isCorrect, select, shuffle, type Filters } from '../src/lib/quiz'
 import { chapterScore, daily, level, nextChapter, topicScore, type Answer } from '../src/lib/score'
 import { INTERVALS, review } from '../src/lib/srs'
-import { displayMath, fold, parseGantt, parseGraph, parseTree, plural, search } from '../src/lib/text'
+import { displayMath, fold, parseGantt, parseGraph, parsePlot, parseTree, plural, search } from '../src/lib/text'
 
 const DAY = 86_400_000
 const ans = (o: Partial<Answer> = {}): Answer => ({ qid: 'q', subject: 'pf', chapter: '01', topic: 't', difficulty: 'mediu', correct: true, ts: 0, ...o })
@@ -104,6 +104,17 @@ describe('text', () => {
     expect(parseGantt('P1:0-24 -:24-25 P2:25-27.5')[0].bars[2]).toEqual({ id: 'P2', from: 25, to: 27.5 })
     expect(parseGantt('CPU0/T1:0-4 CPU1/T2:0-2').map(r => r.name)).toEqual(['CPU0', 'CPU1'])
     for (const x of ['', 'P1:3-3', 'P1:0-4 P2:3-5', 'P1 0-4']) expect(() => parseGantt(x)).toThrow()
+  })
+  it('citește grafice', () => {
+    const p = parsePlot('bare 1:1/4 2:0.75\ntrepte 0:0.7 1:1\nlinie 0,0 1,2')
+    expect([p.bars, p.steps, p.curves]).toEqual([[[1, 0.25], [2, 0.75]], [[0, 0.7], [1, 1]], [[[0, 0], [1, 2]]]])
+    const at = (s: string) => parsePlot(`curba ${s}`).curves[0]
+    expect(at('normal(0,1) 0 1')[0][1]).toBeCloseTo(0.39894, 5)
+    expect(at('Fnormal(0,1) 1 2')[0][1]).toBeCloseTo(0.8413, 4)
+    expect(at('exp(2) 0 1')[0][1]).toBe(2)
+    expect(at('unif(1,3) 0 4')[80][1]).toBe(0.5)
+    expect(at('Fcauchy(0,1) 0 1')[0][1]).toBe(0.5)
+    for (const x of ['', 'bare', 'bare 1', 'bare 1:1/0', 'curba beta(1,2) 0 1', 'curba exp(1) 2 1', 'altceva 1:2']) expect(() => parsePlot(x)).toThrow()
   })
   it('citește grafuri', () => {
     const g = parseGraph('1(0,0) 2(1,0.5)* 1-2:2/5 2>1*')
