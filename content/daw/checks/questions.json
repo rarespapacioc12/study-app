@@ -3480,5 +3480,409 @@
    "expr": "var cale = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + \"poza.png\"); foreach (var t in new[] { \"prima imagine\", \"a doua\" }) { using (var stream = new FileStream(cale, FileMode.Create)) { await new MemoryStream(System.Text.Encoding.UTF8.GetBytes(t)).CopyToAsync(stream); } } Console.WriteLine(File.ReadAllText(cale)); File.Delete(cale);",
    "expect": "a doua"
   }
+ ],
+ "daw-c18-0002": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { a.Users.AddRange(new ApplicationUser { Id = \"ana\", UserName = \"ana\" }, new ApplicationUser { Id = \"radu\", UserName = \"radu\" }); a.Agendas.AddRange(new Agenda { Id = 1, Name = \"Octombrie\", UserId = \"ana\" }, new Agenda { Id = 2, Name = \"Muzică\", UserId = \"radu\" }); a.Events.AddRange(new Event { Id = 1, Title = \"Concert\" }, new Event { Id = 2, Title = \"Hackathon\" }, new Event { Id = 3, Title = \"Teatru\" }); a.SaveChanges(); } using var db = new Ctx(o);\ndb.EventAgendas.AddRange(new EventAgenda { EventId = 1, AgendaId = 1, AddedDate = new(2030,10,10) }, new EventAgenda { EventId = 3, AgendaId = 1, AddedDate = new(2030,10,8) }, new EventAgenda { EventId = 2, AgendaId = 2, AddedDate = new(2030,10,7) }, new EventAgenda { EventId = 2, AgendaId = 1, AddedDate = new(2030,10,12) }); db.SaveChanges();\nvar titluri = db.EventAgendas\n    .Where(ea => ea.AgendaId == 1)\n    .OrderBy(ea => ea.AddedDate)\n    .Select(ea => ea.Event.Title)\n    .ToList(); Console.WriteLine(string.Join(\", \", titluri));",
+   "expect": "Teatru, Concert, Hackathon"
+  }
+ ],
+ "daw-c18-0003": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\npublic class AgendasController(Ctx db) : Controller {\n  IQueryable<Agenda> AgendeAccesibile() { var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); return User.IsInRole(\"Admin\") ? db.Agendas : db.Agendas.Where(a => a.UserId == userId); }\n  void Cont(string u, string r) => HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, u), new Claim(ClaimTypes.Role, r) }, \"test\"));\n  public async Task<IActionResult> Show(int id, string u, string r) { Cont(u, r); var agenda = await AgendeAccesibile().FirstOrDefaultAsync(a => a.Id == id); if (agenda is null) { return NotFound(); } return Content(agenda.Name); }\n  public string Index(string u, string r) { Cont(u, r); return string.Join(\",\", AgendeAccesibile().OrderBy(a => a.Id).Select(a => a.Id)); } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { a.Users.AddRange(new ApplicationUser { Id = \"ana\", UserName = \"ana\" }, new ApplicationUser { Id = \"radu\", UserName = \"radu\" }); a.Agendas.AddRange(new Agenda { Id = 1, Name = \"Octombrie\", UserId = \"ana\" }, new Agenda { Id = 2, Name = \"Muzică\", UserId = \"radu\" }); a.Events.AddRange(new Event { Id = 1, Title = \"Concert\" }, new Event { Id = 2, Title = \"Hackathon\" }, new Event { Id = 3, Title = \"Teatru\" }); a.SaveChanges(); } using var db = new Ctx(o);\nawait using var w = await Web.Start(x => x.Services.AddScoped(_ => new Ctx(o)));\nConsole.WriteLine($\"{await w.Get(\"/Agendas/Show/2?u=ana&r=Organizer\")} | {await w.Get(\"/Agendas/Show/77?u=ana&r=Organizer\")} | {await w.Get(\"/Agendas/Show/2?u=radu&r=Organizer\")}\");",
+   "expect": "404 | 404 | 200 Muzică"
+  }
+ ],
+ "daw-c18-0004": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\npublic class AgendasController(Ctx db) : Controller {\n  IQueryable<Agenda> AgendeAccesibile() { var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); return User.IsInRole(\"Admin\") ? db.Agendas : db.Agendas.Where(a => a.UserId == userId); }\n  void Cont(string u, string r) => HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, u), new Claim(ClaimTypes.Role, r) }, \"test\"));\n  public async Task<IActionResult> Show(int id, string u, string r) { Cont(u, r); var agenda = await AgendeAccesibile().FirstOrDefaultAsync(a => a.Id == id); if (agenda is null) { return NotFound(); } return Content(agenda.Name); }\n  public async Task<IActionResult> New(Agenda agenda) { if (!ModelState.IsValid) { return View(agenda); } db.Agendas.Add(agenda); await db.SaveChangesAsync(); return RedirectToAction(\"Index\"); }\n  public string Index(string u, string r) { Cont(u, r); return string.Join(\",\", AgendeAccesibile().OrderBy(a => a.Id).Select(a => a.Id)); } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { a.Users.AddRange(new ApplicationUser { Id = \"ana\", UserName = \"ana\" }, new ApplicationUser { Id = \"radu\", UserName = \"radu\" }); a.Agendas.AddRange(new Agenda { Id = 1, Name = \"Octombrie\", UserId = \"ana\" }, new Agenda { Id = 2, Name = \"Muzică\", UserId = \"radu\" }); a.Events.AddRange(new Event { Id = 1, Title = \"Concert\" }, new Event { Id = 2, Title = \"Hackathon\" }, new Event { Id = 3, Title = \"Teatru\" }); a.SaveChanges(); } using var db = new Ctx(o);\nawait using var w = await Web.Start(x => x.Services.AddScoped(_ => new Ctx(o)));\nConsole.WriteLine($\"{await w.Post(\"/Agendas/New\", \"Name=Octombrie\")} | {await w.Get(\"/Agendas/Index?u=ana&r=User\")} | {await w.Get(\"/Agendas/Index?u=x&r=Admin\")}\");",
+   "expect": "302 → /Agendas | 200 1 | 200 1,2,3"
+  }
+ ],
+ "daw-c18-0005": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\npublic class EventsController(Ctx db) : Controller { [HttpPost] public async Task<IActionResult> AddAgenda(int eventId, int agendaId) { db.EventAgendas.Add(new EventAgenda { EventId = eventId, AgendaId = agendaId, AddedDate = DateTime.Now }); await db.SaveChangesAsync(); return Redirect(\"/Events/Show/\" + eventId); } }",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { a.Users.AddRange(new ApplicationUser { Id = \"ana\", UserName = \"ana\" }, new ApplicationUser { Id = \"radu\", UserName = \"radu\" }); a.Agendas.AddRange(new Agenda { Id = 1, Name = \"Octombrie\", UserId = \"ana\" }, new Agenda { Id = 2, Name = \"Muzică\", UserId = \"radu\" }); a.Events.AddRange(new Event { Id = 1, Title = \"Concert\" }, new Event { Id = 2, Title = \"Hackathon\" }, new Event { Id = 3, Title = \"Teatru\" }); a.SaveChanges(); } using var db = new Ctx(o);\nawait using var w = await Web.Start(x => x.Services.AddScoped(_ => new Ctx(o)));\nConsole.WriteLine(await w.Post(\"/Events/AddAgenda\", \"eventId=3&agendaId=2\")); foreach (var x in db.EventAgendas.Include(x => x.Agenda)) Console.WriteLine($\"{x.EventId} {x.AgendaId} {x.Agenda!.UserId}\");",
+   "expect": "302 → /Events/Show/3 3 2 radu"
+  }
+ ],
+ "daw-c18-0006": [
+  {
+   "decl": "[Table(\"AspNetUsers\")] public class U1 { public string Id { get; set; } = \"\"; } [Table(\"AspNetUsers\")] public class U2 { public string Id { get; set; } = \"\"; public string? FirstName { get; set; } public string? LastName { get; set; } [NotMapped] public IEnumerable<SelectListItem>? AllRoles { get; set; } }\npublic class A(DbContextOptions<A> o) : DbContext(o) { public DbSet<U1> U { get; set; } } public class B(DbContextOptions<B> o) : DbContext(o) { public DbSet<U2> U { get; set; } }",
+   "expr": "Console.WriteLine(Db.Migrare<A, B>());",
+   "expect": "AddColumn AspNetUsers FirstName AddColumn AspNetUsers LastName"
+  }
+ ],
+ "daw-c18-0007": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); var b = new ServiceCollection(); b.AddLogging(); b.AddScoped(_ => new Ctx(o)); b.AddIdentityCore<ApplicationUser>().AddRoles<IdentityRole>().AddEntityFrameworkStores<Ctx>(); using var p = b.BuildServiceProvider(); using var z = p.CreateScope(); var _userManager = z.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(); var rm = z.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>(); var db = z.ServiceProvider.GetRequiredService<Ctx>(); await rm.CreateAsync(new IdentityRole(\"User\")); await rm.CreateAsync(new IdentityRole(\"Organizer\")); var user = new ApplicationUser { UserName = \"ana@test.com\" }; await _userManager.CreateAsync(user, \"Parola1!\");\nuser = db.Users.First(u => u.UserName == \"ana@test.com\");\nuser.UserName = \"nou@test.com\";\ndb.SaveChanges();\nConsole.WriteLine($\"{await _userManager.FindByNameAsync(\"nou@test.com\") is not null} {await _userManager.FindByNameAsync(\"ana@test.com\") is not null}\");",
+   "expect": "False True"
+  }
+ ],
+ "daw-c18-0008": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); var b = new ServiceCollection(); b.AddLogging(); b.AddScoped(_ => new Ctx(o)); b.AddIdentityCore<ApplicationUser>().AddRoles<IdentityRole>().AddEntityFrameworkStores<Ctx>(); using var p = b.BuildServiceProvider(); using var z = p.CreateScope(); var _userManager = z.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(); var rm = z.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>(); var db = z.ServiceProvider.GetRequiredService<Ctx>(); await rm.CreateAsync(new IdentityRole(\"User\")); await rm.CreateAsync(new IdentityRole(\"Organizer\")); var user = new ApplicationUser { UserName = \"ana@test.com\" }; await _userManager.CreateAsync(user, \"Parola1!\");\nawait _userManager.AddToRoleAsync(user, \"Organizer\"); string? roleName = null;\nawait _userManager.RemoveFromRolesAsync(user, await _userManager.GetRolesAsync(user));\nif (roleName is null) Console.WriteLine(\"Selectați un rol\"); else await _userManager.AddToRoleAsync(user, roleName);\nusing var alt = new Ctx(o); Console.WriteLine(alt.UserRoles.Count());",
+   "expect": "Selectați un rol 0"
+  }
+ ],
+ "daw-c18-0009": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); var b = new ServiceCollection(); b.AddLogging(); b.AddScoped(_ => new Ctx(o)); b.AddIdentityCore<ApplicationUser>().AddRoles<IdentityRole>().AddEntityFrameworkStores<Ctx>(); using var p = b.BuildServiceProvider(); using var z = p.CreateScope(); var _userManager = z.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(); var rm = z.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>(); var db = z.ServiceProvider.GetRequiredService<Ctx>(); await rm.CreateAsync(new IdentityRole(\"User\")); await rm.CreateAsync(new IdentityRole(\"Organizer\")); var user = new ApplicationUser { UserName = \"ana@test.com\" }; await _userManager.CreateAsync(user, \"Parola1!\");\nvar id = user.Id; Console.WriteLine(await db.UserRoles.Where(ur => ur.UserId == id).Select(ur => ur.RoleId).FirstOrDefaultAsync() is null); try { await db.UserRoles.Where(ur => ur.UserId == id).Select(ur => ur.RoleId).FirstAsync(); } catch (InvalidOperationException e) { Console.WriteLine(e.Message); } try { await db.UserRoles.Where(ur => ur.UserId == id).Select(ur => ur.RoleId).SingleAsync(); } catch (InvalidOperationException e) { Console.WriteLine(e.Message); }",
+   "expect": "True Sequence contains no elements. Sequence contains no elements."
+  }
+ ],
+ "daw-c18-0010": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { a.Users.AddRange(new ApplicationUser { Id = \"ana\", UserName = \"ana\" }, new ApplicationUser { Id = \"radu\", UserName = \"radu\" }); a.Agendas.AddRange(new Agenda { Id = 1, Name = \"Octombrie\", UserId = \"ana\" }, new Agenda { Id = 2, Name = \"Muzică\", UserId = \"radu\" }); a.Events.AddRange(new Event { Id = 1, Title = \"Concert\" }, new Event { Id = 2, Title = \"Hackathon\" }, new Event { Id = 3, Title = \"Teatru\" }); a.SaveChanges(); } using var db = new Ctx(o);\ndb.Agendas.Add(new Agenda { Name = \"A2\", UserId = \"ana\" }); db.SaveChanges(); db.ChangeTracker.Clear(); var id = \"ana\";\nvar user = await db.Users.FirstOrDefaultAsync(u => u.Id == id);\ndb.Users.Remove(user!);\ntry { await db.SaveChangesAsync(); } catch (DbUpdateException) { Console.Write(\"excepție \"); } using var c = new Ctx(o); Console.Write(c.Users.Count() + \" \"); var s = Db.Migrare<Ctx>(true); Console.WriteLine(s.Contains(\"REFERENCES [AspNetUsers] ([Id])\\n);\") || s.Replace(\"\\r\",\"\").Contains(\"FK_Agendas_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id])\\n\"));",
+   "expect": "excepție 2 True"
+  }
+ ],
+ "daw-c18-0011": [
+  {
+   "decl": "",
+   "expr": "int n = 17, p = 5; int last = (int)Math.Ceiling((double)n / p); Console.WriteLine(last + \" \" + Enumerable.Range(1, n).Skip((last - 1) * p).Take(p).Count());",
+   "expect": "4 2"
+  }
+ ],
+ "daw-c18-0012": [
+  {
+   "decl": "",
+   "expr": "int totalItems = 7;\nint _perPage = 3;\nint lastPage = (int)Math.Ceiling((double)(totalItems / _perPage));\nConsole.WriteLine(lastPage);",
+   "expect": "2"
+  }
+ ],
+ "daw-c18-0013": [
+  {
+   "decl": "public class EventsController : Controller { public int Index() { int totalItems = 8, _perPage = 3;\nint lastPage = (int)Math.Ceiling((double)totalItems / _perPage);\nif (!int.TryParse(HttpContext.Request.Query[\"page\"], out int currentPage) || currentPage < 1)\n{\n    currentPage = 1;\n}\nif (lastPage > 0 && currentPage > lastPage)\n{\n    currentPage = lastPage;\n}\nreturn currentPage; } }",
+   "expr": "await using var w = await Web.Start(); Console.WriteLine(await w.Get(\"/Events/Index?page=doi\") + \" \" + await w.Get(\"/Events/Index?page=5\"));",
+   "expect": "200 1 200 3"
+  }
+ ],
+ "daw-c18-0014": [
+  {
+   "decl": "",
+   "expr": "int totalItems = 0;\nint lastPage = (int)Math.Ceiling((double)totalItems / 3);\nint currentPage = 1;\nif (currentPage > lastPage)\n{\n    currentPage = lastPage;\n}\nvar offset = (currentPage - 1) * 3;\nConsole.WriteLine(offset);",
+   "expect": "-3"
+  }
+ ],
+ "daw-c18-0015": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { for (int i = 1; i <= 7; i++) a.Events.Add(new Event { Id = i, Title = \"E\" + i, Date = new DateTime(2030, 1, i) }); a.SaveChanges(); } using var db = new Ctx(o);\nvar pagina = await db.Events\n    .OrderBy(e => e.Date).ThenBy(e => e.Id)\n    .Take(3)\n    .Skip(3)\n    .ToListAsync(); Console.WriteLine(pagina.Count);",
+   "expect": "0"
+  }
+ ],
+ "daw-c18-0017": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(log: true); using var db = new Ctx(o); await db.Reviews.OrderBy(e => e.Id).Skip(0).Take(3).ToListAsync(); (await db.Reviews.OrderBy(e => e.Id).ToListAsync()).Skip(0).Take(3).ToList();",
+   "expect": "SQL SELECT \"r\".\"Id\", \"r\".\"Content\", \"r\".\"EventId\" FROM \"Reviews\" AS \"r\" ORDER BY \"r\".\"Id\" LIMIT @p1 OFFSET @p SQL SELECT \"r\".\"Id\", \"r\".\"Content\", \"r\".\"EventId\" FROM \"Reviews\" AS \"r\" ORDER BY \"r\".\"Id\""
+  }
+ ],
+ "daw-c18-0018": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { for (int i = 1; i <= 7; i++) a.Events.Add(new Event { Id = i, Title = \"E\" + i, Date = new DateTime(2030, 1, i) }); a.SaveChanges(); } using var db = new Ctx(o);\nint offset = 0; var pagina = db.Events.OrderBy(e => e.Id).Skip(offset).Take(3);\nint totalItems = await pagina.CountAsync();\nint lastPage = (int)Math.Ceiling((double)totalItems / 3); Console.WriteLine($\"{totalItems} {lastPage} {(await pagina.ToListAsync()).Count}\");",
+   "expect": "3 1 3"
+  }
+ ],
+ "daw-c18-0019": [
+  {
+   "decl": "public class HomeController : Controller { public IActionResult Index() { ViewBag.PaginationBaseUrl = \"/Events/Index/?page\"; ViewBag.lastPage = 3; ViewBag.CurrentPage = 1; return View(); } }\n//@ Views/Home/Index.cshtml\n@for (int i = 1; i <= ViewBag.lastPage; i++)\n{\n    <li class=\"page-item @(i == ViewBag.CurrentPage ? \"active\" : \"\")\">\n        <a class=\"page-link\" href=\"@ViewBag.PaginationBaseUrl=@i\">@(i)</a>\n    </li>\n}",
+   "expr": "await using var w = await Web.Start(); await w.Get(\"/\"); foreach (System.Text.RegularExpressions.Match x in System.Text.RegularExpressions.Regex.Matches(w.Pagina, \"href=\\\"([^\\\"]*)\\\">2<\")) Console.WriteLine(x.Groups[1].Value);",
+   "expect": "/Events/Index/?page=2"
+  }
+ ],
+ "daw-c18-0020": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "using var db = new Ctx(Db.SqlServer<Ctx>()); int currentPage = 3; var s = db.Reviews.OrderBy(e => e.Id).Skip((currentPage - 1) * 4).Take(4).ToQueryString(); Console.WriteLine(s);",
+   "expect": "DECLARE @p int = 8; DECLARE @p1 int = 4; SELECT [r].[Id], [r].[Content], [r].[EventId] FROM [Reviews] AS [r] ORDER BY [r].[Id] OFFSET @p ROWS FETCH NEXT @p1 ROWS ONLY"
+  }
+ ],
+ "daw-c18-0024": [
+  {
+   "decl": "public class Event { public string Description { get; set; } = \"\"; } public class HomeController : Controller { public IActionResult Index() => View(new Event { Description = \"<b>Git</b>\" }); }\n//@ Views/Home/Index.cshtml\n@model Event\n<p>@Model.Description</p>",
+   "expr": "await using var w = await Web.Start(); await w.Get(\"/\"); Console.WriteLine(w.Pagina + \" \" + Web.Text(w.Pagina));",
+   "expect": "<p>&lt;b&gt;Git&lt;/b&gt;</p> <b>Git</b>"
+  }
+ ],
+ "daw-c18-0026": [
+  {
+   "decl": "using Ganss.Xss;\n",
+   "expr": "var sanitizer = new HtmlSanitizer();\nvar rezultat = sanitizer.Sanitize(\n    \"<p onclick=\\\"fura()\\\">Salut</p><script>fura()</script>\");\nConsole.WriteLine(rezultat);",
+   "expect": "<p>Salut</p>"
+  }
+ ],
+ "daw-c18-0027": [
+  {
+   "decl": "using Ganss.Xss;\n",
+   "expr": "var d = \"<p>a</p><script>x()</script>\"; var sanitizer = new HtmlSanitizer(); sanitizer.Sanitize(d); Console.WriteLine(d); d = sanitizer.Sanitize(d); Console.WriteLine(d);",
+   "expect": "<p>a</p><script>x()</script> <p>a</p>"
+  }
+ ],
+ "daw-c18-0028": [
+  {
+   "decl": "using Ganss.Xss;\npublic class Event { [Required] public string Description { get; set; } = \"\"; }\npublic class EventsController : Controller { [HttpPost] public string New(Event ev) { ev.Description = new HtmlSanitizer().Sanitize(ev.Description); if (ModelState.IsValid) { return \"salvat [\" + ev.Description + \"]\"; } return \"formular\"; } }",
+   "expr": "await using var w = await Web.Start(); Console.WriteLine(await w.Post(\"/Events/New\", \"Description=\" + Uri.EscapeDataString(\"<script>alert(1)</script>\")));",
+   "expect": "200 salvat []"
+  }
+ ],
+ "daw-c18-0031": [
+  {
+   "decl": "public class HomeController : Controller { public IActionResult Index() { ViewBag.T = \"<script>x</script>\"; return View(); } }\n//@ Views/Home/Index.cshtml\n<h2>@ViewBag.T</h2><p>@Html.Raw(ViewBag.T)</p>",
+   "expr": "await using var w = await Web.Start(); await w.Get(\"/\"); Console.WriteLine(w.Pagina);",
+   "expect": "<h2>&lt;script&gt;x&lt;/script&gt;</h2><p><script>x</script></p>"
+  }
+ ],
+ "daw-c18-0033": [
+  {
+   "decl": "public class EventsController : Controller { public string Index() { IEnumerable<string> events = new[] { \"Rock\", \"rock live\", \"Teatru\" }; var search = HttpContext.Request.Query[\"search\"].ToString().Trim();\nif (search != \"\")\n{\n    events = events.Where(ev => ev.Contains(search));\n} return string.Join(\",\", events); } }",
+   "expr": "await using var w = await Web.Start(); Console.WriteLine(await w.Get(\"/Events/Index?text=rock\") + \" | \" + await w.Get(\"/Events/Index?search=rock\"));",
+   "expect": "200 Rock,rock live,Teatru | 200 rock live"
+  }
+ ],
+ "daw-c18-0034": [
+  {
+   "decl": "",
+   "expr": "List<int> eventIds = [2, 5], idsFromReviews = [5, 5, 8];\nList<int> mergedIds = eventIds.Union(idsFromReviews).ToList(); Console.WriteLine(string.Join(\", \", mergedIds));",
+   "expect": "2, 5, 8"
+  }
+ ],
+ "daw-c18-0035": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { for (int i = 1; i <= 3; i++) a.Events.Add(new Event { Id = i, Title = \"E\" + i, Date = new DateTime(2030, 1, i) }); a.SaveChanges(); } using var db = new Ctx(o);\ndb.Reviews.AddRange(new Review { Id = 1, EventId = 3, Content = \"muzica live\" }, new Review { Id = 2, EventId = 1, Content = \"locuri bune\" }, new Review { Id = 3, EventId = 2, Content = \"sunet bun\" }); db.SaveChanges(); var search = \"live\"; List<int> ids = await db.Reviews\n    .Where(r => r.Content.Contains(search))\n    .Select(r => r.Id)\n    .ToListAsync();\nvar events = db.Events.Where(ev => ids.Contains(ev.Id)); Console.WriteLine(string.Join(\",\", events.Select(e => e.Id)));",
+   "expect": "1"
+  }
+ ],
+ "daw-c18-0037": [
+  {
+   "decl": "public class EventsController : Controller { public string Index() => \"search=\" + Request.Query[\"search\"] + \"; page=\" + Request.Query[\"page\"]; }",
+   "expr": "await using var w = await Web.Start(); Console.WriteLine(await w.Get(\"/Events/Index/?search=C#&page=2\") + \" | \" + await w.Get(\"/Events/Index/?search=\" + Uri.EscapeDataString(\"C#\") + \"&page=2\"));",
+   "expect": "200 search=C; page= | 200 search=C#; page=2"
+  }
+ ],
+ "daw-c18-0038": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "using var db = new Ctx(Db.SqlServer<Ctx>()); var search = \"rock\"; Console.WriteLine(db.Events.Where(ev => ev.Title.Contains(search)).Select(ev => ev.Id).ToQueryString());",
+   "expect": "DECLARE @search_contains nvarchar(4000) = N'%rock%'; SELECT [e].[Id] FROM [Events] AS [e] WHERE [e].[Title] LIKE @search_contains ESCAPE N'\\'"
+  }
+ ],
+ "daw-c18-0039": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : IdentityDbContext<ApplicationUser>(o) {\n  public DbSet<Event> Events { get; set; } public DbSet<Review> Reviews { get; set; } public DbSet<Agenda> Agendas { get; set; } public DbSet<EventAgenda> EventAgendas { get; set; }\n  protected override void OnModelCreating(ModelBuilder m) { base.OnModelCreating(m); m.Entity<EventAgenda>().HasKey(ea => new { ea.EventId, ea.AgendaId }); } }\npublic class ApplicationUser : IdentityUser { public virtual ICollection<Agenda> Agendas { get; set; } = new List<Agenda>(); }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } public virtual ICollection<Review> Reviews { get; set; } = new List<Review>(); public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class Review { public int Id { get; set; } public string Content { get; set; } = \"\"; public int EventId { get; set; } public virtual Event? Event { get; set; } }\npublic class Agenda { public int Id { get; set; } public string Name { get; set; } = \"\"; public string? UserId { get; set; } public virtual ApplicationUser? User { get; set; } public virtual ICollection<EventAgenda> EventAgendas { get; set; } = new List<EventAgenda>(); }\npublic class EventAgenda { public int EventId { get; set; } public int AgendaId { get; set; } public virtual Event? Event { get; set; } public virtual Agenda? Agenda { get; set; } public DateTime AddedDate { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { for (int i = 1; i <= 7; i++) a.Events.Add(new Event { Id = i, Title = \"E\" + i, Date = new DateTime(2030, 1, i) }); a.SaveChanges(); } using var db = new Ctx(o);\nforeach (var x in db.Events.Where(e => e.Id == 5 || e.Id == 6)) x.Title = \"rock \" + x.Id; db.SaveChanges(); int offset = 0; var pagina = await db.Events\n    .OrderBy(e => e.Date).ThenBy(e => e.Id)\n    .Skip(offset).Take(3)\n    .Where(e => e.Title.Contains(\"rock\"))\n    .ToListAsync(); Console.WriteLine(pagina.Count + \" \" + db.Events.Count(e => e.Title.Contains(\"rock\")));",
+   "expect": "0 2"
+  }
+ ],
+ "daw-c18-0040": [
+  {
+   "decl": "public class HomeController : Controller { public IActionResult Index() { ViewBag.SearchString = Request.Query[\"search\"].ToString(); return View(); } }\n//@ Views/Home/Index.cshtml\n<input type=\"text\" name=\"search\" value=\"@ViewBag.SearchString\" />",
+   "expr": "await using var w = await Web.Start(); await w.Get(\"/?search=rock\"); Console.WriteLine(w.Pagina); await w.Get(\"/\"); Console.WriteLine(w.Pagina);",
+   "expect": "<input type=\"text\" name=\"search\" value=\"rock\" /> <input type=\"text\" name=\"search\" value=\"\" />"
+  }
+ ],
+ "daw-c19-0014": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : DbContext(o) { public DbSet<Event> Events { get; set; } }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { void E(string t, int z) => a.Events.Add(new Event { Title = t, Date = DateTime.Today.AddDays(z) }); E(\"ieri\", -1); E(\"zece\", 10); E(\"azi\", 0); E(\"patru\", 4); a.SaveChanges(); } using var db = new Ctx(o);\nvar events = db.Events\n    .Where(ev => ev.Date >= DateTime.Today)\n    .OrderBy(ev => ev.Date);\nvar f = await events.FirstOrDefaultAsync(); var l = await events.Skip(1).Take(2).ToListAsync(); Console.WriteLine(f!.Title + \" | \" + string.Join(\",\", l.Select(e => e.Title)));",
+   "expect": "azi | patru,zece"
+  }
+ ],
+ "daw-c19-0015": [
+  {
+   "decl": "public class Ctx(DbContextOptions<Ctx> o) : DbContext(o) { public DbSet<Event> Events { get; set; } }\npublic class Event { public int Id { get; set; } public string Title { get; set; } = \"\"; public string Description { get; set; } = \"\"; public DateTime Date { get; set; } }\n",
+   "expr": "var o = Db.Memorie<Ctx>(); using (var a = new Ctx(o)) { void E(string t, int z) => a.Events.Add(new Event { Title = t, Date = DateTime.Today.AddDays(z) }); E(\"1\",1); E(\"2\",2); E(\"3\",3); E(\"40\",40); E(\"50\",50); a.SaveChanges(); } using var db = new Ctx(o);\nvar events = await db.Events\n    .Where(ev => ev.Date >= DateTime.Today)\n    .OrderByDescending(ev => ev.Date)\n    .Take(3)\n    .ToListAsync(); Console.WriteLine(string.Join(\",\", events.Select(e => e.Title)));",
+   "expect": "50,40,3"
+  }
+ ],
+ "daw-c19-0016": [
+  {
+   "decl": "public class HomeController : Controller\n{\n    public IActionResult Index()\n    {\n        if (User.Identity?.IsAuthenticated == true)\n        {\n            return RedirectToAction(\"Index\", \"Events\");\n        }\n        return View();\n    }\n}\npublic class EventsController : Controller { public string Index() => \"lista\"; }\n//@ Views/Home/Index.cshtml\nprincipala",
+   "expr": "await using var w = await Web.Start(null, app => { app.Use((c, next) => { if (c.Request.Headers.ContainsKey(\"X-Cont\")) c.User = new ClaimsPrincipal(new ClaimsIdentity(\"test\")); return next(c); }); app.UseRouting(); app.UseAuthorization(); app.MapControllerRoute(\"default\", \"{controller=Home}/{action=Index}/{id?}\"); }); Console.WriteLine(await w.Trimite(HttpMethod.Get, \"/\", null, (\"X-Cont\", \"1\")) + \" | \" + await w.Get(\"/\"));",
+   "expect": "302 → /Events | 200 principala"
+  }
+ ],
+ "daw-c19-0017": [
+  {
+   "decl": "public class HomeController : Controller { public IActionResult Index() { ViewBag.FirstEvent = null; return View(); } public IActionResult Bun() { ViewBag.FirstEvent = null; return View(); } }\n//@ Views/Home/Index.cshtml\n<h1>@ViewBag.FirstEvent.Title</h1>\n//@ Views/Home/Bun.cshtml\n@if (ViewBag.FirstEvent == null) { <p>gol</p> } else { <h1>@ViewBag.FirstEvent.Title</h1> }",
+   "expr": "await using var w = await Web.Start(); try { await w.Get(\"/\"); } catch (Exception e) { Console.WriteLine(e.GetType().Name); } Console.WriteLine(await w.Get(\"/Home/Bun\"));",
+   "expect": "RuntimeBinderException 200 <p>gol</p>"
+  }
+ ],
+ "daw-c19-0019": [
+  {
+   "decl": "public class HomeController : Controller { public IActionResult Index() { HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Role, \"Organizer\") }, \"test\")); return View(); } }\n//@ Views/Home/Index.cshtml\n@if (User.IsInRole(\"User\") || User.IsInRole(\"Organizer\") || User.IsInRole(\"Admin\"))\n{\n    <a>Agende</a>\n}\n@if (User.IsInRole(\"Organizer\") || User.IsInRole(\"Admin\"))\n{\n    <a>Adăugare eveniment</a>\n}\n@if (User.IsInRole(\"Admin\"))\n{\n    <a>Afișare utilizatori</a>\n}",
+   "expr": "await using var w = await Web.Start(); await w.Get(\"/\"); Console.WriteLine(Web.Text(w.Pagina));",
+   "expect": "Agende Adăugare eveniment"
+  }
+ ],
+ "daw-c19-0020": [
+  {
+   "decl": "public class HomeController : Controller { public IActionResult Index() => View(); }\n//@ Views/Home/Index.cshtml\n<p>&copy; @DateTime.Now.Year</p><p>&copy; DateTime.Now.Year</p>",
+   "expr": "await using var w = await Web.Start(); await w.Get(\"/\"); Console.WriteLine(w.Pagina.Replace(DateTime.Now.Year.ToString(), \"AN\"));",
+   "expect": "<p>&copy; AN</p><p>&copy; DateTime.Now.Year</p>"
+  },
+  {
+   "decl": "",
+   "expr": "Console.WriteLine(DateTime.Now.Year());",
+   "error": "error CS1955"
+  }
+ ],
+ "daw-c20-0001": [
+  {
+   "decl": "using System.Net;\nusing System.Net.Http.Headers;\nusing Microsoft.Extensions.Configuration;\n",
+   "expr": "foreach (var j in new[] { \"{ \\\"OpenAI\\\": { \\\"ApiKey\\\": \\\"cheia\\\" } }\", \"{ \\\"ApiKey\\\": { \\\"OpenAI\\\": \\\"cheia\\\" } }\", \"{ \\\"OpenAI_ApiKey\\\": \\\"cheia\\\" }\", \"{ \\\"OpenAI\\\": \\\"cheia\\\" }\" }) Console.Write((new ConfigurationBuilder().AddJsonStream(new MemoryStream(Encoding.UTF8.GetBytes(j))).Build()[\"OpenAI:ApiKey\"] ?? \"null\") + \" \");",
+   "expect": "cheia null null null"
+  }
+ ],
+ "daw-c20-0002": [
+  {
+   "decl": "using System.Net;\nusing System.Net.Http.Headers;\nusing Microsoft.Extensions.Configuration;\n",
+   "expr": "foreach (var n in new[] { \"OpenAI_ApiKey\", \"OpenAI__ApiKey\" }) { Environment.SetEnvironmentVariable(\"Q20_\" + n, \"din-mediu\"); var configuration = new ConfigurationBuilder().AddJsonStream(new MemoryStream(Encoding.UTF8.GetBytes(\"{\\\"OpenAI\\\":{\\\"ApiKey\\\":\\\"din-json\\\"}}\"))).AddEnvironmentVariables(\"Q20_\").Build(); Environment.SetEnvironmentVariable(\"Q20_\" + n, null); Console.WriteLine(configuration[\"OpenAI:ApiKey\"]); }",
+   "expect": "din-json din-mediu"
+  }
+ ],
+ "daw-c20-0005": [
+  {
+   "decl": "public class SentimentResult { public string Label { get; set; } = \"neutral\"; public double Confidence { get; set; } = 0.0; public bool Success { get; set; } = false; public string? ErrorMessage { get; set; } }\npublic interface ISentimentAnalysisService { Task<SentimentResult> AnalyzeSentimentAsync(string text); }\n",
+   "expr": "var result = new SentimentResult { Success = false, ErrorMessage = \"Eroare API\" }; Console.WriteLine(result.Label);",
+   "expect": "neutral"
+  }
+ ],
+ "daw-c20-0008": [
+  {
+   "decl": "",
+   "expr": "var requestBody = new\n{\n    model = \"model-mic\",\n    max_completion_tokens = 50\n};\nConsole.WriteLine(JsonSerializer.Serialize(requestBody)); Console.WriteLine(requestBody);",
+   "expect": "{\"model\":\"model-mic\",\"max_completion_tokens\":50} { model = model-mic, max_completion_tokens = 50 }"
+  }
+ ],
+ "daw-c20-0009": [
+  {
+   "decl": "public class Raspuns\n{\n    public string? Label { get; set; }\n\n    [JsonPropertyName(\"confidence\")]\n    public double Confidence { get; set; }\n}",
+   "expr": "var json = \"{\\\"label\\\":\\\"positive\\\",\\\"confidence\\\":0.9}\";\nvar r = JsonSerializer.Deserialize<Raspuns>(json);\nConsole.WriteLine($\"[{r.Label}] {r.Confidence}\");",
+   "expect": "[] 0.9"
+  }
+ ],
+ "daw-c20-0010": [
+  {
+   "decl": "public class SentimentResponse\n{\n    [JsonPropertyName(\"label\")]\n    public string? Label { get; set; }\n\n    [JsonPropertyName(\"confidence\")]\n    public double Confidence { get; set; }\n}",
+   "expr": "var responseContent = JsonSerializer.Serialize(new { choices = new[] { new { message = new { content = \"{\\\"label\\\":\\\"negative\\\",\\\"confidence\\\":0.8}\" } } } });\nvar data = JsonSerializer.Deserialize<SentimentResponse>(responseContent);\nvar label = data.Label?.ToLower() switch\n{\n    \"positive\" => \"positive\",\n    \"negative\" => \"negative\",\n    _ => \"neutral\"\n};\nConsole.WriteLine(label);",
+   "expect": "neutral"
+  }
+ ],
+ "daw-c20-0011": [
+  {
+   "decl": "public class OpenAiResponse { [JsonPropertyName(\"choices\")] public List<Choice>? Choices { get; set; } } public class Choice { [JsonPropertyName(\"message\")] public Message? Message { get; set; } } public class Message { [JsonPropertyName(\"content\")] public string? Content { get; set; } }",
+   "expr": "var raspuns = JsonSerializer.Deserialize<OpenAiResponse>(\"{}\");\nvar text = raspuns?.Choices?.FirstOrDefault()?.Message?.Content;\nConsole.WriteLine(string.IsNullOrEmpty(text) ? \"gol\" : text);",
+   "expect": "gol"
+  }
+ ],
+ "daw-c20-0012": [
+  {
+   "decl": "using System.Net;\nusing System.Net.Http.Headers;\nusing Microsoft.Extensions.Configuration;\npublic class Fals(HttpStatusCode cod, string raspuns, int ms = 0) : HttpMessageHandler { public string Url = \"niciuna\"; protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken t) { Url = r.RequestUri!.ToString(); await Task.Delay(ms, t); return new HttpResponseMessage(cod) { Content = new StringContent(raspuns) }; } }\n",
+   "expr": "foreach (var b in new[] { \"https://api.exemplu.com/v1\", \"https://api.exemplu.com/v1/\" }) { var h = new Fals(HttpStatusCode.OK, \"{}\"); var httpClient = new HttpClient(h); httpClient.BaseAddress = new Uri(b); await httpClient.PostAsync(\"chat/completions\", new StringContent(\"{}\")); Console.WriteLine(h.Url); }",
+   "expect": "https://api.exemplu.com/chat/completions https://api.exemplu.com/v1/chat/completions"
+  }
+ ],
+ "daw-c20-0014": [
+  {
+   "decl": "using System.Net;\nusing System.Net.Http.Headers;\nusing Microsoft.Extensions.Configuration;\npublic class Fals(HttpStatusCode cod, string raspuns, int ms = 0) : HttpMessageHandler { public string Url = \"niciuna\"; protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken t) { Url = r.RequestUri!.ToString(); await Task.Delay(ms, t); return new HttpResponseMessage(cod) { Content = new StringContent(raspuns) }; } }\n",
+   "expr": "var httpClient = new HttpClient(new Fals(HttpStatusCode.Unauthorized, \"{}\")); var url = \"https://api.exemplu.com/v1/\"; var content = new StringContent(\"{}\");\ntry\n{\n    var response = await httpClient.PostAsync(url, content);\n    Console.Write(\"A \");\n    if (!response.IsSuccessStatusCode)\n    {\n        Console.Write(\"B \");\n    }\n}\ncatch (Exception)\n{\n    Console.Write(\"C \");\n}",
+   "expect": "A B"
+  }
+ ],
+ "daw-c20-0015": [
+  {
+   "decl": "public class SentimentResponse\n{\n    [JsonPropertyName(\"label\")]\n    public string? Label { get; set; }\n\n    [JsonPropertyName(\"confidence\")]\n    public double Confidence { get; set; }\n}",
+   "expr": "var data = new SentimentResponse { Label = \"NEGATIVE\", Confidence = -0.2 };\nvar label = data.Label?.ToLower() switch\n{\n    \"positive\" => \"positive\",\n    \"negative\" => \"negative\",\n    _ => \"neutral\"\n};\nvar confidence = Math.Clamp(data.Confidence, 0.0, 1.0);\nConsole.WriteLine($\"{label} {confidence}\");",
+   "expect": "negative 0"
+  }
+ ],
+ "daw-c20-0016": [
+  {
+   "decl": "public class SentimentResponse\n{\n    [JsonPropertyName(\"label\")]\n    public string? Label { get; set; }\n\n    [JsonPropertyName(\"confidence\")]\n    public double Confidence { get; set; }\n}",
+   "expr": "foreach (var text in new[] { \"The review is positive.\", \"{\\\"label\\\":\\\"posit\", \"{}\", \"{\\\"label\\\":\\\"great\\\",\\\"confidence\\\":7}\" }) { try { JsonSerializer.Deserialize<SentimentResponse>(text); Console.Write(\"ok \"); } catch (JsonException) { Console.Write(\"JsonException \"); } }",
+   "expect": "JsonException JsonException ok ok"
+  }
+ ],
+ "daw-c20-0017": [
+  {
+   "decl": "using System.Net;\nusing System.Net.Http.Headers;\nusing Microsoft.Extensions.Configuration;\npublic class Fals(HttpStatusCode cod, string raspuns, int ms = 0) : HttpMessageHandler { public string Url = \"niciuna\"; protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken t) { Url = r.RequestUri!.ToString(); await Task.Delay(ms, t); return new HttpResponseMessage(cod) { Content = new StringContent(raspuns) }; } }\npublic class Serviciu(HttpClient c) { public async Task<bool> Analiza() { try { var r = await c.PostAsync(\"https://api.exemplu.com/\", new StringContent(\"{}\")); return r.IsSuccessStatusCode; } catch (Exception) { return false; } } }",
+   "expr": "var c = new HttpClient(new Fals(HttpStatusCode.OK, \"{}\", 3000)) { Timeout = TimeSpan.FromMilliseconds(100) }; Console.WriteLine(await new Serviciu(c).Analiza());",
+   "expect": "False"
+  }
+ ],
+ "daw-c20-0018": [
+  {
+   "decl": "using System.Net;\nusing System.Net.Http.Headers;\nusing Microsoft.Extensions.Configuration;\npublic class Fals(HttpStatusCode cod, string raspuns, int ms = 0) : HttpMessageHandler { public string Url = \"niciuna\"; protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken t) { Url = r.RequestUri!.ToString(); await Task.Delay(ms, t); return new HttpResponseMessage(cod) { Content = new StringContent(raspuns) }; } }\npublic class SentimentResult { public string Label { get; set; } = \"neutral\"; public double Confidence { get; set; } = 0.0; public bool Success { get; set; } = false; public string? ErrorMessage { get; set; } }\npublic interface ISentimentAnalysisService { Task<SentimentResult> AnalyzeSentimentAsync(string text); }\npublic class Serviciu(HttpClient _httpClient, IConfiguration configuration) { readonly string _apiKey = configuration[\"OpenAI:ApiKey\"] ?? string.Empty; public async Task<SentimentResult> AnalyzeSentimentAsync(string text) { if (string.IsNullOrWhiteSpace(_apiKey)) { return new SentimentResult { Success = false }; } await _httpClient.PostAsync(\"https://api.exemplu.com/\", new StringContent(text)); return new SentimentResult { Success = true }; } }",
+   "expr": "var h = new Fals(HttpStatusCode.OK, \"{}\"); var r = await new Serviciu(new HttpClient(h), new ConfigurationBuilder().Build()).AnalyzeSentimentAsync(\"Bun\"); Console.WriteLine(r.Success + \" \" + h.Url);",
+   "expect": "False niciuna"
+  }
+ ],
+ "daw-c20-0019": [
+  {
+   "decl": "public class SentimentResult { public string Label { get; set; } = \"neutral\"; public double Confidence { get; set; } = 0.0; public bool Success { get; set; } = false; public string? ErrorMessage { get; set; } }\npublic interface ISentimentAnalysisService { Task<SentimentResult> AnalyzeSentimentAsync(string text); }\npublic class SentimentAnalysisService(HttpClient httpClient) : ISentimentAnalysisService { public HttpClient C = httpClient; public Task<SentimentResult> AnalyzeSentimentAsync(string text) => Task.FromResult(new SentimentResult()); }\npublic class GoogleSentimentAnalysisService(HttpClient httpClient) : ISentimentAnalysisService { public HttpClient C = httpClient; public Task<SentimentResult> AnalyzeSentimentAsync(string text) => Task.FromResult(new SentimentResult()); }\npublic class EventsController(ISentimentAnalysisService s) : Controller { public string Index() => \"ok \" + s.GetType().Name; }\n",
+   "expr": "await using var w = await Web.Start(builder => builder.Services.AddScoped<ISentimentAnalysisService, SentimentAnalysisService>()); try { Console.WriteLine(await w.Get(\"/Events\")); } catch (InvalidOperationException e) { Console.WriteLine(e.Message); } await using var w2 = await Web.Start(builder => builder.Services.AddHttpClient<ISentimentAnalysisService, SentimentAnalysisService>()); Console.WriteLine(await w2.Get(\"/Events\"));",
+   "expect": "Unable to resolve service for type 'System.Net.Http.HttpClient' while attempting to activate 'SentimentAnalysisService'. 200 ok SentimentAnalysisService"
+  }
+ ],
+ "daw-c20-0020": [
+  {
+   "decl": "public class SentimentResult { public string Label { get; set; } = \"neutral\"; public double Confidence { get; set; } = 0.0; public bool Success { get; set; } = false; public string? ErrorMessage { get; set; } }\npublic interface ISentimentAnalysisService { Task<SentimentResult> AnalyzeSentimentAsync(string text); }\npublic class SentimentAnalysisService(HttpClient httpClient) : ISentimentAnalysisService { public HttpClient C = httpClient; public Task<SentimentResult> AnalyzeSentimentAsync(string text) => Task.FromResult(new SentimentResult()); }\npublic class GoogleSentimentAnalysisService(HttpClient httpClient) : ISentimentAnalysisService { public HttpClient C = httpClient; public Task<SentimentResult> AnalyzeSentimentAsync(string text) => Task.FromResult(new SentimentResult()); }\npublic class HomeController : Controller { public string Index() { var a = HttpContext.RequestServices.GetRequiredService<ISentimentAnalysisService>();\nvar b = HttpContext.RequestServices.GetRequiredService<ISentimentAnalysisService>(); return (a == b).ToString(); } }",
+   "expr": "await using var w = await Web.Start(builder => builder.Services.AddHttpClient<ISentimentAnalysisService, SentimentAnalysisService>()); Console.WriteLine(await w.Get(\"/\"));",
+   "expect": "200 False"
+  }
+ ],
+ "daw-c20-0023": [
+  {
+   "decl": "public class SentimentResult { public string Label { get; set; } = \"neutral\"; public double Confidence { get; set; } = 0.0; public bool Success { get; set; } = false; public string? ErrorMessage { get; set; } }\npublic interface ISentimentAnalysisService { Task<SentimentResult> AnalyzeSentimentAsync(string text); }\npublic class Review { public string Content { get; set; } = \"\"; public string? SentimentLabel { get; set; } }",
+   "expr": "var rev = new Review { Content = \"Excelent!\", SentimentLabel = \"positive\" }; rev.Content = \"Groaznic!\"; var result = new SentimentResult { Success = false };\nif (result.Success)\n{\n    rev.SentimentLabel = result.Label;\n}\nConsole.WriteLine(rev.Content + \" \" + rev.SentimentLabel);",
+   "expect": "Groaznic! positive"
+  }
+ ],
+ "daw-c20-0024": [
+  {
+   "decl": "public class Review { public string? SentimentLabel { get; set; } } public class HomeController : Controller { public IActionResult Index(string? l) { ViewBag.EsteAdmin = true; return View(new Review { SentimentLabel = l }); } }\n//@ Views/Home/Index.cshtml\n@model Review\n@if (ViewBag.EsteAdmin == true && Model.SentimentLabel != null)\n{\n    var badgeClass = Model.SentimentLabel switch\n    {\n        \"positive\" => \"bg-success\",\n        \"negative\" => \"bg-danger\",\n        _ => \"bg-secondary\"\n    };\n    <span class=\"badge @badgeClass\">@Model.SentimentLabel</span>\n}",
+   "expr": "await using var w = await Web.Start(); await w.Get(\"/\"); Console.WriteLine(\"[\" + w.Pagina.Trim() + \"]\"); await w.Get(\"/?l=negative\"); Console.WriteLine(\"[\" + w.Pagina.Trim() + \"]\");",
+   "expect": "[] [<span class=\"badge bg-danger\">negative</span>]"
+  }
+ ],
+ "daw-c20-0025": [
+  {
+   "decl": "",
+   "expr": "CultureInfo.CurrentCulture = new CultureInfo(\"en-US\");\ndouble? scor = 0.856;\nConsole.WriteLine(scor?.ToString(\"P0\"));",
+   "expect": "86%"
+  }
+ ],
+ "daw-c20-0026": [
+  {
+   "decl": "public class SentimentResult { public string Label { get; set; } = \"neutral\"; public double Confidence { get; set; } = 0.0; public bool Success { get; set; } = false; public string? ErrorMessage { get; set; } }\npublic interface ISentimentAnalysisService { Task<SentimentResult> AnalyzeSentimentAsync(string text); }\npublic class SentimentAnalysisService(HttpClient httpClient) : ISentimentAnalysisService { public HttpClient C = httpClient; public Task<SentimentResult> AnalyzeSentimentAsync(string text) => Task.FromResult(new SentimentResult()); }\npublic class GoogleSentimentAnalysisService(HttpClient httpClient) : ISentimentAnalysisService { public HttpClient C = httpClient; public Task<SentimentResult> AnalyzeSentimentAsync(string text) => Task.FromResult(new SentimentResult()); }\npublic class EventsController : Controller { public EventsController(SentimentAnalysisService sentimentService) { } public string Index() => \"ok\"; }",
+   "expr": "await using var w = await Web.Start(builder => builder.Services.AddHttpClient<ISentimentAnalysisService, GoogleSentimentAnalysisService>()); try { Console.WriteLine(await w.Get(\"/Events\")); } catch (InvalidOperationException e) { Console.WriteLine(e.Message); }",
+   "expect": "Unable to resolve service for type 'SentimentAnalysisService' while attempting to activate 'EventsController'."
+  }
+ ],
+ "daw-c20-0027": [
+  {
+   "decl": "",
+   "expr": "var text = \"Bun\";\nvar prompt = $@\"{{\"\"review\"\": \"\"{text}\"\"}}\"; Console.WriteLine(prompt);",
+   "expect": "{\"review\": \"Bun\"}"
+  }
+ ],
+ "daw-c20-0030": [
+  {
+   "decl": "public class SentimentResponse\n{\n    [JsonPropertyName(\"label\")]\n    public string? Label { get; set; }\n\n    [JsonPropertyName(\"confidence\")]\n    public double Confidence { get; set; }\n}",
+   "expr": "var marcaj = new string((char)96, 3); var text = marcaj + \"json\\n{\\\"label\\\":\\\"positive\\\",\\\"confidence\\\":0.9}\\n\" + marcaj; try { JsonSerializer.Deserialize<SentimentResponse>(text); } catch (JsonException) { Console.Write(\"JsonException \"); } var curat = text.Substring(7); curat = curat.Substring(0, curat.Length - 3).Trim(); Console.WriteLine(JsonSerializer.Deserialize<SentimentResponse>(curat)!.Label);",
+   "expect": "JsonException positive"
+  }
  ]
 }

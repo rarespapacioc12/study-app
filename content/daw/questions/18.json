@@ -1,0 +1,1914 @@
+[
+ {
+  "id": "daw-c18-0001",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "agende",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Tabelele sunt `Events`, `Agendas` și tabelul asociativ `EventAgendas` (`EventId`, `AgendaId`). Același eveniment poate fi în mai multe agende. Pentru fiecare eveniment pus într-o agendă, utilizatorul vrea să scrie o notă personală, valabilă doar în acea agendă. Unde adaugi proprietatea `Note`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În `ApplicationUser`",
+    "correct": false,
+    "explanation": "Utilizatorul ar avea o singură notă, fără legătură cu vreun eveniment sau cu vreo agendă."
+   },
+   {
+    "id": "b",
+    "text": "În `EventAgenda`",
+    "correct": true,
+    "explanation": "Corect. Nota descrie perechea eveniment și agendă. Un rând din tabelul asociativ reprezintă tocmai această pereche."
+   },
+   {
+    "id": "c",
+    "text": "În `Agenda`",
+    "correct": false,
+    "explanation": "Ar exista o singură notă pentru întreaga agendă, nu una pentru fiecare eveniment din ea."
+   },
+   {
+    "id": "d",
+    "text": "În `Event`",
+    "correct": false,
+    "explanation": "Nota ar fi aceeași în toate agendele care conțin evenimentul, inclusiv în ale altor utilizatori."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 4
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0002",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "agende",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Tabelul `EventAgendas` conține:\n\n| EventId | AgendaId | AddedDate |\n|---|---|---|\n| 1 | 1 | 10.10.2030 |\n| 3 | 1 | 08.10.2030 |\n| 2 | 2 | 07.10.2030 |\n| 2 | 1 | 12.10.2030 |\n\nEvenimentele sunt: 1 = Concert, 2 = Hackathon, 3 = Teatru. Ce conține lista?\n\n```csharp\nvar titluri = db.EventAgendas\n    .Where(ea => ea.AgendaId == 1)\n    .OrderBy(ea => ea.AddedDate)\n    .Select(ea => ea.Event.Title)\n    .ToList();\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Teatru, Concert, Hackathon",
+    "correct": true,
+    "explanation": "Corect. Agenda 1 are trei legături, iar ele se ordonează după data adăugării: 8, 10 și 12 octombrie."
+   },
+   {
+    "id": "b",
+    "text": "Concert",
+    "correct": false,
+    "explanation": "`AgendaId == 1` alege agenda 1, nu evenimentul 1. În ea sunt trei evenimente."
+   },
+   {
+    "id": "c",
+    "text": "Concert, Hackathon, Teatru",
+    "correct": false,
+    "explanation": "Aceasta este ordinea după id-ul evenimentului. Interogarea ordonează după `AddedDate`."
+   },
+   {
+    "id": "d",
+    "text": "Hackathon, Teatru, Concert",
+    "correct": false,
+    "explanation": "Hackathon ar fi primul doar dacă s-ar folosi data 07.10, care aparține legăturii cu agenda 2. Filtrul a eliminat acel rând."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 4
+   },
+   {
+    "source": "C10",
+    "page": 5
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0003",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "agende",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Agenda 1 aparține Anei, iar agenda 2, lui Radu. Ambii au rolul Organizer. `AgendasController` folosește metoda:\n\n```csharp\nprivate IQueryable<Agenda> AgendeAccesibile()\n{\n    var userId = _userManager.GetUserId(User);\n    return User.IsInRole(\"Admin\")\n        ? db.Agendas\n        : db.Agendas.Where(a => a.UserId == userId);\n}\n```\n\n```csharp\n[Authorize(Roles = \"User,Organizer,Admin\")]\npublic async Task<IActionResult> Show(int id)\n{\n    var agenda = await AgendeAccesibile().FirstOrDefaultAsync(a => a.Id == id);\n    if (agenda is null) { return NotFound(); }\n    return View(agenda);\n}\n```\n\nAna este autentificată și scrie în browser `/Agendas/Show/2`. Ce răspuns primește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina agendei 1, singura la care are acces",
+    "correct": false,
+    "explanation": "Căutarea cere `Id == 2`. Nu se înlocuiește o agendă cu alta."
+   },
+   {
+    "id": "b",
+    "text": "404, la fel ca pentru o agendă care nu există",
+    "correct": true,
+    "explanation": "Corect. Pentru Ana, interogarea pornește doar de la agendele ei. Agenda 2 nu este printre ele, deci rezultatul este `null`."
+   },
+   {
+    "id": "c",
+    "text": "Pagina agendei 2, fiindcă rolul Organizer este acceptat",
+    "correct": false,
+    "explanation": "`[Authorize]` verifică doar rolul. Proprietarul este verificat de filtrul după `UserId`, care exclude agenda."
+   },
+   {
+    "id": "d",
+    "text": "Redirecționare la Login, fiindcă agenda nu este a ei",
+    "correct": false,
+    "explanation": "Ana este deja autentificată, iar acțiunea întoarce explicit `NotFound()`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0004",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "agende",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Acțiunea de creare a unei agende este:\n\n```csharp\n[HttpPost]\n[Authorize(Roles = \"User,Organizer,Admin\")]\npublic async Task<IActionResult> New(Agenda agenda)\n{\n    if (!ModelState.IsValid) { return View(agenda); }\n    db.Agendas.Add(agenda);\n    await db.SaveChangesAsync();\n    return RedirectToAction(\"Index\");\n}\n```\n\n`Agenda` are `Name` (obligatoriu) și `string? UserId`. Formularul trimite doar `Name`. Pagina `Index` arată toate agendele pentru Admin, iar pentru ceilalți doar pe cele cu `UserId` egal cu id-ul lor. Un utilizator cu rolul User creează agenda „Octombrie”. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se salvează și apare în listă, fiindcă autorul este autentificat",
+    "correct": false,
+    "explanation": "Autentificarea nu completează singură `UserId`. Valoarea trebuie luată din cont, în acțiune."
+   },
+   {
+    "id": "b",
+    "text": "Se salvează, dar el nu o vede în listă; Admin o vede",
+    "correct": true,
+    "explanation": "Corect. `UserId` rămâne `null`, fiindcă nimeni nu îl completează. Lipsește `agenda.UserId = _userManager.GetUserId(User);` înainte de salvare."
+   },
+   {
+    "id": "c",
+    "text": "Se salvează, iar toți utilizatorii o văd în listă",
+    "correct": false,
+    "explanation": "Filtrul compară `UserId` cu id-ul utilizatorului curent. `null` nu este egal cu id-ul niciunuia."
+   },
+   {
+    "id": "d",
+    "text": "Nu se salvează: `ModelState` este nevalid fără `UserId`",
+    "correct": false,
+    "explanation": "`UserId` este `string?`, deci opțional. Validarea trece fără el."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 4
+   },
+   {
+    "source": "C10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0005",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "agende",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "În pagina unui eveniment, dropdown-ul conține doar agendele utilizatorului curent. Formularul trimite la:\n\n```csharp\n[HttpPost]\n[Authorize(Roles = \"User,Organizer,Admin\")]\npublic async Task<IActionResult> AddAgenda(int eventId, int agendaId)\n{\n    db.EventAgendas.Add(new EventAgenda\n    {\n        EventId = eventId, AgendaId = agendaId, AddedDate = DateTime.Now\n    });\n    await db.SaveChangesAsync();\n    return Redirect(\"/Events/Show/\" + eventId);\n}\n```\n\nAgenda 2 este a lui Radu și nu conține evenimentul 3, care există. Ana modifică din uneltele browserului valoarea din formular și trimite `eventId=3&agendaId=2`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cererea este respinsă, fiindcă 2 nu era în dropdown",
+    "correct": false,
+    "explanation": "Serverul nu ține minte ce opțiuni a afișat. Primește doar valorile trimise."
+   },
+   {
+    "id": "b",
+    "text": "Cererea este respinsă de atributul `[Authorize]`",
+    "correct": false,
+    "explanation": "Ana are un rol permis. Atributul nu știe cui aparține agenda."
+   },
+   {
+    "id": "c",
+    "text": "Evenimentul 3 ajunge în agenda lui Radu",
+    "correct": true,
+    "explanation": "Corect. Acțiunea nu verifică proprietarul agendei. Lipsește o condiție de forma `a.Id == agendaId && a.UserId == userId`, verificată pe server."
+   },
+   {
+    "id": "d",
+    "text": "Evenimentul 3 ajunge într-o agendă a Anei",
+    "correct": false,
+    "explanation": "Codul folosește `agendaId` primit, adică 2. Nimic nu îl leagă de contul Anei."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 3
+   },
+   {
+    "source": "L10",
+    "page": 1
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0006",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "agende",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În `ApplicationUser` adaugi proprietățile de mai jos, apoi generezi o migrație. Ce coloane noi primește tabelul `AspNetUsers`?\n\n```csharp\npublic string? FirstName { get; set; }\npublic string? LastName { get; set; }\n\n[NotMapped]\npublic IEnumerable<SelectListItem>? AllRoles { get; set; }\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`FirstName` și `LastName`",
+    "correct": true,
+    "explanation": "Corect. `[NotMapped]` exclude `AllRoles` din baza de date. Lista este doar transportată spre un dropdown."
+   },
+   {
+    "id": "b",
+    "text": "`FirstName`, `LastName` și `AllRolesId`",
+    "correct": false,
+    "explanation": "O cheie externă ar apărea la o relație. `SelectListItem` nu este o entitate, iar proprietatea este exclusă din model."
+   },
+   {
+    "id": "c",
+    "text": "Niciuna: tabelul este creat de Identity",
+    "correct": false,
+    "explanation": "Clasa `ApplicationUser` extinde utilizatorul Identity, iar proprietățile ei noi devin coloane."
+   },
+   {
+    "id": "d",
+    "text": "`FirstName`, `LastName` și `AllRoles`",
+    "correct": false,
+    "explanation": "`AllRoles` este marcată cu `[NotMapped]`, deci nu are coloană."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0007",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "administrare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Administratorul schimbă numele de utilizator al Anei. `NormalizedUserName` este `ANA@TEST.COM` înainte de execuție.\n\n```csharp\nApplicationUser user = db.Users.First(u => u.UserName == \"ana@test.com\");\nuser.UserName = \"nou@test.com\";\ndb.SaveChanges();\n```\n\nPagina de Login caută utilizatorul cu `UserManager`. Cu ce nume se mai poate autentifica Ana?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Cu niciunul: contul devine nevalid",
+    "correct": false,
+    "explanation": "Contul funcționează, dar este găsit în continuare după valoarea normalizată veche."
+   },
+   {
+    "id": "b",
+    "text": "Doar cu `nou@test.com`",
+    "correct": false,
+    "explanation": "`SaveChanges` salvează doar `UserName`. Câmpul după care se caută nu s-a schimbat."
+   },
+   {
+    "id": "c",
+    "text": "Doar cu `ana@test.com`",
+    "correct": true,
+    "explanation": "Corect. Căutarea folosește `NormalizedUserName`, care a rămas vechi. `UserManager.UpdateAsync` ar fi actualizat ambele câmpuri."
+   },
+   {
+    "id": "d",
+    "text": "Cu oricare dintre cele două",
+    "correct": false,
+    "explanation": "Există o singură valoare normalizată, deci un singur nume este găsit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0008",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "administrare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Un administrator editează contul Anei, care are rolul Organizer, și lasă rolul neselectat: `roleName` este `null`.\n\n```csharp\nawait _userManager.RemoveFromRolesAsync(user, await _userManager.GetRolesAsync(user));\nif (roleName is null)\n{\n    TempData[\"message\"] = \"Selectați un rol\";\n    return RedirectToAction(\"Index\");\n}\nawait _userManager.AddToRoleAsync(user, roleName);\nreturn RedirectToAction(\"Index\");\n```\n\nCe rol are Ana după această cerere?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Organizer, fiindcă nu s-a apelat `SaveChanges`",
+    "correct": false,
+    "explanation": "Metodele din `UserManager` salvează singure, fără un apel separat."
+   },
+   {
+    "id": "b",
+    "text": "Organizer, fiindcă `return` anulează modificările",
+    "correct": false,
+    "explanation": "`RemoveFromRolesAsync` a salvat deja în baza de date. `return` nu dă înapoi nimic."
+   },
+   {
+    "id": "c",
+    "text": "User, rolul implicit al aplicației",
+    "correct": false,
+    "explanation": "Identity nu atribuie singur un rol. Un utilizator poate rămâne fără niciunul."
+   },
+   {
+    "id": "d",
+    "text": "Niciunul, deși apare mesajul „Selectați un rol”",
+    "correct": true,
+    "explanation": "Corect. Rolurile sunt scoase înainte de verificare, iar modificarea se salvează imediat. Verificarea trebuie făcută prima."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0009",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "administrare",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Pagina de editare a unui utilizator caută rolul lui curent. Pentru un cont fără niciun rol, pagina se oprește cu o excepție.\n\n```csharp\nViewBag.UserRole = await db.UserRoles\n    .Where(ur => ur.UserId == id)\n    .Select(ur => ur.RoleId)\n    .FirstAsync();\n```\n\nCe modifici, ca pagina să se deschidă și pentru el?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se adaugă `.OrderBy(ur => ur.RoleId)` înainte de `FirstAsync`",
+    "correct": false,
+    "explanation": "Ordonarea nu ajută: lista este tot goală, iar `FirstAsync` cere cel puțin un element."
+   },
+   {
+    "id": "b",
+    "text": "`FirstAsync` devine `SingleAsync`",
+    "correct": false,
+    "explanation": "`SingleAsync` aruncă și el o excepție dacă nu există niciun rezultat."
+   },
+   {
+    "id": "c",
+    "text": "`FirstAsync` devine `FirstOrDefaultAsync`",
+    "correct": true,
+    "explanation": "Corect. Pentru un rezultat gol se întoarce `null`, deci dropdown-ul se afișează fără o valoare selectată."
+   },
+   {
+    "id": "d",
+    "text": "`Where` se mută după `Select`",
+    "correct": false,
+    "explanation": "După `Select` rămâne doar `RoleId`, deci nu mai poți filtra după utilizator. Rezultatul gol nu este tratat nici așa."
+   }
+  ],
+  "refs": [
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0010",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "administrare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "`Agenda` are `string? UserId`, cheie externă opțională spre utilizator. Ana are două agende.\n\n```csharp\nvar user = await db.Users.FirstOrDefaultAsync(u => u.Id == id);\ndb.Users.Remove(user);\nawait db.SaveChangesAsync();\n```\n\nContextul este nou, `id` este al Anei, iar comportamentul la ștergere nu a fost configurat. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se șterge Ana, iar agendele rămân cu `UserId` null",
+    "correct": false,
+    "explanation": "Entity Framework Core ar pune `null` doar în agendele încărcate în context, de exemplu cu `Include`."
+   },
+   {
+    "id": "b",
+    "text": "Apare o excepție, iar Ana rămâne în bază",
+    "correct": true,
+    "explanation": "Corect. Baza nu șterge în cascadă la o cheie opțională, iar agendele nu au fost încărcate. Constrângerea de cheie externă respinge ștergerea."
+   },
+   {
+    "id": "c",
+    "text": "Se șterg Ana și agendele ei, prin cascadă",
+    "correct": false,
+    "explanation": "Cascada este implicită doar la o cheie externă obligatorie. Aici `UserId` acceptă `null`."
+   },
+   {
+    "id": "d",
+    "text": "Se șterge Ana, iar agendele păstrează id-ul ei",
+    "correct": false,
+    "explanation": "O cheie externă nu poate trimite la un rând care nu mai există. Baza respinge operația."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 4
+   },
+   {
+    "source": "L10",
+    "page": 3
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0011",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "O listă are 17 produse, afișate câte 5 pe pagină. Câte pagini sunt și câte produse apar pe ultima?",
+  "options": [
+   {
+    "id": "a",
+    "text": "3 pagini; 2 produse pe ultima",
+    "correct": false,
+    "explanation": "Cele două produse rămase au nevoie de o pagină în plus, a patra."
+   },
+   {
+    "id": "b",
+    "text": "3 pagini; 5 produse pe ultima",
+    "correct": false,
+    "explanation": "Partea întreagă a lui 17 / 5 este 3, dar astfel ultimele două produse nu ar apărea nicăieri."
+   },
+   {
+    "id": "c",
+    "text": "4 pagini; 5 produse pe ultima",
+    "correct": false,
+    "explanation": "Patru pagini pline ar însemna 20 de produse."
+   },
+   {
+    "id": "d",
+    "text": "4 pagini; 2 produse pe ultima",
+    "correct": true,
+    "explanation": "Corect. 17 / 5 = 3,4, iar plafonul este 4. Primele trei pagini au 15 produse, deci rămân două."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0012",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce valoare are `lastPage`?\n\n```csharp\nint totalItems = 7;\nint _perPage = 3;\nint lastPage = (int)Math.Ceiling((double)(totalItems / _perPage));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "3",
+    "correct": false,
+    "explanation": "Ar fi 3 dacă s-ar converti un operand înainte de împărțire. Aici se convertește rezultatul, deja trunchiat."
+   },
+   {
+    "id": "b",
+    "text": "Codul nu compilează",
+    "correct": false,
+    "explanation": "Argumentul lui `Math.Ceiling` este `double`, iar rezultatul este convertit la `int`. Compilează."
+   },
+   {
+    "id": "c",
+    "text": "2",
+    "correct": true,
+    "explanation": "Corect. Paranteza face împărțirea între întregi: 7 / 3 = 2. Conversia la `double` vine prea târziu. Corect: `(double)totalItems / _perPage`."
+   },
+   {
+    "id": "d",
+    "text": "2.33",
+    "correct": false,
+    "explanation": "`lastPage` este `int`, deci nu poate păstra zecimale."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0013",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În bază sunt 8 evenimente, iar `_perPage` este 3.\n\n```csharp\nint totalItems = await db.Events.CountAsync();\nint lastPage = (int)Math.Ceiling((double)totalItems / _perPage);\nif (!int.TryParse(HttpContext.Request.Query[\"page\"], out int currentPage) || currentPage < 1)\n{\n    currentPage = 1;\n}\nif (lastPage > 0 && currentPage > lastPage)\n{\n    currentPage = lastPage;\n}\n```\n\nCe pagini se afișează la `/Events/Index?page=doi`, respectiv la `/Events/Index?page=5`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina 1, respectiv o pagină goală",
+    "correct": false,
+    "explanation": "A doua condiție limitează numărul la ultima pagină, deci nu se ajunge la o listă goală."
+   },
+   {
+    "id": "b",
+    "text": "Eroare 500, respectiv pagina 3",
+    "correct": false,
+    "explanation": "`TryParse` întoarce `false`, fără excepție. Excepție ar fi aruncat `int.Parse`."
+   },
+   {
+    "id": "c",
+    "text": "Pagina 3, respectiv pagina 1",
+    "correct": false,
+    "explanation": "Regulile sunt inversate: valoarea nevalidă duce la prima pagină, iar cea prea mare, la ultima."
+   },
+   {
+    "id": "d",
+    "text": "Pagina 1, respectiv pagina 3",
+    "correct": true,
+    "explanation": "Corect. `TryParse` eșuează pentru `doi`, deci se alege prima pagină. Ultima pagină este 3 (plafon din 8 / 3), iar 5 o depășește."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   },
+   {
+    "source": "C10",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0014",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "greu",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Un coleg simplifică limitarea paginii curente, renunțând la condiția `lastPage > 0`:\n\n```csharp\nint lastPage = (int)Math.Ceiling((double)totalItems / 3);\nint currentPage = 1;\nif (currentPage > lastPage)\n{\n    currentPage = lastPage;\n}\nvar offset = (currentPage - 1) * 3;\n```\n\nCe valoare are `offset` când nu există niciun eveniment (`totalItems` este 0)?",
+  "options": [
+   {
+    "id": "a",
+    "text": "-3",
+    "correct": true,
+    "explanation": "Corect. `lastPage` este 0, deci `currentPage` devine 0, iar (0 − 1) · 3 = −3. Condiția `lastPage > 0` evită tocmai acest caz."
+   },
+   {
+    "id": "b",
+    "text": "3",
+    "correct": false,
+    "explanation": "Offsetul 3 corespunde paginii 2. Aici pagina curentă scade, nu crește."
+   },
+   {
+    "id": "c",
+    "text": "0",
+    "correct": false,
+    "explanation": "Ar fi 0 dacă pagina curentă ar rămâne 1. Fără condiția eliminată, ea devine 0."
+   },
+   {
+    "id": "d",
+    "text": "Nu se calculează: împărțirea la zero aruncă o excepție",
+    "correct": false,
+    "explanation": "Zero este deîmpărțitul, nu împărțitorul: 0 / 3 = 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0015",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În bază sunt evenimentele E1, E2, …, E7, în ordinea datei. Pentru pagina 2, un student scrie `Take` înaintea lui `Skip`:\n\n```csharp\nvar pagina = await db.Events\n    .OrderBy(e => e.Date).ThenBy(e => e.Id)\n    .Take(3)\n    .Skip(3)\n    .ToListAsync();\n```\n\nCe conține `pagina`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "E4, E5, E6",
+    "correct": false,
+    "explanation": "Acesta este rezultatul pentru `Skip(3).Take(3)`. Operațiile se aplică în ordinea scrisă."
+   },
+   {
+    "id": "b",
+    "text": "E4, E5, E6, E7",
+    "correct": false,
+    "explanation": "Ar fi rezultatul lui `Skip(3)` singur. Aici `Take(3)` a redus deja lista la trei elemente."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: lista este goală",
+    "correct": true,
+    "explanation": "Corect. `Take(3)` păstrează E1, E2, E3, apoi `Skip(3)` le sare pe toate. Ordinea corectă este `Skip`, apoi `Take`."
+   },
+   {
+    "id": "d",
+    "text": "E1, E2, E3",
+    "correct": false,
+    "explanation": "Acestea rămân după `Take(3)`, dar `Skip(3)` le elimină."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0016",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Zece evenimente au aceeași dată. Lista este paginată cu `OrderBy(e => e.Date).Skip(offset).Take(3)`. Uneori, un eveniment apare și pe pagina 1, și pe pagina 2, iar altul nu apare nicăieri. Datele din bază nu se schimbă între cereri. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Take(3)` alege la întâmplare trei dintre rândurile rămase",
+    "correct": false,
+    "explanation": "`Take` ia primele rânduri în ordinea dată. Problema este că ordinea însăși nu este complet stabilită."
+   },
+   {
+    "id": "b",
+    "text": "Lipsește `CountAsync` înainte de fiecare `Skip`",
+    "correct": false,
+    "explanation": "Numărarea ajută la calculul ultimei pagini. Nu influențează ce rânduri aduce `Skip`."
+   },
+   {
+    "id": "c",
+    "text": "`Skip` sare un număr de rânduri ales de browser",
+    "correct": false,
+    "explanation": "Offsetul este calculat pe server, din numărul paginii și din mărimea ei."
+   },
+   {
+    "id": "d",
+    "text": "Ordinea poate diferi între două interogări",
+    "correct": true,
+    "explanation": "Corect. Ordonarea nu este unică: la date egale, baza nu garantează aceeași ordine de fiecare dată. `ThenBy(e => e.Id)` face ordonarea unică."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0017",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "În bază sunt 5000 de evenimente. Ambele fragmente afișează corect pagina 1:\n\n```csharp\n// fragmentul A\nvar a = await db.Events.OrderBy(e => e.Id).Skip(0).Take(3).ToListAsync();\n// fragmentul B\nvar toate = await db.Events.OrderBy(e => e.Id).ToListAsync();\nvar b = toate.Skip(0).Take(3).ToList();\n```\n\nCâte rânduri aduce fiecare din baza de date?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele aduc 5000",
+    "correct": false,
+    "explanation": "În A, `db.Events…Take(3)` este încă o interogare. Limita ajunge în SQL."
+   },
+   {
+    "id": "b",
+    "text": "A aduce 3, B aduce 5000",
+    "correct": true,
+    "explanation": "Corect. În A, `Skip` și `Take` fac parte din SQL. În B, `ToListAsync` execută interogarea înainte de ele, iar tăierea se face în memorie."
+   },
+   {
+    "id": "c",
+    "text": "A aduce 5000, B aduce 3",
+    "correct": false,
+    "explanation": "Este invers: contează ce s-a scris înainte de `ToListAsync`."
+   },
+   {
+    "id": "d",
+    "text": "Ambele aduc 3",
+    "correct": false,
+    "explanation": "În B, `ToListAsync` apare înaintea lui `Take`, deci interogarea trimisă nu conține limita."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 11
+   },
+   {
+    "source": "C10",
+    "page": 8
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0018",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În bază sunt 7 evenimente. Pe pagina 1 apar corect trei, dar bara de paginare are un singur link numerotat, spre pagina 1.\n\n```csharp\nvar pagina = db.Events.OrderBy(e => e.Id).Skip(offset).Take(3);\nint totalItems = await pagina.CountAsync();\nint lastPage = (int)Math.Ceiling((double)totalItems / 3);\nViewBag.Events = await pagina.ToListAsync();\n```\n\nCare este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se numără doar evenimentele din pagina curentă",
+    "correct": true,
+    "explanation": "Corect. `CountAsync` se aplică după `Take(3)`, deci dă 3, iar `lastPage` este 1. Numărarea se face pe interogarea completă."
+   },
+   {
+    "id": "b",
+    "text": "`lastPage` trebuie calculat după `ToListAsync`",
+    "correct": false,
+    "explanation": "Ordinea celor două linii nu schimbă valoarea lui `totalItems`."
+   },
+   {
+    "id": "c",
+    "text": "Conversia la `double` rotunjește 7 / 3 în jos",
+    "correct": false,
+    "explanation": "`Math.Ceiling` rotunjește în sus. Problema este că `totalItems` nu este 7."
+   },
+   {
+    "id": "d",
+    "text": "`CountAsync` golește interogarea înainte de `ToListAsync`",
+    "correct": false,
+    "explanation": "O interogare poate fi executată de mai multe ori. Cele trei evenimente apar corect."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0019",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Acțiunea setează `ViewBag.PaginationBaseUrl = \"/Events/Index/?page\"`, `ViewBag.lastPage = 3` și `ViewBag.CurrentPage = 1`. View-ul conține:\n\n```cshtml\n@for (int i = 1; i <= ViewBag.lastPage; i++)\n{\n    <li class=\"page-item @(i == ViewBag.CurrentPage ? \"active\" : \"\")\">\n        <a class=\"page-link\" href=\"@ViewBag.PaginationBaseUrl=@i\">@(i)</a>\n    </li>\n}\n```\n\nCe adresă are linkul cu textul „2”?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`/Events/Index/?page=1`",
+    "correct": false,
+    "explanation": "`CurrentPage` alege doar clasa `active`. În adresă se folosește `i`."
+   },
+   {
+    "id": "b",
+    "text": "`/Events/Index/?page`",
+    "correct": false,
+    "explanation": "Acesta este doar începutul. Numărul se adaugă în View, cu `=@i`."
+   },
+   {
+    "id": "c",
+    "text": "`/Events/Index/?page=@i`",
+    "correct": false,
+    "explanation": "Razor înlocuiește `@i` cu valoarea lui, pe server. Browserul primește numărul."
+   },
+   {
+    "id": "d",
+    "text": "`/Events/Index/?page=2`",
+    "correct": true,
+    "explanation": "Corect. View-ul scrie începutul adresei, semnul `=` și valoarea lui `i`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 9
+   },
+   {
+    "source": "C10",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0020",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "paginare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Paginarea are 4 evenimente pe pagină, iar utilizatorul cere pagina 3:\n\n```csharp\nvar pagina = await db.Events.OrderBy(e => e.Id)\n    .Skip((currentPage - 1) * 4).Take(4)\n    .ToListAsync();\n```\n\nCum se termină comanda SQL trimisă către SQL Server? (valorile parametrilor sunt scrise direct)",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ORDER BY [e].[Id] OFFSET 4 ROWS FETCH NEXT 8 ROWS ONLY`",
+    "correct": false,
+    "explanation": "Valorile sunt inversate: `OFFSET` este numărul de rânduri sărite."
+   },
+   {
+    "id": "b",
+    "text": "`ORDER BY [e].[Id] OFFSET 12 ROWS FETCH NEXT 4 ROWS ONLY`",
+    "correct": false,
+    "explanation": "12 este 3 · 4. Înaintea paginii 3 sunt doar două pagini, adică 8 rânduri."
+   },
+   {
+    "id": "c",
+    "text": "`ORDER BY [e].[Id]`, iar paginarea se face apoi în memorie",
+    "correct": false,
+    "explanation": "`Skip` și `Take` sunt scrise înainte de `ToListAsync`, deci sunt traduse în SQL."
+   },
+   {
+    "id": "d",
+    "text": "`ORDER BY [e].[Id] OFFSET 8 ROWS FETCH NEXT 4 ROWS ONLY`",
+    "correct": true,
+    "explanation": "Corect. `Skip` devine `OFFSET`, cu (3 − 1) · 4 = 8, iar `Take` devine `FETCH NEXT`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 10
+   },
+   {
+    "source": "C10",
+    "page": 11
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0021",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "editor",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Librăria Summernote și jQuery sunt încărcate corect. `Summernote.js` conține:\n\n```javascript\n$(document).ready(function () {\n    $('.summernote').summernote({ height: 300 });\n});\n```\n\nÎn View este `<textarea asp-for=\"Description\" class=\"form-control\"></textarea>`. În pagină apare un câmp obișnuit, fără editor. Ce lipsește?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apelul `@Html.Raw` în jurul câmpului",
+    "correct": false,
+    "explanation": "`Html.Raw` privește afișarea textului salvat, nu pornirea editorului în browser."
+   },
+   {
+    "id": "b",
+    "text": "Atributul `id=\"summernote\"` pe câmp",
+    "correct": false,
+    "explanation": "Selectorul începe cu punct, deci caută o clasă. Un id s-ar căuta cu `#`."
+   },
+   {
+    "id": "c",
+    "text": "Atributul `type=\"summernote\"` pe câmp",
+    "correct": false,
+    "explanation": "Un `<textarea>` nu are atributul `type`, iar scriptul nu îl caută."
+   },
+   {
+    "id": "d",
+    "text": "Clasa `summernote` pe câmp",
+    "correct": true,
+    "explanation": "Corect. Selectorul `.summernote` alege elementele cu această clasă. Fără ea, inițializarea nu găsește niciun element."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   },
+   {
+    "source": "C10",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0022",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "editor",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Layout-ul încarcă scripturile în ordinea:\n\n```cshtml\n<script src=\"https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-lite.min.js\"></script>\n<script src=\"~/lib/jquery/dist/jquery.min.js\"></script>\n<script src=\"~/js/Summernote.js\"></script>\n```\n\n`Summernote.js` apelează `$('.summernote').summernote({ … })`. Editorul nu apare. De ce?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fișierul de inițializare trebuie să fie înaintea celorlalte două",
+    "correct": false,
+    "explanation": "Inițializarea folosește și jQuery, și Summernote, deci trebuie să fie ultima."
+   },
+   {
+    "id": "b",
+    "text": "Librăria este un plugin jQuery și se încarcă înainte ca jQuery să existe",
+    "correct": true,
+    "explanation": "Corect. Ordinea corectă este jQuery, librăria Summernote, apoi inițializarea."
+   },
+   {
+    "id": "c",
+    "text": "Scripturile de editor se includ doar în pagina cu formularul",
+    "correct": false,
+    "explanation": "Includerea în layout funcționează: scriptul acționează doar unde găsește clasa."
+   },
+   {
+    "id": "d",
+    "text": "Fișierele de pe un CDN nu se pot combina cu cele din `wwwroot`",
+    "correct": false,
+    "explanation": "Browserul încarcă scripturi din ambele surse fără probleme. Contează ordinea lor."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 13
+   },
+   {
+    "source": "C10",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0023",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "editor",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Butoanele editorului Summernote au două săgeți, fiindcă Bootstrap adaugă și el una elementelor cu clasa `dropdown-toggle`. Elementul care conține editorul are clasa `note-editor`. În `site.css` adaugi:\n\n```css\n.note-editor .dropdown-toggle::after {\n  display: none;\n}\n```\n\nCe se întâmplă cu un meniu dropdown Bootstrap din bara de navigare, aflată în afara editorului?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Dispare cu totul",
+    "correct": false,
+    "explanation": "Regula ascunde doar pseudo-elementul `::after`, adică săgeata, și doar în editor."
+   },
+   {
+    "id": "b",
+    "text": "Primește două săgeți",
+    "correct": false,
+    "explanation": "A doua săgeată vine din Summernote, care nu desenează nimic în bara de navigare."
+   },
+   {
+    "id": "c",
+    "text": "Își pierde și el săgeata",
+    "correct": false,
+    "explanation": "S-ar întâmpla cu selectorul `.dropdown-toggle::after`, fără `.note-editor` în față."
+   },
+   {
+    "id": "d",
+    "text": "Își păstrează săgeata",
+    "correct": true,
+    "explanation": "Corect. Selectorul cere ca `dropdown-toggle` să fie în interiorul unui element `note-editor`. Bara de navigare nu este acolo."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0024",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "În baza de date, descrierea este `<b>Git</b>`. View-ul conține:\n\n```cshtml\n<p>@Model.Description</p>\n```\n\nCe vede utilizatorul în pagină?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`&lt;b&gt;Git&lt;/b&gt;`",
+    "correct": false,
+    "explanation": "Acesta este HTML-ul din sursa paginii. Browserul afișează entitățile ca `<` și `>`."
+   },
+   {
+    "id": "b",
+    "text": "Git, cu font normal",
+    "correct": false,
+    "explanation": "Codificarea nu elimină tagurile, ci le face vizibile ca text."
+   },
+   {
+    "id": "c",
+    "text": "`<b>Git</b>`, ca text",
+    "correct": true,
+    "explanation": "Corect. `@` codifică textul: browserul primește `&lt;b&gt;Git&lt;/b&gt;`. Pentru formatare este nevoie de `@Html.Raw`."
+   },
+   {
+    "id": "d",
+    "text": "Git, îngroșat (bold)",
+    "correct": false,
+    "explanation": "Așa ar arăta cu `@Html.Raw(Model.Description)`. `@` singur nu trimite taguri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   },
+   {
+    "source": "C10",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0025",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Un atacator salvează `<script>…</script>` în descrierea unui eveniment, iar pagina o afișează cu `@Html.Raw`, fără sanitizare. Unde se execută scriptul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "În baza de date, când se salvează evenimentul",
+    "correct": false,
+    "explanation": "Baza stochează textul. Execuția codului SQL din date ar fi alt atac, SQL injection."
+   },
+   {
+    "id": "b",
+    "text": "În browserul fiecărui utilizator care deschide pagina",
+    "correct": true,
+    "explanation": "Corect. Serverul trimite textul neschimbat, ca parte din HTML. Browserul vizitatorului îl tratează ca pe un script al paginii."
+   },
+   {
+    "id": "c",
+    "text": "Doar în browserul atacatorului, când trimite formularul",
+    "correct": false,
+    "explanation": "Pericolul vine tocmai din faptul că textul este salvat și ajunge la alți utilizatori."
+   },
+   {
+    "id": "d",
+    "text": "Pe server, când acțiunea citește evenimentul din bază",
+    "correct": false,
+    "explanation": "Pentru server, descrierea este un șir de caractere. El nu execută JavaScript din ea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 18
+   },
+   {
+    "source": "C10",
+    "page": 19
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0026",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce conține `rezultat`?\n\n```csharp\nvar sanitizer = new HtmlSanitizer();\nvar rezultat = sanitizer.Sanitize(\n    \"<p onclick=\\\"fura()\\\">Salut</p><script>fura()</script>\");\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`&lt;p&gt;Salut&lt;/p&gt;`",
+    "correct": false,
+    "explanation": "Codificarea este făcută de Razor, cu `@`. `HtmlSanitizer` păstrează tagurile sigure ca HTML."
+   },
+   {
+    "id": "b",
+    "text": "`<p>Salut</p>fura()`",
+    "correct": false,
+    "explanation": "Conținutul scriptului este eliminat odată cu tagul. Nu rămâne ca text."
+   },
+   {
+    "id": "c",
+    "text": "`<p onclick=\"fura()\">Salut</p>`",
+    "correct": false,
+    "explanation": "Și atributele de tip eveniment pot executa JavaScript, deci sunt eliminate."
+   },
+   {
+    "id": "d",
+    "text": "`<p>Salut</p>`",
+    "correct": true,
+    "explanation": "Corect. Paragraful este permis, dar atributul de eveniment `onclick` se elimină. Tagul `<script>` dispare cu tot cu conținut."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0027",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Descrierea se afișează cu `@Html.Raw`. După modificarea de mai jos, un `<script>` trimis în descriere ajunge în continuare în bază.\n\n```csharp\nvar sanitizer = new HtmlSanitizer();\nsanitizer.Sanitize(ev.Description);\nif (ModelState.IsValid)\n{\n    db.Events.Add(ev);\n    await db.SaveChangesAsync();\n}\n```\n\nCe este greșit?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ModelState.IsValid` readuce valoarea trimisă din formular",
+    "correct": false,
+    "explanation": "Proprietatea doar spune dacă există erori. Nu schimbă obiectul `ev`."
+   },
+   {
+    "id": "b",
+    "text": "`HtmlSanitizer` elimină scripturile doar la afișare",
+    "correct": false,
+    "explanation": "Clasa prelucrează textul în momentul apelului. Afișarea nu o mai folosește."
+   },
+   {
+    "id": "c",
+    "text": "`Sanitize` trebuie apelată după `SaveChangesAsync`",
+    "correct": false,
+    "explanation": "Atunci textul periculos ar fi deja salvat. Sanitizarea se face înainte."
+   },
+   {
+    "id": "d",
+    "text": "Rezultatul lui `Sanitize` nu este folosit",
+    "correct": true,
+    "explanation": "Corect. Metoda întoarce un șir nou. Șirul primit nu se modifică, deci se salvează textul original."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 21
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0028",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`Description` are `[Required]`. Acțiunea nu conține altă verificare:\n\n```csharp\n[HttpPost]\npublic async Task<IActionResult> New(Event ev)\n{\n    ev.Description = new HtmlSanitizer().Sanitize(ev.Description);\n    if (ModelState.IsValid)\n    {\n        db.Events.Add(ev);\n        await db.SaveChangesAsync();\n        return RedirectToAction(\"Index\");\n    }\n    return View(ev);\n}\n```\n\nCelelalte câmpuri sunt valide. Descrierea trimisă este `<script>alert(1)</script>`. Ce se întâmplă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`Sanitize` aruncă o excepție pentru text periculos",
+    "correct": false,
+    "explanation": "Metoda nu semnalează o eroare. Întoarce textul rămas, aici șirul gol."
+   },
+   {
+    "id": "b",
+    "text": "Evenimentul se salvează cu scriptul în descriere",
+    "correct": false,
+    "explanation": "`Sanitize` elimină tagul `<script>`, iar rezultatul este atribuit proprietății."
+   },
+   {
+    "id": "c",
+    "text": "Evenimentul se salvează cu descrierea goală",
+    "correct": true,
+    "explanation": "Corect. `[Required]` a fost verificat înainte de acțiune, pe textul original. `ModelState` nu se recalculează după sanitizare."
+   },
+   {
+    "id": "d",
+    "text": "Formularul reapare, fiindcă descrierea a devenit goală",
+    "correct": false,
+    "explanation": "Ar fi nevoie de o verificare scrisă de tine, cu `ModelState.AddModelError`, după sanitizare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 21
+   },
+   {
+    "source": "C10",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0029",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Descrierea se afișează cu `@Html.Raw`. Un coleg curăță textul cu JavaScript, în browser, înainte de trimiterea formularului. Pe server, acțiunea salvează descrierea așa cum o primește. De ce nu este suficient?",
+  "options": [
+   {
+    "id": "a",
+    "text": "JavaScript nu poate citi conținutul unui `<textarea>`",
+    "correct": false,
+    "explanation": "Îl poate citi și modifica. Problema este că atacatorul nu este obligat să ruleze acel cod."
+   },
+   {
+    "id": "b",
+    "text": "Razor adaugă la loc tagurile eliminate în browser",
+    "correct": false,
+    "explanation": "`Html.Raw` afișează exact textul salvat, fără să adauge nimic."
+   },
+   {
+    "id": "c",
+    "text": "O cerere POST poate fi trimisă direct, fără pagina cu formularul",
+    "correct": true,
+    "explanation": "Corect. Atacatorul ocolește astfel scriptul din browser. Sanitizarea trebuie făcută pe server, înainte de salvare."
+   },
+   {
+    "id": "d",
+    "text": "Scriptul din browser rulează abia după salvarea datelor",
+    "correct": false,
+    "explanation": "Poate rula înainte de trimitere. Chiar și așa, el poate fi ocolit."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0030",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Ieri au fost salvate evenimente cu descrieri nesanitizate. Astăzi, aplicația primește trei modificări: sanitizare în New, sanitizare în Edit și afișarea descrierii cu `@Html.Raw`. Un eveniment de ieri conține un `<script>`. Ce se întâmplă când cineva îi deschide pagina?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Scriptul se execută: descrierea veche nu a fost sanitizată",
+    "correct": true,
+    "explanation": "Corect. Sanitizarea acționează doar la salvare. Evenimentul trebuie salvat din nou prin Edit sau curățat în bază."
+   },
+   {
+    "id": "b",
+    "text": "Apare o excepție, fiindcă textul nu este sigur",
+    "correct": false,
+    "explanation": "Nu există o verificare la afișare, deci pagina se încarcă fără eroare."
+   },
+   {
+    "id": "c",
+    "text": "Scriptul nu se execută, fiindcă `Html.Raw` aplică sanitizarea la afișare",
+    "correct": false,
+    "explanation": "`Html.Raw` nu verifică nimic. Trimite textul exact cum este în bază."
+   },
+   {
+    "id": "d",
+    "text": "Scriptul nu se execută, fiindcă pachetul curăță și rândurile existente",
+    "correct": false,
+    "explanation": "Instalarea unui pachet nu modifică baza de date. El rulează doar unde este apelat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 23
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0031",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "xss",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "Orice utilizator poate completa câmpurile de mai jos, iar aplicația nu sanitizează nimic.\n\n| Câmp | În View |\n|---|---|\n| titlul | `<h2>@Model.Title</h2>` |\n| descrierea | `<div>@Html.Raw(Model.Description)</div>` |\n| biografia autorului | `<p>@Html.Raw(Model.User.Bio)</p>` |\n| recenzia | `<p>@rev.Content</p>` |\n\nSelectează toate câmpurile prin care un `<script>` salvat s-ar executa în pagină.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Biografia autorului",
+    "correct": true,
+    "explanation": "Corect. Și aici codificarea este oprită cu `Html.Raw`. Nu contează că textul vine din alt tabel."
+   },
+   {
+    "id": "b",
+    "text": "Titlul",
+    "correct": false,
+    "explanation": "`@` codifică textul, deci tagul `<script>` se vede ca text, fără să se execute."
+   },
+   {
+    "id": "c",
+    "text": "Recenzia",
+    "correct": false,
+    "explanation": "Este afișată cu `@`, care codifică, chiar dacă textul este scris de un utilizator necunoscut."
+   },
+   {
+    "id": "d",
+    "text": "Descrierea",
+    "correct": true,
+    "explanation": "Corect. `Html.Raw` oprește codificarea, deci tagul ajunge neschimbat în HTML."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 18
+   },
+   {
+    "source": "C10",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0032",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "usor",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "De ce se folosește `method=\"get\"`, nu `post`, la formularul de căutare a evenimentelor?",
+  "options": [
+   {
+    "id": "a",
+    "text": "GET criptează textul căutat, iar POST îl trimite vizibil în adresă",
+    "correct": false,
+    "explanation": "GET este cel care pune textul în adresă. Niciunul nu criptează; asta face HTTPS."
+   },
+   {
+    "id": "b",
+    "text": "Textul căutat apare în URL, deci rezultatele pot fi trimise altcuiva",
+    "correct": true,
+    "explanation": "Corect. Căutarea doar citește date, iar adresa de forma `/Events/Index?search=rock` descrie complet rezultatul."
+   },
+   {
+    "id": "c",
+    "text": "Doar la GET acțiunea poate citi valoarea trimisă de un `<input>`",
+    "correct": false,
+    "explanation": "Și la POST se pot citi valorile, din corpul cererii. Diferența este locul în care sunt trimise."
+   },
+   {
+    "id": "d",
+    "text": "La POST, Entity Framework Core nu poate executa interogări SELECT",
+    "correct": false,
+    "explanation": "Verbul HTTP nu influențează ce interogări poate face acțiunea."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0033",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Formularul de căutare este:\n\n```cshtml\n<form method=\"get\" asp-controller=\"Events\" asp-action=\"Index\">\n    <input type=\"text\" name=\"text\" />\n    <button type=\"submit\">Caută</button>\n</form>\n```\n\nAcțiunea `Index`:\n\n```csharp\nvar search = HttpContext.Request.Query[\"search\"].ToString().Trim();\nif (search != \"\")\n{\n    events = events.Where(ev => ev.Title.Contains(search));\n}\n```\n\n`events` conține la început toate evenimentele. Utilizatorul caută „rock”. Ce vede?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Evenimentele cu „rock” în titlu",
+    "correct": false,
+    "explanation": "Numele din formular este `text`, iar acțiunea citește `search`. Cele două trebuie să coincidă."
+   },
+   {
+    "id": "b",
+    "text": "Toate evenimentele",
+    "correct": true,
+    "explanation": "Corect. Formularul trimite `?text=rock`. Parametrul `search` lipsește, deci `ToString()` dă șirul gol, iar filtrul nu se aplică."
+   },
+   {
+    "id": "c",
+    "text": "O eroare: `search` este `null`",
+    "correct": false,
+    "explanation": "Pentru un parametru absent, `Query[\"search\"].ToString()` dă șirul gol, nu `null`."
+   },
+   {
+    "id": "d",
+    "text": "O listă goală",
+    "correct": false,
+    "explanation": "Pentru un șir gol, `Where` nu se execută deloc, deci nu se elimină niciun eveniment."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   },
+   {
+    "source": "C10",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0034",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "usor",
+  "kind": "calcul",
+  "answerType": "single",
+  "prompt": "Căutarea a găsit evenimentele 2 și 5 după titlu, iar în recenzii s-au găsit id-urile de evenimente 5, 5 și 8. Ce conține `mergedIds`?\n\n```csharp\nList<int> mergedIds = eventIds.Union(idsFromReviews).ToList();\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "2, 5, 5, 5, 8",
+    "correct": false,
+    "explanation": "Acesta este rezultatul lui `Concat`, care păstrează dublurile."
+   },
+   {
+    "id": "b",
+    "text": "2, 5, 8",
+    "correct": true,
+    "explanation": "Corect. `Union` reunește listele și păstrează fiecare valoare o singură dată."
+   },
+   {
+    "id": "c",
+    "text": "5",
+    "correct": false,
+    "explanation": "Ar fi rezultatul lui `Intersect`: valorile aflate în ambele liste."
+   },
+   {
+    "id": "d",
+    "text": "2, 5, 5, 8",
+    "correct": false,
+    "explanation": "`Union` elimină și repetările din interiorul celei de-a doua liste."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0035",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Căutarea în recenzii este scrisă astfel:\n\n```csharp\nList<int> ids = await db.Reviews\n    .Where(r => r.Content.Contains(search))\n    .Select(r => r.Id)\n    .ToListAsync();\nevents = db.Events.Where(ev => ids.Contains(ev.Id));\n```\n\n| Reviews.Id | EventId | Content |\n|---|---|---|\n| 1 | 3 | muzica live |\n| 2 | 1 | locuri bune |\n| 3 | 2 | sunet bun |\n\nEvenimentele au id-urile 1, 2 și 3. Ce eveniment apare la căutarea „live”?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Evenimentul 3",
+    "correct": false,
+    "explanation": "Acesta ar fi rezultatul corect, obținut cu `.Select(r => r.EventId)`."
+   },
+   {
+    "id": "b",
+    "text": "Niciunul",
+    "correct": false,
+    "explanation": "Codul compilează și găsește id-ul 1, care există și în `Events`. De aceea greșeala trece ușor neobservată."
+   },
+   {
+    "id": "c",
+    "text": "Evenimentul 2",
+    "correct": false,
+    "explanation": "Recenzia evenimentului 2 nu conține „live”, iar id-ul găsit nu este 2."
+   },
+   {
+    "id": "d",
+    "text": "Evenimentul 1",
+    "correct": true,
+    "explanation": "Corect. Recenzia potrivită are `Id` 1, iar codul folosește acest id ca și cum ar fi al evenimentului. Trebuia selectat `r.EventId`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0036",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Căutarea „rock” găsește 5 evenimente, afișate câte 3 pe pagină. Prima pagină este corectă. După clic pe „2”, apar evenimente care nu au legătură cu „rock”. Linkurile de paginare folosesc mereu `ViewBag.PaginationBaseUrl = \"/Events/Index/?page\"`. Care este cauza?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Linkul nu conține `search`, deci se paginează toate evenimentele",
+    "correct": true,
+    "explanation": "Corect. Fiecare cerere este independentă. Textul căutat trebuie pus în adresa fiecărui link de paginare."
+   },
+   {
+    "id": "b",
+    "text": "Filtrul se aplică după `Skip` și `Take`, deci se pierde la pagina 2",
+    "correct": false,
+    "explanation": "Atunci și prima pagină ar fi greșită. Aici linkul spre pagina 2 cere altceva."
+   },
+   {
+    "id": "c",
+    "text": "`ViewBag` păstrează textul căutat doar pentru două cereri",
+    "correct": false,
+    "explanation": "`ViewBag` ține o singură cerere. Textul trebuie retrimis de browser."
+   },
+   {
+    "id": "d",
+    "text": "Pagina 2 trebuie cerută prin POST, ca să păstreze filtrul",
+    "correct": false,
+    "explanation": "Și la GET filtrul se păstrează, dacă parametrul `search` este în adresă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 26
+   },
+   {
+    "source": "C10",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c18-0037",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "greu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pentru textul căutat `C#`, linkul spre pagina 2 este construit fără `Uri.EscapeDataString`:\n\n```text\n/Events/Index/?search=C#&page=2\n```\n\nAcțiunea afișează pagina 1 când parametrul `page` lipsește. Ce afișează după clic pe acest link?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pagina 1 a rezultatelor pentru „C”",
+    "correct": true,
+    "explanation": "Corect. Într-o adresă, `#` începe fragmentul, pe care browserul nu îl trimite. Serverul primește doar `?search=C`."
+   },
+   {
+    "id": "b",
+    "text": "Pagina 1, cu toate evenimentele",
+    "correct": false,
+    "explanation": "Parametrul `search` ajunge la server, dar trunchiat. Filtrul se aplică pentru „C”."
+   },
+   {
+    "id": "c",
+    "text": "Pagina 2 a rezultatelor pentru „C”",
+    "correct": false,
+    "explanation": "Și `&page=2` este după `#`, deci nu ajunge nici el la server."
+   },
+   {
+    "id": "d",
+    "text": "Pagina 2 a rezultatelor pentru „C#”",
+    "correct": false,
+    "explanation": "Ar funcționa cu `search=C%23&page=2`, adresa obținută prin codificare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0038",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce condiție SQL generează Entity Framework Core pentru SQL Server, când `search` este `\"rock\"`? (valoarea parametrului este scrisă direct)\n\n```csharp\ndb.Events.Where(ev => ev.Title.Contains(search))\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`[Title] LIKE N'%rock%'`",
+    "correct": true,
+    "explanation": "Corect. `Contains` pe un șir caută textul oriunde în coloană, deci are `%` la ambele capete. În comanda reală urmează și clauza `ESCAPE`."
+   },
+   {
+    "id": "b",
+    "text": "`[Title] = N'rock'`",
+    "correct": false,
+    "explanation": "Egalitatea ar găsi doar titlurile formate exact din acest cuvânt."
+   },
+   {
+    "id": "c",
+    "text": "`[Title] LIKE N'rock%'`",
+    "correct": false,
+    "explanation": "Acest șablon corespunde lui `StartsWith`: titlul începe cu textul."
+   },
+   {
+    "id": "d",
+    "text": "`[Title] IN (N'rock')`",
+    "correct": false,
+    "explanation": "`IN` apare la `lista.Contains(ev.Id)`, unde `Contains` este apelat pe o colecție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0039",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "În bază sunt 7 evenimente. Doar evenimentele 5 și 6, în ordinea afișării, conțin „rock” în titlu. Căutarea este scrisă astfel:\n\n```csharp\nvar pagina = await db.Events\n    .OrderBy(e => e.Date).ThenBy(e => e.Id)\n    .Skip(offset).Take(3)\n    .Where(e => e.Title.Contains(\"rock\"))\n    .ToListAsync();\n```\n\nCe se afișează pe pagina 1, unde `offset` este 0?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eroare: `Where` nu poate urma după `Take`",
+    "correct": false,
+    "explanation": "Este permis: interogarea se traduce printr-o subinterogare. Rezultatul este însă altul decât cel dorit."
+   },
+   {
+    "id": "b",
+    "text": "Evenimentele 5 și 6",
+    "correct": false,
+    "explanation": "Așa ar fi dacă filtrul s-ar aplica înaintea paginării."
+   },
+   {
+    "id": "c",
+    "text": "Evenimentele 1, 2 și 3",
+    "correct": false,
+    "explanation": "Acestea sunt luate de `Take(3)`, dar filtrul le elimină, fiindcă nu conțin textul."
+   },
+   {
+    "id": "d",
+    "text": "Nimic, deși două evenimente se potrivesc",
+    "correct": true,
+    "explanation": "Corect. Se iau întâi primele trei evenimente din toată lista, apoi se caută doar printre ele. Filtrul trebuie pus înainte de `Skip` și `Take`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 26
+   },
+   {
+    "source": "C10",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c18-0040",
+  "subject": "daw",
+  "chapter": "18",
+  "topic": "cautare",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "După căutare, acțiunea setează `ViewBag.SearchString = search;`, iar formularul conține:\n\n```cshtml\n<input type=\"text\" name=\"search\" value=\"@ViewBag.SearchString\" />\n```\n\nLa ce folosește atributul `value`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Linkurile de paginare păstrează singure textul căutat",
+    "correct": false,
+    "explanation": "Linkurile se construiesc separat. Ele nu citesc valoarea câmpului."
+   },
+   {
+    "id": "b",
+    "text": "Textul este codificat înainte de a fi pus în URL",
+    "correct": false,
+    "explanation": "Browserul codifică singur câmpurile la trimiterea formularului."
+   },
+   {
+    "id": "c",
+    "text": "Acțiunea știe ce parametru să citească din URL",
+    "correct": false,
+    "explanation": "Parametrul primește numele din atributul `name`, nu din `value`."
+   },
+   {
+    "id": "d",
+    "text": "Textul căutat rămâne în câmp după afișarea rezultatelor",
+    "correct": true,
+    "explanation": "Corect. Pagina se generează din nou la fiecare cerere. Fără `value`, câmpul ar fi gol."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C10",
+    "page": 24
+   },
+   {
+    "source": "C10",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]

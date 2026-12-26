@@ -1,0 +1,1482 @@
+[
+ {
+  "id": "daw-c20-0001",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cheie",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Serviciul citește cheia cu `configuration[\"OpenAI:ApiKey\"]`. Ce conține `appsettings.json`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "```json\n{ \"OpenAI\": \"cheia\" }\n```",
+    "correct": false,
+    "explanation": "Secțiunea are direct o valoare, fără câmpul `ApiKey`, deci citirea dă `null`."
+   },
+   {
+    "id": "b",
+    "text": "```json\n{ \"OpenAI_ApiKey\": \"cheia\" }\n```",
+    "correct": false,
+    "explanation": "Este o singură cheie, cu alt nume. Caracterul `_` nu separă niveluri în JSON."
+   },
+   {
+    "id": "c",
+    "text": "```json\n{ \"ApiKey\": { \"OpenAI\": \"cheia\" } }\n```",
+    "correct": false,
+    "explanation": "Nivelurile sunt inversate. Această valoare s-ar citi cu `ApiKey:OpenAI`."
+   },
+   {
+    "id": "d",
+    "text": "```json\n{ \"OpenAI\": { \"ApiKey\": \"cheia\" } }\n```",
+    "correct": true,
+    "explanation": "Corect. Semnul `:` separă nivelurile: câmpul `ApiKey` se află în interiorul secțiunii `OpenAI`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 19
+   },
+   {
+    "source": "C11",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0002",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cheie",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`appsettings.json` conține `\"OpenAI\": { \"ApiKey\": \"din-json\" }`. Pe server se setează variabila de mediu:\n\n```text\nOpenAI_ApiKey=din-mediu\n```\n\nConfigurația este cea implicită a unei aplicații ASP.NET Core. Ce valoare are `configuration[\"OpenAI:ApiKey\"]`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`din-json`",
+    "correct": true,
+    "explanation": "Corect. Numele variabilei are un singur `_`, deci nu corespunde cheii `OpenAI:ApiKey`. Numele corect este `OpenAI__ApiKey`."
+   },
+   {
+    "id": "b",
+    "text": "`null`",
+    "correct": false,
+    "explanation": "Valoarea din fișier există și rămâne valabilă, fiindcă nimic nu o înlocuiește."
+   },
+   {
+    "id": "c",
+    "text": "`din-mediu`",
+    "correct": false,
+    "explanation": "Variabila de mediu ar avea prioritate dacă ar avea numele corect, cu două caractere `_`."
+   },
+   {
+    "id": "d",
+    "text": "`din-jsondin-mediu`",
+    "correct": false,
+    "explanation": "Sursele de configurare nu se concatenează. Se folosește ultima care definește cheia."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 19
+   },
+   {
+    "source": "C11",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0003",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cheie",
+  "difficulty": "usor",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un coleg propune ca pagina să apeleze direct API-ul AI din JavaScript, cu cheia scrisă în fișierul `.js`, ca să scutească serverul de o cerere. Care este problema principală?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Orice vizitator poate copia cheia din browser",
+    "correct": true,
+    "explanation": "Corect. Fișierele JavaScript ajung la client și pot fi citite. Cheia trebuie să rămână pe server."
+   },
+   {
+    "id": "b",
+    "text": "Cheia funcționează doar în codul scris în C#",
+    "correct": false,
+    "explanation": "API-ul primește o cerere HTTP și nu știe în ce limbaj a fost scris programul."
+   },
+   {
+    "id": "c",
+    "text": "Răspunsul JSON nu poate fi citit de JavaScript",
+    "correct": false,
+    "explanation": "JSON se citește ușor din JavaScript. Pericolul este expunerea cheii."
+   },
+   {
+    "id": "d",
+    "text": "Browserul nu poate trimite cereri HTTP din JavaScript",
+    "correct": false,
+    "explanation": "Poate, de exemplu cu `fetch`. Problema este ce se află în codul trimis."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 6
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0004",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cheie",
+  "difficulty": "mediu",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Proiectul este într-un repository Git public. Fiecare programator are nevoie de o cheie API pe calculatorul lui, iar codul care citește `configuration[\"OpenAI:ApiKey\"]` nu trebuie modificat. Unde pune cheia?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Într-un fișier din `wwwroot`",
+    "correct": false,
+    "explanation": "Fișierele din `wwwroot` sunt servite public, deci cheia ar putea fi descărcată din browser."
+   },
+   {
+    "id": "b",
+    "text": "În `appsettings.json`",
+    "correct": false,
+    "explanation": "Fișierul face parte din proiect și ajunge în repository odată cu restul codului."
+   },
+   {
+    "id": "c",
+    "text": "În User Secrets",
+    "correct": true,
+    "explanation": "Corect. Valorile sunt păstrate în afara folderului proiectului, deci nu ajung în Git. Configurația le citește cu aceeași cheie."
+   },
+   {
+    "id": "d",
+    "text": "Într-o constantă din clasa serviciului",
+    "correct": false,
+    "explanation": "Ar ajunge în Git odată cu codul, iar configurația nu ar mai fi folosită."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0005",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "serviciu",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Clasa rezultatului este:\n\n```csharp\npublic class SentimentResult\n{\n    public string Label { get; set; } = \"neutral\";\n    public double Confidence { get; set; } = 0.0;\n    public bool Success { get; set; } = false;\n    public string? ErrorMessage { get; set; }\n}\n```\n\nLa o cheie greșită, serviciul întoarce `new SentimentResult { Success = false, ErrorMessage = \"Eroare API\" }`. În acțiune, un student scrie:\n\n```csharp\nvar result = await _sentimentService.AnalyzeSentimentAsync(rev.Content);\nrev.SentimentLabel = result.Label;\ndb.Reviews.Add(rev);\nawait db.SaveChangesAsync();\n```\n\nCe etichetă se salvează când cheia este greșită?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`neutral`, deși analiza nu s-a făcut",
+    "correct": true,
+    "explanation": "Corect. `Label` are o valoare implicită. Fără verificarea lui `Success`, un eșec arată la fel ca o recenzie neutră."
+   },
+   {
+    "id": "b",
+    "text": "Niciuna: recenzia nu se salvează",
+    "correct": false,
+    "explanation": "Un `Success` fals nu oprește codul. Salvarea se execută oricum."
+   },
+   {
+    "id": "c",
+    "text": "`Eroare API`, textul din `ErrorMessage`",
+    "correct": false,
+    "explanation": "`ErrorMessage` este altă proprietate. Codul citește doar `Label`."
+   },
+   {
+    "id": "d",
+    "text": "`null`, fiindcă `Label` nu a fost setat",
+    "correct": false,
+    "explanation": "Proprietatea are valoarea implicită `\"neutral\"`, stabilită în clasă."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 9
+   },
+   {
+    "source": "C11",
+    "page": 14
+   },
+   {
+    "source": "C11",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0006",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "serviciu",
+  "difficulty": "usor",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "În ce ordine se petrec pașii la postarea unei recenzii analizate cu un serviciu AI extern?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Browser → Controller → serviciu → API extern → baza de date",
+    "correct": true,
+    "explanation": "Corect. Recenzia se salvează după ce răspunsul s-a întors, împreună cu eticheta și scorul."
+   },
+   {
+    "id": "b",
+    "text": "Browser → API extern → Controller → serviciu → baza de date",
+    "correct": false,
+    "explanation": "Browserul nu comunică direct cu API-ul. Cererea către el pleacă de pe server."
+   },
+   {
+    "id": "c",
+    "text": "Browser → serviciu → Controller → API extern → baza de date",
+    "correct": false,
+    "explanation": "Cererea browserului ajunge la o acțiune din Controller, care folosește apoi serviciul."
+   },
+   {
+    "id": "d",
+    "text": "Browser → Controller → baza de date → API extern → serviciu",
+    "correct": false,
+    "explanation": "Analiza se face înainte de salvare, iar API-ul este apelat de serviciu, nu invers."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 7
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0007",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "aplicare",
+  "answerType": "single",
+  "prompt": "Cererea către model conține două mesaje, cu rolurile `system` și `user`. Unde pui regula „răspunde doar cu JSON” și unde pui textul recenziei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Ambele în `system`, fiindcă le trimite serverul",
+    "correct": false,
+    "explanation": "Rolul nu arată cine trimite cererea HTTP, ci ce reprezintă mesajul pentru model."
+   },
+   {
+    "id": "b",
+    "text": "Regula în antetul `Authorization`, recenzia în `user`",
+    "correct": false,
+    "explanation": "Antetul `Authorization` conține cheia API, nu instrucțiuni pentru model."
+   },
+   {
+    "id": "c",
+    "text": "Recenzia în `system`, regula în `user`",
+    "correct": false,
+    "explanation": "Rolurile sunt inversate. Regulile sunt aceleași la fiecare cerere, iar recenzia se schimbă."
+   },
+   {
+    "id": "d",
+    "text": "Regula în `system`, recenzia în `user`",
+    "correct": true,
+    "explanation": "Corect. Mesajul `system` stabilește comportamentul modelului, iar `user` aduce textul care trebuie analizat."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 15
+   },
+   {
+    "source": "C11",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0008",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cerere",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează codul?\n\n```csharp\nvar requestBody = new\n{\n    model = \"model-mic\",\n    max_completion_tokens = 50\n};\nConsole.WriteLine(JsonSerializer.Serialize(requestBody));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`{\"model\":\"model-mic\",\"max_completion_tokens\":\"50\"}`",
+    "correct": false,
+    "explanation": "Valoarea este `int`, deci apare în JSON ca număr, nu ca text."
+   },
+   {
+    "id": "b",
+    "text": "`{\"model\":\"model-mic\",\"max_completion_tokens\":50}`",
+    "correct": true,
+    "explanation": "Corect. Numele proprietăților din tipul anonim devin numele câmpurilor JSON. Numărul se scrie fără ghilimele."
+   },
+   {
+    "id": "c",
+    "text": "`{ model = model-mic, max_completion_tokens = 50 }`",
+    "correct": false,
+    "explanation": "Așa arată `ToString()` pentru un tip anonim, nu rezultatul serializării."
+   },
+   {
+    "id": "d",
+    "text": "`{\"model\":\"model-mic\",\"maxCompletionTokens\":50}`",
+    "correct": false,
+    "explanation": "Serializarea păstrează numele scris în cod. Nu îl transformă în altă convenție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 11
+   },
+   {
+    "source": "C11",
+    "page": 16
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0009",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce afișează codul?\n\n```csharp\npublic class Raspuns\n{\n    public string? Label { get; set; }\n\n    [JsonPropertyName(\"confidence\")]\n    public double Confidence { get; set; }\n}\n\n// în Main\nvar json = \"{\\\"label\\\":\\\"positive\\\",\\\"confidence\\\":0.9}\";\nvar r = JsonSerializer.Deserialize<Raspuns>(json);\nConsole.WriteLine($\"[{r.Label}] {r.Confidence}\");\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nimic: apare o excepție la `Deserialize`",
+    "correct": false,
+    "explanation": "Un câmp JSON fără proprietate corespunzătoare este ignorat, fără eroare."
+   },
+   {
+    "id": "b",
+    "text": "`[] 0.9`",
+    "correct": true,
+    "explanation": "Corect. Implicit, `JsonSerializer` ține cont de majuscule: `label` nu corespunde lui `Label`, care rămâne `null`. `Confidence` are atributul necesar."
+   },
+   {
+    "id": "c",
+    "text": "`[] 0`",
+    "correct": false,
+    "explanation": "`Confidence` este legat prin atribut de câmpul `confidence`, deci primește 0.9."
+   },
+   {
+    "id": "d",
+    "text": "`[positive] 0.9`",
+    "correct": false,
+    "explanation": "Ar fi așa dacă și `Label` ar avea `[JsonPropertyName(\"label\")]`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 14
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0010",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cerere",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "API-ul răspunde cu:\n\n```json\n{ \"choices\": [ { \"message\": {\n    \"content\": \"{\\\"label\\\":\\\"negative\\\",\\\"confidence\\\":0.8}\" } } ] }\n```\n\n`SentimentResponse` are `Label` și `Confidence`, legate prin `[JsonPropertyName]` de `label` și `confidence`. Un student deserializează direct tot răspunsul:\n\n```csharp\nvar data = JsonSerializer.Deserialize<SentimentResponse>(responseContent);\nvar label = data.Label?.ToLower() switch\n{\n    \"positive\" => \"positive\",\n    \"negative\" => \"negative\",\n    _ => \"neutral\"\n};\n```\n\nCe valoare are `label`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`null`",
+    "correct": false,
+    "explanation": "`Label` este `null`, dar `switch` are ramura `_`, care acoperă și acest caz."
+   },
+   {
+    "id": "b",
+    "text": "`neutral`",
+    "correct": true,
+    "explanation": "Corect. La primul nivel există doar `choices`, deci `Label` rămâne `null` și se alege ramura `_`. Trebuie extras întâi `choices[0].message.content`, apoi deserializat și el."
+   },
+   {
+    "id": "c",
+    "text": "Nu se ajunge acolo: `Deserialize` aruncă o excepție",
+    "correct": false,
+    "explanation": "Textul este un JSON valid, iar câmpurile necunoscute se ignoră. De aceea greșeala nu dă nicio eroare."
+   },
+   {
+    "id": "d",
+    "text": "`negative`",
+    "correct": false,
+    "explanation": "`label` se află într-un text din interiorul răspunsului. `Deserialize` nu îl caută acolo."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 12
+   },
+   {
+    "source": "C11",
+    "page": 17
+   },
+   {
+    "source": "C11",
+    "page": 18
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0011",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`OpenAiResponse` are `List<Choice>? Choices`, `Choice` are `Message? Message`, iar `Message` are `string? Content`. Răspunsul primit este `{}`.\n\n```csharp\nvar raspuns = JsonSerializer.Deserialize<OpenAiResponse>(\"{}\");\nvar text = raspuns?.Choices?.FirstOrDefault()?.Message?.Content;\nConsole.WriteLine(string.IsNullOrEmpty(text) ? \"gol\" : text);\n```\n\nCe se afișează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`{}`",
+    "correct": false,
+    "explanation": "`text` este valoarea din `Content`, nu răspunsul original."
+   },
+   {
+    "id": "b",
+    "text": "Nimic: `Deserialize` respinge un obiect fără `choices`",
+    "correct": false,
+    "explanation": "Un câmp absent nu este o eroare. Proprietatea își păstrează valoarea implicită."
+   },
+   {
+    "id": "c",
+    "text": "Nimic: apare `NullReferenceException`",
+    "correct": false,
+    "explanation": "Ar apărea dacă lanțul ar folosi `.` în loc de `?.`."
+   },
+   {
+    "id": "d",
+    "text": "`gol`",
+    "correct": true,
+    "explanation": "Corect. `Choices` este `null`, iar operatorul `?.` oprește lanțul și dă `null`. Codul poate trata cazul fără excepție."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 12
+   },
+   {
+    "source": "C11",
+    "page": 13
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0012",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cerere",
+  "difficulty": "greu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cheia și corpul cererii sunt corecte, dar API-ul se află la `https://api.exemplu.com/v1/chat/completions`. La ce adresă ajunge cererea?\n\n```csharp\nhttpClient.BaseAddress = new Uri(\"https://api.exemplu.com/v1\");\nvar response = await httpClient.PostAsync(\"chat/completions\", content);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`https://api.exemplu.com/v1/chat/completions`",
+    "correct": false,
+    "explanation": "Aceasta ar fi adresa pentru `BaseAddress` scris cu `/` la final."
+   },
+   {
+    "id": "b",
+    "text": "`https://api.exemplu.com/chat/completions`",
+    "correct": true,
+    "explanation": "Corect. `BaseAddress` nu se termină cu `/`, deci ultimul segment, `v1`, este înlocuit de adresa relativă. Corect: `…/v1/`."
+   },
+   {
+    "id": "c",
+    "text": "`https://api.exemplu.com/v1`",
+    "correct": false,
+    "explanation": "Adresa relativă nu este ignorată. Ea completează adresa de bază."
+   },
+   {
+    "id": "d",
+    "text": "`https://api.exemplu.com/v1chat/completions`",
+    "correct": false,
+    "explanation": "Adresele nu se lipesc ca niște șiruri. Se combină după regulile pentru adrese relative."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 10
+   },
+   {
+    "source": "C11",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0013",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "cerere",
+  "difficulty": "mediu",
+  "kind": "concept",
+  "answerType": "single",
+  "prompt": "Cererea conține `response_format = new { type = \"json_object\" }`. Ce garantează acest mod despre răspunsul modelului și ce rămâne de verificat?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Textul este JSON valid; câmpurile și valorile trebuie verificate",
+    "correct": true,
+    "explanation": "Corect. Modelul poate întoarce, de exemplu, `{\"sentiment\":\"bun\"}`: JSON corect, dar fără `label`. Verificarea acoperă și un răspuns tăiat de limita de tokeni."
+   },
+   {
+    "id": "b",
+    "text": "Eticheta este corectă; mai trebuie verificat doar codul HTTP",
+    "correct": false,
+    "explanation": "Formatul nu spune nimic despre corectitudinea clasificării."
+   },
+   {
+    "id": "c",
+    "text": "Există `label` și `confidence`; mai trebuie verificat doar scorul",
+    "correct": false,
+    "explanation": "Modul JSON nu știe ce câmpuri aștepți. Ele sunt cerute doar în prompt."
+   },
+   {
+    "id": "d",
+    "text": "Răspunsul este un obiect C#; nu mai trebuie verificat nimic",
+    "correct": false,
+    "explanation": "Prin rețea vine text. Obiectul C# apare abia după deserializare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 16
+   },
+   {
+    "source": "C11",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0014",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Serverul API răspunde cu 401, fiindcă cheia este greșită. Ce afișează codul?\n\n```csharp\ntry\n{\n    var response = await httpClient.PostAsync(url, content);\n    Console.Write(\"A \");\n    if (!response.IsSuccessStatusCode)\n    {\n        Console.Write(\"B \");\n    }\n}\ncatch (Exception)\n{\n    Console.Write(\"C \");\n}\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`C`",
+    "correct": false,
+    "explanation": "Excepția apare când nu se primește niciun răspuns, de exemplu la o problemă de rețea sau la timeout."
+   },
+   {
+    "id": "b",
+    "text": "`A B`",
+    "correct": true,
+    "explanation": "Corect. `PostAsync` nu aruncă excepție pentru un cod de eroare: s-a primit un răspuns. Codul trebuie verificat cu `IsSuccessStatusCode`."
+   },
+   {
+    "id": "c",
+    "text": "`A`",
+    "correct": false,
+    "explanation": "401 nu este un cod de succes, deci condiția este adevărată și se afișează și `B`."
+   },
+   {
+    "id": "d",
+    "text": "`A B C`",
+    "correct": false,
+    "explanation": "`catch` se execută doar dacă apare o excepție. Verificarea codului nu aruncă una."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 12
+   },
+   {
+    "source": "C11",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0015",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "`data` conține răspunsul modelului: `Label` este `\"NEGATIVE\"`, iar `Confidence` este `-0.2`. Ce valori au `label` și `confidence`?\n\n```csharp\nvar label = data.Label?.ToLower() switch\n{\n    \"positive\" => \"positive\",\n    \"negative\" => \"negative\",\n    _ => \"neutral\"\n};\nvar confidence = Math.Clamp(data.Confidence, 0.0, 1.0);\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`negative` și `0`",
+    "correct": true,
+    "explanation": "Corect. `ToLower` face eticheta recunoscută, iar `Math.Clamp` aduce scorul la limita inferioară a intervalului."
+   },
+   {
+    "id": "b",
+    "text": "`negative` și `0.2`",
+    "correct": false,
+    "explanation": "`Math.Clamp` limitează valoarea la interval. Nu îi schimbă semnul."
+   },
+   {
+    "id": "c",
+    "text": "`neutral` și `0`",
+    "correct": false,
+    "explanation": "Ar fi `neutral` dacă s-ar compara direct `\"NEGATIVE\"`, fără `ToLower`."
+   },
+   {
+    "id": "d",
+    "text": "`neutral` și `-0.2`",
+    "correct": false,
+    "explanation": "Eticheta este recunoscută după `ToLower`, iar `-0.2` nu este în intervalul de la 0 la 1."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 13
+   },
+   {
+    "source": "C11",
+    "page": 17
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0016",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "erori",
+  "difficulty": "greu",
+  "kind": "aplicare",
+  "answerType": "multiple",
+  "prompt": "`SentimentResponse` are `string? Label` și `double Confidence`, legate de câmpurile `label` și `confidence`. Serviciul apelează:\n\n```csharp\nvar data = JsonSerializer.Deserialize<SentimentResponse>(text);\n```\n\nSelectează toate valorile lui `text` pentru care apelul aruncă o excepție.",
+  "options": [
+   {
+    "id": "a",
+    "text": "`{\"label\":\"great\",\"confidence\":7}`",
+    "correct": false,
+    "explanation": "Structura este corectă. Valorile neașteptate se corectează abia la validare, după deserializare."
+   },
+   {
+    "id": "b",
+    "text": "`{\"label\":\"posit`",
+    "correct": true,
+    "explanation": "Corect. Este un JSON neterminat, de exemplu un răspuns tăiat de limita de tokeni."
+   },
+   {
+    "id": "c",
+    "text": "`The review is positive.`",
+    "correct": true,
+    "explanation": "Corect. Nu este JSON, deci apare `JsonException`. De aceea promptul cere doar JSON, iar apelul stă în `try`."
+   },
+   {
+    "id": "d",
+    "text": "`{}`",
+    "correct": false,
+    "explanation": "Este un obiect JSON valid. `Label` rămâne `null`, iar `Confidence`, 0."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 13
+   },
+   {
+    "source": "C11",
+    "page": 16
+   },
+   {
+    "source": "C11",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0017",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "erori",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Serviciul setează `_httpClient.Timeout = TimeSpan.FromSeconds(20);`. Apelul `PostAsync` este într-un `try`, iar `catch (Exception)` întoarce `Success = false`. Acțiunea salvează recenzia și când analiza eșuează. Într-o zi, API-ul ar răspunde abia după 60 de secunde. Ce se întâmplă cu o recenzie trimisă atunci?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Se salvează cu etichetă, după aproximativ 60 de secunde",
+    "correct": false,
+    "explanation": "Cererea este oprită la 20 de secunde, deci răspunsul nu mai este primit."
+   },
+   {
+    "id": "b",
+    "text": "Se salvează fără etichetă, după aproximativ 20 de secunde",
+    "correct": true,
+    "explanation": "Corect. La expirarea timpului, `PostAsync` aruncă o excepție, prinsă în serviciu. Acțiunea primește `Success = false` și continuă."
+   },
+   {
+    "id": "c",
+    "text": "Nu se salvează, iar utilizatorul vede o pagină de eroare",
+    "correct": false,
+    "explanation": "Excepția este prinsă în serviciu și transformată în `Success = false`. Nu ajunge la utilizator."
+   },
+   {
+    "id": "d",
+    "text": "Se salvează imediat, iar eticheta se adaugă mai târziu",
+    "correct": false,
+    "explanation": "Acțiunea așteaptă rezultatul cu `await` înainte de salvare. Nu există o completare ulterioară."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 10
+   },
+   {
+    "source": "C11",
+    "page": 15
+   },
+   {
+    "source": "C11",
+    "page": 25
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0018",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "erori",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Constructorul serviciului conține `_apiKey = configuration[\"OpenAI:ApiKey\"] ?? string.Empty;`, iar metoda începe astfel:\n\n```csharp\nif (string.IsNullOrWhiteSpace(_apiKey))\n{\n    return new SentimentResult { Success = false };\n}\nvar response = await _httpClient.PostAsync(\"chat/completions\", content);\n```\n\nCheia lipsește din configurație. Ce cerere ajunge la API?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Una fără antetul `Authorization`",
+    "correct": false,
+    "explanation": "Nu se mai ajunge la trimitere: `return` oprește metoda."
+   },
+   {
+    "id": "b",
+    "text": "Una fără textul recenziei",
+    "correct": false,
+    "explanation": "Verificarea privește cheia, nu textul. Nicio cerere nu este trimisă."
+   },
+   {
+    "id": "c",
+    "text": "Una la care API-ul răspunde cu 401",
+    "correct": false,
+    "explanation": "401 apare la o cheie greșită. O cheie lipsă este detectată înainte de cerere."
+   },
+   {
+    "id": "d",
+    "text": "Niciuna",
+    "correct": true,
+    "explanation": "Corect. Cheia lipsă devine șirul gol, iar metoda se oprește înainte de `PostAsync`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 10
+   },
+   {
+    "source": "C11",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0019",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "di",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Constructorul lui `SentimentAnalysisService` primește un `HttpClient`. În `Program.cs` este doar înregistrarea:\n\n```csharp\nbuilder.Services.AddScoped<ISentimentAnalysisService, SentimentAnalysisService>();\n```\n\n`EventsController` primește `ISentimentAnalysisService` prin constructor. Ce se întâmplă la deschiderea paginii `/Events`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apare o excepție: `HttpClient` nu poate fi furnizat",
+    "correct": true,
+    "explanation": "Corect. Containerul știe să creeze serviciul, dar nu și parametrul lui. `AddHttpClient` înregistrează serviciul și îi transmite un `HttpClient`."
+   },
+   {
+    "id": "b",
+    "text": "Pagina merge, iar serviciul primește `null` ca `HttpClient`",
+    "correct": false,
+    "explanation": "Containerul nu trimite `null` pentru un tip necunoscut. Oprește crearea obiectului."
+   },
+   {
+    "id": "c",
+    "text": "Pagina merge, iar `HttpClient` este creat cu `new`",
+    "correct": false,
+    "explanation": "Containerul creează doar tipurile înregistrate. `HttpClient` nu este printre ele."
+   },
+   {
+    "id": "d",
+    "text": "Proiectul nu compilează, fiindcă lipsește o înregistrare",
+    "correct": false,
+    "explanation": "Compilatorul nu verifică înregistrările. Lipsa se observă la rulare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0020",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "di",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Serviciul este înregistrat astfel:\n\n```csharp\nbuilder.Services.AddHttpClient<ISentimentAnalysisService, SentimentAnalysisService>();\n```\n\nÎn aceeași cerere HTTP, codul cere serviciul de două ori:\n\n```csharp\nvar a = HttpContext.RequestServices.GetRequiredService<ISentimentAnalysisService>();\nvar b = HttpContext.RequestServices.GetRequiredService<ISentimentAnalysisService>();\n```\n\nCe valoare are `a == b`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`True`: obiectul este comun în aceeași cerere",
+    "correct": false,
+    "explanation": "Așa se comportă un serviciu Scoped, înregistrat cu `AddScoped`."
+   },
+   {
+    "id": "b",
+    "text": "`True`: există un singur obiect în toată aplicația",
+    "correct": false,
+    "explanation": "Așa se comportă un serviciu Singleton. Factory-ul refolosește conexiunile, nu serviciul."
+   },
+   {
+    "id": "c",
+    "text": "Niciuna: a doua cerere aruncă o excepție",
+    "correct": false,
+    "explanation": "Un serviciu poate fi cerut de oricâte ori. Diferă doar dacă se refolosește instanța."
+   },
+   {
+    "id": "d",
+    "text": "`False`: sunt două obiecte diferite",
+    "correct": true,
+    "explanation": "Corect. `AddHttpClient` înregistrează serviciul ca Transient, deci containerul creează o instanță nouă de fiecare dată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 20
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0021",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "di",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Un serviciu creează `new HttpClient()` la fiecare analiză. În teste merge bine, dar la sute de recenzii pe minut cererile către API încep să eșueze, deși API-ul funcționează. Care este explicația probabilă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fiecare `HttpClient` nou are nevoie de o cheie API nouă",
+    "correct": false,
+    "explanation": "Aceeași cheie poate fi trimisă din oricâte obiecte. Ea identifică aplicația."
+   },
+   {
+    "id": "b",
+    "text": "`HttpClient` poate trimite o singură cerere, apoi se blochează",
+    "correct": false,
+    "explanation": "Un `HttpClient` poate trimite oricâte cereri. Tocmai de aceea merită refolosite conexiunile."
+   },
+   {
+    "id": "c",
+    "text": "Clienții noi împart același antet, deci cererile se amestecă",
+    "correct": false,
+    "explanation": "Fiecare obiect are propriile antete. Cererile sunt independente."
+   },
+   {
+    "id": "d",
+    "text": "Se deschid mereu conexiuni noi, până când se epuizează",
+    "correct": true,
+    "explanation": "Corect. Este problema numită *socket exhaustion*. `IHttpClientFactory`, folosit prin `AddHttpClient`, refolosește conexiunile."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 15
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0022",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "integrare",
+  "difficulty": "usor",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "`Review.Content` are `[Required]`. În acțiunea care adaugă o recenzie, analiza este apelată astfel:\n\n```csharp\nvar result = await _sentimentService.AnalyzeSentimentAsync(rev.Content);\nif (ModelState.IsValid)\n{\n    // completează eticheta, salvează, redirecționează\n}\n```\n\nCe dezavantaj are această ordine?",
+  "options": [
+   {
+    "id": "a",
+    "text": "`ModelState` devine nevalid când analiza eșuează",
+    "correct": false,
+    "explanation": "`ModelState` este completat înainte de acțiune. Serviciul nu îl modifică."
+   },
+   {
+    "id": "b",
+    "text": "Și recenziile respinse la validare produc cereri către API",
+    "correct": true,
+    "explanation": "Corect. Cererile durează și pot fi plătite. Apelul se mută în interiorul lui `if (ModelState.IsValid)`."
+   },
+   {
+    "id": "c",
+    "text": "Recenziile goale sunt salvate cu eticheta `neutral`",
+    "correct": false,
+    "explanation": "Salvarea este în interiorul lui `if`, deci o recenzie goală nu se salvează."
+   },
+   {
+    "id": "d",
+    "text": "Eticheta nu mai poate fi salvată, fiindcă a fost calculată prea devreme",
+    "correct": false,
+    "explanation": "Rezultatul rămâne în `result` și poate fi folosit în `if`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 23
+   },
+   {
+    "source": "C11",
+    "page": 24
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0023",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "integrare",
+  "difficulty": "mediu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "O recenzie are textul „Excelent!” și eticheta `positive`. Autorul o schimbă în „Groaznic!”. Acțiunea Edit conține:\n\n```csharp\nrev.Content = requestReview.Content;\nvar result = await _sentimentService.AnalyzeSentimentAsync(rev.Content);\nif (result.Success)\n{\n    rev.SentimentLabel = result.Label;\n}\nawait db.SaveChangesAsync();\n```\n\nAPI-ul nu răspunde, deci `result.Success` este `false`. Ce rămâne în bază?",
+  "options": [
+   {
+    "id": "a",
+    "text": "„Excelent!” cu eticheta `positive`",
+    "correct": false,
+    "explanation": "Eșecul analizei nu oprește salvarea. Noul text ajunge în bază."
+   },
+   {
+    "id": "b",
+    "text": "„Groaznic!” cu eticheta `neutral`",
+    "correct": false,
+    "explanation": "`neutral` s-ar salva doar dacă eticheta ar fi copiată fără verificarea lui `Success`."
+   },
+   {
+    "id": "c",
+    "text": "„Groaznic!” cu eticheta `positive`",
+    "correct": true,
+    "explanation": "Corect. Textul s-a schimbat, dar eticheta veche nu a fost ștearsă. La eșec, ea trebuie pusă pe `null`."
+   },
+   {
+    "id": "d",
+    "text": "„Groaznic!” fără etichetă",
+    "correct": false,
+    "explanation": "Ar fi rezultatul corect, dar codul nu setează `null` nicăieri."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 25
+   },
+   {
+    "source": "C11",
+    "page": 26
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0024",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "integrare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "View-ul unei recenzii conține:\n\n```cshtml\n@if (ViewBag.EsteAdmin == true && Model.SentimentLabel != null)\n{\n    var badgeClass = Model.SentimentLabel switch\n    {\n        \"positive\" => \"bg-success\",\n        \"negative\" => \"bg-danger\",\n        _ => \"bg-secondary\"\n    };\n    <span class=\"badge @badgeClass\">@Model.SentimentLabel</span>\n}\n```\n\nUn Admin deschide o recenzie pentru care analiza a eșuat, deci `SentimentLabel` este `null`. Ce apare în locul etichetei?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Eticheta `neutral`, cu clasa `bg-secondary`",
+    "correct": false,
+    "explanation": "Nimic nu transformă `null` în `neutral`. View-ul afișează doar valoarea salvată."
+   },
+   {
+    "id": "b",
+    "text": "Nimic",
+    "correct": true,
+    "explanation": "Corect. A doua parte a condiției este falsă, deci întregul bloc este sărit."
+   },
+   {
+    "id": "c",
+    "text": "O excepție, fiindcă `null` nu apare în `switch`",
+    "correct": false,
+    "explanation": "Condiția oprește codul înainte de `switch`, iar ramura `_` ar fi acoperit oricum și `null`."
+   },
+   {
+    "id": "d",
+    "text": "O etichetă goală, cu clasa `bg-secondary`",
+    "correct": false,
+    "explanation": "Ramura `_` ar prinde și `null`, dar `switch` nu se mai execută."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0025",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "integrare",
+  "difficulty": "usor",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Cultura aplicației este `en-US`. Ce afișează codul?\n\n```csharp\ndouble? scor = 0.856;\nConsole.WriteLine(scor?.ToString(\"P0\"));\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`86%`",
+    "correct": true,
+    "explanation": "Corect. `P` înmulțește cu 100 și adaugă semnul procentului, iar `0` cere zero zecimale, cu rotunjire."
+   },
+   {
+    "id": "b",
+    "text": "`85.6%`",
+    "correct": false,
+    "explanation": "Așa ar arăta cu `P1`, adică o zecimală."
+   },
+   {
+    "id": "c",
+    "text": "`1%`",
+    "correct": false,
+    "explanation": "Rotunjirea se face după înmulțirea cu 100, nu înainte."
+   },
+   {
+    "id": "d",
+    "text": "`0.86%`",
+    "correct": false,
+    "explanation": "Formatul `P` transformă 0.856 în procente: 85,6. Nu adaugă doar semnul."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 27
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0026",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "schimbare",
+  "difficulty": "greu",
+  "kind": "greseala",
+  "answerType": "single",
+  "prompt": "Constructorul unui Controller este:\n\n```csharp\npublic EventsController(SentimentAnalysisService sentimentService)\n```\n\n`SentimentAnalysisService` și `GoogleSentimentAnalysisService` implementează `ISentimentAnalysisService`. În `Program.cs` este doar:\n\n```csharp\nbuilder.Services.AddHttpClient<ISentimentAnalysisService, GoogleSentimentAnalysisService>();\n```\n\nCe se întâmplă la prima cerere către acest Controller?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Proiectul nu compilează, fiindcă tipurile diferă",
+    "correct": false,
+    "explanation": "Compilatorul nu leagă constructorul de înregistrarea din `Program.cs`. Eroarea apare la rulare."
+   },
+   {
+    "id": "b",
+    "text": "Apare o excepție: tipul cerut nu este înregistrat",
+    "correct": true,
+    "explanation": "Corect. Containerul cunoaște doar interfața. Parametrul trebuie să fie `ISentimentAnalysisService`, ca implementarea să se poată schimba din `Program.cs`."
+   },
+   {
+    "id": "c",
+    "text": "Controller-ul primește serviciul Google, prin interfață",
+    "correct": false,
+    "explanation": "Un parametru de tip `SentimentAnalysisService` nu poate primi un obiect din altă clasă."
+   },
+   {
+    "id": "d",
+    "text": "Controller-ul primește serviciul OpenAI, creat automat",
+    "correct": false,
+    "explanation": "Containerul nu creează o clasă concretă care nu a fost înregistrată."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 9
+   },
+   {
+    "source": "C11",
+    "page": 14
+   },
+   {
+    "source": "C11",
+    "page": 39
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0027",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "schimbare",
+  "difficulty": "mediu",
+  "kind": "cod",
+  "answerType": "single",
+  "prompt": "Ce text conține `prompt`?\n\n```csharp\nvar text = \"Bun\";\nvar prompt = $@\"{{\"\"review\"\": \"\"{text}\"\"}}\";\n```",
+  "options": [
+   {
+    "id": "a",
+    "text": "`{{\"review\": \"Bun\"}}`",
+    "correct": false,
+    "explanation": "Acoladele se dublează doar în codul sursă. În text apare câte una."
+   },
+   {
+    "id": "b",
+    "text": "`{\"review\": \"Bun\"}`",
+    "correct": true,
+    "explanation": "Corect. În `$@\"...\"`, `{{` și `}}` dau câte o acoladă, `\"\"` dă ghilimele, iar `{text}` este înlocuit cu valoarea."
+   },
+   {
+    "id": "c",
+    "text": "`{\"\"review\"\": \"\"Bun\"\"}`",
+    "correct": false,
+    "explanation": "Și ghilimelele se dublează doar în codul sursă al unui șir cu `@`."
+   },
+   {
+    "id": "d",
+    "text": "`{\"review\": \"{text}\"}`",
+    "correct": false,
+    "explanation": "`{text}` are acolade simple, deci este o interpolare."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 34
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ },
+ {
+  "id": "daw-c20-0028",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "schimbare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Pentru a trece de la OpenAI la Google, un coleg modifică în `SentimentAnalysisService` doar adresa și cheia. Corpul cererii conține în continuare `messages`, iar răspunsul se citește din `choices[0].message.content`. De ce nu funcționează?",
+  "options": [
+   {
+    "id": "a",
+    "text": "API-ul Google acceptă doar cereri GET, fără un corp JSON",
+    "correct": false,
+    "explanation": "Și la Google cererea este POST, cu un corp JSON. Diferă câmpurile din el."
+   },
+   {
+    "id": "b",
+    "text": "Interfața `ISentimentAnalysisService` permite un singur furnizor",
+    "correct": false,
+    "explanation": "O interfață poate avea oricâte implementări. Tocmai ea face schimbarea ușoară."
+   },
+   {
+    "id": "c",
+    "text": "Cele două API-uri au structuri diferite de cerere și de răspuns",
+    "correct": true,
+    "explanation": "Corect. Google folosește `contents` și `parts`, iar textul vine în `candidates[0].content.parts[0].text`. De aceea se scrie o a doua clasă, cu aceeași interfață."
+   },
+   {
+    "id": "d",
+    "text": "Modelul Google nu poate întoarce răspunsuri în format JSON",
+    "correct": false,
+    "explanation": "Poate, dacă i se cere prin prompt și prin `responseMimeType`."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 34
+   },
+   {
+    "source": "C11",
+    "page": 35
+   },
+   {
+    "source": "C11",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0029",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "schimbare",
+  "difficulty": "mediu",
+  "kind": "comparatie",
+  "answerType": "single",
+  "prompt": "Un API acceptă cheia fie în adresă, `…:generateContent?key=CHEIA`, fie într-un antet al cererii. Ambele cereri merg prin HTTPS. De ce se preferă antetul?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adresele cererilor apar în log-uri, deci și cheia ar ajunge acolo",
+    "correct": true,
+    "explanation": "Corect. Un log este citit de mai mulți oameni și păstrat mult timp. Un secret nu trebuie să apară în el."
+   },
+   {
+    "id": "b",
+    "text": "Antetul este adăugat automat de browserul utilizatorului",
+    "correct": false,
+    "explanation": "Cererea pleacă de pe server, iar antetul este adăugat de serviciu."
+   },
+   {
+    "id": "c",
+    "text": "O cheie pusă în adresă poate fi folosită o singură dată",
+    "correct": false,
+    "explanation": "Cheia rămâne valabilă indiferent de locul în care este trimisă."
+   },
+   {
+    "id": "d",
+    "text": "Un antet este criptat de HTTPS, iar adresa nu",
+    "correct": false,
+    "explanation": "HTTPS criptează și calea, și parametrii adresei. Problema este unde sunt scrise ele după primire."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 38
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": false
+  }
+ },
+ {
+  "id": "daw-c20-0030",
+  "subject": "daw",
+  "chapter": "20",
+  "topic": "schimbare",
+  "difficulty": "mediu",
+  "kind": "scenariu",
+  "answerType": "single",
+  "prompt": "Modelul întoarce JSON-ul corect, dar îl pune într-un bloc de cod Markdown: o linie cu trei apostrofuri inverse și cuvântul `json`, apoi JSON-ul, apoi încă trei apostrofuri inverse. Serviciul apelează `JsonSerializer.Deserialize` direct pe acest text. Ce se întâmplă și cum se rezolvă?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Apare o excepție; se mărește limita de tokeni a răspunsului",
+    "correct": false,
+    "explanation": "O limită mai mare ajută la un răspuns tăiat. Aici răspunsul este complet, dar are text în plus."
+   },
+   {
+    "id": "b",
+    "text": "Toate proprietățile rămân goale; se adaugă `[JsonPropertyName]`",
+    "correct": false,
+    "explanation": "Proprietățile ar rămâne goale la un JSON valid cu alte nume. Aici textul nu poate fi citit deloc."
+   },
+   {
+    "id": "c",
+    "text": "Marcajele se ignoră; nu este nevoie de nicio modificare",
+    "correct": false,
+    "explanation": "`JsonSerializer` cere ca întregul text să fie JSON. Nu sare peste caractere în plus."
+   },
+   {
+    "id": "d",
+    "text": "Apare o excepție; marcajele se elimină înainte de deserializare",
+    "correct": true,
+    "explanation": "Corect. Textul începe cu apostrofuri, deci nu este JSON. O metodă de curățare păstrează doar partea dintre marcaje."
+   }
+  ],
+  "refs": [
+   {
+    "source": "C11",
+    "page": 35
+   },
+   {
+    "source": "C11",
+    "page": 36
+   }
+  ],
+  "verification": {
+   "blind": false,
+   "executed": true
+  }
+ }
+]
